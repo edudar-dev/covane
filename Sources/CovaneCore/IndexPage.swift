@@ -3,7 +3,8 @@ import Foundation
 /// The site's front page: the run's headline and every module, each folding out its files.
 public struct IndexPage: Sendable {
     public static let sitePath = "index.html"
-    /// The JUnit page `scripts/test-report.sh` writes beside this one.
+    /// The test results page the headline links to; the caller writes it beside this one
+    /// (docs/DESIGN.md, D3).
     static let testResultsPath = "tests.html"
 
     private let title: String
@@ -144,8 +145,8 @@ public struct IndexPage: Sendable {
             """
     }
 
-    /// The values the index's sort script orders rows by, unformatted
-    /// (docs/plans/coverage-report.md, step 3b).
+    /// The values the index's sort script orders rows by, unformatted, so it compares
+    /// numbers rather than the text shown.
     private static func sortKeys(name: String, lines: LineSummary) -> String {
         #" data-name="\#(escapingHTML(name))""#
             + #" data-percent="\#(String(format: "%.2f", lines.percent))""#

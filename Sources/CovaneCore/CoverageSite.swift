@@ -13,7 +13,7 @@ public struct CoverageSite: Sendable {
 
     /// - Parameters:
     ///   - sourcesRoot: the absolute folder every file in the export must sit under, such
-    ///     as `<checkout>/TwinPanesKit/Sources`; pages are named relative to it.
+    ///     as `<checkout>/Sources`; pages are named relative to it.
     ///   - title: the site's name, shown as given in the index heading and page titles.
     ///   - readSource: the text of the source file at an absolute path, as it was when
     ///     the tests ran.

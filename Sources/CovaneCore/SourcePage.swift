@@ -2,7 +2,7 @@ import Foundation
 
 /// The coverage page of one source file: its code, line by line, marked with what ran.
 public struct SourcePage: Sendable {
-    /// The file's path below `TwinPanesKit/Sources`, such as `BrowserKit/PathField.swift`.
+    /// The file's path below the sources folder, such as `Kit/File.swift`.
     public let relativePath: String
     private let siteTitle: String
     private let sourceLines: [Substring]

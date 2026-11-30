@@ -52,12 +52,15 @@ Options:
   title. Defaults to `Coverage`.
 - `--commit <sha>`: show the commit in the headline.
 - `--tests <n> --failed <n> --skipped <n>`: show test counts in the headline (all three
-  or none).
+  or none). The headline then links to `tests.html` beside the index; Covane doesn't
+  write that page yet, so put your test results there.
 
 The export and the sources must come from the same checkout: the command fails, naming
 the file, if a source file is shorter than its coverage reaches.
 
 Exit status: 0 on success, 64 for bad arguments, 1 for anything else.
+
+Why the report looks and counts the way it does: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Building
 

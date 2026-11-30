@@ -1,0 +1,77 @@
+# Covane design
+
+The decisions behind Covane's input, output and look. Covane started as a CI tool in
+Twin Panes (https://github.com/edudar/twin-panes), where it replaced
+`llvm-cov show -format=html`: that report was one flat table of every file, a branch
+column that is always empty for Swift, the runner's checkout path in every link, and a
+dark mode that only swapped a few colours. A survey of other tools' reports
+(coverage.py, Istanbul, JaCoCo, lcov, ReportGenerator, go tool cover, Codecov) set the
+look below.
+
+## D1: a Swift package, a library and a thin command
+
+- `CovaneCore` holds the logic and works on values: it decodes the export, computes
+  line states, and returns every page and the summary as strings. Reading sources is a
+  closure the caller passes in, so tests need no files.
+- `covane` parses arguments and reads and writes files, nothing else.
+- No dependencies beyond Foundation; argument parsing is hand-written.
+
+## D2: input is `llvm-cov export` JSON; line states come from segments
+
+- `llvm-cov export -format=text` (format version 3) gives, per file, `segments`:
+  `[line, column, count, hasCount, isRegionEntry, isGapRegion]`.
+- Per line, as llvm-cov's `LineCoverageStats` does: the segments starting on the line,
+  plus the one still open from the line before, decide whether the line is **not
+  code**, **covered** (count > 0), **missed** (count 0) or **partly covered** (covered,
+  but a region starting on the line has count 0). The count is the highest region count
+  on the line.
+- Column ranges with count 0 are kept per line, so a page can mark the part of a line
+  that never ran.
+- **Checked against llvm-cov itself:** every line's count must equal the one
+  `llvm-cov show -format=text` prints. A unit test runs this on five files from a real
+  export (`Tests/CovaneCoreTests/Fixtures`).
+- **Totals count distinct lines.** llvm-cov's own summaries add up lines per function,
+  so a line holding a closure counts once per function on it. Covane's totals match
+  what its pages mark, and differ slightly from `llvm-cov report`.
+- **Overflowed counters:** a region whose counter wrapped around is clamped to
+  `Int64.max` in the JSON. It counts as covered; the page doesn't print the number.
+- **Sources must match the export.** A source file shorter than its segments reach
+  changed after the tests ran, and the marks would land on the wrong lines, so the
+  command fails, naming the file.
+
+## D3: output is a static site with relative paths
+
+- `index.html`, `report.css`, and `coverage/<path>.html` per source file, with paths
+  relative to the sources folder, so no checkout path appears anywhere.
+- A module is the first folder under the sources folder (`Sources/<Module>/` in a
+  SwiftPM package).
+- A little inline JavaScript for sorting, filtering and jumping between misses; every
+  page reads fine with scripts off.
+- Source text is escaped, not highlighted.
+- With test counts, the index headline links to `tests.html` beside it. Covane doesn't
+  write that page yet; the caller provides it (see the README).
+- A Markdown summary with the same totals and a table of modules, for CI job pages.
+
+## D4: the look
+
+- **Index:** a headline (tests, line coverage, commit), then a row per module with a
+  thin bar, line percentage, missed and total lines, each folding out its files with
+  the same columns. Sortable columns and a file filter. Only the bar and the number
+  take the threshold colour, never the row.
+- **Source page:** a 3 px gutter stripe per code line (green covered, amber partly
+  covered, red missed); a pale background on missed lines only, so covered code stays
+  plain to read; hit counts in a muted column; never-run regions inside a partly
+  covered line underlined. A header with totals, a minimap of misses down the right
+  edge, and `n` / `p` for the next and previous miss.
+- **Thresholds:** green at 90% and up, amber at 75% and up, red below, stated once in a
+  legend.
+- **Theme:** light and dark from `prefers-color-scheme`, every colour a token; system
+  font for text, monospace for code and numbers; usable at phone width.
+- **Left out:** a branch column (llvm-cov has no branch data for Swift) and history
+  charts (Covane sees one run).
+
+## Backlog
+
+- Render the test results page from JUnit XML, so the `tests.html` link points at a
+  page Covane writes.
+- Linux x86_64 and arm64 builds in the release's artifact bundle.

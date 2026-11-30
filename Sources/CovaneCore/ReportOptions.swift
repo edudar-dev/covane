@@ -8,7 +8,7 @@ public struct ReportOptions: Sendable, Equatable {
         """
 
     public let exportPath: String
-    /// The folder every file in the export sits under, such as `TwinPanesKit/Sources`.
+    /// The folder every file in the export sits under, such as `Sources`.
     public let sourcesRoot: String
     public let outputFolder: String
     /// Where to write the job summary's Markdown; nil writes none.

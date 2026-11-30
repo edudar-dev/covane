@@ -1,4 +1,4 @@
-/// The colour band a coverage percentage falls in (docs/plans/coverage-report.md, D-d).
+/// The colour band a coverage percentage falls in (docs/DESIGN.md, D4).
 public enum CoverageTier: String, Sendable {
     /// 90% and up.
     case high

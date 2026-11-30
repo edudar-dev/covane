@@ -2,7 +2,7 @@ import Foundation
 
 /// One source file's line totals and where it sits in the report.
 public struct FileTotals: Sendable, Equatable {
-    /// The file's path below `TwinPanesKit/Sources`, such as `BrowserKit/PathField.swift`.
+    /// The file's path below the sources folder, such as `Kit/File.swift`.
     public let relativePath: String
     public let lines: LineSummary
 
