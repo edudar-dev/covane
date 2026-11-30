@@ -130,6 +130,20 @@ public enum SiteStylesheet {
         .columns .bar { background: none; }
         .fill { display: block; height: 100%; }
         @media (prefers-reduced-motion: reduce) { .module > summary .name::before { transition: none; } }
+        .tests-page main { padding: 12px 16px; }
+        .failures h2 { margin: 0 0 8px; font-size: 15px; color: var(--miss); }
+        .failure { margin-bottom: 12px; padding: 8px 12px; border-left: 3px solid var(--miss);
+          background: var(--miss-soft); }
+        .failure h3 { margin: 0; font: 600 13px var(--mono); overflow-wrap: anywhere; }
+        .failure p { margin: 4px 0 0; }
+        .failure pre { margin: 6px 0 0; font: 12.5px/1.5 var(--mono); white-space: pre-wrap; }
+        .suite { border-bottom: 1px solid var(--line); }
+        .suite > summary { padding: 6px 0; cursor: pointer; font-family: var(--mono); }
+        .suite .count, .suite .time, .suite .reason { color: var(--muted); }
+        .suite ul { margin: 0 0 8px; padding-left: 1.5em; font: 12.5px/1.6 var(--mono); }
+        .suite li { overflow-wrap: anywhere; }
+        .suite li.failed { color: var(--miss); }
+        .suite li.skipped { color: var(--muted); }
         /* Phones: drop the bars and narrow the number columns. */
         @media (max-width: 560px) {
           .row { grid-template-columns: minmax(0, 1fr) 56px 48px 56px; gap: 8px; }

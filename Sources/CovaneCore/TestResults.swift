@@ -47,6 +47,10 @@ public struct TestResults: Sendable, Equatable {
         cases = reader.cases
     }
 
+    public init(cases: [TestCase]) {
+        self.cases = cases
+    }
+
     /// The cases of several runs, such as the XCTest and Swift Testing files of one
     /// `swift test`, in the order given.
     public init(merging results: [TestResults]) {
