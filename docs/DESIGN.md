@@ -48,8 +48,11 @@ look below.
 - A little inline JavaScript for sorting, filtering and jumping between misses; every
   page reads fine with scripts off.
 - Source text is escaped, not highlighted.
-- With test counts, the index headline links to `tests.html` beside it. Covane doesn't
-  write that page yet; the caller provides it (see the README).
+- With JUnit XML results, `tests.html` beside the index lists them: failures first,
+  open, with message and output; then every suite folded, its cases with outcome and
+  time. Several files merge into one run, since `swift test` writes one for XCTest and
+  one for Swift Testing. The headline links the page only when Covane wrote it; bare
+  test counts show without a link.
 - A Markdown summary with the same totals and a table of modules, for CI job pages.
 
 ## D4: the look
@@ -72,6 +75,4 @@ look below.
 
 ## Backlog
 
-- Render the test results page from JUnit XML, so the `tests.html` link points at a
-  page Covane writes.
 - Linux x86_64 and arm64 builds in the release's artifact bundle.

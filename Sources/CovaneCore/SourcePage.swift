@@ -174,8 +174,8 @@ public struct SourcePage: Sendable {
         }
     }
 
-    /// llvm-cov clamps a counter that wrapped around to `Int64.max` (see the plan's
-    /// D-b); printing it would only mislead.
+    /// llvm-cov clamps a counter that wrapped around to `Int64.max` (docs/DESIGN.md,
+    /// D2); printing it would only mislead.
     private static func countCell(_ count: UInt64?) -> String {
         guard let count else { return #"<td class="count"></td>"# }
         guard count < UInt64(Int64.max) else {

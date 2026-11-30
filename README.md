@@ -10,6 +10,8 @@ llvm-cov: SwiftPM and Xcode projects, clang C and C++, Rust through `cargo llvm-
 - A page per source file: a gutter stripe per code line (covered, partly covered,
   missed), hit counts, never-run regions underlined, a minimap of misses, and `n` / `p`
   to jump between them.
+- A test results page from JUnit XML: failures first with their messages, then every
+  suite folding out its cases.
 - Light and dark themes, usable at phone width, readable with scripts off.
 - Relative paths only, so the site can go to GitHub Pages or a CI artifact as is. No
   checkout path appears in it.
@@ -38,7 +40,7 @@ covane-0.1.0.artifactbundle/covane-0.1.0-macos/bin/covane
 Build an export, then the site. For a SwiftPM package:
 
 ```bash
-swift test --enable-code-coverage
+swift test --enable-code-coverage --xunit-output tests.xml
 ```
 
 ```bash
@@ -54,7 +56,8 @@ xcrun llvm-cov export "${objects[@]}" -instr-profile="$profile" \
 ```
 
 ```bash
-covane --export coverage.json --sources Sources --output site --summary summary.md
+covane --export coverage.json --sources Sources --output site --summary summary.md \
+    --junit tests.xml --junit tests-swift-testing.xml
 ```
 
 Options:
@@ -68,9 +71,13 @@ Options:
 - `--title <text>`: the site's name, in the index page's heading and every page's
   title. Defaults to `Coverage`.
 - `--commit <sha>`: show the commit in the headline.
-- `--tests <n> --failed <n> --skipped <n>`: show test counts in the headline (all three
-  or none). The headline then links to `tests.html` beside the index; Covane doesn't
-  write that page yet, so put your test results there.
+- `--junit <file>`: JUnit XML test results, as many as the run wrote. Covane writes
+  `tests.html` from them, with failures first and every suite folding out its cases,
+  and the headline shows the counts and links it. `swift test --xunit-output x.xml`
+  writes `x.xml` for XCTest and `x-swift-testing.xml` for Swift Testing; pass whichever
+  exist.
+- `--tests <n> --failed <n> --skipped <n>`: show test counts in the headline without a
+  results page (all three or none). Not together with `--junit`.
 
 The export and the sources must come from the same checkout: the command fails, naming
 the file, if a source file is shorter than its coverage reaches.
