@@ -1,0 +1,54 @@
+# A tag vX.Y.Z publishes release X.Y.Z: lint and tests first, then the universal
+# binary as a SwiftPM artifact bundle with its SHA-256 (scripts/package-release.sh).
+# Runs on the newest image only, which also gives the lint its swift-format version.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Release ${{ github.ref_name }}
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Toolchain
+        run: |
+          sw_vers
+          swift --version
+
+      - name: Lint (swift-format)
+        run: swift format lint --strict --recursive Package.swift Sources Tests
+
+      - name: Tests
+        run: swift test
+
+      - name: Package
+        run: scripts/package-release.sh "${GITHUB_REF_NAME#v}" build/release
+
+      - name: Check the binary
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          unzip -q "build/release/covane-$version.artifactbundle.zip" -d build/unpacked
+          binary="build/unpacked/covane-$version.artifactbundle/covane-$version-macos/bin/covane"
+          archs=$(lipo -archs "$binary")
+          [[ "$archs" == *arm64* && "$archs" == *x86_64* ]] || { echo "archs: $archs"; exit 1; }
+          # With no arguments the command prints its usage and exits 64.
+          usage=$("$binary" 2>&1 || true)
+          [[ "$usage" == *"usage: covane"* ]] || { echo "$usage"; exit 1; }
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" --title "Covane $version" --generate-notes \
+            "build/release/covane-$version.artifactbundle.zip" \
+            "build/release/covane-$version.artifactbundle.zip.sha256"

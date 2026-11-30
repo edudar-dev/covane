@@ -61,6 +61,9 @@ CI tests on macOS 15 and on the newest image, and lints with the newest image's
 swift-format; if your local swift-format disagrees with CI, CI is right. Never claim a
 check passed unless you ran it after your last edit.
 
+Changes to `scripts/package-release.sh` or the release workflow: also run the script
+and check the bundle it writes (`unzip`, `lipo -archs`, run the binary).
+
 ## Commits
 
 - Commit only when the maintainer says "commit"; push only when they say "push".
@@ -68,3 +71,4 @@ check passed unless you ran it after your last edit.
   and passing every check. Never commit failing or disabled tests.
 - Subject: short imperative, plain text, no emoji; then a body saying what and why.
 - Work on `main`. Never force-push or rewrite pushed history. Stage only your files.
+- Tagging a release publishes it: tag only when the maintainer says so.

@@ -16,6 +16,23 @@ llvm-cov: SwiftPM and Xcode projects, clang C and C++, Rust through `cargo llvm-
 - Line totals count each line once, so they differ slightly from `llvm-cov report`,
   which counts lines per function.
 
+## Installing
+
+Each release on GitHub has `covane-X.Y.Z.artifactbundle.zip`, with its SHA-256 in a
+`.sha256` file beside it. The binary inside runs on Apple silicon and Intel Macs:
+
+```bash
+shasum -a 256 -c covane-0.1.0.artifactbundle.zip.sha256
+```
+
+```bash
+unzip covane-0.1.0.artifactbundle.zip
+```
+
+```bash
+covane-0.1.0.artifactbundle/covane-0.1.0-macos/bin/covane
+```
+
 ## Usage
 
 Build an export, then the site. For a SwiftPM package:
@@ -73,6 +90,12 @@ swift build -c release
 ```bash
 swift test
 ```
+
+## Releasing
+
+Push a tag `vX.Y.Z` on `main`. The release workflow lints, tests, builds the bundle
+with `scripts/package-release.sh X.Y.Z build/release` and publishes it with its
+SHA-256. The script runs locally too.
 
 ## License
 
