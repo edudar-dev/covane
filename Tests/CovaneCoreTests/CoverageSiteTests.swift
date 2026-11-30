@@ -33,7 +33,8 @@ private func site(
     _ files: [(path: String, lastLine: Int)], sourcesRoot: String = "/checkout/Sources"
 ) throws -> CoverageSite {
     try CoverageSite(
-        export: export(files), sourcesRoot: sourcesRoot, tests: nil, commit: "abc1234",
+        export: export(files), sourcesRoot: sourcesRoot, title: "Kit coverage", tests: nil,
+        commit: "abc1234",
         readSource: readSource)
 }
 
@@ -95,5 +96,15 @@ private let bothFiles = [
 @Test func aMissingSourceFailsWithTheReadersError() {
     #expect(throws: MissingSource(path: "/checkout/Sources/App/Gone.swift")) {
         try site([(path: "/checkout/Sources/App/Gone.swift", lastLine: 1)])
+    }
+}
+
+@Test func theTitleReachesTheIndexAndEverySourcePage() throws {
+    let site = try site(bothFiles)
+
+    let pages = site.files.filter { $0.path.hasSuffix(".html") }
+    #expect(pages.count == bothFiles.count + 1)
+    for page in pages {
+        #expect(page.contents.contains("Kit coverage</title>"), "\(page.path)")
     }
 }

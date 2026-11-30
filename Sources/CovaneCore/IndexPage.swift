@@ -6,14 +6,17 @@ public struct IndexPage: Sendable {
     /// The JUnit page `scripts/test-report.sh` writes beside this one.
     static let testResultsPath = "tests.html"
 
+    private let title: String
     private let modules: [ModuleTotals]
     private let tests: TestCounts?
     private let commit: String?
 
     /// - Parameters:
+    ///   - title: the site's name, shown as given in the page's title and heading.
     ///   - tests: the run's test counts; nil leaves tests out of the headline.
     ///   - commit: the commit the report was built from, shown as given.
-    public init(files: [FileTotals], tests: TestCounts?, commit: String?) {
+    public init(title: String, files: [FileTotals], tests: TestCounts?, commit: String?) {
+        self.title = title
         self.modules = ModuleTotals.grouping(files)
         self.tests = tests
         self.commit = commit
@@ -26,12 +29,12 @@ public struct IndexPage: Sendable {
         <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Twin Panes coverage</title>
+        <title>\(escapingHTML(title))</title>
         <link rel="stylesheet" href="\(SiteStylesheet.fileName)">
         </head>
         <body class="index-page">
         <header class="page-header">
-        <h1>Twin Panes coverage</h1>
+        <h1>\(escapingHTML(title))</h1>
         \(headlineMarkup)
         </header>
         <main>

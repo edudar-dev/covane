@@ -4,15 +4,20 @@ import Foundation
 public struct SourcePage: Sendable {
     /// The file's path below `TwinPanesKit/Sources`, such as `BrowserKit/PathField.swift`.
     public let relativePath: String
+    private let siteTitle: String
     private let sourceLines: [Substring]
     private let coverage: [LineCoverage]
 
     /// - Parameters:
+    ///   - siteTitle: the site's name, shown as given after the path in the page's title.
     ///   - source: the file's text as it was when the tests ran.
     ///   - coverage: one entry per line of `source`, from `LineCoverage.lines(from:lineCount:)`
     ///     with `SourcePage.lineCount(of: source)`. Lines without an entry show as not code.
-    public init(relativePath: String, source: String, coverage: [LineCoverage]) {
+    public init(
+        relativePath: String, siteTitle: String, source: String, coverage: [LineCoverage]
+    ) {
         self.relativePath = relativePath
+        self.siteTitle = siteTitle
         self.sourceLines = Self.lines(of: source)
         self.coverage = coverage
     }
@@ -50,7 +55,7 @@ public struct SourcePage: Sendable {
             <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>\(path) · Twin Panes coverage</title>
+            <title>\(path) · \(escapingHTML(siteTitle))</title>
             <link rel="stylesheet" href="\(root)\(SiteStylesheet.fileName)">
             </head>
             <body class="source-page">

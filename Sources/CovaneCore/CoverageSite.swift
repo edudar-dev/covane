@@ -14,19 +14,22 @@ public struct CoverageSite: Sendable {
     /// - Parameters:
     ///   - sourcesRoot: the absolute folder every file in the export must sit under, such
     ///     as `<checkout>/TwinPanesKit/Sources`; pages are named relative to it.
+    ///   - title: the site's name, shown as given in the index heading and page titles.
     ///   - readSource: the text of the source file at an absolute path, as it was when
     ///     the tests ran.
     /// - Throws: `CoverageSiteError` when a file lies outside `sourcesRoot` or is shorter
     ///   than its coverage reaches, and whatever `readSource` throws.
     public init(
-        export: CoverageExport, sourcesRoot: String, tests: TestCounts?, commit: String?,
+        export: CoverageExport, sourcesRoot: String, title: String, tests: TestCounts?,
+        commit: String?,
         readSource: (String) throws -> String
     ) throws {
         let root = sourcesRoot.hasSuffix("/") ? sourcesRoot : sourcesRoot + "/"
         var files: [File] = []
         var totals: [FileTotals] = []
         for file in export.files {
-            let (page, lines) = try Self.sourcePage(of: file, root: root, readSource: readSource)
+            let (page, lines) = try Self.sourcePage(
+                of: file, root: root, title: title, readSource: readSource)
             files.append(File(path: page.sitePath, contents: page.html))
             totals.append(
                 FileTotals(relativePath: page.relativePath, lines: LineSummary(lines: lines)))
@@ -34,14 +37,15 @@ public struct CoverageSite: Sendable {
         files.append(
             File(
                 path: IndexPage.sitePath,
-                contents: IndexPage(files: totals, tests: tests, commit: commit).html))
+                contents: IndexPage(title: title, files: totals, tests: tests, commit: commit).html)
+        )
         files.append(File(path: SiteStylesheet.fileName, contents: SiteStylesheet.contents))
         self.files = files
         self.jobSummary = JobSummary(files: totals, tests: tests, commit: commit).markdown
     }
 
     private static func sourcePage(
-        of file: FileCoverage, root: String, readSource: (String) throws -> String
+        of file: FileCoverage, root: String, title: String, readSource: (String) throws -> String
     ) throws -> (SourcePage, [LineCoverage]) {
         guard file.path.hasPrefix(root) else {
             throw CoverageSiteError.outsideSources(path: file.path)
@@ -55,7 +59,8 @@ public struct CoverageSite: Sendable {
         }
         let lines = LineCoverage.lines(from: file.segments, lineCount: lineCount)
         let page = SourcePage(
-            relativePath: String(file.path.dropFirst(root.count)), source: source, coverage: lines)
+            relativePath: String(file.path.dropFirst(root.count)), siteTitle: title,
+            source: source, coverage: lines)
         return (page, lines)
     }
 }

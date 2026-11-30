@@ -48,6 +48,8 @@ Options:
 - `--output <folder>`: where the site goes. Files already there are overwritten, never
   deleted.
 - `--summary <file>`: write the Markdown summary there.
+- `--title <text>`: the site's name, in the index page's heading and every page's
+  title. Defaults to `Coverage`.
 - `--commit <sha>`: show the commit in the headline.
 - `--tests <n> --failed <n> --skipped <n>`: show test counts in the headline (all three
   or none).

@@ -34,7 +34,7 @@ do {
     let site = try CoverageSite(
         export: export,
         sourcesRoot: URL(fileURLWithPath: options.sourcesRoot).standardizedFileURL.path,
-        tests: options.tests, commit: options.commit
+        title: options.title, tests: options.tests, commit: options.commit
     ) { path in
         try String(contentsOfFile: path, encoding: .utf8)
     }

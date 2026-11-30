@@ -3,7 +3,8 @@ public struct ReportOptions: Sendable, Equatable {
     public static let usage = """
         usage: covane --export <llvm-cov export.json> --sources <sources folder>
                       --output <site folder> [--summary <summary.md>]
-                      [--commit <sha>] [--tests <n> --failed <n> --skipped <n>]
+                      [--title <text>] [--commit <sha>]
+                      [--tests <n> --failed <n> --skipped <n>]
         """
 
     public let exportPath: String
@@ -12,6 +13,8 @@ public struct ReportOptions: Sendable, Equatable {
     public let outputFolder: String
     /// Where to write the job summary's Markdown; nil writes none.
     public let summaryPath: String?
+    /// The site's name, in the index page's heading and every page's title.
+    public let title: String
     public let commit: String?
     public let tests: TestCounts?
 
@@ -40,12 +43,16 @@ public struct ReportOptions: Sendable, Equatable {
         sourcesRoot = try required("--sources")
         outputFolder = try required("--output")
         summaryPath = values["--summary"]
+        title = values["--title"] ?? Self.defaultTitle
         commit = values["--commit"]
         tests = try Self.testCounts(from: values)
     }
 
+    public static let defaultTitle = "Coverage"
+
     private static let options: Set = [
-        "--export", "--sources", "--output", "--summary", "--commit", "--tests", "--failed",
+        "--export", "--sources", "--output", "--summary", "--title", "--commit", "--tests",
+        "--failed",
         "--skipped",
     ]
 

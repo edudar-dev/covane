@@ -21,7 +21,7 @@ public struct JobSummary: Sendable {
             )
         }
         lines.append(
-            "Line coverage of `TwinPanesKit/Sources`: **\(total.percentText)** "
+            "Line coverage: **\(total.percentText)** "
                 + "(\(groupingDigits(total.covered)) of \(groupingDigits(total.count)) lines).")
         lines += [
             "", "| Module | Line coverage | Missed | Lines |", "| --- | ---: | ---: | ---: |",

@@ -4,7 +4,8 @@ import Testing
 
 @Test func theHeadlineShowsTotalsTestsAndCommit() {
     let html = IndexPage(
-        files: sampleFiles, tests: TestCounts(total: 905, failed: 2, skipped: 1), commit: "abc1234"
+        title: "Coverage", files: sampleFiles, tests: TestCounts(total: 905, failed: 2, skipped: 1),
+        commit: "abc1234"
     ).html
 
     #expect(html.contains(#"<span class="percent medium">76.4%</span> 107 of 140 lines"#))
@@ -14,14 +15,14 @@ import Testing
 }
 
 @Test func withoutTestCountsTheHeadlineLeavesTestsOut() {
-    let html = IndexPage(files: sampleFiles, tests: nil, commit: nil).html
+    let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil).html
 
     #expect(!html.contains("tests.html"))
     #expect(!html.contains("commit"))
 }
 
 @Test func eachModuleRowShowsItsBarPercentageAndCounts() {
-    let html = IndexPage(files: sampleFiles, tests: nil, commit: nil).html
+    let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil).html
 
     #expect(
         html.contains(
@@ -32,7 +33,7 @@ import Testing
 }
 
 @Test func eachFileRowLinksToItsSourcePage() {
-    let html = IndexPage(files: sampleFiles, tests: nil, commit: nil).html
+    let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil).html
 
     #expect(
         html.contains(
@@ -42,13 +43,14 @@ import Testing
 }
 
 @Test func theIndexLinksTheSharedStylesheetFromTheRoot() {
-    let html = IndexPage(files: sampleFiles, tests: nil, commit: nil).html
+    let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil).html
 
     #expect(html.contains(#"<link rel="stylesheet" href="report.css">"#))
 }
 
 @Test func namesAreEscaped() {
     let html = IndexPage(
+        title: "Coverage",
         files: [
             FileTotals(relativePath: "A&B/C<D>.swift", lines: LineSummary(count: 1, covered: 1))
         ],
@@ -70,7 +72,7 @@ import Testing
             ### Coverage at abc1234
 
             **905 tests**: 902 passed, 2 failed, 1 skipped.
-            Line coverage of `TwinPanesKit/Sources`: **76.4%** (107 of 140 lines).
+            Line coverage: **76.4%** (107 of 140 lines).
 
             | Module | Line coverage | Missed | Lines |
             | --- | ---: | ---: | ---: |
@@ -83,11 +85,11 @@ import Testing
 @Test func theJobSummaryLeavesOutWhatItWasNotGiven() {
     let markdown = JobSummary(files: sampleFiles, tests: nil, commit: nil).markdown
 
-    #expect(markdown.hasPrefix("### Coverage\n\nLine coverage of"))
+    #expect(markdown.hasPrefix("### Coverage\n\nLine coverage: "))
 }
 
 @Test func columnHeadersSortWorstFirstForNumbers() {
-    let html = IndexPage(files: sampleFiles, tests: nil, commit: nil).html
+    let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil).html
 
     #expect(html.contains(#"<button type="button" data-sort="name" data-first="ascending">"#))
     #expect(html.contains(#"<button type="button" data-sort="percent" data-first="ascending">"#))
@@ -96,7 +98,7 @@ import Testing
 }
 
 @Test func controlsThatNeedTheScriptStartHidden() {
-    let html = IndexPage(files: sampleFiles, tests: nil, commit: nil).html
+    let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil).html
 
     #expect(html.contains(#"<div class="toolbar" data-needs-script hidden>"#))
     #expect(html.contains(#"<div class="row columns" data-needs-script hidden>"#))
@@ -104,7 +106,7 @@ import Testing
 }
 
 @Test func theLegendStatesTheThresholds() {
-    let html = IndexPage(files: sampleFiles, tests: nil, commit: nil).html
+    let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil).html
 
     #expect(html.contains("90% and up"))
     #expect(html.contains("75% and up"))
@@ -112,10 +114,18 @@ import Testing
 }
 
 @Test func modulesSitInOneListTheScriptCanReorder() {
-    let html = IndexPage(files: sampleFiles, tests: nil, commit: nil).html
+    let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil).html
 
     let list = html.range(of: #"<div class="modules">"#)
     let firstModule = html.range(of: #"<details class="module""#)
     #expect(list != nil)
     #expect((list?.upperBound ?? html.endIndex) <= (firstModule?.lowerBound ?? html.startIndex))
+}
+
+@Test func theTitleNamesThePageAndItsHeading() {
+    let html = IndexPage(title: "Kit & Tools coverage", files: sampleFiles, tests: nil, commit: nil)
+        .html
+
+    #expect(html.contains("<title>Kit &amp; Tools coverage</title>"))
+    #expect(html.contains("<h1>Kit &amp; Tools coverage</h1>"))
 }

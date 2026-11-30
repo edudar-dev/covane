@@ -15,7 +15,7 @@ private func page(
 )
     -> SourcePage
 {
-    SourcePage(relativePath: path, source: source, coverage: coverage)
+    SourcePage(relativePath: path, siteTitle: "Coverage", source: source, coverage: coverage)
 }
 
 @Test func thePageGoesUnderCoverageWithAnHTMLSuffix() {
@@ -176,4 +176,11 @@ private func page(
     let html = page("x\n", [LineCoverage(state: .covered, count: 1)]).html
 
     #expect(!html.contains(#"class="minimap""#))
+}
+
+@Test func thePageTitleIsThePathThenTheSiteTitle() {
+    let page = SourcePage(
+        relativePath: "Kit/File.swift", siteTitle: "Kit & Tools coverage", source: "", coverage: [])
+
+    #expect(page.html.contains("<title>Kit/File.swift · Kit &amp; Tools coverage</title>"))
 }

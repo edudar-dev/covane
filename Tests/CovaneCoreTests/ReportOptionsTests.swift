@@ -10,6 +10,7 @@ private let required = ["--export", "e.json", "--sources", "src", "--output", "s
     #expect(options.sourcesRoot == "src")
     #expect(options.outputFolder == "site")
     #expect(options.summaryPath == nil)
+    #expect(options.title == "Coverage")
     #expect(options.commit == nil)
     #expect(options.tests == nil)
 }
@@ -17,9 +18,10 @@ private let required = ["--export", "e.json", "--sources", "src", "--output", "s
 @Test func readsTheOptionalOnesInAnyOrder() throws {
     let options = try ReportOptions(
         arguments: ["--commit", "abc1234", "--skipped", "1", "--summary", "summary.md"] + required
-            + ["--failed", "2", "--tests", "905"])
+            + ["--failed", "2", "--title", "Kit coverage", "--tests", "905"])
 
     #expect(options.summaryPath == "summary.md")
+    #expect(options.title == "Kit coverage")
     #expect(options.commit == "abc1234")
     #expect(options.tests == TestCounts(total: 905, failed: 2, skipped: 1))
 }
