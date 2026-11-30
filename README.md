@@ -1,0 +1,74 @@
+# Covane
+
+Covane turns the JSON from `llvm-cov export` into a static HTML coverage report and a
+Markdown summary for CI job pages. It works for any project whose coverage comes from
+llvm-cov: SwiftPM and Xcode projects, clang C and C++, Rust through `cargo llvm-cov`.
+
+- An index with one row per module (the first folder under the sources folder), each
+  folding out its files: a bar, line coverage, missed and total lines. Columns sort, and
+  a filter finds files by path.
+- A page per source file: a gutter stripe per code line (covered, partly covered,
+  missed), hit counts, never-run regions underlined, a minimap of misses, and `n` / `p`
+  to jump between them.
+- Light and dark themes, usable at phone width, readable with scripts off.
+- Relative paths only, so the site can go to GitHub Pages or a CI artifact as is. No
+  checkout path appears in it.
+- Line totals count each line once, so they differ slightly from `llvm-cov report`,
+  which counts lines per function.
+
+## Usage
+
+Build an export, then the site. For a SwiftPM package:
+
+```bash
+swift test --enable-code-coverage
+```
+
+```bash
+bin=$(swift build --show-bin-path)
+profile="$(dirname "$(swift test --show-codecov-path)")/default.profdata"
+objects=()
+for bundle in "$bin"/*Tests.xctest; do
+    name=$(basename "$bundle" .xctest)
+    objects+=(-object "$bundle/Contents/MacOS/$name")
+done
+xcrun llvm-cov export "${objects[@]}" -instr-profile="$profile" \
+    -ignore-filename-regex='(/Tests/|/\.build/)' -skip-functions > coverage.json
+```
+
+```bash
+coverage-report --export coverage.json --sources Sources --output site --summary summary.md
+```
+
+Options:
+
+- `--export <file>`: the `llvm-cov export` JSON (format version 3).
+- `--sources <folder>`: the folder every covered file sits under; pages are named
+  relative to it.
+- `--output <folder>`: where the site goes. Files already there are overwritten, never
+  deleted.
+- `--summary <file>`: write the Markdown summary there.
+- `--commit <sha>`: show the commit in the headline.
+- `--tests <n> --failed <n> --skipped <n>`: show test counts in the headline (all three
+  or none).
+
+The export and the sources must come from the same checkout: the command fails, naming
+the file, if a source file is shorter than its coverage reaches.
+
+Exit status: 0 on success, 64 for bad arguments, 1 for anything else.
+
+## Building
+
+Swift 6 and macOS 15 or later:
+
+```bash
+swift build -c release
+```
+
+```bash
+swift test
+```
+
+## License
+
+Apache 2.0; see [LICENSE](LICENSE).

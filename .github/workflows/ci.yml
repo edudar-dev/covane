@@ -1,0 +1,48 @@
+# Lint on the newest image, so formatting rules come from one swift-format version.
+# Tests on the oldest supported macOS (the package's deployment target) and the newest.
+# GitHub serves macOS 27 as the `xcode-27` image; there is no `macos-27` label.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: macOS ${{ matrix.macos }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - macos: "15"
+            runner: macos-15
+          - macos: "27"
+            runner: xcode-27
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Toolchain
+        run: |
+          sw_vers
+          swift --version
+
+      - name: Lint (swift-format)
+        if: matrix.macos == '27'
+        run: swift format lint --strict --recursive Package.swift Sources Tests
+
+      - name: Tests
+        run: swift test
+
+      - name: Build for x86_64
+        run: swift build --triple x86_64-apple-macosx15.0
