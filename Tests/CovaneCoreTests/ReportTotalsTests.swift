@@ -1,6 +1,6 @@
 import Testing
 
-@testable import CoverageReport
+@testable import CovaneCore
 
 /// Two modules, files out of order, one file with no code.
 let sampleFiles = [

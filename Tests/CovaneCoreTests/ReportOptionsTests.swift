@@ -1,4 +1,4 @@
-import CoverageReport
+import CovaneCore
 import Testing
 
 private let required = ["--export", "e.json", "--sources", "src", "--output", "site"]

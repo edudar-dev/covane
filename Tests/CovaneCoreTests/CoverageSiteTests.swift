@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import CoverageReport
+@testable import CovaneCore
 
 private struct MissingSource: Error, Equatable {
     let path: String

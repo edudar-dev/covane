@@ -22,7 +22,7 @@ Background: [README.md](README.md) (what Covane does and how to run it).
 2. **Names say what things mean**, not their type or role in the code. Booleans read
    as facts (`isCovered`).
 3. **One responsibility per unit.** A function either decides or does the detail.
-4. **Dependencies point inward.** The `CoverageReport` library takes values and
+4. **Dependencies point inward.** The `CovaneCore` library takes values and
    closures and does no file I/O; the command reads and writes files.
 5. **No speculative abstraction.** A protocol or generic needs a second
    implementation or a test double now. Duplicate twice before extracting a helper.

@@ -1,18 +1,18 @@
 // swift-tools-version: 6.0
-// CoverageReport: turns `llvm-cov export` JSON into the HTML coverage pages that CI
-// publishes (docs/plans/coverage-report.md). CI tooling only; the app never links it.
+// Covane: turns `llvm-cov export` JSON into a static HTML coverage site and a Markdown
+// summary. The library holds the logic; the `covane` command only reads and writes files.
 
 import PackageDescription
 
 let package = Package(
-    name: "CoverageReport",
+    name: "Covane",
     platforms: [.macOS(.v15)],
     targets: [
-        .target(name: "CoverageReport"),
-        .executableTarget(name: "coverage-report", dependencies: ["CoverageReport"]),
+        .target(name: "CovaneCore"),
+        .executableTarget(name: "covane", dependencies: ["CovaneCore"]),
         .testTarget(
-            name: "CoverageReportTests",
-            dependencies: ["CoverageReport"],
+            name: "CovaneCoreTests",
+            dependencies: ["CovaneCore"],
             resources: [.copy("Fixtures")]
         ),
     ]

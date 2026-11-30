@@ -1,9 +1,9 @@
-// coverage-report: writes the coverage site and the job summary for one llvm-cov export.
-// The logic lives in the CoverageReport library; this file only reads and writes files.
+// covane: writes the coverage site and the job summary for one llvm-cov export.
+// The logic lives in the CovaneCore library; this file only reads and writes files.
 // Exit status: 0 on success, 64 (EX_USAGE) for bad arguments, 1 for anything else.
 // Files already in the output folder are overwritten, never deleted.
 
-import CoverageReport
+import CovaneCore
 import Foundation
 
 func fail(_ message: String, status: Int32) -> Never {
@@ -25,7 +25,7 @@ let options: ReportOptions
 do {
     options = try ReportOptions(arguments: Array(CommandLine.arguments.dropFirst()))
 } catch {
-    fail("coverage-report: \(error)\n\(ReportOptions.usage)", status: 64)
+    fail("covane: \(error)\n\(ReportOptions.usage)", status: 64)
 }
 
 do {
@@ -50,5 +50,5 @@ do {
     }
     print("Wrote \(site.files.count) files to \(options.outputFolder)")
 } catch {
-    fail("coverage-report: \(message(for: error))", status: 1)
+    fail("covane: \(message(for: error))", status: 1)
 }

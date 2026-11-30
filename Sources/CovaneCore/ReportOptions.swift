@@ -1,9 +1,9 @@
-/// What the `coverage-report` command was asked to do, read from its arguments.
+/// What the `covane` command was asked to do, read from its arguments.
 public struct ReportOptions: Sendable, Equatable {
     public static let usage = """
-        usage: coverage-report --export <llvm-cov export.json> --sources <sources folder>
-                               --output <site folder> [--summary <summary.md>]
-                               [--commit <sha>] [--tests <n> --failed <n> --skipped <n>]
+        usage: covane --export <llvm-cov export.json> --sources <sources folder>
+                      --output <site folder> [--summary <summary.md>]
+                      [--commit <sha>] [--tests <n> --failed <n> --skipped <n>]
         """
 
     public let exportPath: String

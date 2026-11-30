@@ -37,7 +37,7 @@ xcrun llvm-cov export "${objects[@]}" -instr-profile="$profile" \
 ```
 
 ```bash
-coverage-report --export coverage.json --sources Sources --output site --summary summary.md
+covane --export coverage.json --sources Sources --output site --summary summary.md
 ```
 
 Options:

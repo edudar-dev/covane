@@ -1,4 +1,4 @@
-import CoverageReport
+import CovaneCore
 import Foundation
 import Testing
 

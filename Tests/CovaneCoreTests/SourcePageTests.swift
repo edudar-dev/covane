@@ -1,6 +1,6 @@
 import Testing
 
-@testable import CoverageReport
+@testable import CovaneCore
 
 /// The markup of line `number`, from its `<tr>` to its `</tr>`.
 private func row(_ number: Int, of page: SourcePage) throws -> Substring {

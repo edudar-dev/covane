@@ -1,4 +1,4 @@
-import CoverageReport
+import CovaneCore
 import Testing
 
 /// A segment where a region ends and no enclosing region resumes.

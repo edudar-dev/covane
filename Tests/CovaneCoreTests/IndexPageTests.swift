@@ -1,6 +1,6 @@
 import Testing
 
-@testable import CoverageReport
+@testable import CovaneCore
 
 @Test func theHeadlineShowsTotalsTestsAndCommit() {
     let html = IndexPage(
