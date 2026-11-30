@@ -1,0 +1,82 @@
+import CovaneCore
+import Foundation
+import Testing
+
+private func fixture() throws -> TestResults {
+    let url = try #require(Bundle.module.url(forResource: "Fixtures/junit", withExtension: "xml"))
+    return try TestResults(junitXML: Data(contentsOf: url))
+}
+
+/// The fixture's case at `index`, failing the test instead of trapping when it's absent.
+private func fixtureCase(_ index: Int) throws -> TestResults.TestCase {
+    let cases = try fixture().cases
+    try #require(cases.indices.contains(index))
+    return cases[index]
+}
+
+private func results(_ xml: String) throws -> TestResults {
+    try TestResults(junitXML: Data(xml.utf8))
+}
+
+@Test func countsEveryOutcome() throws {
+    #expect(try fixture().counts == TestCounts(total: 5, failed: 2, skipped: 1))
+}
+
+@Test func readsEachCaseInOrder() throws {
+    let cases = try fixture().cases
+
+    #expect(
+        cases.map(\.name) == [
+            "joinsComponents()", "rejectsEmpty()", "crashes()", "onlyOnLinux()", "focuses()",
+        ])
+    #expect(
+        try fixtureCase(0)
+            == TestResults.TestCase(
+                suite: "KitTests.PathTests", name: "joinsComponents()", seconds: 0.002,
+                outcome: .passed))
+}
+
+@Test func aFailureKeepsItsMessageAndText() throws {
+    #expect(
+        try fixtureCase(1).outcome
+            == .failed(
+                message: #"Expectation failed: (path → "") != "/""#, details: "PathTests.swift:12"))
+}
+
+@Test func anErrorCountsAsAFailure() throws {
+    let crash = try fixtureCase(2)
+
+    #expect(crash.outcome == .failed(message: "Caught error: timedOut", details: ""))
+    #expect(crash.seconds == nil)
+}
+
+@Test func aSkippedCaseKeepsItsMessage() throws {
+    #expect(try fixtureCase(3).outcome == .skipped(message: "Needs Linux"))
+}
+
+@Test func aSingleSuiteRootNamesCasesWithoutAClass() throws {
+    let cases = try results(#"<testsuite name="Kit"><testcase name="a()"/></testsuite>"#).cases
+
+    #expect(
+        cases == [TestResults.TestCase(suite: "Kit", name: "a()", seconds: nil, outcome: .passed)])
+}
+
+@Test func mergingKeepsTheCasesOfEveryRun() throws {
+    let other = try results(#"<testsuite name="Kit"><testcase name="a()"/></testsuite>"#)
+    let merged = TestResults(merging: [try fixture(), other])
+
+    #expect(merged.counts == TestCounts(total: 6, failed: 2, skipped: 1))
+    #expect(merged.cases.last?.name == "a()")
+}
+
+@Test func rejectsMalformedXML() {
+    #expect(throws: TestResultsError.malformedXML(line: 1, column: 37)) {
+        try results("<testsuites><testsuite></testsuites>")
+    }
+}
+
+@Test func rejectsXMLThatIsNotJUnit() {
+    #expect(throws: TestResultsError.notJUnit(root: "html")) {
+        try results("<html></html>")
+    }
+}

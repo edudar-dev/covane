@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="TestResults" errors="1" tests="5" failures="1" skipped="1" time="0.01">
+    <testcase classname="KitTests.PathTests" name="joinsComponents()" time="0.002" />
+    <testcase classname="KitTests.PathTests" name="rejectsEmpty()" time="0.003">
+      <failure message="Expectation failed: (path → &quot;&quot;) != &quot;/&quot;">PathTests.swift:12</failure>
+    </testcase>
+    <testcase classname="KitTests.FieldTests" name="crashes()">
+      <error message="Caught error: timedOut" />
+    </testcase>
+    <testcase classname="KitTests.FieldTests" name="onlyOnLinux()" time="0">
+      <skipped message="Needs Linux" />
+    </testcase>
+    <testcase classname="KitTests.FieldTests" name="focuses()" time="0.001" />
+  </testsuite>
+</testsuites>

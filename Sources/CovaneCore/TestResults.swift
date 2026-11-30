@@ -1,0 +1,151 @@
+import Foundation
+
+/// The test cases of one run, read from JUnit XML such as `swift test --xunit-output`
+/// writes. Values only; reading the files is the command's job.
+public struct TestResults: Sendable, Equatable {
+    public struct TestCase: Sendable, Equatable {
+        /// The case's `classname`, or its suite's name when it has none.
+        public let suite: String
+        public let name: String
+        /// Nil when the XML gives no time.
+        public let seconds: Double?
+        public let outcome: Outcome
+
+        public init(suite: String, name: String, seconds: Double?, outcome: Outcome) {
+            self.suite = suite
+            self.name = name
+            self.seconds = seconds
+            self.outcome = outcome
+        }
+    }
+
+    public enum Outcome: Sendable, Equatable {
+        case passed
+        /// A `<failure>` or an `<error>`: its `message` attribute and its text.
+        case failed(message: String, details: String)
+        case skipped(message: String)
+    }
+
+    /// In document order.
+    public let cases: [TestCase]
+
+    /// - Throws: `TestResultsError` when the data isn't well-formed XML or its root is
+    ///   neither `<testsuites>` nor `<testsuite>`.
+    public init(junitXML: Data) throws {
+        let reader = JUnitReader()
+        let parser = XMLParser(data: junitXML)
+        parser.delegate = reader
+        let isWellFormed = parser.parse()
+        // The reader aborts on a foreign root, which the parser reports as a failure too.
+        if let root = reader.root, !JUnitReader.roots.contains(root) {
+            throw TestResultsError.notJUnit(root: root)
+        }
+        guard isWellFormed else {
+            throw TestResultsError.malformedXML(
+                line: parser.lineNumber, column: parser.columnNumber)
+        }
+        cases = reader.cases
+    }
+
+    /// The cases of several runs, such as the XCTest and Swift Testing files of one
+    /// `swift test`, in the order given.
+    public init(merging results: [TestResults]) {
+        cases = results.flatMap(\.cases)
+    }
+
+    public var counts: TestCounts {
+        var failed = 0
+        var skipped = 0
+        for testCase in cases {
+            switch testCase.outcome {
+            case .passed: break
+            case .failed: failed += 1
+            case .skipped: skipped += 1
+            }
+        }
+        return TestCounts(total: cases.count, failed: failed, skipped: skipped)
+    }
+}
+
+public enum TestResultsError: Error, Equatable {
+    case malformedXML(line: Int, column: Int)
+    case notJUnit(root: String)
+}
+
+/// Collects cases as `XMLParser` walks the document. A case is passed unless a
+/// `<failure>`, `<error>` or `<skipped>` inside it says otherwise; other elements, such
+/// as `<system-out>`, are ignored.
+private final class JUnitReader: NSObject, XMLParserDelegate {
+    static let roots: Set = ["testsuites", "testsuite"]
+
+    private(set) var root: String?
+    private(set) var cases: [TestResults.TestCase] = []
+
+    private var suiteNames: [String] = []
+    private var openCase: (suite: String, name: String, seconds: Double?)?
+    private var outcome = TestResults.Outcome.passed
+    /// The `message` of the open `<failure>` or `<error>` and the text read so far.
+    private var openFailure: (message: String, text: String)?
+
+    func parser(
+        _ parser: XMLParser, didStartElement element: String, namespaceURI: String?,
+        qualifiedName: String?, attributes: [String: String] = [:]
+    ) {
+        if root == nil {
+            root = element
+            guard Self.roots.contains(element) else {
+                parser.abortParsing()
+                return
+            }
+        }
+        switch element {
+        case "testsuite":
+            suiteNames.append(attributes["name"] ?? "")
+        case "testcase":
+            openCase = (
+                suite: attributes["classname"] ?? suiteNames.last ?? "",
+                name: attributes["name"] ?? "",
+                seconds: attributes["time"].flatMap(Double.init)
+            )
+            outcome = .passed
+        case "failure",
+            "error" where openCase != nil:
+            openFailure = (message: attributes["message"] ?? "", text: "")
+        case "skipped" where openCase != nil:
+            outcome = .skipped(message: attributes["message"] ?? "")
+        default:
+            break
+        }
+    }
+
+    func parser(_ parser: XMLParser, foundCharacters string: String) {
+        openFailure?.text += string
+    }
+
+    func parser(
+        _ parser: XMLParser, didEndElement element: String, namespaceURI: String?,
+        qualifiedName: String?
+    ) {
+        switch element {
+        case "testsuite":
+            suiteNames.removeLast()
+        case "failure", "error":
+            if let failure = openFailure {
+                outcome = .failed(
+                    message: failure.message,
+                    details: failure.text.trimmingCharacters(in: .whitespacesAndNewlines))
+            }
+            openFailure = nil
+        case "testcase":
+            if let testCase = openCase {
+                cases.append(
+                    TestResults.TestCase(
+                        suite: testCase.suite, name: testCase.name, seconds: testCase.seconds,
+                        outcome: outcome))
+            }
+            openCase = nil
+        default:
+            break
+        }
+    }
+}
