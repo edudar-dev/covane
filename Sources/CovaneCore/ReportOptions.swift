@@ -4,7 +4,7 @@ public struct ReportOptions: Sendable, Equatable {
         usage: covane --export <llvm-cov export.json> --sources <sources folder>
                       --output <site folder> [--summary <summary.md>]
                       [--title <text>] [--commit <sha>]
-                      [--tests <n> --failed <n> --skipped <n>]
+                      [--junit <file>]... | [--tests <n> --failed <n> --skipped <n>]
         """
 
     public let exportPath: String
@@ -17,12 +17,15 @@ public struct ReportOptions: Sendable, Equatable {
     public let title: String
     public let commit: String?
     public let tests: TestCounts?
+    /// JUnit XML files to read the test results from, in the order given.
+    public let junitPaths: [String]
 
     /// - Throws: `ReportOptionsError` for an unknown option, an option without its
     ///   value, a missing required option, a count that isn't a whole number, or only
-    ///   some of the three test counts.
+    ///   some of the three test counts, or JUnit files together with test counts.
     public init(arguments: [String]) throws {
         var values: [String: String] = [:]
+        var junitPaths: [String] = []
         var index = arguments.startIndex
         while index < arguments.endIndex {
             let option = arguments[index]
@@ -32,7 +35,11 @@ public struct ReportOptions: Sendable, Equatable {
             guard index + 1 < arguments.endIndex else {
                 throw ReportOptionsError.missingValue(option: option)
             }
-            values[option] = arguments[index + 1]
+            if option == "--junit" {
+                junitPaths.append(arguments[index + 1])
+            } else {
+                values[option] = arguments[index + 1]
+            }
             index += 2
         }
         func required(_ option: String) throws -> String {
@@ -46,13 +53,17 @@ public struct ReportOptions: Sendable, Equatable {
         title = values["--title"] ?? Self.defaultTitle
         commit = values["--commit"]
         tests = try Self.testCounts(from: values)
+        guard junitPaths.isEmpty || tests == nil else {
+            throw ReportOptionsError.junitWithTestCounts
+        }
+        self.junitPaths = junitPaths
     }
 
     public static let defaultTitle = "Coverage"
 
     private static let options: Set = [
         "--export", "--sources", "--output", "--summary", "--title", "--commit", "--tests",
-        "--failed",
+        "--failed", "--junit",
         "--skipped",
     ]
 
@@ -82,6 +93,8 @@ public enum ReportOptionsError: Error, Equatable {
     case notACount(option: String, value: String)
     /// `--tests`, `--failed` and `--skipped` come together or not at all.
     case partialTestCounts
+    /// JUnit files carry the counts, so the two can't both be given.
+    case junitWithTestCounts
 }
 
 extension ReportOptionsError: CustomStringConvertible {
@@ -92,6 +105,7 @@ extension ReportOptionsError: CustomStringConvertible {
         case .missingOption(let option): "\(option) is required."
         case .notACount(let option, let value): "\(option) takes a whole number, not \"\(value)\"."
         case .partialTestCounts: "--tests, --failed and --skipped go together."
+        case .junitWithTestCounts: "--junit replaces --tests, --failed and --skipped."
         }
     }
 }
@@ -104,6 +118,16 @@ extension CoverageSiteError: CustomStringConvertible {
         case .sourceChanged(let path, let sourceLines, let coveredLine):
             "\(path) has \(sourceLines) lines but its coverage reaches line \(coveredLine): "
                 + "the export and the sources come from different builds."
+        }
+    }
+}
+
+extension TestResultsError: CustomStringConvertible {
+    public var description: String {
+        switch self {
+        case .malformedXML(let line, let column):
+            "Not well-formed XML (line \(line), column \(column))."
+        case .notJUnit(let root): "Not JUnit XML: the root element is <\(root)>."
         }
     }
 }

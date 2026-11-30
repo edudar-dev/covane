@@ -15,12 +15,13 @@ public struct CoverageSite: Sendable {
     ///   - sourcesRoot: the absolute folder every file in the export must sit under, such
     ///     as `<checkout>/Sources`; pages are named relative to it.
     ///   - title: the site's name, shown as given in the index heading and page titles.
+    ///   - tests: the run's tests; with results, the site gets `tests.html` too.
     ///   - readSource: the text of the source file at an absolute path, as it was when
     ///     the tests ran.
     /// - Throws: `CoverageSiteError` when a file lies outside `sourcesRoot` or is shorter
     ///   than its coverage reaches, and whatever `readSource` throws.
     public init(
-        export: CoverageExport, sourcesRoot: String, title: String, tests: TestCounts?,
+        export: CoverageExport, sourcesRoot: String, title: String, tests: TestRun?,
         commit: String?,
         readSource: (String) throws -> String
     ) throws {
@@ -40,8 +41,14 @@ public struct CoverageSite: Sendable {
                 contents: IndexPage(title: title, files: totals, tests: tests, commit: commit).html)
         )
         files.append(File(path: SiteStylesheet.fileName, contents: SiteStylesheet.contents))
+        if case .results(let results) = tests {
+            files.append(
+                File(
+                    path: TestsPage.sitePath,
+                    contents: TestsPage(title: title, results: results).html))
+        }
         self.files = files
-        self.jobSummary = JobSummary(files: totals, tests: tests, commit: commit).markdown
+        self.jobSummary = JobSummary(files: totals, tests: tests?.counts, commit: commit).markdown
     }
 
     private static func sourcePage(

@@ -13,6 +13,7 @@ private let required = ["--export", "e.json", "--sources", "src", "--output", "s
     #expect(options.title == "Coverage")
     #expect(options.commit == nil)
     #expect(options.tests == nil)
+    #expect(options.junitPaths == [])
 }
 
 @Test func readsTheOptionalOnesInAnyOrder() throws {
@@ -57,6 +58,22 @@ private let required = ["--export", "e.json", "--sources", "src", "--output", "s
     }
 }
 
+@Test func collectsEveryJUnitFile() throws {
+    let options = try ReportOptions(
+        arguments: required + ["--junit", "x.xml", "--junit", "x-swift-testing.xml"])
+
+    #expect(options.junitPaths == ["x.xml", "x-swift-testing.xml"])
+}
+
+@Test func rejectsJUnitTogetherWithTestCounts() {
+    #expect(throws: ReportOptionsError.junitWithTestCounts) {
+        try ReportOptions(
+            arguments: required + [
+                "--junit", "x.xml", "--tests", "3", "--failed", "0", "--skipped", "0",
+            ])
+    }
+}
+
 @Test func errorsReadAsSentences() {
     #expect(ReportOptionsError.missingOption("--sources").description == "--sources is required.")
     #expect(
@@ -67,4 +84,7 @@ private let required = ["--export", "e.json", "--sources", "src", "--output", "s
     #expect(
         CoverageExportError.unsupportedFormat(type: "x", version: "2.0")
             .description == "Not an llvm-cov export of format 3 (type x, version 2.0).")
+    #expect(
+        TestResultsError.malformedXML(line: 3, column: 7).description
+            == "Not well-formed XML (line 3, column 7).")
 }

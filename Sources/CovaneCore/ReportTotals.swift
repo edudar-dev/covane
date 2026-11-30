@@ -37,6 +37,20 @@ public struct ModuleTotals: Sendable, Equatable {
 }
 
 /// How a test run ended, from its JUnit results.
+/// What the caller knows about the run's tests: only the counts, or every case, which
+/// also gives the site a test results page.
+public enum TestRun: Sendable, Equatable {
+    case counts(TestCounts)
+    case results(TestResults)
+
+    public var counts: TestCounts {
+        switch self {
+        case .counts(let counts): counts
+        case .results(let results): results.counts
+        }
+    }
+}
+
 public struct TestCounts: Sendable, Equatable {
     public let total: Int
     public let failed: Int

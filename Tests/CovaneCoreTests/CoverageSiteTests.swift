@@ -30,10 +30,11 @@ private func readSource(_ path: String) throws -> String {
 }
 
 private func site(
-    _ files: [(path: String, lastLine: Int)], sourcesRoot: String = "/checkout/Sources"
+    _ files: [(path: String, lastLine: Int)], sourcesRoot: String = "/checkout/Sources",
+    tests: TestRun? = nil
 ) throws -> CoverageSite {
     try CoverageSite(
-        export: export(files), sourcesRoot: sourcesRoot, title: "Kit coverage", tests: nil,
+        export: export(files), sourcesRoot: sourcesRoot, title: "Kit coverage", tests: tests,
         commit: "abc1234",
         readSource: readSource)
 }
@@ -107,4 +108,26 @@ private let bothFiles = [
     for page in pages {
         #expect(page.contents.contains("Kit coverage</title>"), "\(page.path)")
     }
+}
+
+@Test func testResultsAddTheTestsPageAndTheIndexLinksIt() throws {
+    let results = TestResults(cases: [
+        TestResults.TestCase(suite: "KitTests", name: "a()", seconds: nil, outcome: .passed)
+    ])
+    let site = try site(bothFiles, tests: .results(results))
+
+    let tests = try #require(site.files.first { $0.path == "tests.html" })
+    #expect(tests.contents == TestsPage(title: "Kit coverage", results: results).html)
+    let index = try #require(site.files.first { $0.path == "index.html" })
+    #expect(index.contents.contains(#"<a href="tests.html">Test results</a>"#))
+    #expect(site.jobSummary.contains("**1 tests**"))
+}
+
+@Test func testCountsAloneWriteNoTestsPageAndNoLink() throws {
+    let site = try site(bothFiles, tests: .counts(TestCounts(total: 3, failed: 0, skipped: 0)))
+
+    #expect(!site.files.contains { $0.path == "tests.html" })
+    let index = try #require(site.files.first { $0.path == "index.html" })
+    #expect(index.contents.contains("3 tests: 3 passed"))
+    #expect(!index.contents.contains("tests.html"))
 }

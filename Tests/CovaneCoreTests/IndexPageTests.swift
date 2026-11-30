@@ -4,14 +4,28 @@ import Testing
 
 @Test func theHeadlineShowsTotalsTestsAndCommit() {
     let html = IndexPage(
-        title: "Coverage", files: sampleFiles, tests: TestCounts(total: 905, failed: 2, skipped: 1),
-        commit: "abc1234"
+        title: "Coverage", files: sampleFiles,
+        tests: .counts(TestCounts(total: 905, failed: 2, skipped: 1)), commit: "abc1234"
     ).html
 
     #expect(html.contains(#"<span class="percent medium">76.4%</span> 107 of 140 lines"#))
     #expect(html.contains("905 tests: 902 passed, 2 failed, 1 skipped"))
-    #expect(html.contains(#"<a href="tests.html">Test results</a>"#))
+    #expect(!html.contains("tests.html"))
     #expect(html.contains("commit abc1234"))
+}
+
+@Test func testResultsAddALinkToTheirPage() {
+    let results = TestResults(cases: [
+        TestResults.TestCase(suite: "KitTests", name: "a()", seconds: nil, outcome: .passed)
+    ])
+    let html = IndexPage(
+        title: "Coverage", files: sampleFiles, tests: .results(results), commit: nil
+    )
+    .html
+
+    #expect(
+        html.contains(
+            #"1 tests: 1 passed, 0 failed, 0 skipped · <a href="tests.html">Test results</a>"#))
 }
 
 @Test func withoutTestCountsTheHeadlineLeavesTestsOut() {

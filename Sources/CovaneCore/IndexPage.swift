@@ -3,20 +3,17 @@ import Foundation
 /// The site's front page: the run's headline and every module, each folding out its files.
 public struct IndexPage: Sendable {
     public static let sitePath = "index.html"
-    /// The test results page the headline links to; the caller writes it beside this one
-    /// (docs/DESIGN.md, D3).
-    static let testResultsPath = "tests.html"
-
     private let title: String
     private let modules: [ModuleTotals]
-    private let tests: TestCounts?
+    private let tests: TestRun?
     private let commit: String?
 
     /// - Parameters:
     ///   - title: the site's name, shown as given in the page's title and heading.
-    ///   - tests: the run's test counts; nil leaves tests out of the headline.
+    ///   - tests: the run's tests; nil leaves them out of the headline. With results, the
+    ///     headline links the test results page beside this one.
     ///   - commit: the commit the report was built from, shown as given.
-    public init(title: String, files: [FileTotals], tests: TestCounts?, commit: String?) {
+    public init(title: String, files: [FileTotals], tests: TestRun?, commit: String?) {
         self.title = title
         self.modules = ModuleTotals.grouping(files)
         self.tests = tests
@@ -67,11 +64,14 @@ public struct IndexPage: Sendable {
                 + "\(groupingDigits(total.covered)) of \(groupingDigits(total.count)) lines"
         ]
         if let tests {
+            let counts = tests.counts
             parts.append(
-                "\(groupingDigits(tests.total)) tests: \(groupingDigits(tests.passed)) passed, "
-                    + "\(groupingDigits(tests.failed)) failed, \(groupingDigits(tests.skipped)) skipped"
+                "\(groupingDigits(counts.total)) tests: \(groupingDigits(counts.passed)) passed, "
+                    + "\(groupingDigits(counts.failed)) failed, \(groupingDigits(counts.skipped)) skipped"
             )
-            parts.append(#"<a href="\#(Self.testResultsPath)">Test results</a>"#)
+            if case .results = tests {
+                parts.append(#"<a href="\#(TestsPage.sitePath)">Test results</a>"#)
+            }
         }
         if let commit {
             parts.append("commit \(escapingHTML(commit))")

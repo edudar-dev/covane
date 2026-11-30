@@ -17,6 +17,7 @@ func message(for error: any Error) -> String {
     switch error {
     case let error as CoverageSiteError: error.description
     case let error as CoverageExportError: error.description
+    case let error as TestResultsError: error.description
     default: error.localizedDescription
     }
 }
@@ -28,13 +29,28 @@ do {
     fail("covane: \(error)\n\(ReportOptions.usage)", status: 64)
 }
 
+/// The run's tests as the options give them: JUnit files read and merged, or the counts.
+func testRun(_ options: ReportOptions) throws -> TestRun? {
+    guard !options.junitPaths.isEmpty else {
+        return options.tests.map(TestRun.counts)
+    }
+    let results = try options.junitPaths.map { path in
+        do {
+            return try TestResults(junitXML: Data(contentsOf: URL(fileURLWithPath: path)))
+        } catch let error as TestResultsError {
+            fail("covane: \(path): \(error)", status: 1)
+        }
+    }
+    return .results(TestResults(merging: results))
+}
+
 do {
     let export = try CoverageExport(
         json: Data(contentsOf: URL(fileURLWithPath: options.exportPath)))
     let site = try CoverageSite(
         export: export,
         sourcesRoot: URL(fileURLWithPath: options.sourcesRoot).standardizedFileURL.path,
-        title: options.title, tests: options.tests, commit: options.commit
+        title: options.title, tests: testRun(options), commit: options.commit
     ) { path in
         try String(contentsOfFile: path, encoding: .utf8)
     }
