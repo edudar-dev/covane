@@ -16,7 +16,7 @@ public struct JobSummary: Sendable {
         var lines = [commit.map { "### Coverage at \($0)" } ?? "### Coverage", ""]
         if let tests {
             lines.append(
-                "**\(groupingDigits(tests.total)) tests**: \(groupingDigits(tests.passed)) passed, "
+                "**\(tests.totalText)**: \(groupingDigits(tests.passed)) passed, "
                     + "\(groupingDigits(tests.failed)) failed, \(groupingDigits(tests.skipped)) skipped."
             )
         }

@@ -66,7 +66,7 @@ public struct IndexPage: Sendable {
         if let tests {
             let counts = tests.counts
             parts.append(
-                "\(groupingDigits(counts.total)) tests: \(groupingDigits(counts.passed)) passed, "
+                "\(counts.totalText): \(groupingDigits(counts.passed)) passed, "
                     + "\(groupingDigits(counts.failed)) failed, \(groupingDigits(counts.skipped)) skipped"
             )
             if case .results = tests {

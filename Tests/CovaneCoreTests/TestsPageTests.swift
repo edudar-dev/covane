@@ -24,6 +24,10 @@ private let failing = testCase(
     #expect(html.contains("3 tests: 1 passed, 1 failed, 1 skipped"))
 }
 
+@Test func aSingleTestIsNotPlural() {
+    #expect(page([testCase("PathTests", "joins()")]).contains("1 test: 1 passed"))
+}
+
 @Test func linksBackToTheIndex() {
     #expect(page([]).contains(#"<a href="index.html">Coverage</a> / Tests"#))
 }

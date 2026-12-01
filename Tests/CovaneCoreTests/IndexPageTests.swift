@@ -25,7 +25,7 @@ import Testing
 
     #expect(
         html.contains(
-            #"1 tests: 1 passed, 0 failed, 0 skipped · <a href="tests.html">Test results</a>"#))
+            #"1 test: 1 passed, 0 failed, 0 skipped · <a href="tests.html">Test results</a>"#))
 }
 
 @Test func withoutTestCountsTheHeadlineLeavesTestsOut() {
@@ -142,4 +142,12 @@ import Testing
 
     #expect(html.contains("<title>Kit &amp; Tools coverage</title>"))
     #expect(html.contains("<h1>Kit &amp; Tools coverage</h1>"))
+}
+
+@Test func aSingleTestIsNotPluralInTheJobSummary() {
+    let markdown = JobSummary(
+        files: sampleFiles, tests: TestCounts(total: 1, failed: 0, skipped: 0), commit: nil
+    ).markdown
+
+    #expect(markdown.contains("**1 test**: 1 passed"))
 }

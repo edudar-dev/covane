@@ -120,7 +120,7 @@ private let bothFiles = [
     #expect(tests.contents == TestsPage(title: "Kit coverage", results: results).html)
     let index = try #require(site.files.first { $0.path == "index.html" })
     #expect(index.contents.contains(#"<a href="tests.html">Test results</a>"#))
-    #expect(site.jobSummary.contains("**1 tests**"))
+    #expect(site.jobSummary.contains("**1 test**"))
 }
 
 @Test func testCountsAloneWriteNoTestsPageAndNoLink() throws {

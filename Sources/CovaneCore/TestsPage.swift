@@ -42,7 +42,7 @@ public struct TestsPage: Sendable {
     private var headlineMarkup: String {
         let counts = results.counts
         return #"<p class="totals">"#
-            + "\(groupingDigits(counts.total)) tests: \(groupingDigits(counts.passed)) passed, "
+            + "\(counts.totalText): \(groupingDigits(counts.passed)) passed, "
             + "\(groupingDigits(counts.failed)) failed, \(groupingDigits(counts.skipped)) skipped</p>"
     }
 

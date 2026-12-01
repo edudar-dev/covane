@@ -63,6 +63,11 @@ public struct TestCounts: Sendable, Equatable {
     }
 
     public var passed: Int { total - failed - skipped }
+
+    /// The number of tests with its noun, such as `905 tests` or `1 test`.
+    var totalText: String {
+        "\(groupingDigits(total)) \(total == 1 ? "test" : "tests")"
+    }
 }
 
 extension LineSummary {
