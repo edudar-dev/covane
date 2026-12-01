@@ -42,7 +42,55 @@ jobs:
         run: swift format lint --strict --recursive Package.swift Sources Tests
 
       - name: Tests
-        run: swift test
+        # macOS 27 also records coverage and JUnit XML for the test report.
+        shell: bash
+        run: |
+          report=()
+          if [ "${{ matrix.macos }}" = 27 ]; then
+            mkdir -p build/report
+            report=(--enable-code-coverage --xunit-output build/report/tests.xml)
+          fi
+          swift test ${report[@]+"${report[@]}"}
+
+      - name: Test report
+        # Covane's own report, built with the Covane release pinned in
+        # scripts/covane.lock.
+        if: matrix.macos == '27' && !cancelled()
+        run: |
+          scripts/test-report.sh build/report build/report/site build/report/summary.md
+          cat build/report/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test report
+        if: matrix.macos == '27' && !cancelled()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-report
+          path: build/report/site
+
+      - name: Upload Pages site
+        if: matrix.macos == '27' && !cancelled() && github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/report/site
 
       - name: Build for x86_64
         run: swift build --triple x86_64-apple-macosx15.0
+
+  report:
+    # Publishes main's test report to GitHub Pages; the site is replaced on every push.
+    name: Publish test report
+    needs: test
+    if: ${{ !cancelled() && github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
