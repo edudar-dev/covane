@@ -48,10 +48,10 @@ public struct TestsPage: Sendable {
 
     /// Empty when nothing failed.
     private var failuresMarkup: String {
-        let failures = results.cases.compactMap { testCase -> String? in
+        let failures = results.cases.enumerated().compactMap { index, testCase -> String? in
             guard case .failed(let message, let details) = testCase.outcome else { return nil }
             let detailsMarkup = details.isEmpty ? "" : "<pre>\(escapingHTML(details))</pre>"
-            return #"<article class="failure"><h3>"#
+            return #"<article class="failure" id="\#(Self.failureID(at: index))"><h3>"#
                 + "\(escapingHTML(testCase.suite)) · \(escapingHTML(testCase.name))</h3>"
                 + "<p>\(escapingHTML(message))</p>\(detailsMarkup)</article>"
         }
@@ -63,29 +63,37 @@ public struct TestsPage: Sendable {
     /// failure starts open.
     private var suitesMarkup: String {
         var order: [String] = []
-        var casesBySuite: [String: [TestResults.TestCase]] = [:]
-        for testCase in results.cases {
+        var casesBySuite: [String: [(index: Int, testCase: TestResults.TestCase)]] = [:]
+        for (index, testCase) in results.cases.enumerated() {
             if casesBySuite[testCase.suite] == nil {
                 order.append(testCase.suite)
             }
-            casesBySuite[testCase.suite, default: []].append(testCase)
+            casesBySuite[testCase.suite, default: []].append((index, testCase))
         }
         return order.map { suite in
             let cases = casesBySuite[suite] ?? []
-            let hasFailure = cases.contains { if case .failed = $0.outcome { true } else { false } }
+            let hasFailure = cases.contains {
+                if case .failed = $0.testCase.outcome { true } else { false }
+            }
             return #"<details class="suite""# + (hasFailure ? " open" : "")
                 + "><summary>\(escapingHTML(suite)) <span class=\"count\">\(cases.count)</span>"
                 + "</summary><ul>" + cases.map(Self.caseMarkup).joined() + "</ul></details>"
         }.joined(separator: "\n")
     }
 
-    private static func caseMarkup(_ testCase: TestResults.TestCase) -> String {
+    /// Names a failure by its position among all cases, so the list entry can link to it.
+    private static func failureID(at index: Int) -> String {
+        "failure-\(index)"
+    }
+
+    private static func caseMarkup(index: Int, testCase: TestResults.TestCase) -> String {
         let name = escapingHTML(testCase.name)
         switch testCase.outcome {
         case .passed:
             return #"<li class="passed">\#(name)\#(timeMarkup(testCase.seconds))</li>"#
         case .failed:
-            return #"<li class="failed">\#(name)\#(timeMarkup(testCase.seconds))</li>"#
+            let link = ##"<a href="#\##(failureID(at: index))">\##(name)</a>"##
+            return #"<li class="failed">\#(link)\#(timeMarkup(testCase.seconds))</li>"#
         case .skipped(let message):
             let reason =
                 message.isEmpty ? "" : #" <span class="reason">\#(escapingHTML(message))</span>"#

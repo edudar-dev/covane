@@ -117,19 +117,23 @@ public enum SiteStylesheet {
         .columns button[data-direction="descending"]::after { content: " ↓"; }
         .module { border-bottom: 1px solid var(--line); }
         .module > summary { cursor: pointer; list-style: none; font-weight: 600; }
-        .module > summary::-webkit-details-marker { display: none; }
-        .module > summary .name::before {
+        .module > summary::-webkit-details-marker, .suite > summary::-webkit-details-marker {
+          display: none;
+        }
+        .module > summary .name::before, .suite > summary::before {
           content: "▸"; display: inline-block; width: 1em; color: var(--muted);
           transition: transform 0.15s;
         }
-        .module[open] > summary .name::before { transform: rotate(90deg); }
+        .module[open] > summary .name::before, .suite[open] > summary::before {
+          transform: rotate(90deg);
+        }
         .row.file { color: var(--fg); text-decoration: none; font-size: 13px; }
         .row.file .name { padding-left: 1em; font-family: var(--mono); font-size: 12.5px; }
         .module > summary:hover, .row.file:hover { background: var(--target); }
         .bar { height: 6px; border-radius: 3px; overflow: hidden; background: var(--line); }
         .columns .bar { background: none; }
         .fill { display: block; height: 100%; }
-        @media (prefers-reduced-motion: reduce) { .module > summary .name::before { transition: none; } }
+        @media (prefers-reduced-motion: reduce) { .module > summary .name::before, .suite > summary::before { transition: none; } }
         .tests-page main { padding: 12px 16px; }
         .failures h2 { margin: 0 0 8px; font-size: 15px; color: var(--miss); }
         .failure { margin-bottom: 12px; padding: 8px 12px; border-left: 3px solid var(--miss);
@@ -138,7 +142,9 @@ public enum SiteStylesheet {
         .failure p { margin: 4px 0 0; }
         .failure pre { margin: 6px 0 0; font: 12.5px/1.5 var(--mono); white-space: pre-wrap; }
         .suite { border-bottom: 1px solid var(--line); }
-        .suite > summary { padding: 6px 0; cursor: pointer; font-family: var(--mono); }
+        .suite > summary {
+          padding: 6px 0; cursor: pointer; list-style: none; font-family: var(--mono);
+        }
         .suite .count, .suite .time, .suite .reason { color: var(--muted); }
         .suite ul { margin: 0 0 8px; padding-left: 1.5em; font: 12.5px/1.6 var(--mono); }
         .suite li { overflow-wrap: anywhere; }

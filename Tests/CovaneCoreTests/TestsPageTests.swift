@@ -38,6 +38,13 @@ private let failing = testCase(
     #expect(html.contains("<pre>Path.swift:12</pre>"))
 }
 
+@Test func eachFailedCaseLinksToItsFailure() {
+    let html = page([testCase("PathTests", "joins()"), failing])
+
+    #expect(html.contains(#"<article class="failure" id="failure-1">"#))
+    #expect(html.contains(##"<li class="failed"><a href="#failure-1">rejectsEmpty()</a> "##))
+}
+
 @Test func withoutFailuresThereIsNoFailureSection() {
     #expect(!page([testCase("PathTests", "joins()")]).contains(#"class="failures""#))
 }
