@@ -143,42 +143,76 @@ public struct IndexPage: Sendable {
         if case .results = tests { true } else { false }
     }
 
+    /// Lines alone fill one row of cards. With regions, the two coverage cards share
+    /// the first row and their missed counts the second, so neither metric leads.
     private var cardsMarkup: String {
         let total = LineSummary(adding: modules.map(\.lines))
         let files = modules.flatMap(\.files)
-        let coverageChange =
+        let lineCard = lineCard(total)
+        let missedLines = Self.card(
+            title: "Missed lines", value: groupingDigits(total.count - total.covered),
+            detail: comparison.map { Self.missedChangeSpan($0.missedLineChange(now: total)) } ?? "")
+        let newFiles = comparison.map { "\($0.newFileCount(in: files)) new since baseline" } ?? ""
+        let fileCard = Self.card(
+            title: "Files", value: groupingDigits(files.count), detail: newFiles)
+        let rows =
+            if let regions = CoverageCount(addingPresent: files.map(\.regions)) {
+                Self.cardRow(
+                    [lineCard, regionCard(regions)], classes: "cards pair",
+                    label: "Coverage summary")
+                    + Self.cardRow(
+                        [missedLines, missedRegionCard(regions), fileCard], classes: "cards counts",
+                        label: "Coverage counts")
+            } else {
+                Self.cardRow(
+                    [lineCard, missedLines, fileCard], classes: "cards", label: "Coverage summary")
+            }
+        return rows + otherMetricCards(files)
+    }
+
+    private func lineCard(_ total: LineSummary) -> String {
+        let change =
             comparison.map { Self.changeSpan($0.changeOfTotal(now: total)) + " since baseline · " }
             ?? ""
-        let missedChange =
+        return Self.card(
+            title: "Line coverage", value: total.percentText,
+            detail: change
+                + "\(groupingDigits(total.covered)) of \(groupingDigits(total.count)) lines"
+                + trend.sparkline)
+    }
+
+    private func regionCard(_ regions: CoverageCount) -> String {
+        Self.card(
+            title: "Region coverage", value: regions.percentText,
+            detail: metricDetail(
+                regions, noun: "regions", change: comparison?.regionChange(now: regions))
+                + trend.regionSparkline)
+    }
+
+    private func missedRegionCard(_ regions: CoverageCount) -> String {
+        let detail =
             comparison.map { baseline in
-                let difference = baseline.missedLineChange(now: total)
-                let style = difference < 0 ? "up" : difference > 0 ? "down" : "flat"
-                let sign = difference > 0 ? "+" : ""
-                return
-                    #"<span class="change \#(style)">\#(sign)\#(groupingDigits(difference)) since baseline</span>"#
+                baseline.missedRegionChange(now: regions).map(Self.missedChangeSpan)
+                    ?? Self.changeSpan(.new) + " since baseline"
             } ?? ""
-        let newFiles = comparison.map { "\($0.newFileCount(in: files)) new since baseline" } ?? ""
-        let cards = [
-            Self.card(
-                title: "Line coverage", value: total.percentText,
-                detail: coverageChange
-                    + "\(groupingDigits(total.covered)) of \(groupingDigits(total.count)) lines"
-                    + trend.sparkline),
-            Self.card(
-                title: "Missed lines", value: groupingDigits(total.count - total.covered),
-                detail: missedChange),
-            Self.card(title: "Files", value: groupingDigits(files.count), detail: newFiles),
-        ]
-        var additional = [String]()
-        if let regions = CoverageCount(addingPresent: files.map(\.regions)) {
-            additional.append(
-                Self.card(
-                    title: "Region coverage", value: regions.percentText,
-                    detail: metricDetail(
-                        regions, noun: "regions", change: comparison?.regionChange(now: regions))))
-        }
+        return Self.card(
+            title: "Missed regions", value: groupingDigits(regions.total - regions.covered),
+            detail: detail)
+    }
+
+    /// Fewer missed is the improvement, so a fall is styled as `up`.
+    private static func missedChangeSpan(_ difference: Int) -> String {
+        let style = difference < 0 ? "up" : difference > 0 ? "down" : "flat"
+        let sign = difference > 0 ? "+" : ""
+        return
+            #"<span class="change \#(style)">\#(sign)\#(groupingDigits(difference)) since baseline</span>"#
+    }
+
+    /// Branch and condition cards, for the exports that count them.
+    private func otherMetricCards(_ files: [FileTotals]) -> String {
+        var cards = [String]()
         if let branches = CoverageCount(addingPresent: files.map(\.branches)) {
-            additional.append(
+            cards.append(
                 Self.card(
                     title: "Branch coverage", value: branches.percentText,
                     detail: metricDetail(
@@ -186,20 +220,19 @@ public struct IndexPage: Sendable {
                 ))
         }
         if let conditions = CoverageCount(addingPresent: files.map(\.conditions)) {
-            additional.append(
+            cards.append(
                 Self.card(
                     title: "Condition coverage", value: conditions.percentText,
                     detail: metricDetail(
                         conditions, noun: "conditions",
                         change: comparison?.conditionChange(now: conditions))))
         }
-        let secondary =
-            additional.isEmpty
-            ? ""
-            : #"<section class="cards secondary" aria-label="Additional coverage">"#
-                + additional.joined() + "</section>"
-        return #"<section class="cards" aria-label="Coverage summary">"# + cards.joined()
-            + "</section>" + secondary
+        return cards.isEmpty
+            ? "" : Self.cardRow(cards, classes: "cards secondary", label: "Additional coverage")
+    }
+
+    private static func cardRow(_ cards: [String], classes: String, label: String) -> String {
+        #"<section class="\#(classes)" aria-label="\#(label)">"# + cards.joined() + "</section>"
     }
 
     private static func card(title: String, value: String, detail: String) -> String {

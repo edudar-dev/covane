@@ -35,8 +35,11 @@ Index cards:
 ```
 | Line coverage        sparkline | Region coverage      sparkline |
 | Missed lines | Missed regions | Files                          |
-| Branch coverage | Condition coverage          (only if present) |
 ```
+
+Nothing new is added for branches or conditions: the coverage Covane reports in practice
+has neither. Their existing cards and columns stay as they are, shown only where an export
+has them.
 
 Index table, normal view, with a heading over each metric's group:
 
@@ -82,7 +85,7 @@ File          Overall     Lines            Regions
   IndexPage, SiteStylesheet; D4.
 - [x] 4. Add the compact view and make it the phone layout. IndexPage, SiteStylesheet;
   D4; README.
-- [ ] 5. Pair the cards: a region trend and a Missed regions card. CoverageTrend,
+- [x] 5. Pair the cards: a region trend and a Missed regions card. CoverageTrend,
   IndexPage, SiteStylesheet; D4.
 - [ ] 6. Match the source page header and job summary. SourcePage, JobSummary; D3, D4 and
   D6; README.

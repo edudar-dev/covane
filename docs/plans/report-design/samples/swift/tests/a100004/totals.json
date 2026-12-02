@@ -4,21 +4,21 @@
   "formatVersion" : 1,
   "hasTestsPage" : true,
   "lines" : {
-    "covered" : 512,
-    "total" : 512
+    "covered" : 524,
+    "total" : 524
   },
   "modules" : [
     {
       "files" : [
         {
           "lines" : {
-            "covered" : 71,
-            "total" : 71
+            "covered" : 76,
+            "total" : 76
           },
           "path" : "CovaneCore/BaselineComparison.swift",
           "regions" : {
-            "covered" : 41,
-            "total" : 42
+            "covered" : 43,
+            "total" : 44
           }
         },
         {
@@ -67,30 +67,30 @@
         },
         {
           "lines" : {
-            "covered" : 253,
-            "total" : 253
+            "covered" : 260,
+            "total" : 260
           },
           "path" : "CovaneCore/CoverageTrend.swift",
           "regions" : {
-            "covered" : 116,
-            "total" : 117
+            "covered" : 120,
+            "total" : 121
           }
         }
       ],
       "lines" : {
-        "covered" : 512,
-        "total" : 512
+        "covered" : 524,
+        "total" : 524
       },
       "name" : "CovaneCore",
       "regions" : {
-        "covered" : 264,
-        "total" : 267
+        "covered" : 270,
+        "total" : 273
       }
     }
   ],
   "regions" : {
-    "covered" : 264,
-    "total" : 267
+    "covered" : 270,
+    "total" : 273
   },
   "subject" : "Read branch data",
   "testGroups" : [

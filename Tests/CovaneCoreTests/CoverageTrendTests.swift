@@ -299,3 +299,24 @@ private let twoSeries = [
     let chart = CoverageTrend(runs: [trendRun(0, covered: 50)]).chart
     #expect(!chart.contains("trend-scales"))
 }
+
+private func regionRun(_ day: Int, covered: Int) -> RunTotals {
+    RunTotals(
+        commit: "run\(day)", date: trendDate + Double(day) * trendDay, tests: nil,
+        files: [
+            FileTotals(
+                relativePath: "Core/File.swift", lines: LineSummary(count: 100, covered: 100),
+                regions: CoverageCount(total: 100, covered: covered))
+        ])
+}
+
+@Test func theRegionSparklinePlotsRegionsOnItsOwnAxis() {
+    let trend = CoverageTrend(runs: [regionRun(0, covered: 0), regionRun(1, covered: 50)])
+    #expect(
+        trend.regionSparkline.contains(
+            #"<polyline class="trend-regions" points="4.0,28.0 116.0,4.0"/>"#))
+}
+
+@Test func theRegionSparklineIsEmptyWhenNoRunRecordedRegions() {
+    #expect(CoverageTrend(runs: [trendRun(0, covered: 50)]).regionSparkline.isEmpty)
+}

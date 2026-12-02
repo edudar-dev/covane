@@ -74,6 +74,14 @@ struct BaselineComparison {
         (now.count - now.covered) - (total.total - total.covered)
     }
 
+    /// The change in the number of uncovered regions across the run; nil when the
+    /// baseline recorded none.
+    func missedRegionChange(now: CoverageCount) -> Int? {
+        baseline.regions.map { before in
+            (now.total - now.covered) - (before.total - before.covered)
+        }
+    }
+
     /// Files whose relative paths were absent from the baseline.
     func newFileCount(in current: [FileTotals]) -> Int {
         current.filter { files[$0.relativePath] == nil }.count

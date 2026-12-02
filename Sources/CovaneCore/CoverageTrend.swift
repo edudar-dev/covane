@@ -83,19 +83,29 @@ public struct CoverageTrend: Sendable {
     /// A compact line-only chart; empty when no runs were supplied.
     public var sparkline: String {
         guard !runs.isEmpty else { return "" }
+        return sparkline(of: .lines)
+    }
+
+    /// A compact region-only chart; empty when no run recorded regions.
+    public var regionSparkline: String {
+        guard !fractions(of: [.regions]).isEmpty else { return "" }
+        return sparkline(of: .regions)
+    }
+
+    private func sparkline(of metric: Metric) -> String {
         let plot = plot(
-            width: Self.sparklineWidth, height: Self.sparklineHeight, fitting: [.lines])
-        let segments = segments(of: .lines, in: plot)
+            width: Self.sparklineWidth, height: Self.sparklineHeight, fitting: [metric])
+        let segments = segments(of: metric, in: plot)
         let loneDots = segments.filter { $0.count == 1 }.joined().map { point in
-            #"<circle class="trend-lines" cx="\#(Self.number(point.x))" cy="\#(Self.number(point.y))" r="\#(Self.pointRadius)"/>"#
+            #"<circle class="trend-\#(metric.name)" cx="\#(Self.number(point.x))" cy="\#(Self.number(point.y))" r="\#(Self.pointRadius)"/>"#
         }
-        let noData = noDataDots(of: .lines, in: plot)
+        let noData = noDataDots(of: metric, in: plot)
         let missing = noData.map { dot in
             #"<circle class="trend-unavailable" cx="\#(Self.number(dot.x))" cy="\#(Self.number(dot.y))" r="\#(Self.unavailableRadius)"><title>\#(escapingHTML(Self.label(of: dot.run))) · No coverage data</title></circle>"#
         }
         return svg(
             plot, attributes: #"role="img""#,
-            contents: Self.polylines(segments, through: noData, of: .lines) + loneDots.joined()
+            contents: Self.polylines(segments, through: noData, of: metric) + loneDots.joined()
                 + missing.joined())
     }
 

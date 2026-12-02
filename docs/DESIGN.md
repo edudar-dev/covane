@@ -83,37 +83,40 @@ look below.
   dash or `new`) sort last either way. At phone width retain name, percentage and
   optional change, of lines and, where there are any, of regions. Only bars and
   percentages take the threshold colour, never rows.
-- **Regions:** where the export has region counts (D2), which includes Swift: a **Region
-  coverage** card, first in the second card row, and, after the line columns, region
-  Cover, Missed and, with a baseline, Change columns, all sortable and shown as lines'
-  are; a file or module without region data shows a dash in each. A row over the column
-  headings then names the **Lines** and **Regions** groups, and the line share's heading
-  reads Cover like the regions'. A **Compact** checkbox beside the filter gives each
-  metric one column, headed by its name, with the change beside the share and no missed
-  counts; a column sorts by its share, and rows ordered by a hidden column fall back to
-  that. Normal is the default, the browser remembers the choice for later reports, and
-  without scripts the table is normal. Phones are always compact and have no checkbox.
-  Where there are regions, branches or conditions, the row's bar shows the module's or
-  file's overall state: the mean of the shares it has, so each metric counts equally, in
-  that mean's tier colour; pointing at it names the mean and each share, and an Overall
-  heading sorts by it. Rejected: pooling covered and total counts, which mixes units and
-  lets the metric with the most items decide; the worst metric, which hides how the
-  others stand. With lines alone the bar is their share, as before. The second row fits
-  one to three cards, two across on a phone. In windows under 860 px, tables with region
-  or branch columns drop the bars and narrow the columns; with both, from 1040 px, and
-  under 700 px they drop the missed counts too. Phones drop the bars, branches and
-  conditions.
-- **Branches and Conditions:** a second card row and two columns, after Change, only
-  when some file in the export has `branches` or `mcdc_records`; otherwise the page has
-  no trace of them. Each cell is the percentage in its tier colour and `covered/total`;
-  a file or module without data while others have it shows a dash. A branch has two outcomes (true and
-  false), each covered when its count is above 0, so a decision's total is 2 per branch.
-  Conditions are MC/DC: one per flag in a record's condition array, covered when true.
-  Sums are over files, as for lines. Cards show covered of total and the percentage-point
-  change against the baseline (`new` when it had no matching metric). The columns aren't
-  sortable and, like bars and missed lines, are dropped at phone width. Swift exports
-  have none, so their reports omit both cards and columns;
-  clang (`-fcoverage-mcdc` for conditions) and Rust export them.
+- **Regions:** where the export has region counts (D2), which includes Swift: the cards
+  pair the two metrics: Line coverage beside a **Region coverage** card with its own
+  sparkline of the same runs (none until a run recorded regions), then **Missed lines**,
+  **Missed regions** (with its change since the baseline, `new` when that had no
+  regions) and Files. After the line columns come region Cover, Missed and, with a
+  baseline, Change columns, all sortable and shown as lines' are; a file or module
+  without region data shows a dash in each. A row over the column headings then names
+  the **Lines** and **Regions** groups, and the line share's heading reads Cover like
+  the regions'. A **Compact** checkbox beside the filter gives each metric one column,
+  headed by its name, with the change beside the share and no missed counts; a column
+  sorts by its share, and rows ordered by a hidden column fall back to that. Normal is
+  the default, the browser remembers the choice for later reports, and without scripts
+  the table is normal. Phones are always compact and have no checkbox. Where there are
+  regions, branches or conditions, the row's bar shows the module's or file's overall
+  state: the mean of the shares it has, so each metric counts equally, in that mean's
+  tier colour; pointing at it names the mean and each share, and an Overall heading
+  sorts by it. Rejected: pooling covered and total counts, which mixes units and lets
+  the metric with the most items decide; the worst metric, which hides how the others
+  stand. With lines alone the bar is their share, as before. On a phone the coverage
+  cards stay side by side, as do the missed counts, over a full-width Files card. In
+  windows under 860 px, tables with region or branch columns drop the bars and narrow
+  the columns; with both, from 1040 px, and under 700 px they drop the missed counts
+  too. Phones drop the bars, branches and conditions.
+- **Branches and Conditions:** a further card row, of one or two cards, and two columns,
+  last, only when some file in the export has `branches` or `mcdc_records`; otherwise
+  the page has no trace of them. Each cell is the percentage in its tier colour and
+  `covered/total`; a file or module without data while others have it shows a dash. A
+  branch has two outcomes (true and false), each covered when its count is above 0, so a
+  decision's total is 2 per branch. Conditions are MC/DC: one per flag in a record's
+  condition array, covered when true. Sums are over files, as for lines. Cards show
+  covered of total and the percentage-point change against the baseline (`new` when it
+  had no matching metric). The columns aren't sortable and, like bars and missed lines,
+  are dropped at phone width. Swift exports have none, so their reports omit both cards
+  and columns; clang (`-fcoverage-mcdc` for conditions) and Rust export them.
 - **Source page:** a 3 px gutter stripe per code line (green covered, amber partly
   covered, red missed); a pale background on missed lines only, so covered code stays
   plain to read; hit counts in a muted column; never-run regions inside a partly covered

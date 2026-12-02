@@ -53,11 +53,71 @@ private let noRegionCells =
     #expect(html.contains(#"<body class="index-page has-regions has-branches">"#))
 }
 
-@Test func theRegionCardLeadsTheSecondRow() {
-    let html = index([file("Kit/A.swift", regions: covered, branches: covered)])
+/// The card headings of the row of cards the label names, in order.
+private func cardTitles(inRow label: String, of html: String) -> [String] {
+    guard let start = html.range(of: #"aria-label="\#(label)">"#),
+        let end = html.range(of: "</section>", range: start.upperBound..<html.endIndex)
+    else { return [] }
+    return html[start.upperBound..<end.lowerBound].matches(of: /<h2>([^<]+)<\/h2>/).map {
+        String($0.output.1)
+    }
+}
+
+@Test func theRegionCardSitsBesideTheLineCard() {
+    let html = index([file("Kit/A.swift", regions: covered)])
+    #expect(
+        cardTitles(inRow: "Coverage summary", of: html) == ["Line coverage", "Region coverage"])
+}
+
+@Test func bothMissedCountsAndTheFilesShareTheSecondRow() {
+    let html = index([file("Kit/A.swift", regions: covered)])
+    #expect(
+        cardTitles(inRow: "Coverage counts", of: html)
+            == ["Missed lines", "Missed regions", "Files"])
+}
+
+@Test func aReportWithoutRegionsKeepsItsOneRowOfCards() {
+    let html = index([file("Kit/A.swift", regions: nil)])
+    #expect(
+        cardTitles(inRow: "Coverage summary", of: html) == [
+            "Line coverage", "Missed lines", "Files",
+        ])
+    #expect(!html.contains("Coverage counts"))
+}
+
+@Test func theMissedRegionsCardCountsTheUncoveredRegions() {
+    let html = index([file("Kit/A.swift", regions: covered)])
+    #expect(html.contains(#"<h2>Missed regions</h2><p class="value">1</p>"#))
+}
+
+@Test func theMissedRegionsCardShowsItsChangeSinceTheBaseline() {
+    let html = index(
+        [file("Kit/A.swift", regions: covered)],
+        baseline: [file("Kit/A.swift", regions: earlierCovered)])
     #expect(
         html.contains(
-            #"aria-label="Additional coverage"><article class="card"><h2>Region coverage</h2>"#))
+            #"<p class="value">1</p><p class="detail"><span class="change up">-1 since baseline</span>"#
+        ))
+}
+
+@Test func theMissedRegionsCardIsNewWhenTheBaselineHasNoRegions() {
+    let html = index(
+        [file("Kit/A.swift", regions: covered)], baseline: [file("Kit/A.swift", regions: nil)])
+    #expect(
+        html.contains(
+            #"<p class="value">1</p><p class="detail"><span class="change new">new</span> since baseline</p>"#
+        ))
+}
+
+@Test func theRegionCardChartsTheRegionTrend() {
+    let files = [file("Kit/A.swift", regions: covered)]
+    let earlier = RunTotals(
+        commit: nil, date: Date(timeIntervalSince1970: 0), tests: nil, files: files)
+    let html = IndexPage(
+        title: "Kit", files: files, tests: nil, commit: nil,
+        trend: CoverageTrend(runs: [earlier])
+    ).html
+    #expect(html.contains(#"<circle class="trend-regions""#))
 }
 
 @Test func anExportWithoutRegionsLeavesNoTraceOfThem() {

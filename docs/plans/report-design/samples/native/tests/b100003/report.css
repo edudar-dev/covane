@@ -91,6 +91,8 @@ a { color: var(--accent); }
 .trend-gap { stroke-dasharray: 3 3; opacity: .6; }
 .trend-unavailable { fill: var(--muted); }
 .cards { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.cards.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cards.counts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cards.secondary { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .card { min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .card h2 { margin: 0 0 8px; font-size: 12px; color: var(--muted); font-weight: 500; }
@@ -328,7 +330,8 @@ a { color: var(--accent); }
   .page-header { padding: 12px 16px; }
   .tabs a { padding: 6px 8px; }
   .tests-page main { padding: 16px; }
-  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cards, .cards.counts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cards.counts > :last-child { grid-column: 1 / -1; }
   .card { padding: 14px; }
   .card .value { font-size: 24px; }
   .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; padding: 8px; }
