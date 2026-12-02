@@ -24,21 +24,21 @@
 <tr id="L6" class="plain"><td class="number"><a href="#L6">6</a></td><td class="count"></td><td class="code"><code>    public let total: Int</code></td></tr>
 <tr id="L7" class="plain"><td class="number"><a href="#L7">7</a></td><td class="count"></td><td class="code"><code>    public let covered: Int</code></td></tr>
 <tr id="L8" class="plain"><td class="number"><a href="#L8">8</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L9" class="covered"><td class="number"><a href="#L9">9</a></td><td class="count">166</td><td class="code"><code>    public init(total: Int, covered: Int) {</code></td></tr>
-<tr id="L10" class="covered"><td class="number"><a href="#L10">10</a></td><td class="count">166</td><td class="code"><code>        self.total = total</code></td></tr>
-<tr id="L11" class="covered"><td class="number"><a href="#L11">11</a></td><td class="count">166</td><td class="code"><code>        self.covered = covered</code></td></tr>
-<tr id="L12" class="covered"><td class="number"><a href="#L12">12</a></td><td class="count">166</td><td class="code"><code>    }</code></td></tr>
+<tr id="L9" class="covered"><td class="number"><a href="#L9">9</a></td><td class="count">169</td><td class="code"><code>    public init(total: Int, covered: Int) {</code></td></tr>
+<tr id="L10" class="covered"><td class="number"><a href="#L10">10</a></td><td class="count">169</td><td class="code"><code>        self.total = total</code></td></tr>
+<tr id="L11" class="covered"><td class="number"><a href="#L11">11</a></td><td class="count">169</td><td class="code"><code>        self.covered = covered</code></td></tr>
+<tr id="L12" class="covered"><td class="number"><a href="#L12">12</a></td><td class="count">169</td><td class="code"><code>    }</code></td></tr>
 <tr id="L13" class="plain"><td class="number"><a href="#L13">13</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L14" class="plain"><td class="number"><a href="#L14">14</a></td><td class="count"></td><td class="code"><code>    /// Sums of several counts, such as a module's files.</code></td></tr>
-<tr id="L15" class="covered"><td class="number"><a href="#L15">15</a></td><td class="count">113</td><td class="code"><code>    init(adding counts: some Sequence&lt;CoverageCount&gt;) {</code></td></tr>
-<tr id="L16" class="covered"><td class="number"><a href="#L16">16</a></td><td class="count">113</td><td class="code"><code>        var total = 0</code></td></tr>
-<tr id="L17" class="covered"><td class="number"><a href="#L17">17</a></td><td class="count">113</td><td class="code"><code>        var covered = 0</code></td></tr>
-<tr id="L18" class="covered"><td class="number"><a href="#L18">18</a></td><td class="count">126</td><td class="code"><code>        for count in counts {</code></td></tr>
-<tr id="L19" class="covered"><td class="number"><a href="#L19">19</a></td><td class="count">126</td><td class="code"><code>            total += count.total</code></td></tr>
-<tr id="L20" class="covered"><td class="number"><a href="#L20">20</a></td><td class="count">126</td><td class="code"><code>            covered += count.covered</code></td></tr>
-<tr id="L21" class="covered"><td class="number"><a href="#L21">21</a></td><td class="count">126</td><td class="code"><code>        }</code></td></tr>
-<tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">113</td><td class="code"><code>        self.init(total: total, covered: covered)</code></td></tr>
-<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">113</td><td class="code"><code>    }</code></td></tr>
+<tr id="L15" class="covered"><td class="number"><a href="#L15">15</a></td><td class="count">115</td><td class="code"><code>    init(adding counts: some Sequence&lt;CoverageCount&gt;) {</code></td></tr>
+<tr id="L16" class="covered"><td class="number"><a href="#L16">16</a></td><td class="count">115</td><td class="code"><code>        var total = 0</code></td></tr>
+<tr id="L17" class="covered"><td class="number"><a href="#L17">17</a></td><td class="count">115</td><td class="code"><code>        var covered = 0</code></td></tr>
+<tr id="L18" class="covered"><td class="number"><a href="#L18">18</a></td><td class="count">128</td><td class="code"><code>        for count in counts {</code></td></tr>
+<tr id="L19" class="covered"><td class="number"><a href="#L19">19</a></td><td class="count">128</td><td class="code"><code>            total += count.total</code></td></tr>
+<tr id="L20" class="covered"><td class="number"><a href="#L20">20</a></td><td class="count">128</td><td class="code"><code>            covered += count.covered</code></td></tr>
+<tr id="L21" class="covered"><td class="number"><a href="#L21">21</a></td><td class="count">128</td><td class="code"><code>        }</code></td></tr>
+<tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">115</td><td class="code"><code>        self.init(total: total, covered: covered)</code></td></tr>
+<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">115</td><td class="code"><code>    }</code></td></tr>
 <tr id="L24" class="plain"><td class="number"><a href="#L24">24</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L25" class="plain"><td class="number"><a href="#L25">25</a></td><td class="count"></td><td class="code"><code>    /// The covered share, such as `62.5%`; a count of nothing shows 100%, matching its</code></td></tr>
 <tr id="L26" class="plain"><td class="number"><a href="#L26">26</a></td><td class="count"></td><td class="code"><code>    /// tier.</code></td></tr>
@@ -96,11 +96,11 @@
 <tr id="L78" class="plain"><td class="number"><a href="#L78">78</a></td><td class="count"></td><td class="code"><code>extension CoverageCount {</code></td></tr>
 <tr id="L79" class="plain"><td class="number"><a href="#L79">79</a></td><td class="count"></td><td class="code"><code>    /// The sum of the counts that exist; nil when none do, so a module of files without</code></td></tr>
 <tr id="L80" class="plain"><td class="number"><a href="#L80">80</a></td><td class="count"></td><td class="code"><code>    /// data has none either.</code></td></tr>
-<tr id="L81" class="covered"><td class="number"><a href="#L81">81</a></td><td class="count">2090</td><td class="code"><code>    init?(addingPresent counts: some Sequence&lt;CoverageCount?&gt;) {</code></td></tr>
-<tr id="L82" class="covered"><td class="number"><a href="#L82">82</a></td><td class="count">2646</td><td class="code"><code>        let present = counts.compactMap { $0 }</code></td></tr>
-<tr id="L83" class="covered"><td class="number"><a href="#L83">83</a></td><td class="count">2090</td><td class="code"><code>        guard !present.isEmpty else { return nil }</code></td></tr>
-<tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">111</td><td class="code"><code>        self.init(adding: present)</code></td></tr>
-<tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">111</td><td class="code"><code>    }</code></td></tr>
+<tr id="L81" class="covered"><td class="number"><a href="#L81">81</a></td><td class="count">2134</td><td class="code"><code>    init?(addingPresent counts: some Sequence&lt;CoverageCount?&gt;) {</code></td></tr>
+<tr id="L82" class="covered"><td class="number"><a href="#L82">82</a></td><td class="count">2700</td><td class="code"><code>        let present = counts.compactMap { $0 }</code></td></tr>
+<tr id="L83" class="covered"><td class="number"><a href="#L83">83</a></td><td class="count">2134</td><td class="code"><code>        guard !present.isEmpty else { return nil }</code></td></tr>
+<tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">105</td><td class="code"><code>        self.init(adding: present)</code></td></tr>
+<tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">105</td><td class="code"><code>    }</code></td></tr>
 <tr id="L86" class="plain"><td class="number"><a href="#L86">86</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 <tr id="L87" class="plain"><td class="number"><a href="#L87">87</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L88" class="plain"><td class="number"><a href="#L88">88</a></td><td class="count"></td><td class="code"><code>extension FileCoverage {</code></td></tr>

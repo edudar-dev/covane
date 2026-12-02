@@ -178,8 +178,11 @@ look below.
   `totals.json` (D5); the page is written beside them, as `tests/index.html` in a site
   that keeps `tests/<commit>/`. Files in the runs folder and hidden folders are ignored.
 - The page stays open and charts lines plus recorded regions, branches and conditions
-  with inline SVG that needs no script. Missing runs get muted grey markers, in a strip
-  under the chart's scale so none reads as a value; absent metrics break their series. In
+  with inline SVG that needs no script. A run without data gets a muted grey dot on each
+  series, at the value that series last had, and the dashed line across the gap passes
+  through it; with nothing measured before, one dot sits at 0%, and the axis reaches down
+  to it. The sparkline does the same. Rejected: a strip under the chart's scale, which
+  put the dots apart from the lines they interrupt. Absent metrics break their series. In
   the chart every recorded value has a dot, titled with its short commit (the month and
   day for a run without one), metric, percentage and counts, then the commit's message on
   a second line. The vertical axis fits the plotted values (a sparkline's fits lines
@@ -326,5 +329,3 @@ look below.
 ## Backlog
 
 - Linux x86_64 and arm64 builds in the release's artifact bundle.
-- A better mark for runs without data in the history chart (D7) than the strip under
-  the scale.

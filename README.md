@@ -120,7 +120,7 @@ Options:
   baseline changes and new-file counts; region, branch and condition cards appear when
   recorded.
   The line card includes a coverage sparkline from published runs (or the named baseline)
-  through the current run. Missing-data runs are marked in red.
+  through the current run. A run without data is a grey dot at the value before it.
   The Markdown summary also shows the line and region totals' changes.
   The command fails if the file can't be read or isn't a version this Covane reads.
 - `--pages-branch <name>`: instead of a file, compare with the newest run that has
@@ -161,12 +161,14 @@ covane history --runs site/tests --output site/tests/index.html --title "Kit"
 ```
 
 The History page stays open and charts coverage over time without scripts; with them,
-dates show in the viewer's time zone rather than UTC. It lists every commit with its
-subject, line coverage, changes and date, newest first. Region, branch and condition
-columns appear when recorded; runs without data show their reason. It reads each
-folder's `totals.json` and writes `report.css` beside the page. The command fails,
-naming the folder, if the runs folder holds no run or a `totals.json` is missing,
-unreadable or of another format version. Design: D7 in [docs/DESIGN.md](docs/DESIGN.md).
+dates show in the viewer's time zone rather than UTC. Pointing at a dot in the chart names
+its commit, value and message; a run without data is a grey dot at the value before it, or
+at 0% when nothing was measured before. It lists every commit with its subject, line
+coverage, changes and date, newest first. Region, branch and condition columns appear when
+recorded; runs without data show their reason. It reads each folder's `totals.json` and
+writes `report.css` beside the page. The command fails, naming the folder, if the runs
+folder holds no run or a `totals.json` is missing, unreadable or of another format
+version. Design: D7 in [docs/DESIGN.md](docs/DESIGN.md).
 
 ### Runs without coverage
 

@@ -91,14 +91,14 @@ private func axisValues(in chart: String) -> [String] {
     #expect(!trend.sparkline.contains(#"points="4.0,28.0 116.0,4.0"#))
 }
 
-@Test func trendBridgesAGapWithADashedSegmentBetweenTheRunsEitherSide() {
+@Test func trendBridgesAGapWithADashedLineThroughItsNoDataDot() {
     let trend = CoverageTrend(runs: [
         trendRun(0, covered: 50), trendRun(1, covered: 0, unavailable: "Tests failed"),
         trendRun(2, covered: 100),
     ])
     #expect(
         trend.chart.contains(
-            #"<polyline class="trend-lines trend-gap" points="4.0,156.0 164.0,4.0"/>"#))
+            #"<polyline class="trend-lines trend-gap" points="4.0,156.0 84.0,156.0 164.0,4.0"/>"#))
 }
 
 @Test func trendDrawsNoBridgeWithoutAGap() {
@@ -164,7 +164,7 @@ private func keptRuns() -> [RunTotals] {
 
 @Test func everyKeptRunFitsTheChartWidth() {
     let chart = CoverageTrend(runs: keptRuns()).chart
-    #expect(chart.contains(#"viewBox="0 0 1000.0 176.0""#))
+    #expect(chart.contains(#"viewBox="0 0 1000.0 160.0""#))
     #expect(
         chart.components(separatedBy: #"class="trend-lines trend-dot""#).count - 1 == keptRunCount)
     #expect(chart.contains(#"d="M996.0,"#))
@@ -195,10 +195,43 @@ private func keptRuns() -> [RunTotals] {
             "<title>abc1234 · No coverage data\nFix &lt;more&gt; &amp; less</title>"))
 }
 
-@Test func noDataMarkersSitBelowTheLowestGridLine() {
+private func noDataDots(in chart: String) -> [String] {
+    chart.matches(of: /class="trend-unavailable trend-dot" d="M([0-9.,]+)h0"/)
+        .map { String($0.output.1) }
+}
+
+private func failedRun(_ day: Int) -> RunTotals {
+    trendRun(day, covered: 0, unavailable: "Tests failed")
+}
+
+@Test func aNoDataDotKeepsTheValueOfThePriorMeasurement() {
     let chart = CoverageTrend(runs: [
-        trendRun(0, covered: 50), trendRun(1, covered: 0, unavailable: "Tests failed"),
+        trendRun(0, covered: 50), trendRun(1, covered: 100), failedRun(2), failedRun(3),
     ]).chart
-    #expect(chart.contains(#"class="trend-grid" style="top: 156.0px""#))
-    #expect(chart.contains(#"class="trend-unavailable trend-dot" d="M84.0,168.0h0""#))
+    #expect(noDataDots(in: chart) == ["164.0,4.0", "244.0,4.0"])
+}
+
+@Test func aNoDataRunHasADotForEachSeriesMeasuredBefore() {
+    let older = RunTotals(
+        commit: "old", date: trendDate, tests: nil,
+        files: [
+            FileTotals(
+                relativePath: "Core/File.c", lines: LineSummary(count: 2, covered: 2),
+                branches: CoverageCount(total: 2, covered: 1))
+        ])
+    let chart = CoverageTrend(runs: [older, failedRun(1)]).chart
+    #expect(noDataDots(in: chart) == ["84.0,4.0", "84.0,156.0"])
+}
+
+@Test func aNoDataDotWithNoPriorMeasurementSitsAtZero() {
+    let chart = CoverageTrend(runs: [failedRun(0), trendRun(1, covered: 100)]).chart
+    #expect(noDataDots(in: chart) == ["4.0,156.0"])
+    #expect(axisValues(in: chart) == ["100.0%", "50.0%", "0.0%"])
+}
+
+@Test func theSparklinesNoDataDotKeepsThePriorValue() {
+    let sparkline = CoverageTrend(runs: [
+        trendRun(0, covered: 50), trendRun(1, covered: 100), failedRun(2),
+    ]).sparkline
+    #expect(sparkline.contains(#"<circle class="trend-unavailable" cx="116.0" cy="4.0""#))
 }

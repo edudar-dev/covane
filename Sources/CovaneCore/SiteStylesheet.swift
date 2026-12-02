@@ -175,7 +175,7 @@ public enum SiteStylesheet {
         .history .unavailable { white-space: normal; }
         .history-chart { margin-bottom: 24px; }
         /* The height matches the chart's viewBox, so only its width ever stretches. */
-        .history-chart .coverage-trend { width: 100%; max-width: none; height: 176px; }
+        .history-chart .coverage-trend { width: 100%; max-width: none; height: 160px; }
         .history-chart polyline, .trend-dot { vector-effect: non-scaling-stroke; }
         .trend-dot { fill: none; stroke-width: 5; stroke-linecap: round; }
         .trend-dot.trend-unavailable { stroke: var(--muted); stroke-width: 7; }

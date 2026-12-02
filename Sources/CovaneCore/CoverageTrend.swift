@@ -11,9 +11,6 @@ public struct CoverageTrend: Sendable {
     /// easy to point at.
     private static let widestRunSpacing = 80.0
     private static let chartHeight = 160.0
-    /// The strip under the chart's scale that holds the no-data markers, so none reads
-    /// as a value.
-    private static let noDataStripHeight = 16.0
     private static let pointRadius = 2
     private static let unavailableRadius = 3
     /// The least share of coverage the vertical axis spans, so a 0.1-point change isn't
@@ -44,19 +41,25 @@ public struct CoverageTrend: Sendable {
         }
     }
 
+    /// Where a run without data is marked.
+    private struct NoDataDot {
+        let run: RunTotals
+        let x: Double
+        let y: Double
+
+        var coordinates: String {
+            "\(CoverageTrend.number(x)),\(CoverageTrend.number(y))"
+        }
+    }
+
     /// Where runs and fractions covered fall inside an SVG of a given size.
     private struct Plot {
         let width: Double
-        /// The height the axis spans, with its padding.
         let height: Double
-        /// Extra room under the axis.
-        var stripHeight = 0.0
         let runCount: Int
         let axis: ClosedRange<Double>
         /// False when no run has a value, so the axis is only a placeholder.
         let plotsValues: Bool
-
-        var drawingHeight: Double { height + stripHeight }
 
         func x(ofRun index: Int) -> Double {
             let plotWidth = width - CoverageTrend.padding * 2
@@ -86,12 +89,14 @@ public struct CoverageTrend: Sendable {
         let loneDots = segments.filter { $0.count == 1 }.joined().map { point in
             #"<circle class="trend-lines" cx="\#(Self.number(point.x))" cy="\#(Self.number(point.y))" r="\#(Self.pointRadius)"/>"#
         }
-        let missing = unavailableRuns.map { index, run in
-            #"<circle class="trend-unavailable" cx="\#(Self.number(plot.x(ofRun: index)))" cy="\#(Self.number(plot.height - Self.padding))" r="\#(Self.unavailableRadius)"><title>\#(escapingHTML(Self.label(of: run))) · No coverage data</title></circle>"#
+        let noData = noDataDots(of: .lines, in: plot)
+        let missing = noData.map { dot in
+            #"<circle class="trend-unavailable" cx="\#(Self.number(dot.x))" cy="\#(Self.number(dot.y))" r="\#(Self.unavailableRadius)"><title>\#(escapingHTML(Self.label(of: dot.run))) · No coverage data</title></circle>"#
         }
         return svg(
             plot, attributes: #"role="img""#,
-            contents: Self.polylines(segments, of: .lines) + loneDots.joined() + missing.joined())
+            contents: Self.polylines(segments, through: noData, of: .lines) + loneDots.joined()
+                + missing.joined())
     }
 
     /// Lines and any recorded region, branch and condition series, with a percentage axis, a
@@ -100,25 +105,27 @@ public struct CoverageTrend: Sendable {
     public var chart: String {
         guard !runs.isEmpty else { return "" }
         let metrics = [Metric.lines, .regions, .branches, .conditions]
-        var plot = plot(width: chartWidth, height: Self.chartHeight, fitting: metrics)
-        plot.stripHeight = Self.noDataStripHeight
+        let plot = plot(width: chartWidth, height: Self.chartHeight, fitting: metrics)
         let series = metrics.map { metric in
             let segments = segments(of: metric, in: plot)
             let markers = segments.joined().map { Self.marker($0, of: metric) }
-            return Self.polylines(segments, of: metric) + markers.joined()
+            return Self.polylines(segments, through: noDataDots(of: metric, in: plot), of: metric)
+                + markers.joined()
         }
-        let missing = unavailableRuns.map { index, run in
+        let missing =
+            metrics.flatMap { noDataDots(of: $0, in: plot) }
+            + unmeasuredDots(among: metrics, in: plot)
+        let missingMarkers = missing.map { dot in
             Self.dot(
-                x: plot.x(ofRun: index), y: plot.height + plot.stripHeight / 2,
-                style: "trend-unavailable",
-                title: Self.title(of: run, showing: "No coverage data"))
+                x: dot.x, y: dot.y, style: "trend-unavailable",
+                title: Self.title(of: dot.run, showing: "No coverage data"))
         }
         let values = axisValues(in: plot)
         // Stretched only when the page is narrower than the runs need; strokes and dots
         // don't scale, so they keep their shape.
         let drawing = svg(
             plot, attributes: #"preserveAspectRatio="none" role="group""#,
-            contents: series.joined() + missing.joined())
+            contents: series.joined() + missingMarkers.joined())
         return #"<div class="trend-plot">"#
             + #"<div class="trend-values">\#(Self.valueLabels(values, in: plot))</div>"#
             + #"<div class="trend-area">\#(Self.gridLines(values, in: plot))"#
@@ -139,16 +146,53 @@ public struct CoverageTrend: Sendable {
         runs.enumerated().filter { $0.element.unavailable != nil }.map { ($0.offset, $0.element) }
     }
 
+    /// The metric's value at its last measurement before a run; nil if it had none.
+    private func fraction(of metric: Metric, before index: Int) -> Double? {
+        runs[..<index].reversed().lazy.compactMap { Self.recorded(metric, in: $0) }.first
+            .map(Self.fraction)
+    }
+
+    private static func recorded(_ metric: Metric, in run: RunTotals) -> RunTotals.Lines? {
+        guard run.unavailable == nil, let count = metric.count(run), count.total > 0 else {
+            return nil
+        }
+        return count
+    }
+
+    /// The runs without data that none of the metrics was measured before.
+    private func unmeasuredRuns(among metrics: [Metric]) -> [(index: Int, run: RunTotals)] {
+        unavailableRuns.filter { index, _ in
+            metrics.allSatisfy { fraction(of: $0, before: index) == nil }
+        }
+    }
+
+    /// A run without data keeps the metric where it was last measured.
+    private func noDataDots(of metric: Metric, in plot: Plot) -> [NoDataDot] {
+        unavailableRuns.compactMap { index, run in
+            fraction(of: metric, before: index).map { prior in
+                NoDataDot(run: run, x: plot.x(ofRun: index), y: plot.y(of: prior))
+            }
+        }
+    }
+
+    /// Runs without data and with nothing measured before them sit at zero.
+    private func unmeasuredDots(among metrics: [Metric], in plot: Plot) -> [NoDataDot] {
+        unmeasuredRuns(among: metrics).map { index, run in
+            NoDataDot(run: run, x: plot.x(ofRun: index), y: plot.y(of: 0))
+        }
+    }
+
     /// Fractions covered that the metrics plot, widened to the minimum span and kept
     /// inside 0...1; nil when they plot nothing.
     private func axis(fitting metrics: [Metric]) -> ClosedRange<Double>? {
         var fractions: [Double] = []
-        for run in runs where run.unavailable == nil {
+        for run in runs {
             for metric in metrics {
-                guard let count = metric.count(run), count.total > 0 else { continue }
+                guard let count = Self.recorded(metric, in: run) else { continue }
                 fractions.append(Self.fraction(count))
             }
         }
+        if !fractions.isEmpty, !unmeasuredRuns(among: metrics).isEmpty { fractions.append(0) }
         guard let low = fractions.min(), let high = fractions.max() else { return nil }
         let extra = max(0, Self.minimumSpan - (high - low)) / 2
         let upper = min(1, high + extra)
@@ -168,7 +212,7 @@ public struct CoverageTrend: Sendable {
         var segments: [[Point]] = []
         var points: [Point] = []
         for (index, run) in runs.enumerated() {
-            if run.unavailable == nil, let count = metric.count(run), count.total > 0 {
+            if let count = Self.recorded(metric, in: run) {
                 points.append(
                     Point(
                         run: run, count: count, x: plot.x(ofRun: index),
@@ -182,12 +226,18 @@ public struct CoverageTrend: Sendable {
         return segments
     }
 
-    /// A line through each segment, and a dashed bridge across each gap between two.
-    private static func polylines(_ segments: [[Point]], of metric: Metric) -> String {
+    /// A line through each segment, and a dashed bridge across each gap between two,
+    /// passing through the gap's no-data dots.
+    private static func polylines(
+        _ segments: [[Point]], through noData: [NoDataDot], of metric: Metric
+    ) -> String {
         let bridges = zip(segments, segments.dropFirst()).compactMap { earlier, later in
             earlier.last.flatMap { from in
                 later.first.map { to in
-                    #"<polyline class="trend-\#(metric.name) trend-gap" points="\#(from.coordinates) \#(to.coordinates)"/>"#
+                    let between = noData.filter { $0.x > from.x && $0.x < to.x }
+                    let points = [from.coordinates] + between.map(\.coordinates) + [to.coordinates]
+                    return
+                        #"<polyline class="trend-\#(metric.name) trend-gap" points="\#(points.joined(separator: " "))"/>"#
                 }
             }
         }
@@ -222,7 +272,7 @@ public struct CoverageTrend: Sendable {
     }
 
     private func svg(_ plot: Plot, attributes: String, contents: String) -> String {
-        #"<svg class="coverage-trend" viewBox="0 0 \#(Self.number(plot.width)) \#(Self.number(plot.drawingHeight))" \#(attributes) aria-label="Coverage history"><title>Coverage history</title>\#(contents)</svg>"#
+        #"<svg class="coverage-trend" viewBox="0 0 \#(Self.number(plot.width)) \#(Self.number(plot.height))" \#(attributes) aria-label="Coverage history"><title>Coverage history</title>\#(contents)</svg>"#
     }
 
     /// The top, middle and bottom of the axis; none when nothing is plotted. The axis
