@@ -213,3 +213,7 @@ func historyOnlyLinksTestsWhenTheNewestRunWroteATestsPage(hasTestsPage: Bool?) t
     #expect(html.contains(#"querySelectorAll(".trend-dot")"#))
     #expect(html.contains("setTimeout"))
 }
+
+@Test func aScriptRescalesTheChartWhenTheLegendChanges() throws {
+    #expect(try page(threeRuns).contains(#"addEventListener("change""#))
+}

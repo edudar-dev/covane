@@ -27,7 +27,7 @@ Rework the parser</title></path><path class="trend-regions trend-dot" d="M484.0,
 Restore parser tests</title></path><path class="trend-unavailable trend-dot" d="M164.0,28.6h0"><title>b100003 · No coverage data
 Tests failed</title></path><path class="trend-unavailable trend-dot" d="M244.0,28.6h0"><title>b100004 · No coverage data
 Tests did not run</title></path><path class="trend-unavailable trend-dot" d="M324.0,28.6h0"><title>b100005 · No coverage data
-Report could not be built</title></path></g></svg></div></div></div>
+Report could not be built</title></path></g></svg></div></div></div><script type="application/json" class="trend-scales">{"lines":{"transform":"matrix(1 0 0 1.1565 0 -0.6259)","values":["80.7%","62.3%","43.9%"]},"lines regions":{"transform":"matrix(1 0 0 1.0000 0 0.0000)","values":["80.7%","59.4%","38.1%"]},"regions":{"transform":"matrix(1 0 0 1.1930 0 -30.1053)","values":["73.8%","56.0%","38.1%"]}}</script>
 <ul class="trend-legend"><li><label><input type="checkbox" data-toggle="lines" checked><span class="swatch trend-lines-swatch"></span>Lines</label></li><li><label><input type="checkbox" data-toggle="regions" checked><span class="swatch trend-regions-swatch"></span>Regions</label></li><li><span class="swatch no-data-swatch"></span>Grey marks: no data</li></ul>
 </section>
 <table class="history">
@@ -87,6 +87,28 @@ Report could not be built</title></path></g></svg></div></div></div>
     });
     dot.addEventListener("pointerleave", hide);
   }
+})();</script>
+<script>(() => {
+  const chart = document.querySelector(".history-chart");
+  const data = chart.querySelector(".trend-scales");
+  if (!data) return;
+  const scales = JSON.parse(data.textContent);
+  const labels = chart.querySelectorAll(".trend-value");
+  const rescale = () => {
+    const shown = [...chart.querySelectorAll("[data-toggle]:checked")]
+      .map(toggle => toggle.dataset.toggle)
+      .filter(name => chart.querySelector(`[data-series="${name}"]`));
+    // With every series hidden there is nothing to fit, and the axis stays.
+    const scale = scales[shown.join(" ")];
+    if (!scale) return;
+    for (const series of chart.querySelectorAll("[data-series]")) {
+      series.setAttribute("transform", scale.transform);
+    }
+    scale.values.forEach((value, index) => labels[index].textContent = value);
+  };
+  chart.addEventListener("change", rescale);
+  // Going back to the page can restore unticked boxes.
+  addEventListener("pageshow", rescale);
 })();</script>
 </body>
 </html>

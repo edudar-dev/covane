@@ -57,7 +57,7 @@ public struct CoverageTrend: Sendable {
         let width: Double
         let height: Double
         let runCount: Int
-        let axis: ClosedRange<Double>
+        var axis: ClosedRange<Double>
         /// False when no run has a value, so the axis is only a placeholder.
         let plotsValues: Bool
 
@@ -118,7 +118,7 @@ public struct CoverageTrend: Sendable {
             + #"<div class="trend-values">\#(Self.valueLabels(values, in: plot))</div>"#
             + #"<div class="trend-area">\#(Self.gridLines(values, in: plot))"#
             + #"<div class="trend-data" style="width: min(100%, \#(Self.number(naturalWidth))px)">"#
-            + drawing + "</div></div></div>"
+            + drawing + "</div></div></div>" + scalesMarkup(of: metrics, from: plot)
     }
 
     /// The metric's lines and dots, grouped so the legend can hide them together; empty
@@ -192,18 +192,22 @@ public struct CoverageTrend: Sendable {
     /// Fractions covered that the metrics plot, widened to the minimum span and kept
     /// inside 0...1; nil when they plot nothing.
     private func axis(fitting metrics: [Metric]) -> ClosedRange<Double>? {
-        var fractions: [Double] = []
-        for run in runs {
-            for metric in metrics {
-                guard let count = Self.recorded(metric, in: run) else { continue }
-                fractions.append(Self.fraction(count))
-            }
-        }
+        var fractions = fractions(of: metrics)
         if !fractions.isEmpty, !unmeasuredRuns(among: metrics).isEmpty { fractions.append(0) }
+        return Self.axis(spanning: fractions)
+    }
+
+    private func fractions(of metrics: [Metric]) -> [Double] {
+        runs.flatMap { run in
+            metrics.compactMap { Self.recorded($0, in: run).map(Self.fraction) }
+        }
+    }
+
+    private static func axis(spanning fractions: [Double]) -> ClosedRange<Double>? {
         guard let low = fractions.min(), let high = fractions.max() else { return nil }
-        let extra = max(0, Self.minimumSpan - (high - low)) / 2
+        let extra = max(0, minimumSpan - (high - low)) / 2
         let upper = min(1, high + extra)
-        let lower = max(0, min(low - extra, upper - Self.minimumSpan))
+        let lower = max(0, min(low - extra, upper - minimumSpan))
         return lower...upper
     }
 
@@ -288,6 +292,47 @@ public struct CoverageTrend: Sendable {
         guard plot.plotsValues else { return [] }
         let middle = (plot.axis.lowerBound + plot.axis.upperBound) / 2
         return [plot.axis.upperBound, middle, plot.axis.lowerBound]
+    }
+
+    /// Every choice of the recorded series, keyed by their names in order, for the
+    /// legend's script; empty with fewer than two, when there is nothing to refit.
+    private func scalesMarkup(of metrics: [Metric], from drawn: Plot) -> String {
+        let recorded = metrics.filter { !fractions(of: [$0]).isEmpty }
+        guard recorded.count > 1 else { return "" }
+        // The dots at zero stay whichever series show, so every axis has to reach them.
+        let zeroDots: [Double] = unmeasuredRuns(among: metrics).isEmpty ? [] : [0]
+        let choices = recorded.reduce([[Metric]]([[]])) { choices, metric in
+            choices + choices.map { $0 + [metric] }
+        }
+        let scales = choices.compactMap { shown -> (String, SeriesRescaling.Scale)? in
+            guard !shown.isEmpty,
+                let axis = Self.axis(spanning: fractions(of: shown) + zeroDots)
+            else { return nil }
+            var refitted = drawn
+            refitted.axis = axis
+            let scale = SeriesRescaling.Scale(
+                transform: Self.transform(from: drawn, to: refitted),
+                values: axisValues(in: refitted).map(Self.percent))
+            return (shown.map(\.name).joined(separator: " "), scale)
+        }
+        return SeriesRescaling.markup(Dictionary(uniqueKeysWithValues: scales))
+    }
+
+    /// Both axes are linear, so one vertical scale and shift moves every point.
+    private static func transform(from drawn: Plot, to refitted: Plot) -> String {
+        let stretch = span(of: drawn.axis) / span(of: refitted.axis)
+        let shift =
+            padding * (1 - stretch)
+            + (refitted.axis.upperBound - drawn.axis.upperBound) / span(of: refitted.axis)
+            * (drawn.height - padding * 2)
+        let format = { (value: Double) in
+            String(format: "%.4f", locale: Locale(identifier: "en_US_POSIX"), value)
+        }
+        return "matrix(1 0 0 \(format(stretch)) 0 \(format(shift)))"
+    }
+
+    private static func span(of axis: ClosedRange<Double>) -> Double {
+        axis.upperBound - axis.lowerBound
     }
 
     /// HTML across the whole chart, so the grid reaches the edge before the runs do.

@@ -257,3 +257,45 @@ private func seriesGroup(_ name: String, in chart: String) -> String {
     #expect(chart.contains(#"class="trend-unavailable trend-dot""#))
     #expect(!seriesGroup("lines", in: chart).contains("trend-unavailable"))
 }
+
+private func scales(in chart: String) throws -> [String: SeriesRescaling.Scale] {
+    guard let found = chart.firstMatch(of: /class="trend-scales">([^<]*)</) else { return [:] }
+    return try JSONDecoder().decode(
+        [String: SeriesRescaling.Scale].self, from: Data(found.output.1.utf8))
+}
+
+private func linesAndBranches(_ day: Int, linesCovered: Int) -> RunTotals {
+    RunTotals(
+        commit: "run\(day)", date: trendDate + Double(day) * trendDay, tests: nil,
+        files: [
+            FileTotals(
+                relativePath: "Core/File.c", lines: LineSummary(count: 100, covered: linesCovered),
+                branches: CoverageCount(total: 2, covered: 1))
+        ])
+}
+
+private let twoSeries = [
+    linesAndBranches(0, linesCovered: 90), linesAndBranches(1, linesCovered: 100),
+]
+
+@Test func aChoiceOfSeriesHasAnAxisFittedToThem() throws {
+    let linesAlone = try scales(in: CoverageTrend(runs: twoSeries).chart)["lines"]
+    #expect(linesAlone?.values == ["100.0%", "95.0%", "90.0%"])
+    #expect(linesAlone?.transform == "matrix(1 0 0 5.0000 0 -16.0000)")
+}
+
+@Test func everySeriesTogetherKeepTheDrawnAxis() throws {
+    let all = try scales(in: CoverageTrend(runs: twoSeries).chart)["lines branches"]
+    #expect(all?.values == ["100.0%", "75.0%", "50.0%"])
+    #expect(all?.transform == "matrix(1 0 0 1.0000 0 0.0000)")
+}
+
+@Test func aRefittedAxisStillReachesTheDotAtZero() throws {
+    let chart = CoverageTrend(runs: [failedRun(-1)] + twoSeries).chart
+    #expect(try scales(in: chart)["lines"]?.values.last == "0.0%")
+}
+
+@Test func aChartOfOneSeriesHasNothingToRescale() {
+    let chart = CoverageTrend(runs: [trendRun(0, covered: 50)]).chart
+    #expect(!chart.contains("trend-scales"))
+}

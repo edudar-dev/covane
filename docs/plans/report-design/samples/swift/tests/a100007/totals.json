@@ -4,8 +4,8 @@
   "formatVersion" : 1,
   "hasTestsPage" : true,
   "lines" : {
-    "covered" : 1298,
-    "total" : 1299
+    "covered" : 1318,
+    "total" : 1321
   },
   "modules" : [
     {
@@ -67,13 +67,13 @@
         },
         {
           "lines" : {
-            "covered" : 216,
-            "total" : 216
+            "covered" : 253,
+            "total" : 253
           },
           "path" : "CovaneCore/CoverageTrend.swift",
           "regions" : {
-            "covered" : 101,
-            "total" : 102
+            "covered" : 116,
+            "total" : 117
           }
         },
         {
@@ -100,8 +100,8 @@
         },
         {
           "lines" : {
-            "covered" : 122,
-            "total" : 123
+            "covered" : 123,
+            "total" : 124
           },
           "path" : "CovaneCore/HistoryPage.swift",
           "regions" : {
@@ -232,29 +232,29 @@
         },
         {
           "lines" : {
-            "covered" : 26,
-            "total" : 26
+            "covered" : 8,
+            "total" : 10
           },
-          "path" : "CovaneCore/SiteHeader.swift",
+          "path" : "CovaneCore/SeriesRescaling.swift",
           "regions" : {
-            "covered" : 18,
-            "total" : 18
+            "covered" : 2,
+            "total" : 3
           }
         }
       ],
       "lines" : {
-        "covered" : 1298,
-        "total" : 1299
+        "covered" : 1318,
+        "total" : 1321
       },
       "name" : "CovaneCore",
       "regions" : {
-        "covered" : 676,
+        "covered" : 675,
         "total" : 686
       }
     }
   ],
   "regions" : {
-    "covered" : 676,
+    "covered" : 675,
     "total" : 686
   },
   "subject" : "Publish runs to a branch",

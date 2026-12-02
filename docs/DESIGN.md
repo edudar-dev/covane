@@ -199,14 +199,16 @@ look below.
   metric and the no-data mark with a colour swatch; series lines stay solid, since dashes
   already mean a gap. Clicking a metric's key hides or shows its series, no-data dots
   included; the key is a checkbox that the stylesheet reads, so it works without scripts.
-  The axis stays fitted to all the metrics, so hiding one doesn't move the others. The
-  dot at 0% belongs to no series and stays. The list shows commit, subject (headed
-  Message), coverage and date, newest first; ties sort by folder. Each metric shows its
-  change from the previous run with coverage. Unavailable runs show their escaped reason
-  instead of line coverage. Region, branch and condition columns appear only when any run
-  recorded them; runs recorded without one show a dash and no point. Phone layouts omit
-  date and those metrics. Dates are written in UTC, and a small inline script rewrites
-  them in the viewer's time zone, which a static build can't know.
+  A small inline script then refits the axis to the metrics still shown, using the
+  transforms and labels Covane computed for each choice of them; without scripts the axis
+  stays fitted to all. The dot at 0% belongs to no series and stays, so while it shows
+  every axis reaches 0%. The list shows commit, subject (headed Message), coverage and
+  date, newest first; ties sort by folder. Each metric shows its change from the previous
+  run with coverage. Unavailable runs show their escaped reason instead of line coverage.
+  Region, branch and condition columns appear only when any run recorded them; runs
+  recorded without one show a dash and no point. Phone layouts omit date and those
+  metrics. Dates are written in UTC, and a small inline script rewrites them in the
+  viewer's time zone, which a static build can't know.
 - Header tabs link to the newest run's Coverage and Tests (when `hasTestsPage` is true)
   and mark History current. Older totals omit `hasTestsPage`, so their Tests link is
   conservatively omitted. The optional field keeps format version 1 (D5).

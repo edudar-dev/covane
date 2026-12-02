@@ -78,6 +78,7 @@ public struct HistoryPage: Sendable {
             </main>
             <script>\(Self.localDateScript)</script>
             <script>\(ChartTooltip.script)</script>
+            <script>\(SeriesRescaling.script)</script>
             </body>
             </html>
 
