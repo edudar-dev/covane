@@ -113,7 +113,9 @@ func baseline(_ options: ReportOptions) throws -> RunTotals? {
         fail("covane: cannot read baseline \(path): \(error.localizedDescription)", status: 1)
     }
     do {
-        return try RunTotals(json: json)
+        let totals = try RunTotals(json: json)
+        try totals.requireCoverage()
+        return totals
     } catch let error as RunTotalsError {
         fail("covane: baseline \(path): \(error)", status: 1)
     } catch {

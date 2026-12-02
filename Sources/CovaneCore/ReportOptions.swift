@@ -123,6 +123,8 @@ extension RunTotalsError: CustomStringConvertible {
         case .unsupportedVersion(let version):
             "Unsupported totals.json format version \(version); this Covane reads version "
                 + "\(RunTotals.currentFormatVersion)."
+        case .noCoverage(let reason):
+            "The run has no coverage (\(reason)), so there is nothing to compare with."
         }
     }
 }

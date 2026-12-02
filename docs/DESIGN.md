@@ -102,6 +102,9 @@ look below.
   `path` (below the sources folder, as in D3) and `lines`. The run, each module and each
   file also hold `branches` and `conditions` (`covered`, `total`) where the export has
   that data, and lack the keys elsewhere; they came after version 1 shipped.
+- A run without coverage (D8) also holds `unavailable`, the reason as text, with `lines`
+  at 0 of 0 and no modules; every other run lacks the key. It came after version 1
+  shipped, and files without it still read.
 - Line counts are the report's own (D2), not llvm-cov's summaries. Modules are ordered
   by name and files by path.
 - `formatVersion` goes up only when a field changes meaning or goes away; readers
@@ -123,7 +126,8 @@ look below.
   as before. The column isn't sortable.
 - A baseline that can't be read, isn't a `totals.json` or has another `formatVersion`
   stops the command with a message and status 1; a report without the deltas the caller
-  asked for would mislead.
+  asked for would mislead. So does a baseline with `unavailable` (D8): it has no numbers
+  to compare with.
 - The headline shows the whole run's change right after the percentage, in the same
   style. The Markdown summary's total line ends `, +0.4 since the baseline`, and its
   module table gets a Change column in the same text. The baseline's total always

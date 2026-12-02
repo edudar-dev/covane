@@ -61,10 +61,13 @@ public struct RunTotals: Sendable, Equatable, Codable {
     public let conditions: Lines?
     /// Ordered by name; each module's files ordered by path.
     public let modules: [Module]
+    /// Why the run has no coverage; nil for a run with coverage. Then `lines` is zero of
+    /// zero and there are no modules. Added after version 1 shipped.
+    public let unavailable: String?
 
     public init(
         commit: String?, subject: String? = nil, date: Date, tests: TestCounts?,
-        files: [FileTotals]
+        files: [FileTotals], unavailable: String? = nil
     ) {
         let modules = ModuleTotals.grouping(files)
         self.formatVersion = Self.currentFormatVersion
@@ -75,6 +78,7 @@ public struct RunTotals: Sendable, Equatable, Codable {
         self.lines = Lines(LineSummary(adding: files.map(\.lines)))
         self.branches = Lines(CoverageCount(addingPresent: files.map(\.branches)))
         self.conditions = Lines(CoverageCount(addingPresent: files.map(\.conditions)))
+        self.unavailable = unavailable
         self.modules = modules.map { module in
             Module(
                 name: module.name, lines: Lines(module.lines), branches: Lines(module.branches),
@@ -85,6 +89,20 @@ public struct RunTotals: Sendable, Equatable, Codable {
                         branches: Lines($0.branches), conditions: Lines($0.conditions))
                 })
         }
+    }
+
+    /// A run whose tests failed or whose profile data is missing: it records only when
+    /// it was built and why it has no numbers.
+    public init(unavailableBecause reason: String, commit: String?, subject: String?, date: Date) {
+        self.init(
+            commit: commit, subject: subject, date: date, tests: nil, files: [],
+            unavailable: reason)
+    }
+
+    /// For readers that compare with this run.
+    /// - Throws: `RunTotalsError.noCoverage` when the run has no coverage.
+    public func requireCoverage() throws {
+        if let unavailable { throw RunTotalsError.noCoverage(reason: unavailable) }
     }
 
     /// The file's text: pretty-printed with sorted keys, so equal runs give equal bytes.
@@ -110,6 +128,8 @@ public struct RunTotals: Sendable, Equatable, Codable {
 
 public enum RunTotalsError: Error, Equatable {
     case unsupportedVersion(Int)
+    /// The run has no coverage, so there is nothing to compare with.
+    case noCoverage(reason: String)
 }
 
 extension TestCounts: Codable {

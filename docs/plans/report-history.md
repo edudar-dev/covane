@@ -51,6 +51,14 @@ on data that may not exist.
    percentage), each shown only when the export has such data. For Swift projects,
    Twin Panes and Covane included, these columns will not appear unless a check of a
    real export shows the data is there. D4 changes accordingly.
+7. **Runs without data (added after the Twin Panes 404).** A push whose tests fail has no
+   coverage, and CI must still publish that commit's folder instead of skipping it or
+   replacing the site with an empty one. `covane unavailable` writes a page and a
+   `totals.json` for such a run that say what is missing and why (the reason is given by
+   CI, for example "Package tests failed"). The history lists the commit with the reason
+   in place of coverage. Earlier runs stay published, so the site as a whole never goes
+   empty. Runs without data are never used as a baseline: CI takes the newest published
+   run that has coverage.
 
 ## Commit sequence
 
@@ -92,6 +100,9 @@ item stops for approval before its commit (AGENTS.md "Commits").
   them in `totals.json` (D5)
 - [x] Step 6b: Branches and Conditions columns in the index, shown only when the export
   has the data (D4); a real Swift export has none, clang with `-fcoverage-mcdc` has both
+- [x] Step 6c-1: `unavailable` in `totals.json`; `--baseline` refuses such a run (D5, D6)
+- [ ] Step 6c-2: `covane unavailable` command and page (decision 7; D8)
+- [ ] Step 6c-3: the history lists them with the reason (D7)
 
 ## Verifying
 

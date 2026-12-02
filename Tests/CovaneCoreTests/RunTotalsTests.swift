@@ -86,3 +86,40 @@ private func totals(commit: String? = "abc1234", tests: TestCounts? = nil) -> Ru
 
     #expect(read.subject == nil)
 }
+
+private let unavailableTotals = RunTotals(
+    unavailableBecause: "Package tests failed", commit: "abc1234", subject: nil, date: buildDate)
+
+@Test func unavailableTotalsReadBackEqualToWhatWasWritten() throws {
+    #expect(try RunTotals(json: unavailableTotals.json()) == unavailableTotals)
+}
+
+@Test func unavailableTotalsHaveNoLinesAndNoModules() {
+    #expect(unavailableTotals.unavailable == "Package tests failed")
+    #expect(unavailableTotals.lines == RunTotals.Lines(covered: 0, total: 0))
+    #expect(unavailableTotals.modules.isEmpty)
+}
+
+@Test func totalsOfARunWithCoverageLeaveOutTheUnavailableKey() throws {
+    let text = String(decoding: try totals().json(), as: UTF8.self)
+
+    #expect(!text.contains("unavailable"))
+}
+
+@Test func totalsWrittenBeforeUnavailableExistedStillRead() throws {
+    let text = String(decoding: try totals().json(), as: UTF8.self)
+
+    let read = try RunTotals(json: Data(text.utf8))
+
+    #expect(read.unavailable == nil)
+}
+
+@Test func aRunWithoutCoverageCannotBeComparedWith() {
+    #expect(throws: RunTotalsError.noCoverage(reason: "Package tests failed")) {
+        try unavailableTotals.requireCoverage()
+    }
+}
+
+@Test func aRunWithCoverageCanBeComparedWith() throws {
+    try totals().requireCoverage()
+}
