@@ -189,7 +189,6 @@ public enum SiteStylesheet {
         .trend-data, .trend-commits { position: relative; }
         .trend-commits { height: 2em; }
         .trend-commit { position: absolute; top: 2px; transform: translateX(-50%); white-space: nowrap; }
-        .trend-commit[title] { cursor: help; }
         .trend-commit.first { transform: none; }
         .trend-commit.last { transform: translateX(-100%); }
         @media (max-width: 760px) { .trend-commit.minor { display: none; } }
