@@ -61,6 +61,10 @@ this file, then [docs/DESIGN.md](docs/DESIGN.md), then the patterns in existing 
    built `covane` on a real `llvm-cov export` (this package's own coverage will do) and
    look at the pages it writes, in both themes and at phone width when the look
    changed.
+   - Always view the pages through a local web server (for example
+     `python3 -m http.server` in the site folder, then open `http://localhost:<port>/`),
+     never as `file://` URLs: styles don't render correctly from `file://`, so what
+     you see there proves nothing about the look.
 
 ## Code design
 
