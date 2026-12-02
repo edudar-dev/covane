@@ -1,19 +1,24 @@
+import Foundation
+
 /// The Markdown CI appends to the GitHub Actions job summary: test counts, total line
 /// coverage and a row per module.
 public struct JobSummary: Sendable {
     private let modules: [ModuleTotals]
     private let tests: TestCounts?
+    private let testGroups: [RunTotals.TestGroup]
     private let commit: String?
     private let comparison: BaselineComparison?
 
     /// - Parameter baseline: an earlier run to compare with; with it, the total line and
     ///   the module table show the change since then.
     public init(
-        files: [FileTotals], tests: TestCounts?, commit: String?, baseline: RunTotals? = nil
+        files: [FileTotals], tests: TestCounts?, commit: String?, baseline: RunTotals? = nil,
+        testGroups: [RunTotals.TestGroup] = []
     ) {
         self.comparison = baseline.map(BaselineComparison.init)
         self.modules = ModuleTotals.grouping(files)
         self.tests = tests
+        self.testGroups = testGroups
         self.commit = commit
     }
 
@@ -24,6 +29,13 @@ public struct JobSummary: Sendable {
             lines.append(
                 "**\(tests.totalText)**: \(groupingDigits(tests.passed)) passed, "
                     + "\(groupingDigits(tests.failed)) failed, \(groupingDigits(tests.skipped)) skipped."
+            )
+        }
+        for group in testGroups {
+            let counts = group.counts
+            let label = (group.label ?? "Tests").replacingOccurrences(of: "\n", with: " ")
+            lines.append(
+                "- \(label): \(counts.passed) passed, \(counts.failed) failed, \(counts.skipped) skipped"
             )
         }
         let totalChange =

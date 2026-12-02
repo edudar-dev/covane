@@ -58,7 +58,7 @@ look below.
 ## D4: the look
 
 > Redesign in progress in [report-design](plans/report-design.md): header and base styles
-> and coverage cards with trends and History landed; grouped tests remain planned.
+> and coverage cards with trends, History and grouped tests landed.
 > Mockups are in `docs/plans/report-design/`. The text below describes today's behaviour.
 
 - **Header:** the project's name (`--title`), short commit and subject when supplied,
@@ -283,8 +283,11 @@ look below.
   order, and the aggregate counts include every group.
 - `totals.json` adds optional `testGroups` (label and counts) without changing D5's
   version. Older files and count-only runs have no group counts.
-- Planned: group cards and filters on Tests, with any failed group failing the run's test
-  status. Details and sequence: [report-design](plans/report-design.md).
+- Tests shows a card per group and an all-groups total, failures before grouped suites,
+  and combined counts in the headline and job summary. Any failed group fails the run.
+- Group chips, a failed-only toggle and case/suite search progressively enhance the static
+  results with a small inline script; without scripts every group remains readable.
+  The controls share a row height and wrap at phone width.
 
 ## Backlog
 

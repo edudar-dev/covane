@@ -1,6 +1,6 @@
 # Plan: report redesign (Coverage, Tests, History, runs without data)
 
-Status: in progress; steps 1–6 complete. Steps are implemented and committed in order.
+Status: in progress; steps 1–7 complete. Steps are implemented and committed in order.
 
 The mockups are full-width static pages in [report-design/](report-design/) (one HTML file
 per page and state, sharing `mockup.css`, light and dark through `prefers-color-scheme`);
@@ -45,7 +45,8 @@ design lands, so they can be checked on the new look.
 6. **Phone width.** Cards two per row, tables drop to the useful columns (file, lines,
    change; commit, subject, lines), tabs on one line, filter chips wrap.
 7. **Look.** Quieter type scale and spacing, rounded cards, same CSS-variable light/dark
-   scheme in `report.css`, no scripts.
+   scheme in `report.css`. Small progressive-enhancement scripts support table and
+   Tests search/filter controls; page content remains readable without scripts.
 
 ## Mockups (in `report-design/`)
 
@@ -87,7 +88,7 @@ and states at the end for the maintainer to inspect. Code checks remain required
    `PublishedLayout.swift`); additive `totals.json` fields only (D5).
 - [x] Step 6: Test groups, part 1: `--junit label=file` in `ReportOptions`/`OptionValues`, grouped
    `TestResults`, per-group counts in `totals.json`.
-- [ ] Step 7: Test groups, part 2: `TestsPage` cards, chips, search, failures first; headline and
+- [x] Step 7: Test groups, part 2: `TestsPage` cards, chips, search, failures first; headline and
    job summary use the group totals.
 - [ ] Step 8: Run-without-data page: restyle, `--run-url` for the CI link, last-good-run link
    (`UnavailablePage.swift`, `PublishOptions.swift`, `Publisher.swift`).

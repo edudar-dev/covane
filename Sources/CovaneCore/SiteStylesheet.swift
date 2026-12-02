@@ -174,6 +174,17 @@ public enum SiteStylesheet {
         .history-chart .coverage-trend { width: 100%; height: auto; }
         .trend-legend { color: var(--muted); font-size: 12px; }
         .tests-page main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+        .test-cards { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+        .test-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px; }
+        .test-filters button, #test-search {
+          min-height: 34px; padding: 6px 12px; font: inherit; color: var(--fg);
+          background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+        }
+        .test-filters button { cursor: pointer; }
+        .test-filters button[aria-pressed="true"] { background: var(--target); border-color: var(--accent); }
+        #test-search { min-width: 0; max-width: 100%; }
+        .test-group { margin-top: 24px; }
+        .test-group h2 { font-size: 15px; overflow-wrap: anywhere; }
         .failures h2 { margin: 0 0 8px; font-size: 15px; color: var(--miss); }
         .failure { margin-bottom: 12px; padding: 8px 12px; border-left: 3px solid var(--miss);
           background: var(--miss-soft); }

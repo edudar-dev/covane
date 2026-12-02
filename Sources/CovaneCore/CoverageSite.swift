@@ -84,7 +84,8 @@ public struct CoverageSite: Sendable {
         self.files = files
         self.jobSummary =
             JobSummary(
-                files: totals, tests: tests?.counts, commit: commit, baseline: baseline
+                files: totals, tests: tests?.counts, commit: commit, baseline: baseline,
+                testGroups: testGroups ?? []
             ).markdown
     }
 
