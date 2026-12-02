@@ -45,8 +45,10 @@ public struct HistoryPage: Sendable {
             title: title, currentTab: .history, hasTestsPage: latest.totals.hasTestsPage == true,
             rootPath: String(Self.reportLink(latest).dropLast(IndexPage.sitePath.count)),
             run: ReportHeader(historyPath: "../index.html"))
+        let regions = newestFirst.contains { $0.totals.regions != nil }
         let branches = newestFirst.contains { $0.totals.branches != nil }
         let conditions = newestFirst.contains { $0.totals.conditions != nil }
+        let columns = Columns(regions: regions, branches: branches, conditions: conditions)
         let trend = CoverageTrend(runs: newestFirst.map(\.totals))
         return
             """
@@ -65,12 +67,12 @@ public struct HistoryPage: Sendable {
             <main>
             <section class="history-chart" aria-label="Coverage trend">
             \(trend.chart)
-            \(Self.legendMarkup(branches: branches, conditions: conditions))
+            \(Self.legendMarkup(columns))
             </section>
             <table class="history">
-            <thead><tr><th>Commit</th><th>Message</th><th>Lines</th>\(branches ? "<th>Branches</th>" : "")\(conditions ? "<th>Conditions</th>" : "")<th class="date">Date</th></tr></thead>
+            <thead><tr><th>Commit</th><th>Message</th><th>Lines</th>\(regions ? #"<th class="regions">Regions</th>"# : "")\(branches ? "<th>Branches</th>" : "")\(conditions ? "<th>Conditions</th>" : "")<th class="date">Date</th></tr></thead>
             <tbody>
-            \(rows(branches: branches, conditions: conditions))
+            \(rows(columns))
             </tbody>
             </table>
             </main>
@@ -82,10 +84,11 @@ public struct HistoryPage: Sendable {
     }
 
     /// Keys each recorded series, and the no-data marker, to its colour in the chart.
-    private static func legendMarkup(branches: Bool, conditions: Bool) -> String {
+    private static func legendMarkup(_ columns: Columns) -> String {
         var keys = [("trend-lines-swatch", "Lines")]
-        if branches { keys.append(("trend-branches-swatch", "Branches")) }
-        if conditions { keys.append(("trend-conditions-swatch", "Conditions")) }
+        if columns.regions { keys.append(("trend-regions-swatch", "Regions")) }
+        if columns.branches { keys.append(("trend-branches-swatch", "Branches")) }
+        if columns.conditions { keys.append(("trend-conditions-swatch", "Conditions")) }
         keys.append(("no-data-swatch", "Grey marks: no data"))
         let items = keys.map { swatch, name in
             #"<li><span class="swatch \#(swatch)"></span>\#(name)</li>"#
@@ -103,17 +106,21 @@ public struct HistoryPage: Sendable {
     private static let folderCharacters = CharacterSet(
         charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~")
 
-    private func rows(branches: Bool, conditions: Bool) -> String {
+    /// The optional metrics any run recorded, which the table and legend show.
+    private struct Columns {
+        let regions: Bool
+        let branches: Bool
+        let conditions: Bool
+    }
+
+    private func rows(_ columns: Columns) -> String {
         newestFirst.enumerated().map { index, run in
             let previous = newestFirst.dropFirst(index + 1).first { $0.totals.unavailable == nil }
-            return rowMarkup(
-                run, previous: previous?.totals, branches: branches, conditions: conditions)
+            return rowMarkup(run, previous: previous?.totals, columns: columns)
         }.joined(separator: "\n")
     }
 
-    private func rowMarkup(
-        _ run: HistoryRun, previous: RunTotals?, branches: Bool, conditions: Bool
-    ) -> String {
+    private func rowMarkup(_ run: HistoryRun, previous: RunTotals?, columns: Columns) -> String {
         let totals = run.totals
         let subject = escapingHTML(totals.subject ?? "")
         var cells =
@@ -127,11 +134,15 @@ public struct HistoryPage: Sendable {
             cells +=
                 #"<td class="lines">\#(Self.metricMarkup(totals.lines, before: previous?.lines))</td>"#
         }
-        if branches {
+        if columns.regions {
+            cells +=
+                #"<td class="regions">\#(Self.metricMarkup(totals.unavailable == nil ? totals.regions : nil, before: previous?.regions))</td>"#
+        }
+        if columns.branches {
             cells +=
                 #"<td class="branches">\#(Self.metricMarkup(totals.unavailable == nil ? totals.branches : nil, before: previous?.branches))</td>"#
         }
-        if conditions {
+        if columns.conditions {
             cells +=
                 #"<td class="conditions">\#(Self.metricMarkup(totals.unavailable == nil ? totals.conditions : nil, before: previous?.conditions))</td>"#
         }

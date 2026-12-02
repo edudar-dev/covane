@@ -69,9 +69,9 @@
 <tr id="L51" class="covered"><td class="number"><a href="#L51">51</a></td><td class="count">108</td><td class="code"><code>        Self.sitePath(for: relativePath)</code></td></tr>
 <tr id="L52" class="covered"><td class="number"><a href="#L52">52</a></td><td class="count">108</td><td class="code"><code>    }</code></td></tr>
 <tr id="L53" class="plain"><td class="number"><a href="#L53">53</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L54" class="covered"><td class="number"><a href="#L54">54</a></td><td class="count">251</td><td class="code"><code>    static func sitePath(for relativePath: String) -&gt; String {</code></td></tr>
-<tr id="L55" class="covered"><td class="number"><a href="#L55">55</a></td><td class="count">251</td><td class="code"><code>        &quot;coverage/\(relativePath).html&quot;</code></td></tr>
-<tr id="L56" class="covered"><td class="number"><a href="#L56">56</a></td><td class="count">251</td><td class="code"><code>    }</code></td></tr>
+<tr id="L54" class="covered"><td class="number"><a href="#L54">54</a></td><td class="count">250</td><td class="code"><code>    static func sitePath(for relativePath: String) -&gt; String {</code></td></tr>
+<tr id="L55" class="covered"><td class="number"><a href="#L55">55</a></td><td class="count">250</td><td class="code"><code>        &quot;coverage/\(relativePath).html&quot;</code></td></tr>
+<tr id="L56" class="covered"><td class="number"><a href="#L56">56</a></td><td class="count">250</td><td class="code"><code>    }</code></td></tr>
 <tr id="L57" class="plain"><td class="number"><a href="#L57">57</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L58" class="plain"><td class="number"><a href="#L58">58</a></td><td class="count"></td><td class="code"><code>    /// The whole page. Links to the stylesheet and the tabs are relative, so the site</code></td></tr>
 <tr id="L59" class="plain"><td class="number"><a href="#L59">59</a></td><td class="count"></td><td class="code"><code>    /// works from any folder or host.</code></td></tr>
@@ -120,12 +120,12 @@
 <tr id="L102" class="covered"><td class="number"><a href="#L102">102</a></td><td class="count">67</td><td class="code"><code>            &quot;&quot;&quot;</code></td></tr>
 <tr id="L103" class="covered"><td class="number"><a href="#L103">103</a></td><td class="count">67</td><td class="code"><code>    }</code></td></tr>
 <tr id="L104" class="plain"><td class="number"><a href="#L104">104</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L105" class="covered"><td class="number"><a href="#L105">105</a></td><td class="count">67</td><td class="code"><code>    private var regionsMarkup: String {</code></td></tr>
-<tr id="L106" class="covered"><td class="number"><a href="#L106">106</a></td><td class="count">67</td><td class="code"><code>        guard let regions else { return &quot;&quot; }</code></td></tr>
+<tr id="L105" class="covered"><td class="number"><a href="#L105">105</a></td><td class="count">66</td><td class="code"><code>    private var regionsMarkup: String {</code></td></tr>
+<tr id="L106" class="covered"><td class="number"><a href="#L106">106</a></td><td class="count">66</td><td class="code"><code>        guard let regions else { return &quot;&quot; }</code></td></tr>
 <tr id="L107" class="covered"><td class="number"><a href="#L107">107</a></td><td class="count">7</td><td class="code"><code>        return</code></td></tr>
 <tr id="L108" class="covered"><td class="number"><a href="#L108">108</a></td><td class="count">7</td><td class="code"><code>            #&quot; · &lt;span class=&quot;percent \#(regions.tier.rawValue)&quot;&gt;\#(regions.percentText)&lt;/span&gt; &quot;#</code></td></tr>
 <tr id="L109" class="covered"><td class="number"><a href="#L109">109</a></td><td class="count">7</td><td class="code"><code>            + &quot;\(groupingDigits(regions.covered)) of \(groupingDigits(regions.total)) regions&quot;</code></td></tr>
-<tr id="L110" class="covered"><td class="number"><a href="#L110">110</a></td><td class="count">67</td><td class="code"><code>    }</code></td></tr>
+<tr id="L110" class="covered"><td class="number"><a href="#L110">110</a></td><td class="count">66</td><td class="code"><code>    }</code></td></tr>
 <tr id="L111" class="plain"><td class="number"><a href="#L111">111</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L112" class="covered"><td class="number"><a href="#L112">112</a></td><td class="count">67</td><td class="code"><code>    private var rowsMarkup: String {</code></td></tr>
 <tr id="L113" class="covered"><td class="number"><a href="#L113">113</a></td><td class="count">174</td><td class="code"><code>        sourceLines.indices.map { index in</code></td></tr>
@@ -250,7 +250,7 @@
 <tr id="L232" class="plain"><td class="number"><a href="#L232">232</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 <tr id="L233" class="plain"><td class="number"><a href="#L233">233</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L234" class="plain"><td class="number"><a href="#L234">234</a></td><td class="count"></td><td class="code"><code>extension LineCoverage {</code></td></tr>
-<tr id="L235" class="covered"><td class="number"><a href="#L235">235</a></td><td class="count">185</td><td class="code"><code>    fileprivate var isMiss: Bool { state == .missed || state == .partlyCovered }</code></td></tr>
+<tr id="L235" class="covered"><td class="number"><a href="#L235">235</a></td><td class="count">184</td><td class="code"><code>    fileprivate var isMiss: Bool { state == .missed || state == .partlyCovered }</code></td></tr>
 <tr id="L236" class="plain"><td class="number"><a href="#L236">236</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 </tbody>
 </table>

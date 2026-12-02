@@ -95,6 +95,7 @@ public enum SiteStylesheet {
         .card .coverage-trend { width: 7.5rem; margin-top: .5rem; }
         .coverage-trend polyline { fill: none; stroke-width: 2; }
         .trend-lines { stroke: var(--hit); fill: var(--hit); }
+        .trend-regions { stroke: var(--accent); fill: var(--accent); }
         .trend-branches { stroke: var(--partial); fill: var(--partial); }
         .trend-conditions { stroke: var(--fg); fill: var(--fg); }
         .trend-gap { stroke-dasharray: 3 3; opacity: .6; }
@@ -170,7 +171,7 @@ public enum SiteStylesheet {
         .history .commit { font-family: var(--mono); }
         .history .date { white-space: nowrap; color: var(--muted); }
         .history .subject { overflow-wrap: anywhere; }
-        .history .lines, .history .branches, .history .conditions { white-space: nowrap; }
+        .history .lines, .history .regions, .history .branches, .history .conditions { white-space: nowrap; }
         .history .unavailable { white-space: normal; }
         .history-chart { margin-bottom: 24px; }
         /* The height matches the chart's viewBox, so only its width ever stretches. */
@@ -199,6 +200,7 @@ public enum SiteStylesheet {
         .trend-legend li { display: flex; align-items: center; gap: 6px; }
         .swatch { width: 10px; height: 10px; border-radius: 2px; }
         .trend-lines-swatch { background: var(--hit); }
+        .trend-regions-swatch { background: var(--accent); }
         .trend-branches-swatch { background: var(--partial); }
         .trend-conditions-swatch { background: var(--fg); }
         .no-data-swatch { border-radius: 50%; background: var(--muted); }
@@ -270,7 +272,7 @@ public enum SiteStylesheet {
           .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; padding: 8px; }
           .has-baseline .row { grid-template-columns: minmax(0, 1fr) 64px 48px; }
           .row .bar, .row .missed, .columns [data-sort="missed"], .row .regions, .row .branches, .row .conditions { display: none; }
-          .history .date, .history .branches, .history .conditions { display: none; }
+          .history .date, .history .regions, .history .branches, .history .conditions { display: none; }
           .trend-plot { font-size: 10px; }
           .trend-dot { stroke-width: 3.5; }
         }

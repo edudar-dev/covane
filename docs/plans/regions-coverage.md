@@ -50,7 +50,7 @@ shows. Add region coverage to the pages, `totals.json`, the job summary and the 
   BaselineComparison, SiteStylesheet; D4 and D6; README.
 - [x] 3. Add regions to the job summary and source page headers. JobSummary,
   SourcePage, CoverageSite; D3, D4 and D6; README.
-- [ ] 4. Chart and list regions in the history, fitting each chart's axis to its own
+- [x] 4. Chart and list regions in the history, fitting each chart's axis to its own
   series. CoverageTrend, HistoryPage, SiteStylesheet; D4 and D7; README.
 - [ ] 5. Regenerate the report samples, adding region summaries to the native sample in
   `render-samples.swift` and checks to `verify-samples.py`. Generated files don't count

@@ -162,11 +162,11 @@ covane history --runs site/tests --output site/tests/index.html --title "Kit"
 
 The History page stays open and charts coverage over time without scripts; with them,
 dates show in the viewer's time zone rather than UTC. It lists every commit with its
-subject, line coverage, changes and date, newest first. Branch and condition columns
-appear when recorded; runs without data show their reason. It reads each folder's
-`totals.json` and writes `report.css` beside the page. The command fails, naming the
-folder, if the runs folder holds no run or a `totals.json` is missing, unreadable or of
-another format version. Design: D7 in [docs/DESIGN.md](docs/DESIGN.md).
+subject, line coverage, changes and date, newest first. Region, branch and condition
+columns appear when recorded; runs without data show their reason. It reads each
+folder's `totals.json` and writes `report.css` beside the page. The command fails,
+naming the folder, if the runs folder holds no run or a `totals.json` is missing,
+unreadable or of another format version. Design: D7 in [docs/DESIGN.md](docs/DESIGN.md).
 
 ### Runs without coverage
 

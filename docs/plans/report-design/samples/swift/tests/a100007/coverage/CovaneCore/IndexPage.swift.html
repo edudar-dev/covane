@@ -295,12 +295,12 @@
 <tr id="L277" class="plain"><td class="number"><a href="#L277">277</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L278" class="plain"><td class="number"><a href="#L278">278</a></td><td class="count"></td><td class="code"><code>    /// The share in its tier colour and the counts it comes from; a dash where this</code></td></tr>
 <tr id="L279" class="plain"><td class="number"><a href="#L279">279</a></td><td class="count"></td><td class="code"><code>    /// file or module has no data while others do.</code></td></tr>
-<tr id="L280" class="covered"><td class="number"><a href="#L280">280</a></td><td class="count">46</td><td class="code"><code>    private static func countCell(_ count: CoverageCount?, className: String) -&gt; String {</code></td></tr>
-<tr id="L281" class="covered"><td class="number"><a href="#L281">281</a></td><td class="count">46</td><td class="code"><code>        guard let count else { return #&quot;&lt;span class=&quot;\#(className)&quot;&gt;–&lt;/span&gt;&quot;# }</code></td></tr>
-<tr id="L282" class="covered"><td class="number"><a href="#L282">282</a></td><td class="count">43</td><td class="code"><code>        return #&quot;&lt;span class=&quot;\#(className)&quot;&gt;&lt;span class=&quot;percent \#(count.tier.rawValue)&quot;&gt;&quot;#</code></td></tr>
-<tr id="L283" class="covered"><td class="number"><a href="#L283">283</a></td><td class="count">43</td><td class="code"><code>            + &quot;\(count.percentText)&lt;/span&gt; \(groupingDigits(count.covered))/&quot;</code></td></tr>
-<tr id="L284" class="covered"><td class="number"><a href="#L284">284</a></td><td class="count">43</td><td class="code"><code>            + &quot;\(groupingDigits(count.total))&lt;/span&gt;&quot;</code></td></tr>
-<tr id="L285" class="covered"><td class="number"><a href="#L285">285</a></td><td class="count">46</td><td class="code"><code>    }</code></td></tr>
+<tr id="L280" class="covered"><td class="number"><a href="#L280">280</a></td><td class="count">45</td><td class="code"><code>    private static func countCell(_ count: CoverageCount?, className: String) -&gt; String {</code></td></tr>
+<tr id="L281" class="covered"><td class="number"><a href="#L281">281</a></td><td class="count">45</td><td class="code"><code>        guard let count else { return #&quot;&lt;span class=&quot;\#(className)&quot;&gt;–&lt;/span&gt;&quot;# }</code></td></tr>
+<tr id="L282" class="covered"><td class="number"><a href="#L282">282</a></td><td class="count">42</td><td class="code"><code>        return #&quot;&lt;span class=&quot;\#(className)&quot;&gt;&lt;span class=&quot;percent \#(count.tier.rawValue)&quot;&gt;&quot;#</code></td></tr>
+<tr id="L283" class="covered"><td class="number"><a href="#L283">283</a></td><td class="count">42</td><td class="code"><code>            + &quot;\(count.percentText)&lt;/span&gt; \(groupingDigits(count.covered))/&quot;</code></td></tr>
+<tr id="L284" class="covered"><td class="number"><a href="#L284">284</a></td><td class="count">42</td><td class="code"><code>            + &quot;\(groupingDigits(count.total))&lt;/span&gt;&quot;</code></td></tr>
+<tr id="L285" class="covered"><td class="number"><a href="#L285">285</a></td><td class="count">45</td><td class="code"><code>    }</code></td></tr>
 <tr id="L286" class="plain"><td class="number"><a href="#L286">286</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 </tbody>
 </table>

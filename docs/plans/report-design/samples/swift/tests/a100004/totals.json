@@ -4,8 +4,8 @@
   "formatVersion" : 1,
   "hasTestsPage" : true,
   "lines" : {
-    "covered" : 424,
-    "total" : 426
+    "covered" : 430,
+    "total" : 432
   },
   "modules" : [
     {
@@ -67,30 +67,30 @@
         },
         {
           "lines" : {
-            "covered" : 190,
-            "total" : 192
+            "covered" : 196,
+            "total" : 198
           },
           "path" : "CovaneCore/CoverageTrend.swift",
           "regions" : {
-            "covered" : 91,
-            "total" : 93
+            "covered" : 92,
+            "total" : 94
           }
         }
       ],
       "lines" : {
-        "covered" : 424,
-        "total" : 426
+        "covered" : 430,
+        "total" : 432
       },
       "name" : "CovaneCore",
       "regions" : {
-        "covered" : 226,
-        "total" : 230
+        "covered" : 227,
+        "total" : 231
       }
     }
   ],
   "regions" : {
-    "covered" : 226,
-    "total" : 230
+    "covered" : 227,
+    "total" : 231
   },
   "subject" : "Read branch data",
   "testGroups" : [

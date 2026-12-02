@@ -30,6 +30,7 @@ public struct CoverageTrend: Sendable {
         let count: @Sendable (RunTotals) -> RunTotals.Lines?
 
         static let lines = Metric(name: "lines", title: "Lines", count: { $0.lines })
+        static let regions = Metric(name: "regions", title: "Regions", count: { $0.regions })
         static let branches = Metric(name: "branches", title: "Branches", count: { $0.branches })
         static let conditions = Metric(
             name: "conditions", title: "Conditions", count: { $0.conditions })
@@ -56,6 +57,8 @@ public struct CoverageTrend: Sendable {
         var stripHeight = 0.0
         let runCount: Int
         let axis: ClosedRange<Double>
+        /// False when no run has a value, so the axis is only a placeholder.
+        let plotsValues: Bool
 
         var drawingHeight: Double { height + stripHeight }
 
@@ -81,7 +84,8 @@ public struct CoverageTrend: Sendable {
     /// A compact line-only chart; empty when no runs were supplied.
     public var sparkline: String {
         guard !runs.isEmpty else { return "" }
-        let plot = plot(width: Self.sparklineWidth, height: Self.sparklineHeight)
+        let plot = plot(
+            width: Self.sparklineWidth, height: Self.sparklineHeight, fitting: [.lines])
         let segments = segments(of: .lines, in: plot)
         let loneDots = segments.filter { $0.count == 1 }.joined().map { point in
             #"<circle class="trend-lines" cx="\#(Self.number(point.x))" cy="\#(Self.number(point.y))" r="\#(Self.pointRadius)"/>"#
@@ -94,14 +98,15 @@ public struct CoverageTrend: Sendable {
             contents: Self.polylines(segments, of: .lines) + loneDots.joined() + missing.joined())
     }
 
-    /// Lines and any recorded branch/condition series, with percentage and commit axes,
+    /// Lines and any recorded region, branch and condition series, with percentage and commit axes,
     /// a marker on every recorded value and no-data markers; empty when no runs were
     /// supplied. Runs sit a fixed distance apart until they fill the width available.
     public var chart: String {
         guard !runs.isEmpty else { return "" }
-        var plot = plot(width: chartWidth, height: Self.chartHeight)
+        let metrics = [Metric.lines, .regions, .branches, .conditions]
+        var plot = plot(width: chartWidth, height: Self.chartHeight, fitting: metrics)
         plot.stripHeight = Self.noDataStripHeight
-        let series = [Metric.lines, .branches, .conditions].map { metric in
+        let series = metrics.map { metric in
             let segments = segments(of: metric, in: plot)
             let markers = segments.joined().map { Self.marker($0, of: metric) }
             return Self.polylines(segments, of: metric) + markers.joined()
@@ -139,13 +144,13 @@ public struct CoverageTrend: Sendable {
         runs.enumerated().filter { $0.element.unavailable != nil }.map { ($0.offset, $0.element) }
     }
 
-    /// Fractions covered that every series plots, widened to the minimum span and kept
-    /// inside 0...1.
-    private var axis: ClosedRange<Double>? {
+    /// Fractions covered that the metrics plot, widened to the minimum span and kept
+    /// inside 0...1; nil when they plot nothing.
+    private func axis(fitting metrics: [Metric]) -> ClosedRange<Double>? {
         var fractions: [Double] = []
         for run in runs where run.unavailable == nil {
-            for count in [run.lines, run.branches, run.conditions] {
-                guard let count, count.total > 0 else { continue }
+            for metric in metrics {
+                guard let count = metric.count(run), count.total > 0 else { continue }
                 fractions.append(Self.fraction(count))
             }
         }
@@ -156,8 +161,11 @@ public struct CoverageTrend: Sendable {
         return lower...upper
     }
 
-    private func plot(width: Double, height: Double) -> Plot {
-        Plot(width: width, height: height, runCount: runs.count, axis: axis ?? 0...1)
+    private func plot(width: Double, height: Double, fitting metrics: [Metric]) -> Plot {
+        let axis = axis(fitting: metrics)
+        return Plot(
+            width: width, height: height, runCount: runs.count, axis: axis ?? 0...1,
+            plotsValues: axis != nil)
     }
 
     /// The metric's points, split wherever a run lacks it.
@@ -219,7 +227,7 @@ public struct CoverageTrend: Sendable {
     /// The top, middle and bottom of the axis; none when nothing is plotted. The axis
     /// fits the plotted values rather than starting at 0%, so readers need them.
     private func axisValues(in plot: Plot) -> [Double] {
-        guard axis != nil else { return [] }
+        guard plot.plotsValues else { return [] }
         let middle = (plot.axis.lowerBound + plot.axis.upperBound) / 2
         return [plot.axis.upperBound, middle, plot.axis.lowerBound]
     }
