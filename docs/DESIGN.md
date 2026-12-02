@@ -213,9 +213,10 @@ look below.
   a second line. A dot grows under the pointer, to show which one the title belongs to.
   Pages can't set how long a browser waits before showing a title, so a small inline
   script shows the same text in its own tooltip after 0.3 s: soon, but not for a pointer
-  just crossing the chart. Without scripts the browser's titles remain. The vertical axis
-  fits the plotted values (a sparkline's fits lines alone), with grid lines and
-  percentages at its top, middle and bottom. The chart spans the table's width, as do its
+  just crossing the chart. It sits above its dot, or below one too near the sticky header.
+  Without scripts the browser's titles remain. The vertical axis fits the plotted values
+  (a sparkline's fits lines alone), with grid lines and percentages at its top, middle and
+  bottom. The chart spans the table's width, as do its
   grid lines. Runs start at the left, 80 px apart, until they fill it; then they share
   the width, which has to hold the 100 runs publishing keeps (D9). No commits are written
   under the chart: labels there couldn't line up with the outermost runs, and the dots'

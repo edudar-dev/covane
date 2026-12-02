@@ -97,7 +97,7 @@
 <tr id="L79" class="covered"><td class="number"><a href="#L79">79</a></td><td class="count">76</td><td class="code"><code>    }</code></td></tr>
 <tr id="L80" class="plain"><td class="number"><a href="#L80">80</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L81" class="plain"><td class="number"><a href="#L81">81</a></td><td class="count"></td><td class="code"><code>    /// Whether rows have more to sum up than their lines.</code></td></tr>
-<tr id="L82" class="covered"><td class="number"><a href="#L82">82</a></td><td class="count">630</td><td class="code"><code>    private var hasOtherMetrics: Bool { hasRegions || hasBranches || hasConditions }</code></td></tr>
+<tr id="L82" class="covered"><td class="number"><a href="#L82">82</a></td><td class="count">628</td><td class="code"><code>    private var hasOtherMetrics: Bool { hasRegions || hasBranches || hasConditions }</code></td></tr>
 <tr id="L83" class="plain"><td class="number"><a href="#L83">83</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">76</td><td class="code"><code>    private var barHeading: String {</code></td></tr>
 <tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">76</td><td class="code"><code>        hasOtherMetrics</code></td></tr>
@@ -412,12 +412,12 @@
 <tr id="L394" class="plain"><td class="number"><a href="#L394">394</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L395" class="plain"><td class="number"><a href="#L395">395</a></td><td class="count"></td><td class="code"><code>    /// The row summed up across its metrics; nil on a page of lines alone, whose bar</code></td></tr>
 <tr id="L396" class="plain"><td class="number"><a href="#L396">396</a></td><td class="count"></td><td class="code"><code>    /// needs no summing up.</code></td></tr>
-<tr id="L397" class="covered"><td class="number"><a href="#L397">397</a></td><td class="count">554</td><td class="code"><code>    private func overall(of row: RowValues) -&gt; OverallCoverage? {</code></td></tr>
-<tr id="L398" class="covered"><td class="number"><a href="#L398">398</a></td><td class="count">554</td><td class="code"><code>        guard hasOtherMetrics else { return nil }</code></td></tr>
-<tr id="L399" class="covered"><td class="number"><a href="#L399">399</a></td><td class="count">142</td><td class="code"><code>        return OverallCoverage(</code></td></tr>
-<tr id="L400" class="covered"><td class="number"><a href="#L400">400</a></td><td class="count">142</td><td class="code"><code>            lines: row.lines, regions: row.regions, branches: row.branches,</code></td></tr>
-<tr id="L401" class="covered"><td class="number"><a href="#L401">401</a></td><td class="count">142</td><td class="code"><code>            conditions: row.conditions)</code></td></tr>
-<tr id="L402" class="covered"><td class="number"><a href="#L402">402</a></td><td class="count">554</td><td class="code"><code>    }</code></td></tr>
+<tr id="L397" class="covered"><td class="number"><a href="#L397">397</a></td><td class="count">553</td><td class="code"><code>    private func overall(of row: RowValues) -&gt; OverallCoverage? {</code></td></tr>
+<tr id="L398" class="covered"><td class="number"><a href="#L398">398</a></td><td class="count">553</td><td class="code"><code>        guard hasOtherMetrics else { return nil }</code></td></tr>
+<tr id="L399" class="covered"><td class="number"><a href="#L399">399</a></td><td class="count">141</td><td class="code"><code>        return OverallCoverage(</code></td></tr>
+<tr id="L400" class="covered"><td class="number"><a href="#L400">400</a></td><td class="count">141</td><td class="code"><code>            lines: row.lines, regions: row.regions, branches: row.branches,</code></td></tr>
+<tr id="L401" class="covered"><td class="number"><a href="#L401">401</a></td><td class="count">141</td><td class="code"><code>            conditions: row.conditions)</code></td></tr>
+<tr id="L402" class="covered"><td class="number"><a href="#L402">402</a></td><td class="count">553</td><td class="code"><code>    }</code></td></tr>
 <tr id="L403" class="plain"><td class="number"><a href="#L403">403</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L404" class="covered"><td class="number"><a href="#L404">404</a></td><td class="count">277</td><td class="code"><code>    private func barMarkup(_ row: RowValues) -&gt; String {</code></td></tr>
 <tr id="L405" class="covered"><td class="number"><a href="#L405">405</a></td><td class="count">277</td><td class="code"><code>        let overall = overall(of: row)</code></td></tr>

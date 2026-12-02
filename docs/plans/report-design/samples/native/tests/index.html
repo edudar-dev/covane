@@ -71,8 +71,10 @@ Report could not be built</title></path></g></svg></div></div></div><script type
     const centred = at.x - tooltip.offsetWidth / 2;
     const rightmost = document.documentElement.clientWidth - tooltip.offsetWidth - gap;
     const above = at.y - tooltip.offsetHeight - gap;
+    // The sticky header would cover anything placed behind it.
+    const headerBottom = document.querySelector(".page-header").getBoundingClientRect().bottom;
     tooltip.style.left = `${scrollX + Math.max(gap, Math.min(centred, rightmost))}px`;
-    tooltip.style.top = `${scrollY + (above < 0 ? at.y + gap : above)}px`;
+    tooltip.style.top = `${scrollY + (above < headerBottom ? at.y + gap : above)}px`;
   };
   // The chart's own title would otherwise appear in place of a removed one.
   chart.querySelector("svg > title")?.remove();

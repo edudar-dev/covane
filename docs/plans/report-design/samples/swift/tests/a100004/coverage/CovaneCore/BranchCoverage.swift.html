@@ -97,7 +97,7 @@
 <tr id="L79" class="plain"><td class="number"><a href="#L79">79</a></td><td class="count"></td><td class="code"><code>    /// The sum of the counts that exist; nil when none do, so a module of files without</code></td></tr>
 <tr id="L80" class="plain"><td class="number"><a href="#L80">80</a></td><td class="count"></td><td class="code"><code>    /// data has none either.</code></td></tr>
 <tr id="L81" class="covered"><td class="number"><a href="#L81">81</a></td><td class="count">2417</td><td class="code"><code>    init?(addingPresent counts: some Sequence&lt;CoverageCount?&gt;) {</code></td></tr>
-<tr id="L82" class="covered"><td class="number"><a href="#L82">82</a></td><td class="count">2984</td><td class="code"><code>        let present = counts.compactMap { $0 }</code></td></tr>
+<tr id="L82" class="covered"><td class="number"><a href="#L82">82</a></td><td class="count">2982</td><td class="code"><code>        let present = counts.compactMap { $0 }</code></td></tr>
 <tr id="L83" class="covered"><td class="number"><a href="#L83">83</a></td><td class="count">2417</td><td class="code"><code>        guard !present.isEmpty else { return nil }</code></td></tr>
 <tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">174</td><td class="code"><code>        self.init(adding: present)</code></td></tr>
 <tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">174</td><td class="code"><code>    }</code></td></tr>
