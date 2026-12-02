@@ -52,11 +52,17 @@ look below.
   open, with message and output; then every suite folded, its cases with outcome and
   time. Several files merge into one run, since `swift test` writes one for XCTest and
   one for Swift Testing. The headline links the page only when Covane wrote it; bare
-  test counts show without a link.
+  test counts show without a link, and the Tests tab (D4) appears only with the page.
 - A Markdown summary with the same totals and a table of modules, for CI job pages.
 
 ## D4: the look
 
+- **Header:** every page opens with the project's name (`--title`) and, under it, two
+  tabs: **Coverage** (`index.html`) and **Tests** (`tests.html`). The tabs are plain
+  links, so they work with scripts off; the current page's tab is underlined and marked
+  `aria-current`. Source pages show Coverage as current and their path under the tabs.
+  The Tests tab is left out when the site has no tests page. Links are relative to the
+  page's folder (D3).
 - **Index:** a headline (tests, line coverage, commit), then a row per module with a
   thin bar, line percentage, missed and total lines, each folding out its files with
   the same columns. Sortable columns and a file filter. Only the bar and the number
@@ -64,7 +70,7 @@ look below.
 - **Source page:** a 3 px gutter stripe per code line (green covered, amber partly
   covered, red missed); a pale background on missed lines only, so covered code stays
   plain to read; hit counts in a muted column; never-run regions inside a partly
-  covered line underlined. A header with totals, a minimap of misses down the right
+  covered line underlined. The header's totals, a minimap of misses down the right
   edge, and `n` / `p` for the next and previous miss.
 - **Thresholds:** green at 90% and up, amber at 75% and up, red below, stated once in a
   legend.

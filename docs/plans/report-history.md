@@ -82,7 +82,7 @@ Covane code steps only, run in order. Steps 1 and 7 to 9 involve another reposit
 release or the Pages settings, so they are done by hand when the maintainer says so. Each
 item stops for approval before its commit (AGENTS.md "Commits").
 
-- [ ] Step 2: tabs (header, Coverage and Tests tabs, README and D3/D4 updated)
+- [x] Step 2: tabs (header, Coverage and Tests tabs, README and D3/D4 updated)
 - [ ] Step 3: `totals.json` written beside `index.html`, format in DESIGN.md
 - [ ] Step 4: `--baseline` change column in table, headline and summary
 - [ ] Step 5: `covane history` mode writing `tests/index.html`

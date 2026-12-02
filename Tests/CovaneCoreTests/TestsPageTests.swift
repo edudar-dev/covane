@@ -28,8 +28,11 @@ private let failing = testCase(
     #expect(page([testCase("PathTests", "joins()")]).contains("1 test: 1 passed"))
 }
 
-@Test func linksBackToTheIndex() {
-    #expect(page([]).contains(#"<a href="index.html">Coverage</a> / Tests"#))
+@Test func theHeaderShowsBothTabsWithTestsSelected() {
+    let html = page([])
+
+    #expect(html.contains(#"<a href="index.html">Coverage</a>"#))
+    #expect(html.contains(#"<a href="tests.html" aria-current="page">Tests</a>"#))
 }
 
 @Test func failuresComeFirstWithTheirEscapedMessageAndDetails() throws {

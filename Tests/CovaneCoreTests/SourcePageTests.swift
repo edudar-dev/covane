@@ -11,11 +11,14 @@ private func row(_ number: Int, of page: SourcePage) throws -> Substring {
 }
 
 private func page(
-    _ source: String, _ coverage: [LineCoverage], path: String = "Kit/File.swift"
+    _ source: String, _ coverage: [LineCoverage], path: String = "Kit/File.swift",
+    hasTestsPage: Bool = false
 )
     -> SourcePage
 {
-    SourcePage(relativePath: path, siteTitle: "Coverage", source: source, coverage: coverage)
+    SourcePage(
+        relativePath: path, siteTitle: "Coverage", hasTestsPage: hasTestsPage, source: source,
+        coverage: coverage)
 }
 
 @Test func thePageGoesUnderCoverageWithAnHTMLSuffix() {
@@ -180,7 +183,28 @@ private func page(
 
 @Test func thePageTitleIsThePathThenTheSiteTitle() {
     let page = SourcePage(
-        relativePath: "Kit/File.swift", siteTitle: "Kit & Tools coverage", source: "", coverage: [])
+        relativePath: "Kit/File.swift", siteTitle: "Kit & Tools coverage", hasTestsPage: false,
+        source: "", coverage: [])
 
     #expect(page.html.contains("<title>Kit/File.swift · Kit &amp; Tools coverage</title>"))
+}
+
+@Test func theHeaderShowsTheProjectNameAndTabsBackToTheSiteRoot() {
+    let html = page("x\n", [], path: "Kit/Deep/File.swift", hasTestsPage: true).html
+
+    #expect(html.contains("<h1"))
+    #expect(html.contains(#"<a href="../../../index.html" aria-current="page">Coverage</a>"#))
+    #expect(html.contains(#"<a href="../../../tests.html">Tests</a>"#))
+}
+
+@Test func theHeaderShowsThePagePathUnderTheTabs() throws {
+    let html = page("x\n", [], path: "Kit/File & Co.swift").html
+
+    let tabs = try #require(html.range(of: #"class="tabs""#))
+    let path = try #require(html.range(of: #"<p class="path">Kit/File &amp; Co.swift</p>"#))
+    #expect(tabs.lowerBound < path.lowerBound)
+}
+
+@Test func withoutATestsPageTheHeaderHasNoTestsTab() {
+    #expect(!page("x\n", []).html.contains("tests.html"))
 }

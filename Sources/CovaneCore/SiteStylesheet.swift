@@ -34,12 +34,20 @@ public enum SiteStylesheet {
 
         .page-header {
           position: sticky; top: 0; z-index: 2;
-          display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px;
-          padding: 10px 26px 10px 16px;
+          display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px;
+          padding: 8px 26px 0 16px;
           background: var(--surface); border-bottom: 1px solid var(--line);
         }
-        .crumbs { font: 13px var(--mono); overflow-wrap: anywhere; }
-        .crumbs a { text-decoration: none; }
+        .site-title { flex: 1 0 100%; margin: 0; font-size: 17px; font-weight: 600; }
+        /* The current tab's underline sits on the header's own border. */
+        .tabs { flex: 1 0 100%; display: flex; gap: 20px; margin-bottom: -1px; }
+        .tabs a {
+          padding: 2px 0 6px; color: var(--muted); text-decoration: none;
+          border-bottom: 2px solid transparent;
+        }
+        .tabs a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
+        .page-header .path { margin: 0; padding: 6px 0; font: 13px var(--mono); overflow-wrap: anywhere; }
+        .page-header .totals { padding: 6px 0; }
         .totals { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
         .percent { font-weight: 600; }
         .percent.high { color: var(--hit); }
@@ -80,7 +88,6 @@ public enum SiteStylesheet {
         .minimap .mark.missed { background: var(--miss); }
         .minimap .mark.partly { background: var(--partial); }
 
-        .index-page h1 { margin: 0; font-size: 17px; font-weight: 600; }
         .index-page main { max-width: 980px; margin: 0 auto; padding: 16px 0 48px; }
         .legend, .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
         .legend { margin: 0; padding: 0 16px 10px; color: var(--muted); font-size: 13px; }

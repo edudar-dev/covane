@@ -27,10 +27,13 @@ public struct CoverageSite: Sendable {
     ) throws {
         let root = sourcesRoot.hasSuffix("/") ? sourcesRoot : sourcesRoot + "/"
         var files: [File] = []
+        let hasTestsPage =
+            if case .results = tests { true } else { false }
         var totals: [FileTotals] = []
         for file in export.files {
             let (page, lines) = try Self.sourcePage(
-                of: file, root: root, title: title, readSource: readSource)
+                of: file, root: root, title: title, hasTestsPage: hasTestsPage,
+                readSource: readSource)
             files.append(File(path: page.sitePath, contents: page.html))
             totals.append(
                 FileTotals(relativePath: page.relativePath, lines: LineSummary(lines: lines)))
@@ -52,7 +55,8 @@ public struct CoverageSite: Sendable {
     }
 
     private static func sourcePage(
-        of file: FileCoverage, root: String, title: String, readSource: (String) throws -> String
+        of file: FileCoverage, root: String, title: String, hasTestsPage: Bool,
+        readSource: (String) throws -> String
     ) throws -> (SourcePage, [LineCoverage]) {
         guard file.path.hasPrefix(root) else {
             throw CoverageSiteError.outsideSources(path: file.path)
@@ -67,7 +71,7 @@ public struct CoverageSite: Sendable {
         let lines = LineCoverage.lines(from: file.segments, lineCount: lineCount)
         let page = SourcePage(
             relativePath: String(file.path.dropFirst(root.count)), siteTitle: title,
-            source: source, coverage: lines)
+            hasTestsPage: hasTestsPage, source: source, coverage: lines)
         return (page, lines)
     }
 }

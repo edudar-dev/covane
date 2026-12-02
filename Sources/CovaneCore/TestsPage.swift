@@ -27,7 +27,7 @@ public struct TestsPage: Sendable {
         </head>
         <body class="tests-page">
         <header class="page-header">
-        <nav class="crumbs"><a href="\(IndexPage.sitePath)">Coverage</a> / Tests</nav>
+        \(SiteHeader(title: title, currentTab: .tests, hasTestsPage: true, rootPath: "").html)
         \(headlineMarkup)
         </header>
         <main>

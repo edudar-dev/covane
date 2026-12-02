@@ -12,6 +12,8 @@ llvm-cov: SwiftPM and Xcode projects, clang C and C++, Rust through `cargo llvm-
   to jump between them.
 - A test results page from JUnit XML: failures first with their messages, then every
   suite folding out its cases.
+- Every page has the project's name and Coverage and Tests tabs (Tests only when there
+  are test results).
 - Light and dark themes, usable at phone width, readable with scripts off.
 - Relative paths only, so the site can go to GitHub Pages or a CI artifact as is. No
   checkout path appears in it.
@@ -68,8 +70,8 @@ Options:
 - `--output <folder>`: where the site goes. Files already there are overwritten, never
   deleted.
 - `--summary <file>`: write the Markdown summary there.
-- `--title <text>`: the site's name, in the index page's heading and every page's
-  title. Defaults to `Coverage`.
+- `--title <text>`: the project's name, in every page's heading and title. Defaults to
+  `Coverage`.
 - `--commit <sha>`: show the commit in the headline.
 - `--junit <file>`: JUnit XML test results, as many as the run wrote. Covane writes
   `tests.html` from them, with failures first and every suite folding out its cases,

@@ -32,7 +32,7 @@ public struct IndexPage: Sendable {
         </head>
         <body class="index-page">
         <header class="page-header">
-        <h1>\(escapingHTML(title))</h1>
+        \(SiteHeader(title: title, currentTab: .coverage, hasTestsPage: hasTestsPage, rootPath: "").html)
         \(headlineMarkup)
         </header>
         <main>
@@ -55,6 +55,10 @@ public struct IndexPage: Sendable {
         </html>
 
         """
+    }
+
+    private var hasTestsPage: Bool {
+        if case .results = tests { true } else { false }
     }
 
     private var headlineMarkup: String {

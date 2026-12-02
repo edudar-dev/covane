@@ -46,7 +46,7 @@ commit=()
 if [ -n "${GITHUB_SHA:-}" ]; then
     commit=(--commit "${GITHUB_SHA:0:7}")
 fi
-"$root/scripts/covane.sh" --title "Covane coverage" \
+"$root/scripts/covane.sh" --title "Covane" \
     --export "$export_file" --sources "$root/Sources" --output "$out" \
     --summary "$summary" ${commit[@]+"${commit[@]}"} "${junit[@]}"
 echo "Report written to $out"

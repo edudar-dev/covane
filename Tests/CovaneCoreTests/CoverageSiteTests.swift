@@ -131,3 +131,19 @@ private let bothFiles = [
     #expect(index.contents.contains("3 tests: 3 passed"))
     #expect(!index.contents.contains("tests.html"))
 }
+
+@Test func sourcePagesLinkTheTestsTabOnlyWithATestsPage() throws {
+    let results = TestResults(cases: [
+        TestResults.TestCase(suite: "KitTests", name: "a()", seconds: nil, outcome: .passed)
+    ])
+    let withResults = try site(bothFiles, tests: .results(results))
+    let withoutTests = try site(bothFiles)
+
+    let sourcePath =
+        try #require(bothFiles.first).path.replacingOccurrences(
+            of: "/checkout/Sources/", with: "coverage/") + ".html"
+    let withPage = try #require(withResults.files.first { $0.path == sourcePath })
+    let withoutPage = try #require(withoutTests.files.first { $0.path == sourcePath })
+    #expect(withPage.contents.contains(#"<a href="../../tests.html">Tests</a>"#))
+    #expect(!withoutPage.contents.contains(">Tests</a>"))
+}

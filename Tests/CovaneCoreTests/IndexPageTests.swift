@@ -141,7 +141,27 @@ import Testing
         .html
 
     #expect(html.contains("<title>Kit &amp; Tools coverage</title>"))
-    #expect(html.contains("<h1>Kit &amp; Tools coverage</h1>"))
+    #expect(html.contains("Kit &amp; Tools coverage</h1>"))
+}
+
+@Test func theHeaderShowsTheCoverageTabSelected() {
+    let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil).html
+
+    #expect(html.contains(#"<a href="index.html" aria-current="page">Coverage</a>"#))
+}
+
+@Test func theTestsTabAppearsOnlyWithATestsPage() {
+    let results = TestResults(cases: [])
+    let withPage = IndexPage(
+        title: "Coverage", files: sampleFiles, tests: .results(results), commit: nil
+    ).html
+    let withCountsOnly = IndexPage(
+        title: "Coverage", files: sampleFiles,
+        tests: .counts(TestCounts(total: 1, failed: 0, skipped: 0)), commit: nil
+    ).html
+
+    #expect(withPage.contains(#"<a href="tests.html">Tests</a>"#))
+    #expect(!withCountsOnly.contains(">Tests</a>"))
 }
 
 @Test func aSingleTestIsNotPluralInTheJobSummary() {

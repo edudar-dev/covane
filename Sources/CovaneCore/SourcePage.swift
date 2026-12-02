@@ -5,19 +5,23 @@ public struct SourcePage: Sendable {
     /// The file's path below the sources folder, such as `Kit/File.swift`.
     public let relativePath: String
     private let siteTitle: String
+    private let hasTestsPage: Bool
     private let sourceLines: [Substring]
     private let coverage: [LineCoverage]
 
     /// - Parameters:
     ///   - siteTitle: the site's name, shown as given after the path in the page's title.
+    ///   - hasTestsPage: whether the site has a test results page, so the header shows its tab.
     ///   - source: the file's text as it was when the tests ran.
     ///   - coverage: one entry per line of `source`, from `LineCoverage.lines(from:lineCount:)`
     ///     with `SourcePage.lineCount(of: source)`. Lines without an entry show as not code.
     public init(
-        relativePath: String, siteTitle: String, source: String, coverage: [LineCoverage]
+        relativePath: String, siteTitle: String, hasTestsPage: Bool, source: String,
+        coverage: [LineCoverage]
     ) {
         self.relativePath = relativePath
         self.siteTitle = siteTitle
+        self.hasTestsPage = hasTestsPage
         self.sourceLines = Self.lines(of: source)
         self.coverage = coverage
     }
@@ -44,7 +48,7 @@ public struct SourcePage: Sendable {
         "coverage/\(relativePath).html"
     }
 
-    /// The whole page. Links to the stylesheet and the index are relative, so the site
+    /// The whole page. Links to the stylesheet and the tabs are relative, so the site
     /// works from any folder or host.
     public var html: String {
         let root = String(repeating: "../", count: sitePath.split(separator: "/").count - 1)
@@ -60,7 +64,8 @@ public struct SourcePage: Sendable {
             </head>
             <body class="source-page">
             <header class="page-header">
-            <nav class="crumbs"><a href="\(root)index.html">Coverage</a> / \(path)</nav>
+            \(SiteHeader(title: siteTitle, currentTab: .coverage, hasTestsPage: hasTestsPage, rootPath: root).html)
+            <p class="path">\(path)</p>
             \(totalsMarkup)
             </header>
             <main>
