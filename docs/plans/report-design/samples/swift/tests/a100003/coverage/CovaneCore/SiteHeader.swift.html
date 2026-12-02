@@ -55,7 +55,7 @@
 <tr id="L37" class="plain"><td class="number"><a href="#L37">37</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L38" class="covered"><td class="number"><a href="#L38">38</a></td><td class="count">159</td><td class="code"><code>    private var runMarkup: String {</code></td></tr>
 <tr id="L39" class="covered"><td class="number"><a href="#L39">39</a></td><td class="count">159</td><td class="code"><code>        let shortCommit = run.commit.map { String($0.prefix(PublishedLayout.shortCommitLength)) }</code></td></tr>
-<tr id="L40" class="covered"><td class="number"><a href="#L40">40</a></td><td class="count">317</td><td class="code"><code>        let parts = [shortCommit, run.subject].compactMap { $0 }.filter { !$0.isEmpty }</code></td></tr>
+<tr id="L40" class="covered"><td class="number"><a href="#L40">40</a></td><td class="count">318</td><td class="code"><code>        let parts = [shortCommit, run.subject].compactMap { $0 }.filter { !$0.isEmpty }</code></td></tr>
 <tr id="L41" class="covered"><td class="number"><a href="#L41">41</a></td><td class="count">159</td><td class="code"><code>        guard !parts.isEmpty else { return &quot;&quot; }</code></td></tr>
 <tr id="L42" class="covered"><td class="number"><a href="#L42">42</a></td><td class="count">60</td><td class="code"><code>        return #&quot;&lt;span class=&quot;run&quot;&gt;\#(escapingHTML(parts.joined(separator: &quot; · &quot;)))&lt;/span&gt;&quot;#</code></td></tr>
 <tr id="L43" class="covered"><td class="number"><a href="#L43">43</a></td><td class="count">159</td><td class="code"><code>    }</code></td></tr>

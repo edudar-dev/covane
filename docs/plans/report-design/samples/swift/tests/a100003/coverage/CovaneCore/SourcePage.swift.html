@@ -117,21 +117,21 @@
 <tr id="L99" class="covered"><td class="number"><a href="#L99">99</a></td><td class="count">57</td><td class="code"><code>    }</code></td></tr>
 <tr id="L100" class="plain"><td class="number"><a href="#L100">100</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L101" class="covered"><td class="number"><a href="#L101">101</a></td><td class="count">57</td><td class="code"><code>    private var rowsMarkup: String {</code></td></tr>
-<tr id="L102" class="covered"><td class="number"><a href="#L102">102</a></td><td class="count">173</td><td class="code"><code>        sourceLines.indices.map { index in</code></td></tr>
-<tr id="L103" class="covered"><td class="number"><a href="#L103">103</a></td><td class="count">173</td><td class="code"><code>            let line = lineCoverage(at: index)</code></td></tr>
-<tr id="L104" class="covered"><td class="number"><a href="#L104">104</a></td><td class="count">173</td><td class="code"><code>            let number = index + 1</code></td></tr>
-<tr id="L105" class="covered"><td class="number"><a href="#L105">105</a></td><td class="count">173</td><td class="code"><code>            return &quot;&quot;&quot;</code></td></tr>
-<tr id="L106" class="covered"><td class="number"><a href="#L106">106</a></td><td class="count">173</td><td class="code"><code>                &lt;tr id=&quot;L\(number)&quot; class=&quot;\(Self.rowClass(of: line.state))&quot;&gt;\</code></td></tr>
-<tr id="L107" class="covered"><td class="number"><a href="#L107">107</a></td><td class="count">173</td><td class="code"><code>                &lt;td class=&quot;number&quot;&gt;&lt;a href=&quot;#L\(number)&quot;&gt;\(number)&lt;/a&gt;&lt;/td&gt;\</code></td></tr>
-<tr id="L108" class="covered"><td class="number"><a href="#L108">108</a></td><td class="count">173</td><td class="code"><code>                \(Self.countCell(line.count))\</code></td></tr>
-<tr id="L109" class="covered"><td class="number"><a href="#L109">109</a></td><td class="count">173</td><td class="code"><code>                &lt;td class=&quot;code&quot;&gt;&lt;code&gt;\(Self.codeMarkup(sourceLines[index], missedSpans: line.missedSpans))&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;</code></td></tr>
-<tr id="L110" class="covered"><td class="number"><a href="#L110">110</a></td><td class="count">173</td><td class="code"><code>                &quot;&quot;&quot;</code></td></tr>
-<tr id="L111" class="covered"><td class="number"><a href="#L111">111</a></td><td class="count">173</td><td class="code"><code>        }.joined(separator: &quot;\n&quot;)</code></td></tr>
+<tr id="L102" class="covered"><td class="number"><a href="#L102">102</a></td><td class="count">174</td><td class="code"><code>        sourceLines.indices.map { index in</code></td></tr>
+<tr id="L103" class="covered"><td class="number"><a href="#L103">103</a></td><td class="count">174</td><td class="code"><code>            let line = lineCoverage(at: index)</code></td></tr>
+<tr id="L104" class="covered"><td class="number"><a href="#L104">104</a></td><td class="count">174</td><td class="code"><code>            let number = index + 1</code></td></tr>
+<tr id="L105" class="covered"><td class="number"><a href="#L105">105</a></td><td class="count">174</td><td class="code"><code>            return &quot;&quot;&quot;</code></td></tr>
+<tr id="L106" class="covered"><td class="number"><a href="#L106">106</a></td><td class="count">174</td><td class="code"><code>                &lt;tr id=&quot;L\(number)&quot; class=&quot;\(Self.rowClass(of: line.state))&quot;&gt;\</code></td></tr>
+<tr id="L107" class="covered"><td class="number"><a href="#L107">107</a></td><td class="count">174</td><td class="code"><code>                &lt;td class=&quot;number&quot;&gt;&lt;a href=&quot;#L\(number)&quot;&gt;\(number)&lt;/a&gt;&lt;/td&gt;\</code></td></tr>
+<tr id="L108" class="covered"><td class="number"><a href="#L108">108</a></td><td class="count">174</td><td class="code"><code>                \(Self.countCell(line.count))\</code></td></tr>
+<tr id="L109" class="covered"><td class="number"><a href="#L109">109</a></td><td class="count">174</td><td class="code"><code>                &lt;td class=&quot;code&quot;&gt;&lt;code&gt;\(Self.codeMarkup(sourceLines[index], missedSpans: line.missedSpans))&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;</code></td></tr>
+<tr id="L110" class="covered"><td class="number"><a href="#L110">110</a></td><td class="count">174</td><td class="code"><code>                &quot;&quot;&quot;</code></td></tr>
+<tr id="L111" class="covered"><td class="number"><a href="#L111">111</a></td><td class="count">174</td><td class="code"><code>        }.joined(separator: &quot;\n&quot;)</code></td></tr>
 <tr id="L112" class="covered"><td class="number"><a href="#L112">112</a></td><td class="count">57</td><td class="code"><code>    }</code></td></tr>
 <tr id="L113" class="plain"><td class="number"><a href="#L113">113</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L114" class="covered"><td class="number"><a href="#L114">114</a></td><td class="count">382</td><td class="code"><code>    private func lineCoverage(at index: Int) -&gt; LineCoverage {</code></td></tr>
-<tr id="L115" class="covered"><td class="number"><a href="#L115">115</a></td><td class="count">382</td><td class="code"><code>        index &lt; coverage.count ? coverage[index] : LineCoverage(state: .notCode, count: nil)</code></td></tr>
-<tr id="L116" class="covered"><td class="number"><a href="#L116">116</a></td><td class="count">382</td><td class="code"><code>    }</code></td></tr>
+<tr id="L114" class="covered"><td class="number"><a href="#L114">114</a></td><td class="count">383</td><td class="code"><code>    private func lineCoverage(at index: Int) -&gt; LineCoverage {</code></td></tr>
+<tr id="L115" class="covered"><td class="number"><a href="#L115">115</a></td><td class="count">383</td><td class="code"><code>        index &lt; coverage.count ? coverage[index] : LineCoverage(state: .notCode, count: nil)</code></td></tr>
+<tr id="L116" class="covered"><td class="number"><a href="#L116">116</a></td><td class="count">383</td><td class="code"><code>    }</code></td></tr>
 <tr id="L117" class="plain"><td class="number"><a href="#L117">117</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L118" class="plain"><td class="number"><a href="#L118">118</a></td><td class="count"></td><td class="code"><code>    /// A mark down the right edge for each run of missed or partly covered lines, placed</code></td></tr>
 <tr id="L119" class="plain"><td class="number"><a href="#L119">119</a></td><td class="count"></td><td class="code"><code>    /// and sized by where the run sits in the file; red if any line in it never ran.</code></td></tr>
@@ -210,21 +210,21 @@
 <tr id="L192" class="covered"><td class="number"><a href="#L192">192</a></td><td class="count">161</td><td class="code"><code>        return #&quot;&lt;td class=&quot;count&quot;&gt;\#(shortened(count))&lt;/td&gt;&quot;#</code></td></tr>
 <tr id="L193" class="covered"><td class="number"><a href="#L193">193</a></td><td class="count">174</td><td class="code"><code>    }</code></td></tr>
 <tr id="L194" class="plain"><td class="number"><a href="#L194">194</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L195" class="covered"><td class="number"><a href="#L195">195</a></td><td class="count">161</td><td class="code"><code>    private static func shortened(_ count: UInt64) -&gt; String {</code></td></tr>
-<tr id="L196" class="covered"><td class="number"><a href="#L196">196</a></td><td class="count">161</td><td class="code"><code>        guard count &gt;= 10_000 else { return String(count) }</code></td></tr>
+<tr id="L195" class="covered"><td class="number"><a href="#L195">195</a></td><td class="count">160</td><td class="code"><code>    private static func shortened(_ count: UInt64) -&gt; String {</code></td></tr>
+<tr id="L196" class="covered"><td class="number"><a href="#L196">196</a></td><td class="count">160</td><td class="code"><code>        guard count &gt;= 10_000 else { return String(count) }</code></td></tr>
 <tr id="L197" class="covered"><td class="number"><a href="#L197">197</a></td><td class="count">6</td><td class="code"><code>        for (scale, unit) in [(1e9, &quot;G&quot;), (1e6, &quot;M&quot;), (1e3, &quot;k&quot;)] where Double(count) &gt;= scale {</code></td></tr>
 <tr id="L198" class="covered"><td class="number"><a href="#L198">198</a></td><td class="count">6</td><td class="code"><code>            let value = Double(count) / scale</code></td></tr>
 <tr id="L199" class="partly"><td class="number"><a href="#L199">199</a></td><td class="count">6</td><td class="code"><code>            return String(format: value &lt; 100 ? &quot;%.1f%@&quot; : <span class="unrun">&quot;%.0f%@&quot;</span>, value, unit)</code></td></tr>
 <tr id="L200" class="partly"><td class="number"><a href="#L200">200</a></td><td class="count">6</td><td class="code"><code>        }<span class="unrun"></span></code></td></tr>
 <tr id="L201" class="missed"><td class="number"><a href="#L201">201</a></td><td class="count">0</td><td class="code"><code>        return String(count)</code></td></tr>
-<tr id="L202" class="covered"><td class="number"><a href="#L202">202</a></td><td class="count">161</td><td class="code"><code>    }</code></td></tr>
+<tr id="L202" class="covered"><td class="number"><a href="#L202">202</a></td><td class="count">160</td><td class="code"><code>    }</code></td></tr>
 <tr id="L203" class="plain"><td class="number"><a href="#L203">203</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L204" class="plain"><td class="number"><a href="#L204">204</a></td><td class="count"></td><td class="code"><code>    /// llvm-cov's columns count UTF-8 bytes, so spans are cut in bytes, not characters.</code></td></tr>
 <tr id="L205" class="covered"><td class="number"><a href="#L205">205</a></td><td class="count">174</td><td class="code"><code>    private static func codeMarkup(_ line: Substring, missedSpans: [ColumnSpan]) -&gt; String {</code></td></tr>
 <tr id="L206" class="covered"><td class="number"><a href="#L206">206</a></td><td class="count">174</td><td class="code"><code>        let bytes = Array(line.utf8)</code></td></tr>
-<tr id="L207" class="covered"><td class="number"><a href="#L207">207</a></td><td class="count">201</td><td class="code"><code>        func text(_ range: Range&lt;Int&gt;) -&gt; String {</code></td></tr>
-<tr id="L208" class="covered"><td class="number"><a href="#L208">208</a></td><td class="count">201</td><td class="code"><code>            escapingHTML(String(decoding: bytes[range], as: UTF8.self))</code></td></tr>
-<tr id="L209" class="covered"><td class="number"><a href="#L209">209</a></td><td class="count">201</td><td class="code"><code>        }</code></td></tr>
+<tr id="L207" class="covered"><td class="number"><a href="#L207">207</a></td><td class="count">202</td><td class="code"><code>        func text(_ range: Range&lt;Int&gt;) -&gt; String {</code></td></tr>
+<tr id="L208" class="covered"><td class="number"><a href="#L208">208</a></td><td class="count">202</td><td class="code"><code>            escapingHTML(String(decoding: bytes[range], as: UTF8.self))</code></td></tr>
+<tr id="L209" class="covered"><td class="number"><a href="#L209">209</a></td><td class="count">202</td><td class="code"><code>        }</code></td></tr>
 <tr id="L210" class="covered"><td class="number"><a href="#L210">210</a></td><td class="count">174</td><td class="code"><code>        var markup = &quot;&quot;</code></td></tr>
 <tr id="L211" class="covered"><td class="number"><a href="#L211">211</a></td><td class="count">174</td><td class="code"><code>        var cursor = 0</code></td></tr>
 <tr id="L212" class="covered"><td class="number"><a href="#L212">212</a></td><td class="count">174</td><td class="code"><code>        for span in missedSpans {</code></td></tr>

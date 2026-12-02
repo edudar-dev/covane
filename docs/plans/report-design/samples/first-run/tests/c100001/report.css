@@ -87,6 +87,7 @@ a { color: var(--accent); }
 .trend-lines { stroke: var(--hit); fill: var(--hit); }
 .trend-branches { stroke: var(--partial); fill: var(--partial); }
 .trend-conditions { stroke: var(--fg); fill: var(--fg); }
+.trend-gap { stroke-dasharray: 3 3; opacity: .6; }
 .trend-unavailable { fill: var(--muted); }
 .cards { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-bottom: 20px; }
 .cards.secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
