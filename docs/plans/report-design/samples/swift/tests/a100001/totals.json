@@ -1,0 +1,74 @@
+{
+  "commit" : "a100001",
+  "date" : "2026-12-01T08:00:00Z",
+  "formatVersion" : 1,
+  "hasTestsPage" : true,
+  "lines" : {
+    "covered" : 142,
+    "total" : 142
+  },
+  "modules" : [
+    {
+      "files" : [
+        {
+          "lines" : {
+            "covered" : 51,
+            "total" : 51
+          },
+          "path" : "CovaneCore/BaselineComparison.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 52,
+            "total" : 52
+          },
+          "path" : "CovaneCore/BranchCoverage.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 39,
+            "total" : 39
+          },
+          "path" : "CovaneCore/CoverageExport.swift"
+        }
+      ],
+      "lines" : {
+        "covered" : 142,
+        "total" : 142
+      },
+      "name" : "CovaneCore"
+    }
+  ],
+  "subject" : "First sample snapshot",
+  "testGroups" : [
+    {
+      "counts" : {
+        "failed" : 0,
+        "skipped" : 0,
+        "total" : 12
+      },
+      "label" : "unit"
+    },
+    {
+      "counts" : {
+        "failed" : 0,
+        "skipped" : 0,
+        "total" : 3
+      },
+      "label" : "smoke"
+    },
+    {
+      "counts" : {
+        "failed" : 0,
+        "skipped" : 0,
+        "total" : 2
+      },
+      "label" : "e2e"
+    }
+  ],
+  "tests" : {
+    "failed" : 0,
+    "skipped" : 0,
+    "total" : 17
+  }
+}

@@ -1,6 +1,6 @@
 # Plan: report redesign (Coverage, Tests, History, runs without data)
 
-Status: in progress; steps 1–9 complete. Steps are implemented and committed in order.
+Status: implementation complete; all steps verified. Maintainer visual review pending.
 
 The mockups are full-width static pages in [report-design/](report-design/) (one HTML file
 per page and state, sharing `mockup.css`, light and dark through `prefers-color-scheme`);
@@ -63,8 +63,12 @@ design lands, so they can be checked on the new look.
 | `no-data-*.html` | Tests failed, did not run, report failed, no earlier run |
 | `phone-*.html` | Coverage, Tests and History at 375px (framed) |
 
-Each is a complete page at real width (no tiny widgets), so the build in later steps is
-compared against them side by side in both themes.
+Each is a complete page at real width (no tiny widgets). Generated implementation
+samples are in [samples/](report-design/samples/index.html), including 375px previews.
+Run `python3 -m http.server 8765 --directory docs/plans/report-design/samples` from the
+repository root and open `http://localhost:8765/` for visual review. Regenerate with
+`bash docs/plans/report-design/generate-samples.sh`. The generator validates local
+links, assets, fragments, expected states, private paths and localhost responses.
 
 ## Commit sequence
 
@@ -93,7 +97,7 @@ and states at the end for the maintainer to inspect. Code checks remain required
 - [x] Step 8: Run-without-data page: restyle, `--run-url` for the CI link, last-good-run link
    (`UnavailablePage.swift`, `PublishOptions.swift`, `Publisher.swift`).
 - [x] Step 9: README, Covane's own CI (labelled `--junit`, `--run-url`), DESIGN.md finished.
-- [ ] Step 10: Generate sample HTML reports for maintainer visual review: coverage with
+- [x] Step 10: Generate sample HTML reports for maintainer visual review: coverage with
    and without baseline, branches/conditions, source, grouped passing/failing tests,
    history and no-data states. Include a sample index and local-server instructions.
 
@@ -103,11 +107,11 @@ told), Twin Panes switch (smoke and end-to-end as groups).
 
 ## Open items (settle during implementation, plain default stated)
 
-- `--junit label=file` syntax (default) vs a separate `--group` option.
+- Settled: `--junit label=file`; repeated labels merge, distinct labels retain counts.
 - Twin Panes' smoke test writes no JUnit: default is a small JUnit writer there, or a
   plain pass/fail group if that is too much.
-- Phone width of the history list (dates wrapped before); default drops the date column.
-- Tests tab on a no-data run: default shows the groups that exist, else an empty state.
+- Settled: phone-width history omits dates, branches and conditions.
+- Settled: Tests on a no-data run shows supplied groups, otherwise an empty state.
 
 ## Verification
 

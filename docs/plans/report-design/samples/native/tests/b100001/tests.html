@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tests · Covane samples</title>
+<link rel="stylesheet" href="report.css">
+</head>
+<body class="tests-page">
+<header class="page-header">
+<div class="site-heading"><h1 class="site-title">Covane samples</h1><span class="run">b100001 · Earlier native sample</span></div>
+<nav class="tabs" aria-label="Report"><a href="index.html">Coverage</a><a href="tests.html" aria-current="page">Tests</a><a href="../index.html">History</a></nav>
+<p class="totals">17 tests: 17 passed, 0 failed, 0 skipped</p>
+</header>
+<main>
+
+<div class="cards test-cards"><section class="card"><h2>unit</h2><p class="value change up">12</p><p class="detail">12 passed · 0 failed · 0 skipped</p></section><section class="card"><h2>smoke</h2><p class="value change up">3</p><p class="detail">3 passed · 0 failed · 0 skipped</p></section><section class="card"><h2>e2e</h2><p class="value change up">2</p><p class="detail">2 passed · 0 failed · 0 skipped</p></section><section class="card"><h2>All groups</h2><p class="value change up">17</p><p class="detail">17 passed · 0 failed · 0 skipped</p></section></div><div class="test-filters" hidden><button type="button" data-group-filter="all" aria-pressed="true">All</button><button type="button" data-group-filter="0" aria-pressed="false">unit</button><button type="button" data-group-filter="1" aria-pressed="false">smoke</button><button type="button" data-group-filter="2" aria-pressed="false">e2e</button><button type="button" id="failed-only" aria-pressed="false">Failed only</button><input id="test-search" type="search" placeholder="Filter tests" aria-label="Filter tests"></div><section class="test-group" data-test-group="0"><h2>unit</h2><details class="suite"><summary>UnitChecks <span class="count">12</span></summary><ul><li class="passed">unitScenario1 <span class="time">25 ms</span></li><li class="passed">unitScenario2 <span class="time">25 ms</span></li><li class="passed">unitScenario3 <span class="time">25 ms</span></li><li class="passed">unitScenario4 <span class="time">25 ms</span></li><li class="passed">unitScenario5 <span class="time">25 ms</span></li><li class="passed">unitScenario6 <span class="time">25 ms</span></li><li class="passed">unitScenario7 <span class="time">25 ms</span></li><li class="passed">unitScenario8 <span class="time">25 ms</span></li><li class="passed">unitScenario9 <span class="time">25 ms</span></li><li class="passed">unitScenario10 <span class="time">25 ms</span></li><li class="passed">unitScenario11 <span class="time">25 ms</span></li><li class="passed">unitScenario12 <span class="time">25 ms</span></li></ul></details></section>
+<section class="test-group" data-test-group="1"><h2>smoke</h2><details class="suite"><summary>SmokeChecks <span class="count">3</span></summary><ul><li class="passed">smokeScenario1 <span class="time">25 ms</span></li><li class="passed">smokeScenario2 <span class="time">25 ms</span></li><li class="passed">smokeScenario3 <span class="time">25 ms</span></li></ul></details></section>
+<section class="test-group" data-test-group="2"><h2>e2e</h2><details class="suite"><summary>E2EChecks <span class="count">2</span></summary><ul><li class="passed">e2eScenario1 <span class="time">25 ms</span></li><li class="passed">e2eScenario2 <span class="time">25 ms</span></li></ul></details></section>
+</main>
+<script>(() => {
+  const controls = document.querySelector('.test-filters');
+  controls.hidden = false;
+  const search = document.querySelector('#test-search');
+  const failed = document.querySelector('#failed-only');
+  const buttons = [...controls.querySelectorAll('[data-group-filter]')];
+  let selected = 'all';
+  const apply = () => {
+    const query = search.value.trim().toLocaleLowerCase();
+    const failuresOnly = failed.getAttribute('aria-pressed') === 'true';
+    document.querySelectorAll('[data-test-group]').forEach(section => {
+      const groupMatches = selected === 'all' || section.dataset.testGroup === selected;
+      if (section.classList.contains('test-group')) {
+        section.querySelectorAll('.suite').forEach(suite => {
+          const suiteName = suite.querySelector('summary').textContent;
+          const cases = [...suite.querySelectorAll('li')];
+          cases.forEach(row => {
+            row.hidden = (failuresOnly && !row.classList.contains('failed')) ||
+              !(suiteName + ' ' + row.textContent).toLocaleLowerCase().includes(query);
+          });
+          suite.hidden = cases.every(row => row.hidden);
+          if (query || failuresOnly) suite.open = !suite.hidden;
+        });
+        section.hidden = !groupMatches || [...section.querySelectorAll('.suite')].every(suite => suite.hidden);
+      } else {
+        section.hidden = !groupMatches || !section.textContent.toLocaleLowerCase().includes(query);
+      }
+    });
+    const failures = document.querySelector('.failures');
+    if (failures) failures.hidden = [...failures.querySelectorAll('[data-test-group]')].every(row => row.hidden);
+  };
+  buttons.forEach(button => button.addEventListener('click', () => {
+    selected = button.dataset.groupFilter;
+    buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+    apply();
+  }));
+  failed.addEventListener('click', () => {
+    failed.setAttribute('aria-pressed', String(failed.getAttribute('aria-pressed') !== 'true'));
+    apply();
+  });
+  search.addEventListener('input', apply);
+})();</script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+import CovaneCore
+import Foundation
+
+let root = CommandLine.arguments[1]
+let exportPath = CommandLine.arguments[2]
+let output = URL(fileURLWithPath: CommandLine.arguments[3])
+guard let origin = ISO8601DateFormatter().date(from: "2026-12-01T08:00:00Z") else {
+    throw CocoaError(.formatting)
+}
+let day: TimeInterval = 86_400
+let title = "Covane samples"
+
+func write(_ files: [CoverageSite.File], in folder: String) throws {
+    for file in files {
+        let path = output.appendingPathComponent(folder).appendingPathComponent(file.path)
+        try FileManager.default.createDirectory(
+            at: path.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try file.contents.write(to: path, atomically: true, encoding: .utf8)
+    }
+}
+
+func tests(failing: Bool) throws -> TestResults {
+    let groups = [("unit", 12), ("smoke", 3), ("e2e", 2)]
+    return try TestResults(
+        merging: groups.map { label, count in
+            let cases = (1...count).map { number in
+                let failure =
+                    failing && label == "e2e" && number == 2
+                    ? "<failure message=\"Expected report link\">Expected Coverage link after publish.\nFound: empty page.</failure>"
+                    : ""
+                return
+                    "<testcase classname=\"\(label.capitalized)Checks\" name=\"\(label)Scenario\(number)\" time=\"0.025\">\(failure)</testcase>"
+            }.joined()
+            return try TestResults(
+                junitXML: Data("<testsuite>\(cases)</testsuite>".utf8), label: label)
+        })
+}
+
+func record(_ files: [CoverageSite.File], folder: String) throws -> HistoryRun {
+    guard let json = files.first(where: { $0.path == RunTotals.fileName }) else {
+        throw CocoaError(.fileReadCorruptFile)
+    }
+    return HistoryRun(folder: folder, totals: try RunTotals(json: Data(json.contents.utf8)))
+}
+
+func coverage(
+    _ export: CoverageExport, family: String, commit: String, subject: String,
+    date: Date, previous: [HistoryRun], failing: Bool = false
+) throws -> HistoryRun {
+    let site = try CoverageSite(
+        export: export, sourcesRoot: family == "swift" ? root + "/Sources" : "/sample/Sources",
+        title: title, tests: .results(tests(failing: failing)), commit: commit, subject: subject,
+        date: date, baseline: previous.last(where: { $0.totals.unavailable == nil })?.totals,
+        historyPath: "../index.html", publishedRuns: previous.map(\.totals)
+    ) { path in
+        if family == "native" { return nativeSource }
+        return try String(contentsOfFile: path, encoding: .utf8)
+    }
+    try write(site.files, in: "\(family)/tests/\(commit)")
+    return try record(site.files, folder: commit)
+}
+
+func unavailable(
+    _ reason: String, family: String, commit: String, date: Date,
+    previous: [HistoryRun], failing: Bool = false
+) throws -> HistoryRun {
+    let site = try UnavailableSite(
+        title: title, reason: reason, commit: commit, subject: reason, date: date,
+        links: UnavailableLinks(
+            runURL: "https://example.com/actions/runs/42", publishedRuns: previous),
+        results: failing ? tests(failing: true) : nil)
+    try write(site.files, in: "\(family)/tests/\(commit)")
+    return try record(site.files, folder: commit)
+}
+
+func history(_ runs: [HistoryRun], family: String) throws {
+    let page = try HistoryPage(title: title, runs: runs)
+    let folder = output.appendingPathComponent("\(family)/tests")
+    try page.html.write(
+        to: folder.appendingPathComponent("index.html"),
+        atomically: true, encoding: .utf8)
+    try SiteStylesheet.contents.write(
+        to: folder.appendingPathComponent(SiteStylesheet.fileName),
+        atomically: true, encoding: .utf8)
+}
+
+let nativeSource = """
+    int classify(int value, int ready) {
+        int result = 0;
+
+        if (value > 0 && ready) {
+            result = 1;
+        }
+        if (value < 0 && ready) {
+            result = -1;
+        }
+
+        if (result == 0) {
+            return 0;
+        }
+
+        return result;
+
+    }
+
+    """
+func nativeExport(earlier: Bool) throws -> CoverageExport {
+    let segments =
+        earlier
+        ? "[[1,1,2,true,true,false],[10,1,0,true,true,false],[17,1,0,false,false,false]]"
+        : "[[1,1,2,true,true,false],[17,1,0,false,false,false]]"
+    let json = """
+        {"type":"llvm.coverage.json.export","version":"3.0.1","data":[{"files":[{
+        "filename":"/sample/Sources/Native/demo.c","segments":\(segments),
+        "branches":[[4,9,4,14,2,0,0,0,6],[4,18,4,23,1,1,0,0,6],
+        [7,9,7,14,0,1,0,0,6],[7,18,7,23,0,1,0,0,6]],
+        "mcdc_records":[[4,9,4,23,1,1,0,0,5,[false,true]],
+        [7,9,7,23,0,1,0,0,5,[false,false]]]}]}]}
+        """
+    return try CoverageExport(json: Data(json.utf8))
+}
+
+let realJSON = try Data(contentsOf: URL(fileURLWithPath: exportPath))
+let realExport = try CoverageExport(json: realJSON)
+guard var subset = try JSONSerialization.jsonObject(with: realJSON) as? [String: Any],
+    var records = subset["data"] as? [[String: Any]],
+    let exportedFiles = records.first?["files"] as? [[String: Any]]
+else { throw CocoaError(.fileReadCorruptFile) }
+records[0]["files"] = Array(exportedFiles.prefix(3))
+subset["data"] = records
+let earlierExport = try CoverageExport(json: JSONSerialization.data(withJSONObject: subset))
+var swiftRuns: [HistoryRun] = []
+swiftRuns.append(
+    try coverage(
+        earlierExport, family: "swift", commit: "a100001",
+        subject: "First sample snapshot", date: origin, previous: []))
+swiftRuns.append(
+    try unavailable(
+        "Tests did not run", family: "swift", commit: "a100002",
+        date: origin.addingTimeInterval(day), previous: swiftRuns))
+swiftRuns.append(
+    try coverage(
+        realExport, family: "swift", commit: "a100003",
+        subject: "Current package coverage", date: origin.addingTimeInterval(day * 2),
+        previous: swiftRuns))
+try history(swiftRuns, family: "swift")
+var nativeRuns: [HistoryRun] = []
+nativeRuns.append(
+    try coverage(
+        nativeExport(earlier: true), family: "native", commit: "b100001",
+        subject: "Earlier native sample", date: origin, previous: []))
+nativeRuns.append(
+    try coverage(
+        nativeExport(earlier: false), family: "native", commit: "b100002",
+        subject: "Branch and condition sample", date: origin.addingTimeInterval(day),
+        previous: nativeRuns,
+        failing: true))
+for (offset, reason) in ["Tests failed", "Tests did not run", "Report could not be built"]
+    .enumerated()
+{
+    nativeRuns.append(
+        try unavailable(
+            reason, family: "native", commit: "b10000\(offset + 3)",
+            date: origin.addingTimeInterval(day * Double(offset + 2)), previous: nativeRuns,
+            failing: offset == 0))
+}
+try history(nativeRuns, family: "native")
+let first = try unavailable(
+    "Report could not be built", family: "first-run", commit: "c100001",
+    date: origin, previous: [])
+try history([first], family: "first-run")
+print("Generated real package, native and no-data reports in \(output.lastPathComponent)")

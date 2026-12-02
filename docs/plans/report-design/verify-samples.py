@@ -1,0 +1,80 @@
+"""Check generated sample states, relative destinations and localhost responses."""
+from functools import partial
+from html.parser import HTMLParser
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from urllib.parse import unquote, urlsplit
+from urllib.request import urlopen
+import json
+
+samples = Path(__file__).resolve().parent / "samples"
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.destinations = []
+        self.ids = set()
+
+    def handle_starttag(self, tag, attributes):
+        attrs = dict(attributes)
+        self.ids.update([attrs["id"]] if "id" in attrs else [])
+        self.destinations.extend(attrs[key] for key in ("href", "src") if key in attrs)
+
+pages = {}
+for path in samples.rglob("*.html"):
+    page = Links()
+    page.feed(path.read_text())
+    pages[path.resolve()] = page
+    for private in ("/Users/", "/private/", "/var/folders/"):
+        assert private not in path.read_text(), (path, private)
+for path, page in pages.items():
+    for destination in page.destinations:
+        url = urlsplit(destination)
+        if url.scheme or url.netloc:
+            continue
+        target = (path.parent / unquote(url.path)).resolve() if url.path else path
+        assert target.is_relative_to(samples), (path, destination)
+        assert target.is_file(), (path, destination)
+        if url.fragment and target in pages:
+            assert unquote(url.fragment) in pages[target].ids, (path, destination)
+
+def text(relative):
+    return (samples / relative).read_text()
+
+for folder, failed in (("swift/tests/a100003", 0), ("native/tests/b100002", 1)):
+    totals = json.loads(text(folder + "/totals.json"))
+    assert totals["tests"]["total"] == 17 and totals["tests"]["failed"] == failed
+    assert [(g["label"], g["counts"]["total"]) for g in totals["testGroups"]] == [
+        ("unit", 12), ("smoke", 3), ("e2e", 2)]
+    assert 'type="search"' in text(folder + "/tests.html")
+assert 'class="change"' not in text("swift/tests/a100001/index.html")
+assert 'class="change"' in text("swift/tests/a100003/index.html")
+assert "Branches" in text("native/tests/b100002/index.html")
+assert "Conditions" in text("native/tests/b100002/index.html")
+assert "Branches" not in text("swift/tests/a100003/index.html")
+assert "Last run with coverage" in text("native/tests/b100003/index.html")
+assert "No earlier run has data" in text("first-run/tests/c100001/index.html")
+assert "No test results" in text("native/tests/b100004/tests.html")
+for family in ("swift", "native"):
+    assert "<svg" in text(family + "/tests/index.html")
+    assert 'http-equiv="refresh"' not in text(family + "/tests/index.html")
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *arguments):
+        pass
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(samples)))
+thread = Thread(target=server.serve_forever, daemon=True)
+thread.start()
+try:
+    for path in samples.rglob("*"):
+        if path.is_file():
+            relative = path.relative_to(samples).as_posix()
+            with urlopen(f"http://127.0.0.1:{server.server_port}/{relative}") as response:
+                assert response.status == 200
+finally:
+    server.shutdown()
+    server.server_close()
+    thread.join()
+print(f"Verified {len(pages)} HTML pages, links, anchors, sample states and localhost responses")

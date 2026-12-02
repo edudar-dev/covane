@@ -1,0 +1,84 @@
+{
+  "branches" : {
+    "covered" : 5,
+    "total" : 8
+  },
+  "commit" : "b100002",
+  "conditions" : {
+    "covered" : 1,
+    "total" : 4
+  },
+  "date" : "2026-12-02T08:00:00Z",
+  "formatVersion" : 1,
+  "hasTestsPage" : true,
+  "lines" : {
+    "covered" : 17,
+    "total" : 17
+  },
+  "modules" : [
+    {
+      "branches" : {
+        "covered" : 5,
+        "total" : 8
+      },
+      "conditions" : {
+        "covered" : 1,
+        "total" : 4
+      },
+      "files" : [
+        {
+          "branches" : {
+            "covered" : 5,
+            "total" : 8
+          },
+          "conditions" : {
+            "covered" : 1,
+            "total" : 4
+          },
+          "lines" : {
+            "covered" : 17,
+            "total" : 17
+          },
+          "path" : "Native/demo.c"
+        }
+      ],
+      "lines" : {
+        "covered" : 17,
+        "total" : 17
+      },
+      "name" : "Native"
+    }
+  ],
+  "subject" : "Branch and condition sample",
+  "testGroups" : [
+    {
+      "counts" : {
+        "failed" : 0,
+        "skipped" : 0,
+        "total" : 12
+      },
+      "label" : "unit"
+    },
+    {
+      "counts" : {
+        "failed" : 0,
+        "skipped" : 0,
+        "total" : 3
+      },
+      "label" : "smoke"
+    },
+    {
+      "counts" : {
+        "failed" : 1,
+        "skipped" : 0,
+        "total" : 2
+      },
+      "label" : "e2e"
+    }
+  ],
+  "tests" : {
+    "failed" : 1,
+    "skipped" : 0,
+    "total" : 17
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "commit" : "b100003",
+  "date" : "2026-12-03T08:00:00Z",
+  "formatVersion" : 1,
+  "hasTestsPage" : true,
+  "lines" : {
+    "covered" : 0,
+    "total" : 0
+  },
+  "modules" : [
+
+  ],
+  "subject" : "Tests failed",
+  "testGroups" : [
+    {
+      "counts" : {
+        "failed" : 0,
+        "skipped" : 0,
+        "total" : 12
+      },
+      "label" : "unit"
+    },
+    {
+      "counts" : {
+        "failed" : 0,
+        "skipped" : 0,
+        "total" : 3
+      },
+      "label" : "smoke"
+    },
+    {
+      "counts" : {
+        "failed" : 1,
+        "skipped" : 0,
+        "total" : 2
+      },
+      "label" : "e2e"
+    }
+  ],
+  "tests" : {
+    "failed" : 1,
+    "skipped" : 0,
+    "total" : 17
+  },
+  "unavailable" : "Tests failed"
+}
