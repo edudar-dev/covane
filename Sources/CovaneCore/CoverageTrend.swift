@@ -13,6 +13,8 @@ public struct CoverageTrend: Sendable {
     /// The least share of coverage the vertical axis spans, so a 0.1-point change isn't
     /// drawn as a cliff.
     private static let minimumSpan = 0.035
+    /// As many commit labels as fit side by side under the chart on a phone.
+    private static let maximumCommitLabels = 4
 
     private struct Metric: Sendable {
         let name: String
@@ -75,8 +77,9 @@ public struct CoverageTrend: Sendable {
             plot, role: "img", contents: Self.polylines(segments, of: .lines) + loneDots.joined())
     }
 
-    /// Lines and any recorded branch/condition series, with a marker on every recorded
-    /// value and no-data markers; empty when no runs were supplied.
+    /// Lines and any recorded branch/condition series, with percentage and commit axes,
+    /// a marker on every recorded value and no-data markers; empty when no runs were
+    /// supplied.
     public var chart: String {
         guard !runs.isEmpty else { return "" }
         let plot = plot(width: Self.chartWidth, height: Self.chartHeight)
@@ -85,14 +88,13 @@ public struct CoverageTrend: Sendable {
             let markers = segments.joined().map { Self.marker($0, of: metric) }
             return Self.polylines(segments, of: metric) + markers.joined()
         }
-        return svg(plot, role: "group", contents: series.joined())
-    }
-
-    /// The vertical axis as text, for example `89.8%–99.9%`; nil when nothing is plotted.
-    /// The axis fits the plotted values rather than starting at 0%, so readers need it.
-    public var scaleText: String? {
-        guard let axis else { return nil }
-        return "\(Self.percent(axis.lowerBound))–\(Self.percent(axis.upperBound))"
+        let values = axisValues(in: plot)
+        let drawing = svg(
+            plot, role: "group", contents: Self.gridLines(values, in: plot) + series.joined())
+        return #"<div class="trend-plot">"#
+            + #"<div class="trend-values">\#(Self.valueLabels(values, in: plot))</div>"#
+            + drawing
+            + #"<div class="trend-commits">\#(commitLabels(in: plot))</div></div>"#
     }
 
     /// Fractions covered that every series plots, widened to the minimum span and kept
@@ -170,6 +172,51 @@ public struct CoverageTrend: Sendable {
         }
         return
             #"<svg class="coverage-trend" viewBox="0 0 \#(Self.number(plot.width)) \#(Self.number(plot.height))" role="\#(role)" aria-label="Coverage history"><title>Coverage history</title>\#(contents)\#(missing.joined())</svg>"#
+    }
+
+    /// The top, middle and bottom of the axis; none when nothing is plotted. The axis
+    /// fits the plotted values rather than starting at 0%, so readers need them.
+    private func axisValues(in plot: Plot) -> [Double] {
+        guard axis != nil else { return [] }
+        let middle = (plot.axis.lowerBound + plot.axis.upperBound) / 2
+        return [plot.axis.upperBound, middle, plot.axis.lowerBound]
+    }
+
+    private static func gridLines(_ values: [Double], in plot: Plot) -> String {
+        values.map { value in
+            let y = number(plot.y(of: value))
+            return #"<line class="trend-grid" x1="\#(number(padding))" y1="\#(y)""#
+                + #" x2="\#(number(plot.width - padding))" y2="\#(y)"/>"#
+        }.joined()
+    }
+
+    /// HTML rather than SVG text, which would shrink with the chart on a phone.
+    private static func valueLabels(_ values: [Double], in plot: Plot) -> String {
+        values.map { value in
+            let top = number(plot.y(of: value) / plot.height * 100)
+            return #"<span class="trend-value" style="top: \#(top)%">\#(percent(value))</span>"#
+        }.joined()
+    }
+
+    /// Evenly spaced runs, always including the oldest and the newest.
+    private var labelledRunIndices: [Int] {
+        let count = min(runs.count, Self.maximumCommitLabels)
+        guard count > 1 else { return Array(runs.indices) }
+        return (0..<count).map { label in
+            Int((Double(label * (runs.count - 1)) / Double(count - 1)).rounded())
+        }
+    }
+
+    private func commitLabels(in plot: Plot) -> String {
+        labelledRunIndices.map { index in
+            // The outermost labels turn inward so they stay inside the chart.
+            let edge =
+                runs.count == 1
+                ? "" : index == 0 ? " first" : index == runs.count - 1 ? " last" : ""
+            let left = Self.number(plot.x(ofRun: index) / plot.width * 100)
+            return #"<span class="trend-commit\#(edge)" style="left: \#(left)%">"#
+                + "\(escapingHTML(Self.label(of: runs[index])))</span>"
+        }.joined()
     }
 
     /// The short commit, or the month and day for a run without one.

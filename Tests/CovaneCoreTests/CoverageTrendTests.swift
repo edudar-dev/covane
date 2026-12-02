@@ -16,6 +16,14 @@ private func trendRun(_ day: Int, covered: Int, unavailable: String? = nil) -> R
         unavailable: unavailable)
 }
 
+private func axisValues(in chart: String) -> [String] {
+    chart.matches(of: /class="trend-value"[^>]*>([^<]+)</).map { String($0.output.1) }
+}
+
+private func commitTicks(in chart: String) -> [String] {
+    chart.matches(of: /class="trend-commit[^"]*"[^>]*>([^<]+)</).map { String($0.output.1) }
+}
+
 @Test func trendOrdersRunsAndPlotsTheirPercentages() {
     let trend = CoverageTrend(runs: [trendRun(1, covered: 100), trendRun(0, covered: 0)])
     #expect(trend.sparkline.contains(#"points="4.0,28.0 116.0,4.0"#))
@@ -78,12 +86,12 @@ private func trendRun(_ day: Int, covered: Int, unavailable: String? = nil) -> R
 @Test func trendScalesToTheRangeOfItsValues() {
     let trend = CoverageTrend(runs: [trendRun(0, covered: 90), trendRun(1, covered: 100)])
     #expect(trend.sparkline.contains(#"points="4.0,28.0 116.0,4.0"#))
-    #expect(trend.scaleText == "90.0%–100.0%")
+    #expect(axisValues(in: trend.chart) == ["100.0%", "95.0%", "90.0%"])
 }
 
 @Test func trendKeepsAMinimumSpanSoSmallChangesStayFlat() {
     let trend = CoverageTrend(runs: [trendRun(0, covered: 98), trendRun(1, covered: 99)])
-    #expect(trend.scaleText == "96.5%–100.0%")
+    #expect(axisValues(in: trend.chart) == ["100.0%", "98.2%", "96.5%"])
     #expect(!trend.sparkline.contains(#"points="4.0,28.0 116.0,4.0"#))
 }
 
@@ -131,4 +139,30 @@ private func trendRun(_ day: Int, covered: Int, unavailable: String? = nil) -> R
         unavailableBecause: "Tests failed", commit: "<abcdefghij", subject: nil, date: trendDate)
     #expect(
         CoverageTrend(runs: [run]).chart.contains("<title>&lt;abcdef · No coverage data</title>"))
+}
+
+@Test func theChartDrawsAGridLineForEachAxisValue() {
+    let chart = CoverageTrend(runs: [trendRun(0, covered: 90), trendRun(1, covered: 100)]).chart
+    #expect(chart.components(separatedBy: #"class="trend-grid""#).count - 1 == 3)
+}
+
+@Test func aChartWithNothingPlottedHasNoPercentageAxis() {
+    let chart = CoverageTrend(runs: [trendRun(0, covered: 0, unavailable: "Tests failed")]).chart
+    #expect(axisValues(in: chart).isEmpty)
+    #expect(!chart.contains("trend-grid"))
+}
+
+@Test func aShortHistoryLabelsEveryRun() {
+    let chart = CoverageTrend(runs: [trendRun(0, covered: 50), trendRun(1, covered: 100)]).chart
+    #expect(commitTicks(in: chart) == ["run0", "run1"])
+}
+
+@Test func aLongHistoryLabelsFourEvenlySpacedRuns() {
+    let chart = CoverageTrend(runs: (0..<10).map { trendRun($0, covered: 50) }).chart
+    #expect(commitTicks(in: chart) == ["run0", "run3", "run6", "run9"])
+}
+
+@Test func aCommitLabelIsEscaped() {
+    let run = RunTotals(commit: "<abcdefghij", date: trendDate, tests: nil, files: [])
+    #expect(commitTicks(in: CoverageTrend(runs: [run]).chart) == ["&lt;abcdef"])
 }

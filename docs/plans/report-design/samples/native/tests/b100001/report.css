@@ -163,7 +163,19 @@ a { color: var(--accent); }
 .history .lines, .history .branches, .history .conditions { white-space: nowrap; }
 .history .unavailable { white-space: normal; }
 .history-chart { margin-bottom: 24px; }
-.history-chart .coverage-trend { width: 100%; height: auto; }
+.history-chart .coverage-trend { width: 100%; max-width: none; height: auto; }
+.history-chart polyline, .trend-grid { vector-effect: non-scaling-stroke; }
+.trend-grid { stroke: var(--line); }
+.trend-plot {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 8px;
+  max-width: 44rem; padding-top: 8px; color: var(--muted); font: 11px var(--mono);
+}
+.trend-values { position: relative; min-width: 6ch; }
+.trend-value { position: absolute; right: 0; transform: translateY(-50%); white-space: nowrap; }
+.trend-commits { grid-column: 2; position: relative; height: 2em; }
+.trend-commit { position: absolute; top: 2px; transform: translateX(-50%); white-space: nowrap; }
+.trend-commit.first { transform: none; }
+.trend-commit.last { transform: translateX(-100%); }
 .trend-legend { color: var(--muted); font-size: 12px; }
 .tests-page main { max-width: 1100px; margin: 0 auto; padding: 24px; }
 .test-cards { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
@@ -219,4 +231,5 @@ a { color: var(--accent); }
   .has-baseline .row { grid-template-columns: minmax(0, 1fr) 64px 48px; }
   .row .bar, .row .missed, .columns [data-sort="missed"], .row .branches, .row .conditions { display: none; }
   .history .date, .history .branches, .history .conditions { display: none; }
+  .trend-plot { font-size: 10px; }
 }

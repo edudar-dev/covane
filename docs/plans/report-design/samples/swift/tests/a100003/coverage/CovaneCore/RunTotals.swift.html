@@ -26,17 +26,17 @@
 <tr id="L8" class="plain"><td class="number"><a href="#L8">8</a></td><td class="count"></td><td class="code"><code>        public let covered: Int</code></td></tr>
 <tr id="L9" class="plain"><td class="number"><a href="#L9">9</a></td><td class="count"></td><td class="code"><code>        public let total: Int</code></td></tr>
 <tr id="L10" class="plain"><td class="number"><a href="#L10">10</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L11" class="covered"><td class="number"><a href="#L11">11</a></td><td class="count">391</td><td class="code"><code>        public init(covered: Int, total: Int) {</code></td></tr>
-<tr id="L12" class="covered"><td class="number"><a href="#L12">12</a></td><td class="count">391</td><td class="code"><code>            self.covered = covered</code></td></tr>
-<tr id="L13" class="covered"><td class="number"><a href="#L13">13</a></td><td class="count">391</td><td class="code"><code>            self.total = total</code></td></tr>
-<tr id="L14" class="covered"><td class="number"><a href="#L14">14</a></td><td class="count">391</td><td class="code"><code>        }</code></td></tr>
+<tr id="L11" class="covered"><td class="number"><a href="#L11">11</a></td><td class="count">437</td><td class="code"><code>        public init(covered: Int, total: Int) {</code></td></tr>
+<tr id="L12" class="covered"><td class="number"><a href="#L12">12</a></td><td class="count">437</td><td class="code"><code>            self.covered = covered</code></td></tr>
+<tr id="L13" class="covered"><td class="number"><a href="#L13">13</a></td><td class="count">437</td><td class="code"><code>            self.total = total</code></td></tr>
+<tr id="L14" class="covered"><td class="number"><a href="#L14">14</a></td><td class="count">437</td><td class="code"><code>        }</code></td></tr>
 <tr id="L15" class="plain"><td class="number"><a href="#L15">15</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L16" class="covered"><td class="number"><a href="#L16">16</a></td><td class="count">343</td><td class="code"><code>        init(_ summary: LineSummary) {</code></td></tr>
-<tr id="L17" class="covered"><td class="number"><a href="#L17">17</a></td><td class="count">343</td><td class="code"><code>            self.init(covered: summary.covered, total: summary.count)</code></td></tr>
-<tr id="L18" class="covered"><td class="number"><a href="#L18">18</a></td><td class="count">343</td><td class="code"><code>        }</code></td></tr>
+<tr id="L16" class="covered"><td class="number"><a href="#L16">16</a></td><td class="count">389</td><td class="code"><code>        init(_ summary: LineSummary) {</code></td></tr>
+<tr id="L17" class="covered"><td class="number"><a href="#L17">17</a></td><td class="count">389</td><td class="code"><code>            self.init(covered: summary.covered, total: summary.count)</code></td></tr>
+<tr id="L18" class="covered"><td class="number"><a href="#L18">18</a></td><td class="count">389</td><td class="code"><code>        }</code></td></tr>
 <tr id="L19" class="plain"><td class="number"><a href="#L19">19</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L20" class="covered"><td class="number"><a href="#L20">20</a></td><td class="count">686</td><td class="code"><code>        init?(_ count: CoverageCount?) {</code></td></tr>
-<tr id="L21" class="covered"><td class="number"><a href="#L21">21</a></td><td class="count">686</td><td class="code"><code>            guard let count else { return nil }</code></td></tr>
+<tr id="L20" class="covered"><td class="number"><a href="#L20">20</a></td><td class="count">778</td><td class="code"><code>        init?(_ count: CoverageCount?) {</code></td></tr>
+<tr id="L21" class="covered"><td class="number"><a href="#L21">21</a></td><td class="count">778</td><td class="code"><code>            guard let count else { return nil }</code></td></tr>
 <tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">39</td><td class="code"><code>            self.init(covered: count.covered, total: count.total)</code></td></tr>
 <tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">39</td><td class="code"><code>        }</code></td></tr>
 <tr id="L24" class="plain"><td class="number"><a href="#L24">24</a></td><td class="count"></td><td class="code"><code>    }</code></td></tr>
@@ -102,30 +102,30 @@
 <tr id="L84" class="plain"><td class="number"><a href="#L84">84</a></td><td class="count"></td><td class="code"><code>        commit: String?, subject: String? = nil, date: Date, tests: TestCounts?,</code></td></tr>
 <tr id="L85" class="plain"><td class="number"><a href="#L85">85</a></td><td class="count"></td><td class="code"><code>        files: [FileTotals], unavailable: String? = nil, hasTestsPage: Bool? = nil,</code></td></tr>
 <tr id="L86" class="plain"><td class="number"><a href="#L86">86</a></td><td class="count"></td><td class="code"><code>        testGroups: [TestGroup]? = nil</code></td></tr>
-<tr id="L87" class="covered"><td class="number"><a href="#L87">87</a></td><td class="count">114</td><td class="code"><code>    ) {</code></td></tr>
-<tr id="L88" class="covered"><td class="number"><a href="#L88">88</a></td><td class="count">114</td><td class="code"><code>        let modules = ModuleTotals.grouping(files)</code></td></tr>
-<tr id="L89" class="covered"><td class="number"><a href="#L89">89</a></td><td class="count">114</td><td class="code"><code>        self.formatVersion = Self.currentFormatVersion</code></td></tr>
-<tr id="L90" class="covered"><td class="number"><a href="#L90">90</a></td><td class="count">114</td><td class="code"><code>        self.commit = commit</code></td></tr>
-<tr id="L91" class="covered"><td class="number"><a href="#L91">91</a></td><td class="count">114</td><td class="code"><code>        self.subject = subject</code></td></tr>
-<tr id="L92" class="covered"><td class="number"><a href="#L92">92</a></td><td class="count">114</td><td class="code"><code>        self.date = date</code></td></tr>
-<tr id="L93" class="covered"><td class="number"><a href="#L93">93</a></td><td class="count">114</td><td class="code"><code>        self.testGroups = testGroups</code></td></tr>
-<tr id="L94" class="covered"><td class="number"><a href="#L94">94</a></td><td class="count">114</td><td class="code"><code>        self.tests = tests</code></td></tr>
-<tr id="L95" class="covered"><td class="number"><a href="#L95">95</a></td><td class="count">114</td><td class="code"><code>        self.hasTestsPage = hasTestsPage</code></td></tr>
-<tr id="L96" class="covered"><td class="number"><a href="#L96">96</a></td><td class="count">121</td><td class="code"><code>        self.lines = Lines(LineSummary(adding: files.map(\.lines)))</code></td></tr>
-<tr id="L97" class="covered"><td class="number"><a href="#L97">97</a></td><td class="count">121</td><td class="code"><code>        self.branches = Lines(CoverageCount(addingPresent: files.map(\.branches)))</code></td></tr>
-<tr id="L98" class="covered"><td class="number"><a href="#L98">98</a></td><td class="count">121</td><td class="code"><code>        self.conditions = Lines(CoverageCount(addingPresent: files.map(\.conditions)))</code></td></tr>
-<tr id="L99" class="covered"><td class="number"><a href="#L99">99</a></td><td class="count">114</td><td class="code"><code>        self.unavailable = unavailable</code></td></tr>
-<tr id="L100" class="covered"><td class="number"><a href="#L100">100</a></td><td class="count">114</td><td class="code"><code>        self.modules = modules.map { module in</code></td></tr>
-<tr id="L101" class="covered"><td class="number"><a href="#L101">101</a></td><td class="count">108</td><td class="code"><code>            Module(</code></td></tr>
-<tr id="L102" class="covered"><td class="number"><a href="#L102">102</a></td><td class="count">108</td><td class="code"><code>                name: module.name, lines: Lines(module.lines), branches: Lines(module.branches),</code></td></tr>
-<tr id="L103" class="covered"><td class="number"><a href="#L103">103</a></td><td class="count">108</td><td class="code"><code>                conditions: Lines(module.conditions),</code></td></tr>
-<tr id="L104" class="covered"><td class="number"><a href="#L104">104</a></td><td class="count">121</td><td class="code"><code>                files: module.files.map {</code></td></tr>
-<tr id="L105" class="covered"><td class="number"><a href="#L105">105</a></td><td class="count">121</td><td class="code"><code>                    File(</code></td></tr>
-<tr id="L106" class="covered"><td class="number"><a href="#L106">106</a></td><td class="count">121</td><td class="code"><code>                        path: $0.relativePath, lines: Lines($0.lines),</code></td></tr>
-<tr id="L107" class="covered"><td class="number"><a href="#L107">107</a></td><td class="count">121</td><td class="code"><code>                        branches: Lines($0.branches), conditions: Lines($0.conditions))</code></td></tr>
-<tr id="L108" class="covered"><td class="number"><a href="#L108">108</a></td><td class="count">121</td><td class="code"><code>                })</code></td></tr>
-<tr id="L109" class="covered"><td class="number"><a href="#L109">109</a></td><td class="count">108</td><td class="code"><code>        }</code></td></tr>
-<tr id="L110" class="covered"><td class="number"><a href="#L110">110</a></td><td class="count">114</td><td class="code"><code>    }</code></td></tr>
+<tr id="L87" class="covered"><td class="number"><a href="#L87">87</a></td><td class="count">130</td><td class="code"><code>    ) {</code></td></tr>
+<tr id="L88" class="covered"><td class="number"><a href="#L88">88</a></td><td class="count">130</td><td class="code"><code>        let modules = ModuleTotals.grouping(files)</code></td></tr>
+<tr id="L89" class="covered"><td class="number"><a href="#L89">89</a></td><td class="count">130</td><td class="code"><code>        self.formatVersion = Self.currentFormatVersion</code></td></tr>
+<tr id="L90" class="covered"><td class="number"><a href="#L90">90</a></td><td class="count">130</td><td class="code"><code>        self.commit = commit</code></td></tr>
+<tr id="L91" class="covered"><td class="number"><a href="#L91">91</a></td><td class="count">130</td><td class="code"><code>        self.subject = subject</code></td></tr>
+<tr id="L92" class="covered"><td class="number"><a href="#L92">92</a></td><td class="count">130</td><td class="code"><code>        self.date = date</code></td></tr>
+<tr id="L93" class="covered"><td class="number"><a href="#L93">93</a></td><td class="count">130</td><td class="code"><code>        self.testGroups = testGroups</code></td></tr>
+<tr id="L94" class="covered"><td class="number"><a href="#L94">94</a></td><td class="count">130</td><td class="code"><code>        self.tests = tests</code></td></tr>
+<tr id="L95" class="covered"><td class="number"><a href="#L95">95</a></td><td class="count">130</td><td class="code"><code>        self.hasTestsPage = hasTestsPage</code></td></tr>
+<tr id="L96" class="covered"><td class="number"><a href="#L96">96</a></td><td class="count">136</td><td class="code"><code>        self.lines = Lines(LineSummary(adding: files.map(\.lines)))</code></td></tr>
+<tr id="L97" class="covered"><td class="number"><a href="#L97">97</a></td><td class="count">136</td><td class="code"><code>        self.branches = Lines(CoverageCount(addingPresent: files.map(\.branches)))</code></td></tr>
+<tr id="L98" class="covered"><td class="number"><a href="#L98">98</a></td><td class="count">136</td><td class="code"><code>        self.conditions = Lines(CoverageCount(addingPresent: files.map(\.conditions)))</code></td></tr>
+<tr id="L99" class="covered"><td class="number"><a href="#L99">99</a></td><td class="count">130</td><td class="code"><code>        self.unavailable = unavailable</code></td></tr>
+<tr id="L100" class="covered"><td class="number"><a href="#L100">100</a></td><td class="count">130</td><td class="code"><code>        self.modules = modules.map { module in</code></td></tr>
+<tr id="L101" class="covered"><td class="number"><a href="#L101">101</a></td><td class="count">123</td><td class="code"><code>            Module(</code></td></tr>
+<tr id="L102" class="covered"><td class="number"><a href="#L102">102</a></td><td class="count">123</td><td class="code"><code>                name: module.name, lines: Lines(module.lines), branches: Lines(module.branches),</code></td></tr>
+<tr id="L103" class="covered"><td class="number"><a href="#L103">103</a></td><td class="count">123</td><td class="code"><code>                conditions: Lines(module.conditions),</code></td></tr>
+<tr id="L104" class="covered"><td class="number"><a href="#L104">104</a></td><td class="count">136</td><td class="code"><code>                files: module.files.map {</code></td></tr>
+<tr id="L105" class="covered"><td class="number"><a href="#L105">105</a></td><td class="count">136</td><td class="code"><code>                    File(</code></td></tr>
+<tr id="L106" class="covered"><td class="number"><a href="#L106">106</a></td><td class="count">136</td><td class="code"><code>                        path: $0.relativePath, lines: Lines($0.lines),</code></td></tr>
+<tr id="L107" class="covered"><td class="number"><a href="#L107">107</a></td><td class="count">136</td><td class="code"><code>                        branches: Lines($0.branches), conditions: Lines($0.conditions))</code></td></tr>
+<tr id="L108" class="covered"><td class="number"><a href="#L108">108</a></td><td class="count">136</td><td class="code"><code>                })</code></td></tr>
+<tr id="L109" class="covered"><td class="number"><a href="#L109">109</a></td><td class="count">123</td><td class="code"><code>        }</code></td></tr>
+<tr id="L110" class="covered"><td class="number"><a href="#L110">110</a></td><td class="count">130</td><td class="code"><code>    }</code></td></tr>
 <tr id="L111" class="plain"><td class="number"><a href="#L111">111</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L112" class="plain"><td class="number"><a href="#L112">112</a></td><td class="count"></td><td class="code"><code>    /// A run whose tests failed or whose profile data is missing: it records only when</code></td></tr>
 <tr id="L113" class="plain"><td class="number"><a href="#L113">113</a></td><td class="count"></td><td class="code"><code>    /// it was built and why it has no numbers.</code></td></tr>
