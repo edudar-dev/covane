@@ -177,12 +177,12 @@
 <tr id="L159" class="covered"><td class="number"><a href="#L159">159</a></td><td class="count">87</td><td class="code"><code>            .map(Self.fraction)</code></td></tr>
 <tr id="L160" class="covered"><td class="number"><a href="#L160">160</a></td><td class="count">87</td><td class="code"><code>    }</code></td></tr>
 <tr id="L161" class="plain"><td class="number"><a href="#L161">161</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L162" class="covered"><td class="number"><a href="#L162">162</a></td><td class="count">2884</td><td class="code"><code>    private static func recorded(_ metric: Metric, in run: RunTotals) -&gt; RunTotals.Lines? {</code></td></tr>
-<tr id="L163" class="covered"><td class="number"><a href="#L163">163</a></td><td class="count">2884</td><td class="code"><code>        guard run.unavailable == nil, let count = metric.count(run), count.total &gt; 0 else {</code></td></tr>
-<tr id="L164" class="covered"><td class="number"><a href="#L164">164</a></td><td class="count">1998</td><td class="code"><code>            return nil</code></td></tr>
-<tr id="L165" class="covered"><td class="number"><a href="#L165">165</a></td><td class="count">1998</td><td class="code"><code>        }</code></td></tr>
-<tr id="L166" class="covered"><td class="number"><a href="#L166">166</a></td><td class="count">886</td><td class="code"><code>        return count</code></td></tr>
-<tr id="L167" class="covered"><td class="number"><a href="#L167">167</a></td><td class="count">2884</td><td class="code"><code>    }</code></td></tr>
+<tr id="L162" class="covered"><td class="number"><a href="#L162">162</a></td><td class="count">2877</td><td class="code"><code>    private static func recorded(_ metric: Metric, in run: RunTotals) -&gt; RunTotals.Lines? {</code></td></tr>
+<tr id="L163" class="covered"><td class="number"><a href="#L163">163</a></td><td class="count">2877</td><td class="code"><code>        guard run.unavailable == nil, let count = metric.count(run), count.total &gt; 0 else {</code></td></tr>
+<tr id="L164" class="covered"><td class="number"><a href="#L164">164</a></td><td class="count">1995</td><td class="code"><code>            return nil</code></td></tr>
+<tr id="L165" class="covered"><td class="number"><a href="#L165">165</a></td><td class="count">1995</td><td class="code"><code>        }</code></td></tr>
+<tr id="L166" class="covered"><td class="number"><a href="#L166">166</a></td><td class="count">882</td><td class="code"><code>        return count</code></td></tr>
+<tr id="L167" class="covered"><td class="number"><a href="#L167">167</a></td><td class="count">2877</td><td class="code"><code>    }</code></td></tr>
 <tr id="L168" class="plain"><td class="number"><a href="#L168">168</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L169" class="plain"><td class="number"><a href="#L169">169</a></td><td class="count"></td><td class="code"><code>    /// The runs without data that none of the metrics was measured before.</code></td></tr>
 <tr id="L170" class="covered"><td class="number"><a href="#L170">170</a></td><td class="count">147</td><td class="code"><code>    private func unmeasuredRuns(among metrics: [Metric]) -&gt; [(index: Int, run: RunTotals)] {</code></td></tr>
@@ -216,18 +216,18 @@
 <tr id="L198" class="covered"><td class="number"><a href="#L198">198</a></td><td class="count">89</td><td class="code"><code>    }</code></td></tr>
 <tr id="L199" class="plain"><td class="number"><a href="#L199">199</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L200" class="covered"><td class="number"><a href="#L200">200</a></td><td class="count">376</td><td class="code"><code>    private func fractions(of metrics: [Metric]) -&gt; [Double] {</code></td></tr>
-<tr id="L201" class="covered"><td class="number"><a href="#L201">201</a></td><td class="count">1213</td><td class="code"><code>        runs.flatMap { run in</code></td></tr>
-<tr id="L202" class="covered"><td class="number"><a href="#L202">202</a></td><td class="count">1904</td><td class="code"><code>            metrics.compactMap { Self.recorded($0, in: run).map(Self.fraction) }</code></td></tr>
-<tr id="L203" class="covered"><td class="number"><a href="#L203">203</a></td><td class="count">1213</td><td class="code"><code>        }</code></td></tr>
+<tr id="L201" class="covered"><td class="number"><a href="#L201">201</a></td><td class="count">1212</td><td class="code"><code>        runs.flatMap { run in</code></td></tr>
+<tr id="L202" class="covered"><td class="number"><a href="#L202">202</a></td><td class="count">1902</td><td class="code"><code>            metrics.compactMap { Self.recorded($0, in: run).map(Self.fraction) }</code></td></tr>
+<tr id="L203" class="covered"><td class="number"><a href="#L203">203</a></td><td class="count">1212</td><td class="code"><code>        }</code></td></tr>
 <tr id="L204" class="covered"><td class="number"><a href="#L204">204</a></td><td class="count">376</td><td class="code"><code>    }</code></td></tr>
 <tr id="L205" class="plain"><td class="number"><a href="#L205">205</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L206" class="covered"><td class="number"><a href="#L206">206</a></td><td class="count">139</td><td class="code"><code>    private static func axis(spanning fractions: [Double]) -&gt; ClosedRange&lt;Double&gt;? {</code></td></tr>
-<tr id="L207" class="covered"><td class="number"><a href="#L207">207</a></td><td class="count">139</td><td class="code"><code>        guard let low = fractions.min(), let high = fractions.max() else { return nil }</code></td></tr>
-<tr id="L208" class="covered"><td class="number"><a href="#L208">208</a></td><td class="count">125</td><td class="code"><code>        let extra = max(0, minimumSpan - (high - low)) / 2</code></td></tr>
-<tr id="L209" class="covered"><td class="number"><a href="#L209">209</a></td><td class="count">125</td><td class="code"><code>        let upper = min(1, high + extra)</code></td></tr>
-<tr id="L210" class="covered"><td class="number"><a href="#L210">210</a></td><td class="count">125</td><td class="code"><code>        let lower = max(0, min(low - extra, upper - minimumSpan))</code></td></tr>
-<tr id="L211" class="covered"><td class="number"><a href="#L211">211</a></td><td class="count">125</td><td class="code"><code>        return lower...upper</code></td></tr>
-<tr id="L212" class="covered"><td class="number"><a href="#L212">212</a></td><td class="count">139</td><td class="code"><code>    }</code></td></tr>
+<tr id="L206" class="covered"><td class="number"><a href="#L206">206</a></td><td class="count">140</td><td class="code"><code>    private static func axis(spanning fractions: [Double]) -&gt; ClosedRange&lt;Double&gt;? {</code></td></tr>
+<tr id="L207" class="covered"><td class="number"><a href="#L207">207</a></td><td class="count">140</td><td class="code"><code>        guard let low = fractions.min(), let high = fractions.max() else { return nil }</code></td></tr>
+<tr id="L208" class="covered"><td class="number"><a href="#L208">208</a></td><td class="count">126</td><td class="code"><code>        let extra = max(0, minimumSpan - (high - low)) / 2</code></td></tr>
+<tr id="L209" class="covered"><td class="number"><a href="#L209">209</a></td><td class="count">126</td><td class="code"><code>        let upper = min(1, high + extra)</code></td></tr>
+<tr id="L210" class="covered"><td class="number"><a href="#L210">210</a></td><td class="count">126</td><td class="code"><code>        let lower = max(0, min(low - extra, upper - minimumSpan))</code></td></tr>
+<tr id="L211" class="covered"><td class="number"><a href="#L211">211</a></td><td class="count">126</td><td class="code"><code>        return lower...upper</code></td></tr>
+<tr id="L212" class="covered"><td class="number"><a href="#L212">212</a></td><td class="count">140</td><td class="code"><code>    }</code></td></tr>
 <tr id="L213" class="plain"><td class="number"><a href="#L213">213</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L214" class="covered"><td class="number"><a href="#L214">214</a></td><td class="count">89</td><td class="code"><code>    private func plot(width: Double, height: Double, fitting metrics: [Metric]) -&gt; Plot {</code></td></tr>
 <tr id="L215" class="covered"><td class="number"><a href="#L215">215</a></td><td class="count">89</td><td class="code"><code>        let axis = axis(fitting: metrics)</code></td></tr>

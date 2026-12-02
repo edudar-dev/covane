@@ -7,6 +7,7 @@ from threading import Thread
 from urllib.parse import unquote, urlsplit
 from urllib.request import urlopen
 import json
+import re
 
 samples = Path(__file__).resolve().parent / "samples"
 
@@ -67,6 +68,11 @@ for family in ("swift", "native"):
 native_totals = json.loads(text("native/tests/b100007/totals.json"))
 assert native_totals["regions"] == {"covered": 30, "total": 42}
 runs_per_history = 7
+for family in ("swift", "native"):
+    recorded = [json.loads(p.read_text())["date"] for p in samples.glob(family + "/tests/*/totals.json")]
+    assert len({date[11:19] for date in recorded}) == runs_per_history, (family, recorded)
+durations = re.findall(r"\d+(?:\.\d+)? m?s\b", text("swift/tests/a100003/tests.html"))
+assert len(set(durations)) > 10, durations
 for family in ("swift", "native"):
     assert len(list(samples.glob(family + "/tests/*/totals.json"))) == runs_per_history
     assert "<svg" in text(family + "/tests/index.html")

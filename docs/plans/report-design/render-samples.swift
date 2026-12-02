@@ -8,7 +8,34 @@ guard let origin = ISO8601DateFormatter().date(from: "2026-12-01T08:00:00Z") els
     throw CocoaError(.formatting)
 }
 let day: TimeInterval = 86_400
+/// Runs land anywhere in this long after the origin's time of day.
+let workingDay = 14 * 60 * 60
 let title = "Covane samples"
+
+/// Made-up variety that comes out the same on every run, so regenerating the samples
+/// changes them only when their inputs do. This is SplitMix64.
+struct SeededGenerator: RandomNumberGenerator {
+    private var state: UInt64
+
+    init(seed: String) {
+        state = seed.unicodeScalars.reduce(0) { $0 &* 31 &+ UInt64($1.value) }
+    }
+
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var mixed = state
+        mixed = (mixed ^ (mixed >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        mixed = (mixed ^ (mixed >> 27)) &* 0x94D0_49BB_1331_11EB
+        return mixed ^ (mixed >> 31)
+    }
+}
+
+/// A time on the given day after the origin, different for each commit.
+func runDate(onDay index: Int, commit: String) -> Date {
+    var generator = SeededGenerator(seed: "date " + commit)
+    let secondsIntoDay = Int.random(in: 0..<workingDay, using: &generator)
+    return origin.addingTimeInterval(day * Double(index) + Double(secondsIntoDay))
+}
 
 func write(_ files: [CoverageSite.File], in folder: String) throws {
     for file in files {
@@ -19,17 +46,33 @@ func write(_ files: [CoverageSite.File], in folder: String) throws {
     }
 }
 
-func tests(failing: Bool) throws -> TestResults {
-    let groups = [("unit", 12), ("smoke", 3), ("e2e", 2)]
+struct SampleTestGroup {
+    let label: String
+    let caseCount: Int
+    /// How long one of its cases takes.
+    let milliseconds: ClosedRange<Int>
+}
+
+let testGroups = [
+    SampleTestGroup(label: "unit", caseCount: 12, milliseconds: 1...120),
+    SampleTestGroup(label: "smoke", caseCount: 3, milliseconds: 200...1_800),
+    SampleTestGroup(label: "e2e", caseCount: 2, milliseconds: 2_000...14_000),
+]
+
+func tests(commit: String, failing: Bool) throws -> TestResults {
+    var generator = SeededGenerator(seed: "tests " + commit)
     return try TestResults(
-        merging: groups.map { label, count in
-            let cases = (1...count).map { number in
+        merging: testGroups.map { group in
+            let label = group.label
+            let cases = (1...group.caseCount).map { number in
+                let milliseconds = Int.random(in: group.milliseconds, using: &generator)
+                let seconds = String(format: "%.3f", Double(milliseconds) / 1_000)
                 let failure =
                     failing && label == "e2e" && number == 2
                     ? "<failure message=\"Expected report link\">Expected Coverage link after publish.\nFound: empty page.</failure>"
                     : ""
                 return
-                    "<testcase classname=\"\(label.capitalized)Checks\" name=\"\(label)Scenario\(number)\" time=\"0.025\">\(failure)</testcase>"
+                    "<testcase classname=\"\(label.capitalized)Checks\" name=\"\(label)Scenario\(number)\" time=\"\(seconds)\">\(failure)</testcase>"
             }.joined()
             return try TestResults(
                 junitXML: Data("<testsuite>\(cases)</testsuite>".utf8), label: label)
@@ -49,7 +92,8 @@ func coverage(
 ) throws -> HistoryRun {
     let site = try CoverageSite(
         export: export, sourcesRoot: family == "swift" ? root + "/Sources" : "/sample/Sources",
-        title: title, tests: .results(tests(failing: failing)), commit: commit, subject: subject,
+        title: title, tests: .results(tests(commit: commit, failing: failing)), commit: commit,
+        subject: subject,
         date: date, baseline: previous.last(where: { $0.totals.unavailable == nil })?.totals,
         historyPath: "../index.html", publishedRuns: previous.map(\.totals)
     ) { path in
@@ -70,7 +114,7 @@ func unavailable(
         title: title, reason: reason, commit: commit, subject: reason, date: date,
         links: UnavailableLinks(
             runURL: "https://example.com/actions/runs/42", publishedRuns: previous),
-        results: failing ? tests(failing: true) : nil)
+        results: failing ? tests(commit: commit, failing: true) : nil)
     try write(site.files, in: "\(family)/tests/\(commit)")
     return try record(site.files, folder: commit)
 }
@@ -171,11 +215,12 @@ var swiftRuns: [HistoryRun] = []
 swiftRuns.append(
     try coverage(
         snapshot(fileCount: 3), family: "swift", commit: "a100001",
-        subject: "First sample snapshot", date: origin, previous: []))
+        subject: "First sample snapshot", date: runDate(onDay: 0, commit: "a100001"),
+        previous: []))
 swiftRuns.append(
     try unavailable(
         "Tests did not run", family: "swift", commit: "a100002",
-        date: origin.addingTimeInterval(day), previous: swiftRuns))
+        date: runDate(onDay: 1, commit: "a100002"), previous: swiftRuns))
 let laterSnapshots = [
     (commit: "a100004", fileCount: 6, subject: "Read branch data"),
     (commit: "a100005", fileCount: 10, subject: "Add report totals"),
@@ -186,14 +231,14 @@ for (offset, later) in laterSnapshots.enumerated() {
     swiftRuns.append(
         try coverage(
             snapshot(fileCount: later.fileCount), family: "swift", commit: later.commit,
-            subject: later.subject, date: origin.addingTimeInterval(day * Double(offset + 2)),
+            subject: later.subject, date: runDate(onDay: offset + 2, commit: later.commit),
             previous: swiftRuns))
 }
 swiftRuns.append(
     try coverage(
         realExport, family: "swift", commit: "a100003",
         subject: "Current package coverage",
-        date: origin.addingTimeInterval(day * Double(laterSnapshots.count + 2)),
+        date: runDate(onDay: laterSnapshots.count + 2, commit: "a100003"),
         previous: swiftRuns))
 try history(swiftRuns, family: "swift")
 var nativeRuns: [HistoryRun] = []
@@ -201,13 +246,13 @@ nativeRuns.append(
     try coverage(
         nativeExport(missesBlock: true, partial: PartialCoverage(parserLines: 11, socketLines: 4)),
         family: "native", commit: "b100001",
-        subject: "Earlier native sample", date: origin, previous: []))
+        subject: "Earlier native sample", date: runDate(onDay: 0, commit: "b100001"), previous: []))
 nativeRuns.append(
     try coverage(
         nativeExport(
             missesBlock: false, partial: PartialCoverage(parserLines: 17, socketLines: 12)),
         family: "native", commit: "b100002",
-        subject: "Cover every demo line", date: origin.addingTimeInterval(day),
+        subject: "Cover every demo line", date: runDate(onDay: 1, commit: "b100002"),
         previous: nativeRuns,
         failing: true))
 for (offset, reason) in ["Tests failed", "Tests did not run", "Report could not be built"]
@@ -216,23 +261,23 @@ for (offset, reason) in ["Tests failed", "Tests did not run", "Report could not 
     nativeRuns.append(
         try unavailable(
             reason, family: "native", commit: "b10000\(offset + 3)",
-            date: origin.addingTimeInterval(day * Double(offset + 2)), previous: nativeRuns,
+            date: runDate(onDay: offset + 2, commit: "b10000\(offset + 3)"), previous: nativeRuns,
             failing: offset == 0))
 }
 nativeRuns.append(
     try coverage(
         nativeExport(missesBlock: true, partial: PartialCoverage(parserLines: 15, socketLines: 8)),
         family: "native", commit: "b100006", subject: "Rework the parser",
-        date: origin.addingTimeInterval(day * 5), previous: nativeRuns))
+        date: runDate(onDay: 5, commit: "b100006"), previous: nativeRuns))
 nativeRuns.append(
     try coverage(
         nativeExport(
             missesBlock: false, partial: PartialCoverage(parserLines: 17, socketLines: 11)),
         family: "native", commit: "b100007", subject: "Restore parser tests",
-        date: origin.addingTimeInterval(day * 6), previous: nativeRuns))
+        date: runDate(onDay: 6, commit: "b100007"), previous: nativeRuns))
 try history(nativeRuns, family: "native")
 let first = try unavailable(
     "Report could not be built", family: "first-run", commit: "c100001",
-    date: origin, previous: [])
+    date: runDate(onDay: 0, commit: "c100001"), previous: [])
 try history([first], family: "first-run")
 print("Generated real package, native and no-data reports in \(output.lastPathComponent)")
