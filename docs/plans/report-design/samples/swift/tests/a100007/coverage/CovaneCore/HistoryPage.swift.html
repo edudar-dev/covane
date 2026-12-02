@@ -119,10 +119,10 @@
 <tr id="L101" class="covered"><td class="number"><a href="#L101">101</a></td><td class="count">29</td><td class="code"><code>    }</code></td></tr>
 <tr id="L102" class="plain"><td class="number"><a href="#L102">102</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L103" class="plain"><td class="number"><a href="#L103">103</a></td><td class="count"></td><td class="code"><code>    /// Relative to the page, with the folder's name encoded so any name stays one link.</code></td></tr>
-<tr id="L104" class="covered"><td class="number"><a href="#L104">104</a></td><td class="count">91</td><td class="code"><code>    private static func reportLink(_ run: HistoryRun) -&gt; String {</code></td></tr>
-<tr id="L105" class="covered"><td class="number"><a href="#L105">105</a></td><td class="count">91</td><td class="code"><code>        let folder = run.folder.addingPercentEncoding(withAllowedCharacters: folderCharacters)</code></td></tr>
-<tr id="L106" class="partly"><td class="number"><a href="#L106">106</a></td><td class="count">91</td><td class="code"><code>        return &quot;\(folder ?? <span class="unrun">run.folder</span>)/\(IndexPage.sitePath)&quot;</code></td></tr>
-<tr id="L107" class="covered"><td class="number"><a href="#L107">107</a></td><td class="count">91</td><td class="code"><code>    }</code></td></tr>
+<tr id="L104" class="covered"><td class="number"><a href="#L104">104</a></td><td class="count">90</td><td class="code"><code>    private static func reportLink(_ run: HistoryRun) -&gt; String {</code></td></tr>
+<tr id="L105" class="covered"><td class="number"><a href="#L105">105</a></td><td class="count">90</td><td class="code"><code>        let folder = run.folder.addingPercentEncoding(withAllowedCharacters: folderCharacters)</code></td></tr>
+<tr id="L106" class="partly"><td class="number"><a href="#L106">106</a></td><td class="count">90</td><td class="code"><code>        return &quot;\(folder ?? <span class="unrun">run.folder</span>)/\(IndexPage.sitePath)&quot;</code></td></tr>
+<tr id="L107" class="covered"><td class="number"><a href="#L107">107</a></td><td class="count">90</td><td class="code"><code>    }</code></td></tr>
 <tr id="L108" class="plain"><td class="number"><a href="#L108">108</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L109" class="plain"><td class="number"><a href="#L109">109</a></td><td class="count"></td><td class="code"><code>    /// Unreserved characters only: `#`, `?`, `%` and spaces in a name must not end the path.</code></td></tr>
 <tr id="L110" class="plain"><td class="number"><a href="#L110">110</a></td><td class="count"></td><td class="code"><code>    private static let folderCharacters = CharacterSet(</code></td></tr>

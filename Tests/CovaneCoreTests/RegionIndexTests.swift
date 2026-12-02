@@ -22,8 +22,10 @@ private func index(_ files: [FileTotals], baseline: [FileTotals]? = nil) -> Stri
 }
 
 private let regionCard = #"<h2>Region coverage</h2><p class="value">75.0%</p>"#
-private let regionCell =
-    #"<span class="regions"><span class="percent medium">75.0%</span> 3/4</span>"#
+private let regionCells =
+    #"<span class="regions"><span class="percent medium">75.0%</span></span><span class="regions-missed">1</span>"#
+private let noRegionCells =
+    #"<span class="regions">–</span><span class="regions-missed">–</span>"#
 
 @Test func theIndexShowsARegionCoverageCardWithItsCounts() {
     let html = index([file("Kit/A.swift", regions: covered)])
@@ -32,21 +34,22 @@ private let regionCell =
 
 @Test func moduleAndFileRowsShowTheirRegions() {
     let html = index([file("Kit/A.swift", regions: covered)])
-    #expect(html.components(separatedBy: regionCell).count - 1 == 2)
+    #expect(html.components(separatedBy: regionCells).count - 1 == 2)
 }
 
 @Test func aFileWithoutRegionsShowsADashBesideOthersThatHaveThem() {
     let html = index([
         file("Kit/A.swift", regions: covered), file("Kit/B.swift", regions: nil),
     ])
-    #expect(html.contains(#"<span class="regions">–</span>"#))
+    #expect(html.contains(noRegionCells))
 }
 
-@Test func theRegionsColumnComesBeforeBranches() throws {
+@Test func theRegionColumnsComeBeforeBranches() {
     let html = index([file("Kit/A.swift", regions: covered, branches: covered)])
-    let regions = try #require(html.range(of: #"<span class="regions">Regions</span>"#))
-    let branches = try #require(html.range(of: #"<span class="branches">Branches</span>"#))
-    #expect(regions.upperBound == branches.lowerBound)
+    #expect(
+        html.contains(
+            #"data-sort="regionMissed" data-first="descending">Missed</button><span class="branches">Branches</span>"#
+        ))
     #expect(html.contains(#"<body class="index-page has-regions has-branches">"#))
 }
 
@@ -74,4 +77,52 @@ private let regionCell =
     let html = index(
         [file("Kit/A.swift", regions: covered)], baseline: [file("Kit/A.swift", regions: nil)])
     #expect(html.contains(#"<span class="change new">new</span> since baseline · 3 of 4 regions"#))
+}
+
+private func occurrences(of text: String, in html: String) -> Int {
+    html.components(separatedBy: text).count - 1
+}
+
+@Test func moduleAndFileRowsShowTheirRegionChange() {
+    let html = index(
+        [file("Kit/A.swift", regions: covered)],
+        baseline: [file("Kit/A.swift", regions: earlierCovered)])
+    let cell = #"<span class="regions-change"><span class="change up">+25.0</span></span>"#
+    #expect(occurrences(of: cell, in: html) == 2)
+}
+
+@Test func aRowWhoseBaselineHadNoRegionsIsNew() {
+    let html = index(
+        [file("Kit/A.swift", regions: covered)], baseline: [file("Kit/A.swift", regions: nil)])
+    let cell = #"<span class="regions-change"><span class="change new">new</span></span>"#
+    #expect(occurrences(of: cell, in: html) == 2)
+}
+
+@Test func aRowWithoutRegionsHasADashForItsRegionChange() {
+    let html = index(
+        [file("Kit/A.swift", regions: covered), file("Kit/B.swift", regions: nil)],
+        baseline: [file("Kit/A.swift", regions: covered)])
+    #expect(html.contains(noRegionCells + #"<span class="regions-change">–</span>"#))
+}
+
+@Test func rowsCarryTheirRegionValuesForSorting() {
+    let html = index(
+        [file("Kit/A.swift", regions: covered)],
+        baseline: [file("Kit/A.swift", regions: earlierCovered)])
+    #expect(
+        html.contains(
+            #"data-region-percent="75.00" data-region-missed="1" data-region-change="25.00""#))
+}
+
+@Test func rowsCarryTheirLineChangeForSorting() {
+    let html = index(
+        [file("Kit/A.swift", regions: covered)], baseline: [file("Kit/A.swift", regions: covered)])
+    #expect(html.contains(#"data-change="0.00""#))
+    #expect(html.contains(#"data-sort="change" data-first="ascending">Change</button>"#))
+}
+
+@Test func aNewRegionChangeHasNoValueToSortBy() {
+    let html = index(
+        [file("Kit/A.swift", regions: covered)], baseline: [file("Kit/A.swift", regions: nil)])
+    #expect(!html.contains("data-region-change"))
 }

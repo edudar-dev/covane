@@ -36,6 +36,8 @@ struct BaselineComparison {
     private let total: RunTotals.Lines
     private let modules: [String: RunTotals.Lines]
     private let files: [String: RunTotals.Lines]
+    private let moduleRegions: [String: RunTotals.Lines]
+    private let fileRegions: [String: RunTotals.Lines]
 
     init(baseline: RunTotals) {
         self.baseline = baseline
@@ -43,6 +45,14 @@ struct BaselineComparison {
         modules = Dictionary(uniqueKeysWithValues: baseline.modules.map { ($0.name, $0.lines) })
         files = Dictionary(
             uniqueKeysWithValues: baseline.modules.flatMap(\.files).map { ($0.path, $0.lines) })
+        moduleRegions = Dictionary(
+            uniqueKeysWithValues: baseline.modules.compactMap { module in
+                module.regions.map { (module.name, $0) }
+            })
+        fileRegions = Dictionary(
+            uniqueKeysWithValues: baseline.modules.flatMap(\.files).compactMap { file in
+                file.regions.map { (file.path, $0) }
+            })
     }
 
     /// The whole run's line coverage, which the baseline always has, so never `.new`.
@@ -72,6 +82,17 @@ struct BaselineComparison {
     func regionChange(now: CoverageCount) -> CoverageChange {
         Self.change(
             from: baseline.regions, to: LineSummary(count: now.total, covered: now.covered))
+    }
+
+    func regionChange(ofModule name: String, now: CoverageCount) -> CoverageChange {
+        Self.change(
+            from: moduleRegions[name], to: LineSummary(count: now.total, covered: now.covered))
+    }
+
+    /// - Parameter path: below the sources folder, as in `FileTotals.relativePath`.
+    func regionChange(ofFile path: String, now: CoverageCount) -> CoverageChange {
+        Self.change(
+            from: fileRegions[path], to: LineSummary(count: now.total, covered: now.covered))
     }
 
     func branchChange(now: CoverageCount) -> CoverageChange {

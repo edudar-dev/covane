@@ -71,22 +71,24 @@ look below.
   background and `aria-current`. Source pages mark Coverage and show the file path.
   Links are relative to the page's folder (D3). The Tests and History headers carry no
   summary sentence: the test cards and the commit list already show those numbers.
-- **Index:** cards for line coverage (covered of total), missed lines and files. With
-  a baseline, show the line percentage-point change, missed-line count change and
-  number of new file paths. The line card includes a script-free SVG sparkline of
-  published runs and the current run (or the named baseline and current run). Points are
-  oldest first, equally spaced on a 0–100% scale; missing data breaks the line and gets a
-  muted grey marker. Rebuilding a commit replaces its earlier point. No test counts on
-  Coverage; the Tests tab opens results.
-  Then a row per module with a thin bar, line percentage, missed lines and optional
-  change, each folding out its files with the same columns. Sortable name, percentage
-  and missed columns and a file filter. At phone width retain name, percentage and
+- **Index:** cards for line coverage (covered of total), missed lines and files. With a
+  baseline, show the line percentage-point change, missed-line count change and number of
+  new file paths. The line card includes a script-free SVG sparkline of published runs
+  and the current run (or the named baseline and current run). Points are oldest first,
+  equally spaced on a 0–100% scale; missing data breaks the line and gets a muted grey
+  marker. Rebuilding a commit replaces its earlier point. No test counts on Coverage; the
+  Tests tab opens results. Then a row per module with a thin bar, line percentage, missed
+  lines and optional change, each folding out its files with the same columns. Sortable
+  name, percentage, missed and change columns and a file filter; rows without a value (a
+  dash or `new`) sort last either way. At phone width retain name, percentage and
   optional change. Only bars and percentages take the threshold colour, never rows.
-- **Regions:** where the export has region counts (D2), which includes Swift: a
-  **Region coverage** card, first in the second card row, and a **Regions** column
-  after Change, shown like the Branches column below and dropped at phone width. The
+- **Regions:** where the export has region counts (D2), which includes Swift: a **Region
+  coverage** card, first in the second card row, and, after the line columns, **Regions**
+  (share), Missed and, with a baseline, Change columns, all sortable and shown as lines'
+  are; a file or module without region data shows a dash in each. Phones drop them. The
   second row fits one to three cards, two across on a phone. In windows under 860 px,
-  tables with branch columns also drop the bars and narrow the metric columns.
+  tables with region or branch columns drop the bars and narrow the columns; with both,
+  from 1040 px, and under 700 px they drop the missed counts too.
 - **Branches and Conditions:** a second card row and two columns, after Change, only
   when some file in the export has `branches` or `mcdc_records`; otherwise the page has
   no trace of them. Each cell is the percentage in its tier colour and `covered/total`;
@@ -164,7 +166,8 @@ look below.
   coverage each print a `covane: note:` line on stderr, and the report is built without
   those runs (without deltas if none is left). The exit status is unaffected.
 - The region card shows its change the same way, `new` when the baseline recorded no
-  regions. Table rows show changes for lines only.
+  regions. Table rows show changes for lines and regions, `new` for a row whose baseline
+  recorded no regions.
 - The line coverage card shows the whole run's change beside the covered-line count, in
   the same style. The Markdown summary's line and region total lines end `, +0.4 since
   the baseline`, and its module table gets a Change column, for lines, in the same text.

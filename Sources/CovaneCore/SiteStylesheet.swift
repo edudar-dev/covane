@@ -127,7 +127,8 @@ public enum SiteStylesheet {
           display: grid; align-items: center; gap: 12px;
           grid-template-columns:
             minmax(0, 1fr) 100px 64px 64px var(--change-column,)
-            var(--regions-column,) var(--branches-column,) var(--conditions-column,);
+            var(--regions-column,) var(--regions-missed-column,) var(--regions-change-column,)
+            var(--branches-column,) var(--conditions-column,);
           padding: 6px 16px; font-variant-numeric: tabular-nums;
         }
         .row > :not(.name):not(.bar) { text-align: right; }
@@ -137,7 +138,7 @@ public enum SiteStylesheet {
           padding: 0; font: inherit; color: inherit; background: none; border: 0; cursor: pointer;
         }
         /* Buttons keep their own width in a grid cell, so they are placed, not aligned. */
-        .columns button { justify-self: end; }
+        .columns button { justify-self: end; white-space: nowrap; }
         .columns button[data-sort="name"] { justify-self: start; }
         .columns button[data-direction="ascending"]::after { content: " ↑"; }
         .columns button[data-direction="descending"]::after { content: " ↓"; }
@@ -254,26 +255,51 @@ public enum SiteStylesheet {
         /* Optional columns are tracks only on the pages that have them; an unset one
            is an empty fallback, so it adds no track and no gap. */
         .has-baseline { --change-column: 56px; }
-        .has-regions { --regions-column: 144px; }
+        .has-regions { --regions-column: 64px; --regions-missed-column: 64px; }
+        .has-regions.has-baseline { --regions-change-column: 56px; }
         .has-branches { --branches-column: 112px; }
         .has-conditions { --conditions-column: 112px; }
         /* The change since the baseline: the sign carries the meaning, colour only echoes it. */
         .change.up { color: var(--hit); }
         .change.down { color: var(--miss); }
         .change.flat, .change.new { color: var(--muted); }
-        /* Tables with branches have too many columns for a narrow window: the bars make
-           room, and counts wrap under their percentages. */
+        /* Narrow windows have no room for the bars once there is more than lines. */
         @media (min-width: 561px) and (max-width: 860px) {
-          .has-branches .row {
+          .has-regions .row, .has-branches .row {
             grid-template-columns:
-              minmax(0, 1fr) 56px 48px var(--change-column,) var(--regions-column,)
+              minmax(0, 1fr) 56px 48px var(--change-column,)
+              var(--regions-column,) var(--regions-missed-column,) var(--regions-change-column,)
               var(--branches-column,) var(--conditions-column,);
             gap: 8px;
           }
-          .has-branches .row .bar { display: none; }
-          .has-branches.has-regions { --regions-column: 88px; }
+          .has-regions .row .bar, .has-branches .row .bar { display: none; }
+          .has-regions { --regions-column: 56px; --regions-missed-column: 48px; }
           .has-branches { --branches-column: 88px; }
           .has-branches.has-conditions { --conditions-column: 88px; }
+        }
+        /* Regions and branches together need that room sooner, and tighter still. */
+        @media (min-width: 561px) and (max-width: 1040px) {
+          .has-regions.has-branches .row {
+            grid-template-columns:
+              minmax(0, 1fr) 56px 48px var(--change-column,)
+              var(--regions-column,) var(--regions-missed-column,) var(--regions-change-column,)
+              var(--branches-column,) var(--conditions-column,);
+            gap: 8px;
+          }
+          .has-regions.has-branches .row .bar { display: none; }
+          .has-regions.has-branches {
+            --regions-column: 56px; --regions-missed-column: 48px; --branches-column: 72px;
+          }
+          .has-regions.has-branches.has-conditions { --conditions-column: 72px; }
+        }
+        @media (min-width: 561px) and (max-width: 700px) {
+          .has-regions.has-branches .row {
+            grid-template-columns:
+              minmax(0, 1fr) 56px var(--change-column,) var(--regions-column,)
+              var(--regions-change-column,) var(--branches-column,) var(--conditions-column,);
+          }
+          .has-regions.has-branches .row .missed, .has-regions.has-branches .row .regions-missed,
+          .has-regions.has-branches .columns [data-sort="missed"] { display: none; }
         }
         /* Phones retain file names, line coverage and the optional change. */
         @media (max-width: 560px) {
@@ -285,7 +311,7 @@ public enum SiteStylesheet {
           .card .value { font-size: 24px; }
           .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; padding: 8px; }
           .has-baseline .row { grid-template-columns: minmax(0, 1fr) 64px 48px; }
-          .row .bar, .row .missed, .columns [data-sort="missed"], .row .regions, .row .branches, .row .conditions { display: none; }
+          .row .bar, .row .missed, .columns [data-sort="missed"], .row .regions, .row .regions-missed, .row .regions-change, .row .branches, .row .conditions { display: none; }
           .history .date, .history .regions, .history .branches, .history .conditions { display: none; }
           .trend-plot { font-size: 10px; }
           .trend-dot { stroke-width: 3.5; }

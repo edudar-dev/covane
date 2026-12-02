@@ -1,6 +1,6 @@
 # Plan: regions on equal terms with lines
 
-Status: proposed, awaiting review. Priority P2. Commits are sequential, each reviewed on
+Status: in progress. Priority P2. Commits are sequential, each reviewed on
 its own.
 
 ## Context
@@ -74,7 +74,7 @@ File          Overall     Lines            Regions
 
 ## Commits
 
-- [ ] 1. Show missed regions and region changes in index rows, sortable.
+- [x] 1. Show missed regions and region changes in index rows, sortable.
   BaselineComparison, IndexPage; DESIGN.md D4 and D6; README.
 - [ ] 2. Make the row bar show the overall state, sortable, with its tooltip.
   ReportTotals, IndexPage; D4; README.

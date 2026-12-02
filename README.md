@@ -5,12 +5,13 @@ Markdown summary for CI job pages. It works for any project whose coverage comes
 llvm-cov: SwiftPM and Xcode projects, clang C and C++, Rust through `cargo llvm-cov`.
 
 - Coverage cards for lines, missed lines and files, with baseline changes and a trend
-  sparkline. One row per module (the first folder under the sources folder) folds out
-  its files: a bar, line coverage, missed lines and optional change. Columns sort, and a
-  filter finds files by path. Region coverage, which Swift exports count too, gets a
-  card and a column. When the export has branch data (clang and Rust, not Swift) the
-  table also gets Branches and Conditions (MC/DC) columns, each covered of total with
-  its percentage; they are left out when there is no such data, and on phones.
+  sparkline. One row per module (the first folder under the sources folder) folds out its
+  files: a bar, line coverage, missed lines and optional change. Columns sort, and a
+  filter finds files by path. Region coverage, which Swift exports count too, gets a card
+  and its own coverage, missed and change columns. When the export has branch data (clang
+  and Rust, not Swift) the table also gets Branches and Conditions (MC/DC) columns, each
+  covered of total with its percentage; they are left out when there is no such data, and
+  on phones.
 - A page per source file: line and region totals, a gutter stripe per code line
   (covered, partly covered, missed), hit counts, never-run regions underlined, a minimap
   of misses, and `n` / `p` to jump between them.
@@ -115,8 +116,8 @@ Options:
 - `--subject <text>`: the commit's first message line, recorded in `totals.json` for
   `covane history`.
 - `--baseline <totals.json>`: the `totals.json` of an earlier run. The coverage table
-  gets a Change column (percentage points per module and file, `new` for files the
-  earlier run lacked). Coverage cards show line coverage, missed lines and files, with
+  gets Change columns for lines and regions (percentage points per module and file, `new`
+  for those the earlier run lacked). Coverage cards show line coverage, missed lines and files, with
   baseline changes and new-file counts; region, branch and condition cards appear when
   recorded.
   The line card includes a coverage sparkline from published runs (or the named baseline)

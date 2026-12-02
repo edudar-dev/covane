@@ -201,7 +201,7 @@ private let baselineRun = RunTotals(
         title: "Coverage", files: sampleFiles, tests: nil, commit: nil, baseline: baselineRun
     ).html
 
-    #expect(html.contains(#"<span class="change">Change</span>"#))
+    #expect(html.contains(#"data-sort="change" data-first="ascending">Change</button>"#))
     #expect(html.contains(#"<body class="index-page has-baseline">"#))
 }
 

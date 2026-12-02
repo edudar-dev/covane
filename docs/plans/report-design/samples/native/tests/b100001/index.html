@@ -17,13 +17,13 @@
 <div class="toolbar" data-needs-script hidden>
 <input id="filter" type="search" placeholder="Filter files" aria-label="Filter files">
 </div>
-<div class="row columns" data-needs-script hidden><button type="button" data-sort="name" data-first="ascending">File</button><span class="bar"></span><button type="button" data-sort="percent" data-first="ascending">Lines</button><button type="button" data-sort="missed" data-first="descending">Missed</button><span class="regions">Regions</span></div>
+<div class="row columns" data-needs-script hidden><button type="button" data-sort="name" data-first="ascending">File</button><span class="bar"></span><button type="button" data-sort="percent" data-first="ascending">Lines</button><button type="button" data-sort="missed" data-first="descending">Missed</button><button type="button" class="regions" data-sort="regionPercent" data-first="ascending">Regions</button><button type="button" class="regions-missed" data-sort="regionMissed" data-first="descending">Missed</button></div>
 <div class="modules">
-<details class="module" data-name="Native" data-percent="43.86" data-missed="32" data-lines="57">
-<summary class="row"><span class="name">Native</span><span class="bar"><span class="fill low" style="width: 43.9%"></span></span><span class="percent low">43.9%</span><span class="missed">32</span><span class="regions"><span class="percent low">38.1%</span> 16/42</span></summary>
-<a class="row file" href="coverage/Native/demo.c.html" data-name="demo.c" data-percent="58.82" data-missed="7" data-lines="17"><span class="name">demo.c</span><span class="bar"><span class="fill low" style="width: 58.8%"></span></span><span class="percent low">58.8%</span><span class="missed">7</span><span class="regions"><span class="percent low">50.0%</span> 1/2</span></a>
-<a class="row file" href="coverage/Native/parser.c.html" data-name="parser.c" data-percent="55.00" data-missed="9" data-lines="20"><span class="name">parser.c</span><span class="bar"><span class="fill low" style="width: 55.0%"></span></span><span class="percent low">55.0%</span><span class="missed">9</span><span class="regions"><span class="percent low">55.0%</span> 11/20</span></a>
-<a class="row file" href="coverage/Native/socket.c.html" data-name="socket.c" data-percent="20.00" data-missed="16" data-lines="20"><span class="name">socket.c</span><span class="bar"><span class="fill low" style="width: 20.0%"></span></span><span class="percent low">20.0%</span><span class="missed">16</span><span class="regions"><span class="percent low">20.0%</span> 4/20</span></a>
+<details class="module" data-name="Native" data-percent="43.86" data-missed="32" data-lines="57" data-region-percent="38.10" data-region-missed="26">
+<summary class="row"><span class="name">Native</span><span class="bar"><span class="fill low" style="width: 43.9%"></span></span><span class="percent low">43.9%</span><span class="missed">32</span><span class="regions"><span class="percent low">38.1%</span></span><span class="regions-missed">26</span></summary>
+<a class="row file" href="coverage/Native/demo.c.html" data-name="demo.c" data-percent="58.82" data-missed="7" data-lines="17" data-region-percent="50.00" data-region-missed="1"><span class="name">demo.c</span><span class="bar"><span class="fill low" style="width: 58.8%"></span></span><span class="percent low">58.8%</span><span class="missed">7</span><span class="regions"><span class="percent low">50.0%</span></span><span class="regions-missed">1</span></a>
+<a class="row file" href="coverage/Native/parser.c.html" data-name="parser.c" data-percent="55.00" data-missed="9" data-lines="20" data-region-percent="55.00" data-region-missed="9"><span class="name">parser.c</span><span class="bar"><span class="fill low" style="width: 55.0%"></span></span><span class="percent low">55.0%</span><span class="missed">9</span><span class="regions"><span class="percent low">55.0%</span></span><span class="regions-missed">9</span></a>
+<a class="row file" href="coverage/Native/socket.c.html" data-name="socket.c" data-percent="20.00" data-missed="16" data-lines="20" data-region-percent="20.00" data-region-missed="16"><span class="name">socket.c</span><span class="bar"><span class="fill low" style="width: 20.0%"></span></span><span class="percent low">20.0%</span><span class="missed">16</span><span class="regions"><span class="percent low">20.0%</span></span><span class="regions-missed">16</span></a>
 </details>
 </div>
 </main>
@@ -38,6 +38,8 @@
   const value = row => key === "name" ? row.dataset.name.toLowerCase() : parseFloat(row.dataset[key]);
   const order = (a, b) => {
     const [x, y] = [value(a), value(b)];
+    // Rows without the value go last, whichever way the rest are sorted.
+    if (Number.isNaN(x) || Number.isNaN(y)) return Number.isNaN(x) - Number.isNaN(y);
     return (x < y ? -1 : x > y ? 1 : 0) * (ascending ? 1 : -1);
   };
   const sort = () => {

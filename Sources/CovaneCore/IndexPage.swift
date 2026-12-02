@@ -63,8 +63,8 @@ public struct IndexPage: Sendable {
         <button type="button" data-sort="name" data-first="ascending">File</button><span class="bar"></span>\
         <button type="button" data-sort="percent" data-first="ascending">Lines</button>\
         <button type="button" data-sort="missed" data-first="descending">Missed</button>\
-        \(comparison == nil ? "" : #"<span class="change">Change</span>"#)\
-        \(hasRegions ? #"<span class="regions">Regions</span>"# : "")\
+        \(comparison == nil ? "" : Self.sortButton("change", title: "Change", cell: "change"))\
+        \(regionHeadings)\
         \(hasBranches ? #"<span class="branches">Branches</span>"# : "")\
         \(hasConditions ? #"<span class="conditions">Conditions</span>"# : "")</div>
         <div class="modules">
@@ -76,6 +76,21 @@ public struct IndexPage: Sendable {
         </html>
 
         """
+    }
+
+    private var regionHeadings: String {
+        guard hasRegions else { return "" }
+        let change =
+            comparison == nil
+            ? "" : Self.sortButton("regionChange", title: "Change", cell: "regions-change")
+        return Self.sortButton("regionPercent", title: "Regions", cell: "regions")
+            + #"<button type="button" class="regions-missed" data-sort="regionMissed" data-first="descending">Missed</button>"#
+            + change
+    }
+
+    /// A heading that sorts by a share or change, the worst rows first.
+    private static func sortButton(_ key: String, title: String, cell: String) -> String {
+        #"<button type="button" class="\#(cell)" data-sort="\#(key)" data-first="ascending">\#(title)</button>"#
     }
 
     /// The classes the stylesheet keys its extra columns on.
@@ -177,6 +192,8 @@ public struct IndexPage: Sendable {
           const value = row => key === "name" ? row.dataset.name.toLowerCase() : parseFloat(row.dataset[key]);
           const order = (a, b) => {
             const [x, y] = [value(a), value(b)];
+            // Rows without the value go last, whichever way the rest are sorted.
+            if (Number.isNaN(x) || Number.isNaN(y)) return Number.isNaN(x) - Number.isNaN(y);
             return (x < y ? -1 : x > y ? 1 : 0) * (ascending ? 1 : -1);
           };
           const sort = () => {
@@ -215,64 +232,106 @@ public struct IndexPage: Sendable {
     /// A `<details>` per module, so its files fold out without any script.
     private func moduleMarkup(_ module: ModuleTotals) -> String {
         let files = module.files.map { file in
-            let name = String(file.relativePath.dropFirst(module.name.count + 1))
-            let fileChange = comparison?.change(ofFile: file.relativePath, now: file.lines)
+            let values = RowValues(
+                name: String(file.relativePath.dropFirst(module.name.count + 1)),
+                lines: file.lines,
+                change: comparison?.change(ofFile: file.relativePath, now: file.lines),
+                regions: file.regions,
+                regionChange: file.regions.flatMap { now in
+                    comparison?.regionChange(ofFile: file.relativePath, now: now)
+                },
+                branches: file.branches, conditions: file.conditions)
             return
                 #"<a class="row file" href="\#(escapingHTML(SourcePage.sitePath(for: file.relativePath)))""#
-                + "\(Self.sortKeys(name: name, lines: file.lines))>"
-                + "\(cells(name: name, lines: file.lines, change: fileChange, counts: RowCounts(file)))</a>"
+                + "\(Self.sortKeys(values))>\(cells(values))</a>"
         }
-        let moduleChange = comparison?.change(ofModule: module.name, now: module.lines)
+        let values = RowValues(
+            name: module.name, lines: module.lines,
+            change: comparison?.change(ofModule: module.name, now: module.lines),
+            regions: module.regions,
+            regionChange: module.regions.flatMap { now in
+                comparison?.regionChange(ofModule: module.name, now: now)
+            },
+            branches: module.branches, conditions: module.conditions)
         return """
-            <details class="module"\(Self.sortKeys(name: module.name, lines: module.lines))>
-            <summary class="row">\(cells(name: module.name, lines: module.lines, change: moduleChange, counts: RowCounts(module)))</summary>
+            <details class="module"\(Self.sortKeys(values))>
+            <summary class="row">\(cells(values))</summary>
             \(files.joined(separator: "\n"))
             </details>
             """
     }
 
     /// The values the index's sort script orders rows by, unformatted, so it compares
-    /// numbers rather than the text shown.
-    private static func sortKeys(name: String, lines: LineSummary) -> String {
-        #" data-name="\#(escapingHTML(name))""#
-            + #" data-percent="\#(String(format: "%.2f", lines.percent))""#
-            + #" data-missed="\#(lines.count - lines.covered)" data-lines="\#(lines.count)""#
+    /// numbers rather than the text shown. A value a row lacks, or a change from
+    /// nothing, has no key.
+    private static func sortKeys(_ row: RowValues) -> String {
+        var keys =
+            #" data-name="\#(escapingHTML(row.name))""#
+            + #" data-percent="\#(sortNumber(row.lines.percent))""#
+            + #" data-missed="\#(row.lines.count - row.lines.covered)" data-lines="\#(row.lines.count)""#
+        if case .points(let points) = row.change {
+            keys += #" data-change="\#(sortNumber(points))""#
+        }
+        if let regions = row.regions {
+            let share = LineSummary(count: regions.total, covered: regions.covered)
+            keys +=
+                #" data-region-percent="\#(sortNumber(share.percent))""#
+                + #" data-region-missed="\#(regions.total - regions.covered)""#
+        }
+        if case .points(let points) = row.regionChange {
+            keys += #" data-region-change="\#(sortNumber(points))""#
+        }
+        return keys
+    }
+
+    private static func sortNumber(_ value: Double) -> String {
+        String(format: "%.2f", value)
     }
 
     private static func changeSpan(_ change: CoverageChange) -> String {
         #"<span class="change \#(change.styleName)">\#(change.text)</span>"#
     }
 
-    /// The metrics a row may show beyond its lines.
-    private struct RowCounts {
+    /// What one module's or file's row shows. The changes are nil without a baseline.
+    private struct RowValues {
+        let name: String
+        let lines: LineSummary
+        let change: CoverageChange?
         let regions: CoverageCount?
+        let regionChange: CoverageChange?
         let branches: CoverageCount?
         let conditions: CoverageCount?
-
-        init(_ file: FileTotals) {
-            (regions, branches, conditions) = (file.regions, file.branches, file.conditions)
-        }
-
-        init(_ module: ModuleTotals) {
-            (regions, branches, conditions) = (module.regions, module.branches, module.conditions)
-        }
     }
 
-    private func cells(
-        name: String, lines: LineSummary, change: CoverageChange?, counts: RowCounts
-    ) -> String {
-        let tier = lines.tier.rawValue
-        let changeCell = change.map(Self.changeSpan) ?? ""
-        let regionCell = hasRegions ? Self.countCell(counts.regions, className: "regions") : ""
-        let branchCell = hasBranches ? Self.countCell(counts.branches, className: "branches") : ""
+    private func cells(_ row: RowValues) -> String {
+        let tier = row.lines.tier.rawValue
+        let changeCell = row.change.map(Self.changeSpan) ?? ""
+        let branchCell = hasBranches ? Self.countCell(row.branches, className: "branches") : ""
         let conditionCell =
-            hasConditions ? Self.countCell(counts.conditions, className: "conditions") : ""
-        return #"<span class="name">\#(escapingHTML(name))</span>"#
-            + #"<span class="bar"><span class="fill \#(tier)" style="width: \#(lines.percentText)"></span></span>"#
-            + #"<span class="percent \#(tier)">\#(lines.percentText)</span>"#
-            + #"<span class="missed">\#(groupingDigits(lines.count - lines.covered))</span>"#
+            hasConditions ? Self.countCell(row.conditions, className: "conditions") : ""
+        return #"<span class="name">\#(escapingHTML(row.name))</span>"#
+            + #"<span class="bar"><span class="fill \#(tier)" style="width: \#(row.lines.percentText)"></span></span>"#
+            + #"<span class="percent \#(tier)">\#(row.lines.percentText)</span>"#
+            + #"<span class="missed">\#(groupingDigits(row.lines.count - row.lines.covered))</span>"#
             + changeCell
-            + regionCell + branchCell + conditionCell
+            + (hasRegions ? regionCells(row) : "")
+            + branchCell + conditionCell
+    }
+
+    /// Share, missed and, with a baseline, change, as for lines; dashes where this row
+    /// has no region data while others do.
+    private func regionCells(_ row: RowValues) -> String {
+        let share =
+            row.regions.map { regions in
+                #"<span class="percent \#(regions.tier.rawValue)">\#(regions.percentText)</span>"#
+            } ?? "–"
+        let missed = row.regions.map { groupingDigits($0.total - $0.covered) } ?? "–"
+        let change =
+            comparison == nil
+            ? ""
+            : #"<span class="regions-change">\#(row.regionChange.map(Self.changeSpan) ?? "–")</span>"#
+        return #"<span class="regions">\#(share)</span>"#
+            + #"<span class="regions-missed">\#(missed)</span>"# + change
     }
 
     /// The share in its tier colour and the counts it comes from; a dash where this
