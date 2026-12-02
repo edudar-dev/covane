@@ -14,7 +14,12 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Pushes to main queue instead, so a run that is publishing is never cancelled.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Covane's own report runs on the Covane built from the commit under test (D9).
+  COVANE: ${{ github.workspace }}/.build/release/covane
 
 jobs:
   test:
@@ -32,6 +37,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Checkout published reports
+        # Read-only: gives the report its baseline. Missing until the branch exists.
+        if: matrix.macos == '27'
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: build/pages
+          persist-credentials: false
+
       - name: Toolchain
         run: |
           sw_vers
@@ -41,7 +56,13 @@ jobs:
         if: matrix.macos == '27'
         run: swift format lint --strict --recursive Package.swift Sources Tests
 
+      - name: Build Covane
+        id: build
+        if: matrix.macos == '27'
+        run: swift build -c release --product covane
+
       - name: Tests
+        id: tests
         # macOS 27 also records coverage and JUnit XML for the test report.
         shell: bash
         run: |
@@ -53,44 +74,76 @@ jobs:
           swift test ${report[@]+"${report[@]}"}
 
       - name: Test report
-        # Covane's own report, built with the Covane release pinned in
-        # scripts/covane.lock.
-        if: matrix.macos == '27' && !cancelled()
+        id: report
+        # Covane's own report, with the baseline from the newest published run that has
+        # coverage.
+        if: matrix.macos == '27' && !cancelled() && steps.build.outcome == 'success'
         run: |
-          scripts/test-report.sh build/report build/report/site build/report/summary.md
+          scripts/test-report.sh build/report build/report/site build/report/summary.md \
+            build/pages
           cat build/report/summary.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload test report
-        if: matrix.macos == '27' && !cancelled()
+        if: matrix.macos == '27' && !cancelled() && steps.report.outcome == 'success'
         uses: actions/upload-artifact@v7
         with:
           name: test-report
           path: build/report/site
 
-      - name: Upload Pages site
-        if: matrix.macos == '27' && !cancelled() && github.event_name == 'push'
-        uses: actions/upload-pages-artifact@v5
+      - name: Choose the site to publish
+        # The report, or a page saying why there is none, so every push gets a folder.
+        if: >-
+          matrix.macos == '27' && !cancelled() && github.event_name == 'push' &&
+          steps.build.outcome == 'success'
+        env:
+          TESTS_OUTCOME: ${{ steps.tests.outcome }}
+          REPORT_OUTCOME: ${{ steps.report.outcome }}
+        run: |
+          scripts/prepare-site.sh build/report/site build/publish \
+            "$TESTS_OUTCOME" "$REPORT_OUTCOME"
+
+      - name: Upload site to publish
+        if: >-
+          matrix.macos == '27' && !cancelled() && github.event_name == 'push' &&
+          steps.build.outcome == 'success'
+        uses: actions/upload-artifact@v7
         with:
-          path: build/report/site
+          name: pages-site
+          path: build/publish
 
       - name: Build for x86_64
         run: swift build --triple x86_64-apple-macosx15.0
 
-  report:
-    # Publishes main's test report to GitHub Pages; the site is replaced on every push.
-    name: Publish test report
+  publish:
+    # Adds the commit's site to the gh-pages branch (D9). Only pushes to main run it, so
+    # pull requests, including those from forks, never write. If Covane itself didn't
+    # build there is no site to download and the job fails without publishing.
+    name: Publish to gh-pages
     needs: test
     if: ${{ !cancelled() && github.event_name == 'push' }}
-    runs-on: ubuntu-latest
+    runs-on: xcode-27
+    timeout-minutes: 15
     permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      contents: write
     concurrency:
-      group: pages
+      group: gh-pages
       cancel-in-progress: false
     steps:
-      - id: deploy
-        uses: actions/deploy-pages@v5
+      - uses: actions/checkout@v7
+
+      - name: Checkout the gh-pages branch
+        uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: build/pages
+
+      - name: Build Covane
+        run: swift build -c release --product covane
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: pages-site
+          path: build/publish
+
+      - name: Publish
+        run: scripts/publish-site.sh build/pages build/publish "$GITHUB_SHA"

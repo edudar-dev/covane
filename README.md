@@ -144,12 +144,14 @@ swift build -c release
 swift test
 ```
 
-Covane reports on itself: the macOS 27 CI job records coverage and JUnit XML, then
-builds the site with the Covane release pinned in `scripts/covane.lock` and uploads it as
-the `test-report` artifact; on pushes to `main` it is also published to GitHub Pages
-(https://edudar.github.io/covane/). To build it locally:
+Covane reports on itself: the macOS 27 CI job builds Covane from the commit under test,
+records coverage and JUnit XML, builds the site with that build and uploads it as the
+`test-report` artifact. Pushes to `main` also publish it, with the earlier commits'
+reports and a list of them, to GitHub Pages (https://edudar.github.io/covane/tests/).
+To build the report locally:
 
 ```bash
+swift build -c release --product covane
 mkdir -p build/report && swift test --enable-code-coverage --xunit-output build/report/tests.xml
 ```
 
@@ -157,8 +159,7 @@ mkdir -p build/report && swift test --enable-code-coverage --xunit-output build/
 scripts/test-report.sh build/report build/report/site build/report/summary.md
 ```
 
-`scripts/covane.sh` downloads the pinned release, checks its SHA-256 and runs it; set
-`COVANE` to an executable to try an unreleased build instead.
+Set `COVANE` to use another `covane` binary.
 
 ## Releasing
 

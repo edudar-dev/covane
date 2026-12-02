@@ -174,6 +174,40 @@ look below.
   folder; the redirect still goes to the newest run, as that is the commit just pushed.
 - Exit status as the other commands: 64 for bad arguments, 1 for anything else.
 
+## D9: CI publishes every commit's report on the `gh-pages` branch
+
+- Covane's own CI builds `covane` from the commit under test (`swift build -c release
+  --product covane`) and makes the report with it, instead of a pinned release. The
+  report covers Covane's own sources and so should show what the code under test does;
+  a new option needs no release before CI can use it. Rejected: the pinned release
+  (`scripts/covane.lock`), which delayed every report feature by a release. Twin Panes
+  still pins a release. If the build fails, the run stays red and publishes nothing.
+- Pushes to `main` publish; pull requests never do, so forks need no write access. The
+  `publish` job alone has `contents: write`, and its runs are serialized (concurrency
+  group `gh-pages`, never cancelled). Rejected: `actions/deploy-pages`, which replaces
+  the whole site on every run (plan decision 2).
+- Layout of the branch: `tests/<7-character commit>/` per run, `tests/index.html` and
+  `tests/report.css` from `covane history` (D7, titled Covane), and a root `index.html`
+  that redirects to `tests/` with a `<meta http-equiv="refresh">`, no script, and
+  `.nojekyll`. The Pages source is the branch's root.
+- The newest 100 runs by `totals.json` date are kept (`publish-site.sh`); older folders
+  are removed in the same commit. Runs without coverage count like any other.
+- Baseline: the newest published run whose `totals.json` has no `unavailable` (D5, D8),
+  found by `scripts/pages-baseline.sh`. Pull requests read the branch too, so they get
+  deltas against `main`. With no branch or no such run, the report has no deltas. A
+  published file that `covane` refuses (another `formatVersion`) fails the report, as D6
+  says.
+- A run whose tests failed, was skipped or whose report couldn't be built publishes
+  `covane unavailable` with the reason "The package tests failed", "The package tests
+  did not run" or "The coverage report could not be built" (D8); the job stays red.
+  The reason names what failed and nothing about the runner. `scripts/prepare-site.sh`
+  chooses the site from the step outcomes.
+- The commit is made as `github-actions[bot]`. A rejected push starts again from the
+  remote branch and rebuilds the list, since replaying onto it would conflict in
+  `tests/index.html`; it is tried once more.
+- Every run passes `--subject` from `git log -1 --format=%s` and `--commit`. On a pull
+  request that subject is the merge commit's.
+
 ## Backlog
 
 - Linux x86_64 and arm64 builds in the release's artifact bundle.

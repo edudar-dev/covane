@@ -1,6 +1,6 @@
 # Plan: report tabs, per-commit history, deltas and branch coverage
 
-Status: draft, waiting for review. Nothing implemented.
+Status: steps 2 to 6 done; step 8 implemented (D9), waiting for review.
 
 Covers Covane and the two repositories that publish its report (Covane itself and
 Twin Panes). Priorities: **P1** broken today, **P2** asked-for features, **P3** depends
@@ -79,10 +79,12 @@ Each step ends verified and stops for approval, per AGENTS.md.
    files. Command-line shape to confirm in review.
 6. **P3 — Covane: branch and condition columns.** First check a real Swift export and a
    clang export for `branches` and `mcdc_records`; test with a clang fixture.
-7. **Release Covane 0.3.0** (only when told).
-8. **Covane CI: publish history.** Switch Pages to the `gh-pages` branch, publish
-   `tests/<commit>/`, fetch the baseline, run the history mode, prune past 100.
-9. **Twin Panes CI: the same**, with the lock bumped to 0.3.0.
+7. **Release Covane 0.3.0** (only when told). Covane's own CI no longer waits for it:
+   it runs the code under test (D9). Twin Panes needs it.
+8. **Covane CI: publish history** (D9). Publish from the `gh-pages` branch, publish
+   `tests/<commit>/`, fetch the baseline, run the history mode, prune past 100. The
+   maintainer switches the Pages source to the branch.
+9. **Twin Panes CI: the same**, with its lock bumped to 0.3.0.
 
 ## Checklist
 
@@ -103,6 +105,14 @@ item stops for approval before its commit (AGENTS.md "Commits").
 - [x] Step 6c-1: `unavailable` in `totals.json`; `--baseline` refuses such a run (D5, D6)
 - [x] Step 6c-2: `covane unavailable` command and page (decision 7; D8)
 - [x] Step 6c-3: the history lists them with the reason (D7)
+- [ ] Step 7: release 0.3.0 (maintainer; needed by Twin Panes only)
+- [x] Step 8a: scripts that choose, publish and prune the site and find the baseline;
+  `test-report.sh` takes the baseline and subject; the pinned-release launcher removed
+  (D9)
+- [x] Step 8b: workflow builds Covane from the checkout and publishes from a `publish`
+  job to `gh-pages`; `deploy-pages` removed (D9)
+- [ ] Step 8c: maintainer creates the `gh-pages` branch and switches the Pages source
+- [ ] Step 9: Twin Panes CI
 
 ## Verifying
 
@@ -115,8 +125,9 @@ item stops for approval before its commit (AGENTS.md "Commits").
 
 ## Open questions
 
-- Keep 100 commits, or another number?
+- (Settled) Keep 100 commits; only `main` publishes; a failed push still publishes its
+  folder through `covane unavailable` (D9).
 - Branch and condition columns when the export has none: hide them (planned) or show
   "no data"?
-- Should pull request runs publish too (under `tests/pr-<n>/`), or only `main`
+- (Settled: only main.) Should pull request runs publish too (under `tests/pr-<n>/`), or only `main`
   (planned)?
