@@ -19,18 +19,18 @@ iframe { width: 375px; max-width: 100%; height: 740px; border: 1px solid var(--b
 appearance and resize a page to review responsive layouts. The phone frames below are 375px wide.</p>
 <p>The current Swift report uses this package's real coverage export. Earlier Swift
 snapshots use subsets of that same export; they are synthetic history, not measurements
-of old commits. Native coverage uses the clang branch/MC/DC fixture. Test results are
+of old commits. Native coverage is a synthetic C fixture with line and region numbers. Test results are
 distinct examples: unit 12, smoke 3, e2e 2 (17 total), with one e2e failure where stated.
 CI run links intentionally point to example.com.</p>
 <ul class="sample-links">
 <li><a href="swift/tests/a100003/index.html">Swift coverage with baseline and trend</a></li>
 <li><a href="swift/tests/a100001/index.html">First coverage run: no baseline</a></li>
-<li><a href="native/tests/b100002/index.html">Branches and conditions with baseline</a></li>
-<li><a href="native/tests/b100002/coverage/Native/demo.c.html">Source: native branch fixture</a></li>
+<li><a href="native/tests/b100002/index.html">Native coverage with baseline: green, yellow and red files</a></li>
+<li><a href="native/tests/b100002/coverage/Native/demo.c.html">Source: native fixture</a></li>
 <li><a href="swift/tests/a100003/tests.html">Passing grouped tests (12 + 3 + 2)</a></li>
 <li><a href="native/tests/b100002/tests.html">Failing grouped tests: e2e failure</a></li>
-<li><a href="swift/tests/index.html">History: lines only and a missing-data gap</a></li>
-<li><a href="native/tests/index.html">History: lines, branches, conditions and no-data runs</a></li>
+<li><a href="swift/tests/index.html">History: lines, regions and a missing-data gap</a></li>
+<li><a href="native/tests/index.html">History: lines, regions and several no-data runs</a></li>
 <li><a href="native/tests/b100003/index.html">No data: tests failed, CI and last-good links</a></li>
 <li><a href="native/tests/b100004/index.html">No data: tests did not run</a></li>
 <li><a href="native/tests/b100005/index.html">No data: report could not be built</a></li>

@@ -1,13 +1,5 @@
 {
-  "branches" : {
-    "covered" : 6,
-    "total" : 8
-  },
   "commit" : "b100006",
-  "conditions" : {
-    "covered" : 2,
-    "total" : 4
-  },
   "date" : "2026-12-06T08:00:00Z",
   "formatVersion" : 1,
   "hasTestsPage" : true,
@@ -17,53 +9,57 @@
   },
   "modules" : [
     {
-      "branches" : {
-        "covered" : 6,
-        "total" : 8
-      },
-      "conditions" : {
-        "covered" : 2,
-        "total" : 4
-      },
       "files" : [
         {
-          "branches" : {
-            "covered" : 6,
-            "total" : 8
-          },
-          "conditions" : {
-            "covered" : 2,
-            "total" : 4
-          },
           "lines" : {
             "covered" : 10,
             "total" : 17
           },
-          "path" : "Native/demo.c"
+          "path" : "Native/demo.c",
+          "regions" : {
+            "covered" : 1,
+            "total" : 2
+          }
         },
         {
           "lines" : {
             "covered" : 15,
             "total" : 20
           },
-          "path" : "Native/parser.c"
+          "path" : "Native/parser.c",
+          "regions" : {
+            "covered" : 15,
+            "total" : 20
+          }
         },
         {
           "lines" : {
             "covered" : 8,
             "total" : 20
           },
-          "path" : "Native/socket.c"
+          "path" : "Native/socket.c",
+          "regions" : {
+            "covered" : 8,
+            "total" : 20
+          }
         }
       ],
       "lines" : {
         "covered" : 33,
         "total" : 57
       },
-      "name" : "Native"
+      "name" : "Native",
+      "regions" : {
+        "covered" : 24,
+        "total" : 42
+      }
     }
   ],
-  "subject" : "Cover the negative branch",
+  "regions" : {
+    "covered" : 24,
+    "total" : 42
+  },
+  "subject" : "Rework the parser",
   "testGroups" : [
     {
       "counts" : {

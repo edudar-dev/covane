@@ -117,31 +117,38 @@ struct PartialCoverage {
     let socketLines: Int
 }
 
+/// llvm-cov's per-file region totals, which Covane reads rather than the segments.
+func regionSummary(count: Int, covered: Int) -> String {
+    "{\"regions\":{\"count\":\(count),\"covered\":\(covered)}}"
+}
+
 /// An export record for a file that ran its first `coveredLines` lines and no others.
 func stepsRecord(_ name: String, coveredLines: Int) -> String {
     """
-    {"filename":"/sample/Sources/Native/\(name)","segments":[[1,1,1,true,true,false],
+    {"filename":"/sample/Sources/Native/\(name)",
+    "summary":\(regionSummary(count: stepCount, covered: coveredLines)),
+    "segments":[[1,1,1,true,true,false],
     [\(coveredLines),2,0,true,true,false],[\(stepCount),80,0,false,false,false]]}
     """
 }
 
-/// One variant of the native fixture: whether a block never ran, the outcome counts of
-/// its second decision's branches, and which of that decision's conditions are covered.
-func nativeExport(
-    missesBlock: Bool, partial: PartialCoverage,
-    secondDecision: (branches: String, conditions: String) = ("0,1", "false,false")
-) throws -> CoverageExport {
+/// The regions of `demo.c`: the function, and the block one variant never runs.
+let demoRegionCount = 2
+
+/// One variant of the native fixture: whether a block never ran, and how much of the
+/// partly tested files did. It has no branch or condition records, since the coverage
+/// Covane reports in practice doesn't include them yet.
+func nativeExport(missesBlock: Bool, partial: PartialCoverage) throws -> CoverageExport {
     let segments =
         missesBlock
         ? "[[1,1,2,true,true,false],[10,1,0,true,true,false],[17,1,0,false,false,false]]"
         : "[[1,1,2,true,true,false],[17,1,0,false,false,false]]"
+    let demoRegions = regionSummary(
+        count: demoRegionCount, covered: missesBlock ? demoRegionCount - 1 : demoRegionCount)
     let json = """
         {"type":"llvm.coverage.json.export","version":"3.0.1","data":[{"files":[{
-        "filename":"/sample/Sources/Native/demo.c","segments":\(segments),
-        "branches":[[4,9,4,14,2,0,0,0,6],[4,18,4,23,1,1,0,0,6],
-        [7,9,7,14,\(secondDecision.branches),0,0,6],[7,18,7,23,0,1,0,0,6]],
-        "mcdc_records":[[4,9,4,23,1,1,0,0,5,[false,true]],
-        [7,9,7,23,0,1,0,0,5,[\(secondDecision.conditions)]]]},
+        "filename":"/sample/Sources/Native/demo.c","summary":\(demoRegions),
+        "segments":\(segments)},
         \(stepsRecord("parser.c", coveredLines: partial.parserLines)),
         \(stepsRecord("socket.c", coveredLines: partial.socketLines))]}]}
         """
@@ -200,7 +207,7 @@ nativeRuns.append(
         nativeExport(
             missesBlock: false, partial: PartialCoverage(parserLines: 17, socketLines: 12)),
         family: "native", commit: "b100002",
-        subject: "Branch and condition sample", date: origin.addingTimeInterval(day),
+        subject: "Cover every demo line", date: origin.addingTimeInterval(day),
         previous: nativeRuns,
         failing: true))
 for (offset, reason) in ["Tests failed", "Tests did not run", "Report could not be built"]
@@ -214,17 +221,14 @@ for (offset, reason) in ["Tests failed", "Tests did not run", "Report could not 
 }
 nativeRuns.append(
     try coverage(
-        nativeExport(
-            missesBlock: true, partial: PartialCoverage(parserLines: 15, socketLines: 8),
-            secondDecision: ("1,1", "true,false")),
-        family: "native", commit: "b100006", subject: "Cover the negative branch",
+        nativeExport(missesBlock: true, partial: PartialCoverage(parserLines: 15, socketLines: 8)),
+        family: "native", commit: "b100006", subject: "Rework the parser",
         date: origin.addingTimeInterval(day * 5), previous: nativeRuns))
 nativeRuns.append(
     try coverage(
         nativeExport(
-            missesBlock: false, partial: PartialCoverage(parserLines: 17, socketLines: 11),
-            secondDecision: ("1,1", "true,true")),
-        family: "native", commit: "b100007", subject: "Cover both conditions",
+            missesBlock: false, partial: PartialCoverage(parserLines: 17, socketLines: 11)),
+        family: "native", commit: "b100007", subject: "Restore parser tests",
         date: origin.addingTimeInterval(day * 6), previous: nativeRuns))
 try history(nativeRuns, family: "native")
 let first = try unavailable(

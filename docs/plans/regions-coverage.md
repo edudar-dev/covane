@@ -1,6 +1,6 @@
 # Plan: region coverage
 
-Status: in progress. Priority P2. Commits are sequential, each reviewed on its own.
+Status: done. Priority P2. Commits are sequential, each reviewed on its own.
 
 ## Context
 
@@ -52,9 +52,10 @@ shows. Add region coverage to the pages, `totals.json`, the job summary and the 
   SourcePage, CoverageSite; D3, D4 and D6; README.
 - [x] 4. Chart and list regions in the history, fitting each chart's axis to its own
   series. CoverageTrend, HistoryPage, SiteStylesheet; D4 and D7; README.
-- [ ] 5. Regenerate the report samples, adding region summaries to the native sample in
-  `render-samples.swift` and checks to `verify-samples.py`. Generated files don't count
-  toward the line limit.
+- [x] 5. Regenerate the report samples, adding region summaries to the native sample in
+  `render-samples.swift`, dropping its made-up branch and condition data (the coverage
+  Covane reports in practice has neither yet), and checks to `verify-samples.py`.
+  Generated files don't count toward the line limit.
 
 ## Verification
 

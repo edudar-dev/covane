@@ -1,13 +1,5 @@
 {
-  "branches" : {
-    "covered" : 5,
-    "total" : 8
-  },
   "commit" : "b100001",
-  "conditions" : {
-    "covered" : 1,
-    "total" : 4
-  },
   "date" : "2026-12-01T08:00:00Z",
   "formatVersion" : 1,
   "hasTestsPage" : true,
@@ -17,52 +9,56 @@
   },
   "modules" : [
     {
-      "branches" : {
-        "covered" : 5,
-        "total" : 8
-      },
-      "conditions" : {
-        "covered" : 1,
-        "total" : 4
-      },
       "files" : [
         {
-          "branches" : {
-            "covered" : 5,
-            "total" : 8
-          },
-          "conditions" : {
-            "covered" : 1,
-            "total" : 4
-          },
           "lines" : {
             "covered" : 10,
             "total" : 17
           },
-          "path" : "Native/demo.c"
+          "path" : "Native/demo.c",
+          "regions" : {
+            "covered" : 1,
+            "total" : 2
+          }
         },
         {
           "lines" : {
             "covered" : 11,
             "total" : 20
           },
-          "path" : "Native/parser.c"
+          "path" : "Native/parser.c",
+          "regions" : {
+            "covered" : 11,
+            "total" : 20
+          }
         },
         {
           "lines" : {
             "covered" : 4,
             "total" : 20
           },
-          "path" : "Native/socket.c"
+          "path" : "Native/socket.c",
+          "regions" : {
+            "covered" : 4,
+            "total" : 20
+          }
         }
       ],
       "lines" : {
         "covered" : 25,
         "total" : 57
       },
-      "name" : "Native"
+      "name" : "Native",
+      "regions" : {
+        "covered" : 16,
+        "total" : 42
+      }
     }
   ],
+  "regions" : {
+    "covered" : 16,
+    "total" : 42
+  },
   "subject" : "Earlier native sample",
   "testGroups" : [
     {

@@ -1,13 +1,5 @@
 {
-  "branches" : {
-    "covered" : 6,
-    "total" : 8
-  },
   "commit" : "b100007",
-  "conditions" : {
-    "covered" : 3,
-    "total" : 4
-  },
   "date" : "2026-12-07T08:00:00Z",
   "formatVersion" : 1,
   "hasTestsPage" : true,
@@ -17,53 +9,57 @@
   },
   "modules" : [
     {
-      "branches" : {
-        "covered" : 6,
-        "total" : 8
-      },
-      "conditions" : {
-        "covered" : 3,
-        "total" : 4
-      },
       "files" : [
         {
-          "branches" : {
-            "covered" : 6,
-            "total" : 8
-          },
-          "conditions" : {
-            "covered" : 3,
-            "total" : 4
-          },
           "lines" : {
             "covered" : 17,
             "total" : 17
           },
-          "path" : "Native/demo.c"
+          "path" : "Native/demo.c",
+          "regions" : {
+            "covered" : 2,
+            "total" : 2
+          }
         },
         {
           "lines" : {
             "covered" : 17,
             "total" : 20
           },
-          "path" : "Native/parser.c"
+          "path" : "Native/parser.c",
+          "regions" : {
+            "covered" : 17,
+            "total" : 20
+          }
         },
         {
           "lines" : {
             "covered" : 11,
             "total" : 20
           },
-          "path" : "Native/socket.c"
+          "path" : "Native/socket.c",
+          "regions" : {
+            "covered" : 11,
+            "total" : 20
+          }
         }
       ],
       "lines" : {
         "covered" : 45,
         "total" : 57
       },
-      "name" : "Native"
+      "name" : "Native",
+      "regions" : {
+        "covered" : 30,
+        "total" : 42
+      }
     }
   ],
-  "subject" : "Cover both conditions",
+  "regions" : {
+    "covered" : 30,
+    "total" : 42
+  },
+  "subject" : "Restore parser tests",
   "testGroups" : [
     {
       "counts" : {

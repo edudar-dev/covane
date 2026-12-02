@@ -177,12 +177,12 @@
 <tr id="L159" class="covered"><td class="number"><a href="#L159">159</a></td><td class="count">72</td><td class="code"><code>            .map(Self.fraction)</code></td></tr>
 <tr id="L160" class="covered"><td class="number"><a href="#L160">160</a></td><td class="count">72</td><td class="code"><code>    }</code></td></tr>
 <tr id="L161" class="plain"><td class="number"><a href="#L161">161</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L162" class="covered"><td class="number"><a href="#L162">162</a></td><td class="count">1803</td><td class="code"><code>    private static func recorded(_ metric: Metric, in run: RunTotals) -&gt; RunTotals.Lines? {</code></td></tr>
-<tr id="L163" class="covered"><td class="number"><a href="#L163">163</a></td><td class="count">1803</td><td class="code"><code>        guard run.unavailable == nil, let count = metric.count(run), count.total &gt; 0 else {</code></td></tr>
-<tr id="L164" class="covered"><td class="number"><a href="#L164">164</a></td><td class="count">1272</td><td class="code"><code>            return nil</code></td></tr>
-<tr id="L165" class="covered"><td class="number"><a href="#L165">165</a></td><td class="count">1272</td><td class="code"><code>        }</code></td></tr>
-<tr id="L166" class="covered"><td class="number"><a href="#L166">166</a></td><td class="count">531</td><td class="code"><code>        return count</code></td></tr>
-<tr id="L167" class="covered"><td class="number"><a href="#L167">167</a></td><td class="count">1803</td><td class="code"><code>    }</code></td></tr>
+<tr id="L162" class="covered"><td class="number"><a href="#L162">162</a></td><td class="count">1806</td><td class="code"><code>    private static func recorded(_ metric: Metric, in run: RunTotals) -&gt; RunTotals.Lines? {</code></td></tr>
+<tr id="L163" class="covered"><td class="number"><a href="#L163">163</a></td><td class="count">1806</td><td class="code"><code>        guard run.unavailable == nil, let count = metric.count(run), count.total &gt; 0 else {</code></td></tr>
+<tr id="L164" class="covered"><td class="number"><a href="#L164">164</a></td><td class="count">1273</td><td class="code"><code>            return nil</code></td></tr>
+<tr id="L165" class="covered"><td class="number"><a href="#L165">165</a></td><td class="count">1273</td><td class="code"><code>        }</code></td></tr>
+<tr id="L166" class="covered"><td class="number"><a href="#L166">166</a></td><td class="count">533</td><td class="code"><code>        return count</code></td></tr>
+<tr id="L167" class="covered"><td class="number"><a href="#L167">167</a></td><td class="count">1806</td><td class="code"><code>    }</code></td></tr>
 <tr id="L168" class="plain"><td class="number"><a href="#L168">168</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L169" class="plain"><td class="number"><a href="#L169">169</a></td><td class="count"></td><td class="code"><code>    /// The runs without data that none of the metrics was measured before.</code></td></tr>
 <tr id="L170" class="covered"><td class="number"><a href="#L170">170</a></td><td class="count">124</td><td class="code"><code>    private func unmeasuredRuns(among metrics: [Metric]) -&gt; [(index: Int, run: RunTotals)] {</code></td></tr>
@@ -336,9 +336,9 @@
 <tr id="L318" class="plain"><td class="number"><a href="#L318">318</a></td><td class="count"></td><td class="code"><code>    private static let yearPrefixLength = 5</code></td></tr>
 <tr id="L319" class="plain"><td class="number"><a href="#L319">319</a></td><td class="count"></td><td class="code"><code>    private static let monthDayLength = 5</code></td></tr>
 <tr id="L320" class="plain"><td class="number"><a href="#L320">320</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L321" class="covered"><td class="number"><a href="#L321">321</a></td><td class="count">503</td><td class="code"><code>    private static func fraction(_ count: RunTotals.Lines) -&gt; Double {</code></td></tr>
-<tr id="L322" class="covered"><td class="number"><a href="#L322">322</a></td><td class="count">503</td><td class="code"><code>        Double(count.covered) / Double(count.total)</code></td></tr>
-<tr id="L323" class="covered"><td class="number"><a href="#L323">323</a></td><td class="count">503</td><td class="code"><code>    }</code></td></tr>
+<tr id="L321" class="covered"><td class="number"><a href="#L321">321</a></td><td class="count">504</td><td class="code"><code>    private static func fraction(_ count: RunTotals.Lines) -&gt; Double {</code></td></tr>
+<tr id="L322" class="covered"><td class="number"><a href="#L322">322</a></td><td class="count">504</td><td class="code"><code>        Double(count.covered) / Double(count.total)</code></td></tr>
+<tr id="L323" class="covered"><td class="number"><a href="#L323">323</a></td><td class="count">504</td><td class="code"><code>    }</code></td></tr>
 <tr id="L324" class="plain"><td class="number"><a href="#L324">324</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L325" class="covered"><td class="number"><a href="#L325">325</a></td><td class="count">135</td><td class="code"><code>    private static func percent(_ fraction: Double) -&gt; String {</code></td></tr>
 <tr id="L326" class="covered"><td class="number"><a href="#L326">326</a></td><td class="count">135</td><td class="code"><code>        String(format: &quot;%.1f%%&quot;, locale: Locale(identifier: &quot;en_US_POSIX&quot;), fraction * 100)</code></td></tr>

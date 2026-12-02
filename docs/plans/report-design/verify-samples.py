@@ -50,14 +50,22 @@ for folder, failed in (("swift/tests/a100003", 0), ("native/tests/b100002", 1)):
     assert 'type="search"' in text(folder + "/tests.html")
 assert 'class="change"' not in text("swift/tests/a100001/index.html")
 assert 'class="change"' in text("swift/tests/a100003/index.html")
-assert "Branches" in text("native/tests/b100002/index.html")
-assert "Conditions" in text("native/tests/b100002/index.html")
-assert "Branches" not in text("swift/tests/a100003/index.html")
+for path in samples.rglob("totals.json"):
+    recorded = path.read_text()
+    assert '"branches"' not in recorded and '"conditions"' not in recorded, path
 assert "Last run with coverage" in text("native/tests/b100003/index.html")
 assert "No earlier run has data" in text("first-run/tests/c100001/index.html")
 assert "No test results" in text("native/tests/b100004/tests.html")
 for tier in ("high", "medium", "low"):
     assert f'class="percent {tier}"' in text("native/tests/b100007/index.html"), tier
+for folder in ("swift/tests/a100003", "native/tests/b100007"):
+    totals = json.loads(text(folder + "/totals.json"))
+    assert 0 < totals["regions"]["covered"] <= totals["regions"]["total"], folder
+    assert "Region coverage" in text(folder + "/index.html"), folder
+for family in ("swift", "native"):
+    assert "trend-regions-swatch" in text(family + "/tests/index.html"), family
+native_totals = json.loads(text("native/tests/b100007/totals.json"))
+assert native_totals["regions"] == {"covered": 30, "total": 42}
 runs_per_history = 7
 for family in ("swift", "native"):
     assert len(list(samples.glob(family + "/tests/*/totals.json"))) == runs_per_history
