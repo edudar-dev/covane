@@ -1,0 +1,55 @@
+import Foundation
+import Testing
+
+@testable import CovaneCore
+
+private let oneDay: TimeInterval = 86_400
+
+/// 2026-12-01T08:30:00Z
+private let newestDate = Date(timeIntervalSince1970: 1_796_113_800)
+
+private let coveredFiles = [
+    FileTotals(relativePath: "Core/Model.swift", lines: LineSummary(count: 10, covered: 9))
+]
+
+private func run(commit: String, daysAgo: Int) -> RunTotals {
+    RunTotals(
+        commit: commit, date: newestDate - Double(daysAgo) * oneDay, tests: nil,
+        files: coveredFiles)
+}
+
+private func runWithoutCoverage(commit: String, daysAgo: Int) -> RunTotals {
+    RunTotals(
+        unavailableBecause: "The package tests failed", commit: commit, subject: nil,
+        date: newestDate - Double(daysAgo) * oneDay)
+}
+
+@Test func baselineIsTheNewestRunByDateWhateverTheOrderGiven() {
+    let runs = [
+        run(commit: "old", daysAgo: 3), run(commit: "new", daysAgo: 1),
+        run(commit: "mid", daysAgo: 2),
+    ]
+
+    #expect(RunTotals.baseline(among: runs)?.commit == "new")
+}
+
+@Test func baselineSkipsNewerRunsWithoutCoverage() {
+    let runs = [
+        runWithoutCoverage(commit: "failed", daysAgo: 0), run(commit: "good", daysAgo: 1),
+        run(commit: "older", daysAgo: 2),
+    ]
+
+    #expect(RunTotals.baseline(among: runs)?.commit == "good")
+}
+
+@Test func baselineIsNilWithoutRuns() {
+    #expect(RunTotals.baseline(among: []) == nil)
+}
+
+@Test func baselineIsNilWhenNoRunHasCoverage() {
+    let runs = [
+        runWithoutCoverage(commit: "a", daysAgo: 0), runWithoutCoverage(commit: "b", daysAgo: 1),
+    ]
+
+    #expect(RunTotals.baseline(among: runs) == nil)
+}

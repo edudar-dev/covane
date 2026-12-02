@@ -128,6 +128,16 @@ look below.
   stops the command with a message and status 1; a report without the deltas the caller
   asked for would mislead. So does a baseline with `unavailable` (D8): it has no numbers
   to compare with.
+- `--pages-branch <name>` finds the baseline itself: the newest run by `date` whose
+  `totals.json` has no `unavailable`, under `tests/<commit>/totals.json` on that branch of
+  the repository the command runs in. The command runs `git fetch --quiet origin
+  refs/heads/<name>` and reads the fetched tip (`git ls-tree`, `git show`); `CovaneCore`
+  only chooses among the decoded runs (`RunTotals.baseline(among:)`). No local branch is
+  consulted. Together with `--baseline` it is a usage error (status 64).
+- Unlike a named file, a discovered baseline is optional: a missing remote or branch, a
+  folder without a readable `totals.json`, another `formatVersion`, or no run with
+  coverage each print a `covane: note:` line on stderr, and the report is built without
+  those runs (without deltas if none is left). The exit status is unaffected.
 - The headline shows the whole run's change right after the percentage, in the same
   style. The Markdown summary's total line ends `, +0.4 since the baseline`, and its
   module table gets a Change column in the same text. The baseline's total always
@@ -193,10 +203,11 @@ look below.
 - The newest 100 runs by `totals.json` date are kept (`publish-site.sh`); older folders
   are removed in the same commit. Runs without coverage count like any other.
 - Baseline: the newest published run whose `totals.json` has no `unavailable` (D5, D8),
-  found by `scripts/pages-baseline.sh`. Pull requests read the branch too, so they get
+  found by `scripts/pages-baseline.sh`, to be replaced by `--pages-branch` (D6; plan
+  `docs/plans/publish-action.md`). Pull requests read the branch too, so they get
   deltas against `main`. With no branch or no such run, the report has no deltas. A
-  published file that `covane` refuses (another `formatVersion`) fails the report, as D6
-  says.
+  published file that `covane` refuses (another `formatVersion`) fails the report while
+  the script is in use; with `--pages-branch` it is skipped with a note (D6).
 - A run whose tests failed, was skipped or whose report couldn't be built publishes
   `covane unavailable` with the reason "The package tests failed", "The package tests
   did not run" or "The coverage report could not be built" (D8); the job stays red.

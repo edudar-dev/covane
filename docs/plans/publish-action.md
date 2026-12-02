@@ -1,6 +1,6 @@
 # Plan: publishing as part of the Covane binary
 
-Status: draft, waiting for review. Nothing implemented.
+Status: draft, waiting for review. Step 2 (`--pages-branch`) implemented, not committed.
 
 Follows [report-history.md](report-history.md). Priority: **P2**, because every repository
 that wants the per-commit history would otherwise copy four shell scripts and about

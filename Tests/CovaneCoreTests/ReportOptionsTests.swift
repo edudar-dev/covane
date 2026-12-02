@@ -13,6 +13,7 @@ private let required = ["--export", "e.json", "--sources", "src", "--output", "s
     #expect(options.title == "Coverage")
     #expect(options.commit == nil)
     #expect(options.baselinePath == nil)
+    #expect(options.pagesBranch == nil)
     #expect(options.tests == nil)
     #expect(options.junitPaths == [])
 }
@@ -104,4 +105,17 @@ private let required = ["--export", "e.json", "--sources", "src", "--output", "s
 
 @Test func theCommitSubjectDefaultsToNone() throws {
     #expect(try ReportOptions(arguments: required).subject == nil)
+}
+
+@Test func readsThePagesBranch() throws {
+    let options = try ReportOptions(arguments: required + ["--pages-branch", "gh-pages"])
+
+    #expect(options.pagesBranch == "gh-pages")
+}
+
+@Test func rejectsABaselineFileTogetherWithAPagesBranch() {
+    #expect(throws: ReportOptionsError.baselineWithPagesBranch) {
+        try ReportOptions(
+            arguments: required + ["--baseline", "totals.json", "--pages-branch", "gh-pages"])
+    }
 }

@@ -81,6 +81,12 @@ Options:
   gets a Change column (percentage points per module and file, `new` for files the
   earlier run lacked); the headline and the Markdown summary show the total's change.
   The command fails if the file can't be read or isn't a version this Covane reads.
+- `--pages-branch <name>`: instead of a file, compare with the newest run that has
+  coverage published under `tests/<commit>/totals.json` on that branch (such as
+  `gh-pages`) of the repository you run in. Covane fetches the branch from `origin` with
+  `git`. If the branch, the remote or a usable run is missing, or a run's file can't be
+  read, a note on stderr says so and the report is built without it. Not together with
+  `--baseline`.
 - `--junit <file>`: JUnit XML test results, as many as the run wrote. Covane writes
   `tests.html` from them, with failures first and every suite folding out its cases,
   and the headline shows the counts and links it. `swift test --xunit-output x.xml`

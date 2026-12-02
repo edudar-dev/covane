@@ -4,7 +4,7 @@ public struct ReportOptions: Sendable, Equatable {
         usage: covane --export <llvm-cov export.json> --sources <sources folder>
                       --output <site folder> [--summary <summary.md>]
                       [--title <text>] [--commit <sha>] [--subject <text>]
-                      [--baseline <totals.json>]
+                      [--baseline <totals.json> | --pages-branch <name>]
                       [--junit <file>]... | [--tests <n> --failed <n> --skipped <n>]
         """
 
@@ -21,6 +21,8 @@ public struct ReportOptions: Sendable, Equatable {
     public let subject: String?
     /// A previous run's `totals.json` to compare with; nil compares with nothing.
     public let baselinePath: String?
+    /// The branch whose newest run with coverage is the baseline (D6); nil reads none.
+    public let pagesBranch: String?
     public let tests: TestCounts?
     /// JUnit XML files to read the test results from, in the order given.
     public let junitPaths: [String]
@@ -59,6 +61,10 @@ public struct ReportOptions: Sendable, Equatable {
         commit = values["--commit"]
         subject = values["--subject"]
         baselinePath = values["--baseline"]
+        pagesBranch = values["--pages-branch"]
+        guard baselinePath == nil || pagesBranch == nil else {
+            throw ReportOptionsError.baselineWithPagesBranch
+        }
         tests = try Self.testCounts(from: values)
         guard junitPaths.isEmpty || tests == nil else {
             throw ReportOptionsError.junitWithTestCounts
@@ -71,7 +77,7 @@ public struct ReportOptions: Sendable, Equatable {
     private static let options: Set = [
         "--export", "--sources", "--output", "--summary", "--title", "--commit", "--subject",
         "--tests",
-        "--failed", "--junit", "--skipped", "--baseline",
+        "--failed", "--junit", "--skipped", "--baseline", "--pages-branch",
     ]
 
     private static func testCounts(from values: [String: String]) throws -> TestCounts? {
@@ -102,6 +108,8 @@ public enum ReportOptionsError: Error, Equatable {
     case partialTestCounts
     /// JUnit files carry the counts, so the two can't both be given.
     case junitWithTestCounts
+    /// Two baselines were named; the command won't guess which one is meant.
+    case baselineWithPagesBranch
 }
 
 extension ReportOptionsError: CustomStringConvertible {
@@ -113,6 +121,7 @@ extension ReportOptionsError: CustomStringConvertible {
         case .notACount(let option, let value): "\(option) takes a whole number, not \"\(value)\"."
         case .partialTestCounts: "--tests, --failed and --skipped go together."
         case .junitWithTestCounts: "--junit replaces --tests, --failed and --skipped."
+        case .baselineWithPagesBranch: "--baseline and --pages-branch both name a baseline."
         }
     }
 }

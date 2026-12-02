@@ -138,9 +138,26 @@ func testRun(_ options: ReportOptions) throws -> TestRun? {
     return .results(TestResults(merging: results))
 }
 
+/// The newest run with coverage on the branch (D6). Unlike a named file, a run found by
+/// looking is optional: what can't be read is noted on stderr and the report goes on.
+func pagesBranchBaseline(_ branch: String) -> RunTotals? {
+    let note = { (text: String) in
+        FileHandle.standardError.write(Data("covane: note: \(text)\n".utf8))
+    }
+    let runs = PagesBranch(name: branch, note: note).runs()
+    let baseline = RunTotals.baseline(among: runs)
+    if baseline == nil && !runs.isEmpty {
+        note("branch \(branch) has no run with coverage, so no baseline")
+    }
+    return baseline
+}
+
 /// The earlier run to compare with; stops the command when it can't be used, since a
 /// report silently built without its deltas would mislead.
 func baseline(_ options: ReportOptions) throws -> RunTotals? {
+    if let branch = options.pagesBranch {
+        return pagesBranchBaseline(branch)
+    }
     guard let path = options.baselinePath else { return nil }
     let json: Data
     do {
