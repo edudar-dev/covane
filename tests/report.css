@@ -91,6 +91,8 @@ a { color: var(--accent); }
 .trend-gap { stroke-dasharray: 3 3; opacity: .6; }
 .trend-unavailable { fill: var(--muted); }
 .cards { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.cards.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cards.counts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cards.secondary { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .card { min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .card h2 { margin: 0 0 8px; font-size: 12px; color: var(--muted); font-weight: 500; }
@@ -117,7 +119,8 @@ a { color: var(--accent); }
   display: grid; align-items: center; gap: 12px;
   grid-template-columns:
     minmax(0, 1fr) 100px 64px 64px var(--change-column,)
-    var(--regions-column,) var(--branches-column,) var(--conditions-column,);
+    var(--regions-column,) var(--regions-missed-column,) var(--regions-change-column,)
+    var(--branches-column,) var(--conditions-column,);
   padding: 6px 16px; font-variant-numeric: tabular-nums;
 }
 .row > :not(.name):not(.bar) { text-align: right; }
@@ -127,10 +130,17 @@ a { color: var(--accent); }
   padding: 0; font: inherit; color: inherit; background: none; border: 0; cursor: pointer;
 }
 /* Buttons keep their own width in a grid cell, so they are placed, not aligned. */
-.columns button { justify-self: end; }
+.columns button { justify-self: end; white-space: nowrap; }
 .columns button[data-sort="name"] { justify-self: start; }
 .columns button[data-direction="ascending"]::after { content: " ↑"; }
 .columns button[data-direction="descending"]::after { content: " ↓"; }
+.groups { padding-bottom: 0; color: var(--muted); font-size: 12px; }
+.groups .bar { background: none; }
+/* A group heads its metric's share and missed columns, and the change with a baseline. */
+.row .group { grid-column: span 2; border-bottom: 1px solid var(--line); }
+/* Specific enough to beat the right alignment of the cells below it. */
+.groups > .group:not(.bar) { text-align: center; }
+.has-baseline .row .group { grid-column: span 3; }
 .module { border-bottom: 1px solid var(--line); }
 .module > summary { cursor: pointer; list-style: none; font-weight: 600; }
 .module > summary::-webkit-details-marker, .suite > summary::-webkit-details-marker {
@@ -147,7 +157,8 @@ a { color: var(--accent); }
 .row.file .name { padding-left: 1em; font-family: var(--mono); font-size: 12.5px; }
 .module > summary:hover, .row.file:hover { background: var(--target); }
 .bar { height: 6px; border-radius: 3px; overflow: hidden; background: var(--line); }
-.columns .bar { background: none; }
+/* The bar's heading shares its class, to be placed and dropped with the bars. */
+.columns .bar { justify-self: start; height: auto; overflow: visible; background: none; }
 .fill { display: block; height: 100%; }
 @media (prefers-reduced-motion: reduce) { .module > summary .name::before, .suite > summary::before { transition: none; } }
 .history-page main, .unavailable-page main { max-width: 1100px; margin: 0 auto; padding: 12px 16px 48px; }
@@ -244,39 +255,110 @@ a { color: var(--accent); }
 /* Optional columns are tracks only on the pages that have them; an unset one
    is an empty fallback, so it adds no track and no gap. */
 .has-baseline { --change-column: 56px; }
-.has-regions { --regions-column: 144px; }
+.has-regions {
+  --bar-column: 100px; --share-column: 64px;
+  --regions-column: 64px; --regions-missed-column: 64px;
+}
+.has-regions.has-baseline { --regions-change-column: 56px; }
 .has-branches { --branches-column: 112px; }
 .has-conditions { --conditions-column: 112px; }
 /* The change since the baseline: the sign carries the meaning, colour only echoes it. */
 .change.up { color: var(--hit); }
 .change.down { color: var(--miss); }
 .change.flat, .change.new { color: var(--muted); }
-/* Tables with branches have too many columns for a narrow window: the bars make
-   room, and counts wrap under their percentages. */
+/* Narrow windows have no room for the bars once there is more than lines. */
 @media (min-width: 561px) and (max-width: 860px) {
-  .has-branches .row {
+  .has-regions .row, .has-branches .row {
     grid-template-columns:
-      minmax(0, 1fr) 56px 48px var(--change-column,) var(--regions-column,)
+      minmax(0, 1fr) 56px 48px var(--change-column,)
+      var(--regions-column,) var(--regions-missed-column,) var(--regions-change-column,)
       var(--branches-column,) var(--conditions-column,);
     gap: 8px;
   }
-  .has-branches .row .bar { display: none; }
-  .has-branches.has-regions { --regions-column: 88px; }
+  .has-regions .row .bar, .has-branches .row .bar { display: none; }
+  .has-regions { --bar-column: initial; --regions-column: 56px; --regions-missed-column: 48px; }
   .has-branches { --branches-column: 88px; }
   .has-branches.has-conditions { --conditions-column: 88px; }
 }
-/* Phones retain file names, line coverage and the optional change. */
+/* Regions and branches together need that room sooner, and tighter still. */
+@media (min-width: 561px) and (max-width: 1040px) {
+  .has-regions.has-branches .row {
+    grid-template-columns:
+      minmax(0, 1fr) 56px 48px var(--change-column,)
+      var(--regions-column,) var(--regions-missed-column,) var(--regions-change-column,)
+      var(--branches-column,) var(--conditions-column,);
+    gap: 8px;
+  }
+  .has-regions.has-branches .row .bar { display: none; }
+  .has-regions.has-branches {
+    --bar-column: initial; --regions-column: 56px; --regions-missed-column: 48px; --branches-column: 72px;
+  }
+  .has-regions.has-branches.has-conditions { --conditions-column: 72px; }
+}
+@media (min-width: 561px) and (max-width: 700px) {
+  .has-regions.has-branches .row {
+    grid-template-columns:
+      minmax(0, 1fr) 56px var(--change-column,) var(--regions-column,)
+      var(--regions-change-column,) var(--branches-column,) var(--conditions-column,);
+  }
+  .has-regions.has-branches .row .missed, .has-regions.has-branches .row .regions-missed,
+  .has-regions.has-branches .columns [data-sort="missed"] { display: none; }
+  .has-regions.has-branches .row .group { grid-column: span 1; }
+  .has-regions.has-branches.has-baseline .row .group { grid-column: span 2; }
+}
+.compact-toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.compact-toggle input { margin: 0; accent-color: var(--accent); }
+.compact-only { display: none; }
+.has-regions.compact .row {
+  grid-template-columns:
+    minmax(0, 1fr) var(--bar-column,) var(--share-column) var(--change-column,)
+    var(--regions-column,) var(--regions-change-column,)
+    var(--branches-column,) var(--conditions-column,);
+}
+.has-regions.compact .groups, .has-regions.compact .row .missed, .has-regions.compact .row .regions-missed, .has-regions.compact .normal-only,
+.has-regions.compact .columns [data-sort="missed"], .has-regions.compact .columns [data-sort="change"],
+.has-regions.compact .columns [data-sort="regionChange"] { display: none; }
+.has-regions.compact .compact-only { display: inline; }
+.has-regions.compact.has-baseline .columns [data-sort="percent"],
+.has-regions.compact.has-baseline .columns [data-sort="regionPercent"] {
+  grid-column: span 2; justify-self: center;
+}
+/* Each change leans on its own share, away from the next metric's. */
+.has-regions.compact .row .change, .has-regions.compact .row .regions-change { text-align: left; }
+/* Phones retain file names, line and region coverage and the optional changes. */
 @media (max-width: 560px) {
   .page-header { padding: 12px 16px; }
   .tabs a { padding: 6px 8px; }
   .tests-page main { padding: 16px; }
-  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cards, .cards.counts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cards.counts > :last-child { grid-column: 1 / -1; }
   .card { padding: 14px; }
   .card .value { font-size: 24px; }
   .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; padding: 8px; }
   .has-baseline .row { grid-template-columns: minmax(0, 1fr) 64px 48px; }
-  .row .bar, .row .missed, .columns [data-sort="missed"], .row .regions, .row .branches, .row .conditions { display: none; }
-  .history .date, .history .regions, .history .branches, .history .conditions { display: none; }
+  .row .bar, .row .missed, .columns [data-sort="missed"], .row .branches, .row .conditions, .compact-toggle { display: none; }
+  .index-page.has-regions .row {
+  grid-template-columns:
+    minmax(0, 1fr) var(--bar-column,) var(--share-column) var(--change-column,)
+    var(--regions-column,) var(--regions-change-column,)
+    var(--branches-column,) var(--conditions-column,);
+}
+.index-page.has-regions .groups, .index-page.has-regions .row .missed, .index-page.has-regions .row .regions-missed, .index-page.has-regions .normal-only,
+.index-page.has-regions .columns [data-sort="missed"], .index-page.has-regions .columns [data-sort="change"],
+.index-page.has-regions .columns [data-sort="regionChange"] { display: none; }
+.index-page.has-regions .compact-only { display: inline; }
+.index-page.has-regions.has-baseline .columns [data-sort="percent"],
+.index-page.has-regions.has-baseline .columns [data-sort="regionPercent"] {
+  grid-column: span 2; justify-self: center;
+}
+/* Each change leans on its own share, away from the next metric's. */
+.index-page.has-regions .row .change, .index-page.has-regions .row .regions-change { text-align: left; }
+  .index-page.has-regions {
+    --bar-column: initial; --share-column: 52px; --regions-column: 52px;
+    --branches-column: initial; --conditions-column: initial;
+  }
+  .index-page.has-regions.has-baseline { --change-column: 44px; --regions-change-column: 44px; }
+  .history .date, .history .branches, .history .conditions { display: none; }
   .trend-plot { font-size: 10px; }
   .trend-dot { stroke-width: 3.5; }
 }
