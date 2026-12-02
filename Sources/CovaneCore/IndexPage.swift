@@ -60,7 +60,7 @@ public struct IndexPage: Sendable {
         <input id="filter" type="search" placeholder="Filter files" aria-label="Filter files">
         </div>
         <div class="row columns" data-needs-script hidden>\
-        <button type="button" data-sort="name" data-first="ascending">File</button><span class="bar"></span>\
+        <button type="button" data-sort="name" data-first="ascending">File</button>\(barHeading)\
         <button type="button" data-sort="percent" data-first="ascending">Lines</button>\
         <button type="button" data-sort="missed" data-first="descending">Missed</button>\
         \(comparison == nil ? "" : Self.sortButton("change", title: "Change", cell: "change"))\
@@ -76,6 +76,15 @@ public struct IndexPage: Sendable {
         </html>
 
         """
+    }
+
+    /// Whether rows have more to sum up than their lines.
+    private var hasOtherMetrics: Bool { hasRegions || hasBranches || hasConditions }
+
+    private var barHeading: String {
+        hasOtherMetrics
+            ? Self.sortButton("overall", title: "Overall", cell: "bar")
+            : #"<span class="bar"></span>"#
     }
 
     private var regionHeadings: String {
@@ -243,7 +252,7 @@ public struct IndexPage: Sendable {
                 branches: file.branches, conditions: file.conditions)
             return
                 #"<a class="row file" href="\#(escapingHTML(SourcePage.sitePath(for: file.relativePath)))""#
-                + "\(Self.sortKeys(values))>\(cells(values))</a>"
+                + "\(sortKeys(values))>\(cells(values))</a>"
         }
         let values = RowValues(
             name: module.name, lines: module.lines,
@@ -254,7 +263,7 @@ public struct IndexPage: Sendable {
             },
             branches: module.branches, conditions: module.conditions)
         return """
-            <details class="module"\(Self.sortKeys(values))>
+            <details class="module"\(sortKeys(values))>
             <summary class="row">\(cells(values))</summary>
             \(files.joined(separator: "\n"))
             </details>
@@ -264,22 +273,25 @@ public struct IndexPage: Sendable {
     /// The values the index's sort script orders rows by, unformatted, so it compares
     /// numbers rather than the text shown. A value a row lacks, or a change from
     /// nothing, has no key.
-    private static func sortKeys(_ row: RowValues) -> String {
+    private func sortKeys(_ row: RowValues) -> String {
         var keys =
             #" data-name="\#(escapingHTML(row.name))""#
-            + #" data-percent="\#(sortNumber(row.lines.percent))""#
+            + #" data-percent="\#(Self.sortNumber(row.lines.percent))""#
             + #" data-missed="\#(row.lines.count - row.lines.covered)" data-lines="\#(row.lines.count)""#
         if case .points(let points) = row.change {
-            keys += #" data-change="\#(sortNumber(points))""#
+            keys += #" data-change="\#(Self.sortNumber(points))""#
         }
         if let regions = row.regions {
             let share = LineSummary(count: regions.total, covered: regions.covered)
             keys +=
-                #" data-region-percent="\#(sortNumber(share.percent))""#
+                #" data-region-percent="\#(Self.sortNumber(share.percent))""#
                 + #" data-region-missed="\#(regions.total - regions.covered)""#
         }
         if case .points(let points) = row.regionChange {
-            keys += #" data-region-change="\#(sortNumber(points))""#
+            keys += #" data-region-change="\#(Self.sortNumber(points))""#
+        }
+        if let overall = overall(of: row) {
+            keys += #" data-overall="\#(Self.sortNumber(overall.percent))""#
         }
         return keys
     }
@@ -310,12 +322,30 @@ public struct IndexPage: Sendable {
         let conditionCell =
             hasConditions ? Self.countCell(row.conditions, className: "conditions") : ""
         return #"<span class="name">\#(escapingHTML(row.name))</span>"#
-            + #"<span class="bar"><span class="fill \#(tier)" style="width: \#(row.lines.percentText)"></span></span>"#
+            + barMarkup(row)
             + #"<span class="percent \#(tier)">\#(row.lines.percentText)</span>"#
             + #"<span class="missed">\#(groupingDigits(row.lines.count - row.lines.covered))</span>"#
             + changeCell
             + (hasRegions ? regionCells(row) : "")
             + branchCell + conditionCell
+    }
+
+    /// The row summed up across its metrics; nil on a page of lines alone, whose bar
+    /// needs no summing up.
+    private func overall(of row: RowValues) -> OverallCoverage? {
+        guard hasOtherMetrics else { return nil }
+        return OverallCoverage(
+            lines: row.lines, regions: row.regions, branches: row.branches,
+            conditions: row.conditions)
+    }
+
+    private func barMarkup(_ row: RowValues) -> String {
+        let overall = overall(of: row)
+        let tier = overall?.tier ?? row.lines.tier
+        let width = overall?.percentText ?? row.lines.percentText
+        let tooltip = overall.map { #" title="\#($0.breakdown)""# } ?? ""
+        return
+            #"<span class="bar"\#(tooltip)><span class="fill \#(tier.rawValue)" style="width: \#(width)"></span></span>"#
     }
 
     /// Share, missed and, with a baseline, change, as for lines; dashes where this row

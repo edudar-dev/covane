@@ -4,8 +4,8 @@
   "formatVersion" : 1,
   "hasTestsPage" : true,
   "lines" : {
-    "covered" : 1109,
-    "total" : 1110
+    "covered" : 1120,
+    "total" : 1121
   },
   "modules" : [
     {
@@ -56,13 +56,13 @@
         },
         {
           "lines" : {
-            "covered" : 10,
-            "total" : 10
+            "covered" : 19,
+            "total" : 19
           },
           "path" : "CovaneCore/CoverageTier.swift",
           "regions" : {
-            "covered" : 6,
-            "total" : 6
+            "covered" : 12,
+            "total" : 12
           }
         },
         {
@@ -111,13 +111,13 @@
         },
         {
           "lines" : {
-            "covered" : 226,
-            "total" : 226
+            "covered" : 249,
+            "total" : 249
           },
           "path" : "CovaneCore/IndexPage.swift",
           "regions" : {
-            "covered" : 89,
-            "total" : 89
+            "covered" : 104,
+            "total" : 104
           }
         },
         {
@@ -155,6 +155,17 @@
         },
         {
           "lines" : {
+            "covered" : 20,
+            "total" : 20
+          },
+          "path" : "CovaneCore/OverallCoverage.swift",
+          "regions" : {
+            "covered" : 9,
+            "total" : 9
+          }
+        },
+        {
+          "lines" : {
             "covered" : 28,
             "total" : 28
           },
@@ -163,33 +174,22 @@
             "covered" : 21,
             "total" : 21
           }
-        },
-        {
-          "lines" : {
-            "covered" : 41,
-            "total" : 41
-          },
-          "path" : "CovaneCore/PublishedLayout.swift",
-          "regions" : {
-            "covered" : 24,
-            "total" : 24
-          }
         }
       ],
       "lines" : {
-        "covered" : 1109,
-        "total" : 1110
+        "covered" : 1120,
+        "total" : 1121
       },
       "name" : "CovaneCore",
       "regions" : {
-        "covered" : 545,
-        "total" : 553
+        "covered" : 551,
+        "total" : 559
       }
     }
   ],
   "regions" : {
-    "covered" : 545,
-    "total" : 553
+    "covered" : 551,
+    "total" : 559
   },
   "subject" : "Add the history page",
   "testGroups" : [

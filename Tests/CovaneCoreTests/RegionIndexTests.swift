@@ -126,3 +126,27 @@ private func occurrences(of text: String, in html: String) -> Int {
         [file("Kit/A.swift", regions: covered)], baseline: [file("Kit/A.swift", regions: nil)])
     #expect(!html.contains("data-region-change"))
 }
+
+private let overallBar =
+    #"<span class="bar" title="Overall 82.5%: lines 90.0%, regions 75.0%"><span class="fill medium" style="width: 82.5%"></span></span>"#
+
+@Test func theRowBarShowsTheOverallShare() {
+    let html = index([file("Kit/A.swift", regions: covered)])
+    #expect(occurrences(of: overallBar, in: html) == 2)
+}
+
+@Test func rowsSortByTheirOverallShare() {
+    let html = index([file("Kit/A.swift", regions: covered)])
+    #expect(html.contains(#"data-overall="82.50""#))
+    #expect(
+        html.contains(
+            #"<button type="button" class="bar" data-sort="overall" data-first="ascending">Overall</button>"#
+        ))
+}
+
+@Test func aReportOfLinesAloneKeepsAPlainBar() {
+    let html = index([file("Kit/A.swift", regions: nil)])
+    #expect(html.contains(#"<span class="bar"><span class="fill high" style="width: 90.0%">"#))
+    #expect(!html.contains("Overall"))
+    #expect(!html.contains("data-overall"))
+}

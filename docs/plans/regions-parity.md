@@ -76,7 +76,7 @@ File          Overall     Lines            Regions
 
 - [x] 1. Show missed regions and region changes in index rows, sortable.
   BaselineComparison, IndexPage; DESIGN.md D4 and D6; README.
-- [ ] 2. Make the row bar show the overall state, sortable, with its tooltip.
+- [x] 2. Make the row bar show the overall state, sortable, with its tooltip.
   ReportTotals, IndexPage; D4; README.
 - [ ] 3. Group the index columns under Lines and Regions, at all three widths.
   IndexPage, SiteStylesheet; D4.

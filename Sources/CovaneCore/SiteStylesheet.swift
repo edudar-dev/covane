@@ -158,7 +158,8 @@ public enum SiteStylesheet {
         .row.file .name { padding-left: 1em; font-family: var(--mono); font-size: 12.5px; }
         .module > summary:hover, .row.file:hover { background: var(--target); }
         .bar { height: 6px; border-radius: 3px; overflow: hidden; background: var(--line); }
-        .columns .bar { background: none; }
+        /* The bar's heading shares its class, to be placed and dropped with the bars. */
+        .columns .bar { justify-self: start; height: auto; overflow: visible; background: none; }
         .fill { display: block; height: 100%; }
         @media (prefers-reduced-motion: reduce) { .module > summary .name::before, .suite > summary::before { transition: none; } }
         .history-page main, .unavailable-page main { max-width: 1100px; margin: 0 auto; padding: 12px 16px 48px; }

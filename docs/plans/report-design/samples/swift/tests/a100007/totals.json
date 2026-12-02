@@ -4,8 +4,8 @@
   "formatVersion" : 1,
   "hasTestsPage" : true,
   "lines" : {
-    "covered" : 1383,
-    "total" : 1386
+    "covered" : 1427,
+    "total" : 1428
   },
   "modules" : [
     {
@@ -56,13 +56,13 @@
         },
         {
           "lines" : {
-            "covered" : 10,
-            "total" : 10
+            "covered" : 19,
+            "total" : 19
           },
           "path" : "CovaneCore/CoverageTier.swift",
           "regions" : {
-            "covered" : 6,
-            "total" : 6
+            "covered" : 12,
+            "total" : 12
           }
         },
         {
@@ -111,13 +111,13 @@
         },
         {
           "lines" : {
-            "covered" : 226,
-            "total" : 226
+            "covered" : 249,
+            "total" : 249
           },
           "path" : "CovaneCore/IndexPage.swift",
           "regions" : {
-            "covered" : 89,
-            "total" : 89
+            "covered" : 104,
+            "total" : 104
           }
         },
         {
@@ -151,6 +151,17 @@
           "regions" : {
             "covered" : 21,
             "total" : 21
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 20,
+            "total" : 20
+          },
+          "path" : "CovaneCore/OverallCoverage.swift",
+          "regions" : {
+            "covered" : 9,
+            "total" : 9
           }
         },
         {
@@ -229,33 +240,22 @@
             "covered" : 31,
             "total" : 31
           }
-        },
-        {
-          "lines" : {
-            "covered" : 8,
-            "total" : 10
-          },
-          "path" : "CovaneCore/SeriesRescaling.swift",
-          "regions" : {
-            "covered" : 2,
-            "total" : 3
-          }
         }
       ],
       "lines" : {
-        "covered" : 1383,
-        "total" : 1386
+        "covered" : 1427,
+        "total" : 1428
       },
       "name" : "CovaneCore",
       "regions" : {
-        "covered" : 701,
-        "total" : 710
+        "covered" : 729,
+        "total" : 737
       }
     }
   ],
   "regions" : {
-    "covered" : 701,
-    "total" : 710
+    "covered" : 729,
+    "total" : 737
   },
   "subject" : "Publish runs to a branch",
   "testGroups" : [

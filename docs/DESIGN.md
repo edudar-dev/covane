@@ -85,10 +85,16 @@ look below.
 - **Regions:** where the export has region counts (D2), which includes Swift: a **Region
   coverage** card, first in the second card row, and, after the line columns, **Regions**
   (share), Missed and, with a baseline, Change columns, all sortable and shown as lines'
-  are; a file or module without region data shows a dash in each. Phones drop them. The
-  second row fits one to three cards, two across on a phone. In windows under 860 px,
-  tables with region or branch columns drop the bars and narrow the columns; with both,
-  from 1040 px, and under 700 px they drop the missed counts too.
+  are; a file or module without region data shows a dash in each. Phones drop them. Where
+  there are regions, branches or conditions, the row's bar shows the module's or file's
+  overall state: the mean of the shares it has, so each metric counts equally, in that
+  mean's tier colour; pointing at it names the mean and each share, and an Overall
+  heading sorts by it. Rejected: pooling covered and total counts, which mixes units and
+  lets the metric with the most items decide; the worst metric, which hides how the
+  others stand. With lines alone the bar is their share, as before. The second row fits
+  one to three cards, two across on a phone. In windows under 860 px, tables with region
+  or branch columns drop the bars and narrow the columns; with both, from 1040 px, and
+  under 700 px they drop the missed counts too.
 - **Branches and Conditions:** a second card row and two columns, after Change, only
   when some file in the export has `branches` or `mcdc_records`; otherwise the page has
   no trace of them. Each cell is the percentage in its tier colour and `covered/total`;

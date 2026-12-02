@@ -6,10 +6,11 @@ llvm-cov: SwiftPM and Xcode projects, clang C and C++, Rust through `cargo llvm-
 
 - Coverage cards for lines, missed lines and files, with baseline changes and a trend
   sparkline. One row per module (the first folder under the sources folder) folds out its
-  files: a bar, line coverage, missed lines and optional change. Columns sort, and a
-  filter finds files by path. Region coverage, which Swift exports count too, gets a card
-  and its own coverage, missed and change columns. When the export has branch data (clang
-  and Rust, not Swift) the table also gets Branches and Conditions (MC/DC) columns, each
+  files: a bar, line coverage, missed lines and optional change. Beyond lines alone, the
+  bar shows the average of the row's coverage percentages. Columns sort, and a filter
+  finds files by path. Region coverage, which Swift exports count too, gets a card and
+  its own coverage, missed and change columns. When the export has branch data (clang and
+  Rust, not Swift) the table also gets Branches and Conditions (MC/DC) columns, each
   covered of total with its percentage; they are left out when there is no such data, and
   on phones.
 - A page per source file: line and region totals, a gutter stripe per code line
