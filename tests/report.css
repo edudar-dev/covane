@@ -85,6 +85,7 @@ a { color: var(--accent); }
 .card .coverage-trend { width: 7.5rem; margin-top: .5rem; }
 .coverage-trend polyline { fill: none; stroke-width: 2; }
 .trend-lines { stroke: var(--hit); fill: var(--hit); }
+.trend-regions { stroke: var(--accent); fill: var(--accent); }
 .trend-branches { stroke: var(--partial); fill: var(--partial); }
 .trend-conditions { stroke: var(--fg); fill: var(--fg); }
 .trend-gap { stroke-dasharray: 3 3; opacity: .6; }
@@ -160,14 +161,17 @@ a { color: var(--accent); }
 .history .commit { font-family: var(--mono); }
 .history .date { white-space: nowrap; color: var(--muted); }
 .history .subject { overflow-wrap: anywhere; }
-.history .lines, .history .branches, .history .conditions { white-space: nowrap; }
+.history .lines, .history .regions, .history .branches, .history .conditions { white-space: nowrap; }
 .history .unavailable { white-space: normal; }
 .history-chart { margin-bottom: 24px; }
-/* The height matches the chart's viewBox, so only its width ever stretches. */
-.history-chart .coverage-trend { width: 100%; max-width: none; height: 176px; }
+/* The height matches the chart's viewBox, so only its width ever stretches. Visible
+   overflow keeps a grown dot whole on the outermost values and runs. */
+.history-chart .coverage-trend { width: 100%; max-width: none; height: 160px; overflow: visible; }
 .history-chart polyline, .trend-dot { vector-effect: non-scaling-stroke; }
-.trend-dot { fill: none; stroke-width: 5; stroke-linecap: round; }
+.trend-dot { fill: none; stroke-width: 5; stroke-linecap: round; transition: stroke-width .12s; }
 .trend-dot.trend-unavailable { stroke: var(--muted); stroke-width: 7; }
+.trend-dot:hover { stroke-width: 9; }
+.trend-dot.trend-unavailable:hover { stroke-width: 11; }
 .trend-plot {
   display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 8px;
   padding-top: 8px; color: var(--muted); font: 11px var(--mono);
@@ -176,19 +180,31 @@ a { color: var(--accent); }
 .trend-value { position: absolute; right: 0; transform: translateY(-50%); white-space: nowrap; }
 .trend-area { position: relative; }
 .trend-grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
-.trend-data, .trend-commits { position: relative; }
-.trend-commits { height: 2em; }
-.trend-commit { position: absolute; top: 2px; transform: translateX(-50%); white-space: nowrap; }
-.trend-commit.first { transform: none; }
-.trend-commit.last { transform: translateX(-100%); }
-@media (max-width: 760px) { .trend-commit.minor { display: none; } }
+.trend-data { position: relative; }
+.trend-tooltip {
+  position: absolute; z-index: 1; width: max-content; max-width: 20rem; padding: 6px 8px;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg);
+  box-shadow: 0 4px 12px rgb(0 0 0 / .2); font: 12px var(--mono); white-space: pre-line;
+  pointer-events: none;
+}
 .trend-legend {
   display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; list-style: none;
   color: var(--muted); font-size: 12px;
 }
-.trend-legend li { display: flex; align-items: center; gap: 6px; }
+.trend-legend li, .trend-legend label { display: flex; align-items: center; gap: 6px; }
+.trend-legend label { position: relative; cursor: pointer; user-select: none; }
+.trend-legend input { position: absolute; opacity: 0; pointer-events: none; }
+.trend-legend label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.trend-legend label:has(input:not(:checked)) { opacity: .5; text-decoration: line-through; }
+.history-chart:has([data-toggle="lines"]:not(:checked)) [data-series="lines"],
+.history-chart:has([data-toggle="regions"]:not(:checked)) [data-series="regions"],
+.history-chart:has([data-toggle="branches"]:not(:checked)) [data-series="branches"],
+.history-chart:has([data-toggle="conditions"]:not(:checked)) [data-series="conditions"] {
+  display: none;
+}
 .swatch { width: 10px; height: 10px; border-radius: 2px; }
 .trend-lines-swatch { background: var(--hit); }
+.trend-regions-swatch { background: var(--accent); }
 .trend-branches-swatch { background: var(--partial); }
 .trend-conditions-swatch { background: var(--fg); }
 .no-data-swatch { border-radius: 50%; background: var(--muted); }
@@ -260,7 +276,7 @@ a { color: var(--accent); }
   .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; padding: 8px; }
   .has-baseline .row { grid-template-columns: minmax(0, 1fr) 64px 48px; }
   .row .bar, .row .missed, .columns [data-sort="missed"], .row .regions, .row .branches, .row .conditions { display: none; }
-  .history .date, .history .branches, .history .conditions { display: none; }
+  .history .date, .history .regions, .history .branches, .history .conditions { display: none; }
   .trend-plot { font-size: 10px; }
   .trend-dot { stroke-width: 3.5; }
 }
