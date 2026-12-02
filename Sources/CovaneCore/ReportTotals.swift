@@ -5,15 +5,18 @@ public struct FileTotals: Sendable, Equatable {
     /// The file's path below the sources folder, such as `Kit/File.swift`.
     public let relativePath: String
     public let lines: LineSummary
+    /// Nil when the export has no region data for the file.
+    public let regions: CoverageCount?
     /// Nil when the export has no branch data for the file.
     public let branches: CoverageCount?
     /// Nil when the export has no MC/DC data for the file.
     public let conditions: CoverageCount?
 
     public init(
-        relativePath: String, lines: LineSummary, branches: CoverageCount? = nil,
-        conditions: CoverageCount? = nil
+        relativePath: String, lines: LineSummary, regions: CoverageCount? = nil,
+        branches: CoverageCount? = nil, conditions: CoverageCount? = nil
     ) {
+        self.regions = regions
         self.relativePath = relativePath
         self.lines = lines
         self.branches = branches
@@ -32,6 +35,7 @@ public struct ModuleTotals: Sendable, Equatable {
     /// Ordered by path.
     public let files: [FileTotals]
     public let lines: LineSummary
+    public let regions: CoverageCount?
     public let branches: CoverageCount?
     public let conditions: CoverageCount?
 
@@ -42,6 +46,7 @@ public struct ModuleTotals: Sendable, Equatable {
                 ModuleTotals(
                     name: name, files: files.sorted { $0.relativePath < $1.relativePath },
                     lines: LineSummary(adding: files.map(\.lines)),
+                    regions: CoverageCount(addingPresent: files.map(\.regions)),
                     branches: CoverageCount(addingPresent: files.map(\.branches)),
                     conditions: CoverageCount(addingPresent: files.map(\.conditions)))
             }

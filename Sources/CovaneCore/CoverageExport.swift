@@ -3,8 +3,8 @@ import Foundation
 /// The coverage of every source file in one `llvm-cov export -format=text` run.
 ///
 /// Reads format version 3 (LLVM 12 and later). Only the parts the report uses are
-/// decoded: each file's path and its segments. llvm-cov's own summaries are left out:
-/// they add up lines per function, so a line holding a closure counts twice.
+/// decoded. Of llvm-cov's own summaries that is just the region counts: its line
+/// counts add up lines per function, so a line holding a closure counts twice.
 public struct CoverageExport: Sendable {
     public let files: [FileCoverage]
 
@@ -56,15 +56,28 @@ public struct FileCoverage: Sendable, Decodable {
     public let branches: [BranchRegion]
     /// Empty unless the code was built with clang's `-fcoverage-mcdc`.
     public let conditionRecords: [ConditionRecord]
+    /// Covered of all regions, as llvm-cov's summary of the file counts them; nil when
+    /// the export gives no summary or the file has no regions.
+    public let regionCount: CoverageCount?
 
     private enum CodingKeys: String, CodingKey {
         case path = "filename"
         case segments
         case branches
         case conditionRecords = "mcdc_records"
+        case summary
     }
 
-    /// The branch keys may be missing; the file then has none.
+    /// The part of a file's `summary` the report uses.
+    private struct Summary: Decodable {
+        struct Regions: Decodable {
+            let count: Int
+            let covered: Int
+        }
+        let regions: Regions
+    }
+
+    /// The branch keys and the summary may be missing; the file then has no such data.
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         path = try values.decode(String.self, forKey: .path)
@@ -72,6 +85,10 @@ public struct FileCoverage: Sendable, Decodable {
         branches = try values.decodeIfPresent([BranchRegion].self, forKey: .branches) ?? []
         conditionRecords =
             try values.decodeIfPresent([ConditionRecord].self, forKey: .conditionRecords) ?? []
+        let regions = try values.decodeIfPresent(Summary.self, forKey: .summary)?.regions
+        regionCount = regions.flatMap {
+            $0.count == 0 ? nil : CoverageCount(total: $0.count, covered: $0.covered)
+        }
     }
 }
 

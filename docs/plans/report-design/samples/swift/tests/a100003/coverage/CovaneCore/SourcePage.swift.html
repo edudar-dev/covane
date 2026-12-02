@@ -38,85 +38,85 @@
 <tr id="L20" class="plain"><td class="number"><a href="#L20">20</a></td><td class="count"></td><td class="code"><code>    public init(</code></td></tr>
 <tr id="L21" class="plain"><td class="number"><a href="#L21">21</a></td><td class="count"></td><td class="code"><code>        relativePath: String, siteTitle: String, hasTestsPage: Bool, source: String,</code></td></tr>
 <tr id="L22" class="plain"><td class="number"><a href="#L22">22</a></td><td class="count"></td><td class="code"><code>        coverage: [LineCoverage], run: ReportHeader = ReportHeader()</code></td></tr>
-<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">49</td><td class="code"><code>    ) {</code></td></tr>
-<tr id="L24" class="covered"><td class="number"><a href="#L24">24</a></td><td class="count">49</td><td class="code"><code>        self.run = run</code></td></tr>
-<tr id="L25" class="covered"><td class="number"><a href="#L25">25</a></td><td class="count">49</td><td class="code"><code>        self.relativePath = relativePath</code></td></tr>
-<tr id="L26" class="covered"><td class="number"><a href="#L26">26</a></td><td class="count">49</td><td class="code"><code>        self.siteTitle = siteTitle</code></td></tr>
-<tr id="L27" class="covered"><td class="number"><a href="#L27">27</a></td><td class="count">49</td><td class="code"><code>        self.hasTestsPage = hasTestsPage</code></td></tr>
-<tr id="L28" class="covered"><td class="number"><a href="#L28">28</a></td><td class="count">49</td><td class="code"><code>        self.sourceLines = Self.lines(of: source)</code></td></tr>
-<tr id="L29" class="covered"><td class="number"><a href="#L29">29</a></td><td class="count">49</td><td class="code"><code>        self.coverage = coverage</code></td></tr>
-<tr id="L30" class="covered"><td class="number"><a href="#L30">30</a></td><td class="count">49</td><td class="code"><code>    }</code></td></tr>
+<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">56</td><td class="code"><code>    ) {</code></td></tr>
+<tr id="L24" class="covered"><td class="number"><a href="#L24">24</a></td><td class="count">56</td><td class="code"><code>        self.run = run</code></td></tr>
+<tr id="L25" class="covered"><td class="number"><a href="#L25">25</a></td><td class="count">56</td><td class="code"><code>        self.relativePath = relativePath</code></td></tr>
+<tr id="L26" class="covered"><td class="number"><a href="#L26">26</a></td><td class="count">56</td><td class="code"><code>        self.siteTitle = siteTitle</code></td></tr>
+<tr id="L27" class="covered"><td class="number"><a href="#L27">27</a></td><td class="count">56</td><td class="code"><code>        self.hasTestsPage = hasTestsPage</code></td></tr>
+<tr id="L28" class="covered"><td class="number"><a href="#L28">28</a></td><td class="count">56</td><td class="code"><code>        self.sourceLines = Self.lines(of: source)</code></td></tr>
+<tr id="L29" class="covered"><td class="number"><a href="#L29">29</a></td><td class="count">56</td><td class="code"><code>        self.coverage = coverage</code></td></tr>
+<tr id="L30" class="covered"><td class="number"><a href="#L30">30</a></td><td class="count">56</td><td class="code"><code>    }</code></td></tr>
 <tr id="L31" class="plain"><td class="number"><a href="#L31">31</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L32" class="plain"><td class="number"><a href="#L32">32</a></td><td class="count"></td><td class="code"><code>    /// The number of lines in `source`; a final line break doesn't start another line.</code></td></tr>
-<tr id="L33" class="covered"><td class="number"><a href="#L33">33</a></td><td class="count">37</td><td class="code"><code>    public static func lineCount(of source: String) -&gt; Int {</code></td></tr>
-<tr id="L34" class="covered"><td class="number"><a href="#L34">34</a></td><td class="count">37</td><td class="code"><code>        lines(of: source).count</code></td></tr>
-<tr id="L35" class="covered"><td class="number"><a href="#L35">35</a></td><td class="count">37</td><td class="code"><code>    }</code></td></tr>
+<tr id="L33" class="covered"><td class="number"><a href="#L33">33</a></td><td class="count">44</td><td class="code"><code>    public static func lineCount(of source: String) -&gt; Int {</code></td></tr>
+<tr id="L34" class="covered"><td class="number"><a href="#L34">34</a></td><td class="count">44</td><td class="code"><code>        lines(of: source).count</code></td></tr>
+<tr id="L35" class="covered"><td class="number"><a href="#L35">35</a></td><td class="count">44</td><td class="code"><code>    }</code></td></tr>
 <tr id="L36" class="plain"><td class="number"><a href="#L36">36</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L37" class="covered"><td class="number"><a href="#L37">37</a></td><td class="count">86</td><td class="code"><code>    private static func lines(of source: String) -&gt; [Substring] {</code></td></tr>
-<tr id="L38" class="covered"><td class="number"><a href="#L38">38</a></td><td class="count">86</td><td class="code"><code>        var lines = source.split(separator: &quot;\n&quot;, omittingEmptySubsequences: false)</code></td></tr>
-<tr id="L39" class="covered"><td class="number"><a href="#L39">39</a></td><td class="count">86</td><td class="code"><code>        if lines.last?.isEmpty == true {</code></td></tr>
-<tr id="L40" class="covered"><td class="number"><a href="#L40">40</a></td><td class="count">85</td><td class="code"><code>            lines.removeLast()</code></td></tr>
-<tr id="L41" class="covered"><td class="number"><a href="#L41">41</a></td><td class="count">85</td><td class="code"><code>        }</code></td></tr>
-<tr id="L42" class="covered"><td class="number"><a href="#L42">42</a></td><td class="count">86</td><td class="code"><code>        return lines</code></td></tr>
-<tr id="L43" class="covered"><td class="number"><a href="#L43">43</a></td><td class="count">86</td><td class="code"><code>    }</code></td></tr>
+<tr id="L37" class="covered"><td class="number"><a href="#L37">37</a></td><td class="count">100</td><td class="code"><code>    private static func lines(of source: String) -&gt; [Substring] {</code></td></tr>
+<tr id="L38" class="covered"><td class="number"><a href="#L38">38</a></td><td class="count">100</td><td class="code"><code>        var lines = source.split(separator: &quot;\n&quot;, omittingEmptySubsequences: false)</code></td></tr>
+<tr id="L39" class="covered"><td class="number"><a href="#L39">39</a></td><td class="count">100</td><td class="code"><code>        if lines.last?.isEmpty == true {</code></td></tr>
+<tr id="L40" class="covered"><td class="number"><a href="#L40">40</a></td><td class="count">99</td><td class="code"><code>            lines.removeLast()</code></td></tr>
+<tr id="L41" class="covered"><td class="number"><a href="#L41">41</a></td><td class="count">99</td><td class="code"><code>        }</code></td></tr>
+<tr id="L42" class="covered"><td class="number"><a href="#L42">42</a></td><td class="count">100</td><td class="code"><code>        return lines</code></td></tr>
+<tr id="L43" class="covered"><td class="number"><a href="#L43">43</a></td><td class="count">100</td><td class="code"><code>    }</code></td></tr>
 <tr id="L44" class="plain"><td class="number"><a href="#L44">44</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L45" class="plain"><td class="number"><a href="#L45">45</a></td><td class="count"></td><td class="code"><code>    /// Where the page goes, relative to the site's root: `coverage/&lt;relativePath&gt;.html`.</code></td></tr>
-<tr id="L46" class="covered"><td class="number"><a href="#L46">46</a></td><td class="count">90</td><td class="code"><code>    public var sitePath: String {</code></td></tr>
-<tr id="L47" class="covered"><td class="number"><a href="#L47">47</a></td><td class="count">90</td><td class="code"><code>        Self.sitePath(for: relativePath)</code></td></tr>
-<tr id="L48" class="covered"><td class="number"><a href="#L48">48</a></td><td class="count">90</td><td class="code"><code>    }</code></td></tr>
+<tr id="L46" class="covered"><td class="number"><a href="#L46">46</a></td><td class="count">104</td><td class="code"><code>    public var sitePath: String {</code></td></tr>
+<tr id="L47" class="covered"><td class="number"><a href="#L47">47</a></td><td class="count">104</td><td class="code"><code>        Self.sitePath(for: relativePath)</code></td></tr>
+<tr id="L48" class="covered"><td class="number"><a href="#L48">48</a></td><td class="count">104</td><td class="code"><code>    }</code></td></tr>
 <tr id="L49" class="plain"><td class="number"><a href="#L49">49</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L50" class="covered"><td class="number"><a href="#L50">50</a></td><td class="count">216</td><td class="code"><code>    static func sitePath(for relativePath: String) -&gt; String {</code></td></tr>
-<tr id="L51" class="covered"><td class="number"><a href="#L51">51</a></td><td class="count">216</td><td class="code"><code>        &quot;coverage/\(relativePath).html&quot;</code></td></tr>
-<tr id="L52" class="covered"><td class="number"><a href="#L52">52</a></td><td class="count">216</td><td class="code"><code>    }</code></td></tr>
+<tr id="L50" class="covered"><td class="number"><a href="#L50">50</a></td><td class="count">237</td><td class="code"><code>    static func sitePath(for relativePath: String) -&gt; String {</code></td></tr>
+<tr id="L51" class="covered"><td class="number"><a href="#L51">51</a></td><td class="count">237</td><td class="code"><code>        &quot;coverage/\(relativePath).html&quot;</code></td></tr>
+<tr id="L52" class="covered"><td class="number"><a href="#L52">52</a></td><td class="count">237</td><td class="code"><code>    }</code></td></tr>
 <tr id="L53" class="plain"><td class="number"><a href="#L53">53</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L54" class="plain"><td class="number"><a href="#L54">54</a></td><td class="count"></td><td class="code"><code>    /// The whole page. Links to the stylesheet and the tabs are relative, so the site</code></td></tr>
 <tr id="L55" class="plain"><td class="number"><a href="#L55">55</a></td><td class="count"></td><td class="code"><code>    /// works from any folder or host.</code></td></tr>
-<tr id="L56" class="covered"><td class="number"><a href="#L56">56</a></td><td class="count">57</td><td class="code"><code>    public var html: String {</code></td></tr>
-<tr id="L57" class="covered"><td class="number"><a href="#L57">57</a></td><td class="count">57</td><td class="code"><code>        let root = String(repeating: &quot;../&quot;, count: sitePath.split(separator: &quot;/&quot;).count - 1)</code></td></tr>
-<tr id="L58" class="covered"><td class="number"><a href="#L58">58</a></td><td class="count">57</td><td class="code"><code>        let path = escapingHTML(relativePath)</code></td></tr>
-<tr id="L59" class="covered"><td class="number"><a href="#L59">59</a></td><td class="count">57</td><td class="code"><code>        return &quot;&quot;&quot;</code></td></tr>
-<tr id="L60" class="covered"><td class="number"><a href="#L60">60</a></td><td class="count">57</td><td class="code"><code>            &lt;!doctype html&gt;</code></td></tr>
-<tr id="L61" class="covered"><td class="number"><a href="#L61">61</a></td><td class="count">57</td><td class="code"><code>            &lt;html lang=&quot;en&quot;&gt;</code></td></tr>
-<tr id="L62" class="covered"><td class="number"><a href="#L62">62</a></td><td class="count">57</td><td class="code"><code>            &lt;head&gt;</code></td></tr>
-<tr id="L63" class="covered"><td class="number"><a href="#L63">63</a></td><td class="count">57</td><td class="code"><code>            &lt;meta charset=&quot;utf-8&quot;&gt;</code></td></tr>
-<tr id="L64" class="covered"><td class="number"><a href="#L64">64</a></td><td class="count">57</td><td class="code"><code>            &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;</code></td></tr>
-<tr id="L65" class="covered"><td class="number"><a href="#L65">65</a></td><td class="count">57</td><td class="code"><code>            &lt;title&gt;\(path) · \(escapingHTML(siteTitle))&lt;/title&gt;</code></td></tr>
-<tr id="L66" class="covered"><td class="number"><a href="#L66">66</a></td><td class="count">57</td><td class="code"><code>            &lt;link rel=&quot;stylesheet&quot; href=&quot;\(root)\(SiteStylesheet.fileName)&quot;&gt;</code></td></tr>
-<tr id="L67" class="covered"><td class="number"><a href="#L67">67</a></td><td class="count">57</td><td class="code"><code>            &lt;/head&gt;</code></td></tr>
-<tr id="L68" class="covered"><td class="number"><a href="#L68">68</a></td><td class="count">57</td><td class="code"><code>            &lt;body class=&quot;source-page&quot;&gt;</code></td></tr>
-<tr id="L69" class="covered"><td class="number"><a href="#L69">69</a></td><td class="count">57</td><td class="code"><code>            &lt;header class=&quot;page-header&quot;&gt;</code></td></tr>
-<tr id="L70" class="covered"><td class="number"><a href="#L70">70</a></td><td class="count">57</td><td class="code"><code>            \(SiteHeader(title: siteTitle, currentTab: .coverage, hasTestsPage: hasTestsPage, rootPath: root, run: run).html)</code></td></tr>
-<tr id="L71" class="covered"><td class="number"><a href="#L71">71</a></td><td class="count">57</td><td class="code"><code>            &lt;p class=&quot;path&quot;&gt;\(path)&lt;/p&gt;</code></td></tr>
-<tr id="L72" class="covered"><td class="number"><a href="#L72">72</a></td><td class="count">57</td><td class="code"><code>            \(totalsMarkup)</code></td></tr>
-<tr id="L73" class="covered"><td class="number"><a href="#L73">73</a></td><td class="count">57</td><td class="code"><code>            &lt;/header&gt;</code></td></tr>
-<tr id="L74" class="covered"><td class="number"><a href="#L74">74</a></td><td class="count">57</td><td class="code"><code>            &lt;main&gt;</code></td></tr>
-<tr id="L75" class="covered"><td class="number"><a href="#L75">75</a></td><td class="count">57</td><td class="code"><code>            &lt;table class=&quot;source&quot;&gt;</code></td></tr>
-<tr id="L76" class="covered"><td class="number"><a href="#L76">76</a></td><td class="count">57</td><td class="code"><code>            &lt;tbody&gt;</code></td></tr>
-<tr id="L77" class="covered"><td class="number"><a href="#L77">77</a></td><td class="count">57</td><td class="code"><code>            \(rowsMarkup)</code></td></tr>
-<tr id="L78" class="covered"><td class="number"><a href="#L78">78</a></td><td class="count">57</td><td class="code"><code>            &lt;/tbody&gt;</code></td></tr>
-<tr id="L79" class="covered"><td class="number"><a href="#L79">79</a></td><td class="count">57</td><td class="code"><code>            &lt;/table&gt;</code></td></tr>
-<tr id="L80" class="covered"><td class="number"><a href="#L80">80</a></td><td class="count">57</td><td class="code"><code>            &lt;/main&gt;</code></td></tr>
-<tr id="L81" class="covered"><td class="number"><a href="#L81">81</a></td><td class="count">57</td><td class="code"><code>            \(minimapMarkup)</code></td></tr>
-<tr id="L82" class="covered"><td class="number"><a href="#L82">82</a></td><td class="count">57</td><td class="code"><code>            &lt;script&gt;\(Self.missNavigationScript)&lt;/script&gt;</code></td></tr>
-<tr id="L83" class="covered"><td class="number"><a href="#L83">83</a></td><td class="count">57</td><td class="code"><code>            &lt;/body&gt;</code></td></tr>
-<tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">57</td><td class="code"><code>            &lt;/html&gt;</code></td></tr>
-<tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">57</td><td class="code"><code></code></td></tr>
-<tr id="L86" class="covered"><td class="number"><a href="#L86">86</a></td><td class="count">57</td><td class="code"><code>            &quot;&quot;&quot;</code></td></tr>
-<tr id="L87" class="covered"><td class="number"><a href="#L87">87</a></td><td class="count">57</td><td class="code"><code>    }</code></td></tr>
+<tr id="L56" class="covered"><td class="number"><a href="#L56">56</a></td><td class="count">64</td><td class="code"><code>    public var html: String {</code></td></tr>
+<tr id="L57" class="covered"><td class="number"><a href="#L57">57</a></td><td class="count">64</td><td class="code"><code>        let root = String(repeating: &quot;../&quot;, count: sitePath.split(separator: &quot;/&quot;).count - 1)</code></td></tr>
+<tr id="L58" class="covered"><td class="number"><a href="#L58">58</a></td><td class="count">64</td><td class="code"><code>        let path = escapingHTML(relativePath)</code></td></tr>
+<tr id="L59" class="covered"><td class="number"><a href="#L59">59</a></td><td class="count">64</td><td class="code"><code>        return &quot;&quot;&quot;</code></td></tr>
+<tr id="L60" class="covered"><td class="number"><a href="#L60">60</a></td><td class="count">64</td><td class="code"><code>            &lt;!doctype html&gt;</code></td></tr>
+<tr id="L61" class="covered"><td class="number"><a href="#L61">61</a></td><td class="count">64</td><td class="code"><code>            &lt;html lang=&quot;en&quot;&gt;</code></td></tr>
+<tr id="L62" class="covered"><td class="number"><a href="#L62">62</a></td><td class="count">64</td><td class="code"><code>            &lt;head&gt;</code></td></tr>
+<tr id="L63" class="covered"><td class="number"><a href="#L63">63</a></td><td class="count">64</td><td class="code"><code>            &lt;meta charset=&quot;utf-8&quot;&gt;</code></td></tr>
+<tr id="L64" class="covered"><td class="number"><a href="#L64">64</a></td><td class="count">64</td><td class="code"><code>            &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;</code></td></tr>
+<tr id="L65" class="covered"><td class="number"><a href="#L65">65</a></td><td class="count">64</td><td class="code"><code>            &lt;title&gt;\(path) · \(escapingHTML(siteTitle))&lt;/title&gt;</code></td></tr>
+<tr id="L66" class="covered"><td class="number"><a href="#L66">66</a></td><td class="count">64</td><td class="code"><code>            &lt;link rel=&quot;stylesheet&quot; href=&quot;\(root)\(SiteStylesheet.fileName)&quot;&gt;</code></td></tr>
+<tr id="L67" class="covered"><td class="number"><a href="#L67">67</a></td><td class="count">64</td><td class="code"><code>            &lt;/head&gt;</code></td></tr>
+<tr id="L68" class="covered"><td class="number"><a href="#L68">68</a></td><td class="count">64</td><td class="code"><code>            &lt;body class=&quot;source-page&quot;&gt;</code></td></tr>
+<tr id="L69" class="covered"><td class="number"><a href="#L69">69</a></td><td class="count">64</td><td class="code"><code>            &lt;header class=&quot;page-header&quot;&gt;</code></td></tr>
+<tr id="L70" class="covered"><td class="number"><a href="#L70">70</a></td><td class="count">64</td><td class="code"><code>            \(SiteHeader(title: siteTitle, currentTab: .coverage, hasTestsPage: hasTestsPage, rootPath: root, run: run).html)</code></td></tr>
+<tr id="L71" class="covered"><td class="number"><a href="#L71">71</a></td><td class="count">64</td><td class="code"><code>            &lt;p class=&quot;path&quot;&gt;\(path)&lt;/p&gt;</code></td></tr>
+<tr id="L72" class="covered"><td class="number"><a href="#L72">72</a></td><td class="count">64</td><td class="code"><code>            \(totalsMarkup)</code></td></tr>
+<tr id="L73" class="covered"><td class="number"><a href="#L73">73</a></td><td class="count">64</td><td class="code"><code>            &lt;/header&gt;</code></td></tr>
+<tr id="L74" class="covered"><td class="number"><a href="#L74">74</a></td><td class="count">64</td><td class="code"><code>            &lt;main&gt;</code></td></tr>
+<tr id="L75" class="covered"><td class="number"><a href="#L75">75</a></td><td class="count">64</td><td class="code"><code>            &lt;table class=&quot;source&quot;&gt;</code></td></tr>
+<tr id="L76" class="covered"><td class="number"><a href="#L76">76</a></td><td class="count">64</td><td class="code"><code>            &lt;tbody&gt;</code></td></tr>
+<tr id="L77" class="covered"><td class="number"><a href="#L77">77</a></td><td class="count">64</td><td class="code"><code>            \(rowsMarkup)</code></td></tr>
+<tr id="L78" class="covered"><td class="number"><a href="#L78">78</a></td><td class="count">64</td><td class="code"><code>            &lt;/tbody&gt;</code></td></tr>
+<tr id="L79" class="covered"><td class="number"><a href="#L79">79</a></td><td class="count">64</td><td class="code"><code>            &lt;/table&gt;</code></td></tr>
+<tr id="L80" class="covered"><td class="number"><a href="#L80">80</a></td><td class="count">64</td><td class="code"><code>            &lt;/main&gt;</code></td></tr>
+<tr id="L81" class="covered"><td class="number"><a href="#L81">81</a></td><td class="count">64</td><td class="code"><code>            \(minimapMarkup)</code></td></tr>
+<tr id="L82" class="covered"><td class="number"><a href="#L82">82</a></td><td class="count">64</td><td class="code"><code>            &lt;script&gt;\(Self.missNavigationScript)&lt;/script&gt;</code></td></tr>
+<tr id="L83" class="covered"><td class="number"><a href="#L83">83</a></td><td class="count">64</td><td class="code"><code>            &lt;/body&gt;</code></td></tr>
+<tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">64</td><td class="code"><code>            &lt;/html&gt;</code></td></tr>
+<tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">64</td><td class="code"><code></code></td></tr>
+<tr id="L86" class="covered"><td class="number"><a href="#L86">86</a></td><td class="count">64</td><td class="code"><code>            &quot;&quot;&quot;</code></td></tr>
+<tr id="L87" class="covered"><td class="number"><a href="#L87">87</a></td><td class="count">64</td><td class="code"><code>    }</code></td></tr>
 <tr id="L88" class="plain"><td class="number"><a href="#L88">88</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L89" class="covered"><td class="number"><a href="#L89">89</a></td><td class="count">57</td><td class="code"><code>    private var totalsMarkup: String {</code></td></tr>
-<tr id="L90" class="covered"><td class="number"><a href="#L90">90</a></td><td class="count">57</td><td class="code"><code>        let summary = LineSummary(lines: coverage)</code></td></tr>
+<tr id="L89" class="covered"><td class="number"><a href="#L89">89</a></td><td class="count">64</td><td class="code"><code>    private var totalsMarkup: String {</code></td></tr>
+<tr id="L90" class="covered"><td class="number"><a href="#L90">90</a></td><td class="count">64</td><td class="code"><code>        let summary = LineSummary(lines: coverage)</code></td></tr>
 <tr id="L91" class="covered"><td class="number"><a href="#L91">91</a></td><td class="count">170</td><td class="code"><code>        let missed = coverage.count { $0.state == .missed }</code></td></tr>
 <tr id="L92" class="covered"><td class="number"><a href="#L92">92</a></td><td class="count">170</td><td class="code"><code>        let partly = coverage.count { $0.state == .partlyCovered }</code></td></tr>
-<tr id="L93" class="covered"><td class="number"><a href="#L93">93</a></td><td class="count">57</td><td class="code"><code>        return &quot;&quot;&quot;</code></td></tr>
-<tr id="L94" class="covered"><td class="number"><a href="#L94">94</a></td><td class="count">57</td><td class="code"><code>            &lt;p class=&quot;totals&quot;&gt;&lt;span class=&quot;percent \(summary.tier.rawValue)&quot;&gt;\</code></td></tr>
-<tr id="L95" class="covered"><td class="number"><a href="#L95">95</a></td><td class="count">57</td><td class="code"><code>            \(summary.percentText)&lt;/span&gt; \(groupingDigits(summary.covered)) of \</code></td></tr>
-<tr id="L96" class="covered"><td class="number"><a href="#L96">96</a></td><td class="count">57</td><td class="code"><code>            \(groupingDigits(summary.count)) lines · \(groupingDigits(missed)) missed · \</code></td></tr>
-<tr id="L97" class="covered"><td class="number"><a href="#L97">97</a></td><td class="count">57</td><td class="code"><code>            \(groupingDigits(partly)) partly covered&lt;/p&gt;</code></td></tr>
-<tr id="L98" class="covered"><td class="number"><a href="#L98">98</a></td><td class="count">57</td><td class="code"><code>            &quot;&quot;&quot;</code></td></tr>
-<tr id="L99" class="covered"><td class="number"><a href="#L99">99</a></td><td class="count">57</td><td class="code"><code>    }</code></td></tr>
+<tr id="L93" class="covered"><td class="number"><a href="#L93">93</a></td><td class="count">64</td><td class="code"><code>        return &quot;&quot;&quot;</code></td></tr>
+<tr id="L94" class="covered"><td class="number"><a href="#L94">94</a></td><td class="count">64</td><td class="code"><code>            &lt;p class=&quot;totals&quot;&gt;&lt;span class=&quot;percent \(summary.tier.rawValue)&quot;&gt;\</code></td></tr>
+<tr id="L95" class="covered"><td class="number"><a href="#L95">95</a></td><td class="count">64</td><td class="code"><code>            \(summary.percentText)&lt;/span&gt; \(groupingDigits(summary.covered)) of \</code></td></tr>
+<tr id="L96" class="covered"><td class="number"><a href="#L96">96</a></td><td class="count">64</td><td class="code"><code>            \(groupingDigits(summary.count)) lines · \(groupingDigits(missed)) missed · \</code></td></tr>
+<tr id="L97" class="covered"><td class="number"><a href="#L97">97</a></td><td class="count">64</td><td class="code"><code>            \(groupingDigits(partly)) partly covered&lt;/p&gt;</code></td></tr>
+<tr id="L98" class="covered"><td class="number"><a href="#L98">98</a></td><td class="count">64</td><td class="code"><code>            &quot;&quot;&quot;</code></td></tr>
+<tr id="L99" class="covered"><td class="number"><a href="#L99">99</a></td><td class="count">64</td><td class="code"><code>    }</code></td></tr>
 <tr id="L100" class="plain"><td class="number"><a href="#L100">100</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L101" class="covered"><td class="number"><a href="#L101">101</a></td><td class="count">57</td><td class="code"><code>    private var rowsMarkup: String {</code></td></tr>
+<tr id="L101" class="covered"><td class="number"><a href="#L101">101</a></td><td class="count">64</td><td class="code"><code>    private var rowsMarkup: String {</code></td></tr>
 <tr id="L102" class="covered"><td class="number"><a href="#L102">102</a></td><td class="count">174</td><td class="code"><code>        sourceLines.indices.map { index in</code></td></tr>
 <tr id="L103" class="covered"><td class="number"><a href="#L103">103</a></td><td class="count">174</td><td class="code"><code>            let line = lineCoverage(at: index)</code></td></tr>
 <tr id="L104" class="covered"><td class="number"><a href="#L104">104</a></td><td class="count">174</td><td class="code"><code>            let number = index + 1</code></td></tr>
@@ -127,7 +127,7 @@
 <tr id="L109" class="covered"><td class="number"><a href="#L109">109</a></td><td class="count">174</td><td class="code"><code>                &lt;td class=&quot;code&quot;&gt;&lt;code&gt;\(Self.codeMarkup(sourceLines[index], missedSpans: line.missedSpans))&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;</code></td></tr>
 <tr id="L110" class="covered"><td class="number"><a href="#L110">110</a></td><td class="count">174</td><td class="code"><code>                &quot;&quot;&quot;</code></td></tr>
 <tr id="L111" class="covered"><td class="number"><a href="#L111">111</a></td><td class="count">174</td><td class="code"><code>        }.joined(separator: &quot;\n&quot;)</code></td></tr>
-<tr id="L112" class="covered"><td class="number"><a href="#L112">112</a></td><td class="count">57</td><td class="code"><code>    }</code></td></tr>
+<tr id="L112" class="covered"><td class="number"><a href="#L112">112</a></td><td class="count">64</td><td class="code"><code>    }</code></td></tr>
 <tr id="L113" class="plain"><td class="number"><a href="#L113">113</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L114" class="covered"><td class="number"><a href="#L114">114</a></td><td class="count">383</td><td class="code"><code>    private func lineCoverage(at index: Int) -&gt; LineCoverage {</code></td></tr>
 <tr id="L115" class="covered"><td class="number"><a href="#L115">115</a></td><td class="count">383</td><td class="code"><code>        index &lt; coverage.count ? coverage[index] : LineCoverage(state: .notCode, count: nil)</code></td></tr>
@@ -135,11 +135,11 @@
 <tr id="L117" class="plain"><td class="number"><a href="#L117">117</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L118" class="plain"><td class="number"><a href="#L118">118</a></td><td class="count"></td><td class="code"><code>    /// A mark down the right edge for each run of missed or partly covered lines, placed</code></td></tr>
 <tr id="L119" class="plain"><td class="number"><a href="#L119">119</a></td><td class="count"></td><td class="code"><code>    /// and sized by where the run sits in the file; red if any line in it never ran.</code></td></tr>
-<tr id="L120" class="covered"><td class="number"><a href="#L120">120</a></td><td class="count">57</td><td class="code"><code>    private var minimapMarkup: String {</code></td></tr>
-<tr id="L121" class="covered"><td class="number"><a href="#L121">121</a></td><td class="count">57</td><td class="code"><code>        let total = sourceLines.count</code></td></tr>
-<tr id="L122" class="covered"><td class="number"><a href="#L122">122</a></td><td class="count">57</td><td class="code"><code>        var marks: [String] = []</code></td></tr>
-<tr id="L123" class="covered"><td class="number"><a href="#L123">123</a></td><td class="count">57</td><td class="code"><code>        var index = 0</code></td></tr>
-<tr id="L124" class="covered"><td class="number"><a href="#L124">124</a></td><td class="count">221</td><td class="code"><code>        while index &lt; total {</code></td></tr>
+<tr id="L120" class="covered"><td class="number"><a href="#L120">120</a></td><td class="count">64</td><td class="code"><code>    private var minimapMarkup: String {</code></td></tr>
+<tr id="L121" class="covered"><td class="number"><a href="#L121">121</a></td><td class="count">64</td><td class="code"><code>        let total = sourceLines.count</code></td></tr>
+<tr id="L122" class="covered"><td class="number"><a href="#L122">122</a></td><td class="count">64</td><td class="code"><code>        var marks: [String] = []</code></td></tr>
+<tr id="L123" class="covered"><td class="number"><a href="#L123">123</a></td><td class="count">64</td><td class="code"><code>        var index = 0</code></td></tr>
+<tr id="L124" class="covered"><td class="number"><a href="#L124">124</a></td><td class="count">228</td><td class="code"><code>        while index &lt; total {</code></td></tr>
 <tr id="L125" class="covered"><td class="number"><a href="#L125">125</a></td><td class="count">164</td><td class="code"><code>            let start = index</code></td></tr>
 <tr id="L126" class="covered"><td class="number"><a href="#L126">126</a></td><td class="count">164</td><td class="code"><code>            var isAnyLineMissed = false</code></td></tr>
 <tr id="L127" class="covered"><td class="number"><a href="#L127">127</a></td><td class="count">188</td><td class="code"><code>            while index &lt; total, lineCoverage(at: index).isMiss {</code></td></tr>
@@ -156,10 +156,10 @@
 <tr id="L138" class="covered"><td class="number"><a href="#L138">138</a></td><td class="count">14</td><td class="code"><code>            let state = isAnyLineMissed ? &quot;missed&quot; : &quot;partly&quot;</code></td></tr>
 <tr id="L139" class="covered"><td class="number"><a href="#L139">139</a></td><td class="count">14</td><td class="code"><code>            marks.append(</code></td></tr>
 <tr id="L140" class="covered"><td class="number"><a href="#L140">140</a></td><td class="count">14</td><td class="code"><code>                ##&quot;&lt;a class=&quot;mark \##(state)&quot; href=&quot;#L\##(start + 1)&quot; style=&quot;\##(position)&quot;&gt;&lt;/a&gt;&quot;##)</code></td></tr>
-<tr id="L141" class="covered"><td class="number"><a href="#L141">141</a></td><td class="count">57</td><td class="code"><code>        }</code></td></tr>
-<tr id="L142" class="covered"><td class="number"><a href="#L142">142</a></td><td class="count">57</td><td class="code"><code>        guard !marks.isEmpty else { return &quot;&quot; }</code></td></tr>
+<tr id="L141" class="covered"><td class="number"><a href="#L141">141</a></td><td class="count">64</td><td class="code"><code>        }</code></td></tr>
+<tr id="L142" class="covered"><td class="number"><a href="#L142">142</a></td><td class="count">64</td><td class="code"><code>        guard !marks.isEmpty else { return &quot;&quot; }</code></td></tr>
 <tr id="L143" class="covered"><td class="number"><a href="#L143">143</a></td><td class="count">12</td><td class="code"><code>        return #&quot;&lt;nav class=&quot;minimap&quot; aria-label=&quot;Missed lines&quot;&gt;&quot;# + marks.joined() + &quot;&lt;/nav&gt;&quot;</code></td></tr>
-<tr id="L144" class="covered"><td class="number"><a href="#L144">144</a></td><td class="count">57</td><td class="code"><code>    }</code></td></tr>
+<tr id="L144" class="covered"><td class="number"><a href="#L144">144</a></td><td class="count">64</td><td class="code"><code>    }</code></td></tr>
 <tr id="L145" class="plain"><td class="number"><a href="#L145">145</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L146" class="plain"><td class="number"><a href="#L146">146</a></td><td class="count"></td><td class="code"><code>    /// Measures the sticky header so linked lines land below it, and makes `n` and `p`</code></td></tr>
 <tr id="L147" class="plain"><td class="number"><a href="#L147">147</a></td><td class="count"></td><td class="code"><code>    /// scroll to the next and previous run of misses. Without scripts the page still</code></td></tr>

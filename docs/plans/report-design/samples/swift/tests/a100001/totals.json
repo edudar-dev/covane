@@ -4,8 +4,8 @@
   "formatVersion" : 1,
   "hasTestsPage" : true,
   "lines" : {
-    "covered" : 142,
-    "total" : 142
+    "covered" : 146,
+    "total" : 146
   },
   "modules" : [
     {
@@ -15,30 +15,50 @@
             "covered" : 51,
             "total" : 51
           },
-          "path" : "CovaneCore/BaselineComparison.swift"
+          "path" : "CovaneCore/BaselineComparison.swift",
+          "regions" : {
+            "covered" : 33,
+            "total" : 34
+          }
         },
         {
           "lines" : {
             "covered" : 52,
             "total" : 52
           },
-          "path" : "CovaneCore/BranchCoverage.swift"
+          "path" : "CovaneCore/BranchCoverage.swift",
+          "regions" : {
+            "covered" : 39,
+            "total" : 40
+          }
         },
         {
           "lines" : {
-            "covered" : 39,
-            "total" : 39
+            "covered" : 43,
+            "total" : 43
           },
-          "path" : "CovaneCore/CoverageExport.swift"
+          "path" : "CovaneCore/CoverageExport.swift",
+          "regions" : {
+            "covered" : 28,
+            "total" : 28
+          }
         }
       ],
       "lines" : {
-        "covered" : 142,
-        "total" : 142
+        "covered" : 146,
+        "total" : 146
       },
-      "name" : "CovaneCore"
+      "name" : "CovaneCore",
+      "regions" : {
+        "covered" : 100,
+        "total" : 102
+      }
     }
   ],
+  "regions" : {
+    "covered" : 100,
+    "total" : 102
+  },
   "subject" : "First sample snapshot",
   "testGroups" : [
     {

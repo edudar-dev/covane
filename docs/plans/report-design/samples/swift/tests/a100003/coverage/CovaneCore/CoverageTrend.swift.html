@@ -44,8 +44,8 @@
 <tr id="L26" class="plain"><td class="number"><a href="#L26">26</a></td><td class="count"></td><td class="code"><code>        let title: String</code></td></tr>
 <tr id="L27" class="plain"><td class="number"><a href="#L27">27</a></td><td class="count"></td><td class="code"><code>        let count: @Sendable (RunTotals) -&gt; RunTotals.Lines?</code></td></tr>
 <tr id="L28" class="plain"><td class="number"><a href="#L28">28</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L29" class="covered"><td class="number"><a href="#L29">29</a></td><td class="count">395</td><td class="code"><code>        static let lines = Metric(name: &quot;lines&quot;, title: &quot;Lines&quot;, count: { $0.lines })</code></td></tr>
-<tr id="L30" class="covered"><td class="number"><a href="#L30">30</a></td><td class="count">365</td><td class="code"><code>        static let branches = Metric(name: &quot;branches&quot;, title: &quot;Branches&quot;, count: { $0.branches })</code></td></tr>
+<tr id="L29" class="covered"><td class="number"><a href="#L29">29</a></td><td class="count">400</td><td class="code"><code>        static let lines = Metric(name: &quot;lines&quot;, title: &quot;Lines&quot;, count: { $0.lines })</code></td></tr>
+<tr id="L30" class="covered"><td class="number"><a href="#L30">30</a></td><td class="count">366</td><td class="code"><code>        static let branches = Metric(name: &quot;branches&quot;, title: &quot;Branches&quot;, count: { $0.branches })</code></td></tr>
 <tr id="L31" class="plain"><td class="number"><a href="#L31">31</a></td><td class="count"></td><td class="code"><code>        static let conditions = Metric(</code></td></tr>
 <tr id="L32" class="covered"><td class="number"><a href="#L32">32</a></td><td class="count">366</td><td class="code"><code>            name: &quot;conditions&quot;, title: &quot;Conditions&quot;, count: { $0.conditions })</code></td></tr>
 <tr id="L33" class="plain"><td class="number"><a href="#L33">33</a></td><td class="count"></td><td class="code"><code>    }</code></td></tr>
@@ -76,33 +76,33 @@
 <tr id="L58" class="covered"><td class="number"><a href="#L58">58</a></td><td class="count">509</td><td class="code"><code>                    ? plotWidth / 2 : Double(index) / Double(runCount - 1) * plotWidth)</code></td></tr>
 <tr id="L59" class="covered"><td class="number"><a href="#L59">59</a></td><td class="count">509</td><td class="code"><code>        }</code></td></tr>
 <tr id="L60" class="plain"><td class="number"><a href="#L60">60</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L61" class="covered"><td class="number"><a href="#L61">61</a></td><td class="count">590</td><td class="code"><code>        func y(of fraction: Double) -&gt; Double {</code></td></tr>
-<tr id="L62" class="covered"><td class="number"><a href="#L62">62</a></td><td class="count">590</td><td class="code"><code>            CoverageTrend.padding</code></td></tr>
-<tr id="L63" class="covered"><td class="number"><a href="#L63">63</a></td><td class="count">590</td><td class="code"><code>                + (axis.upperBound - fraction) / (axis.upperBound - axis.lowerBound)</code></td></tr>
-<tr id="L64" class="covered"><td class="number"><a href="#L64">64</a></td><td class="count">590</td><td class="code"><code>                * (height - CoverageTrend.padding * 2)</code></td></tr>
-<tr id="L65" class="covered"><td class="number"><a href="#L65">65</a></td><td class="count">590</td><td class="code"><code>        }</code></td></tr>
+<tr id="L61" class="covered"><td class="number"><a href="#L61">61</a></td><td class="count">591</td><td class="code"><code>        func y(of fraction: Double) -&gt; Double {</code></td></tr>
+<tr id="L62" class="covered"><td class="number"><a href="#L62">62</a></td><td class="count">591</td><td class="code"><code>            CoverageTrend.padding</code></td></tr>
+<tr id="L63" class="covered"><td class="number"><a href="#L63">63</a></td><td class="count">591</td><td class="code"><code>                + (axis.upperBound - fraction) / (axis.upperBound - axis.lowerBound)</code></td></tr>
+<tr id="L64" class="covered"><td class="number"><a href="#L64">64</a></td><td class="count">591</td><td class="code"><code>                * (height - CoverageTrend.padding * 2)</code></td></tr>
+<tr id="L65" class="covered"><td class="number"><a href="#L65">65</a></td><td class="count">591</td><td class="code"><code>        }</code></td></tr>
 <tr id="L66" class="plain"><td class="number"><a href="#L66">66</a></td><td class="count"></td><td class="code"><code>    }</code></td></tr>
 <tr id="L67" class="plain"><td class="number"><a href="#L67">67</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L68" class="plain"><td class="number"><a href="#L68">68</a></td><td class="count"></td><td class="code"><code>    /// Accepts runs in any order; points are ordered by date, then commit.</code></td></tr>
-<tr id="L69" class="covered"><td class="number"><a href="#L69">69</a></td><td class="count">87</td><td class="code"><code>    public init(runs: [RunTotals]) {</code></td></tr>
+<tr id="L69" class="covered"><td class="number"><a href="#L69">69</a></td><td class="count">91</td><td class="code"><code>    public init(runs: [RunTotals]) {</code></td></tr>
 <tr id="L70" class="covered"><td class="number"><a href="#L70">70</a></td><td class="count">348</td><td class="code"><code>        self.runs = runs.sorted { ($0.date, $0.commit ?? &quot;&quot;) &lt; ($1.date, $1.commit ?? &quot;&quot;) }</code></td></tr>
-<tr id="L71" class="covered"><td class="number"><a href="#L71">71</a></td><td class="count">87</td><td class="code"><code>    }</code></td></tr>
+<tr id="L71" class="covered"><td class="number"><a href="#L71">71</a></td><td class="count">91</td><td class="code"><code>    }</code></td></tr>
 <tr id="L72" class="plain"><td class="number"><a href="#L72">72</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L73" class="plain"><td class="number"><a href="#L73">73</a></td><td class="count"></td><td class="code"><code>    /// A compact line-only chart; empty when no runs were supplied.</code></td></tr>
-<tr id="L74" class="covered"><td class="number"><a href="#L74">74</a></td><td class="count">49</td><td class="code"><code>    public var sparkline: String {</code></td></tr>
-<tr id="L75" class="covered"><td class="number"><a href="#L75">75</a></td><td class="count">49</td><td class="code"><code>        guard !runs.isEmpty else { return &quot;&quot; }</code></td></tr>
-<tr id="L76" class="covered"><td class="number"><a href="#L76">76</a></td><td class="count">23</td><td class="code"><code>        let plot = plot(width: Self.sparklineWidth, height: Self.sparklineHeight)</code></td></tr>
-<tr id="L77" class="covered"><td class="number"><a href="#L77">77</a></td><td class="count">23</td><td class="code"><code>        let segments = segments(of: .lines, in: plot)</code></td></tr>
-<tr id="L78" class="covered"><td class="number"><a href="#L78">78</a></td><td class="count">23</td><td class="code"><code>        let loneDots = segments.filter { $0.count == 1 }.joined().map { point in</code></td></tr>
+<tr id="L74" class="covered"><td class="number"><a href="#L74">74</a></td><td class="count">53</td><td class="code"><code>    public var sparkline: String {</code></td></tr>
+<tr id="L75" class="covered"><td class="number"><a href="#L75">75</a></td><td class="count">53</td><td class="code"><code>        guard !runs.isEmpty else { return &quot;&quot; }</code></td></tr>
+<tr id="L76" class="covered"><td class="number"><a href="#L76">76</a></td><td class="count">27</td><td class="code"><code>        let plot = plot(width: Self.sparklineWidth, height: Self.sparklineHeight)</code></td></tr>
+<tr id="L77" class="covered"><td class="number"><a href="#L77">77</a></td><td class="count">27</td><td class="code"><code>        let segments = segments(of: .lines, in: plot)</code></td></tr>
+<tr id="L78" class="covered"><td class="number"><a href="#L78">78</a></td><td class="count">27</td><td class="code"><code>        let loneDots = segments.filter { $0.count == 1 }.joined().map { point in</code></td></tr>
 <tr id="L79" class="covered"><td class="number"><a href="#L79">79</a></td><td class="count">17</td><td class="code"><code>            #&quot;&lt;circle class=&quot;trend-lines&quot; cx=&quot;\#(Self.number(point.x))&quot; cy=&quot;\#(Self.number(point.y))&quot; r=&quot;\#(Self.pointRadius)&quot;/&gt;&quot;#</code></td></tr>
 <tr id="L80" class="covered"><td class="number"><a href="#L80">80</a></td><td class="count">17</td><td class="code"><code>        }</code></td></tr>
-<tr id="L81" class="partly"><td class="number"><a href="#L81">81</a></td><td class="count">23</td><td class="code"><code>        let missing = unavailableRuns.map <span class="unrun">{ index, run in</span></code></td></tr>
+<tr id="L81" class="partly"><td class="number"><a href="#L81">81</a></td><td class="count">27</td><td class="code"><code>        let missing = unavailableRuns.map <span class="unrun">{ index, run in</span></code></td></tr>
 <tr id="L82" class="missed"><td class="number"><a href="#L82">82</a></td><td class="count">0</td><td class="code"><code>            #&quot;&lt;circle class=&quot;trend-unavailable&quot; cx=&quot;\#(Self.number(plot.x(ofRun: index)))&quot; cy=&quot;\#(Self.number(plot.height - Self.padding))&quot; r=&quot;\#(Self.unavailableRadius)&quot;&gt;&lt;title&gt;\#(escapingHTML(Self.label(of: run))) · No coverage data&lt;/title&gt;&lt;/circle&gt;&quot;#</code></td></tr>
 <tr id="L83" class="missed"><td class="number"><a href="#L83">83</a></td><td class="count">0</td><td class="code"><code>        }</code></td></tr>
-<tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">23</td><td class="code"><code>        return svg(</code></td></tr>
-<tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">23</td><td class="code"><code>            plot, attributes: #&quot;role=&quot;img&quot;&quot;#,</code></td></tr>
-<tr id="L86" class="covered"><td class="number"><a href="#L86">86</a></td><td class="count">23</td><td class="code"><code>            contents: Self.polylines(segments, of: .lines) + loneDots.joined() + missing.joined())</code></td></tr>
-<tr id="L87" class="covered"><td class="number"><a href="#L87">87</a></td><td class="count">49</td><td class="code"><code>    }</code></td></tr>
+<tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">27</td><td class="code"><code>        return svg(</code></td></tr>
+<tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">27</td><td class="code"><code>            plot, attributes: #&quot;role=&quot;img&quot;&quot;#,</code></td></tr>
+<tr id="L86" class="covered"><td class="number"><a href="#L86">86</a></td><td class="count">27</td><td class="code"><code>            contents: Self.polylines(segments, of: .lines) + loneDots.joined() + missing.joined())</code></td></tr>
+<tr id="L87" class="covered"><td class="number"><a href="#L87">87</a></td><td class="count">53</td><td class="code"><code>    }</code></td></tr>
 <tr id="L88" class="plain"><td class="number"><a href="#L88">88</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L89" class="plain"><td class="number"><a href="#L89">89</a></td><td class="count"></td><td class="code"><code>    /// Lines and any recorded branch/condition series, with percentage and commit axes,</code></td></tr>
 <tr id="L90" class="plain"><td class="number"><a href="#L90">90</a></td><td class="count"></td><td class="code"><code>    /// a marker on every recorded value and no-data markers; empty when no runs were</code></td></tr>
@@ -143,64 +143,64 @@
 <tr id="L125" class="covered"><td class="number"><a href="#L125">125</a></td><td class="count">42</td><td class="code"><code>        min(naturalWidth, Self.widestChartWidth)</code></td></tr>
 <tr id="L126" class="covered"><td class="number"><a href="#L126">126</a></td><td class="count">42</td><td class="code"><code>    }</code></td></tr>
 <tr id="L127" class="plain"><td class="number"><a href="#L127">127</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L128" class="covered"><td class="number"><a href="#L128">128</a></td><td class="count">65</td><td class="code"><code>    private var unavailableRuns: [(index: Int, run: RunTotals)] {</code></td></tr>
-<tr id="L129" class="covered"><td class="number"><a href="#L129">129</a></td><td class="count">406</td><td class="code"><code>        runs.enumerated().filter { $0.element.unavailable != nil }.map { ($0.offset, $0.element) }</code></td></tr>
-<tr id="L130" class="covered"><td class="number"><a href="#L130">130</a></td><td class="count">65</td><td class="code"><code>    }</code></td></tr>
+<tr id="L128" class="covered"><td class="number"><a href="#L128">128</a></td><td class="count">69</td><td class="code"><code>    private var unavailableRuns: [(index: Int, run: RunTotals)] {</code></td></tr>
+<tr id="L129" class="covered"><td class="number"><a href="#L129">129</a></td><td class="count">410</td><td class="code"><code>        runs.enumerated().filter { $0.element.unavailable != nil }.map { ($0.offset, $0.element) }</code></td></tr>
+<tr id="L130" class="covered"><td class="number"><a href="#L130">130</a></td><td class="count">69</td><td class="code"><code>    }</code></td></tr>
 <tr id="L131" class="plain"><td class="number"><a href="#L131">131</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L132" class="plain"><td class="number"><a href="#L132">132</a></td><td class="count"></td><td class="code"><code>    /// Fractions covered that every series plots, widened to the minimum span and kept</code></td></tr>
 <tr id="L133" class="plain"><td class="number"><a href="#L133">133</a></td><td class="count"></td><td class="code"><code>    /// inside 0...1.</code></td></tr>
-<tr id="L134" class="covered"><td class="number"><a href="#L134">134</a></td><td class="count">107</td><td class="code"><code>    private var axis: ClosedRange&lt;Double&gt;? {</code></td></tr>
-<tr id="L135" class="covered"><td class="number"><a href="#L135">135</a></td><td class="count">107</td><td class="code"><code>        var fractions: [Double] = []</code></td></tr>
-<tr id="L136" class="covered"><td class="number"><a href="#L136">136</a></td><td class="count">762</td><td class="code"><code>        for run in runs where run.unavailable == nil {</code></td></tr>
-<tr id="L137" class="covered"><td class="number"><a href="#L137">137</a></td><td class="count">2280</td><td class="code"><code>            for count in [run.lines, run.branches, run.conditions] {</code></td></tr>
-<tr id="L138" class="covered"><td class="number"><a href="#L138">138</a></td><td class="count">2280</td><td class="code"><code>                guard let count, count.total &gt; 0 else { continue }</code></td></tr>
-<tr id="L139" class="covered"><td class="number"><a href="#L139">139</a></td><td class="count">770</td><td class="code"><code>                fractions.append(Self.fraction(count))</code></td></tr>
-<tr id="L140" class="covered"><td class="number"><a href="#L140">140</a></td><td class="count">770</td><td class="code"><code>            }</code></td></tr>
-<tr id="L141" class="covered"><td class="number"><a href="#L141">141</a></td><td class="count">762</td><td class="code"><code>        }</code></td></tr>
-<tr id="L142" class="covered"><td class="number"><a href="#L142">142</a></td><td class="count">107</td><td class="code"><code>        guard let low = fractions.min(), let high = fractions.max() else { return nil }</code></td></tr>
+<tr id="L134" class="covered"><td class="number"><a href="#L134">134</a></td><td class="count">111</td><td class="code"><code>    private var axis: ClosedRange&lt;Double&gt;? {</code></td></tr>
+<tr id="L135" class="covered"><td class="number"><a href="#L135">135</a></td><td class="count">111</td><td class="code"><code>        var fractions: [Double] = []</code></td></tr>
+<tr id="L136" class="covered"><td class="number"><a href="#L136">136</a></td><td class="count">766</td><td class="code"><code>        for run in runs where run.unavailable == nil {</code></td></tr>
+<tr id="L137" class="covered"><td class="number"><a href="#L137">137</a></td><td class="count">2298</td><td class="code"><code>            for count in [run.lines, run.branches, run.conditions] {</code></td></tr>
+<tr id="L138" class="covered"><td class="number"><a href="#L138">138</a></td><td class="count">2298</td><td class="code"><code>                guard let count, count.total &gt; 0 else { continue }</code></td></tr>
+<tr id="L139" class="covered"><td class="number"><a href="#L139">139</a></td><td class="count">774</td><td class="code"><code>                fractions.append(Self.fraction(count))</code></td></tr>
+<tr id="L140" class="covered"><td class="number"><a href="#L140">140</a></td><td class="count">774</td><td class="code"><code>            }</code></td></tr>
+<tr id="L141" class="covered"><td class="number"><a href="#L141">141</a></td><td class="count">766</td><td class="code"><code>        }</code></td></tr>
+<tr id="L142" class="covered"><td class="number"><a href="#L142">142</a></td><td class="count">111</td><td class="code"><code>        guard let low = fractions.min(), let high = fractions.max() else { return nil }</code></td></tr>
 <tr id="L143" class="covered"><td class="number"><a href="#L143">143</a></td><td class="count">87</td><td class="code"><code>        let extra = max(0, Self.minimumSpan - (high - low)) / 2</code></td></tr>
 <tr id="L144" class="covered"><td class="number"><a href="#L144">144</a></td><td class="count">87</td><td class="code"><code>        let upper = min(1, high + extra)</code></td></tr>
 <tr id="L145" class="covered"><td class="number"><a href="#L145">145</a></td><td class="count">87</td><td class="code"><code>        let lower = max(0, min(low - extra, upper - Self.minimumSpan))</code></td></tr>
 <tr id="L146" class="covered"><td class="number"><a href="#L146">146</a></td><td class="count">87</td><td class="code"><code>        return lower...upper</code></td></tr>
-<tr id="L147" class="covered"><td class="number"><a href="#L147">147</a></td><td class="count">107</td><td class="code"><code>    }</code></td></tr>
+<tr id="L147" class="covered"><td class="number"><a href="#L147">147</a></td><td class="count">111</td><td class="code"><code>    }</code></td></tr>
 <tr id="L148" class="plain"><td class="number"><a href="#L148">148</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L149" class="covered"><td class="number"><a href="#L149">149</a></td><td class="count">65</td><td class="code"><code>    private func plot(width: Double, height: Double) -&gt; Plot {</code></td></tr>
-<tr id="L150" class="covered"><td class="number"><a href="#L150">150</a></td><td class="count">65</td><td class="code"><code>        Plot(width: width, height: height, runCount: runs.count, axis: axis ?? 0...1)</code></td></tr>
-<tr id="L151" class="covered"><td class="number"><a href="#L151">151</a></td><td class="count">65</td><td class="code"><code>    }</code></td></tr>
+<tr id="L149" class="covered"><td class="number"><a href="#L149">149</a></td><td class="count">69</td><td class="code"><code>    private func plot(width: Double, height: Double) -&gt; Plot {</code></td></tr>
+<tr id="L150" class="covered"><td class="number"><a href="#L150">150</a></td><td class="count">69</td><td class="code"><code>        Plot(width: width, height: height, runCount: runs.count, axis: axis ?? 0...1)</code></td></tr>
+<tr id="L151" class="covered"><td class="number"><a href="#L151">151</a></td><td class="count">69</td><td class="code"><code>    }</code></td></tr>
 <tr id="L152" class="plain"><td class="number"><a href="#L152">152</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L153" class="plain"><td class="number"><a href="#L153">153</a></td><td class="count"></td><td class="code"><code>    /// The metric's points, split wherever a run lacks it.</code></td></tr>
-<tr id="L154" class="covered"><td class="number"><a href="#L154">154</a></td><td class="count">149</td><td class="code"><code>    private func segments(of metric: Metric, in plot: Plot) -&gt; [[Point]] {</code></td></tr>
-<tr id="L155" class="covered"><td class="number"><a href="#L155">155</a></td><td class="count">149</td><td class="code"><code>        var segments: [[Point]] = []</code></td></tr>
-<tr id="L156" class="covered"><td class="number"><a href="#L156">156</a></td><td class="count">149</td><td class="code"><code>        var points: [Point] = []</code></td></tr>
-<tr id="L157" class="covered"><td class="number"><a href="#L157">157</a></td><td class="count">1158</td><td class="code"><code>        for (index, run) in runs.enumerated() {</code></td></tr>
-<tr id="L158" class="covered"><td class="number"><a href="#L158">158</a></td><td class="count">1158</td><td class="code"><code>            if run.unavailable == nil, let count = metric.count(run), count.total &gt; 0 {</code></td></tr>
+<tr id="L154" class="covered"><td class="number"><a href="#L154">154</a></td><td class="count">153</td><td class="code"><code>    private func segments(of metric: Metric, in plot: Plot) -&gt; [[Point]] {</code></td></tr>
+<tr id="L155" class="covered"><td class="number"><a href="#L155">155</a></td><td class="count">153</td><td class="code"><code>        var segments: [[Point]] = []</code></td></tr>
+<tr id="L156" class="covered"><td class="number"><a href="#L156">156</a></td><td class="count">153</td><td class="code"><code>        var points: [Point] = []</code></td></tr>
+<tr id="L157" class="covered"><td class="number"><a href="#L157">157</a></td><td class="count">1162</td><td class="code"><code>        for (index, run) in runs.enumerated() {</code></td></tr>
+<tr id="L158" class="covered"><td class="number"><a href="#L158">158</a></td><td class="count">1162</td><td class="code"><code>            if run.unavailable == nil, let count = metric.count(run), count.total &gt; 0 {</code></td></tr>
 <tr id="L159" class="covered"><td class="number"><a href="#L159">159</a></td><td class="count">399</td><td class="code"><code>                points.append(</code></td></tr>
 <tr id="L160" class="covered"><td class="number"><a href="#L160">160</a></td><td class="count">399</td><td class="code"><code>                    Point(</code></td></tr>
 <tr id="L161" class="covered"><td class="number"><a href="#L161">161</a></td><td class="count">399</td><td class="code"><code>                        run: run, count: count, x: plot.x(ofRun: index),</code></td></tr>
 <tr id="L162" class="covered"><td class="number"><a href="#L162">162</a></td><td class="count">399</td><td class="code"><code>                        y: plot.y(of: Self.fraction(count))))</code></td></tr>
-<tr id="L163" class="covered"><td class="number"><a href="#L163">163</a></td><td class="count">759</td><td class="code"><code>            } else if !points.isEmpty {</code></td></tr>
+<tr id="L163" class="covered"><td class="number"><a href="#L163">163</a></td><td class="count">763</td><td class="code"><code>            } else if !points.isEmpty {</code></td></tr>
 <tr id="L164" class="covered"><td class="number"><a href="#L164">164</a></td><td class="count">6</td><td class="code"><code>                segments.append(points)</code></td></tr>
 <tr id="L165" class="covered"><td class="number"><a href="#L165">165</a></td><td class="count">6</td><td class="code"><code>                points = []</code></td></tr>
 <tr id="L166" class="covered"><td class="number"><a href="#L166">166</a></td><td class="count">6</td><td class="code"><code>            }</code></td></tr>
-<tr id="L167" class="covered"><td class="number"><a href="#L167">167</a></td><td class="count">1158</td><td class="code"><code>        }</code></td></tr>
-<tr id="L168" class="covered"><td class="number"><a href="#L168">168</a></td><td class="count">149</td><td class="code"><code>        if !points.isEmpty { segments.append(points) }</code></td></tr>
-<tr id="L169" class="covered"><td class="number"><a href="#L169">169</a></td><td class="count">149</td><td class="code"><code>        return segments</code></td></tr>
-<tr id="L170" class="covered"><td class="number"><a href="#L170">170</a></td><td class="count">149</td><td class="code"><code>    }</code></td></tr>
+<tr id="L167" class="covered"><td class="number"><a href="#L167">167</a></td><td class="count">1162</td><td class="code"><code>        }</code></td></tr>
+<tr id="L168" class="covered"><td class="number"><a href="#L168">168</a></td><td class="count">153</td><td class="code"><code>        if !points.isEmpty { segments.append(points) }</code></td></tr>
+<tr id="L169" class="covered"><td class="number"><a href="#L169">169</a></td><td class="count">153</td><td class="code"><code>        return segments</code></td></tr>
+<tr id="L170" class="covered"><td class="number"><a href="#L170">170</a></td><td class="count">153</td><td class="code"><code>    }</code></td></tr>
 <tr id="L171" class="plain"><td class="number"><a href="#L171">171</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L172" class="plain"><td class="number"><a href="#L172">172</a></td><td class="count"></td><td class="code"><code>    /// A line through each segment, and a dashed bridge across each gap between two.</code></td></tr>
-<tr id="L173" class="covered"><td class="number"><a href="#L173">173</a></td><td class="count">149</td><td class="code"><code>    private static func polylines(_ segments: [[Point]], of metric: Metric) -&gt; String {</code></td></tr>
-<tr id="L174" class="covered"><td class="number"><a href="#L174">174</a></td><td class="count">149</td><td class="code"><code>        let bridges = zip(segments, segments.dropFirst()).compactMap { earlier, later in</code></td></tr>
+<tr id="L173" class="covered"><td class="number"><a href="#L173">173</a></td><td class="count">153</td><td class="code"><code>    private static func polylines(_ segments: [[Point]], of metric: Metric) -&gt; String {</code></td></tr>
+<tr id="L174" class="covered"><td class="number"><a href="#L174">174</a></td><td class="count">153</td><td class="code"><code>        let bridges = zip(segments, segments.dropFirst()).compactMap { earlier, later in</code></td></tr>
 <tr id="L175" class="covered"><td class="number"><a href="#L175">175</a></td><td class="count">5</td><td class="code"><code>            earlier.last.flatMap { from in</code></td></tr>
 <tr id="L176" class="covered"><td class="number"><a href="#L176">176</a></td><td class="count">5</td><td class="code"><code>                later.first.map { to in</code></td></tr>
 <tr id="L177" class="covered"><td class="number"><a href="#L177">177</a></td><td class="count">5</td><td class="code"><code>                    #&quot;&lt;polyline class=&quot;trend-\#(metric.name) trend-gap&quot; points=&quot;\#(from.coordinates) \#(to.coordinates)&quot;/&gt;&quot;#</code></td></tr>
 <tr id="L178" class="covered"><td class="number"><a href="#L178">178</a></td><td class="count">5</td><td class="code"><code>                }</code></td></tr>
 <tr id="L179" class="covered"><td class="number"><a href="#L179">179</a></td><td class="count">5</td><td class="code"><code>            }</code></td></tr>
 <tr id="L180" class="covered"><td class="number"><a href="#L180">180</a></td><td class="count">5</td><td class="code"><code>        }</code></td></tr>
-<tr id="L181" class="covered"><td class="number"><a href="#L181">181</a></td><td class="count">149</td><td class="code"><code>        let lines = segments.filter { $0.count &gt; 1 }.map { segment in</code></td></tr>
+<tr id="L181" class="covered"><td class="number"><a href="#L181">181</a></td><td class="count">153</td><td class="code"><code>        let lines = segments.filter { $0.count &gt; 1 }.map { segment in</code></td></tr>
 <tr id="L182" class="covered"><td class="number"><a href="#L182">182</a></td><td class="count">359</td><td class="code"><code>            #&quot;&lt;polyline class=&quot;trend-\#(metric.name)&quot; points=&quot;\#(segment.map(\.coordinates).joined(separator: &quot; &quot;))&quot;/&gt;&quot;#</code></td></tr>
 <tr id="L183" class="covered"><td class="number"><a href="#L183">183</a></td><td class="count">27</td><td class="code"><code>        }</code></td></tr>
-<tr id="L184" class="covered"><td class="number"><a href="#L184">184</a></td><td class="count">149</td><td class="code"><code>        return bridges.joined() + lines.joined()</code></td></tr>
-<tr id="L185" class="covered"><td class="number"><a href="#L185">185</a></td><td class="count">149</td><td class="code"><code>    }</code></td></tr>
+<tr id="L184" class="covered"><td class="number"><a href="#L184">184</a></td><td class="count">153</td><td class="code"><code>        return bridges.joined() + lines.joined()</code></td></tr>
+<tr id="L185" class="covered"><td class="number"><a href="#L185">185</a></td><td class="count">153</td><td class="code"><code>    }</code></td></tr>
 <tr id="L186" class="plain"><td class="number"><a href="#L186">186</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L187" class="plain"><td class="number"><a href="#L187">187</a></td><td class="count"></td><td class="code"><code>    /// A dot whose title names the run and the value, for pointers and screen readers.</code></td></tr>
 <tr id="L188" class="covered"><td class="number"><a href="#L188">188</a></td><td class="count">369</td><td class="code"><code>    private static func marker(_ point: Point, of metric: Metric) -&gt; String {</code></td></tr>
@@ -220,9 +220,9 @@
 <tr id="L202" class="covered"><td class="number"><a href="#L202">202</a></td><td class="count">379</td><td class="code"><code>            + &quot;&lt;title&gt;\(escapingHTML(title))&lt;/title&gt;&lt;/path&gt;&quot;</code></td></tr>
 <tr id="L203" class="covered"><td class="number"><a href="#L203">203</a></td><td class="count">379</td><td class="code"><code>    }</code></td></tr>
 <tr id="L204" class="plain"><td class="number"><a href="#L204">204</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L205" class="covered"><td class="number"><a href="#L205">205</a></td><td class="count">65</td><td class="code"><code>    private func svg(_ plot: Plot, attributes: String, contents: String) -&gt; String {</code></td></tr>
-<tr id="L206" class="covered"><td class="number"><a href="#L206">206</a></td><td class="count">65</td><td class="code"><code>        #&quot;&lt;svg class=&quot;coverage-trend&quot; viewBox=&quot;0 0 \#(Self.number(plot.width)) \#(Self.number(plot.height))&quot; \#(attributes) aria-label=&quot;Coverage history&quot;&gt;&lt;title&gt;Coverage history&lt;/title&gt;\#(contents)&lt;/svg&gt;&quot;#</code></td></tr>
-<tr id="L207" class="covered"><td class="number"><a href="#L207">207</a></td><td class="count">65</td><td class="code"><code>    }</code></td></tr>
+<tr id="L205" class="covered"><td class="number"><a href="#L205">205</a></td><td class="count">69</td><td class="code"><code>    private func svg(_ plot: Plot, attributes: String, contents: String) -&gt; String {</code></td></tr>
+<tr id="L206" class="covered"><td class="number"><a href="#L206">206</a></td><td class="count">69</td><td class="code"><code>        #&quot;&lt;svg class=&quot;coverage-trend&quot; viewBox=&quot;0 0 \#(Self.number(plot.width)) \#(Self.number(plot.height))&quot; \#(attributes) aria-label=&quot;Coverage history&quot;&gt;&lt;title&gt;Coverage history&lt;/title&gt;\#(contents)&lt;/svg&gt;&quot;#</code></td></tr>
+<tr id="L207" class="covered"><td class="number"><a href="#L207">207</a></td><td class="count">69</td><td class="code"><code>    }</code></td></tr>
 <tr id="L208" class="plain"><td class="number"><a href="#L208">208</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L209" class="plain"><td class="number"><a href="#L209">209</a></td><td class="count"></td><td class="code"><code>    /// The top, middle and bottom of the axis; none when nothing is plotted. The axis</code></td></tr>
 <tr id="L210" class="plain"><td class="number"><a href="#L210">210</a></td><td class="count"></td><td class="code"><code>    /// fits the plotted values rather than starting at 0%, so readers need them.</code></td></tr>
@@ -289,17 +289,17 @@
 <tr id="L271" class="plain"><td class="number"><a href="#L271">271</a></td><td class="count"></td><td class="code"><code>    private static let yearPrefixLength = 5</code></td></tr>
 <tr id="L272" class="plain"><td class="number"><a href="#L272">272</a></td><td class="count"></td><td class="code"><code>    private static let monthDayLength = 5</code></td></tr>
 <tr id="L273" class="plain"><td class="number"><a href="#L273">273</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L274" class="covered"><td class="number"><a href="#L274">274</a></td><td class="count">1170</td><td class="code"><code>    private static func fraction(_ count: RunTotals.Lines) -&gt; Double {</code></td></tr>
-<tr id="L275" class="covered"><td class="number"><a href="#L275">275</a></td><td class="count">1170</td><td class="code"><code>        Double(count.covered) / Double(count.total)</code></td></tr>
-<tr id="L276" class="covered"><td class="number"><a href="#L276">276</a></td><td class="count">1170</td><td class="code"><code>    }</code></td></tr>
+<tr id="L274" class="covered"><td class="number"><a href="#L274">274</a></td><td class="count">1173</td><td class="code"><code>    private static func fraction(_ count: RunTotals.Lines) -&gt; Double {</code></td></tr>
+<tr id="L275" class="covered"><td class="number"><a href="#L275">275</a></td><td class="count">1173</td><td class="code"><code>        Double(count.covered) / Double(count.total)</code></td></tr>
+<tr id="L276" class="covered"><td class="number"><a href="#L276">276</a></td><td class="count">1173</td><td class="code"><code>    }</code></td></tr>
 <tr id="L277" class="plain"><td class="number"><a href="#L277">277</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L278" class="covered"><td class="number"><a href="#L278">278</a></td><td class="count">96</td><td class="code"><code>    private static func percent(_ fraction: Double) -&gt; String {</code></td></tr>
 <tr id="L279" class="covered"><td class="number"><a href="#L279">279</a></td><td class="count">96</td><td class="code"><code>        String(format: &quot;%.1f%%&quot;, locale: Locale(identifier: &quot;en_US_POSIX&quot;), fraction * 100)</code></td></tr>
 <tr id="L280" class="covered"><td class="number"><a href="#L280">280</a></td><td class="count">96</td><td class="code"><code>    }</code></td></tr>
 <tr id="L281" class="plain"><td class="number"><a href="#L281">281</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L282" class="covered"><td class="number"><a href="#L282">282</a></td><td class="count">1994</td><td class="code"><code>    private static func number(_ value: Double) -&gt; String {</code></td></tr>
-<tr id="L283" class="covered"><td class="number"><a href="#L283">283</a></td><td class="count">1994</td><td class="code"><code>        String(format: &quot;%.1f&quot;, locale: Locale(identifier: &quot;en_US_POSIX&quot;), value)</code></td></tr>
-<tr id="L284" class="covered"><td class="number"><a href="#L284">284</a></td><td class="count">1994</td><td class="code"><code>    }</code></td></tr>
+<tr id="L282" class="covered"><td class="number"><a href="#L282">282</a></td><td class="count">2001</td><td class="code"><code>    private static func number(_ value: Double) -&gt; String {</code></td></tr>
+<tr id="L283" class="covered"><td class="number"><a href="#L283">283</a></td><td class="count">2001</td><td class="code"><code>        String(format: &quot;%.1f&quot;, locale: Locale(identifier: &quot;en_US_POSIX&quot;), value)</code></td></tr>
+<tr id="L284" class="covered"><td class="number"><a href="#L284">284</a></td><td class="count">2001</td><td class="code"><code>    }</code></td></tr>
 <tr id="L285" class="plain"><td class="number"><a href="#L285">285</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 </tbody>
 </table>

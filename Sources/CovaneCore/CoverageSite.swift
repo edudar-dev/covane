@@ -48,7 +48,8 @@ public struct CoverageSite: Sendable {
             totals.append(
                 FileTotals(
                     relativePath: page.relativePath, lines: LineSummary(lines: lines),
-                    branches: file.branchCount, conditions: file.conditionCount))
+                    regions: file.regionCount, branches: file.branchCount,
+                    conditions: file.conditionCount))
         }
         let testGroups: [RunTotals.TestGroup]? =
             if case .results(let results) = tests {

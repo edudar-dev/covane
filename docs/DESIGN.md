@@ -33,6 +33,10 @@ look below.
 - **Totals count distinct lines.** llvm-cov's own summaries add up lines per function,
   so a line holding a closure counts once per function on it. Covane's totals match
   what its pages mark, and differ slightly from `llvm-cov report`.
+- **Region counts are llvm-cov's own**, from each file's `summary.regions`; the double
+  counting above is only of lines. A file without a summary, or with no regions, has no
+  region data. Rejected: counting region entries among the segments, since llvm-cov
+  merges regions that start at one place and combines template instantiations first.
 - **Overflowed counters:** a region whose counter wrapped around is clamped to
   `Int64.max` in the JSON. It counts as covered; the page doesn't print the number.
 - **Sources must match the export.** A source file shorter than its segments reach
@@ -110,8 +114,8 @@ look below.
   `tests` (`total`, `failed`, `skipped`; left out without test counts), `lines`
   (`covered`, `total`), and `modules`: per module `name`, `lines` and `files`, per file
   `path` (below the sources folder, as in D3) and `lines`. The run, each module and each
-  file also hold `branches` and `conditions` (`covered`, `total`) where the export has
-  that data, and lack the keys elsewhere; they came after version 1 shipped.
+  file also hold `regions`, `branches` and `conditions` (`covered`, `total`) where the
+  export has that data, and lack the keys elsewhere; they came after version 1 shipped.
 - Optional `testGroups` stores each group's label and counts (D10). `hasTestsPage`
   records whether `tests.html` exists, so History can link it without guessing from
   test counts. Both fields were added without changing version 1; old files omit them.

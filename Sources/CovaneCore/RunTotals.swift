@@ -27,6 +27,8 @@ public struct RunTotals: Sendable, Equatable, Codable {
         /// Below the sources folder, as in `FileTotals.relativePath`.
         public let path: String
         public let lines: Lines
+        /// Nil when the export had no region data; added after version 1 shipped.
+        public let regions: Lines?
         /// Nil when the export had no branch data; added after version 1 shipped.
         public let branches: Lines?
         public let conditions: Lines?
@@ -35,6 +37,7 @@ public struct RunTotals: Sendable, Equatable, Codable {
     public struct Module: Sendable, Equatable, Codable {
         public let name: String
         public let lines: Lines
+        public let regions: Lines?
         public let branches: Lines?
         public let conditions: Lines?
         public let files: [File]
@@ -71,6 +74,9 @@ public struct RunTotals: Sendable, Equatable, Codable {
     /// Whether this run wrote tests.html; absent in older version 1 files.
     public let hasTestsPage: Bool?
     public let lines: Lines
+    /// Regions; nil when the export had none, and in files written before they were
+    /// recorded.
+    public let regions: Lines?
     /// Branch outcomes and MC/DC conditions; nil when the export had none.
     public let branches: Lines?
     public let conditions: Lines?
@@ -94,16 +100,18 @@ public struct RunTotals: Sendable, Equatable, Codable {
         self.tests = tests
         self.hasTestsPage = hasTestsPage
         self.lines = Lines(LineSummary(adding: files.map(\.lines)))
+        self.regions = Lines(CoverageCount(addingPresent: files.map(\.regions)))
         self.branches = Lines(CoverageCount(addingPresent: files.map(\.branches)))
         self.conditions = Lines(CoverageCount(addingPresent: files.map(\.conditions)))
         self.unavailable = unavailable
         self.modules = modules.map { module in
             Module(
-                name: module.name, lines: Lines(module.lines), branches: Lines(module.branches),
+                name: module.name, lines: Lines(module.lines), regions: Lines(module.regions),
+                branches: Lines(module.branches),
                 conditions: Lines(module.conditions),
                 files: module.files.map {
                     File(
-                        path: $0.relativePath, lines: Lines($0.lines),
+                        path: $0.relativePath, lines: Lines($0.lines), regions: Lines($0.regions),
                         branches: Lines($0.branches), conditions: Lines($0.conditions))
                 })
         }
