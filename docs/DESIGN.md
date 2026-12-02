@@ -88,14 +88,16 @@ look below.
   pair the two metrics: Line coverage beside a **Region coverage** card with its own
   sparkline of the same runs (none until a run recorded regions), then **Missed lines**,
   **Missed regions** (with its change since the baseline, `new` when that had no
-  regions) and Files. After the line columns come region Cover, Missed and, with a
-  baseline, Change columns, all sortable and shown as lines' are; a file or module
-  without region data shows a dash in each. A row over the column headings then names
-  the **Lines** and **Regions** groups, and the line share's heading reads Cover like
-  the regions'. A **Compact** checkbox beside the filter gives each metric one column,
-  headed by its name, with the change beside the share and no missed counts; a column
-  sorts by its share, and rows ordered by a hidden column fall back to that. Normal is
-  the default, the browser remembers the choice for later reports, and without scripts
+  regions) and Files. After the line columns come the region share, Missed and, with a
+  baseline, Change columns, all sortable and shown as lines' are; a file or module without
+  region data shows a dash in each. One row of headings serves both: each metric's share
+  column is headed **Lines** or **Regions**, stands out from the other headings and opens
+  that metric's columns, with room before it. Rejected: a second row of group headings
+  over share columns headed Cover, which crowded the header with rules and floating
+  labels. A **Compact** checkbox beside the filter gives each metric one column, with the
+  change beside the share and no missed counts; a column sorts by its share, and rows
+  ordered by a hidden column fall back to that. Normal is the default, the browser
+  remembers the choice for later reports, and without scripts
   the table is normal. Phones are always compact and have no checkbox. Where there are
   regions, branches or conditions, the row's bar shows the module's or file's overall
   state: the mean of the shares it has, so each metric counts equally, in that mean's

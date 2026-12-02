@@ -211,38 +211,19 @@ private let overallBar =
     #expect(!html.contains("data-overall"))
 }
 
-private let groupHeadings =
-    #"<div class="row groups" data-needs-script hidden><span class="name"></span><span class="bar"></span><span class="group">Lines</span><span class="group regions">Regions</span>"#
-
-@Test func linesAndRegionsHeadTheirColumnsAsGroups() {
-    #expect(index([file("Kit/A.swift", regions: covered)]).contains(groupHeadings + "</div>"))
-}
-
-@Test func theGroupHeadingsLeaveRoomForTheOtherMetrics() {
-    let html = index([file("Kit/A.swift", regions: covered, branches: covered)])
-    #expect(html.contains(groupHeadings + #"<span class="branches"></span></div>"#))
-}
-
-private func shareHeading(_ metric: String) -> String {
-    #"<span class="normal-only">Cover</span><span class="compact-only">\#(metric)</span></button>"#
-}
-
-@Test func theLineShareColumnIsHeadedCoverOrByItsMetricWhenCompact() {
+@Test func theLineShareColumnIsHeadedByItsMetric() {
     let html = index([file("Kit/A.swift", regions: covered)])
-    #expect(html.contains(#"data-sort="percent" data-first="ascending">"# + shareHeading("Lines")))
-}
-
-@Test func theRegionShareColumnIsHeadedCoverOrByItsMetricWhenCompact() {
-    let html = index([file("Kit/A.swift", regions: covered)])
-    #expect(
-        html.contains(
-            #"data-sort="regionPercent" data-first="ascending">"# + shareHeading("Regions")))
-}
-
-@Test func aReportWithoutRegionsHasNoGroupHeadings() {
-    let html = index([file("Kit/A.swift", regions: nil)])
-    #expect(!html.contains("row groups"))
     #expect(html.contains(#"data-sort="percent" data-first="ascending">Lines</button>"#))
+}
+
+@Test func theRegionShareColumnIsHeadedByItsMetric() {
+    let html = index([file("Kit/A.swift", regions: covered)])
+    #expect(html.contains(#"data-sort="regionPercent" data-first="ascending">Regions</button>"#))
+}
+
+@Test func theColumnsHaveOneHeadingRow() {
+    let html = index([file("Kit/A.swift", regions: covered)])
+    #expect(occurrences(of: #"<div class="row "#, in: html) == 1)
 }
 
 private let compactToggle =

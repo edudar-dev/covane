@@ -43,13 +43,13 @@
 <tr id="L25" class="plain"><td class="number"><a href="#L25">25</a></td><td class="count"></td><td class="code"><code>    ///   - runs: in any order; each run's report is `&lt;folder&gt;/index.html` beside the page.</code></td></tr>
 <tr id="L26" class="plain"><td class="number"><a href="#L26">26</a></td><td class="count"></td><td class="code"><code>    /// - Throws: `HistoryPageError.noRuns` when `runs` is empty, since there is nothing</code></td></tr>
 <tr id="L27" class="plain"><td class="number"><a href="#L27">27</a></td><td class="count"></td><td class="code"><code>    ///   to display.</code></td></tr>
-<tr id="L28" class="covered"><td class="number"><a href="#L28">28</a></td><td class="count">30</td><td class="code"><code>    public init(title: String, runs: [HistoryRun]) throws {</code></td></tr>
-<tr id="L29" class="covered"><td class="number"><a href="#L29">29</a></td><td class="count">30</td><td class="code"><code>        guard !runs.isEmpty else { throw HistoryPageError.noRuns }</code></td></tr>
-<tr id="L30" class="covered"><td class="number"><a href="#L30">30</a></td><td class="count">29</td><td class="code"><code>        self.title = title</code></td></tr>
+<tr id="L28" class="covered"><td class="number"><a href="#L28">28</a></td><td class="count">29</td><td class="code"><code>    public init(title: String, runs: [HistoryRun]) throws {</code></td></tr>
+<tr id="L29" class="covered"><td class="number"><a href="#L29">29</a></td><td class="count">29</td><td class="code"><code>        guard !runs.isEmpty else { throw HistoryPageError.noRuns }</code></td></tr>
+<tr id="L30" class="covered"><td class="number"><a href="#L30">30</a></td><td class="count">28</td><td class="code"><code>        self.title = title</code></td></tr>
 <tr id="L31" class="covered"><td class="number"><a href="#L31">31</a></td><td class="count">49</td><td class="code"><code>        self.newestFirst = runs.sorted {</code></td></tr>
 <tr id="L32" class="covered"><td class="number"><a href="#L32">32</a></td><td class="count">49</td><td class="code"><code>            ($0.totals.date, $1.folder) &gt; ($1.totals.date, $0.folder)</code></td></tr>
 <tr id="L33" class="covered"><td class="number"><a href="#L33">33</a></td><td class="count">49</td><td class="code"><code>        }</code></td></tr>
-<tr id="L34" class="covered"><td class="number"><a href="#L34">34</a></td><td class="count">29</td><td class="code"><code>    }</code></td></tr>
+<tr id="L34" class="covered"><td class="number"><a href="#L34">34</a></td><td class="count">28</td><td class="code"><code>    }</code></td></tr>
 <tr id="L35" class="plain"><td class="number"><a href="#L35">35</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L36" class="plain"><td class="number"><a href="#L36">36</a></td><td class="count"></td><td class="code"><code>    private let title: String</code></td></tr>
 <tr id="L37" class="plain"><td class="number"><a href="#L37">37</a></td><td class="count"></td><td class="code"><code>    private let newestFirst: [HistoryRun]</code></td></tr>
@@ -119,10 +119,10 @@
 <tr id="L101" class="covered"><td class="number"><a href="#L101">101</a></td><td class="count">29</td><td class="code"><code>    }</code></td></tr>
 <tr id="L102" class="plain"><td class="number"><a href="#L102">102</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L103" class="plain"><td class="number"><a href="#L103">103</a></td><td class="count"></td><td class="code"><code>    /// Relative to the page, with the folder's name encoded so any name stays one link.</code></td></tr>
-<tr id="L104" class="covered"><td class="number"><a href="#L104">104</a></td><td class="count">91</td><td class="code"><code>    private static func reportLink(_ run: HistoryRun) -&gt; String {</code></td></tr>
-<tr id="L105" class="covered"><td class="number"><a href="#L105">105</a></td><td class="count">91</td><td class="code"><code>        let folder = run.folder.addingPercentEncoding(withAllowedCharacters: folderCharacters)</code></td></tr>
-<tr id="L106" class="partly"><td class="number"><a href="#L106">106</a></td><td class="count">91</td><td class="code"><code>        return &quot;\(folder ?? <span class="unrun">run.folder</span>)/\(IndexPage.sitePath)&quot;</code></td></tr>
-<tr id="L107" class="covered"><td class="number"><a href="#L107">107</a></td><td class="count">91</td><td class="code"><code>    }</code></td></tr>
+<tr id="L104" class="covered"><td class="number"><a href="#L104">104</a></td><td class="count">90</td><td class="code"><code>    private static func reportLink(_ run: HistoryRun) -&gt; String {</code></td></tr>
+<tr id="L105" class="covered"><td class="number"><a href="#L105">105</a></td><td class="count">90</td><td class="code"><code>        let folder = run.folder.addingPercentEncoding(withAllowedCharacters: folderCharacters)</code></td></tr>
+<tr id="L106" class="partly"><td class="number"><a href="#L106">106</a></td><td class="count">90</td><td class="code"><code>        return &quot;\(folder ?? <span class="unrun">run.folder</span>)/\(IndexPage.sitePath)&quot;</code></td></tr>
+<tr id="L107" class="covered"><td class="number"><a href="#L107">107</a></td><td class="count">90</td><td class="code"><code>    }</code></td></tr>
 <tr id="L108" class="plain"><td class="number"><a href="#L108">108</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L109" class="plain"><td class="number"><a href="#L109">109</a></td><td class="count"></td><td class="code"><code>    /// Unreserved characters only: `#`, `?`, `%` and spaces in a name must not end the path.</code></td></tr>
 <tr id="L110" class="plain"><td class="number"><a href="#L110">110</a></td><td class="count"></td><td class="code"><code>    private static let folderCharacters = CharacterSet(</code></td></tr>

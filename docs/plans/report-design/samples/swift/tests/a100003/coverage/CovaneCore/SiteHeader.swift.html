@@ -37,33 +37,33 @@
 <tr id="L19" class="covered"><td class="number"><a href="#L19">19</a></td><td class="count">6</td><td class="code"><code>    var run = ReportHeader()</code></td></tr>
 <tr id="L20" class="plain"><td class="number"><a href="#L20">20</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L21" class="plain"><td class="number"><a href="#L21">21</a></td><td class="count"></td><td class="code"><code>    /// The heading and the tabs, for the page to put at the top of its `&lt;header&gt;`.</code></td></tr>
-<tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">217</td><td class="code"><code>    var html: String {</code></td></tr>
-<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">217</td><td class="code"><code>        var tabs = [tabMarkup(.coverage, name: &quot;Coverage&quot;, file: IndexPage.sitePath)]</code></td></tr>
-<tr id="L24" class="covered"><td class="number"><a href="#L24">24</a></td><td class="count">217</td><td class="code"><code>        if hasTestsPage {</code></td></tr>
+<tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">215</td><td class="code"><code>    var html: String {</code></td></tr>
+<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">215</td><td class="code"><code>        var tabs = [tabMarkup(.coverage, name: &quot;Coverage&quot;, file: IndexPage.sitePath)]</code></td></tr>
+<tr id="L24" class="covered"><td class="number"><a href="#L24">24</a></td><td class="count">215</td><td class="code"><code>        if hasTestsPage {</code></td></tr>
 <tr id="L25" class="covered"><td class="number"><a href="#L25">25</a></td><td class="count">56</td><td class="code"><code>            tabs.append(tabMarkup(.tests, name: &quot;Tests&quot;, file: TestsPage.sitePath))</code></td></tr>
 <tr id="L26" class="covered"><td class="number"><a href="#L26">26</a></td><td class="count">56</td><td class="code"><code>        }</code></td></tr>
-<tr id="L27" class="covered"><td class="number"><a href="#L27">27</a></td><td class="count">217</td><td class="code"><code>        if let historyPath = run.historyPath {</code></td></tr>
+<tr id="L27" class="covered"><td class="number"><a href="#L27">27</a></td><td class="count">215</td><td class="code"><code>        if let historyPath = run.historyPath {</code></td></tr>
 <tr id="L28" class="covered"><td class="number"><a href="#L28">28</a></td><td class="count">35</td><td class="code"><code>            let path = currentTab == .history ? &quot;index.html&quot; : rootPath + historyPath</code></td></tr>
 <tr id="L29" class="covered"><td class="number"><a href="#L29">29</a></td><td class="count">35</td><td class="code"><code>            let current = currentTab == .history ? #&quot; aria-current=&quot;page&quot;&quot;# : &quot;&quot;</code></td></tr>
 <tr id="L30" class="covered"><td class="number"><a href="#L30">30</a></td><td class="count">35</td><td class="code"><code>            tabs.append(#&quot;&lt;a href=&quot;\#(escapingHTML(path))&quot;\#(current)&gt;History&lt;/a&gt;&quot;#)</code></td></tr>
 <tr id="L31" class="covered"><td class="number"><a href="#L31">31</a></td><td class="count">35</td><td class="code"><code>        }</code></td></tr>
-<tr id="L32" class="covered"><td class="number"><a href="#L32">32</a></td><td class="count">217</td><td class="code"><code>        return &quot;&quot;&quot;</code></td></tr>
-<tr id="L33" class="covered"><td class="number"><a href="#L33">33</a></td><td class="count">217</td><td class="code"><code>            &lt;div class=&quot;site-heading&quot;&gt;&lt;h1 class=&quot;site-title&quot;&gt;\(escapingHTML(title))&lt;/h1&gt;\(runMarkup)&lt;/div&gt;</code></td></tr>
-<tr id="L34" class="covered"><td class="number"><a href="#L34">34</a></td><td class="count">217</td><td class="code"><code>            &lt;nav class=&quot;tabs&quot; aria-label=&quot;Report&quot;&gt;\(tabs.joined())&lt;/nav&gt;</code></td></tr>
-<tr id="L35" class="covered"><td class="number"><a href="#L35">35</a></td><td class="count">217</td><td class="code"><code>            &quot;&quot;&quot;</code></td></tr>
-<tr id="L36" class="covered"><td class="number"><a href="#L36">36</a></td><td class="count">217</td><td class="code"><code>    }</code></td></tr>
+<tr id="L32" class="covered"><td class="number"><a href="#L32">32</a></td><td class="count">215</td><td class="code"><code>        return &quot;&quot;&quot;</code></td></tr>
+<tr id="L33" class="covered"><td class="number"><a href="#L33">33</a></td><td class="count">215</td><td class="code"><code>            &lt;div class=&quot;site-heading&quot;&gt;&lt;h1 class=&quot;site-title&quot;&gt;\(escapingHTML(title))&lt;/h1&gt;\(runMarkup)&lt;/div&gt;</code></td></tr>
+<tr id="L34" class="covered"><td class="number"><a href="#L34">34</a></td><td class="count">215</td><td class="code"><code>            &lt;nav class=&quot;tabs&quot; aria-label=&quot;Report&quot;&gt;\(tabs.joined())&lt;/nav&gt;</code></td></tr>
+<tr id="L35" class="covered"><td class="number"><a href="#L35">35</a></td><td class="count">215</td><td class="code"><code>            &quot;&quot;&quot;</code></td></tr>
+<tr id="L36" class="covered"><td class="number"><a href="#L36">36</a></td><td class="count">215</td><td class="code"><code>    }</code></td></tr>
 <tr id="L37" class="plain"><td class="number"><a href="#L37">37</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L38" class="covered"><td class="number"><a href="#L38">38</a></td><td class="count">217</td><td class="code"><code>    private var runMarkup: String {</code></td></tr>
-<tr id="L39" class="covered"><td class="number"><a href="#L39">39</a></td><td class="count">217</td><td class="code"><code>        let shortCommit = run.commit.map { String($0.prefix(PublishedLayout.shortCommitLength)) }</code></td></tr>
-<tr id="L40" class="covered"><td class="number"><a href="#L40">40</a></td><td class="count">434</td><td class="code"><code>        let parts = [shortCommit, run.subject].compactMap { $0 }.filter { !$0.isEmpty }</code></td></tr>
-<tr id="L41" class="covered"><td class="number"><a href="#L41">41</a></td><td class="count">217</td><td class="code"><code>        guard !parts.isEmpty else { return &quot;&quot; }</code></td></tr>
+<tr id="L38" class="covered"><td class="number"><a href="#L38">38</a></td><td class="count">215</td><td class="code"><code>    private var runMarkup: String {</code></td></tr>
+<tr id="L39" class="covered"><td class="number"><a href="#L39">39</a></td><td class="count">215</td><td class="code"><code>        let shortCommit = run.commit.map { String($0.prefix(PublishedLayout.shortCommitLength)) }</code></td></tr>
+<tr id="L40" class="covered"><td class="number"><a href="#L40">40</a></td><td class="count">430</td><td class="code"><code>        let parts = [shortCommit, run.subject].compactMap { $0 }.filter { !$0.isEmpty }</code></td></tr>
+<tr id="L41" class="covered"><td class="number"><a href="#L41">41</a></td><td class="count">215</td><td class="code"><code>        guard !parts.isEmpty else { return &quot;&quot; }</code></td></tr>
 <tr id="L42" class="covered"><td class="number"><a href="#L42">42</a></td><td class="count">60</td><td class="code"><code>        return #&quot;&lt;span class=&quot;run&quot;&gt;\#(escapingHTML(parts.joined(separator: &quot; · &quot;)))&lt;/span&gt;&quot;#</code></td></tr>
-<tr id="L43" class="covered"><td class="number"><a href="#L43">43</a></td><td class="count">217</td><td class="code"><code>    }</code></td></tr>
+<tr id="L43" class="covered"><td class="number"><a href="#L43">43</a></td><td class="count">215</td><td class="code"><code>    }</code></td></tr>
 <tr id="L44" class="plain"><td class="number"><a href="#L44">44</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L45" class="covered"><td class="number"><a href="#L45">45</a></td><td class="count">273</td><td class="code"><code>    private func tabMarkup(_ tab: Tab, name: String, file: String) -&gt; String {</code></td></tr>
-<tr id="L46" class="covered"><td class="number"><a href="#L46">46</a></td><td class="count">273</td><td class="code"><code>        let current = tab == currentTab ? #&quot; aria-current=&quot;page&quot;&quot;# : &quot;&quot;</code></td></tr>
-<tr id="L47" class="covered"><td class="number"><a href="#L47">47</a></td><td class="count">273</td><td class="code"><code>        return #&quot;&lt;a href=&quot;\#(rootPath)\#(file)&quot;\#(current)&gt;\#(name)&lt;/a&gt;&quot;#</code></td></tr>
-<tr id="L48" class="covered"><td class="number"><a href="#L48">48</a></td><td class="count">273</td><td class="code"><code>    }</code></td></tr>
+<tr id="L45" class="covered"><td class="number"><a href="#L45">45</a></td><td class="count">271</td><td class="code"><code>    private func tabMarkup(_ tab: Tab, name: String, file: String) -&gt; String {</code></td></tr>
+<tr id="L46" class="covered"><td class="number"><a href="#L46">46</a></td><td class="count">271</td><td class="code"><code>        let current = tab == currentTab ? #&quot; aria-current=&quot;page&quot;&quot;# : &quot;&quot;</code></td></tr>
+<tr id="L47" class="covered"><td class="number"><a href="#L47">47</a></td><td class="count">271</td><td class="code"><code>        return #&quot;&lt;a href=&quot;\#(rootPath)\#(file)&quot;\#(current)&gt;\#(name)&lt;/a&gt;&quot;#</code></td></tr>
+<tr id="L48" class="covered"><td class="number"><a href="#L48">48</a></td><td class="count">271</td><td class="code"><code>    }</code></td></tr>
 <tr id="L49" class="plain"><td class="number"><a href="#L49">49</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 </tbody>
 </table>

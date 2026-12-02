@@ -18,10 +18,9 @@ public enum SiteStylesheet {
             var(--regions-column,) var(--regions-change-column,)
             var(--branches-column,) var(--conditions-column,);
         }
-        \(page) .groups, \(page) .row .missed, \(page) .row .regions-missed, \(page) .normal-only,
+        \(page) .row .missed, \(page) .row .regions-missed,
         \(page) .columns [data-sort="missed"], \(page) .columns [data-sort="change"],
         \(page) .columns [data-sort="regionChange"] { display: none; }
-        \(page) .compact-only { display: inline; }
         \(page).has-baseline .columns [data-sort="percent"],
         \(page).has-baseline .columns [data-sort="regionPercent"] {
           grid-column: span 2; justify-self: center;
@@ -152,7 +151,7 @@ public enum SiteStylesheet {
         .row {
           display: grid; align-items: center; gap: 12px;
           grid-template-columns:
-            minmax(0, 1fr) 100px 64px 64px var(--change-column,)
+            minmax(0, 1fr) 100px var(--share-column, 64px) 64px var(--change-column,)
             var(--regions-column,) var(--regions-missed-column,) var(--regions-change-column,)
             var(--branches-column,) var(--conditions-column,);
           padding: 6px 16px; font-variant-numeric: tabular-nums;
@@ -168,13 +167,11 @@ public enum SiteStylesheet {
         .columns button[data-sort="name"] { justify-self: start; }
         .columns button[data-direction="ascending"]::after { content: " ↑"; }
         .columns button[data-direction="descending"]::after { content: " ↓"; }
-        .groups { padding-bottom: 0; color: var(--muted); font-size: 12px; }
-        .groups .bar { background: none; }
-        /* A group heads its metric's share and missed columns, and the change with a baseline. */
-        .row .group { grid-column: span 2; border-bottom: 1px solid var(--line); }
-        /* Specific enough to beat the right alignment of the cells below it. */
-        .groups > .group:not(.bar) { text-align: center; }
-        .has-baseline .row .group { grid-column: span 3; }
+        /* The share headings name their metric, and so open each metric's group of columns;
+           the wider share column sets the groups apart. */
+        .has-regions .columns [data-sort="percent"], .has-regions .columns [data-sort="regionPercent"] {
+          color: var(--fg); font-weight: 600;
+        }
         .module { border-bottom: 1px solid var(--line); }
         .module > summary { cursor: pointer; list-style: none; font-weight: 600; }
         .module > summary::-webkit-details-marker, .suite > summary::-webkit-details-marker {
@@ -290,8 +287,8 @@ public enum SiteStylesheet {
            is an empty fallback, so it adds no track and no gap. */
         .has-baseline { --change-column: 56px; }
         .has-regions {
-          --bar-column: 100px; --share-column: 64px;
-          --regions-column: 64px; --regions-missed-column: 64px;
+          --bar-column: 100px; --share-column: 92px;
+          --regions-column: 92px; --regions-missed-column: 64px;
         }
         .has-regions.has-baseline { --regions-change-column: 56px; }
         .has-branches { --branches-column: 112px; }
@@ -304,13 +301,15 @@ public enum SiteStylesheet {
         @media (min-width: 561px) and (max-width: 860px) {
           .has-regions .row, .has-branches .row {
             grid-template-columns:
-              minmax(0, 1fr) 56px 48px var(--change-column,)
+              minmax(0, 1fr) var(--share-column, 56px) 48px var(--change-column,)
               var(--regions-column,) var(--regions-missed-column,) var(--regions-change-column,)
               var(--branches-column,) var(--conditions-column,);
             gap: 8px;
           }
           .has-regions .row .bar, .has-branches .row .bar { display: none; }
-          .has-regions { --bar-column: initial; --regions-column: 56px; --regions-missed-column: 48px; }
+          .has-regions {
+            --bar-column: initial; --share-column: 64px; --regions-column: 64px; --regions-missed-column: 48px;
+          }
           .has-branches { --branches-column: 88px; }
           .has-branches.has-conditions { --conditions-column: 88px; }
         }
@@ -318,31 +317,29 @@ public enum SiteStylesheet {
         @media (min-width: 561px) and (max-width: 1040px) {
           .has-regions.has-branches .row {
             grid-template-columns:
-              minmax(0, 1fr) 56px 48px var(--change-column,)
+              minmax(0, 1fr) var(--share-column, 56px) 48px var(--change-column,)
               var(--regions-column,) var(--regions-missed-column,) var(--regions-change-column,)
               var(--branches-column,) var(--conditions-column,);
             gap: 8px;
           }
           .has-regions.has-branches .row .bar { display: none; }
           .has-regions.has-branches {
-            --bar-column: initial; --regions-column: 56px; --regions-missed-column: 48px; --branches-column: 72px;
+            --bar-column: initial; --share-column: 64px; --regions-column: 64px;
+            --regions-missed-column: 48px; --branches-column: 72px;
           }
           .has-regions.has-branches.has-conditions { --conditions-column: 72px; }
         }
         @media (min-width: 561px) and (max-width: 700px) {
           .has-regions.has-branches .row {
             grid-template-columns:
-              minmax(0, 1fr) 56px var(--change-column,) var(--regions-column,)
+              minmax(0, 1fr) var(--share-column) var(--change-column,) var(--regions-column,)
               var(--regions-change-column,) var(--branches-column,) var(--conditions-column,);
           }
           .has-regions.has-branches .row .missed, .has-regions.has-branches .row .regions-missed,
           .has-regions.has-branches .columns [data-sort="missed"] { display: none; }
-          .has-regions.has-branches .row .group { grid-column: span 1; }
-          .has-regions.has-branches.has-baseline .row .group { grid-column: span 2; }
         }
         .compact-toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; }
         .compact-toggle input { margin: 0; accent-color: var(--accent); }
-        .compact-only { display: none; }
         \(compactTable(".has-regions.compact"))
         /* Phones retain file names, line and region coverage and the optional changes. */
         @media (max-width: 560px) {
@@ -358,10 +355,14 @@ public enum SiteStylesheet {
           .row .bar, .row .missed, .columns [data-sort="missed"], .row .branches, .row .conditions, .compact-toggle { display: none; }
           \(compactTable(".index-page.has-regions"))
           .index-page.has-regions {
-            --bar-column: initial; --share-column: 52px; --regions-column: 52px;
+            --bar-column: initial; --share-column: 64px; --regions-column: 64px;
             --branches-column: initial; --conditions-column: initial;
           }
-          .index-page.has-regions.has-baseline { --change-column: 44px; --regions-change-column: 44px; }
+          /* With a change beside it a share needs less: its heading spans both. */
+          .index-page.has-regions.has-baseline {
+            --share-column: 52px; --regions-column: 52px;
+            --change-column: 44px; --regions-change-column: 44px;
+          }
           .history .date, .history .branches, .history .conditions { display: none; }
           .trend-plot { font-size: 10px; }
           .trend-dot { stroke-width: 3.5; }

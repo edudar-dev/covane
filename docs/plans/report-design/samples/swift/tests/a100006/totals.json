@@ -4,8 +4,8 @@
   "formatVersion" : 1,
   "hasTestsPage" : true,
   "lines" : {
-    "covered" : 1194,
-    "total" : 1195
+    "covered" : 1181,
+    "total" : 1182
   },
   "modules" : [
     {
@@ -111,13 +111,13 @@
         },
         {
           "lines" : {
-            "covered" : 290,
-            "total" : 290
+            "covered" : 277,
+            "total" : 277
           },
           "path" : "CovaneCore/IndexPage.swift",
           "regions" : {
-            "covered" : 128,
-            "total" : 129
+            "covered" : 118,
+            "total" : 118
           }
         },
         {
@@ -177,19 +177,19 @@
         }
       ],
       "lines" : {
-        "covered" : 1194,
-        "total" : 1195
+        "covered" : 1181,
+        "total" : 1182
       },
       "name" : "CovaneCore",
       "regions" : {
-        "covered" : 589,
-        "total" : 598
+        "covered" : 579,
+        "total" : 587
       }
     }
   ],
   "regions" : {
-    "covered" : 589,
-    "total" : 598
+    "covered" : 579,
+    "total" : 587
   },
   "subject" : "Add the history page",
   "testGroups" : [

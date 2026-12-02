@@ -59,9 +59,9 @@ public struct IndexPage: Sendable {
         <div class="toolbar" data-needs-script hidden>
         <input id="filter" type="search" placeholder="Filter files" aria-label="Filter files">\(compactToggle)
         </div>
-        \(groupHeadings)<div class="row columns" data-needs-script hidden>\
+        <div class="row columns" data-needs-script hidden>\
         <button type="button" data-sort="name" data-first="ascending">File</button>\(barHeading)\
-        <button type="button" data-sort="percent" data-first="ascending">\(lineShareTitle)</button>\
+        <button type="button" data-sort="percent" data-first="ascending">Lines</button>\
         <button type="button" data-sort="missed" data-first="descending">Missed</button>\
         \(comparison == nil ? "" : Self.sortButton("change", title: "Change", cell: "change"))\
         \(regionHeadings)\
@@ -87,18 +87,6 @@ public struct IndexPage: Sendable {
             : #"<span class="bar"></span>"#
     }
 
-    /// The row over the column headings that says which columns are lines' and which
-    /// regions'. Lines alone need none.
-    private var groupHeadings: String {
-        guard hasRegions else { return "" }
-        return #"<div class="row groups" data-needs-script hidden><span class="name"></span>"#
-            + #"<span class="bar"></span><span class="group">Lines</span>"#
-            + #"<span class="group regions">Regions</span>"#
-            + (hasBranches ? #"<span class="branches"></span>"# : "")
-            + (hasConditions ? #"<span class="conditions"></span>"# : "")
-            + "</div>\n"
-    }
-
     /// Switches the table to one column per metric. Lines alone already have just one.
     private var compactToggle: String {
         guard hasRegions else { return "" }
@@ -106,20 +94,12 @@ public struct IndexPage: Sendable {
             + #"<label class="compact-toggle"><input id="compact" type="checkbox"> Compact</label>"#
     }
 
-    private var lineShareTitle: String { hasRegions ? Self.shareTitle("Lines") : "Lines" }
-
-    /// "Cover" under the metric's group heading, and the metric itself in the compact
-    /// view, which has no group headings. The stylesheet shows one of the two.
-    private static func shareTitle(_ metric: String) -> String {
-        #"<span class="normal-only">Cover</span><span class="compact-only">\#(metric)</span>"#
-    }
-
     private var regionHeadings: String {
         guard hasRegions else { return "" }
         let change =
             comparison == nil
             ? "" : Self.sortButton("regionChange", title: "Change", cell: "regions-change")
-        return Self.sortButton("regionPercent", title: Self.shareTitle("Regions"), cell: "regions")
+        return Self.sortButton("regionPercent", title: "Regions", cell: "regions")
             + #"<button type="button" class="regions-missed" data-sort="regionMissed" data-first="descending">Missed</button>"#
             + change
     }

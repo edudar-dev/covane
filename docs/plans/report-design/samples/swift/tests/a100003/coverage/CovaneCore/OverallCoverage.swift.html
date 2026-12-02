@@ -31,29 +31,29 @@
 <tr id="L13" class="plain"><td class="number"><a href="#L13">13</a></td><td class="count"></td><td class="code"><code>    init(</code></td></tr>
 <tr id="L14" class="plain"><td class="number"><a href="#L14">14</a></td><td class="count"></td><td class="code"><code>        lines: LineSummary, regions: CoverageCount?, branches: CoverageCount?,</code></td></tr>
 <tr id="L15" class="plain"><td class="number"><a href="#L15">15</a></td><td class="count"></td><td class="code"><code>        conditions: CoverageCount?</code></td></tr>
-<tr id="L16" class="covered"><td class="number"><a href="#L16">16</a></td><td class="count">151</td><td class="code"><code>    ) {</code></td></tr>
-<tr id="L17" class="covered"><td class="number"><a href="#L17">17</a></td><td class="count">151</td><td class="code"><code>        let others = [(&quot;regions&quot;, regions), (&quot;branches&quot;, branches), (&quot;conditions&quot;, conditions)]</code></td></tr>
-<tr id="L18" class="covered"><td class="number"><a href="#L18">18</a></td><td class="count">151</td><td class="code"><code>        let shares =</code></td></tr>
-<tr id="L19" class="covered"><td class="number"><a href="#L19">19</a></td><td class="count">151</td><td class="code"><code>            [(&quot;lines&quot;, lines.percent, lines.percentText)]</code></td></tr>
-<tr id="L20" class="covered"><td class="number"><a href="#L20">20</a></td><td class="count">453</td><td class="code"><code>            + others.compactMap { name, count in</code></td></tr>
-<tr id="L21" class="covered"><td class="number"><a href="#L21">21</a></td><td class="count">453</td><td class="code"><code>                count.map { count in</code></td></tr>
-<tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">163</td><td class="code"><code>                    let share = LineSummary(count: count.total, covered: count.covered)</code></td></tr>
-<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">163</td><td class="code"><code>                    return (name, share.percent, share.percentText)</code></td></tr>
-<tr id="L24" class="covered"><td class="number"><a href="#L24">24</a></td><td class="count">163</td><td class="code"><code>                }</code></td></tr>
-<tr id="L25" class="covered"><td class="number"><a href="#L25">25</a></td><td class="count">453</td><td class="code"><code>            }</code></td></tr>
-<tr id="L26" class="covered"><td class="number"><a href="#L26">26</a></td><td class="count">314</td><td class="code"><code>        let mean = shares.map(\.1).reduce(0, +) / Double(shares.count)</code></td></tr>
-<tr id="L27" class="covered"><td class="number"><a href="#L27">27</a></td><td class="count">151</td><td class="code"><code>        percent = mean</code></td></tr>
-<tr id="L28" class="covered"><td class="number"><a href="#L28">28</a></td><td class="count">314</td><td class="code"><code>        let named = shares.map { name, _, text in &quot;\(name) \(text)&quot; }.joined(separator: &quot;, &quot;)</code></td></tr>
-<tr id="L29" class="covered"><td class="number"><a href="#L29">29</a></td><td class="count">151</td><td class="code"><code>        breakdown = &quot;Overall \(Self.text(of: mean)): \(named)&quot;</code></td></tr>
-<tr id="L30" class="covered"><td class="number"><a href="#L30">30</a></td><td class="count">151</td><td class="code"><code>    }</code></td></tr>
+<tr id="L16" class="covered"><td class="number"><a href="#L16">16</a></td><td class="count">147</td><td class="code"><code>    ) {</code></td></tr>
+<tr id="L17" class="covered"><td class="number"><a href="#L17">17</a></td><td class="count">147</td><td class="code"><code>        let others = [(&quot;regions&quot;, regions), (&quot;branches&quot;, branches), (&quot;conditions&quot;, conditions)]</code></td></tr>
+<tr id="L18" class="covered"><td class="number"><a href="#L18">18</a></td><td class="count">147</td><td class="code"><code>        let shares =</code></td></tr>
+<tr id="L19" class="covered"><td class="number"><a href="#L19">19</a></td><td class="count">147</td><td class="code"><code>            [(&quot;lines&quot;, lines.percent, lines.percentText)]</code></td></tr>
+<tr id="L20" class="covered"><td class="number"><a href="#L20">20</a></td><td class="count">441</td><td class="code"><code>            + others.compactMap { name, count in</code></td></tr>
+<tr id="L21" class="covered"><td class="number"><a href="#L21">21</a></td><td class="count">441</td><td class="code"><code>                count.map { count in</code></td></tr>
+<tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">155</td><td class="code"><code>                    let share = LineSummary(count: count.total, covered: count.covered)</code></td></tr>
+<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">155</td><td class="code"><code>                    return (name, share.percent, share.percentText)</code></td></tr>
+<tr id="L24" class="covered"><td class="number"><a href="#L24">24</a></td><td class="count">155</td><td class="code"><code>                }</code></td></tr>
+<tr id="L25" class="covered"><td class="number"><a href="#L25">25</a></td><td class="count">441</td><td class="code"><code>            }</code></td></tr>
+<tr id="L26" class="covered"><td class="number"><a href="#L26">26</a></td><td class="count">302</td><td class="code"><code>        let mean = shares.map(\.1).reduce(0, +) / Double(shares.count)</code></td></tr>
+<tr id="L27" class="covered"><td class="number"><a href="#L27">27</a></td><td class="count">147</td><td class="code"><code>        percent = mean</code></td></tr>
+<tr id="L28" class="covered"><td class="number"><a href="#L28">28</a></td><td class="count">302</td><td class="code"><code>        let named = shares.map { name, _, text in &quot;\(name) \(text)&quot; }.joined(separator: &quot;, &quot;)</code></td></tr>
+<tr id="L29" class="covered"><td class="number"><a href="#L29">29</a></td><td class="count">147</td><td class="code"><code>        breakdown = &quot;Overall \(Self.text(of: mean)): \(named)&quot;</code></td></tr>
+<tr id="L30" class="covered"><td class="number"><a href="#L30">30</a></td><td class="count">147</td><td class="code"><code>    }</code></td></tr>
 <tr id="L31" class="plain"><td class="number"><a href="#L31">31</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L32" class="covered"><td class="number"><a href="#L32">32</a></td><td class="count">75</td><td class="code"><code>    var percentText: String { Self.text(of: percent) }</code></td></tr>
+<tr id="L32" class="covered"><td class="number"><a href="#L32">32</a></td><td class="count">73</td><td class="code"><code>    var percentText: String { Self.text(of: percent) }</code></td></tr>
 <tr id="L33" class="plain"><td class="number"><a href="#L33">33</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L34" class="covered"><td class="number"><a href="#L34">34</a></td><td class="count">75</td><td class="code"><code>    var tier: CoverageTier { CoverageTier(percent: percent) }</code></td></tr>
+<tr id="L34" class="covered"><td class="number"><a href="#L34">34</a></td><td class="count">73</td><td class="code"><code>    var tier: CoverageTier { CoverageTier(percent: percent) }</code></td></tr>
 <tr id="L35" class="plain"><td class="number"><a href="#L35">35</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L36" class="covered"><td class="number"><a href="#L36">36</a></td><td class="count">226</td><td class="code"><code>    private static func text(of percent: Double) -&gt; String {</code></td></tr>
-<tr id="L37" class="covered"><td class="number"><a href="#L37">37</a></td><td class="count">226</td><td class="code"><code>        String(format: &quot;%.1f%%&quot;, percent)</code></td></tr>
-<tr id="L38" class="covered"><td class="number"><a href="#L38">38</a></td><td class="count">226</td><td class="code"><code>    }</code></td></tr>
+<tr id="L36" class="covered"><td class="number"><a href="#L36">36</a></td><td class="count">220</td><td class="code"><code>    private static func text(of percent: Double) -&gt; String {</code></td></tr>
+<tr id="L37" class="covered"><td class="number"><a href="#L37">37</a></td><td class="count">220</td><td class="code"><code>        String(format: &quot;%.1f%%&quot;, percent)</code></td></tr>
+<tr id="L38" class="covered"><td class="number"><a href="#L38">38</a></td><td class="count">220</td><td class="code"><code>    }</code></td></tr>
 <tr id="L39" class="plain"><td class="number"><a href="#L39">39</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 </tbody>
 </table>

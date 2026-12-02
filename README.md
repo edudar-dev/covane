@@ -11,8 +11,8 @@ llvm-cov: SwiftPM and Xcode projects, clang C and C++, Rust through `cargo llvm-
   optional change. Beyond lines alone, the bar shows the average of the row's coverage
   percentages. Columns sort, and a filter finds files by path. Region coverage, which
   Swift exports count too, gets a card and its own coverage, missed and change columns,
-  headed as a group beside the lines'. A Compact checkbox gives each metric one column,
-  which is also the phone layout. When the export has branch data (clang and Rust, not
+  as lines have. A Compact checkbox gives each metric one column, which is also the phone
+  layout. When the export has branch data (clang and Rust, not
   Swift) the table also gets Branches and Conditions (MC/DC) columns, each covered of
   total with its percentage; they are left out when there is no such data, and on phones.
 - A page per source file: line and region totals with missed counts, a gutter stripe per
