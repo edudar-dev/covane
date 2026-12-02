@@ -5,6 +5,7 @@ public struct PublishOptions: Sendable, Equatable {
     public static let usage = """
         usage: covane publish --site <report folder> --pages-branch <name> [--title <text>]
                               [--commit <sha>] [--subject <text>]
+                              [--run-url <https-url>] [--junit <[label=]file>]...
                               [--tests-outcome success|failure|skipped|cancelled]
                               [--report-outcome success|failure|skipped|cancelled]
                               [--runs-to-keep <n>]
@@ -19,6 +20,8 @@ public struct PublishOptions: Sendable, Equatable {
     public let commit: String?
     /// Nil to take the current commit's subject.
     public let subject: String?
+    public let runURL: String?
+    public let junitInputs: [JUnitInput]
     public let testsOutcome: ActionOutcome
     public let reportOutcome: ActionOutcome
     public let runsToKeep: Int
@@ -33,13 +36,16 @@ public struct PublishOptions: Sendable, Equatable {
         title = values["--title"] ?? ReportOptions.defaultTitle
         commit = values["--commit"]
         subject = values["--subject"]
+        runURL = try values.runURL()
+        junitInputs = try values.all("--junit").map(JUnitInput.init)
         testsOutcome = try Self.outcome(values, "--tests-outcome")
         reportOutcome = try Self.outcome(values, "--report-outcome")
         runsToKeep = try Self.runsToKeep(values)
     }
 
     private static let options: Set = [
-        "--site", "--pages-branch", "--title", "--commit", "--subject", "--tests-outcome",
+        "--run-url", "--junit", "--site", "--pages-branch", "--title", "--commit", "--subject",
+        "--tests-outcome",
         "--report-outcome", "--runs-to-keep",
     ]
 

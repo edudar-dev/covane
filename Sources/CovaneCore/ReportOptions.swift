@@ -101,6 +101,7 @@ public struct ReportOptions: Sendable, Equatable {
 }
 
 public enum ReportOptionsError: Error, Equatable {
+    case invalidRunURL(String)
     case invalidJUnitInput(String)
     case unknownOption(String)
     case missingValue(option: String)
@@ -119,6 +120,7 @@ public enum ReportOptionsError: Error, Equatable {
 extension ReportOptionsError: CustomStringConvertible {
     public var description: String {
         switch self {
+        case .invalidRunURL(let value): "--run-url needs an http or https URL, not \"\(value)\"."
         case .invalidJUnitInput(let value): "--junit needs a file or label=file, not \"\(value)\"."
         case .unknownOption(let option): "Unknown option \(option)."
         case .missingValue(let option): "\(option) needs a value."

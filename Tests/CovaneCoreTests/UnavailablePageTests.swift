@@ -36,10 +36,10 @@ private func page(
     #expect(!html.contains("Fix sorting"))
 }
 
-@Test func thePageHasNoTabsAndLinksTheStylesheet() {
+@Test func thePageKeepsTabsAndLinksTheStylesheet() {
     let html = page()
 
-    #expect(!html.contains(#"class="tabs""#))
+    #expect(html.contains(#"class="tabs""#))
     #expect(html.contains(#"<link rel="stylesheet" href="report.css">"#))
 }
 
@@ -58,7 +58,7 @@ private func page(
         title: "Kit", reason: "Package tests failed", commit: "abc1234", subject: nil,
         date: buildDate)
 
-    #expect(site.files.map(\.path) == ["index.html", "totals.json", "report.css"])
+    #expect(site.files.map(\.path) == ["index.html", "totals.json", "report.css", "tests.html"])
     #expect(site.files[0].contents.contains("Package tests failed"))
     #expect(site.files[2].contents == SiteStylesheet.contents)
 }
@@ -76,4 +76,79 @@ private func page(
     #expect(totals.date == buildDate)
     #expect(totals.lines == RunTotals.Lines(covered: 0, total: 0))
     #expect(totals.modules.isEmpty)
+}
+
+@Test func unavailableLinksToTheCIRunAndPreviousReport() {
+    let html = UnavailablePage(
+        title: "Kit", reason: "Tests failed", commit: "abc1234", subject: nil,
+        links: UnavailableLinks(
+            runURL: "https://ci.example/run?a=1&b=2",
+            previousReportPath: "../def5678/index.html", historyPath: "../index.html")
+    ).html
+    #expect(html.contains("https://ci.example/run?a=1&amp;b=2"))
+    #expect(html.contains("../def5678/index.html"))
+    #expect(html.contains(">History</a>"))
+}
+
+@Test func unavailableSaysWhenNoEarlierRunHasData() {
+    #expect(page().contains("No earlier run has data"))
+}
+
+@Test func unavailableWritesGroupedTestsAndTheirTotals() throws {
+    let results = try TestResults(
+        junitXML: Data(
+            #"<testsuite><testcase name="broken"><failure message="Oops"/></testcase></testsuite>"#
+                .utf8), label: "unit")
+    let site = try UnavailableSite(
+        title: "Kit", reason: "Tests failed", commit: nil,
+        subject: nil, date: buildDate, results: results)
+    let tests = site.files.first { $0.path == "tests.html" }?.contents ?? ""
+    let totals = try RunTotals(json: Data(site.files[1].contents.utf8))
+    #expect(tests.contains("unit"))
+    #expect(totals.tests == results.counts)
+    #expect(totals.hasTestsPage == true)
+    #expect(totals.testGroups?.first?.label == "unit")
+}
+
+@Test func unavailableOptionsReadCIRunAndLabelledInputs() throws {
+    let extra = [
+        "--run-url", "https://ci.example/run", "--junit", "unit=a.xml", "--junit", "smoke=b.xml",
+    ]
+    let unavailable = try UnavailableOptions(
+        arguments: ["--output", "site", "--reason", "Failed"] + extra)
+    let publish = try PublishOptions(
+        arguments: ["--site", "site", "--pages-branch", "pages"] + extra)
+    #expect(unavailable.runURL == "https://ci.example/run")
+    #expect(unavailable.junitInputs.map(\.label) == ["unit", "smoke"])
+    #expect(publish.runURL == unavailable.runURL)
+    #expect(publish.junitInputs == unavailable.junitInputs)
+}
+
+@Test func unavailableRejectsAnExecutableRunURL() {
+    #expect(throws: ReportOptionsError.invalidRunURL("javascript:alert(1)")) {
+        try PublishOptions(arguments: [
+            "--site", "site", "--pages-branch", "pages", "--run-url", "javascript:alert(1)",
+        ])
+    }
+}
+
+@Test func unavailableLinksToNewestRetainedRunWithCoverage() {
+    let good = RunTotals(commit: "abc1234", date: buildDate, tests: nil, files: [])
+    let missing = RunTotals(
+        unavailableBecause: "Failed", commit: "def5678", subject: nil,
+        date: buildDate.addingTimeInterval(1))
+    let links = UnavailableLinks(
+        runURL: nil,
+        publishedRuns: [
+            HistoryRun(folder: "abc1234", totals: good),
+            HistoryRun(folder: "def5678", totals: missing),
+        ])
+    #expect(links.previousReportPath == "../abc1234/index.html")
+}
+
+@Test func unavailableHasAnEmptyTestsPageWithoutResults() throws {
+    let site = try UnavailableSite(
+        title: "Kit", reason: "Not run", commit: nil, subject: nil, date: buildDate)
+    #expect(
+        site.files.last?.contents.contains("No test results are available for this run.") == true)
 }

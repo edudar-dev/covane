@@ -163,6 +163,7 @@ public enum SiteStylesheet {
         .history th { padding: 4px 12px 6px 0; text-align: left; color: var(--muted); font: 12px var(--sans); }
         .history td { padding: 6px 12px 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
         .history .unavailable, .unavailable-page .reason { color: var(--muted); }
+        .unavailable-card { max-width: 720px; padding: 24px; margin-top: 16px; }
         .unavailable-page .notice { margin: 0 0 4px; font-weight: 600; }
         .unavailable-page .reason { margin: 0; overflow-wrap: anywhere; }
         .history .commit { font-family: var(--mono); }

@@ -67,8 +67,14 @@ struct Publisher {
     private func stage(in root: URL, runFolder: String, subject: String) throws {
         let runsFolder = root.appendingPathComponent(PublishedLayout.runsFolder)
         let runURL = runsFolder.appendingPathComponent(runFolder)
+        let earlierRuns =
+            FileManager.default.fileExists(atPath: runsFolder.path)
+            ? try readRuns(in: runsFolder).filter { $0.folder != runFolder } : []
+        let retainedEarlier = Array(
+            earlierRuns.sorted { $0.totals.date > $1.totals.date }
+                .prefix(options.runsToKeep - 1))
         try? FileManager.default.removeItem(at: runURL)
-        try writeRun(to: runURL, commit: runFolder, subject: subject)
+        try writeRun(to: runURL, commit: runFolder, subject: subject, earlierRuns: retainedEarlier)
 
         let runs = try readRuns(in: runsFolder)
         let pruned = PublishedLayout.foldersToPrune(
@@ -94,13 +100,17 @@ struct Publisher {
 
     /// The report folder as built, or the unavailable page when the outcomes say there is
     /// no report.
-    private func writeRun(to folder: URL, commit: String, subject: String) throws {
+    private func writeRun(
+        to folder: URL, commit: String, subject: String, earlierRuns: [HistoryRun]
+    ) throws {
         if let reason = UnavailableReason.forOutcomes(
             tests: options.testsOutcome, report: options.reportOutcome)
         {
             let site = try UnavailableSite(
                 title: options.title, reason: reason, commit: commit,
-                subject: subject.isEmpty ? nil : subject, date: Date())
+                subject: subject.isEmpty ? nil : subject, date: Date(),
+                links: UnavailableLinks(runURL: options.runURL, publishedRuns: earlierRuns),
+                results: readTestResults(options.junitInputs))
             try write(site.files, to: folder)
             note("publishing an unavailable page: \(reason)")
             return

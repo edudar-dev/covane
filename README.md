@@ -170,9 +170,13 @@ covane unavailable --output site/tests/abc1234 --reason "Package tests failed" \
   --commit abc1234 --subject "Fix sorting" --title "Kit"
 ```
 
-It writes `index.html` saying that coverage is not available and why, `report.css` and
-a `totals.json` carrying the reason. `covane history` lists the commit with the reason
-in place of coverage; `--baseline` refuses such a file. Design: D8 in
+It writes `index.html` saying that coverage is not available and why, `tests.html`,
+`report.css` and a `totals.json` carrying the reason. `covane history` lists the commit with the reason
+in place of coverage; `--baseline` refuses such a file. Both `unavailable` and `publish`
+accept `--run-url <https-url>` for the CI link and repeated `--junit <[label=]file>`
+for available test results. The Tests page shows an empty state when no results exist.
+Published no-data pages link to the latest retained run with coverage, or say that no
+earlier run has data. Design: D8 in
 [docs/DESIGN.md](docs/DESIGN.md).
 
 ### Publishing

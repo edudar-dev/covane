@@ -35,6 +35,7 @@ public struct TestsPage: Sendable {
         \(headlineMarkup)
         </header>
         <main>
+        \(results.cases.isEmpty ? "<p>No test results are available for this run.</p>" : "")
         \(cardsMarkup)\(filtersMarkup)\(failuresMarkup)\(suitesMarkup)
         </main>
         <script>\(Self.filterScript)</script>

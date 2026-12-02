@@ -184,16 +184,17 @@ look below.
 
 ## D8: `covane unavailable` publishes a run without coverage
 
-> Planned ([report-design](plans/report-design.md)): header and tabs stay, a link to the CI
-> run (`--run-url`) and to the last run with data.
-
 - `covane unavailable --output <folder> --reason <text> [--title <text>] [--commit <sha>]
-  [--subject <text>]` is for a commit whose tests failed or left no profile data, so CI
-  can still publish its folder and the site never goes empty. Earlier runs stay.
+  [--subject <text>] [--run-url <https-url>] [--junit <[label=]file>]...` lets CI
+  publish a commit whose tests failed or left no profile data. Earlier runs stay.
 - It writes `index.html` (the project's name, "Coverage is not available for this
-  commit.", the reason, and the commit and subject when given; no tabs, since no other
-  page exists), `report.css` and `totals.json` (D5) with `unavailable` set to the reason.
+  commit.", the reason, commit details and shared tabs), `tests.html` (grouped results
+  or an empty state), `report.css` and `totals.json` (D5) with `unavailable` set.
   The reason is CI's text and is HTML-escaped wherever it appears.
+- Both `unavailable` and `publish` accept `--run-url` (HTTP or HTTPS only) and labelled
+  JUnit inputs. Published no-data pages link to the latest retained available report;
+  without one they say "No earlier run has data". Standalone pages omit History (D4).
+  Saved totals include test counts, groups and `hasTestsPage` (D5).
 - `totals.json` keeps `formatVersion` 1: `unavailable` is an added field, and the zero
   `lines` and empty `modules` mean readers that ignore it still read the file (as 0 of 0).
   Rejected: making `lines` optional, which would change what version 1 files promise.

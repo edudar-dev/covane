@@ -58,3 +58,12 @@ func writeHistoryPage(title: String, runs: [HistoryRun], to output: URL) throws 
     try Data(SiteStylesheet.contents.utf8).write(
         to: folder.appendingPathComponent(HistoryPage.stylesheetPath))
 }
+
+/// Reads labelled JUnit inputs once, preserving groups and propagating malformed files.
+func readTestResults(_ inputs: [JUnitInput]) throws -> TestResults {
+    try TestResults(
+        merging: inputs.map { input in
+            try TestResults(
+                junitXML: Data(contentsOf: URL(fileURLWithPath: input.path)), label: input.label)
+        })
+}

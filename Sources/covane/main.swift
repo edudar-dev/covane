@@ -58,7 +58,9 @@ func writeUnavailable(arguments: [String]) -> Never {
     do {
         let site = try UnavailableSite(
             title: options.title, reason: options.reason, commit: options.commit,
-            subject: options.subject, date: Date())
+            subject: options.subject, date: Date(),
+            links: UnavailableLinks(runURL: options.runURL),
+            results: readTestResults(options.junitInputs))
         try write(site.files, to: URL(fileURLWithPath: options.outputFolder))
         print("Wrote \(site.files.count) files to \(options.outputFolder)")
         exit(0)
