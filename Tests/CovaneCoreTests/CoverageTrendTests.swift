@@ -101,3 +101,34 @@ private func trendRun(_ day: Int, covered: Int, unavailable: String? = nil) -> R
     let trend = CoverageTrend(runs: [trendRun(0, covered: 50), trendRun(1, covered: 100)])
     #expect(!trend.chart.contains("trend-gap"))
 }
+
+@Test func everyRecordedValueHasAMarkerNamingItsRunAndNumbers() {
+    let chart = CoverageTrend(runs: [trendRun(0, covered: 50), trendRun(1, covered: 100)]).chart
+    #expect(chart.contains("<title>run0 · Lines 50.0% (50 of 100)</title></circle>"))
+    #expect(chart.contains("<title>run1 · Lines 100.0% (100 of 100)</title></circle>"))
+}
+
+@Test func aNoDataMarkerNamesItsRun() {
+    let chart = CoverageTrend(runs: [trendRun(0, covered: 0, unavailable: "Tests failed")]).chart
+    #expect(chart.contains("<title>run0 · No coverage data</title>"))
+}
+
+@Test func theSparklineHasNoAxesOrMarkers() {
+    let sparkline = CoverageTrend(runs: [trendRun(0, covered: 50), trendRun(1, covered: 100)])
+        .sparkline
+    #expect(!sparkline.contains("circle"))
+    #expect(!sparkline.contains("trend-grid"))
+}
+
+@Test func aMarkerForARunWithoutACommitNamesItsDate() {
+    let run = RunTotals(
+        unavailableBecause: "Tests failed", commit: nil, subject: nil, date: trendDate)
+    #expect(CoverageTrend(runs: [run]).chart.contains("<title>01-01 · No coverage data</title>"))
+}
+
+@Test func aMarkerShortensAndEscapesItsCommit() {
+    let run = RunTotals(
+        unavailableBecause: "Tests failed", commit: "<abcdefghij", subject: nil, date: trendDate)
+    #expect(
+        CoverageTrend(runs: [run]).chart.contains("<title>&lt;abcdef · No coverage data</title>"))
+}

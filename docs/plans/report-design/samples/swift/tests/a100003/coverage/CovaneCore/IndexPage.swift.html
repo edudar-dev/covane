@@ -240,11 +240,11 @@
 <tr id="L222" class="plain"><td class="number"><a href="#L222">222</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L223" class="plain"><td class="number"><a href="#L223">223</a></td><td class="count"></td><td class="code"><code>    /// The values the index's sort script orders rows by, unformatted, so it compares</code></td></tr>
 <tr id="L224" class="plain"><td class="number"><a href="#L224">224</a></td><td class="count"></td><td class="code"><code>    /// numbers rather than the text shown.</code></td></tr>
-<tr id="L225" class="covered"><td class="number"><a href="#L225">225</a></td><td class="count">206</td><td class="code"><code>    private static func sortKeys(name: String, lines: LineSummary) -&gt; String {</code></td></tr>
-<tr id="L226" class="covered"><td class="number"><a href="#L226">226</a></td><td class="count">206</td><td class="code"><code>        #&quot; data-name=&quot;\#(escapingHTML(name))&quot;&quot;#</code></td></tr>
-<tr id="L227" class="covered"><td class="number"><a href="#L227">227</a></td><td class="count">206</td><td class="code"><code>            + #&quot; data-percent=&quot;\#(String(format: &quot;%.2f&quot;, lines.percent))&quot;&quot;#</code></td></tr>
-<tr id="L228" class="covered"><td class="number"><a href="#L228">228</a></td><td class="count">206</td><td class="code"><code>            + #&quot; data-missed=&quot;\#(lines.count - lines.covered)&quot; data-lines=&quot;\#(lines.count)&quot;&quot;#</code></td></tr>
-<tr id="L229" class="covered"><td class="number"><a href="#L229">229</a></td><td class="count">206</td><td class="code"><code>    }</code></td></tr>
+<tr id="L225" class="covered"><td class="number"><a href="#L225">225</a></td><td class="count">205</td><td class="code"><code>    private static func sortKeys(name: String, lines: LineSummary) -&gt; String {</code></td></tr>
+<tr id="L226" class="covered"><td class="number"><a href="#L226">226</a></td><td class="count">205</td><td class="code"><code>        #&quot; data-name=&quot;\#(escapingHTML(name))&quot;&quot;#</code></td></tr>
+<tr id="L227" class="covered"><td class="number"><a href="#L227">227</a></td><td class="count">205</td><td class="code"><code>            + #&quot; data-percent=&quot;\#(String(format: &quot;%.2f&quot;, lines.percent))&quot;&quot;#</code></td></tr>
+<tr id="L228" class="covered"><td class="number"><a href="#L228">228</a></td><td class="count">205</td><td class="code"><code>            + #&quot; data-missed=&quot;\#(lines.count - lines.covered)&quot; data-lines=&quot;\#(lines.count)&quot;&quot;#</code></td></tr>
+<tr id="L229" class="covered"><td class="number"><a href="#L229">229</a></td><td class="count">205</td><td class="code"><code>    }</code></td></tr>
 <tr id="L230" class="plain"><td class="number"><a href="#L230">230</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L231" class="covered"><td class="number"><a href="#L231">231</a></td><td class="count">45</td><td class="code"><code>    private static func changeSpan(_ change: CoverageChange) -&gt; String {</code></td></tr>
 <tr id="L232" class="covered"><td class="number"><a href="#L232">232</a></td><td class="count">45</td><td class="code"><code>        #&quot;&lt;span class=&quot;change \#(change.styleName)&quot;&gt;\#(change.text)&lt;/span&gt;&quot;#</code></td></tr>

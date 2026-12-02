@@ -164,10 +164,12 @@ look below.
   that keeps `tests/<commit>/`. Files in the runs folder and hidden folders are ignored.
 - The page stays open and charts lines plus recorded branches and conditions with inline
   SVG and no script. Missing runs get muted grey markers; absent metrics break their
-  series. The list shows commit, subject, coverage and date, newest first; ties sort by folder.
-  Each metric shows its change from the previous run with coverage. Unavailable runs
-  show their escaped reason instead of line coverage. Branch and condition columns
-  appear only when any run recorded them. Phone layouts omit date and those metrics.
+  series. In the chart every recorded value has a dot, titled with its short commit (the
+  month and day for a run without one), metric, percentage and counts. The list shows
+  commit, subject, coverage and date, newest first; ties sort by folder. Each metric
+  shows its change from the previous run with coverage. Unavailable runs show their
+  escaped reason instead of line coverage. Branch and condition columns appear only when
+  any run recorded them. Phone layouts omit date and those metrics.
 - Header tabs link to the newest run's Coverage and Tests (when `hasTestsPage` is true)
   and mark History current. Older totals omit `hasTestsPage`, so their Tests link is
   conservatively omitted. The optional field keeps format version 1 (D5).
