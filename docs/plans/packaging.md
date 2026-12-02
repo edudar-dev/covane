@@ -1,6 +1,6 @@
 # Plan: publish Covane through more channels
 
-Status: approved 2026-12-02; commits 1–4 done. Priority P2.
+Status: approved 2026-12-02; commits 1–5 done. Priority P2.
 Nothing is created or published.
 
 ## Context

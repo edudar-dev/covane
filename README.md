@@ -352,6 +352,13 @@ nothing:
 packaging/npm/publish.mjs --from-release vX.Y.Z
 ```
 
+Publish the PyPI package, `covane`, with `twine` and its credentials; `--dry-run`
+uploads nothing, and `--build-only <folder>` only writes the wheel:
+
+```bash
+packaging/pip/publish.py --from-release vX.Y.Z
+```
+
 ## License
 
 Apache 2.0; see [LICENSE](LICENSE).
