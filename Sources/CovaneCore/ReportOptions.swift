@@ -110,6 +110,8 @@ public enum ReportOptionsError: Error, Equatable {
     case junitWithTestCounts
     /// Two baselines were named; the command won't guess which one is meant.
     case baselineWithPagesBranch
+    case notAnOutcome(option: String, value: String)
+    case notPositive(option: String, value: String)
 }
 
 extension ReportOptionsError: CustomStringConvertible {
@@ -122,6 +124,10 @@ extension ReportOptionsError: CustomStringConvertible {
         case .partialTestCounts: "--tests, --failed and --skipped go together."
         case .junitWithTestCounts: "--junit replaces --tests, --failed and --skipped."
         case .baselineWithPagesBranch: "--baseline and --pages-branch both name a baseline."
+        case .notAnOutcome(let option, let value):
+            "\(option) takes success, failure, skipped or cancelled, not \"\(value)\"."
+        case .notPositive(let option, let value):
+            "\(option) takes a whole number of at least 1, not \"\(value)\"."
         }
     }
 }
