@@ -57,6 +57,10 @@ look below.
 
 ## D4: the look
 
+> Redesign planned in [report-design](plans/report-design.md): three tabs (History added),
+> cards with a trend and deltas above the table, branch and condition cards. Mockups in
+> `docs/plans/report-design/`. The text below is today's behaviour until that lands.
+
 - **Header:** every page opens with the project's name (`--title`) and, under it, two
   tabs: **Coverage** (`index.html`) and **Tests** (`tests.html`). The tabs are plain
   links, so they work with scripts off; the current page's tab is underlined and marked
@@ -145,6 +149,10 @@ look below.
 
 ## D7: `covane history` lists the published runs
 
+> Planned ([report-design](plans/report-design.md)): `tests/index.html` becomes a History
+> page (SVG chart of lines, branches and conditions, list with changes, no redirect) with
+> the three tabs; the site root still redirects to the newest run.
+
 - `covane history --runs <folder> --output <page.html> [--title <text>]`. The runs folder
   holds one subfolder per commit (the 7-character short hash), each with that run's
   `totals.json` (D5); the page is written beside them, as `tests/index.html` in a site
@@ -168,6 +176,9 @@ look below.
 - Pruning old runs is the publishing script's job, not Covane's.
 
 ## D8: `covane unavailable` publishes a run without coverage
+
+> Planned ([report-design](plans/report-design.md)): header and tabs stay, a link to the CI
+> run (`--run-url`) and to the last run with data.
 
 - `covane unavailable --output <folder> --reason <text> [--title <text>] [--commit <sha>]
   [--subject <text>]` is for a commit whose tests failed or left no profile data, so CI
@@ -256,6 +267,12 @@ look below.
   rehearsed against a published release (plan `docs/plans/publish-action.md`). Rejected:
   a pin script each repository vendors (`covane.sh` and a lock file), which every
   adopter would copy and keep current.
+
+## D10: planned: named test groups
+
+- `--junit` takes an optional label (`--junit smoke=smoke.xml`); each label is a group on the
+  Tests tab with its own card, and a failed group fails the run's test status. An unlabelled
+  file is one group as today. Details and sequence: [report-design](plans/report-design.md).
 
 ## Backlog
 

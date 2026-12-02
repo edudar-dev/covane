@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Source page</title><link rel="stylesheet" href="mockup.css"></head>
+<body><div class="note">Mockup: A file's source: header and tabs stay, Coverage selected, path on top.</div>
+<header><div><h1>Covane</h1><span class="run">91c160f · Add a setup Action</span></div><nav><a href="#" class="on">Coverage</a><a href="#">Tests</a><a href="#">History</a></nav></header>
+<main><p class="legend"><a href="#">Coverage</a> / CovaneCore / Publisher.swift · <span class="up">92.0%</span> · 12 missed lines</p><div class="code"><div class="hit"><b>41</b><span>    let remote = try git.fetch(branch: pagesBranch)</span></div><div class="hit"><b>42</b><span>    guard remote.exists else {</span></div><div class="miss"><b>43</b><span>        try git.createOrphan(branch: pagesBranch)</span></div><div class="part"><b>44</b><span>    } else if pushRejected {</span></div><div class="miss"><b>45</b><span>        try retryOnce()</span></div><div class="hit"><b>46</b><span>    }</span></div></div></main></body></html>
