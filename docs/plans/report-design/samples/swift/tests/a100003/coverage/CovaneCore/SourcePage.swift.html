@@ -129,9 +129,9 @@
 <tr id="L111" class="covered"><td class="number"><a href="#L111">111</a></td><td class="count">174</td><td class="code"><code>        }.joined(separator: &quot;\n&quot;)</code></td></tr>
 <tr id="L112" class="covered"><td class="number"><a href="#L112">112</a></td><td class="count">64</td><td class="code"><code>    }</code></td></tr>
 <tr id="L113" class="plain"><td class="number"><a href="#L113">113</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L114" class="covered"><td class="number"><a href="#L114">114</a></td><td class="count">383</td><td class="code"><code>    private func lineCoverage(at index: Int) -&gt; LineCoverage {</code></td></tr>
-<tr id="L115" class="covered"><td class="number"><a href="#L115">115</a></td><td class="count">383</td><td class="code"><code>        index &lt; coverage.count ? coverage[index] : LineCoverage(state: .notCode, count: nil)</code></td></tr>
-<tr id="L116" class="covered"><td class="number"><a href="#L116">116</a></td><td class="count">383</td><td class="code"><code>    }</code></td></tr>
+<tr id="L114" class="covered"><td class="number"><a href="#L114">114</a></td><td class="count">382</td><td class="code"><code>    private func lineCoverage(at index: Int) -&gt; LineCoverage {</code></td></tr>
+<tr id="L115" class="covered"><td class="number"><a href="#L115">115</a></td><td class="count">382</td><td class="code"><code>        index &lt; coverage.count ? coverage[index] : LineCoverage(state: .notCode, count: nil)</code></td></tr>
+<tr id="L116" class="covered"><td class="number"><a href="#L116">116</a></td><td class="count">382</td><td class="code"><code>    }</code></td></tr>
 <tr id="L117" class="plain"><td class="number"><a href="#L117">117</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L118" class="plain"><td class="number"><a href="#L118">118</a></td><td class="count"></td><td class="code"><code>    /// A mark down the right edge for each run of missed or partly covered lines, placed</code></td></tr>
 <tr id="L119" class="plain"><td class="number"><a href="#L119">119</a></td><td class="count"></td><td class="code"><code>    /// and sized by where the run sits in the file; red if any line in it never ran.</code></td></tr>
@@ -239,7 +239,7 @@
 <tr id="L221" class="plain"><td class="number"><a href="#L221">221</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 <tr id="L222" class="plain"><td class="number"><a href="#L222">222</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L223" class="plain"><td class="number"><a href="#L223">223</a></td><td class="count"></td><td class="code"><code>extension LineCoverage {</code></td></tr>
-<tr id="L224" class="covered"><td class="number"><a href="#L224">224</a></td><td class="count">185</td><td class="code"><code>    fileprivate var isMiss: Bool { state == .missed || state == .partlyCovered }</code></td></tr>
+<tr id="L224" class="covered"><td class="number"><a href="#L224">224</a></td><td class="count">184</td><td class="code"><code>    fileprivate var isMiss: Bool { state == .missed || state == .partlyCovered }</code></td></tr>
 <tr id="L225" class="plain"><td class="number"><a href="#L225">225</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 </tbody>
 </table>

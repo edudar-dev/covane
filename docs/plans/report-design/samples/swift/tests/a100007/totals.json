@@ -1,0 +1,292 @@
+{
+  "commit" : "a100007",
+  "date" : "2026-12-06T08:00:00Z",
+  "formatVersion" : 1,
+  "hasTestsPage" : true,
+  "lines" : {
+    "covered" : 1247,
+    "total" : 1250
+  },
+  "modules" : [
+    {
+      "files" : [
+        {
+          "lines" : {
+            "covered" : 55,
+            "total" : 55
+          },
+          "path" : "CovaneCore/BaselineComparison.swift",
+          "regions" : {
+            "covered" : 34,
+            "total" : 35
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 52,
+            "total" : 52
+          },
+          "path" : "CovaneCore/BranchCoverage.swift",
+          "regions" : {
+            "covered" : 39,
+            "total" : 40
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 43,
+            "total" : 43
+          },
+          "path" : "CovaneCore/CoverageExport.swift",
+          "regions" : {
+            "covered" : 28,
+            "total" : 28
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 73,
+            "total" : 73
+          },
+          "path" : "CovaneCore/CoverageSite.swift",
+          "regions" : {
+            "covered" : 28,
+            "total" : 28
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 10,
+            "total" : 10
+          },
+          "path" : "CovaneCore/CoverageTier.swift",
+          "regions" : {
+            "covered" : 6,
+            "total" : 6
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 190,
+            "total" : 192
+          },
+          "path" : "CovaneCore/CoverageTrend.swift",
+          "regions" : {
+            "covered" : 91,
+            "total" : 93
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 14,
+            "total" : 14
+          },
+          "path" : "CovaneCore/HTMLText.swift",
+          "regions" : {
+            "covered" : 10,
+            "total" : 10
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 6,
+            "total" : 6
+          },
+          "path" : "CovaneCore/HistoryOptions.swift",
+          "regions" : {
+            "covered" : 5,
+            "total" : 5
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 114,
+            "total" : 115
+          },
+          "path" : "CovaneCore/HistoryPage.swift",
+          "regions" : {
+            "covered" : 37,
+            "total" : 42
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 177,
+            "total" : 177
+          },
+          "path" : "CovaneCore/IndexPage.swift",
+          "regions" : {
+            "covered" : 70,
+            "total" : 72
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 46,
+            "total" : 46
+          },
+          "path" : "CovaneCore/JobSummary.swift",
+          "regions" : {
+            "covered" : 20,
+            "total" : 20
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 78,
+            "total" : 78
+          },
+          "path" : "CovaneCore/LineCoverage.swift",
+          "regions" : {
+            "covered" : 43,
+            "total" : 43
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 28,
+            "total" : 28
+          },
+          "path" : "CovaneCore/OptionValues.swift",
+          "regions" : {
+            "covered" : 21,
+            "total" : 21
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 28,
+            "total" : 28
+          },
+          "path" : "CovaneCore/PublishOptions.swift",
+          "regions" : {
+            "covered" : 21,
+            "total" : 21
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 41,
+            "total" : 41
+          },
+          "path" : "CovaneCore/PublishedLayout.swift",
+          "regions" : {
+            "covered" : 24,
+            "total" : 24
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 3,
+            "total" : 3
+          },
+          "path" : "CovaneCore/PublishedRuns.swift",
+          "regions" : {
+            "covered" : 3,
+            "total" : 3
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 5,
+            "total" : 5
+          },
+          "path" : "CovaneCore/ReportHeader.swift",
+          "regions" : {
+            "covered" : 1,
+            "total" : 1
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 117,
+            "total" : 117
+          },
+          "path" : "CovaneCore/ReportOptions.swift",
+          "regions" : {
+            "covered" : 82,
+            "total" : 82
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 64,
+            "total" : 64
+          },
+          "path" : "CovaneCore/ReportTotals.swift",
+          "regions" : {
+            "covered" : 37,
+            "total" : 37
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 77,
+            "total" : 77
+          },
+          "path" : "CovaneCore/RunTotals.swift",
+          "regions" : {
+            "covered" : 31,
+            "total" : 31
+          }
+        },
+        {
+          "lines" : {
+            "covered" : 26,
+            "total" : 26
+          },
+          "path" : "CovaneCore/SiteHeader.swift",
+          "regions" : {
+            "covered" : 18,
+            "total" : 18
+          }
+        }
+      ],
+      "lines" : {
+        "covered" : 1247,
+        "total" : 1250
+      },
+      "name" : "CovaneCore",
+      "regions" : {
+        "covered" : 649,
+        "total" : 660
+      }
+    }
+  ],
+  "regions" : {
+    "covered" : 649,
+    "total" : 660
+  },
+  "subject" : "Publish runs to a branch",
+  "testGroups" : [
+    {
+      "counts" : {
+        "failed" : 0,
+        "skipped" : 0,
+        "total" : 12
+      },
+      "label" : "unit"
+    },
+    {
+      "counts" : {
+        "failed" : 0,
+        "skipped" : 0,
+        "total" : 3
+      },
+      "label" : "smoke"
+    },
+    {
+      "counts" : {
+        "failed" : 0,
+        "skipped" : 0,
+        "total" : 2
+      },
+      "label" : "e2e"
+    }
+  ],
+  "tests" : {
+    "failed" : 0,
+    "skipped" : 0,
+    "total" : 17
+  }
+}

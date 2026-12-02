@@ -104,18 +104,23 @@ let nativeSource = """
     }
 
     """
-func nativeExport(earlier: Bool) throws -> CoverageExport {
+/// One variant of the native fixture: whether a block never ran, the outcome counts of
+/// its second decision's branches, and which of that decision's conditions are covered.
+func nativeExport(
+    missesBlock: Bool,
+    secondDecision: (branches: String, conditions: String) = ("0,1", "false,false")
+) throws -> CoverageExport {
     let segments =
-        earlier
+        missesBlock
         ? "[[1,1,2,true,true,false],[10,1,0,true,true,false],[17,1,0,false,false,false]]"
         : "[[1,1,2,true,true,false],[17,1,0,false,false,false]]"
     let json = """
         {"type":"llvm.coverage.json.export","version":"3.0.1","data":[{"files":[{
         "filename":"/sample/Sources/Native/demo.c","segments":\(segments),
         "branches":[[4,9,4,14,2,0,0,0,6],[4,18,4,23,1,1,0,0,6],
-        [7,9,7,14,0,1,0,0,6],[7,18,7,23,0,1,0,0,6]],
+        [7,9,7,14,\(secondDecision.branches),0,0,6],[7,18,7,23,0,1,0,0,6]],
         "mcdc_records":[[4,9,4,23,1,1,0,0,5,[false,true]],
-        [7,9,7,23,0,1,0,0,5,[false,false]]]}]}]}
+        [7,9,7,23,0,1,0,0,5,[\(secondDecision.conditions)]]]}]}]}
         """
     return try CoverageExport(json: Data(json.utf8))
 }
@@ -126,32 +131,49 @@ guard var subset = try JSONSerialization.jsonObject(with: realJSON) as? [String:
     var records = subset["data"] as? [[String: Any]],
     let exportedFiles = records.first?["files"] as? [[String: Any]]
 else { throw CocoaError(.fileReadCorruptFile) }
-records[0]["files"] = Array(exportedFiles.prefix(3))
-subset["data"] = records
-let earlierExport = try CoverageExport(json: JSONSerialization.data(withJSONObject: subset))
+/// A made-up earlier state of the package: only its first files.
+func snapshot(fileCount: Int) throws -> CoverageExport {
+    records[0]["files"] = Array(exportedFiles.prefix(fileCount))
+    subset["data"] = records
+    return try CoverageExport(json: JSONSerialization.data(withJSONObject: subset))
+}
 var swiftRuns: [HistoryRun] = []
 swiftRuns.append(
     try coverage(
-        earlierExport, family: "swift", commit: "a100001",
+        snapshot(fileCount: 3), family: "swift", commit: "a100001",
         subject: "First sample snapshot", date: origin, previous: []))
 swiftRuns.append(
     try unavailable(
         "Tests did not run", family: "swift", commit: "a100002",
         date: origin.addingTimeInterval(day), previous: swiftRuns))
+let laterSnapshots = [
+    (commit: "a100004", fileCount: 6, subject: "Read branch data"),
+    (commit: "a100005", fileCount: 10, subject: "Add report totals"),
+    (commit: "a100006", fileCount: 15, subject: "Add the history page"),
+    (commit: "a100007", fileCount: 21, subject: "Publish runs to a branch"),
+]
+for (offset, later) in laterSnapshots.enumerated() {
+    swiftRuns.append(
+        try coverage(
+            snapshot(fileCount: later.fileCount), family: "swift", commit: later.commit,
+            subject: later.subject, date: origin.addingTimeInterval(day * Double(offset + 2)),
+            previous: swiftRuns))
+}
 swiftRuns.append(
     try coverage(
         realExport, family: "swift", commit: "a100003",
-        subject: "Current package coverage", date: origin.addingTimeInterval(day * 2),
+        subject: "Current package coverage",
+        date: origin.addingTimeInterval(day * Double(laterSnapshots.count + 2)),
         previous: swiftRuns))
 try history(swiftRuns, family: "swift")
 var nativeRuns: [HistoryRun] = []
 nativeRuns.append(
     try coverage(
-        nativeExport(earlier: true), family: "native", commit: "b100001",
+        nativeExport(missesBlock: true), family: "native", commit: "b100001",
         subject: "Earlier native sample", date: origin, previous: []))
 nativeRuns.append(
     try coverage(
-        nativeExport(earlier: false), family: "native", commit: "b100002",
+        nativeExport(missesBlock: false), family: "native", commit: "b100002",
         subject: "Branch and condition sample", date: origin.addingTimeInterval(day),
         previous: nativeRuns,
         failing: true))
@@ -164,6 +186,16 @@ for (offset, reason) in ["Tests failed", "Tests did not run", "Report could not 
             date: origin.addingTimeInterval(day * Double(offset + 2)), previous: nativeRuns,
             failing: offset == 0))
 }
+nativeRuns.append(
+    try coverage(
+        nativeExport(missesBlock: true, secondDecision: ("1,1", "true,false")),
+        family: "native", commit: "b100006", subject: "Cover the negative branch",
+        date: origin.addingTimeInterval(day * 5), previous: nativeRuns))
+nativeRuns.append(
+    try coverage(
+        nativeExport(missesBlock: false, secondDecision: ("1,1", "true,true")),
+        family: "native", commit: "b100007", subject: "Cover both conditions",
+        date: origin.addingTimeInterval(day * 6), previous: nativeRuns))
 try history(nativeRuns, family: "native")
 let first = try unavailable(
     "Report could not be built", family: "first-run", commit: "c100001",

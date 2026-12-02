@@ -48,7 +48,7 @@
 <tr id="L30" class="plain"><td class="number"><a href="#L30">30</a></td><td class="count"></td><td class="code"><code>        let count: @Sendable (RunTotals) -&gt; RunTotals.Lines?</code></td></tr>
 <tr id="L31" class="plain"><td class="number"><a href="#L31">31</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L32" class="covered"><td class="number"><a href="#L32">32</a></td><td class="count">404</td><td class="code"><code>        static let lines = Metric(name: &quot;lines&quot;, title: &quot;Lines&quot;, count: { $0.lines })</code></td></tr>
-<tr id="L33" class="covered"><td class="number"><a href="#L33">33</a></td><td class="count">370</td><td class="code"><code>        static let branches = Metric(name: &quot;branches&quot;, title: &quot;Branches&quot;, count: { $0.branches })</code></td></tr>
+<tr id="L33" class="covered"><td class="number"><a href="#L33">33</a></td><td class="count">369</td><td class="code"><code>        static let branches = Metric(name: &quot;branches&quot;, title: &quot;Branches&quot;, count: { $0.branches })</code></td></tr>
 <tr id="L34" class="plain"><td class="number"><a href="#L34">34</a></td><td class="count"></td><td class="code"><code>        static let conditions = Metric(</code></td></tr>
 <tr id="L35" class="covered"><td class="number"><a href="#L35">35</a></td><td class="count">370</td><td class="code"><code>            name: &quot;conditions&quot;, title: &quot;Conditions&quot;, count: { $0.conditions })</code></td></tr>
 <tr id="L36" class="plain"><td class="number"><a href="#L36">36</a></td><td class="count"></td><td class="code"><code>    }</code></td></tr>
@@ -159,20 +159,20 @@
 <tr id="L141" class="plain"><td class="number"><a href="#L141">141</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L142" class="plain"><td class="number"><a href="#L142">142</a></td><td class="count"></td><td class="code"><code>    /// Fractions covered that every series plots, widened to the minimum span and kept</code></td></tr>
 <tr id="L143" class="plain"><td class="number"><a href="#L143">143</a></td><td class="count"></td><td class="code"><code>    /// inside 0...1.</code></td></tr>
-<tr id="L144" class="covered"><td class="number"><a href="#L144">144</a></td><td class="count">114</td><td class="code"><code>    private var axis: ClosedRange&lt;Double&gt;? {</code></td></tr>
-<tr id="L145" class="covered"><td class="number"><a href="#L145">145</a></td><td class="count">114</td><td class="code"><code>        var fractions: [Double] = []</code></td></tr>
+<tr id="L144" class="covered"><td class="number"><a href="#L144">144</a></td><td class="count">115</td><td class="code"><code>    private var axis: ClosedRange&lt;Double&gt;? {</code></td></tr>
+<tr id="L145" class="covered"><td class="number"><a href="#L145">145</a></td><td class="count">115</td><td class="code"><code>        var fractions: [Double] = []</code></td></tr>
 <tr id="L146" class="covered"><td class="number"><a href="#L146">146</a></td><td class="count">774</td><td class="code"><code>        for run in runs where run.unavailable == nil {</code></td></tr>
 <tr id="L147" class="covered"><td class="number"><a href="#L147">147</a></td><td class="count">2322</td><td class="code"><code>            for count in [run.lines, run.branches, run.conditions] {</code></td></tr>
 <tr id="L148" class="covered"><td class="number"><a href="#L148">148</a></td><td class="count">2322</td><td class="code"><code>                guard let count, count.total &gt; 0 else { continue }</code></td></tr>
 <tr id="L149" class="covered"><td class="number"><a href="#L149">149</a></td><td class="count">782</td><td class="code"><code>                fractions.append(Self.fraction(count))</code></td></tr>
 <tr id="L150" class="covered"><td class="number"><a href="#L150">150</a></td><td class="count">782</td><td class="code"><code>            }</code></td></tr>
 <tr id="L151" class="covered"><td class="number"><a href="#L151">151</a></td><td class="count">774</td><td class="code"><code>        }</code></td></tr>
-<tr id="L152" class="covered"><td class="number"><a href="#L152">152</a></td><td class="count">114</td><td class="code"><code>        guard let low = fractions.min(), let high = fractions.max() else { return nil }</code></td></tr>
-<tr id="L153" class="covered"><td class="number"><a href="#L153">153</a></td><td class="count">90</td><td class="code"><code>        let extra = max(0, Self.minimumSpan - (high - low)) / 2</code></td></tr>
-<tr id="L154" class="covered"><td class="number"><a href="#L154">154</a></td><td class="count">90</td><td class="code"><code>        let upper = min(1, high + extra)</code></td></tr>
-<tr id="L155" class="covered"><td class="number"><a href="#L155">155</a></td><td class="count">90</td><td class="code"><code>        let lower = max(0, min(low - extra, upper - Self.minimumSpan))</code></td></tr>
-<tr id="L156" class="covered"><td class="number"><a href="#L156">156</a></td><td class="count">90</td><td class="code"><code>        return lower...upper</code></td></tr>
-<tr id="L157" class="covered"><td class="number"><a href="#L157">157</a></td><td class="count">114</td><td class="code"><code>    }</code></td></tr>
+<tr id="L152" class="covered"><td class="number"><a href="#L152">152</a></td><td class="count">115</td><td class="code"><code>        guard let low = fractions.min(), let high = fractions.max() else { return nil }</code></td></tr>
+<tr id="L153" class="covered"><td class="number"><a href="#L153">153</a></td><td class="count">91</td><td class="code"><code>        let extra = max(0, Self.minimumSpan - (high - low)) / 2</code></td></tr>
+<tr id="L154" class="covered"><td class="number"><a href="#L154">154</a></td><td class="count">91</td><td class="code"><code>        let upper = min(1, high + extra)</code></td></tr>
+<tr id="L155" class="covered"><td class="number"><a href="#L155">155</a></td><td class="count">91</td><td class="code"><code>        let lower = max(0, min(low - extra, upper - Self.minimumSpan))</code></td></tr>
+<tr id="L156" class="covered"><td class="number"><a href="#L156">156</a></td><td class="count">91</td><td class="code"><code>        return lower...upper</code></td></tr>
+<tr id="L157" class="covered"><td class="number"><a href="#L157">157</a></td><td class="count">115</td><td class="code"><code>    }</code></td></tr>
 <tr id="L158" class="plain"><td class="number"><a href="#L158">158</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L159" class="covered"><td class="number"><a href="#L159">159</a></td><td class="count">71</td><td class="code"><code>    private func plot(width: Double, height: Double) -&gt; Plot {</code></td></tr>
 <tr id="L160" class="covered"><td class="number"><a href="#L160">160</a></td><td class="count">71</td><td class="code"><code>        Plot(width: width, height: height, runCount: runs.count, axis: axis ?? 0...1)</code></td></tr>
@@ -307,9 +307,9 @@
 <tr id="L289" class="covered"><td class="number"><a href="#L289">289</a></td><td class="count">102</td><td class="code"><code>        String(format: &quot;%.1f%%&quot;, locale: Locale(identifier: &quot;en_US_POSIX&quot;), fraction * 100)</code></td></tr>
 <tr id="L290" class="covered"><td class="number"><a href="#L290">290</a></td><td class="count">102</td><td class="code"><code>    }</code></td></tr>
 <tr id="L291" class="plain"><td class="number"><a href="#L291">291</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L292" class="covered"><td class="number"><a href="#L292">292</a></td><td class="count">2041</td><td class="code"><code>    private static func number(_ value: Double) -&gt; String {</code></td></tr>
-<tr id="L293" class="covered"><td class="number"><a href="#L293">293</a></td><td class="count">2041</td><td class="code"><code>        String(format: &quot;%.1f&quot;, locale: Locale(identifier: &quot;en_US_POSIX&quot;), value)</code></td></tr>
-<tr id="L294" class="covered"><td class="number"><a href="#L294">294</a></td><td class="count">2041</td><td class="code"><code>    }</code></td></tr>
+<tr id="L292" class="covered"><td class="number"><a href="#L292">292</a></td><td class="count">2040</td><td class="code"><code>    private static func number(_ value: Double) -&gt; String {</code></td></tr>
+<tr id="L293" class="covered"><td class="number"><a href="#L293">293</a></td><td class="count">2040</td><td class="code"><code>        String(format: &quot;%.1f&quot;, locale: Locale(identifier: &quot;en_US_POSIX&quot;), value)</code></td></tr>
+<tr id="L294" class="covered"><td class="number"><a href="#L294">294</a></td><td class="count">2040</td><td class="code"><code>    }</code></td></tr>
 <tr id="L295" class="plain"><td class="number"><a href="#L295">295</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 </tbody>
 </table>

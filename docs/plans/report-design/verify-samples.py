@@ -56,7 +56,9 @@ assert "Branches" not in text("swift/tests/a100003/index.html")
 assert "Last run with coverage" in text("native/tests/b100003/index.html")
 assert "No earlier run has data" in text("first-run/tests/c100001/index.html")
 assert "No test results" in text("native/tests/b100004/tests.html")
+runs_per_history = 7
 for family in ("swift", "native"):
+    assert len(list(samples.glob(family + "/tests/*/totals.json"))) == runs_per_history
     assert "<svg" in text(family + "/tests/index.html")
     assert 'http-equiv="refresh"' not in text(family + "/tests/index.html")
 

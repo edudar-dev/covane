@@ -18,20 +18,20 @@
 <tbody>
 <tr id="L1" class="plain"><td class="number"><a href="#L1">1</a></td><td class="count"></td><td class="code"><code>/// `text` with the characters HTML gives meaning to replaced by entities, safe inside</code></td></tr>
 <tr id="L2" class="plain"><td class="number"><a href="#L2">2</a></td><td class="count"></td><td class="code"><code>/// element content and double-quoted attributes.</code></td></tr>
-<tr id="L3" class="covered"><td class="number"><a href="#L3">3</a></td><td class="count">2166</td><td class="code"><code>func escapingHTML(_ text: some StringProtocol) -&gt; String {</code></td></tr>
-<tr id="L4" class="covered"><td class="number"><a href="#L4">4</a></td><td class="count">2166</td><td class="code"><code>    var escaped = &quot;&quot;</code></td></tr>
-<tr id="L5" class="covered"><td class="number"><a href="#L5">5</a></td><td class="count">2166</td><td class="code"><code>    escaped.reserveCapacity(text.utf8.count)</code></td></tr>
-<tr id="L6" class="covered"><td class="number"><a href="#L6">6</a></td><td class="count">28.1k</td><td class="code"><code>    for character in text {</code></td></tr>
-<tr id="L7" class="covered"><td class="number"><a href="#L7">7</a></td><td class="count">28.1k</td><td class="code"><code>        switch character {</code></td></tr>
-<tr id="L8" class="covered"><td class="number"><a href="#L8">8</a></td><td class="count">28.1k</td><td class="code"><code>        case &quot;&amp;&quot;: escaped += &quot;&amp;amp;&quot;</code></td></tr>
-<tr id="L9" class="covered"><td class="number"><a href="#L9">9</a></td><td class="count">28.1k</td><td class="code"><code>        case &quot;&lt;&quot;: escaped += &quot;&amp;lt;&quot;</code></td></tr>
-<tr id="L10" class="covered"><td class="number"><a href="#L10">10</a></td><td class="count">28.1k</td><td class="code"><code>        case &quot;&gt;&quot;: escaped += &quot;&amp;gt;&quot;</code></td></tr>
-<tr id="L11" class="covered"><td class="number"><a href="#L11">11</a></td><td class="count">28.1k</td><td class="code"><code>        case &quot;\&quot;&quot;: escaped += &quot;&amp;quot;&quot;</code></td></tr>
-<tr id="L12" class="covered"><td class="number"><a href="#L12">12</a></td><td class="count">28.1k</td><td class="code"><code>        default: escaped.append(character)</code></td></tr>
+<tr id="L3" class="covered"><td class="number"><a href="#L3">3</a></td><td class="count">2159</td><td class="code"><code>func escapingHTML(_ text: some StringProtocol) -&gt; String {</code></td></tr>
+<tr id="L4" class="covered"><td class="number"><a href="#L4">4</a></td><td class="count">2159</td><td class="code"><code>    var escaped = &quot;&quot;</code></td></tr>
+<tr id="L5" class="covered"><td class="number"><a href="#L5">5</a></td><td class="count">2159</td><td class="code"><code>    escaped.reserveCapacity(text.utf8.count)</code></td></tr>
+<tr id="L6" class="covered"><td class="number"><a href="#L6">6</a></td><td class="count">27.9k</td><td class="code"><code>    for character in text {</code></td></tr>
+<tr id="L7" class="covered"><td class="number"><a href="#L7">7</a></td><td class="count">27.9k</td><td class="code"><code>        switch character {</code></td></tr>
+<tr id="L8" class="covered"><td class="number"><a href="#L8">8</a></td><td class="count">27.9k</td><td class="code"><code>        case &quot;&amp;&quot;: escaped += &quot;&amp;amp;&quot;</code></td></tr>
+<tr id="L9" class="covered"><td class="number"><a href="#L9">9</a></td><td class="count">27.9k</td><td class="code"><code>        case &quot;&lt;&quot;: escaped += &quot;&amp;lt;&quot;</code></td></tr>
+<tr id="L10" class="covered"><td class="number"><a href="#L10">10</a></td><td class="count">27.9k</td><td class="code"><code>        case &quot;&gt;&quot;: escaped += &quot;&amp;gt;&quot;</code></td></tr>
+<tr id="L11" class="covered"><td class="number"><a href="#L11">11</a></td><td class="count">27.9k</td><td class="code"><code>        case &quot;\&quot;&quot;: escaped += &quot;&amp;quot;&quot;</code></td></tr>
+<tr id="L12" class="covered"><td class="number"><a href="#L12">12</a></td><td class="count">28.0k</td><td class="code"><code>        default: escaped.append(character)</code></td></tr>
 <tr id="L13" class="covered"><td class="number"><a href="#L13">13</a></td><td class="count">28.2k</td><td class="code"><code>        }</code></td></tr>
 <tr id="L14" class="covered"><td class="number"><a href="#L14">14</a></td><td class="count">28.2k</td><td class="code"><code>    }</code></td></tr>
-<tr id="L15" class="covered"><td class="number"><a href="#L15">15</a></td><td class="count">2299</td><td class="code"><code>    return escaped</code></td></tr>
-<tr id="L16" class="covered"><td class="number"><a href="#L16">16</a></td><td class="count">2166</td><td class="code"><code>}</code></td></tr>
+<tr id="L15" class="covered"><td class="number"><a href="#L15">15</a></td><td class="count">2448</td><td class="code"><code>    return escaped</code></td></tr>
+<tr id="L16" class="covered"><td class="number"><a href="#L16">16</a></td><td class="count">2159</td><td class="code"><code>}</code></td></tr>
 </tbody>
 </table>
 </main>
