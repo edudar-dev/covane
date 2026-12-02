@@ -1,6 +1,6 @@
 # Plan: report redesign (Coverage, Tests, History, runs without data)
 
-Status: in progress; steps 1–8 complete. Steps are implemented and committed in order.
+Status: in progress; steps 1–9 complete. Steps are implemented and committed in order.
 
 The mockups are full-width static pages in [report-design/](report-design/) (one HTML file
 per page and state, sharing `mockup.css`, light and dark through `prefers-color-scheme`);
@@ -92,7 +92,7 @@ and states at the end for the maintainer to inspect. Code checks remain required
    job summary use the group totals.
 - [x] Step 8: Run-without-data page: restyle, `--run-url` for the CI link, last-good-run link
    (`UnavailablePage.swift`, `PublishOptions.swift`, `Publisher.swift`).
-- [ ] Step 9: README, Covane's own CI (labelled `--junit`, `--run-url`), DESIGN.md finished.
+- [x] Step 9: README, Covane's own CI (labelled `--junit`, `--run-url`), DESIGN.md finished.
 - [ ] Step 10: Generate sample HTML reports for maintainer visual review: coverage with
    and without baseline, branches/conditions, source, grouped passing/failing tests,
    history and no-data states. Include a sample index and local-server instructions.

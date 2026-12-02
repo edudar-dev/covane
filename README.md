@@ -4,18 +4,20 @@ Covane turns the JSON from `llvm-cov export` into a static HTML coverage report 
 Markdown summary for CI job pages. It works for any project whose coverage comes from
 llvm-cov: SwiftPM and Xcode projects, clang C and C++, Rust through `cargo llvm-cov`.
 
-- An index with one row per module (the first folder under the sources folder), each
-  folding out its files: a bar, line coverage, missed and total lines. Columns sort, and
+- Coverage cards for lines, missed lines and files, with baseline changes and a trend
+  sparkline. One row per module (the first folder under the sources folder) folds out
+  its files: a bar, line coverage, missed lines and optional change. Columns sort, and
   a filter finds files by path. When the export has branch data (clang and Rust, not
   Swift) the table also gets Branches and Conditions (MC/DC) columns, each covered of
   total with its percentage; they are left out when there is no such data, and on phones.
 - A page per source file: a gutter stripe per code line (covered, partly covered,
   missed), hit counts, never-run regions underlined, a minimap of misses, and `n` / `p`
   to jump between them.
-- A test results page from JUnit XML: failures first with their messages, then every
-  suite folding out its cases.
-- Every page has the project's name and Coverage and Tests tabs (Tests only when there
-  are test results).
+- A test results page from labelled JUnit XML: cards and filters for each group, search,
+  failures first with their messages, then each group's suites folding out their cases.
+- A History page with a coverage chart and per-run changes, including no-data runs.
+- Shared project and commit details, Coverage and Tests tabs, and History when available.
+  Standalone reports omit History; Tests appears when a results page exists.
 - Light and dark themes, usable at phone width, readable with scripts off.
 - Relative paths only, so the site can go to GitHub Pages or a CI artifact as is. No
   checkout path appears in it.
@@ -59,11 +61,13 @@ jobs:
         run: |
           # write coverage.json with `xcrun llvm-cov export` (see Usage)
           covane --export coverage.json --sources Sources --output build/site \
-            --junit build/tests.xml --junit build/tests-swift-testing.xml \
+            --junit unit=build/tests.xml --junit unit=build/tests-swift-testing.xml \
             --title "Kit" --pages-branch gh-pages
       - name: Publish
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: covane publish --site build/site --pages-branch gh-pages --title "Kit"
+        run: |
+          covane publish --site build/site --pages-branch gh-pages --title "Kit" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 ```
 
 The job that runs `covane publish` needs `permissions: contents: write`. Covane's own
@@ -93,7 +97,7 @@ xcrun llvm-cov export "${objects[@]}" -instr-profile="$profile" \
 
 ```bash
 covane --export coverage.json --sources Sources --output site --summary summary.md \
-    --junit tests.xml --junit tests-swift-testing.xml
+    --junit unit=tests.xml --junit unit=tests-swift-testing.xml
 ```
 
 Options:
@@ -126,8 +130,10 @@ Options:
   folder; standalone reports omit it.
 - `--junit <[label=]file>`: JUnit XML test results, as many as the run wrote. An optional
   label (`--junit unit=tests.xml`) groups files; repeated labels merge, and unlabelled
-  files share one group. The Tests page adds group cards, failures first, group/failed
-  filters and search. Group counts are recorded in `totals.json`. Covane writes
+  files share one group. Label both Swift framework XML files `unit` to combine them;
+  use separate labels for separate test sets. Every supplied case counts: passing the
+  same results under two labels counts them twice. The Tests page adds group cards,
+  failures first, group/failed filters and search. Group counts are recorded in `totals.json`. Covane writes
   `tests.html` from them, with failures first and every suite folding out its cases,
   and a Tests tab links it. `swift test --xunit-output x.xml`
   writes `x.xml` for XCTest and `x-swift-testing.xml` for Swift Testing; pass whichever
@@ -167,13 +173,14 @@ CI can publish for that commit:
 
 ```bash
 covane unavailable --output site/tests/abc1234 --reason "Package tests failed" \
-  --commit abc1234 --subject "Fix sorting" --title "Kit"
+  --commit abc1234 --subject "Fix sorting" --title "Kit" \
+  --run-url https://example.com/ci/runs/123 --junit unit=tests.xml
 ```
 
 It writes `index.html` saying that coverage is not available and why, `tests.html`,
-`report.css` and a `totals.json` carrying the reason. `covane history` lists the commit with the reason
-in place of coverage; `--baseline` refuses such a file. Both `unavailable` and `publish`
-accept `--run-url <https-url>` for the CI link and repeated `--junit <[label=]file>`
+`report.css` and a `totals.json` carrying the reason. `covane history` lists the commit
+with the reason in place of coverage; `--baseline` refuses such a file. Both
+`unavailable` and `publish` accept `--run-url <https-url>` for the CI link and repeated `--junit <[label=]file>`
 for available test results. The Tests page shows an empty state when no results exist.
 Published no-data pages link to the latest retained run with coverage, or say that no
 earlier run has data. Design: D8 in
@@ -186,7 +193,8 @@ earlier run has data. Design: D8 in
 
 ```bash
 covane publish --site build/site --pages-branch gh-pages --title "Kit" \
-  --tests-outcome success --report-outcome success
+  --tests-outcome success --report-outcome success \
+  --run-url https://example.com/ci/runs/123 --junit unit=build/tests.xml
 ```
 
 - The site goes to `tests/<first 7 characters of the commit>/`, replacing a folder
@@ -197,9 +205,11 @@ covane publish --site build/site --pages-branch gh-pages --title "Kit" \
   or the report was not built, `--site` is not read (it need not exist) and the commit
   gets the unavailable page instead, saying "The package tests failed", "The package
   tests did not run" or "The coverage report could not be built".
+- `--run-url` supplies the no-data page's CI link. Repeated `--junit` inputs preserve
+  available test results when publishing a no-data run; only pass files that exist.
 - It rebuilds `tests/index.html` (the history above), writes a root `index.html` that
-  redirects directly to the newest run, and `.nojekyll`. Only the newest `--runs-to-keep` runs by date
-  (default 100) are kept; a `totals.json` that can't be read stops the command, naming
+  redirects directly to the newest run, and `.nojekyll`. Only the newest
+  `--runs-to-keep` runs by date (default 100) are kept; a `totals.json` that can't be read stops the command, naming
   its folder.
 - The branch is fetched from `origin`, and created empty if it doesn't exist yet. The
   work happens in a temporary git worktree that is removed afterwards, so your working
@@ -229,8 +239,10 @@ swift test
 
 Covane reports on itself: the macOS 27 CI job builds Covane from the commit under test,
 records coverage and JUnit XML, builds the site with that build (the baseline comes from
-`--pages-branch gh-pages`) and uploads it as the `test-report` artifact. Pushes to `main`
-also run a `publish` job that calls `covane publish`, putting the report, or a page saying
+`--pages-branch gh-pages`) and uploads it as the `test-report` artifact. Both Swift test
+framework outputs use the `unit` label. A separate `test-results` artifact preserves XML
+for failed/no-data runs; publishing passes those results and the Actions run URL.
+Pushes to `main` also run a `publish` job that calls `covane publish`, putting the report, or a page saying
 why there is none, with the earlier commits' reports and a list of them, on the
 `gh-pages` branch for GitHub Pages (https://edudar.github.io/covane/tests/). That needs
 the repository's Pages source set to the `gh-pages` branch; `covane publish` creates the

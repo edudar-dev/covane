@@ -1,6 +1,6 @@
 #!/bin/bash
-# Builds the HTML test and coverage report for a finished package run, with the pinned
-# Covane built from this checkout (D9): Covane covers its own sources.
+# Builds the HTML test and coverage report for a finished package run, with Covane
+# built from this checkout (D9): Covane covers its own sources.
 #
 #   swift test --enable-code-coverage --xunit-output build/report/tests.xml
 #   scripts/test-report.sh build/report build/report/site build/report/summary.md
@@ -44,7 +44,7 @@ xcrun llvm-cov export "${objects[@]}" -instr-profile="$profile" \
 
 junit=()
 for file in "$xml_dir"/*.xml; do
-    junit+=(--junit "$file")
+    junit+=(--junit "unit=$file")
 done
 
 # macOS's bash 3.2 treats an empty array as unset under `set -u`, hence the

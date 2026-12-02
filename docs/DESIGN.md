@@ -57,10 +57,6 @@ look below.
 
 ## D4: the look
 
-> Redesign in progress in [report-design](plans/report-design.md): header and base styles
-> and coverage cards with trends, History and grouped tests landed.
-> Mockups are in `docs/plans/report-design/`. The text below describes today's behaviour.
-
 - **Header:** the project's name (`--title`), short commit and subject when supplied,
   then plain **Coverage** (`index.html`) and **Tests** (`tests.html`) links. The Tests
   tab is omitted without a tests page. **History** is shown only when a destination is
@@ -70,9 +66,9 @@ look below.
   Links are relative to the page's folder (D3).
 - **Index:** cards for line coverage (covered of total), missed lines and files. With
   a baseline, show the line percentage-point change, missed-line count change and
-  number of new file paths. The line card includes a script-free SVG sparkline of published
-  runs and the current run (or the named baseline and current run). Points are oldest
-  first, equally spaced on a 0–100% scale; missing data breaks the line and gets a red
+  number of new file paths. The line card includes a script-free SVG sparkline of
+  published runs and the current run (or the named baseline and current run). Points are
+  oldest first, equally spaced on a 0–100% scale; missing data breaks the line and gets a red
   marker. Rebuilding a commit replaces its earlier point. No test counts on Coverage;
   the Tests tab opens results.
   Then a row per module with a thin bar, line percentage, missed lines and optional
@@ -80,9 +76,9 @@ look below.
   and missed columns and a file filter. At phone width retain name, percentage and
   optional change. Only bars and percentages take the threshold colour, never rows.
 - **Branches and Conditions:** a second card row and two columns, after Change, only
-  when some file in the export has `branches` or `mcdc_records`; otherwise the page has no trace of them. Each
-  cell is the percentage in its tier colour and `covered/total`; a file or module
-  without data while others have it shows a dash. A branch has two outcomes (true and
+  when some file in the export has `branches` or `mcdc_records`; otherwise the page has
+  no trace of them. Each cell is the percentage in its tier colour and `covered/total`;
+  a file or module without data while others have it shows a dash. A branch has two outcomes (true and
   false), each covered when its count is above 0, so a decision's total is 2 per branch.
   Conditions are MC/DC: one per flag in a record's condition array, covered when true.
   Sums are over files, as for lines. Cards show covered of total and the percentage-point
@@ -99,9 +95,8 @@ look below.
   legend.
 - **Theme:** light and dark from `prefers-color-scheme`, every colour a token; system
   font for text, monospace for code and numbers; usable at phone width.
-- **Left out:** history charts (Covane sees one run). Branch and condition counts stay
-  out of the Markdown summary; per-line branch marks stay off the
-  source pages.
+- **Left out:** branch and condition counts in the Markdown summary, and per-line
+  branch marks on source pages.
 
 ## D5: `totals.json` records each run's numbers
 
@@ -116,6 +111,9 @@ look below.
   `path` (below the sources folder, as in D3) and `lines`. The run, each module and each
   file also hold `branches` and `conditions` (`covered`, `total`) where the export has
   that data, and lack the keys elsewhere; they came after version 1 shipped.
+- Optional `testGroups` stores each group's label and counts (D10). `hasTestsPage`
+  records whether `tests.html` exists, so History can link it without guessing from
+  test counts. Both fields were added without changing version 1; old files omit them.
 - A run without coverage (D8) also holds `unavailable`, the reason as text, with `lines`
   at 0 of 0 and no modules; every other run lacks the key. It came after version 1
   shipped, and files without it still read.
@@ -131,7 +129,7 @@ look below.
 
 - `--baseline <totals.json>` names an earlier run's file (D5). The command reads it and
   passes it in (D1); the library does no I/O.
-- With it, the index's table gets a **Change** column after the line percentage, for
+- With it, the index's table gets a **Change** column after missed lines, for
   modules and files: percentage points since the baseline to one decimal with a sign
   (`+0.4`, `-1.2`), `0.0` when the move rounds to nothing, and `new` for a module or file
   the baseline doesn't list. Files only in the baseline are not shown.
@@ -152,9 +150,9 @@ look below.
   folder without a readable `totals.json`, another `formatVersion`, or no run with
   coverage each print a `covane: note:` line on stderr, and the report is built without
   those runs (without deltas if none is left). The exit status is unaffected.
-- The headline shows the whole run's change right after the percentage, in the same
-  style. The Markdown summary's total line ends `, +0.4 since the baseline`, and its
-  module table gets a Change column in the same text. The baseline's total always
+- The line coverage card shows the whole run's change beside the covered-line count,
+  in the same style. The Markdown summary's total line ends `, +0.4 since the baseline`,
+  and its module table gets a Change column in the same text. The baseline's total always
   exists, so the total's change is never `new`.
 
 ## D7: `covane history` lists the published runs
@@ -226,7 +224,11 @@ look below.
   finishes last would decide the output. The check names stay `macOS 15` and `macOS 27`.
   The report folder is uploaded as the `test-report` artifact, which the `publish` job
   downloads; an absent artifact is tolerated, because `covane publish` doesn't read the
-  site when an outcome says it failed.
+  site when an outcome says it failed. A separate `test-results` artifact carries JUnit
+  XML even when tests or reporting fail. The publish job passes existing XML files as
+  `--junit unit=<file>` and the Actions run URL as `--run-url`, so no-data runs retain
+  available results and link back to CI. Both XCTest and Swift Testing files share the
+  `unit` label; labels describe test sets, not frameworks.
 - The `publish` job runs on `macos-15` (Covane is a macOS binary) and builds `covane`
   from its own checkout rather than passing the test job's binary on, which would lose
   the executable bit and tie the jobs together. Its checkout keeps the token, which

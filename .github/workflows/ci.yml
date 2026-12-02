@@ -92,6 +92,14 @@ jobs:
           path: build/report/site
           if-no-files-found: ignore
 
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: build/report/*.xml
+          if-no-files-found: ignore
+
       - name: Build for x86_64
         run: swift build --triple x86_64-apple-macosx15.0
 
@@ -126,10 +134,24 @@ jobs:
           name: test-report
           path: build/site
 
+      - name: Download test results
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: test-results
+          path: build/results
+
       - name: Publish
         env:
           TESTS_OUTCOME: ${{ needs.test-macos-27.outputs.tests || 'skipped' }}
           REPORT_OUTCOME: ${{ needs.test-macos-27.outputs.report || 'skipped' }}
         run: |
+          junit=()
+          for file in build/results/*.xml; do
+            [ -f "$file" ] || continue
+            junit+=(--junit "unit=$file")
+          done
           .build/release/covane publish --site build/site --pages-branch gh-pages \
-            --title "Covane" --tests-outcome "$TESTS_OUTCOME" --report-outcome "$REPORT_OUTCOME"
+            --title "Covane" --tests-outcome "$TESTS_OUTCOME" --report-outcome "$REPORT_OUTCOME" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            ${junit[@]+"${junit[@]}"}
