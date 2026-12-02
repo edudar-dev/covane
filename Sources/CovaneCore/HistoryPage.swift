@@ -47,6 +47,7 @@ public struct HistoryPage: Sendable {
             run: ReportHeader(historyPath: "../index.html"))
         let branches = newestFirst.contains { $0.totals.branches != nil }
         let conditions = newestFirst.contains { $0.totals.conditions != nil }
+        let trend = CoverageTrend(runs: newestFirst.map(\.totals))
         return
             """
             <!doctype html>
@@ -65,8 +66,8 @@ public struct HistoryPage: Sendable {
             </header>
             <main>
             <section class="history-chart" aria-label="Coverage trend">
-            \(CoverageTrend(runs: newestFirst.map(\.totals)).chart)
-            <p class="trend-legend">Lines\(branches ? " · Branches" : "")\(conditions ? " · Conditions" : "") · Red marks: no data</p>
+            \(trend.chart)
+            <p class="trend-legend">Lines\(branches ? " · Branches" : "")\(conditions ? " · Conditions" : "") · Red marks: no data\(trend.scaleText.map { " · Scale \($0)" } ?? "")</p>
             </section>
             <table class="history">
             <thead><tr><th>Commit</th><th>Subject</th><th>Lines</th>\(branches ? "<th>Branches</th>" : "")\(conditions ? "<th>Conditions</th>" : "")<th class="date">Date</th></tr></thead>

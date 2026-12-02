@@ -10,6 +10,9 @@ public struct CoverageTrend: Sendable {
     private static let chartHeight = 160.0
     private static let pointRadius = 2
     private static let unavailableRadius = 3
+    /// The least share of coverage the vertical axis spans, so a 0.1-point change isn't
+    /// drawn as a cliff.
+    private static let minimumSpan = 0.035
 
     /// Accepts runs in any order; points are ordered by date, then commit.
     public init(runs: [RunTotals]) {
@@ -33,6 +36,30 @@ public struct CoverageTrend: Sendable {
             ])
     }
 
+    /// The vertical axis as text, for example `89.8%–99.9%`; nil when nothing is plotted.
+    /// The axis fits the plotted values rather than starting at 0%, so readers need it.
+    public var scaleText: String? {
+        guard let axis else { return nil }
+        return "\(Self.percent(axis.lowerBound))–\(Self.percent(axis.upperBound))"
+    }
+
+    /// Fractions covered that every series plots, widened to the minimum span and kept
+    /// inside 0...1.
+    private var axis: ClosedRange<Double>? {
+        var fractions: [Double] = []
+        for run in runs where run.unavailable == nil {
+            for count in [run.lines, run.branches, run.conditions] {
+                guard let count, count.total > 0 else { continue }
+                fractions.append(Double(count.covered) / Double(count.total))
+            }
+        }
+        guard let low = fractions.min(), let high = fractions.max() else { return nil }
+        let extra = max(0, Self.minimumSpan - (high - low)) / 2
+        let upper = min(1, high + extra)
+        let lower = max(0, min(low - extra, upper - Self.minimumSpan))
+        return lower...upper
+    }
+
     private func svg(
         width: Double, height: Double, metrics: [(String, (RunTotals) -> RunTotals.Lines?)]
     ) -> String {
@@ -44,6 +71,7 @@ public struct CoverageTrend: Sendable {
                 + (self.runs.count == 1
                     ? plotWidth / 2 : Double(index) / Double(self.runs.count - 1) * plotWidth)
         }
+        let axis = self.axis ?? 0...1
         let series = metrics.map { name, metric in
             var segments: [[String]] = []
             var points: [String] = []
@@ -51,7 +79,7 @@ public struct CoverageTrend: Sendable {
                 if run.unavailable == nil, let count = metric(run), count.total > 0 {
                     let percentage = Double(count.covered) / Double(count.total)
                     points.append(
-                        "\(Self.number(x(index))),\(Self.number(Self.padding + (1 - percentage) * plotHeight))"
+                        "\(Self.number(x(index))),\(Self.number(Self.padding + (axis.upperBound - percentage) / (axis.upperBound - axis.lowerBound) * plotHeight))"
                     )
                 } else if !points.isEmpty {
                     segments.append(points)
@@ -74,6 +102,10 @@ public struct CoverageTrend: Sendable {
         }.joined()
         return
             #"<svg class="coverage-trend" viewBox="0 0 \#(Self.number(width)) \#(Self.number(height))" role="img" aria-label="Coverage history"><title>Coverage history</title>\#(series)\#(missing)</svg>"#
+    }
+
+    private static func percent(_ fraction: Double) -> String {
+        String(format: "%.1f%%", locale: Locale(identifier: "en_US_POSIX"), fraction * 100)
     }
 
     private static func number(_ value: Double) -> String {

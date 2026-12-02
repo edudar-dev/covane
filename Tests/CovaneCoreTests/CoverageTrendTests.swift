@@ -75,3 +75,15 @@ private func trendRun(_ day: Int, covered: Int, unavailable: String? = nil) -> R
     #expect(!html.contains(#"<polyline class="trend-branches""#))
     #expect(html.components(separatedBy: #"<circle class="trend-branches""#).count == 3)
 }
+
+@Test func trendScalesToTheRangeOfItsValues() {
+    let trend = CoverageTrend(runs: [trendRun(0, covered: 90), trendRun(1, covered: 100)])
+    #expect(trend.sparkline.contains(#"points="4.0,28.0 116.0,4.0"#))
+    #expect(trend.scaleText == "90.0%–100.0%")
+}
+
+@Test func trendKeepsAMinimumSpanSoSmallChangesStayFlat() {
+    let trend = CoverageTrend(runs: [trendRun(0, covered: 98), trendRun(1, covered: 99)])
+    #expect(trend.scaleText == "96.5%–100.0%")
+    #expect(!trend.sparkline.contains(#"points="4.0,28.0 116.0,4.0"#))
+}
