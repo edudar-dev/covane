@@ -88,7 +88,10 @@ item stops for approval before its commit (AGENTS.md "Commits").
 - [x] Step 4b: `--baseline` change in the headline and the Markdown summary
 - [x] Step 5a: `--subject` option, recorded in `totals.json` (D5)
 - [x] Step 5b: `covane history` mode writing `tests/index.html` (D7)
-- [ ] Step 6: branch and condition columns
+- [x] Step 6a: read `branches` and `mcdc_records`, add them up per file and module, record
+  them in `totals.json` (D5)
+- [ ] Step 6b: Branches and Conditions columns in the index, shown only when the export
+  has the data (D4); a real Swift export has none, clang with `-fcoverage-mcdc` has both
 
 ## Verifying
 

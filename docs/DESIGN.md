@@ -89,7 +89,9 @@ look below.
   `subject` (the commit's first message line, from `--subject`; left out without it),
   `tests` (`total`, `failed`, `skipped`; left out without test counts), `lines`
   (`covered`, `total`), and `modules`: per module `name`, `lines` and `files`, per file
-  `path` (below the sources folder, as in D3) and `lines`.
+  `path` (below the sources folder, as in D3) and `lines`. The run, each module and each
+  file also hold `branches` and `conditions` (`covered`, `total`) where the export has
+  that data, and lack the keys elsewhere; they came after version 1 shipped.
 - Line counts are the report's own (D2), not llvm-cov's summaries. Modules are ordered
   by name and files by path.
 - `formatVersion` goes up only when a field changes meaning or goes away; readers

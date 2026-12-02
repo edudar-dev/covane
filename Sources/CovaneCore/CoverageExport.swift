@@ -52,10 +52,26 @@ public struct FileCoverage: Sendable, Decodable {
     public let path: String
     /// Ordered by line, then column.
     public let segments: [CoverageSegment]
+    /// Empty for Swift, which llvm-cov exports no branch data for.
+    public let branches: [BranchRegion]
+    /// Empty unless the code was built with clang's `-fcoverage-mcdc`.
+    public let conditionRecords: [ConditionRecord]
 
     private enum CodingKeys: String, CodingKey {
         case path = "filename"
         case segments
+        case branches
+        case conditionRecords = "mcdc_records"
+    }
+
+    /// The branch keys may be missing; the file then has none.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        path = try values.decode(String.self, forKey: .path)
+        segments = try values.decode([CoverageSegment].self, forKey: .segments)
+        branches = try values.decodeIfPresent([BranchRegion].self, forKey: .branches) ?? []
+        conditionRecords =
+            try values.decodeIfPresent([ConditionRecord].self, forKey: .conditionRecords) ?? []
     }
 }
 

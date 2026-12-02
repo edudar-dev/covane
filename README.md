@@ -91,8 +91,9 @@ The export and the sources must come from the same checkout: the command fails, 
 the file, if a source file is shorter than its coverage reaches.
 
 Besides the pages, every run writes `totals.json` beside `index.html`: the commit, the
-build date, test counts, and covered and total lines per module and file, for comparing
-runs. The format is in [docs/DESIGN.md](docs/DESIGN.md) (D5).
+build date, test counts, and covered and total lines (and branches and conditions, when
+the export has them) per module and file, for comparing runs. The format is in
+[docs/DESIGN.md](docs/DESIGN.md) (D5).
 
 ### History
 

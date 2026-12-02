@@ -41,7 +41,9 @@ public struct CoverageSite: Sendable {
                 readSource: readSource)
             files.append(File(path: page.sitePath, contents: page.html))
             totals.append(
-                FileTotals(relativePath: page.relativePath, lines: LineSummary(lines: lines)))
+                FileTotals(
+                    relativePath: page.relativePath, lines: LineSummary(lines: lines),
+                    branches: file.branchCount, conditions: file.conditionCount))
         }
         files.append(
             File(

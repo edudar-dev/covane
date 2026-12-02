@@ -5,10 +5,19 @@ public struct FileTotals: Sendable, Equatable {
     /// The file's path below the sources folder, such as `Kit/File.swift`.
     public let relativePath: String
     public let lines: LineSummary
+    /// Nil when the export has no branch data for the file.
+    public let branches: CoverageCount?
+    /// Nil when the export has no MC/DC data for the file.
+    public let conditions: CoverageCount?
 
-    public init(relativePath: String, lines: LineSummary) {
+    public init(
+        relativePath: String, lines: LineSummary, branches: CoverageCount? = nil,
+        conditions: CoverageCount? = nil
+    ) {
         self.relativePath = relativePath
         self.lines = lines
+        self.branches = branches
+        self.conditions = conditions
     }
 
     /// The first path component: the Swift module the file belongs to.
@@ -23,6 +32,8 @@ public struct ModuleTotals: Sendable, Equatable {
     /// Ordered by path.
     public let files: [FileTotals]
     public let lines: LineSummary
+    public let branches: CoverageCount?
+    public let conditions: CoverageCount?
 
     /// The files grouped by module, modules ordered by name.
     public static func grouping(_ files: [FileTotals]) -> [ModuleTotals] {
@@ -30,7 +41,9 @@ public struct ModuleTotals: Sendable, Equatable {
             .map { name, files in
                 ModuleTotals(
                     name: name, files: files.sorted { $0.relativePath < $1.relativePath },
-                    lines: LineSummary(adding: files.map(\.lines)))
+                    lines: LineSummary(adding: files.map(\.lines)),
+                    branches: CoverageCount(addingPresent: files.map(\.branches)),
+                    conditions: CoverageCount(addingPresent: files.map(\.conditions)))
             }
             .sorted { $0.name < $1.name }
     }
