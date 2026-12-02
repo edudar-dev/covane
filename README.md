@@ -336,8 +336,16 @@ Push a tag `vX.Y.Z` on `main`. The release workflow lints, tests, builds the bun
 with `scripts/package-release.sh X.Y.Z build/release` and publishes it with its
 SHA-256. The script runs locally too.
 
-After the release, write its formula to the Homebrew tap (`edudar/homebrew-covane`);
-`--dry-run` prints the formula instead:
+After the release, publish it to the other channels. One command runs npm, PyPI and
+Homebrew in that order and stops at the first failure; it takes `--only <channel>`,
+`--skip-npm`, `--skip-pypi`, `--skip-homebrew` and `--dry-run`:
+
+```bash
+packaging/publish.py --from-release vX.Y.Z
+```
+
+Each channel also publishes on its own. Homebrew writes the release's formula to the
+tap (`edudar/homebrew-covane`); `--dry-run` prints the formula instead:
 
 ```bash
 packaging/homebrew/publish.py --from-release vX.Y.Z
