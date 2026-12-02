@@ -6,11 +6,15 @@ public struct TestsPage: Sendable {
     /// Beside the index, which links it from its headline.
     public static let sitePath = "tests.html"
 
+    private let run: ReportHeader
     private let title: String
     private let results: TestResults
 
-    /// - Parameter title: the site's name, shown as given in the page's title.
-    public init(title: String, results: TestResults) {
+    /// - Parameters:
+    ///   - title: the site's name, shown as given in the page's title.
+    ///   - run: shared commit, subject and optional History destination.
+    public init(title: String, results: TestResults, run: ReportHeader = ReportHeader()) {
+        self.run = run
         self.title = title
         self.results = results
     }
@@ -27,7 +31,7 @@ public struct TestsPage: Sendable {
         </head>
         <body class="tests-page">
         <header class="page-header">
-        \(SiteHeader(title: title, currentTab: .tests, hasTestsPage: true, rootPath: "").html)
+        \(SiteHeader(title: title, currentTab: .tests, hasTestsPage: true, rootPath: "", run: run).html)
         \(headlineMarkup)
         </header>
         <main>

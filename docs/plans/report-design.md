@@ -1,6 +1,6 @@
 # Plan: report redesign (Coverage, Tests, History, runs without data)
 
-Status: in progress; step 1 accepted. Steps are implemented and committed in order.
+Status: in progress; steps 1–2 complete. Steps are implemented and committed in order.
 
 The mockups are full-width static pages in [report-design/](report-design/) (one HTML file
 per page and state, sharing `mockup.css`, light and dark through `prefers-color-scheme`);
@@ -19,7 +19,8 @@ design lands, so they can be checked on the new look.
 
 1. **Header, every page.** Project name, short commit and subject, tabs **Coverage /
    Tests / History**. The tab of the current page is marked; source pages mark Coverage
-   and show the file path. Plain links; no script.
+   and show the file path. Omit History when no destination is available, including
+   standalone reports. Plain links; no script.
 2. **Coverage.** Cards: line coverage with a trend sparkline and the change against the
    baseline, missed lines with change, files with the count of new ones. No tests card
    (coverage first). When the export has branch or condition data a second row of cards
@@ -72,7 +73,7 @@ Interface first, then tests, then code.
 
 - [x] Step 1: Docs: the plan, the mockups and DESIGN.md text (D4 columns and cards, D7 history page,
    D8 no-data page, new decision for test groups). Docs-only: no builds.
-- [ ] Step 2: Header and base styles: tabs with History, commit and subject line, new type and
+- [x] Step 2: Header and base styles: tabs with History, commit and subject line, new type and
    spacing in `report.css` (`SiteHeader.swift`).
 - [ ] Step 3: Coverage cards and table: cards, deltas, the new table, no-baseline variant
    (`IndexPage.swift`, `BaselineComparison.swift`, `ReportTotals.swift`).

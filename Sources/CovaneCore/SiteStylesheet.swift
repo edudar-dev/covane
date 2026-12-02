@@ -10,7 +10,7 @@ public enum SiteStylesheet {
     public static let contents = """
         :root {
           --bg: #fbfbfc; --surface: #ffffff; --fg: #1c1f23; --muted: #6a737d; --line: #e3e6ea;
-          --accent: #2f5fb3; --target: #e8effb;
+          --accent: #2f5fb3; --neutral: #f0f2f4; --target: #e8effb;
           --hit: #2e8540; --partial: #b7791f; --miss: #c2362f;
           --miss-soft: #fdecea; --unrun-soft: #f7d4d0;
           --sans: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -20,7 +20,7 @@ public enum SiteStylesheet {
         @media (prefers-color-scheme: dark) {
           :root {
             --bg: #15171a; --surface: #1b1e22; --fg: #e4e7eb; --muted: #8f98a3; --line: #2a2f35;
-            --accent: #7aa2ec; --target: #1f2a3d;
+            --accent: #7aa2ec; --neutral: #24282d; --target: #1f2a3d;
             --hit: #5cbf72; --partial: #e0a84a; --miss: #ef6b63;
             --miss-soft: #3a1f1e; --unrun-soft: #5c2623;
             color-scheme: dark;
@@ -34,18 +34,20 @@ public enum SiteStylesheet {
 
         .page-header {
           position: sticky; top: 0; z-index: 2;
-          display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px;
-          padding: 8px 26px 0 16px;
+          display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+          gap: 12px 16px; padding: 16px 24px;
           background: var(--surface); border-bottom: 1px solid var(--line);
         }
-        .site-title { flex: 1 0 100%; margin: 0; font-size: 17px; font-weight: 600; }
-        /* The current tab's underline sits on the header's own border. */
-        .tabs { flex: 1 0 100%; display: flex; gap: 20px; margin-bottom: -1px; }
+        .site-heading { min-width: 0; overflow-wrap: anywhere; }
+        .site-title { display: inline; margin: 0; font-size: 18px; font-weight: 600; }
+        .run { margin-left: 12px; color: var(--muted); font: 12px var(--mono); }
+        .tabs { display: flex; flex-wrap: nowrap; gap: 4px; }
         .tabs a {
-          padding: 2px 0 6px; color: var(--muted); text-decoration: none;
-          border-bottom: 2px solid transparent;
+          padding: 6px 12px; border-radius: 8px;
+          color: var(--muted); text-decoration: none; white-space: nowrap;
         }
-        .tabs a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
+        .tabs a[aria-current="page"] { color: var(--fg); background: var(--neutral); font-weight: 600; }
+        .page-header > .totals, .page-header > .path { flex-basis: 100%; }
         .page-header .path { margin: 0; padding: 6px 0; font: 13px var(--mono); overflow-wrap: anywhere; }
         .page-header .totals { padding: 6px 0; }
         .totals { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -88,7 +90,7 @@ public enum SiteStylesheet {
         .minimap .mark.missed { background: var(--miss); }
         .minimap .mark.partly { background: var(--partial); }
 
-        .index-page main { max-width: 980px; margin: 0 auto; padding: 16px 0 48px; }
+        .index-page main { max-width: 1100px; margin: 0 auto; padding: 24px 8px 48px; }
         .legend, .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
         .legend { margin: 0; padding: 0 16px 10px; color: var(--muted); font-size: 13px; }
         .legend .key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: -8px; }
@@ -143,7 +145,7 @@ public enum SiteStylesheet {
         .columns .bar { background: none; }
         .fill { display: block; height: 100%; }
         @media (prefers-reduced-motion: reduce) { .module > summary .name::before, .suite > summary::before { transition: none; } }
-        .history-page main, .unavailable-page main { max-width: 980px; margin: 0 auto; padding: 12px 16px 48px; }
+        .history-page main, .unavailable-page main { max-width: 1100px; margin: 0 auto; padding: 12px 16px 48px; }
         .history { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
         .history th { padding: 4px 12px 6px 0; text-align: left; color: var(--muted); font: 12px var(--sans); }
         .history td { padding: 6px 12px 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
@@ -153,7 +155,7 @@ public enum SiteStylesheet {
         .history .commit { font-family: var(--mono); }
         .history .date { white-space: nowrap; color: var(--muted); }
         .history .subject { overflow-wrap: anywhere; }
-        .tests-page main { padding: 12px 16px; }
+        .tests-page main { max-width: 1100px; margin: 0 auto; padding: 24px; }
         .failures h2 { margin: 0 0 8px; font-size: 15px; color: var(--miss); }
         .failure { margin-bottom: 12px; padding: 8px 12px; border-left: 3px solid var(--miss);
           background: var(--miss-soft); }
@@ -180,6 +182,9 @@ public enum SiteStylesheet {
         .change.flat, .change.new { color: var(--muted); }
         /* Phones: drop the bars and narrow the number columns. */
         @media (max-width: 560px) {
+          .page-header { padding: 12px 16px; }
+          .tabs a { padding: 6px 8px; }
+          .tests-page main { padding: 16px; }
           .row { grid-template-columns: minmax(0, 1fr) 56px 48px 56px; gap: 8px; }
           .has-baseline .row { grid-template-columns: minmax(0, 1fr) 56px 48px 48px 56px; }
           .row .bar, .row .branches, .row .conditions { display: none; }

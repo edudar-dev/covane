@@ -4,6 +4,7 @@ import Foundation
 public struct SourcePage: Sendable {
     /// The file's path below the sources folder, such as `Kit/File.swift`.
     public let relativePath: String
+    private let run: ReportHeader
     private let siteTitle: String
     private let hasTestsPage: Bool
     private let sourceLines: [Substring]
@@ -12,13 +13,15 @@ public struct SourcePage: Sendable {
     /// - Parameters:
     ///   - siteTitle: the site's name, shown as given after the path in the page's title.
     ///   - hasTestsPage: whether the site has a test results page, so the header shows its tab.
+    ///   - run: shared commit, subject and optional History destination.
     ///   - source: the file's text as it was when the tests ran.
     ///   - coverage: one entry per line of `source`, from `LineCoverage.lines(from:lineCount:)`
     ///     with `SourcePage.lineCount(of: source)`. Lines without an entry show as not code.
     public init(
         relativePath: String, siteTitle: String, hasTestsPage: Bool, source: String,
-        coverage: [LineCoverage]
+        coverage: [LineCoverage], run: ReportHeader = ReportHeader()
     ) {
+        self.run = run
         self.relativePath = relativePath
         self.siteTitle = siteTitle
         self.hasTestsPage = hasTestsPage
@@ -64,7 +67,7 @@ public struct SourcePage: Sendable {
             </head>
             <body class="source-page">
             <header class="page-header">
-            \(SiteHeader(title: siteTitle, currentTab: .coverage, hasTestsPage: hasTestsPage, rootPath: root).html)
+            \(SiteHeader(title: siteTitle, currentTab: .coverage, hasTestsPage: hasTestsPage, rootPath: root, run: run).html)
             <p class="path">\(path)</p>
             \(totalsMarkup)
             </header>

@@ -6,7 +6,7 @@ public struct IndexPage: Sendable {
     private let title: String
     private let modules: [ModuleTotals]
     private let tests: TestRun?
-    private let commit: String?
+    private let run: ReportHeader
     private let comparison: BaselineComparison?
     private let hasBranches: Bool
     private let hasConditions: Bool
@@ -15,12 +15,14 @@ public struct IndexPage: Sendable {
     ///   - title: the site's name, shown as given in the page's title and heading.
     ///   - tests: the run's tests; nil leaves them out of the headline. With results, the
     ///     headline links the test results page beside this one.
-    ///   - commit: the commit the report was built from, shown as given.
+    ///   - commit: the commit the report was built from, shortened in the header.
+    ///   - subject: the commit's first message line.
+    ///   - historyPath: the History destination relative to the report root, if available.
     ///   - baseline: an earlier run to compare with; with it, the table gets a change
     ///     column.
     public init(
         title: String, files: [FileTotals], tests: TestRun?, commit: String?,
-        baseline: RunTotals? = nil
+        baseline: RunTotals? = nil, subject: String? = nil, historyPath: String? = nil
     ) {
         self.comparison = baseline.map(BaselineComparison.init)
         self.title = title
@@ -28,7 +30,7 @@ public struct IndexPage: Sendable {
         self.hasBranches = files.contains { $0.branches != nil }
         self.hasConditions = files.contains { $0.conditions != nil }
         self.tests = tests
-        self.commit = commit
+        self.run = ReportHeader(commit: commit, subject: subject, historyPath: historyPath)
     }
 
     public var html: String {
@@ -43,7 +45,7 @@ public struct IndexPage: Sendable {
         </head>
         <body class="\(bodyClasses)">
         <header class="page-header">
-        \(SiteHeader(title: title, currentTab: .coverage, hasTestsPage: hasTestsPage, rootPath: "").html)
+        \(SiteHeader(title: title, currentTab: .coverage, hasTestsPage: hasTestsPage, rootPath: "", run: run).html)
         \(headlineMarkup)
         </header>
         <main>
@@ -102,9 +104,6 @@ public struct IndexPage: Sendable {
             if case .results = tests {
                 parts.append(#"<a href="\#(TestsPage.sitePath)">Test results</a>"#)
             }
-        }
-        if let commit {
-            parts.append("commit \(escapingHTML(commit))")
         }
         return #"<p class="totals">"# + parts.joined(separator: " · ") + "</p>"
     }

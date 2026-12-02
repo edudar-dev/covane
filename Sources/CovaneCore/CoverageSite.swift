@@ -18,7 +18,8 @@ public struct CoverageSite: Sendable {
     ///     as `<checkout>/Sources`; pages are named relative to it.
     ///   - title: the site's name, shown as given in the index heading and page titles.
     ///   - tests: the run's tests; with results, the site gets `tests.html` too.
-    ///   - subject: the commit's first message line; recorded in `totals.json`.
+    ///   - subject: the commit's first message line; shown in headers and `totals.json`.
+    ///   - historyPath: the History destination relative to the report root, if available.
     ///   - date: when the report was built; recorded in `totals.json`.
     ///   - baseline: an earlier run's totals; the index and the job summary then show each change.
     ///   - readSource: the text of the source file at an absolute path, as it was when
@@ -28,8 +29,9 @@ public struct CoverageSite: Sendable {
     public init(
         export: CoverageExport, sourcesRoot: String, title: String, tests: TestRun?,
         commit: String?, subject: String? = nil, date: Date, baseline: RunTotals? = nil,
-        readSource: (String) throws -> String
+        historyPath: String? = nil, readSource: (String) throws -> String
     ) throws {
+        let run = ReportHeader(commit: commit, subject: subject, historyPath: historyPath)
         let root = sourcesRoot.hasSuffix("/") ? sourcesRoot : sourcesRoot + "/"
         var files: [File] = []
         let hasTestsPage =
@@ -37,7 +39,7 @@ public struct CoverageSite: Sendable {
         var totals: [FileTotals] = []
         for file in export.files {
             let (page, lines) = try Self.sourcePage(
-                of: file, root: root, title: title, hasTestsPage: hasTestsPage,
+                of: file, root: root, title: title, hasTestsPage: hasTestsPage, run: run,
                 readSource: readSource)
             files.append(File(path: page.sitePath, contents: page.html))
             totals.append(
@@ -49,7 +51,8 @@ public struct CoverageSite: Sendable {
             File(
                 path: IndexPage.sitePath,
                 contents: IndexPage(
-                    title: title, files: totals, tests: tests, commit: commit, baseline: baseline
+                    title: title, files: totals, tests: tests, commit: commit, baseline: baseline,
+                    subject: subject, historyPath: historyPath
                 ).html)
         )
         let runTotals = RunTotals(
@@ -63,7 +66,7 @@ public struct CoverageSite: Sendable {
             files.append(
                 File(
                     path: TestsPage.sitePath,
-                    contents: TestsPage(title: title, results: results).html))
+                    contents: TestsPage(title: title, results: results, run: run).html))
         }
         self.files = files
         self.jobSummary =
@@ -73,7 +76,7 @@ public struct CoverageSite: Sendable {
     }
 
     private static func sourcePage(
-        of file: FileCoverage, root: String, title: String, hasTestsPage: Bool,
+        of file: FileCoverage, root: String, title: String, hasTestsPage: Bool, run: ReportHeader,
         readSource: (String) throws -> String
     ) throws -> (SourcePage, [LineCoverage]) {
         guard file.path.hasPrefix(root) else {
@@ -89,7 +92,7 @@ public struct CoverageSite: Sendable {
         let lines = LineCoverage.lines(from: file.segments, lineCount: lineCount)
         let page = SourcePage(
             relativePath: String(file.path.dropFirst(root.count)), siteTitle: title,
-            hasTestsPage: hasTestsPage, source: source, coverage: lines)
+            hasTestsPage: hasTestsPage, source: source, coverage: lines, run: run)
         return (page, lines)
     }
 }

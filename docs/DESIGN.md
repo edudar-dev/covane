@@ -57,17 +57,18 @@ look below.
 
 ## D4: the look
 
-> Redesign planned in [report-design](plans/report-design.md): three tabs (History added),
-> cards with a trend and deltas above the table, branch and condition cards. Mockups in
-> `docs/plans/report-design/`. The text below is today's behaviour until that lands.
+> Redesign in progress in [report-design](plans/report-design.md): header and base styles
+> landed; cards with a trend and deltas above the table, branch and condition cards remain.
+> Mockups are in `docs/plans/report-design/`. The text below describes today's behaviour.
 
-- **Header:** every page opens with the project's name (`--title`) and, under it, two
-  tabs: **Coverage** (`index.html`) and **Tests** (`tests.html`). The tabs are plain
-  links, so they work with scripts off; the current page's tab is underlined and marked
-  `aria-current`. Source pages show Coverage as current and their path under the tabs.
-  The Tests tab is left out when the site has no tests page. Links are relative to the
-  page's folder (D3).
-- **Index:** a headline (tests, line coverage, commit), then a row per module with a
+- **Header:** the project's name (`--title`), short commit and subject when supplied,
+  then plain **Coverage** (`index.html`) and **Tests** (`tests.html`) links. The Tests
+  tab is omitted without a tests page. **History** is shown only when a destination is
+  available: reports built with `--pages-branch` link to `../index.html`, the published
+  history location (D9); standalone reports omit it. The current tab has a rounded
+  background and `aria-current`. Source pages mark Coverage and show the file path.
+  Links are relative to the page's folder (D3).
+- **Index:** a headline (tests, line coverage), then a row per module with a
   thin bar, line percentage, missed and total lines, each folding out its files with
   the same columns. Sortable columns and a file filter. Only the bar and the number
   take the threshold colour, never the row.

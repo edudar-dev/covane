@@ -118,7 +118,8 @@ Options:
   `gh-pages`) of the repository you run in. Covane fetches the branch from `origin` with
   `git`. If the branch, the remote or a usable run is missing, or a run's file can't be
   read, a note on stderr says so and the report is built without it. Not together with
-  `--baseline`.
+  `--baseline`. These reports include a History tab pointing to the published runs
+  folder; standalone reports omit it.
 - `--junit <file>`: JUnit XML test results, as many as the run wrote. Covane writes
   `tests.html` from them, with failures first and every suite folding out its cases,
   and the headline shows the counts and links it. `swift test --xunit-output x.xml`

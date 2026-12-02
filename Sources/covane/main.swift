@@ -163,7 +163,8 @@ do {
         export: export,
         sourcesRoot: URL(fileURLWithPath: options.sourcesRoot).standardizedFileURL.path,
         title: options.title, tests: testRun(options), commit: options.commit,
-        subject: options.subject, date: Date(), baseline: baseline(options)
+        subject: options.subject, date: Date(), baseline: baseline(options),
+        historyPath: options.pagesBranch == nil ? nil : "../index.html"
     ) { path in
         try String(contentsOfFile: path, encoding: .utf8)
     }

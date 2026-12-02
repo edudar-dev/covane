@@ -12,7 +12,7 @@ import Testing
     #expect(html.contains(#"<span class="percent medium">76.4%</span> 107 of 140 lines"#))
     #expect(html.contains("905 tests: 902 passed, 2 failed, 1 skipped"))
     #expect(!html.contains("tests.html"))
-    #expect(html.contains("commit abc1234"))
+    #expect(html.contains(#"<span class="run">abc1234</span>"#))
 }
 
 @Test func testResultsAddALinkToTheirPage() {
@@ -74,7 +74,7 @@ import Testing
 
     #expect(html.contains(#"<span class="name">A&amp;B</span>"#))
     #expect(html.contains(#"<span class="name">C&lt;D&gt;.swift</span>"#))
-    #expect(html.contains("commit &lt;sha&gt;"))
+    #expect(html.contains(#"<span class="run">&lt;sha&gt;</span>"#))
 }
 
 @Test func theJobSummaryListsTestsTotalsAndModules() {

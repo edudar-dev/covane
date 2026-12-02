@@ -37,3 +37,25 @@ private func header(
     #expect(html.contains(">Coverage</a>"))
     #expect(!html.contains("Tests"))
 }
+
+@Test func headerShowsShortCommitAndEscapedSubject() {
+    let html = SiteHeader(
+        title: "Kit", currentTab: .coverage, hasTestsPage: false, rootPath: "",
+        run: ReportHeader(commit: "abc123456789", subject: "Fix <sorting> & filtering")
+    ).html
+    #expect(html.contains("abc1234 · Fix &lt;sorting&gt; &amp; filtering"))
+}
+
+@Test func headerLinksHistoryRelativeToTheReportRoot() {
+    let html = SiteHeader(
+        title: "Kit", currentTab: .coverage, hasTestsPage: false, rootPath: "../../",
+        run: ReportHeader(historyPath: "../index.html")
+    ).html
+    #expect(html.contains(#"<a href="../../../index.html">History</a>"#))
+}
+
+@Test func standaloneHeaderOmitsHistoryAndEmptyRunDetails() {
+    let html = header()
+    #expect(!html.contains("History"))
+    #expect(!html.contains(#"class="run""#))
+}

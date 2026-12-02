@@ -154,7 +154,11 @@ private let bothFiles = [
     let site = try site(bothFiles, tests: .results(results))
 
     let tests = try #require(site.files.first { $0.path == "tests.html" })
-    #expect(tests.contents == TestsPage(title: "Kit coverage", results: results).html)
+    #expect(
+        tests.contents
+            == TestsPage(
+                title: "Kit coverage", results: results, run: ReportHeader(commit: "abc1234")
+            ).html)
     let index = try #require(site.files.first { $0.path == "index.html" })
     #expect(index.contents.contains(#"<a href="tests.html">Test results</a>"#))
     #expect(site.jobSummary.contains("**1 test**"))
@@ -183,4 +187,20 @@ private let bothFiles = [
     let withoutPage = try #require(withoutTests.files.first { $0.path == sourcePath })
     #expect(withPage.contents.contains(#"<a href="../../tests.html">Tests</a>"#))
     #expect(!withoutPage.contents.contains(">Tests</a>"))
+}
+
+@Test func everyReportPageSharesRunDetailsAndHistoryDestination() throws {
+    let results = TestResults(cases: [])
+    let site = try CoverageSite(
+        export: export(bothFiles), sourcesRoot: "/checkout/Sources", title: "Kit",
+        tests: .results(results), commit: "abc123456789", subject: "Fix <sorting>",
+        date: Date(timeIntervalSince1970: 0), historyPath: "../index.html",
+        readSource: readSource)
+    let pages = site.files.filter { $0.path.hasSuffix(".html") }
+    #expect(pages.count == bothFiles.count + 2)
+    for page in pages {
+        #expect(page.contents.contains("abc1234 · Fix &lt;sorting&gt;"))
+        let root = String(repeating: "../", count: page.path.split(separator: "/").count - 1)
+        #expect(page.contents.contains(#"href="\#(root)../index.html">History</a>"#))
+    }
 }
