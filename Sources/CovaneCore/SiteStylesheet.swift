@@ -141,6 +141,13 @@ public enum SiteStylesheet {
         .columns .bar { background: none; }
         .fill { display: block; height: 100%; }
         @media (prefers-reduced-motion: reduce) { .module > summary .name::before, .suite > summary::before { transition: none; } }
+        .history-page main { max-width: 980px; margin: 0 auto; padding: 12px 16px 48px; }
+        .history { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+        .history th { padding: 4px 12px 6px 0; text-align: left; color: var(--muted); font: 12px var(--sans); }
+        .history td { padding: 6px 12px 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
+        .history .commit { font-family: var(--mono); }
+        .history .date { white-space: nowrap; color: var(--muted); }
+        .history .subject { overflow-wrap: anywhere; }
         .tests-page main { padding: 12px 16px; }
         .failures h2 { margin: 0 0 8px; font-size: 15px; color: var(--miss); }
         .failure { margin-bottom: 12px; padding: 8px 12px; border-left: 3px solid var(--miss);
@@ -167,6 +174,7 @@ public enum SiteStylesheet {
           .row { grid-template-columns: minmax(0, 1fr) 56px 48px 56px; gap: 8px; }
           .has-baseline .row { grid-template-columns: minmax(0, 1fr) 56px 48px 48px 56px; }
           .row .bar { display: none; }
+          .history .date { white-space: normal; }
         }
         """
 }
