@@ -18,6 +18,7 @@ func message(for error: any Error) -> String {
     case let error as CoverageSiteError: error.description
     case let error as CoverageExportError: error.description
     case let error as TestResultsError: error.description
+    case let error as GitError: error.description
     default: error.localizedDescription
     }
 }
@@ -31,41 +32,10 @@ func writeHistory(arguments: [String]) -> Never {
     } catch {
         fail("covane history: \(error)\n\(HistoryOptions.usage)", status: 64)
     }
-    let runsFolder = URL(fileURLWithPath: options.runsFolder)
-    let folders: [URL]
     do {
-        folders = try FileManager.default.contentsOfDirectory(
-            at: runsFolder, includingPropertiesForKeys: [.isDirectoryKey],
-            options: [.skipsHiddenFiles]
-        ).filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
-    } catch {
-        fail(
-            "covane history: cannot read the runs folder \(options.runsFolder): "
-                + error.localizedDescription, status: 1)
-    }
-    let runs = folders.map { folder in
-        let file = folder.appendingPathComponent(RunTotals.fileName)
-        do {
-            return HistoryRun(
-                folder: folder.lastPathComponent,
-                totals: try RunTotals(json: Data(contentsOf: file)))
-        } catch let error as RunTotalsError {
-            fail("covane history: \(file.path): \(error)", status: 1)
-        } catch {
-            fail(
-                "covane history: \(file.path) is missing or is not a Covane totals.json.",
-                status: 1)
-        }
-    }
-    do {
-        let page = try HistoryPage(title: options.title, runs: runs)
-        let output = URL(fileURLWithPath: options.outputPath)
-        try FileManager.default.createDirectory(
-            at: output.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try Data(page.html.utf8).write(to: output)
-        try Data(SiteStylesheet.contents.utf8).write(
-            to: output.deletingLastPathComponent().appendingPathComponent(
-                HistoryPage.stylesheetPath))
+        let runs = try readRuns(in: URL(fileURLWithPath: options.runsFolder))
+        try writeHistoryPage(
+            title: options.title, runs: runs, to: URL(fileURLWithPath: options.outputPath))
         print("Wrote the history of \(runs.count) runs to \(options.outputPath)")
         exit(0)
     } catch HistoryPageError.noRuns {
@@ -93,17 +63,6 @@ func writeUnavailable(arguments: [String]) -> Never {
         exit(0)
     } catch {
         fail("covane unavailable: \(message(for: error))", status: 1)
-    }
-}
-
-/// Writes each file below the folder, creating folders as needed; files already there
-/// are overwritten.
-func write(_ files: [CoverageSite.File], to folder: URL) throws {
-    for file in files {
-        let url = folder.appendingPathComponent(file.path)
-        try FileManager.default.createDirectory(
-            at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try Data(file.contents.utf8).write(to: url)
     }
 }
 
