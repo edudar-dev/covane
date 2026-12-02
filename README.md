@@ -4,49 +4,97 @@ Covane turns the JSON from `llvm-cov export` into a static HTML coverage report 
 Markdown summary for CI job pages. It works for any project whose coverage comes from
 llvm-cov: SwiftPM and Xcode projects, clang C and C++, Rust through `cargo llvm-cov`.
 
-- Coverage cards for lines, missed lines and files, with baseline changes and a trend
-  sparkline; with regions, line and region coverage sit side by side, each with its
-  sparkline, over both missed counts and the files. One row per module (the first folder
-  under the sources folder) folds out its files: a bar, line coverage, missed lines and
-  optional change. Beyond lines alone, the bar shows the average of the row's coverage
-  percentages. Columns sort, and a filter finds files by path. Region coverage, which
-  Swift exports count too, gets a card and its own coverage, missed and change columns,
-  as lines have. A Compact checkbox gives each metric one column, which is also the phone
-  layout. When the export has branch data (clang and Rust, not
-  Swift) the table also gets Branches and Conditions (MC/DC) columns, each covered of
-  total with its percentage; they are left out when there is no such data, and on phones.
-- A page per source file: line and region totals with missed counts, a gutter stripe per
-  code line (covered, partly covered, missed), hit counts, never-run regions underlined, a
+Covane's own report is published on every push to `main`:
+[edudar.github.io/covane](https://edudar.github.io/covane/tests/).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/coverage-dark.png">
+  <img alt="Coverage page: line and region cards with trend lines, missed counts, files,
+  and a table of files with Lines and Regions columns" src="docs/images/coverage-light.png">
+</picture>
+
+## What you get
+
+- **Coverage page.** Cards for line coverage, missed lines and files, with changes since
+  a baseline and a trend line. Where the export counts regions (Swift exports do), line
+  and region coverage sit side by side, each with its trend, above both missed counts and
+  the files.
+- **File table.** One row per module (the first folder under the sources folder), folding
+  out its files. Under one row of headings, **Lines** and **Regions** each open their
+  coverage, missed and change columns. The Overall bar averages the row's coverage
+  percentages (with lines alone it is line coverage). Columns sort, a filter finds files
+  by path, and a **Compact** checkbox gives each metric one column, which is also the
+  phone layout.
+- **Branches and Conditions** (MC/DC) columns and cards, each covered of total with its
+  percentage, when the export has that data (clang and Rust, not Swift). Phones leave the
+  columns out.
+- **Source pages.** Line and region totals with missed counts, a gutter stripe per code
+  line (covered, partly covered, missed), hit counts, never-run regions underlined, a
   minimap of misses, and `n` / `p` to jump between them.
-- A test results page from labelled JUnit XML: cards and filters for each group, search,
+- **Tests page** from labelled JUnit XML: cards and filters for each group, search,
   failures first with their messages, then each group's suites folding out their cases.
-- A History page with a coverage chart and per-run changes, including no-data runs.
-- Shared project and commit details, Coverage and Tests tabs, and History when available.
-  Standalone reports omit History; Tests appears when a results page exists.
+- **History page** with a coverage chart and per-run changes, including runs without
+  data.
+- Every page heads with the project and commit and links the others. Standalone reports
+  have no History tab, and the Tests tab appears when there is a results page.
 - Light and dark themes, usable at phone width, readable with scripts off.
 - Relative paths only, so the site can go to GitHub Pages or a CI artifact as is. No
   checkout path appears in it.
-- Line totals count each line once, so they differ slightly from `llvm-cov report`,
-  which counts lines per function.
+- A Markdown summary for the CI job page, and `totals.json` for comparing runs.
+
+Line totals count each line once, so they differ slightly from `llvm-cov report`, which
+counts lines per function.
+
+## Screenshots
+
+All taken from Covane's report on its own tests.
+
+A source page, with regions that never ran underlined and the minimap on the right:
+
+![Source page with hit counts, gutter stripes and underlined never-run
+regions](docs/images/source.png)
+
+The history across commits:
+
+![History page: a chart of line and region coverage over a table of
+commits](docs/images/history.png)
+
+Test results, grouped by label:
+
+![Tests page: totals per group and a folded-out suite](docs/images/tests.png)
+
+On a phone:
+
+<p>
+  <img alt="Coverage page at phone width" src="docs/images/phone-coverage.png" width="320">
+  <img alt="Source page at phone width, dark theme" src="docs/images/phone-source.png"
+  width="320">
+</p>
 
 ## Installing
+
+This README describes `main`. The latest release, 0.3.0, predates `covane publish`,
+`--pages-branch` and the setup Action; until 0.4.0 is out, build from source for those
+(see [Building](#building)).
 
 Each release on GitHub has `covane-X.Y.Z.artifactbundle.zip`, with its SHA-256 in a
 `.sha256` file beside it. The binary inside runs on Apple silicon and Intel Macs:
 
 ```bash
-shasum -a 256 -c covane-0.1.0.artifactbundle.zip.sha256
+shasum -a 256 -c covane-0.3.0.artifactbundle.zip.sha256
 ```
 
 ```bash
-unzip covane-0.1.0.artifactbundle.zip
+unzip covane-0.3.0.artifactbundle.zip
 ```
 
 ```bash
-covane-0.1.0.artifactbundle/covane-0.1.0-macos/bin/covane
+covane-0.3.0.artifactbundle/covane-0.3.0-macos/bin/covane
 ```
 
 ## Use in CI
+
+Needs release 0.4.0, which isn't out yet (see [Installing](#installing)).
 
 On a macOS runner, three calls put a Swift package's report on the `gh-pages` branch
 (Pages source: that branch). `setup` installs the release with the same tag as the
