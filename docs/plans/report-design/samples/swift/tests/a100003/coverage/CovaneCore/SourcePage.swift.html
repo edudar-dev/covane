@@ -231,22 +231,22 @@
 <tr id="L213" class="covered"><td class="number"><a href="#L213">213</a></td><td class="count">161</td><td class="code"><code>    }</code></td></tr>
 <tr id="L214" class="plain"><td class="number"><a href="#L214">214</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L215" class="plain"><td class="number"><a href="#L215">215</a></td><td class="count"></td><td class="code"><code>    /// llvm-cov's columns count UTF-8 bytes, so spans are cut in bytes, not characters.</code></td></tr>
-<tr id="L216" class="covered"><td class="number"><a href="#L216">216</a></td><td class="count">174</td><td class="code"><code>    private static func codeMarkup(_ line: Substring, missedSpans: [ColumnSpan]) -&gt; String {</code></td></tr>
-<tr id="L217" class="covered"><td class="number"><a href="#L217">217</a></td><td class="count">174</td><td class="code"><code>        let bytes = Array(line.utf8)</code></td></tr>
+<tr id="L216" class="covered"><td class="number"><a href="#L216">216</a></td><td class="count">173</td><td class="code"><code>    private static func codeMarkup(_ line: Substring, missedSpans: [ColumnSpan]) -&gt; String {</code></td></tr>
+<tr id="L217" class="covered"><td class="number"><a href="#L217">217</a></td><td class="count">173</td><td class="code"><code>        let bytes = Array(line.utf8)</code></td></tr>
 <tr id="L218" class="covered"><td class="number"><a href="#L218">218</a></td><td class="count">202</td><td class="code"><code>        func text(_ range: Range&lt;Int&gt;) -&gt; String {</code></td></tr>
 <tr id="L219" class="covered"><td class="number"><a href="#L219">219</a></td><td class="count">202</td><td class="code"><code>            escapingHTML(String(decoding: bytes[range], as: UTF8.self))</code></td></tr>
 <tr id="L220" class="covered"><td class="number"><a href="#L220">220</a></td><td class="count">202</td><td class="code"><code>        }</code></td></tr>
-<tr id="L221" class="covered"><td class="number"><a href="#L221">221</a></td><td class="count">174</td><td class="code"><code>        var markup = &quot;&quot;</code></td></tr>
-<tr id="L222" class="covered"><td class="number"><a href="#L222">222</a></td><td class="count">174</td><td class="code"><code>        var cursor = 0</code></td></tr>
-<tr id="L223" class="covered"><td class="number"><a href="#L223">223</a></td><td class="count">174</td><td class="code"><code>        for span in missedSpans {</code></td></tr>
+<tr id="L221" class="covered"><td class="number"><a href="#L221">221</a></td><td class="count">173</td><td class="code"><code>        var markup = &quot;&quot;</code></td></tr>
+<tr id="L222" class="covered"><td class="number"><a href="#L222">222</a></td><td class="count">173</td><td class="code"><code>        var cursor = 0</code></td></tr>
+<tr id="L223" class="covered"><td class="number"><a href="#L223">223</a></td><td class="count">173</td><td class="code"><code>        for span in missedSpans {</code></td></tr>
 <tr id="L224" class="covered"><td class="number"><a href="#L224">224</a></td><td class="count">14</td><td class="code"><code>            let start = min(max(span.start - 1, cursor), bytes.count)</code></td></tr>
 <tr id="L225" class="covered"><td class="number"><a href="#L225">225</a></td><td class="count">14</td><td class="code"><code>            let end = min(max((span.end ?? bytes.count + 1) - 1, start), bytes.count)</code></td></tr>
 <tr id="L226" class="covered"><td class="number"><a href="#L226">226</a></td><td class="count">14</td><td class="code"><code>            markup +=</code></td></tr>
 <tr id="L227" class="covered"><td class="number"><a href="#L227">227</a></td><td class="count">14</td><td class="code"><code>                text(cursor..&lt;start) + #&quot;&lt;span class=&quot;unrun&quot;&gt;&quot;# + text(start..&lt;end) + &quot;&lt;/span&gt;&quot;</code></td></tr>
 <tr id="L228" class="covered"><td class="number"><a href="#L228">228</a></td><td class="count">14</td><td class="code"><code>            cursor = end</code></td></tr>
-<tr id="L229" class="covered"><td class="number"><a href="#L229">229</a></td><td class="count">174</td><td class="code"><code>        }</code></td></tr>
-<tr id="L230" class="covered"><td class="number"><a href="#L230">230</a></td><td class="count">174</td><td class="code"><code>        return markup + text(cursor..&lt;bytes.count)</code></td></tr>
-<tr id="L231" class="covered"><td class="number"><a href="#L231">231</a></td><td class="count">174</td><td class="code"><code>    }</code></td></tr>
+<tr id="L229" class="covered"><td class="number"><a href="#L229">229</a></td><td class="count">173</td><td class="code"><code>        }</code></td></tr>
+<tr id="L230" class="covered"><td class="number"><a href="#L230">230</a></td><td class="count">173</td><td class="code"><code>        return markup + text(cursor..&lt;bytes.count)</code></td></tr>
+<tr id="L231" class="covered"><td class="number"><a href="#L231">231</a></td><td class="count">173</td><td class="code"><code>    }</code></td></tr>
 <tr id="L232" class="plain"><td class="number"><a href="#L232">232</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 <tr id="L233" class="plain"><td class="number"><a href="#L233">233</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L234" class="plain"><td class="number"><a href="#L234">234</a></td><td class="count"></td><td class="code"><code>extension LineCoverage {</code></td></tr>

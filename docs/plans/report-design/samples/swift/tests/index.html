@@ -15,10 +15,10 @@
 <section class="history-chart" aria-label="Coverage trend">
 <div class="trend-plot"><div class="trend-values"><span class="trend-value" style="top: 4.0px">100.0%</span><span class="trend-value" style="top: 80.0px">98.2%</span><span class="trend-value" style="top: 156.0px">96.5%</span></div><div class="trend-area"><span class="trend-grid" style="top: 4.0px"></span><span class="trend-grid" style="top: 80.0px"></span><span class="trend-grid" style="top: 156.0px"></span><div class="trend-data" style="width: min(100%, 488.0px)"><svg class="coverage-trend" viewBox="0 0 488.0 160.0" preserveAspectRatio="none" role="group" aria-label="Coverage history"><title>Coverage history</title><g data-series="lines"><polyline class="trend-lines trend-gap" points="4.0,4.0 84.0,4.0 164.0,4.0"/><polyline class="trend-lines" points="164.0,4.0 244.0,9.6 324.0,8.3 404.0,7.3 484.0,8.9"/><path class="trend-lines trend-dot" d="M4.0,4.0h0"><title>a100001 · Lines 100.0% (150 of 150)
 First sample snapshot</title></path><path class="trend-lines trend-dot" d="M164.0,4.0h0"><title>a100004 · Lines 100.0% (450 of 450)
-Read branch data</title></path><path class="trend-lines trend-dot" d="M244.0,9.6h0"><title>a100005 · Lines 99.9% (768 of 769)
-Add report totals</title></path><path class="trend-lines trend-dot" d="M324.0,8.3h0"><title>a100006 · Lines 99.9% (1,005 of 1,006)
-Add the history page</title></path><path class="trend-lines trend-dot" d="M404.0,7.3h0"><title>a100007 · Lines 99.9% (1,297 of 1,298)
-Publish runs to a branch</title></path><path class="trend-lines trend-dot" d="M484.0,8.9h0"><title>a100003 · Lines 99.9% (1,774 of 1,776)
+Read branch data</title></path><path class="trend-lines trend-dot" d="M244.0,9.6h0"><title>a100005 · Lines 99.9% (769 of 770)
+Add report totals</title></path><path class="trend-lines trend-dot" d="M324.0,8.3h0"><title>a100006 · Lines 99.9% (1,006 of 1,007)
+Add the history page</title></path><path class="trend-lines trend-dot" d="M404.0,7.3h0"><title>a100007 · Lines 99.9% (1,298 of 1,299)
+Publish runs to a branch</title></path><path class="trend-lines trend-dot" d="M484.0,8.9h0"><title>a100003 · Lines 99.9% (1,775 of 1,777)
 Current package coverage</title></path><path class="trend-unavailable trend-dot" d="M84.0,4.0h0"><title>a100002 · No coverage data
 Tests did not run</title></path></g><g data-series="regions"><polyline class="trend-regions trend-gap" points="4.0,88.3 84.0,88.3 164.0,58.5"/><polyline class="trend-regions" points="164.0,58.5 244.0,119.2 324.0,88.5 404.0,67.3 484.0,87.7"/><path class="trend-regions trend-dot" d="M4.0,88.3h0"><title>a100001 · Regions 98.1% (101 of 103)
 First sample snapshot</title></path><path class="trend-regions trend-dot" d="M164.0,58.5h0"><title>a100004 · Regions 98.7% (236 of 239)
@@ -49,6 +49,43 @@ Tests did not run</title></path></g></svg></div></div></div>
     const date = new Date(time.dateTime);
     time.textContent = `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())} `
       + `${two(date.getHours())}:${two(date.getMinutes())}`;
+  }
+})();</script>
+<script>(() => {
+  const chart = document.querySelector(".history-chart");
+  const tooltip = document.createElement("div");
+  tooltip.className = "trend-tooltip";
+  tooltip.hidden = true;
+  document.body.append(tooltip);
+  const gap = 10;
+  let pending;
+  const hide = () => {
+    clearTimeout(pending);
+    tooltip.hidden = true;
+  };
+  const show = (dot, text) => {
+    tooltip.textContent = text;
+    tooltip.style.left = "0";
+    tooltip.hidden = false;
+    const at = dot.getBoundingClientRect();
+    const centred = at.x - tooltip.offsetWidth / 2;
+    const rightmost = document.documentElement.clientWidth - tooltip.offsetWidth - gap;
+    const above = at.y - tooltip.offsetHeight - gap;
+    tooltip.style.left = `${scrollX + Math.max(gap, Math.min(centred, rightmost))}px`;
+    tooltip.style.top = `${scrollY + (above < 0 ? at.y + gap : above)}px`;
+  };
+  // The chart's own title would otherwise appear in place of a removed one.
+  chart.querySelector("svg > title")?.remove();
+  for (const dot of chart.querySelectorAll(".trend-dot")) {
+    const title = dot.querySelector("title");
+    const text = title.textContent;
+    title.remove();
+    dot.setAttribute("role", "img");
+    dot.setAttribute("aria-label", text);
+    dot.addEventListener("pointerenter", () => {
+      pending = setTimeout(show, 300, dot, text);
+    });
+    dot.addEventListener("pointerleave", hide);
   }
 })();</script>
 </body>

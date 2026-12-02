@@ -191,6 +191,12 @@ public enum SiteStylesheet {
         .trend-area { position: relative; }
         .trend-grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
         .trend-data { position: relative; }
+        .trend-tooltip {
+          position: absolute; z-index: 1; width: max-content; max-width: 20rem; padding: 6px 8px;
+          border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg);
+          box-shadow: 0 4px 12px rgb(0 0 0 / .2); font: 12px var(--mono); white-space: pre-line;
+          pointer-events: none;
+        }
         .trend-legend {
           display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; list-style: none;
           color: var(--muted); font-size: 12px;

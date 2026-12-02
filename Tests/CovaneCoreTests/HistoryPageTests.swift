@@ -206,3 +206,10 @@ func historyOnlyLinksTestsWhenTheNewestRunWroteATestsPage(hasTestsPage: Bool?) t
 
     #expect(html.components(separatedBy: #"type="checkbox""#).count - 1 == 1)
 }
+
+@Test func aScriptShowsTheDotsTitlesAfterAShortDelay() throws {
+    let html = try page(threeRuns)
+
+    #expect(html.contains(#"querySelectorAll(".trend-dot")"#))
+    #expect(html.contains("setTimeout"))
+}

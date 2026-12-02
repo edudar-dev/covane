@@ -26,19 +26,19 @@
 <tr id="L8" class="plain"><td class="number"><a href="#L8">8</a></td><td class="count"></td><td class="code"><code>        public let covered: Int</code></td></tr>
 <tr id="L9" class="plain"><td class="number"><a href="#L9">9</a></td><td class="count"></td><td class="code"><code>        public let total: Int</code></td></tr>
 <tr id="L10" class="plain"><td class="number"><a href="#L10">10</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L11" class="covered"><td class="number"><a href="#L11">11</a></td><td class="count">871</td><td class="code"><code>        public init(covered: Int, total: Int) {</code></td></tr>
-<tr id="L12" class="covered"><td class="number"><a href="#L12">12</a></td><td class="count">871</td><td class="code"><code>            self.covered = covered</code></td></tr>
-<tr id="L13" class="covered"><td class="number"><a href="#L13">13</a></td><td class="count">871</td><td class="code"><code>            self.total = total</code></td></tr>
-<tr id="L14" class="covered"><td class="number"><a href="#L14">14</a></td><td class="count">871</td><td class="code"><code>        }</code></td></tr>
+<tr id="L11" class="covered"><td class="number"><a href="#L11">11</a></td><td class="count">874</td><td class="code"><code>        public init(covered: Int, total: Int) {</code></td></tr>
+<tr id="L12" class="covered"><td class="number"><a href="#L12">12</a></td><td class="count">874</td><td class="code"><code>            self.covered = covered</code></td></tr>
+<tr id="L13" class="covered"><td class="number"><a href="#L13">13</a></td><td class="count">874</td><td class="code"><code>            self.total = total</code></td></tr>
+<tr id="L14" class="covered"><td class="number"><a href="#L14">14</a></td><td class="count">874</td><td class="code"><code>        }</code></td></tr>
 <tr id="L15" class="plain"><td class="number"><a href="#L15">15</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L16" class="covered"><td class="number"><a href="#L16">16</a></td><td class="count">773</td><td class="code"><code>        init(_ summary: LineSummary) {</code></td></tr>
-<tr id="L17" class="covered"><td class="number"><a href="#L17">17</a></td><td class="count">773</td><td class="code"><code>            self.init(covered: summary.covered, total: summary.count)</code></td></tr>
-<tr id="L18" class="covered"><td class="number"><a href="#L18">18</a></td><td class="count">773</td><td class="code"><code>        }</code></td></tr>
+<tr id="L16" class="covered"><td class="number"><a href="#L16">16</a></td><td class="count">776</td><td class="code"><code>        init(_ summary: LineSummary) {</code></td></tr>
+<tr id="L17" class="covered"><td class="number"><a href="#L17">17</a></td><td class="count">776</td><td class="code"><code>            self.init(covered: summary.covered, total: summary.count)</code></td></tr>
+<tr id="L18" class="covered"><td class="number"><a href="#L18">18</a></td><td class="count">776</td><td class="code"><code>        }</code></td></tr>
 <tr id="L19" class="plain"><td class="number"><a href="#L19">19</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L20" class="covered"><td class="number"><a href="#L20">20</a></td><td class="count">2323</td><td class="code"><code>        init?(_ count: CoverageCount?) {</code></td></tr>
-<tr id="L21" class="covered"><td class="number"><a href="#L21">21</a></td><td class="count">2323</td><td class="code"><code>            guard let count else { return nil }</code></td></tr>
-<tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">84</td><td class="code"><code>            self.init(covered: count.covered, total: count.total)</code></td></tr>
-<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">84</td><td class="code"><code>        }</code></td></tr>
+<tr id="L20" class="covered"><td class="number"><a href="#L20">20</a></td><td class="count">2328</td><td class="code"><code>        init?(_ count: CoverageCount?) {</code></td></tr>
+<tr id="L21" class="covered"><td class="number"><a href="#L21">21</a></td><td class="count">2328</td><td class="code"><code>            guard let count else { return nil }</code></td></tr>
+<tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">86</td><td class="code"><code>            self.init(covered: count.covered, total: count.total)</code></td></tr>
+<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">86</td><td class="code"><code>        }</code></td></tr>
 <tr id="L24" class="plain"><td class="number"><a href="#L24">24</a></td><td class="count"></td><td class="code"><code>    }</code></td></tr>
 <tr id="L25" class="plain"><td class="number"><a href="#L25">25</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L26" class="plain"><td class="number"><a href="#L26">26</a></td><td class="count"></td><td class="code"><code>    public struct File: Sendable, Equatable, Codable {</code></td></tr>
@@ -127,11 +127,11 @@
 <tr id="L109" class="covered"><td class="number"><a href="#L109">109</a></td><td class="count">251</td><td class="code"><code>                name: module.name, lines: Lines(module.lines), regions: Lines(module.regions),</code></td></tr>
 <tr id="L110" class="covered"><td class="number"><a href="#L110">110</a></td><td class="count">251</td><td class="code"><code>                branches: Lines(module.branches),</code></td></tr>
 <tr id="L111" class="covered"><td class="number"><a href="#L111">111</a></td><td class="count">251</td><td class="code"><code>                conditions: Lines(module.conditions),</code></td></tr>
-<tr id="L112" class="covered"><td class="number"><a href="#L112">112</a></td><td class="count">266</td><td class="code"><code>                files: module.files.map {</code></td></tr>
-<tr id="L113" class="covered"><td class="number"><a href="#L113">113</a></td><td class="count">266</td><td class="code"><code>                    File(</code></td></tr>
-<tr id="L114" class="covered"><td class="number"><a href="#L114">114</a></td><td class="count">266</td><td class="code"><code>                        path: $0.relativePath, lines: Lines($0.lines), regions: Lines($0.regions),</code></td></tr>
-<tr id="L115" class="covered"><td class="number"><a href="#L115">115</a></td><td class="count">266</td><td class="code"><code>                        branches: Lines($0.branches), conditions: Lines($0.conditions))</code></td></tr>
-<tr id="L116" class="covered"><td class="number"><a href="#L116">116</a></td><td class="count">266</td><td class="code"><code>                })</code></td></tr>
+<tr id="L112" class="covered"><td class="number"><a href="#L112">112</a></td><td class="count">267</td><td class="code"><code>                files: module.files.map {</code></td></tr>
+<tr id="L113" class="covered"><td class="number"><a href="#L113">113</a></td><td class="count">267</td><td class="code"><code>                    File(</code></td></tr>
+<tr id="L114" class="covered"><td class="number"><a href="#L114">114</a></td><td class="count">267</td><td class="code"><code>                        path: $0.relativePath, lines: Lines($0.lines), regions: Lines($0.regions),</code></td></tr>
+<tr id="L115" class="covered"><td class="number"><a href="#L115">115</a></td><td class="count">267</td><td class="code"><code>                        branches: Lines($0.branches), conditions: Lines($0.conditions))</code></td></tr>
+<tr id="L116" class="covered"><td class="number"><a href="#L116">116</a></td><td class="count">267</td><td class="code"><code>                })</code></td></tr>
 <tr id="L117" class="covered"><td class="number"><a href="#L117">117</a></td><td class="count">251</td><td class="code"><code>        }</code></td></tr>
 <tr id="L118" class="covered"><td class="number"><a href="#L118">118</a></td><td class="count">258</td><td class="code"><code>    }</code></td></tr>
 <tr id="L119" class="plain"><td class="number"><a href="#L119">119</a></td><td class="count"></td><td class="code"><code></code></td></tr>
