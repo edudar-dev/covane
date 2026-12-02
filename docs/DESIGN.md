@@ -68,9 +68,9 @@ look below.
   a baseline, show the line percentage-point change, missed-line count change and
   number of new file paths. The line card includes a script-free SVG sparkline of
   published runs and the current run (or the named baseline and current run). Points are
-  oldest first, equally spaced on a 0–100% scale; missing data breaks the line and gets a red
-  marker. Rebuilding a commit replaces its earlier point. No test counts on Coverage;
-  the Tests tab opens results.
+  oldest first, equally spaced on a 0–100% scale; missing data breaks the line and gets a
+  muted grey marker. Rebuilding a commit replaces its earlier point. No test counts on
+  Coverage; the Tests tab opens results.
   Then a row per module with a thin bar, line percentage, missed lines and optional
   change, each folding out its files with the same columns. Sortable name, percentage
   and missed columns and a file filter. At phone width retain name, percentage and
@@ -162,8 +162,8 @@ look below.
   `totals.json` (D5); the page is written beside them, as `tests/index.html` in a site
   that keeps `tests/<commit>/`. Files in the runs folder and hidden folders are ignored.
 - The page stays open and charts lines plus recorded branches and conditions with inline
-  SVG and no script. Missing runs get red markers; absent metrics break their series.
-  The list shows commit, subject, coverage and date, newest first; ties sort by folder.
+  SVG and no script. Missing runs get muted grey markers; absent metrics break their
+  series. The list shows commit, subject, coverage and date, newest first; ties sort by folder.
   Each metric shows its change from the previous run with coverage. Unavailable runs
   show their escaped reason instead of line coverage. Branch and condition columns
   appear only when any run recorded them. Phone layouts omit date and those metrics.

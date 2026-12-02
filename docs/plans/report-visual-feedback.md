@@ -1,6 +1,6 @@
 # Plan: report visual feedback
 
-Status: in progress. Priority P3. Two sequential changes, committed separately.
+Status: complete; both changes verified and samples regenerated. Priority P3.
 
 ## Shared context
 
@@ -22,5 +22,5 @@ Generated samples are exempt from the changed-line limit. Preserve original mock
 - [x] Distinguish Failed only as a checkbox toggle in Tests, preserving group/search
   filtering. Targets: TestsPage.swift, SiteStylesheet.swift, their tests, DESIGN.md and
   generated samples.
-- [ ] Make no-data chart markers neutral grey and update the legend. Targets:
+- [x] Make no-data chart markers neutral grey and update the legend. Targets:
   SiteStylesheet.swift, HistoryPage.swift, relevant tests, DESIGN.md and generated samples.

@@ -158,3 +158,14 @@ func historyOnlyLinksTestsWhenTheNewestRunWroteATestsPage(hasTestsPage: Bool?) t
     #expect(html.contains(#"<span class="change up">+20.0</span>"#))
     #expect(html.contains(#"class="trend-unavailable""#))
 }
+
+@Test func historyLegendDescribesMissingCoverageAsGrey() throws {
+    let html = try page(threeRuns)
+
+    #expect(html.contains("Grey marks: no data"))
+    #expect(!html.contains("Red marks: no data"))
+}
+
+@Test func unavailableChartMarksUseTheNeutralThemeColour() {
+    #expect(SiteStylesheet.contents.contains(".trend-unavailable { fill: var(--muted); }"))
+}

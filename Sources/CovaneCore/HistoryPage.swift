@@ -67,7 +67,7 @@ public struct HistoryPage: Sendable {
             <main>
             <section class="history-chart" aria-label="Coverage trend">
             \(trend.chart)
-            <p class="trend-legend">Lines\(branches ? " · Branches" : "")\(conditions ? " · Conditions" : "") · Red marks: no data\(trend.scaleText.map { " · Scale \($0)" } ?? "")</p>
+            <p class="trend-legend">Lines\(branches ? " · Branches" : "")\(conditions ? " · Conditions" : "") · Grey marks: no data\(trend.scaleText.map { " · Scale \($0)" } ?? "")</p>
             </section>
             <table class="history">
             <thead><tr><th>Commit</th><th>Subject</th><th>Lines</th>\(branches ? "<th>Branches</th>" : "")\(conditions ? "<th>Conditions</th>" : "")<th class="date">Date</th></tr></thead>

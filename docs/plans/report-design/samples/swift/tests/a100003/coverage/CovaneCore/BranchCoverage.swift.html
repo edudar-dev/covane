@@ -96,11 +96,11 @@
 <tr id="L78" class="plain"><td class="number"><a href="#L78">78</a></td><td class="count"></td><td class="code"><code>extension CoverageCount {</code></td></tr>
 <tr id="L79" class="plain"><td class="number"><a href="#L79">79</a></td><td class="count"></td><td class="code"><code>    /// The sum of the counts that exist; nil when none do, so a module of files without</code></td></tr>
 <tr id="L80" class="plain"><td class="number"><a href="#L80">80</a></td><td class="count"></td><td class="code"><code>    /// data has none either.</code></td></tr>
-<tr id="L81" class="covered"><td class="number"><a href="#L81">81</a></td><td class="count">740</td><td class="code"><code>    init?(addingPresent counts: some Sequence&lt;CoverageCount?&gt;) {</code></td></tr>
+<tr id="L81" class="covered"><td class="number"><a href="#L81">81</a></td><td class="count">735</td><td class="code"><code>    init?(addingPresent counts: some Sequence&lt;CoverageCount?&gt;) {</code></td></tr>
 <tr id="L82" class="covered"><td class="number"><a href="#L82">82</a></td><td class="count">1070</td><td class="code"><code>        let present = counts.compactMap { $0 }</code></td></tr>
-<tr id="L83" class="covered"><td class="number"><a href="#L83">83</a></td><td class="count">740</td><td class="code"><code>        guard !present.isEmpty else { return nil }</code></td></tr>
-<tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">44</td><td class="code"><code>        self.init(adding: present)</code></td></tr>
-<tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">44</td><td class="code"><code>    }</code></td></tr>
+<tr id="L83" class="covered"><td class="number"><a href="#L83">83</a></td><td class="count">735</td><td class="code"><code>        guard !present.isEmpty else { return nil }</code></td></tr>
+<tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">40</td><td class="code"><code>        self.init(adding: present)</code></td></tr>
+<tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">40</td><td class="code"><code>    }</code></td></tr>
 <tr id="L86" class="plain"><td class="number"><a href="#L86">86</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 <tr id="L87" class="plain"><td class="number"><a href="#L87">87</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L88" class="plain"><td class="number"><a href="#L88">88</a></td><td class="count"></td><td class="code"><code>extension FileCoverage {</code></td></tr>
