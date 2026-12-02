@@ -192,43 +192,58 @@ look below.
   a new option needs no release before CI can use it. Rejected: the pinned release
   (`scripts/covane.lock`), which delayed every report feature by a release. Twin Panes
   still pins a release. If the build fails, the run stays red and publishes nothing.
+- Two commands do the work (plan `docs/plans/publish-action.md`). The macOS 27 job runs
+  `scripts/test-report.sh`, which writes the repository-specific `llvm-cov export` and
+  calls `covane report ... --pages-branch gh-pages` (D6). The `publish` job calls
+  `covane publish --site ... --pages-branch gh-pages --tests-outcome ... --report-outcome
+  ...`. No shell decides anything about runs.
 - Pushes to `main` publish; pull requests never do, so forks need no write access. The
   `publish` job alone has `contents: write`, and its runs are serialized (concurrency
-  group `gh-pages`, never cancelled). Rejected: `actions/deploy-pages`, which replaces
-  the whole site on every run (plan decision 2).
+  group `gh-pages`, never cancelled). It runs even when the tests failed, since then the
+  unavailable page is what the commit gets. Rejected: `actions/deploy-pages`, which
+  replaces the whole site on every run (plan decision 2).
+- The macOS 27 and macOS 15 tests are two jobs, not a matrix: the macOS 27 job exposes
+  its `tests` and `report` step outcomes as job outputs, and with a matrix the leg that
+  finishes last would decide the output. The check names stay `macOS 15` and `macOS 27`.
+  The report folder is uploaded as the `test-report` artifact, which the `publish` job
+  downloads; an absent artifact is tolerated, because `covane publish` doesn't read the
+  site when an outcome says it failed.
+- The `publish` job runs on `macos-15` (Covane is a macOS binary) and builds `covane`
+  from its own checkout rather than passing the test job's binary on, which would lose
+  the executable bit and tie the jobs together. Its checkout keeps the token, which
+  `covane publish` pushes with.
 - Layout of the branch: `tests/<7-character commit>/` per run, `tests/index.html` and
   `tests/report.css` from `covane history` (D7, titled Covane), and a root `index.html`
   that redirects to `tests/` with a `<meta http-equiv="refresh">`, no script, and
   `.nojekyll`. The Pages source is the branch's root.
-- The newest 100 runs by `totals.json` date are kept (`publish-site.sh`); older folders
-  are removed in the same commit. Runs without coverage count like any other.
-- Baseline: the newest published run whose `totals.json` has no `unavailable` (D5, D8),
-  found by `scripts/pages-baseline.sh`, to be replaced by `--pages-branch` (D6; plan
-  `docs/plans/publish-action.md`). Pull requests read the branch too, so they get
-  deltas against `main`. With no branch or no such run, the report has no deltas. A
-  published file that `covane` refuses (another `formatVersion`) fails the report while
-  the script is in use; with `--pages-branch` it is skipped with a note (D6).
-- A run whose tests failed, was skipped or whose report couldn't be built publishes
-  `covane unavailable` with the reason "The package tests failed", "The package tests
-  did not run" or "The coverage report could not be built" (D8); the job stays red.
-  The reason names what failed and nothing about the runner. `scripts/prepare-site.sh`
-  chooses the site from the step outcomes.
-- `covane publish` does the publishing in the binary (plan `docs/plans/publish-action.md`);
-  `scripts/pages-*.sh`, `prepare-site.sh` and `publish-site.sh` and their workflow steps
-  are replaced by it in the next step. `CovaneCore` decides (the run folder from the
-  commit, which runs to prune, the unavailable reason from the step outcomes, the root
-  redirect); the command does the git and file work in a temporary worktree of the
-  repository it runs in, so credentials already configured for `origin` are used and
-  the user's working tree and branch are untouched. A missing branch starts as an
-  orphan. The commit is `Publish <sha>: <subject>`, made with `-c user.name/user.email`
-  and without hooks or signing. The run just published is never pruned, whatever its
-  date, and counts toward `--runs-to-keep`. A `--commit` that doesn't start with seven
-  hexadecimal digits is refused, so a folder name can't leave `tests/`.
+- The newest 100 runs by `totals.json` date are kept; older folders are removed in the
+  same commit. The run just published is never pruned, whatever its date, and counts
+  toward `--runs-to-keep`. Runs without coverage count like any other.
+- Baseline: `--pages-branch` (D6) takes the newest published run whose `totals.json` has
+  no `unavailable` (D5, D8). Pull requests read the branch too (the checkout's token can
+  read it), so they get deltas against `main`. With no branch or no such run, the report
+  has no deltas; a published file `covane` refuses (another `formatVersion`) is skipped
+  with a note.
+- A run whose tests failed, was skipped or whose report couldn't be built publishes the
+  unavailable page (D8) with the reason "The package tests failed", "The package tests
+  did not run" or "The coverage report could not be built"; the job stays red. The
+  reason names what failed and nothing about the runner. `covane publish` chooses the
+  page from the step outcomes, so a lint failure that skips the tests also publishes
+  "did not run". A job that produced no outputs counts as skipped.
+- `covane publish` decides in `CovaneCore` (the run folder from the commit, which runs to
+  prune, the unavailable reason from the step outcomes, the root redirect); the command
+  does the git and file work in a temporary worktree of the repository it runs in, so
+  credentials already configured for `origin` are used and the user's working tree and
+  branch are untouched. A missing branch starts as an orphan. The commit is `Publish
+  <sha>: <subject>`, made with `-c user.name/user.email` and without hooks or signing. A
+  `--commit` that doesn't start with seven hexadecimal digits is refused, so a folder
+  name can't leave `tests/`.
 - The commit is made as `github-actions[bot]`. A rejected push starts again from the
   remote branch and rebuilds the list, since replaying onto it would conflict in
   `tests/index.html`; it is tried once more.
-- Every run passes `--subject` from `git log -1 --format=%s` and `--commit`. On a pull
-  request that subject is the merge commit's.
+- `test-report.sh` passes `--subject` from `git log -1 --format=%s` and `--commit`;
+  `covane publish` takes both from the checkout. On a pull request the subject is the
+  merge commit's.
 
 ## Backlog
 

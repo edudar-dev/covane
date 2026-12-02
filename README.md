@@ -183,10 +183,13 @@ swift test
 ```
 
 Covane reports on itself: the macOS 27 CI job builds Covane from the commit under test,
-records coverage and JUnit XML, builds the site with that build and uploads it as the
-`test-report` artifact. Pushes to `main` also publish it, with the earlier commits'
-reports and a list of them, to GitHub Pages (https://edudar.github.io/covane/tests/).
-To build the report locally:
+records coverage and JUnit XML, builds the site with that build (the baseline comes from
+`--pages-branch gh-pages`) and uploads it as the `test-report` artifact. Pushes to `main`
+also run a `publish` job that calls `covane publish`, putting the report, or a page saying
+why there is none, with the earlier commits' reports and a list of them, on the
+`gh-pages` branch for GitHub Pages (https://edudar.github.io/covane/tests/). That needs
+the repository's Pages source set to the `gh-pages` branch; `covane publish` creates the
+branch. To build the report locally, from the repository root:
 
 ```bash
 swift build -c release --product covane
@@ -197,7 +200,8 @@ mkdir -p build/report && swift test --enable-code-coverage --xunit-output build/
 scripts/test-report.sh build/report build/report/site build/report/summary.md
 ```
 
-Set `COVANE` to use another `covane` binary.
+Set `COVANE` to use another `covane` binary. Without a `gh-pages` branch on `origin` the
+report is built without a change column.
 
 ## Releasing
 

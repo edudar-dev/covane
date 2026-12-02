@@ -1,8 +1,9 @@
 # Plan: publishing as part of the Covane binary
 
-Status: draft, waiting for review. Step 2 (`--pages-branch`) implemented, not committed.
-Step 3 (`covane publish`) implemented, not committed; the scripts and ci.yml are untouched
-until step 4.
+Status: draft, waiting for review. Steps 1 to 3 are committed. Step 4 (Covane's own CI
+calls `report` and `publish`; the four scripts deleted; D9 and README rewritten) is done
+in the working tree, not committed. Left: step 5 (the maintainer verifies on the real
+repository), step 6 (the `setup` Action or script), then 7 and 8.
 
 Follows [report-history.md](report-history.md). Priority: **P2**, because every repository
 that wants the per-commit history would otherwise copy four shell scripts and about
