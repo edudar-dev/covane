@@ -48,7 +48,7 @@ shows. Add region coverage to the pages, `totals.json`, the job summary and the 
   ReportTotals, RunTotals, CoverageSite; DESIGN.md D2 and D5; README.
 - [x] 2. Show regions on the index: card, column and baseline change. IndexPage,
   BaselineComparison, SiteStylesheet; D4 and D6; README.
-- [ ] 3. Add regions to the job summary and source page headers. JobSummary,
+- [x] 3. Add regions to the job summary and source page headers. JobSummary,
   SourcePage, CoverageSite; D3, D4 and D6; README.
 - [ ] 4. Chart and list regions in the history, fitting each chart's axis to its own
   series. CoverageTrend, HistoryPage, SiteStylesheet; D4 and D7; README.

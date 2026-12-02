@@ -4,8 +4,8 @@
   "formatVersion" : 1,
   "hasTestsPage" : true,
   "lines" : {
-    "covered" : 1717,
-    "total" : 1721
+    "covered" : 1741,
+    "total" : 1745
   },
   "modules" : [
     {
@@ -45,8 +45,8 @@
         },
         {
           "lines" : {
-            "covered" : 73,
-            "total" : 73
+            "covered" : 74,
+            "total" : 74
           },
           "path" : "CovaneCore/CoverageSite.swift",
           "regions" : {
@@ -122,13 +122,13 @@
         },
         {
           "lines" : {
-            "covered" : 46,
-            "total" : 46
+            "covered" : 62,
+            "total" : 62
           },
           "path" : "CovaneCore/JobSummary.swift",
           "regions" : {
-            "covered" : 20,
-            "total" : 20
+            "covered" : 28,
+            "total" : 28
           }
         },
         {
@@ -243,13 +243,13 @@
         },
         {
           "lines" : {
-            "covered" : 146,
-            "total" : 147
+            "covered" : 153,
+            "total" : 154
           },
           "path" : "CovaneCore/SourcePage.swift",
           "regions" : {
-            "covered" : 54,
-            "total" : 56
+            "covered" : 57,
+            "total" : 59
           }
         },
         {
@@ -309,19 +309,19 @@
         }
       ],
       "lines" : {
-        "covered" : 1717,
-        "total" : 1721
+        "covered" : 1741,
+        "total" : 1745
       },
       "name" : "CovaneCore",
       "regions" : {
-        "covered" : 835,
-        "total" : 853
+        "covered" : 846,
+        "total" : 864
       }
     }
   ],
   "regions" : {
-    "covered" : 835,
-    "total" : 853
+    "covered" : 846,
+    "total" : 864
   },
   "subject" : "Current package coverage",
   "testGroups" : [

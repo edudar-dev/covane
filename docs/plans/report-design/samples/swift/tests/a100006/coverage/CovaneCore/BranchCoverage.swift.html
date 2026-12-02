@@ -11,7 +11,7 @@
 <div class="site-heading"><h1 class="site-title">Covane samples</h1><span class="run">a100006 · Add the history page</span></div>
 <nav class="tabs" aria-label="Report"><a href="../../index.html" aria-current="page">Coverage</a><a href="../../tests.html">Tests</a><a href="../../../index.html">History</a></nav>
 <p class="path">CovaneCore/BranchCoverage.swift</p>
-<p class="totals"><span class="percent high">100.0%</span> 52 of 52 lines · 0 missed · 1 partly covered</p>
+<p class="totals"><span class="percent high">100.0%</span> 52 of 52 lines · 0 missed · 1 partly covered · <span class="percent high">97.5%</span> 39 of 40 regions</p>
 </header>
 <main>
 <table class="source">
@@ -24,29 +24,29 @@
 <tr id="L6" class="plain"><td class="number"><a href="#L6">6</a></td><td class="count"></td><td class="code"><code>    public let total: Int</code></td></tr>
 <tr id="L7" class="plain"><td class="number"><a href="#L7">7</a></td><td class="count"></td><td class="code"><code>    public let covered: Int</code></td></tr>
 <tr id="L8" class="plain"><td class="number"><a href="#L8">8</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L9" class="covered"><td class="number"><a href="#L9">9</a></td><td class="count">128</td><td class="code"><code>    public init(total: Int, covered: Int) {</code></td></tr>
-<tr id="L10" class="covered"><td class="number"><a href="#L10">10</a></td><td class="count">128</td><td class="code"><code>        self.total = total</code></td></tr>
-<tr id="L11" class="covered"><td class="number"><a href="#L11">11</a></td><td class="count">128</td><td class="code"><code>        self.covered = covered</code></td></tr>
-<tr id="L12" class="covered"><td class="number"><a href="#L12">12</a></td><td class="count">128</td><td class="code"><code>    }</code></td></tr>
+<tr id="L9" class="covered"><td class="number"><a href="#L9">9</a></td><td class="count">148</td><td class="code"><code>    public init(total: Int, covered: Int) {</code></td></tr>
+<tr id="L10" class="covered"><td class="number"><a href="#L10">10</a></td><td class="count">148</td><td class="code"><code>        self.total = total</code></td></tr>
+<tr id="L11" class="covered"><td class="number"><a href="#L11">11</a></td><td class="count">148</td><td class="code"><code>        self.covered = covered</code></td></tr>
+<tr id="L12" class="covered"><td class="number"><a href="#L12">12</a></td><td class="count">148</td><td class="code"><code>    }</code></td></tr>
 <tr id="L13" class="plain"><td class="number"><a href="#L13">13</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L14" class="plain"><td class="number"><a href="#L14">14</a></td><td class="count"></td><td class="code"><code>    /// Sums of several counts, such as a module's files.</code></td></tr>
-<tr id="L15" class="covered"><td class="number"><a href="#L15">15</a></td><td class="count">80</td><td class="code"><code>    init(adding counts: some Sequence&lt;CoverageCount&gt;) {</code></td></tr>
-<tr id="L16" class="covered"><td class="number"><a href="#L16">16</a></td><td class="count">80</td><td class="code"><code>        var total = 0</code></td></tr>
-<tr id="L17" class="covered"><td class="number"><a href="#L17">17</a></td><td class="count">80</td><td class="code"><code>        var covered = 0</code></td></tr>
-<tr id="L18" class="covered"><td class="number"><a href="#L18">18</a></td><td class="count">93</td><td class="code"><code>        for count in counts {</code></td></tr>
-<tr id="L19" class="covered"><td class="number"><a href="#L19">19</a></td><td class="count">93</td><td class="code"><code>            total += count.total</code></td></tr>
-<tr id="L20" class="covered"><td class="number"><a href="#L20">20</a></td><td class="count">93</td><td class="code"><code>            covered += count.covered</code></td></tr>
-<tr id="L21" class="covered"><td class="number"><a href="#L21">21</a></td><td class="count">93</td><td class="code"><code>        }</code></td></tr>
-<tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">80</td><td class="code"><code>        self.init(total: total, covered: covered)</code></td></tr>
-<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">80</td><td class="code"><code>    }</code></td></tr>
+<tr id="L15" class="covered"><td class="number"><a href="#L15">15</a></td><td class="count">97</td><td class="code"><code>    init(adding counts: some Sequence&lt;CoverageCount&gt;) {</code></td></tr>
+<tr id="L16" class="covered"><td class="number"><a href="#L16">16</a></td><td class="count">97</td><td class="code"><code>        var total = 0</code></td></tr>
+<tr id="L17" class="covered"><td class="number"><a href="#L17">17</a></td><td class="count">97</td><td class="code"><code>        var covered = 0</code></td></tr>
+<tr id="L18" class="covered"><td class="number"><a href="#L18">18</a></td><td class="count">110</td><td class="code"><code>        for count in counts {</code></td></tr>
+<tr id="L19" class="covered"><td class="number"><a href="#L19">19</a></td><td class="count">110</td><td class="code"><code>            total += count.total</code></td></tr>
+<tr id="L20" class="covered"><td class="number"><a href="#L20">20</a></td><td class="count">110</td><td class="code"><code>            covered += count.covered</code></td></tr>
+<tr id="L21" class="covered"><td class="number"><a href="#L21">21</a></td><td class="count">110</td><td class="code"><code>        }</code></td></tr>
+<tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">97</td><td class="code"><code>        self.init(total: total, covered: covered)</code></td></tr>
+<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">97</td><td class="code"><code>    }</code></td></tr>
 <tr id="L24" class="plain"><td class="number"><a href="#L24">24</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L25" class="plain"><td class="number"><a href="#L25">25</a></td><td class="count"></td><td class="code"><code>    /// The covered share, such as `62.5%`; a count of nothing shows 100%, matching its</code></td></tr>
 <tr id="L26" class="plain"><td class="number"><a href="#L26">26</a></td><td class="count"></td><td class="code"><code>    /// tier.</code></td></tr>
-<tr id="L27" class="covered"><td class="number"><a href="#L27">27</a></td><td class="count">61</td><td class="code"><code>    var percentText: String {</code></td></tr>
-<tr id="L28" class="partly"><td class="number"><a href="#L28">28</a></td><td class="count">61</td><td class="code"><code>        String(format: &quot;%.1f%%&quot;, total == 0 ? <span class="unrun">100</span> : Double(covered) * 100 / Double(total))</code></td></tr>
-<tr id="L29" class="covered"><td class="number"><a href="#L29">29</a></td><td class="count">61</td><td class="code"><code>    }</code></td></tr>
+<tr id="L27" class="covered"><td class="number"><a href="#L27">27</a></td><td class="count">85</td><td class="code"><code>    var percentText: String {</code></td></tr>
+<tr id="L28" class="partly"><td class="number"><a href="#L28">28</a></td><td class="count">85</td><td class="code"><code>        String(format: &quot;%.1f%%&quot;, total == 0 ? <span class="unrun">100</span> : Double(covered) * 100 / Double(total))</code></td></tr>
+<tr id="L29" class="covered"><td class="number"><a href="#L29">29</a></td><td class="count">85</td><td class="code"><code>    }</code></td></tr>
 <tr id="L30" class="plain"><td class="number"><a href="#L30">30</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L31" class="covered"><td class="number"><a href="#L31">31</a></td><td class="count">42</td><td class="code"><code>    var tier: CoverageTier { CoverageTier(covered: covered, total: total) }</code></td></tr>
+<tr id="L31" class="covered"><td class="number"><a href="#L31">31</a></td><td class="count">51</td><td class="code"><code>    var tier: CoverageTier { CoverageTier(covered: covered, total: total) }</code></td></tr>
 <tr id="L32" class="plain"><td class="number"><a href="#L32">32</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 <tr id="L33" class="plain"><td class="number"><a href="#L33">33</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L34" class="plain"><td class="number"><a href="#L34">34</a></td><td class="count"></td><td class="code"><code>/// One branch from `branches` in the export: a decision with two outcomes.</code></td></tr>
@@ -96,30 +96,30 @@
 <tr id="L78" class="plain"><td class="number"><a href="#L78">78</a></td><td class="count"></td><td class="code"><code>extension CoverageCount {</code></td></tr>
 <tr id="L79" class="plain"><td class="number"><a href="#L79">79</a></td><td class="count"></td><td class="code"><code>    /// The sum of the counts that exist; nil when none do, so a module of files without</code></td></tr>
 <tr id="L80" class="plain"><td class="number"><a href="#L80">80</a></td><td class="count"></td><td class="code"><code>    /// data has none either.</code></td></tr>
-<tr id="L81" class="covered"><td class="number"><a href="#L81">81</a></td><td class="count">3164</td><td class="code"><code>    init?(addingPresent counts: some Sequence&lt;CoverageCount?&gt;) {</code></td></tr>
-<tr id="L82" class="covered"><td class="number"><a href="#L82">82</a></td><td class="count">3699</td><td class="code"><code>        let present = counts.compactMap { $0 }</code></td></tr>
-<tr id="L83" class="covered"><td class="number"><a href="#L83">83</a></td><td class="count">3164</td><td class="code"><code>        guard !present.isEmpty else { return nil }</code></td></tr>
-<tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">78</td><td class="code"><code>        self.init(adding: present)</code></td></tr>
-<tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">78</td><td class="code"><code>    }</code></td></tr>
+<tr id="L81" class="covered"><td class="number"><a href="#L81">81</a></td><td class="count">3227</td><td class="code"><code>    init?(addingPresent counts: some Sequence&lt;CoverageCount?&gt;) {</code></td></tr>
+<tr id="L82" class="covered"><td class="number"><a href="#L82">82</a></td><td class="count">3786</td><td class="code"><code>        let present = counts.compactMap { $0 }</code></td></tr>
+<tr id="L83" class="covered"><td class="number"><a href="#L83">83</a></td><td class="count">3227</td><td class="code"><code>        guard !present.isEmpty else { return nil }</code></td></tr>
+<tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">94</td><td class="code"><code>        self.init(adding: present)</code></td></tr>
+<tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">94</td><td class="code"><code>    }</code></td></tr>
 <tr id="L86" class="plain"><td class="number"><a href="#L86">86</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 <tr id="L87" class="plain"><td class="number"><a href="#L87">87</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L88" class="plain"><td class="number"><a href="#L88">88</a></td><td class="count"></td><td class="code"><code>extension FileCoverage {</code></td></tr>
 <tr id="L89" class="plain"><td class="number"><a href="#L89">89</a></td><td class="count"></td><td class="code"><code>    /// Covered of all branch outcomes (each branch has a true and a false one); nil when</code></td></tr>
 <tr id="L90" class="plain"><td class="number"><a href="#L90">90</a></td><td class="count"></td><td class="code"><code>    /// the export holds no branches, as for Swift.</code></td></tr>
-<tr id="L91" class="covered"><td class="number"><a href="#L91">91</a></td><td class="count">42</td><td class="code"><code>    public var branchCount: CoverageCount? {</code></td></tr>
-<tr id="L92" class="covered"><td class="number"><a href="#L92">92</a></td><td class="count">42</td><td class="code"><code>        guard !branches.isEmpty else { return nil }</code></td></tr>
+<tr id="L91" class="covered"><td class="number"><a href="#L91">91</a></td><td class="count">43</td><td class="code"><code>    public var branchCount: CoverageCount? {</code></td></tr>
+<tr id="L92" class="covered"><td class="number"><a href="#L92">92</a></td><td class="count">43</td><td class="code"><code>        guard !branches.isEmpty else { return nil }</code></td></tr>
 <tr id="L93" class="covered"><td class="number"><a href="#L93">93</a></td><td class="count">12</td><td class="code"><code>        let covered = branches.reduce(0) { sum, branch in</code></td></tr>
 <tr id="L94" class="covered"><td class="number"><a href="#L94">94</a></td><td class="count">12</td><td class="code"><code>            sum + (branch.trueCount &gt; 0 ? 1 : 0) + (branch.falseCount &gt; 0 ? 1 : 0)</code></td></tr>
 <tr id="L95" class="covered"><td class="number"><a href="#L95">95</a></td><td class="count">12</td><td class="code"><code>        }</code></td></tr>
 <tr id="L96" class="covered"><td class="number"><a href="#L96">96</a></td><td class="count">3</td><td class="code"><code>        return CoverageCount(total: branches.count * Self.outcomesPerBranch, covered: covered)</code></td></tr>
-<tr id="L97" class="covered"><td class="number"><a href="#L97">97</a></td><td class="count">42</td><td class="code"><code>    }</code></td></tr>
+<tr id="L97" class="covered"><td class="number"><a href="#L97">97</a></td><td class="count">43</td><td class="code"><code>    }</code></td></tr>
 <tr id="L98" class="plain"><td class="number"><a href="#L98">98</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L99" class="plain"><td class="number"><a href="#L99">99</a></td><td class="count"></td><td class="code"><code>    /// Covered of all MC/DC conditions; nil when the export holds no MC/DC records.</code></td></tr>
-<tr id="L100" class="covered"><td class="number"><a href="#L100">100</a></td><td class="count">42</td><td class="code"><code>    public var conditionCount: CoverageCount? {</code></td></tr>
-<tr id="L101" class="covered"><td class="number"><a href="#L101">101</a></td><td class="count">42</td><td class="code"><code>        guard !conditionRecords.isEmpty else { return nil }</code></td></tr>
+<tr id="L100" class="covered"><td class="number"><a href="#L100">100</a></td><td class="count">43</td><td class="code"><code>    public var conditionCount: CoverageCount? {</code></td></tr>
+<tr id="L101" class="covered"><td class="number"><a href="#L101">101</a></td><td class="count">43</td><td class="code"><code>        guard !conditionRecords.isEmpty else { return nil }</code></td></tr>
 <tr id="L102" class="covered"><td class="number"><a href="#L102">102</a></td><td class="count">6</td><td class="code"><code>        let flags = conditionRecords.flatMap(\.conditionsCovered)</code></td></tr>
 <tr id="L103" class="covered"><td class="number"><a href="#L103">103</a></td><td class="count">12</td><td class="code"><code>        return CoverageCount(total: flags.count, covered: flags.count { $0 })</code></td></tr>
-<tr id="L104" class="covered"><td class="number"><a href="#L104">104</a></td><td class="count">42</td><td class="code"><code>    }</code></td></tr>
+<tr id="L104" class="covered"><td class="number"><a href="#L104">104</a></td><td class="count">43</td><td class="code"><code>    }</code></td></tr>
 <tr id="L105" class="plain"><td class="number"><a href="#L105">105</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L106" class="plain"><td class="number"><a href="#L106">106</a></td><td class="count"></td><td class="code"><code>    private static let outcomesPerBranch = 2</code></td></tr>
 <tr id="L107" class="plain"><td class="number"><a href="#L107">107</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>

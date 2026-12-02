@@ -9,19 +9,23 @@ public struct SourcePage: Sendable {
     private let hasTestsPage: Bool
     private let sourceLines: [Substring]
     private let coverage: [LineCoverage]
+    private let regions: CoverageCount?
 
     /// - Parameters:
     ///   - siteTitle: the site's name, shown as given after the path in the page's title.
     ///   - hasTestsPage: whether the site has a test results page, so the header shows its tab.
+    ///   - regions: the file's region counts, shown in the header; nil when the export
+    ///     has none.
     ///   - run: shared commit, subject and optional History destination.
     ///   - source: the file's text as it was when the tests ran.
     ///   - coverage: one entry per line of `source`, from `LineCoverage.lines(from:lineCount:)`
     ///     with `SourcePage.lineCount(of: source)`. Lines without an entry show as not code.
     public init(
         relativePath: String, siteTitle: String, hasTestsPage: Bool, source: String,
-        coverage: [LineCoverage], run: ReportHeader = ReportHeader()
+        coverage: [LineCoverage], regions: CoverageCount? = nil, run: ReportHeader = ReportHeader()
     ) {
         self.run = run
+        self.regions = regions
         self.relativePath = relativePath
         self.siteTitle = siteTitle
         self.hasTestsPage = hasTestsPage
@@ -94,8 +98,15 @@ public struct SourcePage: Sendable {
             <p class="totals"><span class="percent \(summary.tier.rawValue)">\
             \(summary.percentText)</span> \(groupingDigits(summary.covered)) of \
             \(groupingDigits(summary.count)) lines · \(groupingDigits(missed)) missed · \
-            \(groupingDigits(partly)) partly covered</p>
+            \(groupingDigits(partly)) partly covered\(regionsMarkup)</p>
             """
+    }
+
+    private var regionsMarkup: String {
+        guard let regions else { return "" }
+        return
+            #" · <span class="percent \#(regions.tier.rawValue)">\#(regions.percentText)</span> "#
+            + "\(groupingDigits(regions.covered)) of \(groupingDigits(regions.total)) regions"
     }
 
     private var rowsMarkup: String {

@@ -4,8 +4,8 @@
   "formatVersion" : 1,
   "hasTestsPage" : true,
   "lines" : {
-    "covered" : 423,
-    "total" : 425
+    "covered" : 424,
+    "total" : 426
   },
   "modules" : [
     {
@@ -45,8 +45,8 @@
         },
         {
           "lines" : {
-            "covered" : 73,
-            "total" : 73
+            "covered" : 74,
+            "total" : 74
           },
           "path" : "CovaneCore/CoverageSite.swift",
           "regions" : {
@@ -78,8 +78,8 @@
         }
       ],
       "lines" : {
-        "covered" : 423,
-        "total" : 425
+        "covered" : 424,
+        "total" : 426
       },
       "name" : "CovaneCore",
       "regions" : {

@@ -11,7 +11,7 @@
 <div class="site-heading"><h1 class="site-title">Covane samples</h1><span class="run">a100006 · Add the history page</span></div>
 <nav class="tabs" aria-label="Report"><a href="../../index.html" aria-current="page">Coverage</a><a href="../../tests.html">Tests</a><a href="../../../index.html">History</a></nav>
 <p class="path">CovaneCore/JobSummary.swift</p>
-<p class="totals"><span class="percent high">100.0%</span> 46 of 46 lines · 0 missed · 0 partly covered</p>
+<p class="totals"><span class="percent high">100.0%</span> 62 of 62 lines · 0 missed · 0 partly covered · <span class="percent high">100.0%</span> 28 of 28 regions</p>
 </header>
 <main>
 <table class="source">
@@ -19,7 +19,7 @@
 <tr id="L1" class="plain"><td class="number"><a href="#L1">1</a></td><td class="count"></td><td class="code"><code>import Foundation</code></td></tr>
 <tr id="L2" class="plain"><td class="number"><a href="#L2">2</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L3" class="plain"><td class="number"><a href="#L3">3</a></td><td class="count"></td><td class="code"><code>/// The Markdown CI appends to the GitHub Actions job summary: test counts, total line</code></td></tr>
-<tr id="L4" class="plain"><td class="number"><a href="#L4">4</a></td><td class="count"></td><td class="code"><code>/// coverage and a row per module.</code></td></tr>
+<tr id="L4" class="plain"><td class="number"><a href="#L4">4</a></td><td class="count"></td><td class="code"><code>/// and region coverage and a row per module.</code></td></tr>
 <tr id="L5" class="plain"><td class="number"><a href="#L5">5</a></td><td class="count"></td><td class="code"><code>public struct JobSummary: Sendable {</code></td></tr>
 <tr id="L6" class="plain"><td class="number"><a href="#L6">6</a></td><td class="count"></td><td class="code"><code>    private let modules: [ModuleTotals]</code></td></tr>
 <tr id="L7" class="plain"><td class="number"><a href="#L7">7</a></td><td class="count"></td><td class="code"><code>    private let tests: TestCounts?</code></td></tr>
@@ -32,54 +32,71 @@
 <tr id="L14" class="plain"><td class="number"><a href="#L14">14</a></td><td class="count"></td><td class="code"><code>    public init(</code></td></tr>
 <tr id="L15" class="plain"><td class="number"><a href="#L15">15</a></td><td class="count"></td><td class="code"><code>        files: [FileTotals], tests: TestCounts?, commit: String?, baseline: RunTotals? = nil,</code></td></tr>
 <tr id="L16" class="plain"><td class="number"><a href="#L16">16</a></td><td class="count"></td><td class="code"><code>        testGroups: [RunTotals.TestGroup] = []</code></td></tr>
-<tr id="L17" class="covered"><td class="number"><a href="#L17">17</a></td><td class="count">28</td><td class="code"><code>    ) {</code></td></tr>
-<tr id="L18" class="covered"><td class="number"><a href="#L18">18</a></td><td class="count">28</td><td class="code"><code>        self.comparison = baseline.map(BaselineComparison.init)</code></td></tr>
-<tr id="L19" class="covered"><td class="number"><a href="#L19">19</a></td><td class="count">28</td><td class="code"><code>        self.modules = ModuleTotals.grouping(files)</code></td></tr>
-<tr id="L20" class="covered"><td class="number"><a href="#L20">20</a></td><td class="count">28</td><td class="code"><code>        self.tests = tests</code></td></tr>
-<tr id="L21" class="covered"><td class="number"><a href="#L21">21</a></td><td class="count">28</td><td class="code"><code>        self.testGroups = testGroups</code></td></tr>
-<tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">28</td><td class="code"><code>        self.commit = commit</code></td></tr>
-<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">28</td><td class="code"><code>    }</code></td></tr>
+<tr id="L17" class="covered"><td class="number"><a href="#L17">17</a></td><td class="count">33</td><td class="code"><code>    ) {</code></td></tr>
+<tr id="L18" class="covered"><td class="number"><a href="#L18">18</a></td><td class="count">33</td><td class="code"><code>        self.comparison = baseline.map(BaselineComparison.init)</code></td></tr>
+<tr id="L19" class="covered"><td class="number"><a href="#L19">19</a></td><td class="count">33</td><td class="code"><code>        self.modules = ModuleTotals.grouping(files)</code></td></tr>
+<tr id="L20" class="covered"><td class="number"><a href="#L20">20</a></td><td class="count">33</td><td class="code"><code>        self.tests = tests</code></td></tr>
+<tr id="L21" class="covered"><td class="number"><a href="#L21">21</a></td><td class="count">33</td><td class="code"><code>        self.testGroups = testGroups</code></td></tr>
+<tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">33</td><td class="code"><code>        self.commit = commit</code></td></tr>
+<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">33</td><td class="code"><code>    }</code></td></tr>
 <tr id="L24" class="plain"><td class="number"><a href="#L24">24</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L25" class="covered"><td class="number"><a href="#L25">25</a></td><td class="count">28</td><td class="code"><code>    public var markdown: String {</code></td></tr>
-<tr id="L26" class="covered"><td class="number"><a href="#L26">26</a></td><td class="count">47</td><td class="code"><code>        let total = LineSummary(adding: modules.map(\.lines))</code></td></tr>
-<tr id="L27" class="covered"><td class="number"><a href="#L27">27</a></td><td class="count">28</td><td class="code"><code>        var lines = [commit.map { &quot;### Coverage at \($0)&quot; } ?? &quot;### Coverage&quot;, &quot;&quot;]</code></td></tr>
-<tr id="L28" class="covered"><td class="number"><a href="#L28">28</a></td><td class="count">28</td><td class="code"><code>        if let tests {</code></td></tr>
+<tr id="L25" class="covered"><td class="number"><a href="#L25">25</a></td><td class="count">33</td><td class="code"><code>    public var markdown: String {</code></td></tr>
+<tr id="L26" class="covered"><td class="number"><a href="#L26">26</a></td><td class="count">53</td><td class="code"><code>        let total = LineSummary(adding: modules.map(\.lines))</code></td></tr>
+<tr id="L27" class="covered"><td class="number"><a href="#L27">27</a></td><td class="count">33</td><td class="code"><code>        var lines = [commit.map { &quot;### Coverage at \($0)&quot; } ?? &quot;### Coverage&quot;, &quot;&quot;]</code></td></tr>
+<tr id="L28" class="covered"><td class="number"><a href="#L28">28</a></td><td class="count">33</td><td class="code"><code>        if let tests {</code></td></tr>
 <tr id="L29" class="covered"><td class="number"><a href="#L29">29</a></td><td class="count">8</td><td class="code"><code>            lines.append(</code></td></tr>
 <tr id="L30" class="covered"><td class="number"><a href="#L30">30</a></td><td class="count">8</td><td class="code"><code>                &quot;**\(tests.totalText)**: \(groupingDigits(tests.passed)) passed, &quot;</code></td></tr>
 <tr id="L31" class="covered"><td class="number"><a href="#L31">31</a></td><td class="count">8</td><td class="code"><code>                    + &quot;\(groupingDigits(tests.failed)) failed, \(groupingDigits(tests.skipped)) skipped.&quot;</code></td></tr>
 <tr id="L32" class="covered"><td class="number"><a href="#L32">32</a></td><td class="count">8</td><td class="code"><code>            )</code></td></tr>
 <tr id="L33" class="covered"><td class="number"><a href="#L33">33</a></td><td class="count">8</td><td class="code"><code>        }</code></td></tr>
-<tr id="L34" class="covered"><td class="number"><a href="#L34">34</a></td><td class="count">28</td><td class="code"><code>        for group in testGroups {</code></td></tr>
+<tr id="L34" class="covered"><td class="number"><a href="#L34">34</a></td><td class="count">33</td><td class="code"><code>        for group in testGroups {</code></td></tr>
 <tr id="L35" class="covered"><td class="number"><a href="#L35">35</a></td><td class="count">7</td><td class="code"><code>            let counts = group.counts</code></td></tr>
 <tr id="L36" class="covered"><td class="number"><a href="#L36">36</a></td><td class="count">7</td><td class="code"><code>            let label = (group.label ?? &quot;Tests&quot;).replacingOccurrences(of: &quot;\n&quot;, with: &quot; &quot;)</code></td></tr>
 <tr id="L37" class="covered"><td class="number"><a href="#L37">37</a></td><td class="count">7</td><td class="code"><code>            lines.append(</code></td></tr>
 <tr id="L38" class="covered"><td class="number"><a href="#L38">38</a></td><td class="count">7</td><td class="code"><code>                &quot;- \(label): \(counts.passed) passed, \(counts.failed) failed, \(counts.skipped) skipped&quot;</code></td></tr>
 <tr id="L39" class="covered"><td class="number"><a href="#L39">39</a></td><td class="count">7</td><td class="code"><code>            )</code></td></tr>
-<tr id="L40" class="covered"><td class="number"><a href="#L40">40</a></td><td class="count">28</td><td class="code"><code>        }</code></td></tr>
-<tr id="L41" class="covered"><td class="number"><a href="#L41">41</a></td><td class="count">28</td><td class="code"><code>        let totalChange =</code></td></tr>
-<tr id="L42" class="covered"><td class="number"><a href="#L42">42</a></td><td class="count">28</td><td class="code"><code>            comparison.map { &quot;, \($0.changeOfTotal(now: total).text) since the baseline&quot; } ?? &quot;&quot;</code></td></tr>
-<tr id="L43" class="covered"><td class="number"><a href="#L43">43</a></td><td class="count">28</td><td class="code"><code>        lines.append(</code></td></tr>
-<tr id="L44" class="covered"><td class="number"><a href="#L44">44</a></td><td class="count">28</td><td class="code"><code>            &quot;Line coverage: **\(total.percentText)** &quot;</code></td></tr>
-<tr id="L45" class="covered"><td class="number"><a href="#L45">45</a></td><td class="count">28</td><td class="code"><code>                + &quot;(\(groupingDigits(total.covered)) of \(groupingDigits(total.count)) lines)&quot;</code></td></tr>
-<tr id="L46" class="covered"><td class="number"><a href="#L46">46</a></td><td class="count">28</td><td class="code"><code>                + totalChange + &quot;.&quot;)</code></td></tr>
-<tr id="L47" class="covered"><td class="number"><a href="#L47">47</a></td><td class="count">28</td><td class="code"><code>        lines += [</code></td></tr>
-<tr id="L48" class="covered"><td class="number"><a href="#L48">48</a></td><td class="count">28</td><td class="code"><code>            &quot;&quot;,</code></td></tr>
-<tr id="L49" class="covered"><td class="number"><a href="#L49">49</a></td><td class="count">28</td><td class="code"><code>            &quot;| Module | Line coverage |\(comparison == nil ? &quot;&quot; : &quot; Change |&quot;) Missed | Lines |&quot;,</code></td></tr>
-<tr id="L50" class="covered"><td class="number"><a href="#L50">50</a></td><td class="count">28</td><td class="code"><code>            comparison == nil</code></td></tr>
-<tr id="L51" class="covered"><td class="number"><a href="#L51">51</a></td><td class="count">28</td><td class="code"><code>                ? &quot;| --- | ---: | ---: | ---: |&quot; : &quot;| --- | ---: | ---: | ---: | ---: |&quot;,</code></td></tr>
-<tr id="L52" class="covered"><td class="number"><a href="#L52">52</a></td><td class="count">28</td><td class="code"><code>        ]</code></td></tr>
-<tr id="L53" class="covered"><td class="number"><a href="#L53">53</a></td><td class="count">47</td><td class="code"><code>        for module in modules {</code></td></tr>
-<tr id="L54" class="covered"><td class="number"><a href="#L54">54</a></td><td class="count">47</td><td class="code"><code>            let missed = module.lines.count - module.lines.covered</code></td></tr>
-<tr id="L55" class="covered"><td class="number"><a href="#L55">55</a></td><td class="count">47</td><td class="code"><code>            let changeCell =</code></td></tr>
-<tr id="L56" class="covered"><td class="number"><a href="#L56">56</a></td><td class="count">47</td><td class="code"><code>                comparison.map { &quot; \($0.change(ofModule: module.name, now: module.lines).text) |&quot; }</code></td></tr>
-<tr id="L57" class="covered"><td class="number"><a href="#L57">57</a></td><td class="count">47</td><td class="code"><code>                ?? &quot;&quot;</code></td></tr>
-<tr id="L58" class="covered"><td class="number"><a href="#L58">58</a></td><td class="count">47</td><td class="code"><code>            lines.append(</code></td></tr>
-<tr id="L59" class="covered"><td class="number"><a href="#L59">59</a></td><td class="count">47</td><td class="code"><code>                &quot;| \(module.name) | \(module.lines.percentText) |\(changeCell) &quot;</code></td></tr>
-<tr id="L60" class="covered"><td class="number"><a href="#L60">60</a></td><td class="count">47</td><td class="code"><code>                    + &quot;\(groupingDigits(missed)) | \(groupingDigits(module.lines.count)) |&quot;)</code></td></tr>
-<tr id="L61" class="covered"><td class="number"><a href="#L61">61</a></td><td class="count">47</td><td class="code"><code>        }</code></td></tr>
-<tr id="L62" class="covered"><td class="number"><a href="#L62">62</a></td><td class="count">28</td><td class="code"><code>        return lines.joined(separator: &quot;\n&quot;) + &quot;\n&quot;</code></td></tr>
-<tr id="L63" class="covered"><td class="number"><a href="#L63">63</a></td><td class="count">28</td><td class="code"><code>    }</code></td></tr>
-<tr id="L64" class="plain"><td class="number"><a href="#L64">64</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
+<tr id="L40" class="covered"><td class="number"><a href="#L40">40</a></td><td class="count">33</td><td class="code"><code>        }</code></td></tr>
+<tr id="L41" class="covered"><td class="number"><a href="#L41">41</a></td><td class="count">33</td><td class="code"><code>        let totalChange =</code></td></tr>
+<tr id="L42" class="covered"><td class="number"><a href="#L42">42</a></td><td class="count">33</td><td class="code"><code>            comparison.map { &quot;, \($0.changeOfTotal(now: total).text) since the baseline&quot; } ?? &quot;&quot;</code></td></tr>
+<tr id="L43" class="covered"><td class="number"><a href="#L43">43</a></td><td class="count">33</td><td class="code"><code>        lines.append(</code></td></tr>
+<tr id="L44" class="covered"><td class="number"><a href="#L44">44</a></td><td class="count">33</td><td class="code"><code>            &quot;Line coverage: **\(total.percentText)** &quot;</code></td></tr>
+<tr id="L45" class="covered"><td class="number"><a href="#L45">45</a></td><td class="count">33</td><td class="code"><code>                + &quot;(\(groupingDigits(total.covered)) of \(groupingDigits(total.count)) lines)&quot;</code></td></tr>
+<tr id="L46" class="covered"><td class="number"><a href="#L46">46</a></td><td class="count">33</td><td class="code"><code>                + totalChange + &quot;.&quot;)</code></td></tr>
+<tr id="L47" class="covered"><td class="number"><a href="#L47">47</a></td><td class="count">53</td><td class="code"><code>        let regions = CoverageCount(addingPresent: modules.map(\.regions))</code></td></tr>
+<tr id="L48" class="covered"><td class="number"><a href="#L48">48</a></td><td class="count">33</td><td class="code"><code>        if let regions {</code></td></tr>
+<tr id="L49" class="covered"><td class="number"><a href="#L49">49</a></td><td class="count">7</td><td class="code"><code>            lines += [&quot;&quot;, regionLine(regions)]</code></td></tr>
+<tr id="L50" class="covered"><td class="number"><a href="#L50">50</a></td><td class="count">7</td><td class="code"><code>        }</code></td></tr>
+<tr id="L51" class="covered"><td class="number"><a href="#L51">51</a></td><td class="count">33</td><td class="code"><code>        let hasRegions = regions != nil</code></td></tr>
+<tr id="L52" class="covered"><td class="number"><a href="#L52">52</a></td><td class="count">33</td><td class="code"><code>        let columns =</code></td></tr>
+<tr id="L53" class="covered"><td class="number"><a href="#L53">53</a></td><td class="count">33</td><td class="code"><code>            [&quot;Line coverage&quot;] + (comparison == nil ? [] : [&quot;Change&quot;]) + [&quot;Missed&quot;, &quot;Lines&quot;]</code></td></tr>
+<tr id="L54" class="covered"><td class="number"><a href="#L54">54</a></td><td class="count">33</td><td class="code"><code>            + (hasRegions ? [&quot;Regions&quot;] : [])</code></td></tr>
+<tr id="L55" class="covered"><td class="number"><a href="#L55">55</a></td><td class="count">33</td><td class="code"><code>        lines += [</code></td></tr>
+<tr id="L56" class="covered"><td class="number"><a href="#L56">56</a></td><td class="count">33</td><td class="code"><code>            &quot;&quot;,</code></td></tr>
+<tr id="L57" class="covered"><td class="number"><a href="#L57">57</a></td><td class="count">33</td><td class="code"><code>            &quot;| Module | \(columns.joined(separator: &quot; | &quot;)) |&quot;,</code></td></tr>
+<tr id="L58" class="covered"><td class="number"><a href="#L58">58</a></td><td class="count">33</td><td class="code"><code>            &quot;| --- |&quot; + String(repeating: &quot; ---: |&quot;, count: columns.count),</code></td></tr>
+<tr id="L59" class="covered"><td class="number"><a href="#L59">59</a></td><td class="count">33</td><td class="code"><code>        ]</code></td></tr>
+<tr id="L60" class="covered"><td class="number"><a href="#L60">60</a></td><td class="count">53</td><td class="code"><code>        for module in modules {</code></td></tr>
+<tr id="L61" class="covered"><td class="number"><a href="#L61">61</a></td><td class="count">53</td><td class="code"><code>            let missed = module.lines.count - module.lines.covered</code></td></tr>
+<tr id="L62" class="covered"><td class="number"><a href="#L62">62</a></td><td class="count">53</td><td class="code"><code>            let changeCell =</code></td></tr>
+<tr id="L63" class="covered"><td class="number"><a href="#L63">63</a></td><td class="count">53</td><td class="code"><code>                comparison.map { &quot; \($0.change(ofModule: module.name, now: module.lines).text) |&quot; }</code></td></tr>
+<tr id="L64" class="covered"><td class="number"><a href="#L64">64</a></td><td class="count">53</td><td class="code"><code>                ?? &quot;&quot;</code></td></tr>
+<tr id="L65" class="covered"><td class="number"><a href="#L65">65</a></td><td class="count">53</td><td class="code"><code>            let regionCell = hasRegions ? &quot; \(module.regions?.percentText ?? &quot;–&quot;) |&quot; : &quot;&quot;</code></td></tr>
+<tr id="L66" class="covered"><td class="number"><a href="#L66">66</a></td><td class="count">53</td><td class="code"><code>            lines.append(</code></td></tr>
+<tr id="L67" class="covered"><td class="number"><a href="#L67">67</a></td><td class="count">53</td><td class="code"><code>                &quot;| \(module.name) | \(module.lines.percentText) |\(changeCell) &quot;</code></td></tr>
+<tr id="L68" class="covered"><td class="number"><a href="#L68">68</a></td><td class="count">53</td><td class="code"><code>                    + &quot;\(groupingDigits(missed)) | \(groupingDigits(module.lines.count)) |&quot;</code></td></tr>
+<tr id="L69" class="covered"><td class="number"><a href="#L69">69</a></td><td class="count">53</td><td class="code"><code>                    + regionCell)</code></td></tr>
+<tr id="L70" class="covered"><td class="number"><a href="#L70">70</a></td><td class="count">53</td><td class="code"><code>        }</code></td></tr>
+<tr id="L71" class="covered"><td class="number"><a href="#L71">71</a></td><td class="count">33</td><td class="code"><code>        return lines.joined(separator: &quot;\n&quot;) + &quot;\n&quot;</code></td></tr>
+<tr id="L72" class="covered"><td class="number"><a href="#L72">72</a></td><td class="count">33</td><td class="code"><code>    }</code></td></tr>
+<tr id="L73" class="plain"><td class="number"><a href="#L73">73</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L74" class="covered"><td class="number"><a href="#L74">74</a></td><td class="count">7</td><td class="code"><code>    private func regionLine(_ regions: CoverageCount) -&gt; String {</code></td></tr>
+<tr id="L75" class="covered"><td class="number"><a href="#L75">75</a></td><td class="count">7</td><td class="code"><code>        let change =</code></td></tr>
+<tr id="L76" class="covered"><td class="number"><a href="#L76">76</a></td><td class="count">7</td><td class="code"><code>            comparison.map { &quot;, \($0.regionChange(now: regions).text) since the baseline&quot; } ?? &quot;&quot;</code></td></tr>
+<tr id="L77" class="covered"><td class="number"><a href="#L77">77</a></td><td class="count">7</td><td class="code"><code>        return &quot;Region coverage: **\(regions.percentText)** &quot;</code></td></tr>
+<tr id="L78" class="covered"><td class="number"><a href="#L78">78</a></td><td class="count">7</td><td class="code"><code>            + &quot;(\(groupingDigits(regions.covered)) of \(groupingDigits(regions.total)) regions)&quot;</code></td></tr>
+<tr id="L79" class="covered"><td class="number"><a href="#L79">79</a></td><td class="count">7</td><td class="code"><code>            + change + &quot;.&quot;</code></td></tr>
+<tr id="L80" class="covered"><td class="number"><a href="#L80">80</a></td><td class="count">7</td><td class="code"><code>    }</code></td></tr>
+<tr id="L81" class="plain"><td class="number"><a href="#L81">81</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 </tbody>
 </table>
 </main>

@@ -107,7 +107,8 @@ public struct CoverageSite: Sendable {
         let lines = LineCoverage.lines(from: file.segments, lineCount: lineCount)
         let page = SourcePage(
             relativePath: String(file.path.dropFirst(root.count)), siteTitle: title,
-            hasTestsPage: hasTestsPage, source: source, coverage: lines, run: run)
+            hasTestsPage: hasTestsPage, source: source, coverage: lines,
+            regions: file.regionCount, run: run)
         return (page, lines)
     }
 }

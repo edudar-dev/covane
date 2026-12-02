@@ -58,6 +58,8 @@ look below.
   one for Swift Testing. The headline links the page only when Covane wrote it; bare
   test counts show without a link, and the Tests tab (D4) appears only with the page.
 - A Markdown summary with the same totals and a table of modules, for CI job pages.
+  With region data (D2) it has a region total on its own line, and a module's region
+  percentage in the table's last column, so the other columns don't move.
 
 ## D4: the look
 
@@ -98,9 +100,10 @@ look below.
   clang (`-fcoverage-mcdc` for conditions) and Rust export them.
 - **Source page:** a 3 px gutter stripe per code line (green covered, amber partly
   covered, red missed); a pale background on missed lines only, so covered code stays
-  plain to read; hit counts in a muted column; never-run regions inside a partly
-  covered line underlined. The header's totals, a minimap of misses down the right
-  edge, and `n` / `p` for the next and previous miss.
+  plain to read; hit counts in a muted column; never-run regions inside a partly covered
+  line underlined. The header's totals (lines, and the file's regions where the export
+  counts them), a minimap of misses down the right edge, and `n` / `p` for the next and
+  previous miss.
 - **Thresholds:** green at 90% and up, amber at 75% and up, red below, stated once in a
   legend.
 - **Theme:** light and dark from `prefers-color-scheme`, every colour a token; system
@@ -162,10 +165,11 @@ look below.
   those runs (without deltas if none is left). The exit status is unaffected.
 - The region card shows its change the same way, `new` when the baseline recorded no
   regions. Table rows show changes for lines only.
-- The line coverage card shows the whole run's change beside the covered-line count,
-  in the same style. The Markdown summary's total line ends `, +0.4 since the baseline`,
-  and its module table gets a Change column in the same text. The baseline's total always
-  exists, so the total's change is never `new`.
+- The line coverage card shows the whole run's change beside the covered-line count, in
+  the same style. The Markdown summary's line and region total lines end `, +0.4 since
+  the baseline`, and its module table gets a Change column, for lines, in the same text.
+  The baseline's line total always exists, so that change is never `new`; the region
+  total's is `new` when the baseline recorded no regions.
 
 ## D7: `covane history` lists the published runs
 

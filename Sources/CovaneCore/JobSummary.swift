@@ -1,7 +1,7 @@
 import Foundation
 
 /// The Markdown CI appends to the GitHub Actions job summary: test counts, total line
-/// coverage and a row per module.
+/// and region coverage and a row per module.
 public struct JobSummary: Sendable {
     private let modules: [ModuleTotals]
     private let tests: TestCounts?
@@ -44,21 +44,38 @@ public struct JobSummary: Sendable {
             "Line coverage: **\(total.percentText)** "
                 + "(\(groupingDigits(total.covered)) of \(groupingDigits(total.count)) lines)"
                 + totalChange + ".")
+        let regions = CoverageCount(addingPresent: modules.map(\.regions))
+        if let regions {
+            lines += ["", regionLine(regions)]
+        }
+        let hasRegions = regions != nil
+        let columns =
+            ["Line coverage"] + (comparison == nil ? [] : ["Change"]) + ["Missed", "Lines"]
+            + (hasRegions ? ["Regions"] : [])
         lines += [
             "",
-            "| Module | Line coverage |\(comparison == nil ? "" : " Change |") Missed | Lines |",
-            comparison == nil
-                ? "| --- | ---: | ---: | ---: |" : "| --- | ---: | ---: | ---: | ---: |",
+            "| Module | \(columns.joined(separator: " | ")) |",
+            "| --- |" + String(repeating: " ---: |", count: columns.count),
         ]
         for module in modules {
             let missed = module.lines.count - module.lines.covered
             let changeCell =
                 comparison.map { " \($0.change(ofModule: module.name, now: module.lines).text) |" }
                 ?? ""
+            let regionCell = hasRegions ? " \(module.regions?.percentText ?? "–") |" : ""
             lines.append(
                 "| \(module.name) | \(module.lines.percentText) |\(changeCell) "
-                    + "\(groupingDigits(missed)) | \(groupingDigits(module.lines.count)) |")
+                    + "\(groupingDigits(missed)) | \(groupingDigits(module.lines.count)) |"
+                    + regionCell)
         }
         return lines.joined(separator: "\n") + "\n"
+    }
+
+    private func regionLine(_ regions: CoverageCount) -> String {
+        let change =
+            comparison.map { ", \($0.regionChange(now: regions).text) since the baseline" } ?? ""
+        return "Region coverage: **\(regions.percentText)** "
+            + "(\(groupingDigits(regions.covered)) of \(groupingDigits(regions.total)) regions)"
+            + change + "."
     }
 }
