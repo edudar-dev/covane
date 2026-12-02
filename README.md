@@ -84,6 +84,10 @@ Options:
 The export and the sources must come from the same checkout: the command fails, naming
 the file, if a source file is shorter than its coverage reaches.
 
+Besides the pages, every run writes `totals.json` beside `index.html`: the commit, the
+build date, test counts, and covered and total lines per module and file, for comparing
+runs. The format is in [docs/DESIGN.md](docs/DESIGN.md) (D5).
+
 Exit status: 0 on success, 64 for bad arguments, 1 for anything else.
 
 Why the report looks and counts the way it does: [docs/DESIGN.md](docs/DESIGN.md).

@@ -79,6 +79,23 @@ look below.
 - **Left out:** a branch column (llvm-cov has no branch data for Swift) and history
   charts (Covane sees one run).
 
+## D5: `totals.json` records each run's numbers
+
+- Written beside `index.html` on every run, so later runs can compare with it (the plan
+  in `docs/plans/report-history.md`). Not linked from any page.
+- JSON, pretty-printed with sorted keys, so equal runs give equal bytes:
+  `formatVersion` (an integer, now `1`), `commit` (as given by `--commit`; left out
+  without it), `date` (when the report was built, ISO 8601 in UTC to the second),
+  `tests` (`total`, `failed`, `skipped`; left out without test counts), `lines`
+  (`covered`, `total`), and `modules`: per module `name`, `lines` and `files`, per file
+  `path` (below the sources folder, as in D3) and `lines`.
+- Line counts are the report's own (D2), not llvm-cov's summaries. Modules are ordered
+  by name and files by path.
+- `formatVersion` goes up only when a field changes meaning or goes away; readers
+  accept their own version and refuse others. Adding a field keeps the version.
+- The date is the clock at build time, read by the command and passed in, since the
+  library has no clock (D1) and no option supplies one.
+
 ## Backlog
 
 - Linux x86_64 and arm64 builds in the release's artifact bundle.

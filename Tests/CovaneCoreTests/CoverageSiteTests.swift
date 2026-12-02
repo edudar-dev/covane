@@ -35,7 +35,7 @@ private func site(
 ) throws -> CoverageSite {
     try CoverageSite(
         export: export(files), sourcesRoot: sourcesRoot, title: "Kit coverage", tests: tests,
-        commit: "abc1234",
+        commit: "abc1234", date: Date(timeIntervalSince1970: 0),
         readSource: readSource)
 }
 
@@ -50,9 +50,19 @@ private let bothFiles = [
     #expect(
         site.files.map(\.path).sorted() == [
             "coverage/App/View.swift.html", "coverage/Core/Model.swift.html", "index.html",
-            "report.css",
+            "report.css", "totals.json",
         ])
     #expect(site.files.first { $0.path == "report.css" }?.contents == SiteStylesheet.contents)
+}
+
+@Test func totalsJSONHoldsTheRunsCommitDateAndLines() throws {
+    let site = try site(bothFiles)
+
+    let contents = try #require(site.files.first { $0.path == RunTotals.fileName }?.contents)
+    let totals = try RunTotals(json: Data(contents.utf8))
+    #expect(totals.commit == "abc1234")
+    #expect(totals.date == Date(timeIntervalSince1970: 0))
+    #expect(totals.modules.map(\.name) == ["App", "Core"])
 }
 
 @Test func pagesShowTheSourceTextAndTheIndexListsEveryModule() throws {

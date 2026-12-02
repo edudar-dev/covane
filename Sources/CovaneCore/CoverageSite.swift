@@ -1,3 +1,5 @@
+import Foundation
+
 /// Every file of the coverage site built from one export: the index, the stylesheet and
 /// a page per source file, plus the job summary. Values only; writing them is the
 /// command's job.
@@ -16,13 +18,14 @@ public struct CoverageSite: Sendable {
     ///     as `<checkout>/Sources`; pages are named relative to it.
     ///   - title: the site's name, shown as given in the index heading and page titles.
     ///   - tests: the run's tests; with results, the site gets `tests.html` too.
+    ///   - date: when the report was built; recorded in `totals.json`.
     ///   - readSource: the text of the source file at an absolute path, as it was when
     ///     the tests ran.
     /// - Throws: `CoverageSiteError` when a file lies outside `sourcesRoot` or is shorter
     ///   than its coverage reaches, and whatever `readSource` throws.
     public init(
         export: CoverageExport, sourcesRoot: String, title: String, tests: TestRun?,
-        commit: String?,
+        commit: String?, date: Date,
         readSource: (String) throws -> String
     ) throws {
         let root = sourcesRoot.hasSuffix("/") ? sourcesRoot : sourcesRoot + "/"
@@ -43,6 +46,12 @@ public struct CoverageSite: Sendable {
                 path: IndexPage.sitePath,
                 contents: IndexPage(title: title, files: totals, tests: tests, commit: commit).html)
         )
+        let runTotals = RunTotals(
+            commit: commit, date: date, tests: tests?.counts, files: totals)
+        files.append(
+            File(
+                path: RunTotals.fileName,
+                contents: String(decoding: try runTotals.json(), as: UTF8.self)))
         files.append(File(path: SiteStylesheet.fileName, contents: SiteStylesheet.contents))
         if case .results(let results) = tests {
             files.append(

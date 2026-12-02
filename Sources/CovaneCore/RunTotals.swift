@@ -1,0 +1,109 @@
+import Foundation
+
+/// The numbers of one run, kept as `totals.json` beside `index.html` so a later run can
+/// compare itself with this one (DESIGN.md D5).
+public struct RunTotals: Sendable, Equatable, Codable {
+    /// Covered and total lines of a module or file, as written to the file.
+    public struct Lines: Sendable, Equatable, Codable {
+        public let covered: Int
+        public let total: Int
+
+        public init(covered: Int, total: Int) {
+            self.covered = covered
+            self.total = total
+        }
+
+        init(_ summary: LineSummary) {
+            self.init(covered: summary.covered, total: summary.count)
+        }
+    }
+
+    public struct File: Sendable, Equatable, Codable {
+        /// Below the sources folder, as in `FileTotals.relativePath`.
+        public let path: String
+        public let lines: Lines
+    }
+
+    public struct Module: Sendable, Equatable, Codable {
+        public let name: String
+        public let lines: Lines
+        public let files: [File]
+    }
+
+    /// The file name, beside `index.html`.
+    public static let fileName = "totals.json"
+    /// Raised when a field changes meaning or goes away; adding a field keeps it.
+    public static let currentFormatVersion = 1
+
+    public let formatVersion: Int
+    /// Nil when the run was not given a commit.
+    public let commit: String?
+    /// When the report was built, to the second.
+    public let date: Date
+    /// Nil when the run had no test counts.
+    public let tests: TestCounts?
+    public let lines: Lines
+    /// Ordered by name; each module's files ordered by path.
+    public let modules: [Module]
+
+    public init(commit: String?, date: Date, tests: TestCounts?, files: [FileTotals]) {
+        let modules = ModuleTotals.grouping(files)
+        self.formatVersion = Self.currentFormatVersion
+        self.commit = commit
+        self.date = date
+        self.tests = tests
+        self.lines = Lines(LineSummary(adding: files.map(\.lines)))
+        self.modules = modules.map { module in
+            Module(
+                name: module.name, lines: Lines(module.lines),
+                files: module.files.map {
+                    File(path: $0.relativePath, lines: Lines($0.lines))
+                })
+        }
+    }
+
+    /// The file's text: pretty-printed with sorted keys, so equal runs give equal bytes.
+    public func json() throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        encoder.dateEncodingStrategy = .iso8601
+        return try encoder.encode(self)
+    }
+
+    /// - Throws: `RunTotalsError.unsupportedVersion` when the file's `formatVersion` is
+    ///   not the current one, and `DecodingError` when it is malformed.
+    public init(json: Data) throws {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let totals = try decoder.decode(Self.self, from: json)
+        guard totals.formatVersion == Self.currentFormatVersion else {
+            throw RunTotalsError.unsupportedVersion(totals.formatVersion)
+        }
+        self = totals
+    }
+}
+
+public enum RunTotalsError: Error, Equatable {
+    case unsupportedVersion(Int)
+}
+
+extension TestCounts: Codable {
+    private enum CodingKeys: String, CodingKey {
+        case total, failed, skipped
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            total: try values.decode(Int.self, forKey: .total),
+            failed: try values.decode(Int.self, forKey: .failed),
+            skipped: try values.decode(Int.self, forKey: .skipped))
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(total, forKey: .total)
+        try values.encode(failed, forKey: .failed)
+        try values.encode(skipped, forKey: .skipped)
+    }
+}

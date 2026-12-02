@@ -1,0 +1,62 @@
+import Foundation
+import Testing
+
+@testable import CovaneCore
+
+/// 2026-12-01T08:30:00Z
+private let buildDate = Date(timeIntervalSince1970: 1_796_113_800)
+
+private let files = [
+    FileTotals(relativePath: "Core/Model.swift", lines: LineSummary(count: 10, covered: 9)),
+    FileTotals(relativePath: "App/View.swift", lines: LineSummary(count: 4, covered: 1)),
+    FileTotals(relativePath: "App/Another.swift", lines: LineSummary(count: 6, covered: 6)),
+]
+
+private func totals(commit: String? = "abc1234", tests: TestCounts? = nil) -> RunTotals {
+    RunTotals(commit: commit, date: buildDate, tests: tests, files: files)
+}
+
+@Test func totalsListModulesByNameAndFilesByPathWithTheirLines() {
+    let totals = totals()
+
+    #expect(totals.lines == RunTotals.Lines(covered: 16, total: 20))
+    #expect(totals.modules.map(\.name) == ["App", "Core"])
+    #expect(totals.modules[0].lines == RunTotals.Lines(covered: 7, total: 10))
+    #expect(totals.modules[0].files.map(\.path) == ["App/Another.swift", "App/View.swift"])
+    #expect(totals.modules[0].files[1].lines == RunTotals.Lines(covered: 1, total: 4))
+}
+
+@Test func totalsReadBackEqualToWhatWasWritten() throws {
+    let written = totals(tests: TestCounts(total: 12, failed: 1, skipped: 2))
+
+    let read = try RunTotals(json: written.json())
+
+    #expect(read == written)
+}
+
+@Test func totalsWithoutCommitOrTestsReadBackWithoutThem() throws {
+    let read = try RunTotals(json: totals(commit: nil, tests: nil).json())
+
+    #expect(read.commit == nil)
+    #expect(read.tests == nil)
+}
+
+@Test func totalsWriteTheFormatVersionAndTheDateAsUTCText() throws {
+    let text = String(decoding: try totals().json(), as: UTF8.self)
+
+    #expect(text.contains(#""formatVersion" : 1"#))
+    #expect(text.contains(#""date" : "2026-12-01T08:30:00Z""#))
+}
+
+@Test func totalsOfEqualRunsAreEqualBytes() throws {
+    #expect(try totals().json() == totals().json())
+}
+
+@Test func totalsOfAnotherFormatVersionAreRefused() throws {
+    let text = String(decoding: try totals().json(), as: UTF8.self)
+        .replacingOccurrences(of: #""formatVersion" : 1"#, with: #""formatVersion" : 2"#)
+
+    #expect(throws: RunTotalsError.unsupportedVersion(2)) {
+        try RunTotals(json: Data(text.utf8))
+    }
+}
