@@ -38,6 +38,9 @@ public struct RunTotals: Sendable, Equatable, Codable {
     public let formatVersion: Int
     /// Nil when the run was not given a commit.
     public let commit: String?
+    /// The commit's first message line; nil when the run was not given one. Added after
+    /// version 1 shipped, so older files lack it.
+    public let subject: String?
     /// When the report was built, to the second.
     public let date: Date
     /// Nil when the run had no test counts.
@@ -46,10 +49,14 @@ public struct RunTotals: Sendable, Equatable, Codable {
     /// Ordered by name; each module's files ordered by path.
     public let modules: [Module]
 
-    public init(commit: String?, date: Date, tests: TestCounts?, files: [FileTotals]) {
+    public init(
+        commit: String?, subject: String? = nil, date: Date, tests: TestCounts?,
+        files: [FileTotals]
+    ) {
         let modules = ModuleTotals.grouping(files)
         self.formatVersion = Self.currentFormatVersion
         self.commit = commit
+        self.subject = subject
         self.date = date
         self.tests = tests
         self.lines = Lines(LineSummary(adding: files.map(\.lines)))

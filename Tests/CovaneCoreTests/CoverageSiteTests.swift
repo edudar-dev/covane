@@ -65,6 +65,16 @@ private let bothFiles = [
     #expect(totals.modules.map(\.name) == ["App", "Core"])
 }
 
+@Test func totalsJSONHoldsTheCommitSubjectWhenGiven() throws {
+    let site = try CoverageSite(
+        export: export(bothFiles), sourcesRoot: "/checkout/Sources", title: "Kit", tests: nil,
+        commit: "abc1234", subject: "Fix sorting", date: Date(timeIntervalSince1970: 0),
+        readSource: readSource)
+
+    let contents = try #require(site.files.first { $0.path == RunTotals.fileName }?.contents)
+    #expect(try RunTotals(json: Data(contents.utf8)).subject == "Fix sorting")
+}
+
 @Test func aBaselineAddsTheChangeColumnToTheIndex() throws {
     let baseline = RunTotals(
         commit: nil, date: Date(timeIntervalSince1970: 0), tests: nil,

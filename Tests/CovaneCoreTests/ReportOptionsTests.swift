@@ -95,3 +95,13 @@ private let required = ["--export", "e.json", "--sources", "src", "--output", "s
 
     #expect(options.baselinePath == "previous/totals.json")
 }
+
+@Test func readsTheCommitSubject() throws {
+    let options = try ReportOptions(arguments: required + ["--subject", "Fix sorting"])
+
+    #expect(options.subject == "Fix sorting")
+}
+
+@Test func theCommitSubjectDefaultsToNone() throws {
+    #expect(try ReportOptions(arguments: required).subject == nil)
+}

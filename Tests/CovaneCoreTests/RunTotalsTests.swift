@@ -60,3 +60,29 @@ private func totals(commit: String? = "abc1234", tests: TestCounts? = nil) -> Ru
         try RunTotals(json: Data(text.utf8))
     }
 }
+
+@Test func totalsKeepTheSubjectThroughAWriteAndRead() throws {
+    let written = RunTotals(
+        commit: "abc1234", subject: "Fix sorting", date: buildDate, tests: nil, files: files)
+
+    let read = try RunTotals(json: written.json())
+
+    #expect(read.subject == "Fix sorting")
+}
+
+@Test func totalsWithoutASubjectWriteNoSubjectField() throws {
+    let text = String(decoding: try totals().json(), as: UTF8.self)
+
+    #expect(!text.contains("subject"))
+}
+
+@Test func aFileWrittenBeforeSubjectsExistedStillReads() throws {
+    let json = #"""
+        {"formatVersion": 1, "commit": "abc1234", "date": "2026-12-01T08:30:00Z",
+         "lines": {"covered": 1, "total": 2}, "modules": []}
+        """#
+
+    let read = try RunTotals(json: Data(json.utf8))
+
+    #expect(read.subject == nil)
+}

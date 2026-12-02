@@ -3,7 +3,8 @@ public struct ReportOptions: Sendable, Equatable {
     public static let usage = """
         usage: covane --export <llvm-cov export.json> --sources <sources folder>
                       --output <site folder> [--summary <summary.md>]
-                      [--title <text>] [--commit <sha>] [--baseline <totals.json>]
+                      [--title <text>] [--commit <sha>] [--subject <text>]
+                      [--baseline <totals.json>]
                       [--junit <file>]... | [--tests <n> --failed <n> --skipped <n>]
         """
 
@@ -16,6 +17,8 @@ public struct ReportOptions: Sendable, Equatable {
     /// The site's name, in the index page's heading and every page's title.
     public let title: String
     public let commit: String?
+    /// The commit's first message line, recorded in `totals.json` for the history page.
+    public let subject: String?
     /// A previous run's `totals.json` to compare with; nil compares with nothing.
     public let baselinePath: String?
     public let tests: TestCounts?
@@ -54,6 +57,7 @@ public struct ReportOptions: Sendable, Equatable {
         summaryPath = values["--summary"]
         title = values["--title"] ?? Self.defaultTitle
         commit = values["--commit"]
+        subject = values["--subject"]
         baselinePath = values["--baseline"]
         tests = try Self.testCounts(from: values)
         guard junitPaths.isEmpty || tests == nil else {
@@ -65,7 +69,8 @@ public struct ReportOptions: Sendable, Equatable {
     public static let defaultTitle = "Coverage"
 
     private static let options: Set = [
-        "--export", "--sources", "--output", "--summary", "--title", "--commit", "--tests",
+        "--export", "--sources", "--output", "--summary", "--title", "--commit", "--subject",
+        "--tests",
         "--failed", "--junit", "--skipped", "--baseline",
     ]
 

@@ -70,7 +70,7 @@ do {
         export: export,
         sourcesRoot: URL(fileURLWithPath: options.sourcesRoot).standardizedFileURL.path,
         title: options.title, tests: testRun(options), commit: options.commit,
-        date: Date(), baseline: baseline(options)
+        subject: options.subject, date: Date(), baseline: baseline(options)
     ) { path in
         try String(contentsOfFile: path, encoding: .utf8)
     }

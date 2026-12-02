@@ -73,6 +73,8 @@ Options:
 - `--title <text>`: the project's name, in every page's heading and title. Defaults to
   `Coverage`.
 - `--commit <sha>`: show the commit in the headline.
+- `--subject <text>`: the commit's first message line, recorded in `totals.json` for
+  `covane history`.
 - `--baseline <totals.json>`: the `totals.json` of an earlier run. The coverage table
   gets a Change column (percentage points per module and file, `new` for files the
   earlier run lacked); the headline and the Markdown summary show the total's change.
