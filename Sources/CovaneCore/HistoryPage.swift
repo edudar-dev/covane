@@ -68,7 +68,7 @@ public struct HistoryPage: Sendable {
             \(Self.legendMarkup(branches: branches, conditions: conditions))
             </section>
             <table class="history">
-            <thead><tr><th>Commit</th><th>Subject</th><th>Lines</th>\(branches ? "<th>Branches</th>" : "")\(conditions ? "<th>Conditions</th>" : "")<th class="date">Date</th></tr></thead>
+            <thead><tr><th>Commit</th><th>Message</th><th>Lines</th>\(branches ? "<th>Branches</th>" : "")\(conditions ? "<th>Conditions</th>" : "")<th class="date">Date</th></tr></thead>
             <tbody>
             \(rows(branches: branches, conditions: conditions))
             </tbody>

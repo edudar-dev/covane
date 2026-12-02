@@ -171,10 +171,10 @@ look below.
   below. Axis labels are HTML, so they keep their size when the chart shrinks on a
   phone. A legend keys each recorded metric and the no-data mark with a colour swatch;
   series lines stay solid, since dashes already mean a gap. The list shows commit,
-  subject, coverage and date, newest first; ties sort by folder. Each metric shows its
-  change from the previous run with coverage. Unavailable runs show their escaped reason
-  instead of line coverage. Branch and condition columns appear only when any run
-  recorded them. Phone layouts omit date and those metrics.
+  subject (headed Message), coverage and date, newest first; ties sort by folder. Each
+  metric shows its change from the previous run with coverage. Unavailable runs show
+  their escaped reason instead of line coverage. Branch and condition columns appear
+  only when any run recorded them. Phone layouts omit date and those metrics.
 - Header tabs link to the newest run's Coverage and Tests (when `hasTestsPage` is true)
   and mark History current. Older totals omit `hasTestsPage`, so their Tests link is
   conservatively omitted. The optional field keeps format version 1 (D5).

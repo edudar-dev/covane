@@ -183,3 +183,7 @@ func historyOnlyLinksTestsWhenTheNewestRunWroteATestsPage(hasTestsPage: Bool?) t
     #expect(!html.contains(#"<p class="totals">"#))
     #expect(html.contains("<title>History · Kit</title>"))
 }
+
+@Test func theCommitMessageColumnIsHeadedMessage() throws {
+    #expect(try page(threeRuns).contains("<th>Commit</th><th>Message</th>"))
+}
