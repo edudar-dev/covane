@@ -48,27 +48,58 @@ public struct JobSummary: Sendable {
         if let regions {
             lines += ["", regionLine(regions)]
         }
-        let hasRegions = regions != nil
+        lines.append("")
+        lines += moduleTable
+        return lines.joined(separator: "\n") + "\n"
+    }
+
+    /// Lines and, where the export counts them, regions, each in the same columns.
+    private var moduleTable: [String] {
+        let hasRegions = modules.contains { $0.regions != nil }
         let columns =
-            ["Line coverage"] + (comparison == nil ? [] : ["Change"]) + ["Missed", "Lines"]
-            + (hasRegions ? ["Regions"] : [])
-        lines += [
-            "",
-            "| Module | \(columns.joined(separator: " | ")) |",
+            columnTitles(share: "Line coverage", total: "Lines")
+            + (hasRegions ? columnTitles(share: "Region coverage", total: "Regions") : [])
+        return [
+            Self.tableRow(["Module"] + columns),
             "| --- |" + String(repeating: " ---: |", count: columns.count),
         ]
-        for module in modules {
-            let missed = module.lines.count - module.lines.covered
-            let changeCell =
-                comparison.map { " \($0.change(ofModule: module.name, now: module.lines).text) |" }
-                ?? ""
-            let regionCell = hasRegions ? " \(module.regions?.percentText ?? "–") |" : ""
-            lines.append(
-                "| \(module.name) | \(module.lines.percentText) |\(changeCell) "
-                    + "\(groupingDigits(missed)) | \(groupingDigits(module.lines.count)) |"
-                    + regionCell)
+            + modules.map { module in
+                Self.tableRow(
+                    [module.name] + lineCells(module) + (hasRegions ? regionCells(module) : []))
+            }
+    }
+
+    private func columnTitles(share: String, total: String) -> [String] {
+        [share] + (comparison == nil ? [] : ["Change"]) + ["Missed", total]
+    }
+
+    private func lineCells(_ module: ModuleTotals) -> [String] {
+        metricCells(
+            share: module.lines.percentText,
+            change: comparison?.change(ofModule: module.name, now: module.lines),
+            covered: module.lines.covered, total: module.lines.count)
+    }
+
+    /// Dashes where this module has no region data while others do.
+    private func regionCells(_ module: ModuleTotals) -> [String] {
+        guard let regions = module.regions else {
+            return columnTitles(share: "", total: "").map { _ in "–" }
         }
-        return lines.joined(separator: "\n") + "\n"
+        return metricCells(
+            share: regions.percentText,
+            change: comparison?.regionChange(ofModule: module.name, now: regions),
+            covered: regions.covered, total: regions.total)
+    }
+
+    private func metricCells(
+        share: String, change: CoverageChange?, covered: Int, total: Int
+    ) -> [String] {
+        [share] + (change.map { [$0.text] } ?? [])
+            + [groupingDigits(total - covered), groupingDigits(total)]
+    }
+
+    private static func tableRow(_ cells: [String]) -> String {
+        "| \(cells.joined(separator: " | ")) |"
     }
 
     private func regionLine(_ regions: CoverageCount) -> String {

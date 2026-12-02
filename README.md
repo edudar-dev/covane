@@ -15,9 +15,9 @@ llvm-cov: SwiftPM and Xcode projects, clang C and C++, Rust through `cargo llvm-
   which is also the phone layout. When the export has branch data (clang and Rust, not
   Swift) the table also gets Branches and Conditions (MC/DC) columns, each covered of
   total with its percentage; they are left out when there is no such data, and on phones.
-- A page per source file: line and region totals, a gutter stripe per code line
-  (covered, partly covered, missed), hit counts, never-run regions underlined, a minimap
-  of misses, and `n` / `p` to jump between them.
+- A page per source file: line and region totals with missed counts, a gutter stripe per
+  code line (covered, partly covered, missed), hit counts, never-run regions underlined, a
+  minimap of misses, and `n` / `p` to jump between them.
 - A test results page from labelled JUnit XML: cards and filters for each group, search,
   failures first with their messages, then each group's suites folding out their cases.
 - A History page with a coverage chart and per-run changes, including no-data runs.
@@ -112,7 +112,8 @@ Options:
   relative to it.
 - `--output <folder>`: where the site goes. Files already there are overwritten, never
   deleted.
-- `--summary <file>`: write the Markdown summary there.
+- `--summary <file>`: write the Markdown summary there: totals and a table of modules,
+  with the same coverage, missed and count columns for lines and, if counted, regions.
 - `--title <text>`: the project's name, in every page's heading and title. Defaults to
   `Coverage`.
 - `--commit <sha>`: show the commit in the headline.
@@ -125,7 +126,7 @@ Options:
   regions cards join them, and branch and condition cards appear when recorded. The line
   and region cards include sparklines from published runs (or the named baseline)
   through the current run. A run without data is a grey dot at the value before it.
-  The Markdown summary also shows the line and region totals' changes.
+  The Markdown summary also shows the line and region totals' and modules' changes.
   The command fails if the file can't be read or isn't a version this Covane reads.
 - `--pages-branch <name>`: instead of a file, compare with the newest run that has
   coverage published under `tests/<commit>/totals.json` on that branch (such as

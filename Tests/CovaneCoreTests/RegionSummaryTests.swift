@@ -29,14 +29,38 @@ private func sourcePage(regions: CoverageCount?) -> String {
     #expect(markdown.contains("\nRegion coverage: **75.0%** (3 of 4 regions).\n"))
 }
 
-@Test func theModuleTableEndsWithARegionsColumn() {
-    let markdown = summary([
-        file("Kit/A.swift", regions: covered), file("Tool/B.swift", regions: nil),
-    ])
-    #expect(markdown.contains("| Module | Line coverage | Missed | Lines | Regions |"))
-    #expect(markdown.contains("| --- | ---: | ---: | ---: | ---: |"))
-    #expect(markdown.contains("| Kit | 90.0% | 1 | 10 | 75.0% |"))
-    #expect(markdown.contains("| Tool | 90.0% | 1 | 10 | – |"))
+private let mixedModules = [
+    file("Kit/A.swift", regions: covered), file("Tool/B.swift", regions: nil),
+]
+
+@Test func theModuleTableGivesRegionsTheSameColumnsAsLines() {
+    let markdown = summary(mixedModules)
+    #expect(
+        markdown.contains(
+            "| Module | Line coverage | Missed | Lines | Region coverage | Missed | Regions |\n"
+                + "| --- |" + String(repeating: " ---: |", count: 6) + "\n"))
+    #expect(markdown.contains("| Kit | 90.0% | 1 | 10 | 75.0% | 1 | 4 |"))
+}
+
+@Test func aModuleWithoutRegionsHasDashesInItsRegionColumns() {
+    #expect(summary(mixedModules).contains("| Tool | 90.0% | 1 | 10 | – | – | – |"))
+}
+
+@Test func withABaselineBothMetricsHaveAChangeColumn() {
+    let markdown = summary(
+        [file("Kit/A.swift", regions: covered)],
+        baseline: [file("Kit/A.swift", regions: earlierCovered)])
+    #expect(
+        markdown.contains(
+            "| Module | Line coverage | Change | Missed | Lines "
+                + "| Region coverage | Change | Missed | Regions |"))
+    #expect(markdown.contains("| Kit | 90.0% | 0.0 | 1 | 10 | 75.0% | +25.0 | 1 | 4 |"))
+}
+
+@Test func aModuleWhoseBaselineHadNoRegionsIsNewInTheTable() {
+    let markdown = summary(
+        [file("Kit/A.swift", regions: covered)], baseline: [file("Kit/A.swift", regions: nil)])
+    #expect(markdown.contains("| 75.0% | new | 1 | 4 |"))
 }
 
 @Test func aSummaryWithoutRegionDataLeavesThemOut() {
@@ -50,10 +74,10 @@ private func sourcePage(regions: CoverageCount?) -> String {
     #expect(markdown.contains("(3 of 4 regions), +25.0 since the baseline."))
 }
 
-@Test func aSourcePageHeaderShowsItsRegionCoverage() {
+@Test func aSourcePageHeaderShowsItsRegionCoverageAndMissedRegions() {
     #expect(
         sourcePage(regions: covered).contains(
-            #"· <span class="percent medium">75.0%</span> 3 of 4 regions</p>"#))
+            #"· <span class="percent medium">75.0%</span> 3 of 4 regions · 1 missed</p>"#))
 }
 
 @Test func aSourcePageWithoutRegionDataLeavesThemOut() {

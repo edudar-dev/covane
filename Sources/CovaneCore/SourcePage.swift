@@ -107,6 +107,7 @@ public struct SourcePage: Sendable {
         return
             #" · <span class="percent \#(regions.tier.rawValue)">\#(regions.percentText)</span> "#
             + "\(groupingDigits(regions.covered)) of \(groupingDigits(regions.total)) regions"
+            + " · \(groupingDigits(regions.total - regions.covered)) missed"
     }
 
     private var rowsMarkup: String {

@@ -87,7 +87,7 @@ File          Overall     Lines            Regions
   D4; README.
 - [x] 5. Pair the cards: a region trend and a Missed regions card. CoverageTrend,
   IndexPage, SiteStylesheet; D4.
-- [ ] 6. Match the source page header and job summary. SourcePage, JobSummary; D3, D4 and
+- [x] 6. Match the source page header and job summary. SourcePage, JobSummary; D3, D4 and
   D6; README.
 - [ ] 7. Fix the history table at phone width: its own commit for the hidden headings,
   then keep Regions there. HistoryPage, SiteStylesheet; D7.
