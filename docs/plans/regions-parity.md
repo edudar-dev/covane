@@ -80,7 +80,7 @@ File          Overall     Lines            Regions
   ReportTotals, IndexPage; D4; README.
 - [x] 3. Group the index columns under Lines and Regions, at all three widths.
   IndexPage, SiteStylesheet; D4.
-- [ ] 4. Add the compact view and make it the phone layout. IndexPage, SiteStylesheet;
+- [x] 4. Add the compact view and make it the phone layout. IndexPage, SiteStylesheet;
   D4; README.
 - [ ] 5. Pair the cards: a region trend and a Missed regions card. CoverageTrend,
   IndexPage, SiteStylesheet; D4.

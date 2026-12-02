@@ -57,7 +57,7 @@ public struct IndexPage: Sendable {
         <p class="legend"><span class="key high"></span>90% and up \
         <span class="key medium"></span>75% and up <span class="key low"></span>below 75%</p>
         <div class="toolbar" data-needs-script hidden>
-        <input id="filter" type="search" placeholder="Filter files" aria-label="Filter files">
+        <input id="filter" type="search" placeholder="Filter files" aria-label="Filter files">\(compactToggle)
         </div>
         \(groupHeadings)<div class="row columns" data-needs-script hidden>\
         <button type="button" data-sort="name" data-first="ascending">File</button>\(barHeading)\
@@ -99,15 +99,27 @@ public struct IndexPage: Sendable {
             + "</div>\n"
     }
 
-    /// Under a Lines group heading the share column needs no metric of its own.
-    private var lineShareTitle: String { hasRegions ? "Cover" : "Lines" }
+    /// Switches the table to one column per metric. Lines alone already have just one.
+    private var compactToggle: String {
+        guard hasRegions else { return "" }
+        return "\n"
+            + #"<label class="compact-toggle"><input id="compact" type="checkbox"> Compact</label>"#
+    }
+
+    private var lineShareTitle: String { hasRegions ? Self.shareTitle("Lines") : "Lines" }
+
+    /// "Cover" under the metric's group heading, and the metric itself in the compact
+    /// view, which has no group headings. The stylesheet shows one of the two.
+    private static func shareTitle(_ metric: String) -> String {
+        #"<span class="normal-only">Cover</span><span class="compact-only">\#(metric)</span>"#
+    }
 
     private var regionHeadings: String {
         guard hasRegions else { return "" }
         let change =
             comparison == nil
             ? "" : Self.sortButton("regionChange", title: "Change", cell: "regions-change")
-        return Self.sortButton("regionPercent", title: "Cover", cell: "regions")
+        return Self.sortButton("regionPercent", title: Self.shareTitle("Regions"), cell: "regions")
             + #"<button type="button" class="regions-missed" data-sort="regionMissed" data-first="descending">Missed</button>"#
             + change
     }
@@ -249,7 +261,29 @@ public struct IndexPage: Sendable {
               module.open = query !== "" && hasMatch;
             }
           });
-          sort();
+          const compact = document.getElementById("compact");
+          if (compact) {
+            const storageKey = "covane.compact";
+            // Browsers may refuse storage; the view then just starts out normal.
+            try { compact.checked = localStorage.getItem(storageKey) === "true"; } catch {}
+            const shareColumns = { missed: "percent", change: "percent", regionMissed: "regionPercent", regionChange: "regionPercent" };
+            const apply = () => {
+              document.body.classList.toggle("compact", compact.checked);
+              // Never leave the rows ordered by a column the compact view hides.
+              if (compact.checked && key in shareColumns) {
+                key = shareColumns[key];
+                ascending = true;
+              }
+              sort();
+            };
+            compact.addEventListener("change", () => {
+              try { localStorage.setItem(storageKey, compact.checked); } catch {}
+              apply();
+            });
+            apply();
+          } else {
+            sort();
+          }
         })();
         """
 

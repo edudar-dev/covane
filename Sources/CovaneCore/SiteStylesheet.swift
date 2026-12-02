@@ -7,6 +7,30 @@
 public enum SiteStylesheet {
     public static let fileName = "report.css"
 
+    /// One column per metric, the change beside its share: the page's Compact choice, and
+    /// the only layout phones have room for (DESIGN.md D4).
+    /// - Parameter page: the selector of the pages laid out this way.
+    private static func compactTable(_ page: String) -> String {
+        """
+        \(page) .row {
+          grid-template-columns:
+            minmax(0, 1fr) var(--bar-column,) var(--share-column) var(--change-column,)
+            var(--regions-column,) var(--regions-change-column,)
+            var(--branches-column,) var(--conditions-column,);
+        }
+        \(page) .groups, \(page) .row .missed, \(page) .row .regions-missed, \(page) .normal-only,
+        \(page) .columns [data-sort="missed"], \(page) .columns [data-sort="change"],
+        \(page) .columns [data-sort="regionChange"] { display: none; }
+        \(page) .compact-only { display: inline; }
+        \(page).has-baseline .columns [data-sort="percent"],
+        \(page).has-baseline .columns [data-sort="regionPercent"] {
+          grid-column: span 2; justify-self: center;
+        }
+        /* Each change leans on its own share, away from the next metric's. */
+        \(page) .row .change, \(page) .row .regions-change { text-align: left; }
+        """
+    }
+
     public static let contents = """
         :root {
           --bg: #fbfbfc; --surface: #ffffff; --fg: #1c1f23; --muted: #6a737d; --line: #e3e6ea;
@@ -263,7 +287,10 @@ public enum SiteStylesheet {
         /* Optional columns are tracks only on the pages that have them; an unset one
            is an empty fallback, so it adds no track and no gap. */
         .has-baseline { --change-column: 56px; }
-        .has-regions { --regions-column: 64px; --regions-missed-column: 64px; }
+        .has-regions {
+          --bar-column: 100px; --share-column: 64px;
+          --regions-column: 64px; --regions-missed-column: 64px;
+        }
         .has-regions.has-baseline { --regions-change-column: 56px; }
         .has-branches { --branches-column: 112px; }
         .has-conditions { --conditions-column: 112px; }
@@ -281,7 +308,7 @@ public enum SiteStylesheet {
             gap: 8px;
           }
           .has-regions .row .bar, .has-branches .row .bar { display: none; }
-          .has-regions { --regions-column: 56px; --regions-missed-column: 48px; }
+          .has-regions { --bar-column: initial; --regions-column: 56px; --regions-missed-column: 48px; }
           .has-branches { --branches-column: 88px; }
           .has-branches.has-conditions { --conditions-column: 88px; }
         }
@@ -296,7 +323,7 @@ public enum SiteStylesheet {
           }
           .has-regions.has-branches .row .bar { display: none; }
           .has-regions.has-branches {
-            --regions-column: 56px; --regions-missed-column: 48px; --branches-column: 72px;
+            --bar-column: initial; --regions-column: 56px; --regions-missed-column: 48px; --branches-column: 72px;
           }
           .has-regions.has-branches.has-conditions { --conditions-column: 72px; }
         }
@@ -311,7 +338,11 @@ public enum SiteStylesheet {
           .has-regions.has-branches .row .group { grid-column: span 1; }
           .has-regions.has-branches.has-baseline .row .group { grid-column: span 2; }
         }
-        /* Phones retain file names, line coverage and the optional change. */
+        .compact-toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+        .compact-toggle input { margin: 0; accent-color: var(--accent); }
+        .compact-only { display: none; }
+        \(compactTable(".has-regions.compact"))
+        /* Phones retain file names, line and region coverage and the optional changes. */
         @media (max-width: 560px) {
           .page-header { padding: 12px 16px; }
           .tabs a { padding: 6px 8px; }
@@ -321,9 +352,13 @@ public enum SiteStylesheet {
           .card .value { font-size: 24px; }
           .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; padding: 8px; }
           .has-baseline .row { grid-template-columns: minmax(0, 1fr) 64px 48px; }
-          .row .bar, .row .missed, .columns [data-sort="missed"], .row .regions, .row .regions-missed, .row .regions-change, .row .branches, .row .conditions { display: none; }
-          .row .group { grid-column: span 1; }
-          .has-baseline .row .group { grid-column: span 2; }
+          .row .bar, .row .missed, .columns [data-sort="missed"], .row .branches, .row .conditions, .compact-toggle { display: none; }
+          \(compactTable(".index-page.has-regions"))
+          .index-page.has-regions {
+            --bar-column: initial; --share-column: 52px; --regions-column: 52px;
+            --branches-column: initial; --conditions-column: initial;
+          }
+          .index-page.has-regions.has-baseline { --change-column: 44px; --regions-change-column: 44px; }
           .history .date, .history .regions, .history .branches, .history .conditions { display: none; }
           .trend-plot { font-size: 10px; }
           .trend-dot { stroke-width: 3.5; }

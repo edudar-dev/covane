@@ -26,17 +26,17 @@
 <tr id="L8" class="plain"><td class="number"><a href="#L8">8</a></td><td class="count"></td><td class="code"><code>        public let covered: Int</code></td></tr>
 <tr id="L9" class="plain"><td class="number"><a href="#L9">9</a></td><td class="count"></td><td class="code"><code>        public let total: Int</code></td></tr>
 <tr id="L10" class="plain"><td class="number"><a href="#L10">10</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L11" class="covered"><td class="number"><a href="#L11">11</a></td><td class="count">921</td><td class="code"><code>        public init(covered: Int, total: Int) {</code></td></tr>
-<tr id="L12" class="covered"><td class="number"><a href="#L12">12</a></td><td class="count">921</td><td class="code"><code>            self.covered = covered</code></td></tr>
-<tr id="L13" class="covered"><td class="number"><a href="#L13">13</a></td><td class="count">921</td><td class="code"><code>            self.total = total</code></td></tr>
-<tr id="L14" class="covered"><td class="number"><a href="#L14">14</a></td><td class="count">921</td><td class="code"><code>        }</code></td></tr>
+<tr id="L11" class="covered"><td class="number"><a href="#L11">11</a></td><td class="count">922</td><td class="code"><code>        public init(covered: Int, total: Int) {</code></td></tr>
+<tr id="L12" class="covered"><td class="number"><a href="#L12">12</a></td><td class="count">922</td><td class="code"><code>            self.covered = covered</code></td></tr>
+<tr id="L13" class="covered"><td class="number"><a href="#L13">13</a></td><td class="count">922</td><td class="code"><code>            self.total = total</code></td></tr>
+<tr id="L14" class="covered"><td class="number"><a href="#L14">14</a></td><td class="count">922</td><td class="code"><code>        }</code></td></tr>
 <tr id="L15" class="plain"><td class="number"><a href="#L15">15</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L16" class="covered"><td class="number"><a href="#L16">16</a></td><td class="count">805</td><td class="code"><code>        init(_ summary: LineSummary) {</code></td></tr>
-<tr id="L17" class="covered"><td class="number"><a href="#L17">17</a></td><td class="count">805</td><td class="code"><code>            self.init(covered: summary.covered, total: summary.count)</code></td></tr>
-<tr id="L18" class="covered"><td class="number"><a href="#L18">18</a></td><td class="count">805</td><td class="code"><code>        }</code></td></tr>
+<tr id="L16" class="covered"><td class="number"><a href="#L16">16</a></td><td class="count">806</td><td class="code"><code>        init(_ summary: LineSummary) {</code></td></tr>
+<tr id="L17" class="covered"><td class="number"><a href="#L17">17</a></td><td class="count">806</td><td class="code"><code>            self.init(covered: summary.covered, total: summary.count)</code></td></tr>
+<tr id="L18" class="covered"><td class="number"><a href="#L18">18</a></td><td class="count">806</td><td class="code"><code>        }</code></td></tr>
 <tr id="L19" class="plain"><td class="number"><a href="#L19">19</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L20" class="covered"><td class="number"><a href="#L20">20</a></td><td class="count">2417</td><td class="code"><code>        init?(_ count: CoverageCount?) {</code></td></tr>
-<tr id="L21" class="covered"><td class="number"><a href="#L21">21</a></td><td class="count">2417</td><td class="code"><code>            guard let count else { return nil }</code></td></tr>
+<tr id="L20" class="covered"><td class="number"><a href="#L20">20</a></td><td class="count">2418</td><td class="code"><code>        init?(_ count: CoverageCount?) {</code></td></tr>
+<tr id="L21" class="covered"><td class="number"><a href="#L21">21</a></td><td class="count">2418</td><td class="code"><code>            guard let count else { return nil }</code></td></tr>
 <tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">104</td><td class="code"><code>            self.init(covered: count.covered, total: count.total)</code></td></tr>
 <tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">104</td><td class="code"><code>        }</code></td></tr>
 <tr id="L24" class="plain"><td class="number"><a href="#L24">24</a></td><td class="count"></td><td class="code"><code>    }</code></td></tr>
@@ -119,7 +119,7 @@
 <tr id="L101" class="covered"><td class="number"><a href="#L101">101</a></td><td class="count">268</td><td class="code"><code>        self.hasTestsPage = hasTestsPage</code></td></tr>
 <tr id="L102" class="covered"><td class="number"><a href="#L102">102</a></td><td class="count">277</td><td class="code"><code>        self.lines = Lines(LineSummary(adding: files.map(\.lines)))</code></td></tr>
 <tr id="L103" class="covered"><td class="number"><a href="#L103">103</a></td><td class="count">277</td><td class="code"><code>        self.regions = Lines(CoverageCount(addingPresent: files.map(\.regions)))</code></td></tr>
-<tr id="L104" class="covered"><td class="number"><a href="#L104">104</a></td><td class="count">277</td><td class="code"><code>        self.branches = Lines(CoverageCount(addingPresent: files.map(\.branches)))</code></td></tr>
+<tr id="L104" class="covered"><td class="number"><a href="#L104">104</a></td><td class="count">276</td><td class="code"><code>        self.branches = Lines(CoverageCount(addingPresent: files.map(\.branches)))</code></td></tr>
 <tr id="L105" class="covered"><td class="number"><a href="#L105">105</a></td><td class="count">277</td><td class="code"><code>        self.conditions = Lines(CoverageCount(addingPresent: files.map(\.conditions)))</code></td></tr>
 <tr id="L106" class="covered"><td class="number"><a href="#L106">106</a></td><td class="count">268</td><td class="code"><code>        self.unavailable = unavailable</code></td></tr>
 <tr id="L107" class="covered"><td class="number"><a href="#L107">107</a></td><td class="count">268</td><td class="code"><code>        self.modules = modules.map { module in</code></td></tr>

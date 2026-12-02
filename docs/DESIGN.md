@@ -81,22 +81,28 @@ look below.
   lines and optional change, each folding out its files with the same columns. Sortable
   name, percentage, missed and change columns and a file filter; rows without a value (a
   dash or `new`) sort last either way. At phone width retain name, percentage and
-  optional change. Only bars and percentages take the threshold colour, never rows.
+  optional change, of lines and, where there are any, of regions. Only bars and
+  percentages take the threshold colour, never rows.
 - **Regions:** where the export has region counts (D2), which includes Swift: a **Region
   coverage** card, first in the second card row, and, after the line columns, region
   Cover, Missed and, with a baseline, Change columns, all sortable and shown as lines'
   are; a file or module without region data shows a dash in each. A row over the column
   headings then names the **Lines** and **Regions** groups, and the line share's heading
-  reads Cover like the regions'. Phones drop the region columns and their heading. Where
-  there are regions, branches or conditions, the row's bar shows the module's or file's
-  overall state: the mean of the shares it has, so each metric counts equally, in that
-  mean's tier colour; pointing at it names the mean and each share, and an Overall
+  reads Cover like the regions'. A **Compact** checkbox beside the filter gives each
+  metric one column, headed by its name, with the change beside the share and no missed
+  counts; a column sorts by its share, and rows ordered by a hidden column fall back to
+  that. Normal is the default, the browser remembers the choice for later reports, and
+  without scripts the table is normal. Phones are always compact and have no checkbox.
+  Where there are regions, branches or conditions, the row's bar shows the module's or
+  file's overall state: the mean of the shares it has, so each metric counts equally, in
+  that mean's tier colour; pointing at it names the mean and each share, and an Overall
   heading sorts by it. Rejected: pooling covered and total counts, which mixes units and
   lets the metric with the most items decide; the worst metric, which hides how the
   others stand. With lines alone the bar is their share, as before. The second row fits
   one to three cards, two across on a phone. In windows under 860 px, tables with region
   or branch columns drop the bars and narrow the columns; with both, from 1040 px, and
-  under 700 px they drop the missed counts too.
+  under 700 px they drop the missed counts too. Phones drop the bars, branches and
+  conditions.
 - **Branches and Conditions:** a second card row and two columns, after Change, only
   when some file in the export has `branches` or `mcdc_records`; otherwise the page has
   no trace of them. Each cell is the percentage in its tier colour and `covered/total`;

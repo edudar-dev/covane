@@ -16,9 +16,10 @@
 <p class="legend"><span class="key high"></span>90% and up <span class="key medium"></span>75% and up <span class="key low"></span>below 75%</p>
 <div class="toolbar" data-needs-script hidden>
 <input id="filter" type="search" placeholder="Filter files" aria-label="Filter files">
+<label class="compact-toggle"><input id="compact" type="checkbox"> Compact</label>
 </div>
 <div class="row groups" data-needs-script hidden><span class="name"></span><span class="bar"></span><span class="group">Lines</span><span class="group regions">Regions</span></div>
-<div class="row columns" data-needs-script hidden><button type="button" data-sort="name" data-first="ascending">File</button><button type="button" class="bar" data-sort="overall" data-first="ascending">Overall</button><button type="button" data-sort="percent" data-first="ascending">Cover</button><button type="button" data-sort="missed" data-first="descending">Missed</button><button type="button" class="change" data-sort="change" data-first="ascending">Change</button><button type="button" class="regions" data-sort="regionPercent" data-first="ascending">Cover</button><button type="button" class="regions-missed" data-sort="regionMissed" data-first="descending">Missed</button><button type="button" class="regions-change" data-sort="regionChange" data-first="ascending">Change</button></div>
+<div class="row columns" data-needs-script hidden><button type="button" data-sort="name" data-first="ascending">File</button><button type="button" class="bar" data-sort="overall" data-first="ascending">Overall</button><button type="button" data-sort="percent" data-first="ascending"><span class="normal-only">Cover</span><span class="compact-only">Lines</span></button><button type="button" data-sort="missed" data-first="descending">Missed</button><button type="button" class="change" data-sort="change" data-first="ascending">Change</button><button type="button" class="regions" data-sort="regionPercent" data-first="ascending"><span class="normal-only">Cover</span><span class="compact-only">Regions</span></button><button type="button" class="regions-missed" data-sort="regionMissed" data-first="descending">Missed</button><button type="button" class="regions-change" data-sort="regionChange" data-first="ascending">Change</button></div>
 <div class="modules">
 <details class="module" data-name="Native" data-percent="57.89" data-missed="24" data-lines="57" data-change="-22.81" data-region-percent="57.14" data-region-missed="18" data-region-change="-16.67" data-overall="57.52">
 <summary class="row"><span class="name">Native</span><span class="bar" title="Overall 57.5%: lines 57.9%, regions 57.1%"><span class="fill low" style="width: 57.5%"></span></span><span class="percent low">57.9%</span><span class="missed">24</span><span class="change down">-22.8</span><span class="regions"><span class="percent low">57.1%</span></span><span class="regions-missed">18</span><span class="regions-change"><span class="change down">-16.7</span></span></summary>
@@ -72,7 +73,29 @@
       module.open = query !== "" && hasMatch;
     }
   });
-  sort();
+  const compact = document.getElementById("compact");
+  if (compact) {
+    const storageKey = "covane.compact";
+    // Browsers may refuse storage; the view then just starts out normal.
+    try { compact.checked = localStorage.getItem(storageKey) === "true"; } catch {}
+    const shareColumns = { missed: "percent", change: "percent", regionMissed: "regionPercent", regionChange: "regionPercent" };
+    const apply = () => {
+      document.body.classList.toggle("compact", compact.checked);
+      // Never leave the rows ordered by a column the compact view hides.
+      if (compact.checked && key in shareColumns) {
+        key = shareColumns[key];
+        ascending = true;
+      }
+      sort();
+    };
+    compact.addEventListener("change", () => {
+      try { localStorage.setItem(storageKey, compact.checked); } catch {}
+      apply();
+    });
+    apply();
+  } else {
+    sort();
+  }
 })();</script>
 </body>
 </html>

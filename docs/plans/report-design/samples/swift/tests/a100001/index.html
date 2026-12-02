@@ -16,9 +16,10 @@
 <p class="legend"><span class="key high"></span>90% and up <span class="key medium"></span>75% and up <span class="key low"></span>below 75%</p>
 <div class="toolbar" data-needs-script hidden>
 <input id="filter" type="search" placeholder="Filter files" aria-label="Filter files">
+<label class="compact-toggle"><input id="compact" type="checkbox"> Compact</label>
 </div>
 <div class="row groups" data-needs-script hidden><span class="name"></span><span class="bar"></span><span class="group">Lines</span><span class="group regions">Regions</span></div>
-<div class="row columns" data-needs-script hidden><button type="button" data-sort="name" data-first="ascending">File</button><button type="button" class="bar" data-sort="overall" data-first="ascending">Overall</button><button type="button" data-sort="percent" data-first="ascending">Cover</button><button type="button" data-sort="missed" data-first="descending">Missed</button><button type="button" class="regions" data-sort="regionPercent" data-first="ascending">Cover</button><button type="button" class="regions-missed" data-sort="regionMissed" data-first="descending">Missed</button></div>
+<div class="row columns" data-needs-script hidden><button type="button" data-sort="name" data-first="ascending">File</button><button type="button" class="bar" data-sort="overall" data-first="ascending">Overall</button><button type="button" data-sort="percent" data-first="ascending"><span class="normal-only">Cover</span><span class="compact-only">Lines</span></button><button type="button" data-sort="missed" data-first="descending">Missed</button><button type="button" class="regions" data-sort="regionPercent" data-first="ascending"><span class="normal-only">Cover</span><span class="compact-only">Regions</span></button><button type="button" class="regions-missed" data-sort="regionMissed" data-first="descending">Missed</button></div>
 <div class="modules">
 <details class="module" data-name="CovaneCore" data-percent="100.00" data-missed="0" data-lines="166" data-region-percent="98.18" data-region-missed="2" data-overall="99.09">
 <summary class="row"><span class="name">CovaneCore</span><span class="bar" title="Overall 99.1%: lines 100.0%, regions 98.2%"><span class="fill high" style="width: 99.1%"></span></span><span class="percent high">100.0%</span><span class="missed">0</span><span class="regions"><span class="percent high">98.2%</span></span><span class="regions-missed">2</span></summary>
@@ -72,7 +73,29 @@
       module.open = query !== "" && hasMatch;
     }
   });
-  sort();
+  const compact = document.getElementById("compact");
+  if (compact) {
+    const storageKey = "covane.compact";
+    // Browsers may refuse storage; the view then just starts out normal.
+    try { compact.checked = localStorage.getItem(storageKey) === "true"; } catch {}
+    const shareColumns = { missed: "percent", change: "percent", regionMissed: "regionPercent", regionChange: "regionPercent" };
+    const apply = () => {
+      document.body.classList.toggle("compact", compact.checked);
+      // Never leave the rows ordered by a column the compact view hides.
+      if (compact.checked && key in shareColumns) {
+        key = shareColumns[key];
+        ascending = true;
+      }
+      sort();
+    };
+    compact.addEventListener("change", () => {
+      try { localStorage.setItem(storageKey, compact.checked); } catch {}
+      apply();
+    });
+    apply();
+  } else {
+    sort();
+  }
 })();</script>
 </body>
 </html>

@@ -208,8 +208,10 @@ private let baselineRun = RunTotals(
 @Test func withoutABaselineThereIsNoChangeColumn() {
     let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil).html
 
-    #expect(!html.contains("change"))
-    #expect(!html.contains("has-baseline"))
+    // The page script names the change columns whether or not there are any.
+    let markup = html.components(separatedBy: "<script>")[0]
+    #expect(!markup.contains("change"))
+    #expect(!markup.contains("has-baseline"))
 }
 
 @Test func withABaselineTheCoverageCardShowsTheTotalChange() {

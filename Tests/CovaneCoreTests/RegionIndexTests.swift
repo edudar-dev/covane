@@ -163,16 +163,36 @@ private let groupHeadings =
     #expect(html.contains(groupHeadings + #"<span class="branches"></span></div>"#))
 }
 
-@Test func eachGroupsShareColumnIsHeadedCover() {
+private func shareHeading(_ metric: String) -> String {
+    #"<span class="normal-only">Cover</span><span class="compact-only">\#(metric)</span></button>"#
+}
+
+@Test func theLineShareColumnIsHeadedCoverOrByItsMetricWhenCompact() {
     let html = index([file("Kit/A.swift", regions: covered)])
-    #expect(html.contains(#"data-sort="percent" data-first="ascending">Cover</button>"#))
+    #expect(html.contains(#"data-sort="percent" data-first="ascending">"# + shareHeading("Lines")))
+}
+
+@Test func theRegionShareColumnIsHeadedCoverOrByItsMetricWhenCompact() {
+    let html = index([file("Kit/A.swift", regions: covered)])
     #expect(
         html.contains(
-            #"class="regions" data-sort="regionPercent" data-first="ascending">Cover</button>"#))
+            #"data-sort="regionPercent" data-first="ascending">"# + shareHeading("Regions")))
 }
 
 @Test func aReportWithoutRegionsHasNoGroupHeadings() {
     let html = index([file("Kit/A.swift", regions: nil)])
     #expect(!html.contains("row groups"))
     #expect(html.contains(#"data-sort="percent" data-first="ascending">Lines</button>"#))
+}
+
+private let compactToggle =
+    #"<label class="compact-toggle"><input id="compact" type="checkbox"> Compact</label>"#
+
+@Test func aReportWithRegionsOffersACompactViewBesideTheFilter() {
+    let html = index([file("Kit/A.swift", regions: covered)])
+    #expect(html.contains(#"aria-label="Filter files">"# + "\n" + compactToggle + "\n</div>"))
+}
+
+@Test func aReportWithoutRegionsOffersNoCompactView() {
+    #expect(!index([file("Kit/A.swift", regions: nil)]).contains(#"id="compact""#))
 }
