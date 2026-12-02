@@ -1,6 +1,6 @@
 # Plan: publish Covane through more channels
 
-Status: approved 2026-12-02; commits 1–6 done. Priority P2.
+Status: approved 2026-12-02; commits 1–7 done. Priority P2.
 Nothing is created or published.
 
 ## Context
@@ -56,7 +56,8 @@ Each adds its own tests and, from the second on, one working channel.
 4. npm package, staging, publisher and smoke test; README.
 5. Wheel builder, publisher and smoke test; README.
 6. `packaging/publish.py` and its tests.
-7. A packaging job in `ci.yml`; the same checks before publishing in `release.yml`.
+7. A packaging job in `ci.yml`; the same checks before publishing in `release.yml`,
+   both through `scripts/test-packaging.sh`.
 8. The gated publish jobs in `release.yml`; a new DESIGN.md decision (D11).
 
 A commit that would pass 350 changed lines is split.

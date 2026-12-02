@@ -307,6 +307,13 @@ swift build -c release
 swift test
 ```
 
+The installer and publishers under `packaging/` have their own tests, which need Python
+3, Node and npm:
+
+```bash
+scripts/test-packaging.sh
+```
+
 Covane reports on itself: the macOS 27 CI job builds Covane from the commit under test,
 records coverage and JUnit XML, builds the site with that build (the baseline comes from
 `--pages-branch gh-pages`) and uploads it as the `test-report` artifact. Both Swift test

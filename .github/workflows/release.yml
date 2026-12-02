@@ -1,6 +1,7 @@
-# A tag vX.Y.Z publishes release X.Y.Z: lint and tests first, then the universal
-# binary as a SwiftPM artifact bundle with its SHA-256 (scripts/package-release.sh).
-# Runs on the newest image only, which also gives the lint its swift-format version.
+# A tag vX.Y.Z publishes release X.Y.Z: lint and tests first (the package's and the
+# packaging scripts'), then the universal binary as a SwiftPM artifact bundle with its
+# SHA-256 (scripts/package-release.sh). Runs on the newest image only, which also gives
+# the lint its swift-format version.
 
 name: Release
 
@@ -29,6 +30,9 @@ jobs:
 
       - name: Tests
         run: swift test
+
+      - name: Packaging tests
+        run: scripts/test-packaging.sh
 
       - name: Package
         run: scripts/package-release.sh "${GITHUB_REF_NAME#v}" build/release
