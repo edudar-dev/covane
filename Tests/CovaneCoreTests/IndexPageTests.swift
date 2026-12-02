@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import CovaneCore
@@ -170,4 +171,45 @@ import Testing
     ).markdown
 
     #expect(markdown.contains("**1 test**: 1 passed"))
+}
+
+private let baselineRun = RunTotals(
+    commit: nil, date: Date(timeIntervalSince1970: 0), tests: nil,
+    files: [
+        FileTotals(relativePath: "App/UI/View.swift", lines: LineSummary(count: 100, covered: 60))
+    ])
+
+@Test func withABaselineEachRowShowsItsChangeAfterThePercentage() {
+    let html = IndexPage(
+        title: "Coverage", files: sampleFiles, tests: nil, commit: nil, baseline: baselineRun
+    ).html
+
+    #expect(
+        html.contains(
+            #"<span class="percent low">70.0%</span>"#
+                + #"<span class="change up">+10.0</span><span class="missed">30</span>"#))
+}
+
+@Test func withABaselineFilesMissingFromItShowNew() {
+    let html = IndexPage(
+        title: "Coverage", files: sampleFiles, tests: nil, commit: nil, baseline: baselineRun
+    ).html
+
+    #expect(html.contains(#"<span class="change new">new</span>"#))
+}
+
+@Test func withABaselineTheColumnHeaderNamesTheChange() {
+    let html = IndexPage(
+        title: "Coverage", files: sampleFiles, tests: nil, commit: nil, baseline: baselineRun
+    ).html
+
+    #expect(html.contains(#"<span class="change">Change</span>"#))
+    #expect(html.contains(#"<body class="index-page has-baseline">"#))
+}
+
+@Test func withoutABaselineThereIsNoChangeColumn() {
+    let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil).html
+
+    #expect(!html.contains("change"))
+    #expect(!html.contains("has-baseline"))
 }

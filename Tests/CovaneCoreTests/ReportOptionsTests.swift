@@ -12,6 +12,7 @@ private let required = ["--export", "e.json", "--sources", "src", "--output", "s
     #expect(options.summaryPath == nil)
     #expect(options.title == "Coverage")
     #expect(options.commit == nil)
+    #expect(options.baselinePath == nil)
     #expect(options.tests == nil)
     #expect(options.junitPaths == [])
 }
@@ -87,4 +88,10 @@ private let required = ["--export", "e.json", "--sources", "src", "--output", "s
     #expect(
         TestResultsError.malformedXML(line: 3, column: 7).description
             == "Not well-formed XML (line 3, column 7).")
+}
+
+@Test func readsTheBaselinePath() throws {
+    let options = try ReportOptions(arguments: required + ["--baseline", "previous/totals.json"])
+
+    #expect(options.baselinePath == "previous/totals.json")
 }

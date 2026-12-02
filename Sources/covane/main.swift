@@ -44,6 +44,25 @@ func testRun(_ options: ReportOptions) throws -> TestRun? {
     return .results(TestResults(merging: results))
 }
 
+/// The earlier run to compare with; stops the command when it can't be used, since a
+/// report silently built without its deltas would mislead.
+func baseline(_ options: ReportOptions) throws -> RunTotals? {
+    guard let path = options.baselinePath else { return nil }
+    let json: Data
+    do {
+        json = try Data(contentsOf: URL(fileURLWithPath: path))
+    } catch {
+        fail("covane: cannot read baseline \(path): \(error.localizedDescription)", status: 1)
+    }
+    do {
+        return try RunTotals(json: json)
+    } catch let error as RunTotalsError {
+        fail("covane: baseline \(path): \(error)", status: 1)
+    } catch {
+        fail("covane: baseline \(path) is not a Covane totals.json.", status: 1)
+    }
+}
+
 do {
     let export = try CoverageExport(
         json: Data(contentsOf: URL(fileURLWithPath: options.exportPath)))
@@ -51,7 +70,7 @@ do {
         export: export,
         sourcesRoot: URL(fileURLWithPath: options.sourcesRoot).standardizedFileURL.path,
         title: options.title, tests: testRun(options), commit: options.commit,
-        date: Date()
+        date: Date(), baseline: baseline(options)
     ) { path in
         try String(contentsOfFile: path, encoding: .utf8)
     }

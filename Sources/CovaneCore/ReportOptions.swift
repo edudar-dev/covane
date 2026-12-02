@@ -3,7 +3,7 @@ public struct ReportOptions: Sendable, Equatable {
     public static let usage = """
         usage: covane --export <llvm-cov export.json> --sources <sources folder>
                       --output <site folder> [--summary <summary.md>]
-                      [--title <text>] [--commit <sha>]
+                      [--title <text>] [--commit <sha>] [--baseline <totals.json>]
                       [--junit <file>]... | [--tests <n> --failed <n> --skipped <n>]
         """
 
@@ -16,6 +16,8 @@ public struct ReportOptions: Sendable, Equatable {
     /// The site's name, in the index page's heading and every page's title.
     public let title: String
     public let commit: String?
+    /// A previous run's `totals.json` to compare with; nil compares with nothing.
+    public let baselinePath: String?
     public let tests: TestCounts?
     /// JUnit XML files to read the test results from, in the order given.
     public let junitPaths: [String]
@@ -52,6 +54,7 @@ public struct ReportOptions: Sendable, Equatable {
         summaryPath = values["--summary"]
         title = values["--title"] ?? Self.defaultTitle
         commit = values["--commit"]
+        baselinePath = values["--baseline"]
         tests = try Self.testCounts(from: values)
         guard junitPaths.isEmpty || tests == nil else {
             throw ReportOptionsError.junitWithTestCounts
@@ -63,8 +66,7 @@ public struct ReportOptions: Sendable, Equatable {
 
     private static let options: Set = [
         "--export", "--sources", "--output", "--summary", "--title", "--commit", "--tests",
-        "--failed", "--junit",
-        "--skipped",
+        "--failed", "--junit", "--skipped", "--baseline",
     ]
 
     private static func testCounts(from values: [String: String]) throws -> TestCounts? {
@@ -106,6 +108,16 @@ extension ReportOptionsError: CustomStringConvertible {
         case .notACount(let option, let value): "\(option) takes a whole number, not \"\(value)\"."
         case .partialTestCounts: "--tests, --failed and --skipped go together."
         case .junitWithTestCounts: "--junit replaces --tests, --failed and --skipped."
+        }
+    }
+}
+
+extension RunTotalsError: CustomStringConvertible {
+    public var description: String {
+        switch self {
+        case .unsupportedVersion(let version):
+            "Unsupported totals.json format version \(version); this Covane reads version "
+                + "\(RunTotals.currentFormatVersion)."
         }
     }
 }

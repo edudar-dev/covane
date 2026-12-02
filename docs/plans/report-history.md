@@ -84,7 +84,8 @@ item stops for approval before its commit (AGENTS.md "Commits").
 
 - [x] Step 2: tabs (header, Coverage and Tests tabs, README and D3/D4 updated)
 - [x] Step 3: `totals.json` written beside `index.html`, format in DESIGN.md
-- [ ] Step 4: `--baseline` change column in table, headline and summary
+- [x] Step 4a: `--baseline` option and the table's change column (D6)
+- [ ] Step 4b: `--baseline` change in the headline and the Markdown summary
 - [ ] Step 5: `covane history` mode writing `tests/index.html`
 - [ ] Step 6: branch and condition columns
 

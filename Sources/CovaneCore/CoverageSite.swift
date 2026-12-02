@@ -19,13 +19,14 @@ public struct CoverageSite: Sendable {
     ///   - title: the site's name, shown as given in the index heading and page titles.
     ///   - tests: the run's tests; with results, the site gets `tests.html` too.
     ///   - date: when the report was built; recorded in `totals.json`.
+    ///   - baseline: an earlier run's totals; the index then shows each change.
     ///   - readSource: the text of the source file at an absolute path, as it was when
     ///     the tests ran.
     /// - Throws: `CoverageSiteError` when a file lies outside `sourcesRoot` or is shorter
     ///   than its coverage reaches, and whatever `readSource` throws.
     public init(
         export: CoverageExport, sourcesRoot: String, title: String, tests: TestRun?,
-        commit: String?, date: Date,
+        commit: String?, date: Date, baseline: RunTotals? = nil,
         readSource: (String) throws -> String
     ) throws {
         let root = sourcesRoot.hasSuffix("/") ? sourcesRoot : sourcesRoot + "/"
@@ -44,7 +45,9 @@ public struct CoverageSite: Sendable {
         files.append(
             File(
                 path: IndexPage.sitePath,
-                contents: IndexPage(title: title, files: totals, tests: tests, commit: commit).html)
+                contents: IndexPage(
+                    title: title, files: totals, tests: tests, commit: commit, baseline: baseline
+                ).html)
         )
         let runTotals = RunTotals(
             commit: commit, date: date, tests: tests?.counts, files: totals)

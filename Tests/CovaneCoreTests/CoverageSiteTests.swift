@@ -65,6 +65,22 @@ private let bothFiles = [
     #expect(totals.modules.map(\.name) == ["App", "Core"])
 }
 
+@Test func aBaselineAddsTheChangeColumnToTheIndex() throws {
+    let baseline = RunTotals(
+        commit: nil, date: Date(timeIntervalSince1970: 0), tests: nil,
+        files: [
+            FileTotals(relativePath: "App/View.swift", lines: LineSummary(count: 2, covered: 1))
+        ])
+    let site = try CoverageSite(
+        export: export(bothFiles), sourcesRoot: "/checkout/Sources", title: "Kit", tests: nil,
+        commit: nil, date: Date(timeIntervalSince1970: 0), baseline: baseline,
+        readSource: readSource)
+
+    let index = try #require(site.files.first { $0.path == "index.html" })
+    #expect(index.contents.contains(#"<span class="change up">+50.0</span>"#))
+    #expect(index.contents.contains(#"<span class="change new">new</span>"#))
+}
+
 @Test func pagesShowTheSourceTextAndTheIndexListsEveryModule() throws {
     let site = try site(bothFiles)
 

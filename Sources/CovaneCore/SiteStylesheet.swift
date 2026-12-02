@@ -157,9 +157,15 @@ public enum SiteStylesheet {
         .suite li { overflow-wrap: anywhere; }
         .suite li.failed { color: var(--miss); }
         .suite li.skipped { color: var(--muted); }
+        /* The change since the baseline: the sign carries the meaning, colour only echoes it. */
+        .has-baseline .row { grid-template-columns: minmax(0, 1fr) 120px 64px 56px 64px 72px; }
+        .change.up { color: var(--hit); }
+        .change.down { color: var(--miss); }
+        .change.flat, .change.new { color: var(--muted); }
         /* Phones: drop the bars and narrow the number columns. */
         @media (max-width: 560px) {
           .row { grid-template-columns: minmax(0, 1fr) 56px 48px 56px; gap: 8px; }
+          .has-baseline .row { grid-template-columns: minmax(0, 1fr) 56px 48px 48px 56px; }
           .row .bar { display: none; }
         }
         """

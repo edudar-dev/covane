@@ -7,13 +7,20 @@ public struct IndexPage: Sendable {
     private let modules: [ModuleTotals]
     private let tests: TestRun?
     private let commit: String?
+    private let comparison: BaselineComparison?
 
     /// - Parameters:
     ///   - title: the site's name, shown as given in the page's title and heading.
     ///   - tests: the run's tests; nil leaves them out of the headline. With results, the
     ///     headline links the test results page beside this one.
     ///   - commit: the commit the report was built from, shown as given.
-    public init(title: String, files: [FileTotals], tests: TestRun?, commit: String?) {
+    ///   - baseline: an earlier run to compare with; with it, the table gets a change
+    ///     column.
+    public init(
+        title: String, files: [FileTotals], tests: TestRun?, commit: String?,
+        baseline: RunTotals? = nil
+    ) {
+        self.comparison = baseline.map(BaselineComparison.init)
         self.title = title
         self.modules = ModuleTotals.grouping(files)
         self.tests = tests
@@ -30,7 +37,7 @@ public struct IndexPage: Sendable {
         <title>\(escapingHTML(title))</title>
         <link rel="stylesheet" href="\(SiteStylesheet.fileName)">
         </head>
-        <body class="index-page">
+        <body class="\(comparison == nil ? "index-page" : "index-page has-baseline")">
         <header class="page-header">
         \(SiteHeader(title: title, currentTab: .coverage, hasTestsPage: hasTestsPage, rootPath: "").html)
         \(headlineMarkup)
@@ -44,10 +51,11 @@ public struct IndexPage: Sendable {
         <div class="row columns" data-needs-script hidden>\
         <button type="button" data-sort="name" data-first="ascending">File</button><span class="bar"></span>\
         <button type="button" data-sort="percent" data-first="ascending">Lines</button>\
+        \(comparison == nil ? "" : #"<span class="change">Change</span>"#)\
         <button type="button" data-sort="missed" data-first="descending">Missed</button>\
         <button type="button" data-sort="lines" data-first="descending">Total</button></div>
         <div class="modules">
-        \(modules.map(Self.moduleMarkup).joined(separator: "\n"))
+        \(modules.map(moduleMarkup).joined(separator: "\n"))
         </div>
         </main>
         <script>\(Self.sortAndFilterScript)</script>
@@ -134,16 +142,19 @@ public struct IndexPage: Sendable {
         """
 
     /// A `<details>` per module, so its files fold out without any script.
-    private static func moduleMarkup(_ module: ModuleTotals) -> String {
+    private func moduleMarkup(_ module: ModuleTotals) -> String {
         let files = module.files.map { file in
             let name = String(file.relativePath.dropFirst(module.name.count + 1))
+            let fileChange = comparison?.change(ofFile: file.relativePath, now: file.lines)
             return
                 #"<a class="row file" href="\#(escapingHTML(SourcePage.sitePath(for: file.relativePath)))""#
-                + "\(sortKeys(name: name, lines: file.lines))>\(cells(name: name, lines: file.lines))</a>"
+                + "\(Self.sortKeys(name: name, lines: file.lines))>"
+                + "\(Self.cells(name: name, lines: file.lines, change: fileChange))</a>"
         }
+        let moduleChange = comparison?.change(ofModule: module.name, now: module.lines)
         return """
-            <details class="module"\(sortKeys(name: module.name, lines: module.lines))>
-            <summary class="row">\(cells(name: module.name, lines: module.lines))</summary>
+            <details class="module"\(Self.sortKeys(name: module.name, lines: module.lines))>
+            <summary class="row">\(Self.cells(name: module.name, lines: module.lines, change: moduleChange))</summary>
             \(files.joined(separator: "\n"))
             </details>
             """
@@ -157,11 +168,13 @@ public struct IndexPage: Sendable {
             + #" data-missed="\#(lines.count - lines.covered)" data-lines="\#(lines.count)""#
     }
 
-    private static func cells(name: String, lines: LineSummary) -> String {
+    private static func cells(name: String, lines: LineSummary, change: LineChange?) -> String {
         let tier = lines.tier.rawValue
+        let changeCell =
+            change.map { #"<span class="change \#($0.styleName)">\#($0.text)</span>"# } ?? ""
         return #"<span class="name">\#(escapingHTML(name))</span>"#
             + #"<span class="bar"><span class="fill \#(tier)" style="width: \#(lines.percentText)"></span></span>"#
-            + #"<span class="percent \#(tier)">\#(lines.percentText)</span>"#
+            + #"<span class="percent \#(tier)">\#(lines.percentText)</span>"# + changeCell
             + #"<span class="missed">\#(groupingDigits(lines.count - lines.covered))</span>"#
             + #"<span class="lines">\#(groupingDigits(lines.count))</span>"#
     }

@@ -96,6 +96,23 @@ look below.
 - The date is the clock at build time, read by the command and passed in, since the
   library has no clock (D1) and no option supplies one.
 
+## D6: `--baseline` compares with an earlier run
+
+- `--baseline <totals.json>` names an earlier run's file (D5). The command reads it and
+  passes it in (D1); the library does no I/O.
+- With it, the index's table gets a **Change** column after the line percentage, for
+  modules and files: percentage points since the baseline to one decimal with a sign
+  (`+0.4`, `-1.2`), `0.0` when the move rounds to nothing, and `new` for a module or file
+  the baseline doesn't list. Files only in the baseline are not shown.
+- The sign carries the meaning; colour echoes it with the tier tokens of D4 (green up,
+  red down, muted for `0.0` and `new`). At phone width the column stays and the bars go,
+  as before. The column isn't sortable.
+- A baseline that can't be read, isn't a `totals.json` or has another `formatVersion`
+  stops the command with a message and status 1; a report without the deltas the caller
+  asked for would mislead.
+- Not done yet: the headline and the Markdown summary don't show changes
+  (`docs/plans/report-history.md`, step 4).
+
 ## Backlog
 
 - Linux x86_64 and arm64 builds in the release's artifact bundle.
