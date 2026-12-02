@@ -75,9 +75,45 @@ func writeHistory(arguments: [String]) -> Never {
     }
 }
 
+/// `covane unavailable`: writes the page, `totals.json` and stylesheet of a run that has
+/// no coverage.
+func writeUnavailable(arguments: [String]) -> Never {
+    let options: UnavailableOptions
+    do {
+        options = try UnavailableOptions(arguments: arguments)
+    } catch {
+        fail("covane unavailable: \(error)\n\(UnavailableOptions.usage)", status: 64)
+    }
+    do {
+        let site = try UnavailableSite(
+            title: options.title, reason: options.reason, commit: options.commit,
+            subject: options.subject, date: Date())
+        try write(site.files, to: URL(fileURLWithPath: options.outputFolder))
+        print("Wrote \(site.files.count) files to \(options.outputFolder)")
+        exit(0)
+    } catch {
+        fail("covane unavailable: \(message(for: error))", status: 1)
+    }
+}
+
+/// Writes each file below the folder, creating folders as needed; files already there
+/// are overwritten.
+func write(_ files: [CoverageSite.File], to folder: URL) throws {
+    for file in files {
+        let url = folder.appendingPathComponent(file.path)
+        try FileManager.default.createDirectory(
+            at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(file.contents.utf8).write(to: url)
+    }
+}
+
 let arguments = Array(CommandLine.arguments.dropFirst())
 if arguments.first == HistoryOptions.commandWord {
     writeHistory(arguments: Array(arguments.dropFirst()))
+}
+
+if arguments.first == UnavailableOptions.commandWord {
+    writeUnavailable(arguments: Array(arguments.dropFirst()))
 }
 
 let options: ReportOptions
@@ -135,12 +171,7 @@ do {
         try String(contentsOfFile: path, encoding: .utf8)
     }
     let output = URL(fileURLWithPath: options.outputFolder)
-    for file in site.files {
-        let url = output.appendingPathComponent(file.path)
-        try FileManager.default.createDirectory(
-            at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try Data(file.contents.utf8).write(to: url)
-    }
+    try write(site.files, to: output)
     if let summaryPath = options.summaryPath {
         try Data(site.jobSummary.utf8).write(to: URL(fileURLWithPath: summaryPath))
     }

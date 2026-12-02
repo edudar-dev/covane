@@ -113,6 +113,20 @@ command fails, naming the folder, if the runs folder holds no run or a `totals.j
 missing, unreadable or of another format version. Design: D7 in
 [docs/DESIGN.md](docs/DESIGN.md).
 
+### Runs without coverage
+
+When the tests fail there is no profile data. `covane unavailable` still writes a folder
+CI can publish for that commit:
+
+```bash
+covane unavailable --output site/tests/abc1234 --reason "Package tests failed" \
+  --commit abc1234 --subject "Fix sorting" --title "Kit"
+```
+
+It writes `index.html` saying that coverage is not available and why, `report.css` and
+a `totals.json` carrying the reason. `--baseline` refuses such a file. Design: D8 in
+[docs/DESIGN.md](docs/DESIGN.md).
+
 Exit status: 0 on success, 64 for bad arguments, 1 for anything else.
 
 Why the report looks and counts the way it does: [docs/DESIGN.md](docs/DESIGN.md).

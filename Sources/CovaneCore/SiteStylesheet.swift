@@ -143,10 +143,13 @@ public enum SiteStylesheet {
         .columns .bar { background: none; }
         .fill { display: block; height: 100%; }
         @media (prefers-reduced-motion: reduce) { .module > summary .name::before, .suite > summary::before { transition: none; } }
-        .history-page main { max-width: 980px; margin: 0 auto; padding: 12px 16px 48px; }
+        .history-page main, .unavailable-page main { max-width: 980px; margin: 0 auto; padding: 12px 16px 48px; }
         .history { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
         .history th { padding: 4px 12px 6px 0; text-align: left; color: var(--muted); font: 12px var(--sans); }
         .history td { padding: 6px 12px 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
+        .unavailable-page .reason { color: var(--muted); }
+        .unavailable-page .notice { margin: 0 0 4px; font-weight: 600; }
+        .unavailable-page .reason { margin: 0; overflow-wrap: anywhere; }
         .history .commit { font-family: var(--mono); }
         .history .date { white-space: nowrap; color: var(--muted); }
         .history .subject { overflow-wrap: anywhere; }

@@ -156,6 +156,22 @@ look below.
   naming the file and status 1: a list silently missing a commit would mislead.
 - Pruning old runs is the publishing script's job, not Covane's.
 
+## D8: `covane unavailable` publishes a run without coverage
+
+- `covane unavailable --output <folder> --reason <text> [--title <text>] [--commit <sha>]
+  [--subject <text>]` is for a commit whose tests failed or left no profile data, so CI
+  can still publish its folder and the site never goes empty. Earlier runs stay.
+- It writes `index.html` (the project's name, "Coverage is not available for this
+  commit.", the reason, and the commit and subject when given; no tabs, since no other
+  page exists), `report.css` and `totals.json` (D5) with `unavailable` set to the reason.
+  The reason is CI's text and is HTML-escaped wherever it appears.
+- `totals.json` keeps `formatVersion` 1: `unavailable` is an added field, and the zero
+  `lines` and empty `modules` mean readers that ignore it still read the file (as 0 of 0).
+  Rejected: making `lines` optional, which would change what version 1 files promise.
+- Such a run is never a baseline: `--baseline` naming one stops the command with status 1
+  (D6).
+- Exit status as the other commands: 64 for bad arguments, 1 for anything else.
+
 ## Backlog
 
 - Linux x86_64 and arm64 builds in the release's artifact bundle.

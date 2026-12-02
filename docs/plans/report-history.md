@@ -101,7 +101,7 @@ item stops for approval before its commit (AGENTS.md "Commits").
 - [x] Step 6b: Branches and Conditions columns in the index, shown only when the export
   has the data (D4); a real Swift export has none, clang with `-fcoverage-mcdc` has both
 - [x] Step 6c-1: `unavailable` in `totals.json`; `--baseline` refuses such a run (D5, D6)
-- [ ] Step 6c-2: `covane unavailable` command and page (decision 7; D8)
+- [x] Step 6c-2: `covane unavailable` command and page (decision 7; D8)
 - [ ] Step 6c-3: the history lists them with the reason (D7)
 
 ## Verifying
