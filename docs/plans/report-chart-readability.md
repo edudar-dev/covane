@@ -1,6 +1,6 @@
 # Plan: report header and chart readability
 
-Status: in progress. Priority P3. Changes are sequential and committed separately.
+Status: done. Priority P3. Changes are sequential and committed separately.
 
 ## Shared context
 
@@ -27,11 +27,11 @@ mockups. Generated files are exempt from the changed-line limit.
 
 - [x] Remove redundant Tests and History header summary sentences. Targets:
   TestsPage.swift, HistoryPage.swift, relevant tests, DESIGN.md and generated samples.
-- [ ] Add readable History chart axes, run markers and a keyed metric legend. Targets:
+- [x] Add readable History chart axes, run markers and a keyed metric legend. Targets:
   CoverageTrend.swift, HistoryPage.swift, SiteStylesheet.swift, tests, DESIGN.md and
   generated samples. Together it passes the line limit, so it is three commits:
   - [x] Markers on every recorded value, with titles naming the run and numbers.
   - [x] Percentage axis with grid guides, replacing the scale text, and up to four
     commit labels. They are HTML beside the SVG, so they keep their size on a phone.
-  - [ ] Legend with a colour swatch per metric. Line styles stay solid, since dashes
+  - [x] Legend with a colour swatch per metric. Line styles stay solid, since dashes
     already mean a gap.

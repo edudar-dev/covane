@@ -65,7 +65,7 @@ public struct HistoryPage: Sendable {
             <main>
             <section class="history-chart" aria-label="Coverage trend">
             \(trend.chart)
-            <p class="trend-legend">Lines\(branches ? " · Branches" : "")\(conditions ? " · Conditions" : "") · Grey marks: no data</p>
+            \(Self.legendMarkup(branches: branches, conditions: conditions))
             </section>
             <table class="history">
             <thead><tr><th>Commit</th><th>Subject</th><th>Lines</th>\(branches ? "<th>Branches</th>" : "")\(conditions ? "<th>Conditions</th>" : "")<th class="date">Date</th></tr></thead>
@@ -78,6 +78,18 @@ public struct HistoryPage: Sendable {
             </html>
 
             """
+    }
+
+    /// Keys each recorded series, and the no-data marker, to its colour in the chart.
+    private static func legendMarkup(branches: Bool, conditions: Bool) -> String {
+        var keys = [("trend-lines-swatch", "Lines")]
+        if branches { keys.append(("trend-branches-swatch", "Branches")) }
+        if conditions { keys.append(("trend-conditions-swatch", "Conditions")) }
+        keys.append(("no-data-swatch", "Grey marks: no data"))
+        let items = keys.map { swatch, name in
+            #"<li><span class="swatch \#(swatch)"></span>\#(name)</li>"#
+        }
+        return #"<ul class="trend-legend">\#(items.joined())</ul>"#
     }
 
     /// Relative to the page, with the folder's name encoded so any name stays one link.

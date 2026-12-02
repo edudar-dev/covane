@@ -176,7 +176,16 @@ a { color: var(--accent); }
 .trend-commit { position: absolute; top: 2px; transform: translateX(-50%); white-space: nowrap; }
 .trend-commit.first { transform: none; }
 .trend-commit.last { transform: translateX(-100%); }
-.trend-legend { color: var(--muted); font-size: 12px; }
+.trend-legend {
+  display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; list-style: none;
+  color: var(--muted); font-size: 12px;
+}
+.trend-legend li { display: flex; align-items: center; gap: 6px; }
+.swatch { width: 10px; height: 10px; border-radius: 2px; }
+.trend-lines-swatch { background: var(--hit); }
+.trend-branches-swatch { background: var(--partial); }
+.trend-conditions-swatch { background: var(--fg); }
+.no-data-swatch { border-radius: 50%; background: var(--muted); }
 .tests-page main { max-width: 1100px; margin: 0 auto; padding: 24px; }
 .test-cards { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 .test-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px; }

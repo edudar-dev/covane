@@ -166,6 +166,14 @@ func historyOnlyLinksTestsWhenTheNewestRunWroteATestsPage(hasTestsPage: Bool?) t
     #expect(!html.contains("Red marks: no data"))
 }
 
+@Test func theHistoryLegendKeysEachRecordedMetricWithASwatch() throws {
+    let html = try page(threeRuns)
+
+    #expect(html.contains(#"<span class="swatch trend-lines-swatch"></span>Lines"#))
+    #expect(!html.contains("trend-branches-swatch"))
+    #expect(!html.contains("trend-conditions-swatch"))
+}
+
 @Test func unavailableChartMarksUseTheNeutralThemeColour() {
     #expect(SiteStylesheet.contents.contains(".trend-unavailable { fill: var(--muted); }"))
 }
