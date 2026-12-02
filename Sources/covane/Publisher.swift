@@ -76,11 +76,18 @@ struct Publisher {
         for folder in pruned {
             try FileManager.default.removeItem(at: runsFolder.appendingPathComponent(folder))
         }
+        let retainedRuns = runs.filter { !pruned.contains($0.folder) }
         try writeHistoryPage(
-            title: options.title, runs: runs.filter { !pruned.contains($0.folder) },
+            title: options.title, runs: retainedRuns,
             to: runsFolder.appendingPathComponent("index.html"))
 
-        try Data(RootRedirectPage(title: options.title).html.utf8).write(
+        try Data(
+            RootRedirectPage(
+                title: options.title,
+                latestRunFolder: try HistoryPage(title: options.title, runs: retainedRuns)
+                    .newestRunFolder
+            ).html.utf8
+        ).write(
             to: root.appendingPathComponent(Self.redirectFileName))
         try Data().write(to: root.appendingPathComponent(Self.disablesJekyllFileName))
     }

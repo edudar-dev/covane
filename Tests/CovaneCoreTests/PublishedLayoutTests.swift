@@ -111,15 +111,17 @@ func aReportThatWasNotBuiltGivesTheReportReason(report: ActionOutcome) {
             == "The coverage report could not be built")
 }
 
-@Test func theRedirectPageRefreshesToTheRunsFolderWithoutScript() {
-    let html = RootRedirectPage(title: "Kit").html
+@Test func theRedirectPageRefreshesToTheNewestRunWithoutScript() {
+    let html = RootRedirectPage(title: "Kit", latestRunFolder: "abc1234").html
 
-    #expect(html.contains("<meta http-equiv=\"refresh\" content=\"0; url=tests/\">"))
+    #expect(
+        html.contains("<meta http-equiv=\"refresh\" content=\"0; url=tests/abc1234/index.html\">"))
     #expect(html.contains("<title>Kit</title>"))
     #expect(!html.contains("<script"))
 }
 
 @Test func theRedirectPageEscapesTheTitle() {
     #expect(
-        RootRedirectPage(title: "A <b> & C").html.contains("<title>A &lt;b&gt; &amp; C</title>"))
+        RootRedirectPage(title: "A <b> & C", latestRunFolder: "abc1234").html.contains(
+            "<title>A &lt;b&gt; &amp; C</title>"))
 }

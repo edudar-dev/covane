@@ -168,6 +168,11 @@ public enum SiteStylesheet {
         .history .commit { font-family: var(--mono); }
         .history .date { white-space: nowrap; color: var(--muted); }
         .history .subject { overflow-wrap: anywhere; }
+        .history .lines, .history .branches, .history .conditions { white-space: nowrap; }
+        .history .unavailable { white-space: normal; }
+        .history-chart { margin-bottom: 24px; }
+        .history-chart .coverage-trend { width: 100%; height: auto; }
+        .trend-legend { color: var(--muted); font-size: 12px; }
         .tests-page main { max-width: 1100px; margin: 0 auto; padding: 24px; }
         .failures h2 { margin: 0 0 8px; font-size: 15px; color: var(--miss); }
         .failure { margin-bottom: 12px; padding: 8px 12px; border-left: 3px solid var(--miss);
@@ -204,7 +209,7 @@ public enum SiteStylesheet {
           .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; padding: 8px; }
           .has-baseline .row { grid-template-columns: minmax(0, 1fr) 64px 48px; }
           .row .bar, .row .missed, .columns [data-sort="missed"], .row .branches, .row .conditions { display: none; }
-          .history .date { white-space: normal; }
+          .history .date, .history .branches, .history .conditions { display: none; }
         }
         """
 }

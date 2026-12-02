@@ -162,6 +162,8 @@ private let bothFiles = [
     let index = try #require(site.files.first { $0.path == "index.html" })
     #expect(index.contents.contains(#"<a href="tests.html">Tests</a>"#))
     #expect(site.jobSummary.contains("**1 test**"))
+    let saved = try #require(site.files.first { $0.path == RunTotals.fileName })
+    #expect(try RunTotals(json: Data(saved.contents.utf8)).hasTestsPage == true)
 }
 
 @Test func testCountsAloneWriteNoTestsPageAndNoLink() throws {
@@ -172,6 +174,8 @@ private let bothFiles = [
     #expect(!index.contents.contains("3 tests"))
     #expect(site.jobSummary.contains("**3 tests**: 3 passed"))
     #expect(!index.contents.contains("tests.html"))
+    let saved = try #require(site.files.first { $0.path == RunTotals.fileName })
+    #expect(try RunTotals(json: Data(saved.contents.utf8)).hasTestsPage == false)
 }
 
 @Test func sourcePagesLinkTheTestsTabOnlyWithATestsPage() throws {

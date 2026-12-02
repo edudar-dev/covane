@@ -58,7 +58,7 @@ look below.
 ## D4: the look
 
 > Redesign in progress in [report-design](plans/report-design.md): header and base styles
-> and coverage cards with trends landed; History and grouped tests remain planned.
+> and coverage cards with trends and History landed; grouped tests remain planned.
 > Mockups are in `docs/plans/report-design/`. The text below describes today's behaviour.
 
 - **Header:** the project's name (`--title`), short commit and subject when supplied,
@@ -159,23 +159,20 @@ look below.
 
 ## D7: `covane history` lists the published runs
 
-> Planned ([report-design](plans/report-design.md)): `tests/index.html` becomes a History
-> page (SVG chart of lines, branches and conditions, list with changes, no redirect) with
-> the three tabs; the site root still redirects to the newest run.
-
 - `covane history --runs <folder> --output <page.html> [--title <text>]`. The runs folder
   holds one subfolder per commit (the 7-character short hash), each with that run's
   `totals.json` (D5); the page is written beside them, as `tests/index.html` in a site
   that keeps `tests/<commit>/`. Files in the runs folder and hidden folders are ignored.
-- The page redirects to the newest run's `<commit>/index.html` with a
-  `<meta http-equiv="refresh">`, no script, and lists every run, newest first by the
-  totals' `date`: commit (linking that run's report), date (UTC, to the minute), line
-  coverage in the tier colours (D4) (for a run without coverage, D8, its reason in muted
-  text instead) and subject. Folders built at the same second are
-  ordered by name.
-- It has the project's name from `--title` (default `Coverage`) and no tabs, since it
-  belongs to no single report. It links `report.css`, which the command writes beside
-  the page.
+- The page stays open and charts lines plus recorded branches and conditions with inline
+  SVG and no script. Missing runs get red markers; absent metrics break their series.
+  The list shows commit, subject, coverage and date, newest first; ties sort by folder.
+  Each metric shows its change from the previous run with coverage. Unavailable runs
+  show their escaped reason instead of line coverage. Branch and condition columns
+  appear only when any run recorded them. Phone layouts omit date and those metrics.
+- Header tabs link to the newest run's Coverage and Tests (when `hasTestsPage` is true)
+  and mark History current. Older totals omit `hasTestsPage`, so their Tests link is
+  conservatively omitted. The optional field keeps format version 1 (D5).
+  The command writes `report.css` beside the page.
 - The subject is the commit's first message line. A run records it only when given
   `--subject <text>` (written to `totals.json`, D5); without it the cell stays empty.
   CI passes it from `git log -1 --format=%s`. Rejected: reading git from Covane, which
@@ -202,7 +199,7 @@ look below.
   Rejected: making `lines` optional, which would change what version 1 files promise.
 - Such a run is never a baseline: `--baseline` naming one stops the command with status 1
   (D6). The history (D7) lists it with the reason in place of coverage and links its
-  folder; the redirect still goes to the newest run, as that is the commit just pushed.
+  folder; the site root still redirects to the newest run, even without coverage.
 - Exit status as the other commands: 64 for bad arguments, 1 for anything else.
 
 ## D9: CI publishes every commit's report on the `gh-pages` branch
@@ -235,7 +232,7 @@ look below.
   `covane publish` pushes with.
 - Layout of the branch: `tests/<7-character commit>/` per run, `tests/index.html` and
   `tests/report.css` from `covane history` (D7, titled Covane), and a root `index.html`
-  that redirects to `tests/` with a `<meta http-equiv="refresh">`, no script, and
+  that redirects to the newest run with a `<meta http-equiv="refresh">`, no script, and
   `.nojekyll`. The Pages source is the branch's root.
 - The newest 100 runs by `totals.json` date are kept; older folders are removed in the
   same commit. The run just published is never pruned, whatever its date, and counts

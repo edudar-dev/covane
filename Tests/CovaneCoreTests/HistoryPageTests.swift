@@ -27,24 +27,29 @@ private let threeRuns = [
     run("1111111", daysAgo: 2), run("3333333", daysAgo: 0), run("2222222", daysAgo: 1),
 ]
 
-@Test func thePageRedirectsToTheNewestRunsReportWithoutScript() throws {
+@Test func theHistoryPageStaysOpenAndChartsCoverageWithoutScript() throws {
     let html = try page(threeRuns)
 
-    #expect(html.contains(#"<meta http-equiv="refresh" content="0; url=3333333/index.html">"#))
+    #expect(!html.contains("http-equiv=\"refresh\""))
+    #expect(html.contains("<svg class=\"coverage-trend\""))
     #expect(!html.contains("<script"))
 }
 
 @Test func theListHoldsEveryRunNewestFirst() throws {
     let html = try page(threeRuns)
 
-    let hrefs = html.matches(of: /href="(\d{7})\/index\.html"/).map { String($0.output.1) }
+    let hrefs = html.matches(of: /class="commit"><a href="(\d{7})\/index\.html"/).map {
+        String($0.output.1)
+    }
     #expect(hrefs == ["3333333", "2222222", "1111111"])
 }
 
 @Test func runsBuiltAtTheSameTimeAreOrderedByFolder() throws {
     let html = try page([run("bbbbbbb"), run("aaaaaaa")])
 
-    #expect(html.contains("url=aaaaaaa/index.html"))
+    let first = try #require(html.range(of: "class=\"commit\"><a href=\"aaaaaaa/index.html"))
+    let second = try #require(html.range(of: "class=\"commit\"><a href=\"bbbbbbb/index.html"))
+    #expect(first.lowerBound < second.lowerBound)
 }
 
 @Test func aRowShowsTheDateTheLineCoverageAndTheSubject() throws {
@@ -61,13 +66,14 @@ private let threeRuns = [
     #expect(html.contains(#"<td class="subject"></td>"#))
 }
 
-@Test func thePageUsesTheSiteStylesheetAndTheProjectHeadingButNoTabs() throws {
+@Test func theHistoryPageHasAnActiveHistoryTabAndLinksToTheLatestReport() throws {
     let html = try page(threeRuns, title: "Kit & Tools")
 
     #expect(html.contains(#"<link rel="stylesheet" href="report.css">"#))
     #expect(html.contains(#"<h1 class="site-title">Kit &amp; Tools</h1>"#))
     #expect(html.contains("<title>History · Kit &amp; Tools</title>"))
-    #expect(!html.contains(#"class="tabs""#))
+    #expect(html.contains(#"href="3333333/index.html">Coverage</a>"#))
+    #expect(html.contains(#"href="index.html" aria-current="page">History</a>"#))
 }
 
 @Test func aFolderNameIsEncodedInTheLink() throws {
@@ -97,7 +103,7 @@ private let threeRuns = [
     #expect(html.contains(#"href="abc1234/index.html""#))
 }
 
-@Test func theRedirectGoesToTheNewestRunEvenWithoutCoverage() throws {
+@Test func theHistoryPageListsTheNewestUnavailableRunWithoutRedirecting() throws {
     let unavailable = HistoryRun(
         folder: "9999999",
         totals: RunTotals(
@@ -106,5 +112,49 @@ private let threeRuns = [
 
     let html = try page(threeRuns + [unavailable])
 
-    #expect(html.contains("url=9999999/index.html"))
+    #expect(html.contains("href=\"9999999/index.html\""))
+    #expect(!html.contains("http-equiv=\"refresh\""))
+}
+
+@Test func historyComparesCoverageWithThePreviousAvailableRun() throws {
+    let html = try page([run("old", daysAgo: 1, covered: 7), run("new", covered: 9)])
+    #expect(html.contains(#"<span class="change up">+20.0</span>"#))
+    #expect(!html.contains("<th>Branches</th>"))
+    #expect(!html.contains("<th>Conditions</th>"))
+}
+
+@Test func historyShowsRecordedBranchAndConditionColumns() throws {
+    let totals = RunTotals(
+        commit: "abc1234", date: newestDate, tests: nil,
+        files: [
+            FileTotals(
+                relativePath: "Core/a.c", lines: LineSummary(count: 10, covered: 9),
+                branches: CoverageCount(total: 4, covered: 3),
+                conditions: CoverageCount(total: 2, covered: 1))
+        ])
+    let html = try page([HistoryRun(folder: "abc1234", totals: totals)])
+    #expect(html.contains("<th>Branches</th>"))
+    #expect(html.contains("<th>Conditions</th>"))
+    #expect(html.contains("75.0%"))
+    #expect(html.contains("50.0%"))
+}
+
+@Test(arguments: [true, false, nil])
+func historyOnlyLinksTestsWhenTheNewestRunWroteATestsPage(hasTestsPage: Bool?) throws {
+    let totals = RunTotals(
+        commit: "abc1234", date: newestDate, tests: nil, files: [],
+        hasTestsPage: hasTestsPage)
+    let html = try page([HistoryRun(folder: "abc1234", totals: totals)])
+    #expect(html.contains(#"href="abc1234/tests.html">Tests</a>"#) == (hasTestsPage == true))
+}
+
+@Test func historyDeltasSkipUnavailableRuns() throws {
+    let unavailable = HistoryRun(
+        folder: "middle",
+        totals: RunTotals(
+            unavailableBecause: "Tests failed", commit: "middle", subject: nil,
+            date: newestDate - secondsPerDay))
+    let html = try page([run("old", daysAgo: 2, covered: 7), unavailable, run("new", covered: 9)])
+    #expect(html.contains(#"<span class="change up">+20.0</span>"#))
+    #expect(html.contains(#"class="trend-unavailable""#))
 }

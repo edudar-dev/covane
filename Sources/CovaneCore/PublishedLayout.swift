@@ -68,12 +68,14 @@ public enum UnavailableReason {
     }
 }
 
-/// The site's front page: it sends the visitor to the runs folder.
+/// The site's front page: it sends the visitor to the newest run.
 public struct RootRedirectPage: Sendable {
     private let title: String
+    private let latestRunFolder: String
 
-    public init(title: String) {
+    public init(title: String, latestRunFolder: String) {
         self.title = title
+        self.latestRunFolder = latestRunFolder
     }
 
     public var html: String {
@@ -81,8 +83,8 @@ public struct RootRedirectPage: Sendable {
         <!doctype html>
         <meta charset="utf-8">
         <title>\(escapingHTML(title))</title>
-        <meta http-equiv="refresh" content="0; url=\(PublishedLayout.runsFolder)/">
-        <a href="\(PublishedLayout.runsFolder)/">Test and coverage reports</a>
+        <meta http-equiv="refresh" content="0; url=\(PublishedLayout.runsFolder)/\(escapingHTML(latestRunFolder))/index.html">
+        <a href="\(PublishedLayout.runsFolder)/\(escapingHTML(latestRunFolder))/index.html">Test and coverage reports</a>
 
         """
     }

@@ -149,8 +149,9 @@ output), `covane history` writes the page above them:
 covane history --runs site/tests --output site/tests/index.html --title "Kit"
 ```
 
-The page redirects to the newest commit's report (no script) and lists every commit
-with its date, line coverage and subject, newest first, so earlier ones stay reachable.
+The History page stays open and charts coverage over time without scripts. It lists
+every commit with its subject, line coverage, changes and date, newest first. Branch
+and condition columns appear when recorded; runs without data show their reason.
 It reads each folder's `totals.json` and writes `report.css` beside the page. The
 command fails, naming the folder, if the runs folder holds no run or a `totals.json` is
 missing, unreadable or of another format version. Design: D7 in
@@ -190,7 +191,7 @@ covane publish --site build/site --pages-branch gh-pages --title "Kit" \
   gets the unavailable page instead, saying "The package tests failed", "The package
   tests did not run" or "The coverage report could not be built".
 - It rebuilds `tests/index.html` (the history above), writes a root `index.html` that
-  redirects to `tests/`, and `.nojekyll`. Only the newest `--runs-to-keep` runs by date
+  redirects directly to the newest run, and `.nojekyll`. Only the newest `--runs-to-keep` runs by date
   (default 100) are kept; a `totals.json` that can't be read stops the command, naming
   its folder.
 - The branch is fetched from `origin`, and created empty if it doesn't exist yet. The

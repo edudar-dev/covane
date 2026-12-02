@@ -15,8 +15,7 @@ public enum HistoryPageError: Error, Equatable {
     case noRuns
 }
 
-/// The page above the published runs (DESIGN.md D7): it redirects to the newest run's
-/// report and lists every run, newest first, so earlier ones stay reachable.
+/// Coverage history above the published runs (DESIGN.md D7), newest first.
 public struct HistoryPage: Sendable {
     /// The stylesheet's name; it sits beside the page.
     public static let stylesheetPath = SiteStylesheet.fileName
@@ -25,7 +24,7 @@ public struct HistoryPage: Sendable {
     ///   - title: the project's name, shown as given.
     ///   - runs: in any order; each run's report is `<folder>/index.html` beside the page.
     /// - Throws: `HistoryPageError.noRuns` when `runs` is empty, since there is nothing
-    ///   to redirect to.
+    ///   to display.
     public init(title: String, runs: [HistoryRun]) throws {
         guard !runs.isEmpty else { throw HistoryPageError.noRuns }
         self.title = title
@@ -37,35 +36,49 @@ public struct HistoryPage: Sendable {
     private let title: String
     private let newestFirst: [HistoryRun]
 
-    public var html: String {
-        """
-        <!doctype html>
-        <html lang="en">
-        <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta http-equiv="refresh" content="0; url=\(Self.reportLink(newestFirst[0]))">
-        <title>History · \(escapingHTML(title))</title>
-        <link rel="stylesheet" href="\(Self.stylesheetPath)">
-        </head>
-        <body class="history-page">
-        <header class="page-header">
-        <h1 class="site-title">\(escapingHTML(title))</h1>
-        <p class="totals">\(groupingDigits(newestFirst.count)) \
-        \(newestFirst.count == 1 ? "commit" : "commits"), newest first</p>
-        </header>
-        <main>
-        <table class="history">
-        <thead><tr><th>Commit</th><th>Date</th><th>Lines</th><th>Subject</th></tr></thead>
-        <tbody>
-        \(newestFirst.map(Self.rowMarkup).joined(separator: "\n"))
-        </tbody>
-        </table>
-        </main>
-        </body>
-        </html>
+    /// The newest run, including unavailable runs, for the site root redirect.
+    public var newestRunFolder: String { newestFirst[0].folder }
 
-        """
+    public var html: String {
+        let latest = newestFirst[0]
+        let header = SiteHeader(
+            title: title, currentTab: .history, hasTestsPage: latest.totals.hasTestsPage == true,
+            rootPath: String(Self.reportLink(latest).dropLast(IndexPage.sitePath.count)),
+            run: ReportHeader(historyPath: "../index.html"))
+        let branches = newestFirst.contains { $0.totals.branches != nil }
+        let conditions = newestFirst.contains { $0.totals.conditions != nil }
+        return
+            """
+            <!doctype html>
+            <html lang="en">
+            <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>History · \(escapingHTML(title))</title>
+            <link rel="stylesheet" href="\(Self.stylesheetPath)">
+            </head>
+            <body class="history-page">
+            <header class="page-header">
+            \(header.html)
+            <p class="totals">\(groupingDigits(newestFirst.count)) \
+            \(newestFirst.count == 1 ? "commit" : "commits"), newest first</p>
+            </header>
+            <main>
+            <section class="history-chart" aria-label="Coverage trend">
+            \(CoverageTrend(runs: newestFirst.map(\.totals)).chart)
+            <p class="trend-legend">Lines\(branches ? " · Branches" : "")\(conditions ? " · Conditions" : "") · Red marks: no data</p>
+            </section>
+            <table class="history">
+            <thead><tr><th>Commit</th><th>Subject</th><th>Lines</th>\(branches ? "<th>Branches</th>" : "")\(conditions ? "<th>Conditions</th>" : "")<th class="date">Date</th></tr></thead>
+            <tbody>
+            \(rows(branches: branches, conditions: conditions))
+            </tbody>
+            </table>
+            </main>
+            </body>
+            </html>
+
+            """
     }
 
     /// Relative to the page, with the folder's name encoded so any name stays one link.
@@ -78,22 +91,53 @@ public struct HistoryPage: Sendable {
     private static let folderCharacters = CharacterSet(
         charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~")
 
-    private static func rowMarkup(_ run: HistoryRun) -> String {
-        let subject = escapingHTML(run.totals.subject ?? "")
-        return #"<tr><td class="commit"><a href="\#(escapingHTML(reportLink(run)))">"#
-            + "\(escapingHTML(run.folder))</a></td>"
-            + #"<td class="date">\#(dateMarkup(run.totals.date))</td>"#
-            + #"<td class="lines">\#(linesMarkup(run.totals))</td>"#
-            + #"<td class="subject">\#(subject)</td></tr>"#
+    private func rows(branches: Bool, conditions: Bool) -> String {
+        newestFirst.enumerated().map { index, run in
+            let previous = newestFirst.dropFirst(index + 1).first { $0.totals.unavailable == nil }
+            return rowMarkup(
+                run, previous: previous?.totals, branches: branches, conditions: conditions)
+        }.joined(separator: "\n")
     }
 
-    /// The line coverage, or the reason a run has none.
-    private static func linesMarkup(_ totals: RunTotals) -> String {
+    private func rowMarkup(
+        _ run: HistoryRun, previous: RunTotals?, branches: Bool, conditions: Bool
+    ) -> String {
+        let totals = run.totals
+        let subject = escapingHTML(totals.subject ?? "")
+        var cells =
+            #"<td class="commit"><a href="\#(escapingHTML(Self.reportLink(run)))">"#
+            + "\(escapingHTML(run.folder))</a></td>"
+            + #"<td class="subject">\#(subject)</td>"#
         if let reason = totals.unavailable {
-            return #"<span class="unavailable">\#(escapingHTML(reason))</span>"#
+            cells +=
+                #"<td class="lines"><span class="unavailable">\#(escapingHTML(reason))</span></td>"#
+        } else {
+            cells +=
+                #"<td class="lines">\#(Self.metricMarkup(totals.lines, before: previous?.lines))</td>"#
         }
-        let lines = LineSummary(count: totals.lines.total, covered: totals.lines.covered)
-        return #"<span class="percent \#(lines.tier.rawValue)">\#(lines.percentText)</span>"#
+        if branches {
+            cells +=
+                #"<td class="branches">\#(Self.metricMarkup(totals.unavailable == nil ? totals.branches : nil, before: previous?.branches))</td>"#
+        }
+        if conditions {
+            cells +=
+                #"<td class="conditions">\#(Self.metricMarkup(totals.unavailable == nil ? totals.conditions : nil, before: previous?.conditions))</td>"#
+        }
+        return "<tr>\(cells)" + #"<td class="date">\#(Self.dateMarkup(totals.date))</td></tr>"#
+    }
+
+    private static func metricMarkup(_ count: RunTotals.Lines?, before: RunTotals.Lines?) -> String
+    {
+        guard let count else { return "—" }
+        let summary = LineSummary(count: count.total, covered: count.covered)
+        var text =
+            #"<span class="percent \#(summary.tier.rawValue)">\#(summary.percentText)</span>"#
+        if let before {
+            let previous = LineSummary(count: before.total, covered: before.covered)
+            let change = CoverageChange.points(summary.percent - previous.percent)
+            text += #" <span class="change \#(change.styleName)">\#(change.text)</span>"#
+        }
+        return text
     }
 
     /// The machine-readable date with a short text beside it, `2026-12-01 08:30 UTC`.

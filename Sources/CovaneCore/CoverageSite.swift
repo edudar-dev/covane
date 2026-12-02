@@ -51,7 +51,8 @@ public struct CoverageSite: Sendable {
                     branches: file.branchCount, conditions: file.conditionCount))
         }
         let runTotals = RunTotals(
-            commit: commit, subject: subject, date: date, tests: tests?.counts, files: totals)
+            commit: commit, subject: subject, date: date, tests: tests?.counts, files: totals,
+            hasTestsPage: hasTestsPage)
         let previousRuns = publishedRuns.isEmpty ? baseline.map { [$0] } ?? [] : publishedRuns
         let trend = CoverageTrend(
             runs: previousRuns.filter {

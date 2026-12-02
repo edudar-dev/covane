@@ -4,6 +4,7 @@ struct SiteHeader {
     enum Tab {
         case coverage
         case tests
+        case history
     }
 
     /// The project's name, shown as given.
@@ -24,7 +25,9 @@ struct SiteHeader {
             tabs.append(tabMarkup(.tests, name: "Tests", file: TestsPage.sitePath))
         }
         if let historyPath = run.historyPath {
-            tabs.append(#"<a href="\#(escapingHTML(rootPath + historyPath))">History</a>"#)
+            let path = currentTab == .history ? "index.html" : rootPath + historyPath
+            let current = currentTab == .history ? #" aria-current="page""# : ""
+            tabs.append(#"<a href="\#(escapingHTML(path))"\#(current)>History</a>"#)
         }
         return """
             <div class="site-heading"><h1 class="site-title">\(escapingHTML(title))</h1>\(runMarkup)</div>

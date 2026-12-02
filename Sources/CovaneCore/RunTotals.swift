@@ -55,6 +55,8 @@ public struct RunTotals: Sendable, Equatable, Codable {
     public let date: Date
     /// Nil when the run had no test counts.
     public let tests: TestCounts?
+    /// Whether this run wrote tests.html; absent in older version 1 files.
+    public let hasTestsPage: Bool?
     public let lines: Lines
     /// Branch outcomes and MC/DC conditions; nil when the export had none.
     public let branches: Lines?
@@ -67,7 +69,7 @@ public struct RunTotals: Sendable, Equatable, Codable {
 
     public init(
         commit: String?, subject: String? = nil, date: Date, tests: TestCounts?,
-        files: [FileTotals], unavailable: String? = nil
+        files: [FileTotals], unavailable: String? = nil, hasTestsPage: Bool? = nil
     ) {
         let modules = ModuleTotals.grouping(files)
         self.formatVersion = Self.currentFormatVersion
@@ -75,6 +77,7 @@ public struct RunTotals: Sendable, Equatable, Codable {
         self.subject = subject
         self.date = date
         self.tests = tests
+        self.hasTestsPage = hasTestsPage
         self.lines = Lines(LineSummary(adding: files.map(\.lines)))
         self.branches = Lines(CoverageCount(addingPresent: files.map(\.branches)))
         self.conditions = Lines(CoverageCount(addingPresent: files.map(\.conditions)))
