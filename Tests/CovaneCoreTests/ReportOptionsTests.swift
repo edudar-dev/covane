@@ -119,3 +119,18 @@ private let required = ["--export", "e.json", "--sources", "src", "--output", "s
             arguments: required + ["--baseline", "totals.json", "--pages-branch", "gh-pages"])
     }
 }
+
+@Test func namedJUnitInputsSeparateLabelFromPath() throws {
+    let options = try ReportOptions(
+        arguments: required + ["--junit", "unit=unit.xml", "--junit", "smoke=smoke=part.xml"])
+    #expect(options.junitInputs.map(\.label) == ["unit", "smoke"])
+    #expect(options.junitPaths == ["unit.xml", "smoke=part.xml"])
+}
+
+@Test func namedJUnitInputsRejectEmptyLabelOrPath() {
+    for value in ["", "=unit.xml", "unit="] {
+        #expect(throws: ReportOptionsError.invalidJUnitInput(value)) {
+            try JUnitInput(value)
+        }
+    }
+}

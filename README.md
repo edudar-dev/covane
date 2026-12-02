@@ -124,7 +124,9 @@ Options:
   read, a note on stderr says so and the report is built without it. Not together with
   `--baseline`. These reports include a History tab pointing to the published runs
   folder; standalone reports omit it.
-- `--junit <file>`: JUnit XML test results, as many as the run wrote. Covane writes
+- `--junit <[label=]file>`: JUnit XML test results, as many as the run wrote. An optional
+  label (`--junit unit=tests.xml`) groups files; repeated labels merge, and unlabelled
+  files share one group. Group counts are recorded in `totals.json`. Covane writes
   `tests.html` from them, with failures first and every suite folding out its cases,
   and a Tests tab links it. `swift test --xunit-output x.xml`
   writes `x.xml` for XCTest and `x-swift-testing.xml` for Swift Testing; pass whichever

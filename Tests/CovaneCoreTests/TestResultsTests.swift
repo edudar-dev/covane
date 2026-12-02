@@ -80,3 +80,22 @@ private func results(_ xml: String) throws -> TestResults {
         try results("<html></html>")
     }
 }
+
+@Test func labelledJUnitMergesMatchingGroupsInFirstSeenOrder() throws {
+    let xml = Data(#"<testsuite><testcase name="one"/></testsuite>"#.utf8)
+    let merged = TestResults(merging: [
+        try TestResults(junitXML: xml, label: "unit"),
+        try TestResults(junitXML: xml, label: "smoke"),
+        try TestResults(junitXML: xml, label: "unit"),
+    ])
+    #expect(merged.groups.map(\.label) == ["unit", "smoke"])
+    #expect(merged.groups.map(\.counts.total) == [2, 1])
+    #expect(merged.counts.total == 3)
+}
+
+@Test func unlabelledJUnitKeepsOneGroupAcrossFiles() throws {
+    let merged = TestResults(merging: [try fixture(), try fixture()])
+    #expect(merged.groups.count == 1)
+    #expect(merged.groups.first?.label == nil)
+    #expect(merged.groups.first?.counts == TestCounts(total: 10, failed: 4, skipped: 2))
+}

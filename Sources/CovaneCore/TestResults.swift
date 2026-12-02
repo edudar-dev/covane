@@ -3,6 +3,15 @@ import Foundation
 /// The test cases of one run, read from JUnit XML such as `swift test --xunit-output`
 /// writes. Values only; reading the files is the command's job.
 public struct TestResults: Sendable, Equatable {
+    public struct Group: Sendable, Equatable {
+        public let label: String?
+        public let cases: [TestCase]
+        public var counts: TestCounts { TestResults(cases: cases).counts }
+    }
+
+    /// Groups in first-seen order; unlabelled files share the nil-labelled group.
+    public let groups: [Group]
+
     public struct TestCase: Sendable, Equatable {
         /// The case's `classname`, or its suite's name when it has none.
         public let suite: String
@@ -31,7 +40,7 @@ public struct TestResults: Sendable, Equatable {
 
     /// - Throws: `TestResultsError` when the data isn't well-formed XML or its root is
     ///   neither `<testsuites>` nor `<testsuite>`.
-    public init(junitXML: Data) throws {
+    public init(junitXML: Data, label: String? = nil) throws {
         let reader = JUnitReader()
         let parser = XMLParser(data: junitXML)
         parser.delegate = reader
@@ -45,16 +54,27 @@ public struct TestResults: Sendable, Equatable {
                 line: parser.lineNumber, column: parser.columnNumber)
         }
         cases = reader.cases
+        groups = [Group(label: label, cases: reader.cases)]
     }
 
     public init(cases: [TestCase]) {
         self.cases = cases
+        groups = [Group(label: nil, cases: cases)]
     }
 
     /// The cases of several runs, such as the XCTest and Swift Testing files of one
     /// `swift test`, in the order given.
     public init(merging results: [TestResults]) {
         cases = results.flatMap(\.cases)
+        var merged: [Group] = []
+        for group in results.flatMap(\.groups) {
+            if let index = merged.firstIndex(where: { $0.label == group.label }) {
+                merged[index] = Group(label: group.label, cases: merged[index].cases + group.cases)
+            } else {
+                merged.append(group)
+            }
+        }
+        groups = merged
     }
 
     public var counts: TestCounts {

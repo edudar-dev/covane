@@ -50,9 +50,13 @@ public struct CoverageSite: Sendable {
                     relativePath: page.relativePath, lines: LineSummary(lines: lines),
                     branches: file.branchCount, conditions: file.conditionCount))
         }
+        let testGroups: [RunTotals.TestGroup]? =
+            if case .results(let results) = tests {
+                results.groups.map { RunTotals.TestGroup(label: $0.label, counts: $0.counts) }
+            } else { nil }
         let runTotals = RunTotals(
             commit: commit, subject: subject, date: date, tests: tests?.counts, files: totals,
-            hasTestsPage: hasTestsPage)
+            hasTestsPage: hasTestsPage, testGroups: testGroups)
         let previousRuns = publishedRuns.isEmpty ? baseline.map { [$0] } ?? [] : publishedRuns
         let trend = CoverageTrend(
             runs: previousRuns.filter {

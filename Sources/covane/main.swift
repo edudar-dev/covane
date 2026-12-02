@@ -108,9 +108,11 @@ func testRun(_ options: ReportOptions) throws -> TestRun? {
     guard !options.junitPaths.isEmpty else {
         return options.tests.map(TestRun.counts)
     }
-    let results = try options.junitPaths.map { path in
+    let results = try options.junitInputs.map { input in
+        let path = input.path
         do {
-            return try TestResults(junitXML: Data(contentsOf: URL(fileURLWithPath: path)))
+            return try TestResults(
+                junitXML: Data(contentsOf: URL(fileURLWithPath: path)), label: input.label)
         } catch let error as TestResultsError {
             fail("covane: \(path): \(error)", status: 1)
         }

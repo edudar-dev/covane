@@ -123,3 +123,14 @@ private let unavailableTotals = RunTotals(
 @Test func aRunWithCoverageCanBeComparedWith() throws {
     try totals().requireCoverage()
 }
+
+@Test func groupedTestCountsRoundTripWithoutChangingFormatVersion() throws {
+    let groups = [
+        RunTotals.TestGroup(label: "smoke", counts: TestCounts(total: 2, failed: 1, skipped: 0))
+    ]
+    let written = RunTotals(
+        commit: nil, date: buildDate, tests: groups[0].counts, files: [], testGroups: groups)
+    let read = try RunTotals(json: written.json())
+    #expect(read.testGroups == groups)
+    #expect(read.formatVersion == RunTotals.currentFormatVersion)
+}

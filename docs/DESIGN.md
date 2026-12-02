@@ -275,11 +275,16 @@ look below.
   a pin script each repository vendors (`covane.sh` and a lock file), which every
   adopter would copy and keep current.
 
-## D10: planned: named test groups
+## D10: named test groups
 
-- `--junit` takes an optional label (`--junit smoke=smoke.xml`); each label is a group on the
-  Tests tab with its own card, and a failed group fails the run's test status. An unlabelled
-  file is one group as today. Details and sequence: [report-design](plans/report-design.md).
+- `--junit` takes an optional label (`--junit smoke=smoke.xml`). The first `=` separates
+  label and path; either part must be nonempty. Files with the same label merge, in
+  first-seen group order; unlabelled files share one group. Flattened cases retain input
+  order, and the aggregate counts include every group.
+- `totals.json` adds optional `testGroups` (label and counts) without changing D5's
+  version. Older files and count-only runs have no group counts.
+- Planned: group cards and filters on Tests, with any failed group failing the run's test
+  status. Details and sequence: [report-design](plans/report-design.md).
 
 ## Backlog
 

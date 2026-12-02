@@ -40,6 +40,19 @@ public struct RunTotals: Sendable, Equatable, Codable {
         public let files: [File]
     }
 
+    public struct TestGroup: Sendable, Equatable, Codable {
+        public let label: String?
+        public let counts: TestCounts
+
+        public init(label: String?, counts: TestCounts) {
+            self.label = label
+            self.counts = counts
+        }
+    }
+
+    /// Counts by test group; absent in older version 1 files and count-only runs.
+    public let testGroups: [TestGroup]?
+
     /// The file name, beside `index.html`.
     public static let fileName = "totals.json"
     /// Raised when a field changes meaning or goes away; adding a field keeps it.
@@ -69,13 +82,15 @@ public struct RunTotals: Sendable, Equatable, Codable {
 
     public init(
         commit: String?, subject: String? = nil, date: Date, tests: TestCounts?,
-        files: [FileTotals], unavailable: String? = nil, hasTestsPage: Bool? = nil
+        files: [FileTotals], unavailable: String? = nil, hasTestsPage: Bool? = nil,
+        testGroups: [TestGroup]? = nil
     ) {
         let modules = ModuleTotals.grouping(files)
         self.formatVersion = Self.currentFormatVersion
         self.commit = commit
         self.subject = subject
         self.date = date
+        self.testGroups = testGroups
         self.tests = tests
         self.hasTestsPage = hasTestsPage
         self.lines = Lines(LineSummary(adding: files.map(\.lines)))

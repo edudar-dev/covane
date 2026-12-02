@@ -228,3 +228,18 @@ private let bothFiles = [
     let index = try #require(report.files.first { $0.path == IndexPage.sitePath })
     #expect(index.contents.contains(#"points="4.0,28.0 60.0,16.0 116.0,4.0"#))
 }
+
+@Test func totalsJSONKeepsNamedTestGroupCountsAndAggregateFailures() throws {
+    let passed = Data(#"<testsuite><testcase name="pass"/></testsuite>"#.utf8)
+    let failed = Data(#"<testsuite><testcase name="fail"><failure/></testcase></testsuite>"#.utf8)
+    let results = TestResults(merging: [
+        try TestResults(junitXML: passed, label: "unit"),
+        try TestResults(junitXML: failed, label: "smoke"),
+    ])
+    let report = try site(bothFiles, tests: .results(results))
+    let json = try #require(report.files.first { $0.path == RunTotals.fileName }?.contents)
+    let totals = try RunTotals(json: Data(json.utf8))
+    #expect(totals.testGroups?.map(\.label) == ["unit", "smoke"])
+    #expect(totals.testGroups?.map(\.counts.failed) == [0, 1])
+    #expect(totals.tests == TestCounts(total: 2, failed: 1, skipped: 0))
+}

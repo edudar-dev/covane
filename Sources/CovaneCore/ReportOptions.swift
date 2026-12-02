@@ -5,7 +5,7 @@ public struct ReportOptions: Sendable, Equatable {
                       --output <site folder> [--summary <summary.md>]
                       [--title <text>] [--commit <sha>] [--subject <text>]
                       [--baseline <totals.json> | --pages-branch <name>]
-                      [--junit <file>]... | [--tests <n> --failed <n> --skipped <n>]
+                      [--junit <[label=]file>]... | [--tests <n> --failed <n> --skipped <n>]
         """
 
     public let exportPath: String
@@ -24,8 +24,9 @@ public struct ReportOptions: Sendable, Equatable {
     /// The branch whose newest run with coverage is the baseline (D6); nil reads none.
     public let pagesBranch: String?
     public let tests: TestCounts?
-    /// JUnit XML files to read the test results from, in the order given.
-    public let junitPaths: [String]
+    /// JUnit XML paths in argument order, with optional labels removed.
+    public var junitPaths: [String] { junitInputs.map(\.path) }
+    public let junitInputs: [JUnitInput]
 
     /// - Throws: `ReportOptionsError` for an unknown option, an option without its
     ///   value, a missing required option, a count that isn't a whole number, or only
@@ -69,7 +70,7 @@ public struct ReportOptions: Sendable, Equatable {
         guard junitPaths.isEmpty || tests == nil else {
             throw ReportOptionsError.junitWithTestCounts
         }
-        self.junitPaths = junitPaths
+        self.junitInputs = try junitPaths.map(JUnitInput.init)
     }
 
     public static let defaultTitle = "Coverage"
@@ -100,6 +101,7 @@ public struct ReportOptions: Sendable, Equatable {
 }
 
 public enum ReportOptionsError: Error, Equatable {
+    case invalidJUnitInput(String)
     case unknownOption(String)
     case missingValue(option: String)
     case missingOption(String)
@@ -117,6 +119,7 @@ public enum ReportOptionsError: Error, Equatable {
 extension ReportOptionsError: CustomStringConvertible {
     public var description: String {
         switch self {
+        case .invalidJUnitInput(let value): "--junit needs a file or label=file, not \"\(value)\"."
         case .unknownOption(let option): "Unknown option \(option)."
         case .missingValue(let option): "\(option) needs a value."
         case .missingOption(let option): "\(option) is required."
@@ -174,5 +177,21 @@ extension CoverageExportError: CustomStringConvertible {
         case .unexpectedDataCount(let count):
             "Expected one export in the file, found \(count)."
         }
+    }
+}
+
+/// One JUnit file, optionally assigned to a named test group.
+public struct JUnitInput: Sendable, Equatable {
+    public let label: String?
+    public let path: String
+
+    /// - Throws: `ReportOptionsError.invalidJUnitInput` for an empty label or path.
+    public init(_ value: String) throws {
+        let parts = value.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
+        guard let file = parts.last, !file.isEmpty,
+            parts.count == 1 || !parts[0].isEmpty
+        else { throw ReportOptionsError.invalidJUnitInput(value) }
+        label = parts.count == 2 ? String(parts[0]) : nil
+        path = String(file)
     }
 }
