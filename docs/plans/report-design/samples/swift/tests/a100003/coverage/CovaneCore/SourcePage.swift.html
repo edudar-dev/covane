@@ -210,14 +210,14 @@
 <tr id="L192" class="covered"><td class="number"><a href="#L192">192</a></td><td class="count">161</td><td class="code"><code>        return #&quot;&lt;td class=&quot;count&quot;&gt;\#(shortened(count))&lt;/td&gt;&quot;#</code></td></tr>
 <tr id="L193" class="covered"><td class="number"><a href="#L193">193</a></td><td class="count">174</td><td class="code"><code>    }</code></td></tr>
 <tr id="L194" class="plain"><td class="number"><a href="#L194">194</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L195" class="covered"><td class="number"><a href="#L195">195</a></td><td class="count">160</td><td class="code"><code>    private static func shortened(_ count: UInt64) -&gt; String {</code></td></tr>
-<tr id="L196" class="covered"><td class="number"><a href="#L196">196</a></td><td class="count">160</td><td class="code"><code>        guard count &gt;= 10_000 else { return String(count) }</code></td></tr>
+<tr id="L195" class="covered"><td class="number"><a href="#L195">195</a></td><td class="count">161</td><td class="code"><code>    private static func shortened(_ count: UInt64) -&gt; String {</code></td></tr>
+<tr id="L196" class="covered"><td class="number"><a href="#L196">196</a></td><td class="count">161</td><td class="code"><code>        guard count &gt;= 10_000 else { return String(count) }</code></td></tr>
 <tr id="L197" class="covered"><td class="number"><a href="#L197">197</a></td><td class="count">6</td><td class="code"><code>        for (scale, unit) in [(1e9, &quot;G&quot;), (1e6, &quot;M&quot;), (1e3, &quot;k&quot;)] where Double(count) &gt;= scale {</code></td></tr>
 <tr id="L198" class="covered"><td class="number"><a href="#L198">198</a></td><td class="count">6</td><td class="code"><code>            let value = Double(count) / scale</code></td></tr>
 <tr id="L199" class="partly"><td class="number"><a href="#L199">199</a></td><td class="count">6</td><td class="code"><code>            return String(format: value &lt; 100 ? &quot;%.1f%@&quot; : <span class="unrun">&quot;%.0f%@&quot;</span>, value, unit)</code></td></tr>
 <tr id="L200" class="partly"><td class="number"><a href="#L200">200</a></td><td class="count">6</td><td class="code"><code>        }<span class="unrun"></span></code></td></tr>
 <tr id="L201" class="missed"><td class="number"><a href="#L201">201</a></td><td class="count">0</td><td class="code"><code>        return String(count)</code></td></tr>
-<tr id="L202" class="covered"><td class="number"><a href="#L202">202</a></td><td class="count">160</td><td class="code"><code>    }</code></td></tr>
+<tr id="L202" class="covered"><td class="number"><a href="#L202">202</a></td><td class="count">161</td><td class="code"><code>    }</code></td></tr>
 <tr id="L203" class="plain"><td class="number"><a href="#L203">203</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L204" class="plain"><td class="number"><a href="#L204">204</a></td><td class="count"></td><td class="code"><code>    /// llvm-cov's columns count UTF-8 bytes, so spans are cut in bytes, not characters.</code></td></tr>
 <tr id="L205" class="covered"><td class="number"><a href="#L205">205</a></td><td class="count">174</td><td class="code"><code>    private static func codeMarkup(_ line: Substring, missedSpans: [ColumnSpan]) -&gt; String {</code></td></tr>

@@ -4,8 +4,8 @@
   "formatVersion" : 1,
   "hasTestsPage" : true,
   "lines" : {
-    "covered" : 1583,
-    "total" : 1585
+    "covered" : 1574,
+    "total" : 1576
   },
   "modules" : [
     {
@@ -68,8 +68,8 @@
         },
         {
           "lines" : {
-            "covered" : 105,
-            "total" : 106
+            "covered" : 103,
+            "total" : 104
           },
           "path" : "CovaneCore/HistoryPage.swift"
         },
@@ -173,8 +173,8 @@
         },
         {
           "lines" : {
-            "covered" : 133,
-            "total" : 133
+            "covered" : 126,
+            "total" : 126
           },
           "path" : "CovaneCore/TestsPage.swift"
         },
@@ -201,8 +201,8 @@
         }
       ],
       "lines" : {
-        "covered" : 1583,
-        "total" : 1585
+        "covered" : 1574,
+        "total" : 1576
       },
       "name" : "CovaneCore"
     }

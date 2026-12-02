@@ -61,8 +61,6 @@ public struct HistoryPage: Sendable {
             <body class="history-page">
             <header class="page-header">
             \(header.html)
-            <p class="totals">\(groupingDigits(newestFirst.count)) \
-            \(newestFirst.count == 1 ? "commit" : "commits"), newest first</p>
             </header>
             <main>
             <section class="history-chart" aria-label="Coverage trend">

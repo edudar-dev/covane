@@ -63,7 +63,8 @@ look below.
   available: reports built with `--pages-branch` link to `../index.html`, the published
   history location (D9); standalone reports omit it. The current tab has a rounded
   background and `aria-current`. Source pages mark Coverage and show the file path.
-  Links are relative to the page's folder (D3).
+  Links are relative to the page's folder (D3). The Tests and History headers carry no
+  summary sentence: the test cards and the commit list already show those numbers.
 - **Index:** cards for line coverage (covered of total), missed lines and files. With
   a baseline, show the line percentage-point change, missed-line count change and
   number of new file paths. The line card includes a script-free SVG sparkline of
@@ -287,7 +288,7 @@ look below.
 - `totals.json` adds optional `testGroups` (label and counts) without changing D5's
   version. Older files and count-only runs have no group counts.
 - Tests shows a card per group and an all-groups total, failures before grouped suites,
-  and combined counts in the headline and job summary. Any failed group fails the run.
+  and combined counts in the All groups card and job summary. Any failed group fails the run.
 - Mutually exclusive group chips, a separate labelled failed-only checkbox and case/suite
   search progressively enhance the static results with a small inline script; without
   scripts every group remains readable.

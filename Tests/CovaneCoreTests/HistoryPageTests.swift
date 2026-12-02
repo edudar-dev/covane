@@ -169,3 +169,9 @@ func historyOnlyLinksTestsWhenTheNewestRunWroteATestsPage(hasTestsPage: Bool?) t
 @Test func unavailableChartMarksUseTheNeutralThemeColour() {
     #expect(SiteStylesheet.contents.contains(".trend-unavailable { fill: var(--muted); }"))
 }
+
+@Test func theHistoryHeaderOmitsTheCommitCountSummary() throws {
+    let html = try page(threeRuns)
+    #expect(!html.contains(#"<p class="totals">"#))
+    #expect(html.contains("<title>History · Kit</title>"))
+}

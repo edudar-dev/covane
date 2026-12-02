@@ -32,7 +32,6 @@ public struct TestsPage: Sendable {
         <body class="tests-page">
         <header class="page-header">
         \(SiteHeader(title: title, currentTab: .tests, hasTestsPage: true, rootPath: "", run: run).html)
-        \(headlineMarkup)
         </header>
         <main>
         \(results.cases.isEmpty ? "<p>No test results are available for this run.</p>" : "")
@@ -78,13 +77,6 @@ public struct TestsPage: Sendable {
                 return (group, index, testCase)
             }
         }
-    }
-
-    private var headlineMarkup: String {
-        let counts = results.counts
-        return #"<p class="totals">"#
-            + "\(counts.totalText): \(groupingDigits(counts.passed)) passed, "
-            + "\(groupingDigits(counts.failed)) failed, \(groupingDigits(counts.skipped)) skipped</p>"
     }
 
     /// Empty when nothing failed.

@@ -16,17 +16,18 @@ private func testCase(
 private let failing = testCase(
     "PathTests", "rejectsEmpty()", .failed(message: "Expected <a> & b", details: "Path.swift:12"))
 
-@Test func theHeadlineCountsEveryOutcome() {
+@Test func theCardsCountEveryOutcomeWithoutADuplicateHeaderSummary() {
     let html = page([
         testCase("PathTests", "joins()"), failing,
         testCase("FieldTests", "onLinux()", .skipped(message: "")),
     ])
 
-    #expect(html.contains("3 tests: 1 passed, 1 failed, 1 skipped"))
+    #expect(html.contains("1 passed · 1 failed · 1 skipped"))
+    #expect(!html.contains(#"<p class="totals">"#))
 }
 
-@Test func aSingleTestIsNotPlural() {
-    #expect(page([testCase("PathTests", "joins()")]).contains("1 test: 1 passed"))
+@Test func aSingleTestShowsItsOutcomeInTheCards() {
+    #expect(page([testCase("PathTests", "joins()")]).contains("1 passed · 0 failed · 0 skipped"))
 }
 
 @Test func theHeaderShowsBothTabsWithTestsSelected() {
@@ -95,7 +96,7 @@ private func groupedResults() throws -> TestResults {
     #expect(html.contains("<h2>unit &amp; fast</h2>"))
     #expect(html.contains("<h2>smoke</h2>"))
     #expect(html.contains("<h2>All groups</h2>"))
-    #expect(html.contains("2 tests: 1 passed, 1 failed, 0 skipped"))
+    #expect(html.contains("1 passed · 1 failed · 0 skipped"))
 }
 
 @Test func testFiltersIdentifyGroupsAndFailedCases() throws {
@@ -130,13 +131,13 @@ private func groupedResults() throws -> TestResults {
     #expect(markdown.contains("smoke: 0 passed, 1 failed, 0 skipped"))
 }
 
-@Test func matchingCasesInDifferentGroupsBothContributeToTheHeadline() throws {
+@Test func matchingCasesInDifferentGroupsBothContributeToTheTotalCard() throws {
     let xml = Data("<testsuite><testcase name=\"same\"/></testsuite>".utf8)
     let results = try TestResults(merging: [
         TestResults(junitXML: xml, label: "unit"), TestResults(junitXML: xml, label: "smoke"),
     ])
     let html = TestsPage(title: "Kit", results: results).html
-    #expect(html.contains("2 tests: 2 passed"))
+    #expect(html.contains("2 passed · 0 failed · 0 skipped"))
     #expect(results.groups.map(\.counts.total) == [1, 1])
 }
 
