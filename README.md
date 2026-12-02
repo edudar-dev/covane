@@ -374,6 +374,17 @@ uploads nothing, and `--build-only <folder>` only writes the wheel:
 packaging/pip/publish.py --from-release vX.Y.Z
 ```
 
+The release workflow can do this itself. Each channel's job runs only when its
+repository variable is `true`:
+
+- `PUBLISH_NPM`: after trusted publishing is set up on npmjs.com for this repository's
+  `release.yml`.
+- `PUBLISH_PYPI`: the same on pypi.org.
+- `PUBLISH_HOMEBREW`: after adding the secret `HOMEBREW_TAP_TOKEN`, a token that may
+  write to the tap's contents.
+
+Design: D11 in [docs/DESIGN.md](docs/DESIGN.md).
+
 ## License
 
 Apache 2.0; see [LICENSE](LICENSE).

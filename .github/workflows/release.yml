@@ -56,3 +56,64 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes \
             "build/release/covane-$version.artifactbundle.zip" \
             "build/release/covane-$version.artifactbundle.zip.sha256"
+
+  # The other channels (D11). Each runs only when its repository variable is "true", so
+  # a tag does not fail before that registry is set up. They need no macOS: they only
+  # repackage the release's assets.
+  publish-npm:
+    name: Publish to npm
+    needs: release
+    if: ${{ vars.PUBLISH_NPM == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Publish
+        run: packaging/publish.py --only npm --from-release "$GITHUB_REF_NAME"
+
+  publish-pypi:
+    name: Publish to PyPI
+    needs: release
+    if: ${{ vars.PUBLISH_PYPI == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # PyPI trusted publishing
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the wheel
+        run: packaging/pip/publish.py --from-release "$GITHUB_REF_NAME" --build-only wheels
+
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: wheels
+
+  publish-homebrew:
+    name: Publish to Homebrew
+    needs: release
+    if: ${{ vars.PUBLISH_HOMEBREW == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Publish
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          # Without a token the publisher would look for a `gh` sign-in instead.
+          [[ -n "$HOMEBREW_TAP_TOKEN" ]] || { echo "HOMEBREW_TAP_TOKEN is not set"; exit 1; }
+          packaging/publish.py --only homebrew --from-release "$GITHUB_REF_NAME"

@@ -367,6 +367,28 @@ look below.
   scripts every group remains readable.
   The controls share a row height and wrap at phone width.
 
+## D11: other channels repackage the GitHub release
+
+- A release's artifact bundle is the only source. `install.sh`, the npm package, the
+  PyPI wheel and the Homebrew formula are built from that download after its SHA-256
+  matches; none of them builds Covane. The release's assets and the setup Action (D9)
+  are unchanged.
+- macOS only, as one universal binary: one npm package, `@edudar.dev/covane`
+  (`"os": ["darwin"]`, a small launcher), one wheel, `covane`, tagged
+  `macosx_15_0_universal2`, and one formula in the tap `edudar/homebrew-covane`. No
+  Windows installer. Rejected: a package per platform, which has nothing to hold until
+  Linux builds exist (backlog).
+- The code is under `packaging/`: Python (standard library) and, for npm, Node. `npm`
+  and `twine` are needed only to publish; the Swift package gains no dependency.
+  `scripts/test-packaging.sh` runs the tests, in CI and before a release.
+- `packaging/publish.py` runs npm, PyPI and Homebrew in order and stops at the first
+  failure. After a release the workflow runs each channel as its own job, only when the
+  repository variable `PUBLISH_NPM`, `PUBLISH_PYPI` or `PUBLISH_HOMEBREW` is `true`.
+  npm and PyPI use trusted publishing, so no registry token is stored; the tap push
+  needs the `HOMEBREW_TAP_TOKEN` secret.
+- Without a `--version` option, packaging checks run `covane` with no arguments and
+  expect its usage and exit status 64.
+
 ## Backlog
 
 - Linux x86_64 and arm64 builds in the release's artifact bundle.
