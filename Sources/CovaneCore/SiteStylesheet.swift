@@ -174,11 +174,14 @@ public enum SiteStylesheet {
         .history .lines, .history .regions, .history .branches, .history .conditions { white-space: nowrap; }
         .history .unavailable { white-space: normal; }
         .history-chart { margin-bottom: 24px; }
-        /* The height matches the chart's viewBox, so only its width ever stretches. */
-        .history-chart .coverage-trend { width: 100%; max-width: none; height: 160px; }
+        /* The height matches the chart's viewBox, so only its width ever stretches. Visible
+           overflow keeps a grown dot whole on the outermost values and runs. */
+        .history-chart .coverage-trend { width: 100%; max-width: none; height: 160px; overflow: visible; }
         .history-chart polyline, .trend-dot { vector-effect: non-scaling-stroke; }
-        .trend-dot { fill: none; stroke-width: 5; stroke-linecap: round; }
+        .trend-dot { fill: none; stroke-width: 5; stroke-linecap: round; transition: stroke-width .12s; }
         .trend-dot.trend-unavailable { stroke: var(--muted); stroke-width: 7; }
+        .trend-dot:hover { stroke-width: 9; }
+        .trend-dot.trend-unavailable:hover { stroke-width: 11; }
         .trend-plot {
           display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 8px;
           padding-top: 8px; color: var(--muted); font: 11px var(--mono);
