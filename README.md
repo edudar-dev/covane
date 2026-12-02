@@ -336,6 +336,15 @@ Push a tag `vX.Y.Z` on `main`. The release workflow lints, tests, builds the bun
 with `scripts/package-release.sh X.Y.Z build/release` and publishes it with its
 SHA-256. The script runs locally too.
 
+After the release, write its formula to the Homebrew tap (`edudar/homebrew-covane`);
+`--dry-run` prints the formula instead:
+
+```bash
+packaging/homebrew/publish.py --from-release vX.Y.Z
+```
+
+It needs your `gh` sign-in, or a `HOMEBREW_TAP_TOKEN` that may write to the tap.
+
 ## License
 
 Apache 2.0; see [LICENSE](LICENSE).

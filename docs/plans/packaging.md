@@ -1,7 +1,7 @@
 # Plan: publish Covane through more channels
 
-Status: approved 2026-12-02; commit 1 done, commit 2 ready for review. Priority P2. Nothing is created or
-published.
+Status: approved 2026-12-02; commits 1–3 done. Priority P2.
+Nothing is created or published.
 
 ## Context
 
@@ -51,7 +51,8 @@ Each adds its own tests and, from the second on, one working channel.
 1. Shared release download and checksum check (`packaging/release_assets.py`), with
    tests against a local folder.
 2. `packaging/install/install.sh` and its smoke test; README.
-3. Homebrew formula template and publisher, with tests; README.
+3. Homebrew formula template and publisher, with tests; README (publishing only; the
+   `brew install` line follows the first publish, when the tap exists).
 4. npm package, staging, publisher and smoke test; README.
 5. Wheel builder, publisher and smoke test; README.
 6. `packaging/publish.py` and its tests.
