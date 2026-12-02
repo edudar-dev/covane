@@ -79,6 +79,7 @@ private let bothFiles = [
     let index = try #require(site.files.first { $0.path == "index.html" })
     #expect(index.contents.contains(#"<span class="change up">+50.0</span>"#))
     #expect(index.contents.contains(#"<span class="change new">new</span>"#))
+    #expect(site.jobSummary.contains("since the baseline."))
 }
 
 @Test func pagesShowTheSourceTextAndTheIndexListsEveryModule() throws {

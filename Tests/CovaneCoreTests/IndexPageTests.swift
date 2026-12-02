@@ -213,3 +213,40 @@ private let baselineRun = RunTotals(
     #expect(!html.contains("change"))
     #expect(!html.contains("has-baseline"))
 }
+
+@Test func withABaselineTheHeadlineShowsTheTotalChangeAfterThePercentage() {
+    let html = IndexPage(
+        title: "Coverage", files: sampleFiles, tests: nil, commit: nil, baseline: baselineRun
+    ).html
+
+    #expect(
+        html.contains(
+            #"<span class="percent medium">76.4%</span> "#
+                + #"<span class="change up">+16.4</span> 107 of 140 lines"#))
+}
+
+@Test func withoutABaselineTheHeadlineHasNoChange() {
+    let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil).html
+
+    #expect(html.contains(#"<span class="percent medium">76.4%</span> 107 of 140 lines"#))
+}
+
+@Test func withABaselineTheJobSummaryShowsTheTotalChange() {
+    let markdown = JobSummary(
+        files: sampleFiles, tests: nil, commit: nil, baseline: baselineRun
+    ).markdown
+
+    #expect(
+        markdown.contains("Line coverage: **76.4%** (107 of 140 lines), +16.4 since the baseline."))
+}
+
+@Test func withABaselineTheJobSummaryTableGetsAChangeColumn() {
+    let markdown = JobSummary(
+        files: sampleFiles, tests: nil, commit: nil, baseline: baselineRun
+    ).markdown
+
+    #expect(markdown.contains("| Module | Line coverage | Change | Missed | Lines |"))
+    #expect(markdown.contains("| --- | ---: | ---: | ---: | ---: |"))
+    #expect(markdown.contains("| App | 70.0% | +10.0 | 30 | 100 |"))
+    #expect(markdown.contains("| Core | 92.5% | new | 3 | 40 |"))
+}

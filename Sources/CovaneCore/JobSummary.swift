@@ -4,8 +4,14 @@ public struct JobSummary: Sendable {
     private let modules: [ModuleTotals]
     private let tests: TestCounts?
     private let commit: String?
+    private let comparison: BaselineComparison?
 
-    public init(files: [FileTotals], tests: TestCounts?, commit: String?) {
+    /// - Parameter baseline: an earlier run to compare with; with it, the total line and
+    ///   the module table show the change since then.
+    public init(
+        files: [FileTotals], tests: TestCounts?, commit: String?, baseline: RunTotals? = nil
+    ) {
+        self.comparison = baseline.map(BaselineComparison.init)
         self.modules = ModuleTotals.grouping(files)
         self.tests = tests
         self.commit = commit
@@ -20,17 +26,26 @@ public struct JobSummary: Sendable {
                     + "\(groupingDigits(tests.failed)) failed, \(groupingDigits(tests.skipped)) skipped."
             )
         }
+        let totalChange =
+            comparison.map { ", \($0.changeOfTotal(now: total).text) since the baseline" } ?? ""
         lines.append(
             "Line coverage: **\(total.percentText)** "
-                + "(\(groupingDigits(total.covered)) of \(groupingDigits(total.count)) lines).")
+                + "(\(groupingDigits(total.covered)) of \(groupingDigits(total.count)) lines)"
+                + totalChange + ".")
         lines += [
-            "", "| Module | Line coverage | Missed | Lines |", "| --- | ---: | ---: | ---: |",
+            "",
+            "| Module | Line coverage |\(comparison == nil ? "" : " Change |") Missed | Lines |",
+            comparison == nil
+                ? "| --- | ---: | ---: | ---: |" : "| --- | ---: | ---: | ---: | ---: |",
         ]
         for module in modules {
             let missed = module.lines.count - module.lines.covered
+            let changeCell =
+                comparison.map { " \($0.change(ofModule: module.name, now: module.lines).text) |" }
+                ?? ""
             lines.append(
-                "| \(module.name) | \(module.lines.percentText) | \(groupingDigits(missed)) "
-                    + "| \(groupingDigits(module.lines.count)) |")
+                "| \(module.name) | \(module.lines.percentText) |\(changeCell) "
+                    + "\(groupingDigits(missed)) | \(groupingDigits(module.lines.count)) |")
         }
         return lines.joined(separator: "\n") + "\n"
     }

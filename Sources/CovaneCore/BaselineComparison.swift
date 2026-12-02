@@ -32,13 +32,20 @@ enum LineChange: Equatable {
 
 /// The current run's modules and files set against an earlier run's `totals.json`.
 struct BaselineComparison {
+    private let total: RunTotals.Lines
     private let modules: [String: RunTotals.Lines]
     private let files: [String: RunTotals.Lines]
 
     init(baseline: RunTotals) {
+        total = baseline.lines
         modules = Dictionary(uniqueKeysWithValues: baseline.modules.map { ($0.name, $0.lines) })
         files = Dictionary(
             uniqueKeysWithValues: baseline.modules.flatMap(\.files).map { ($0.path, $0.lines) })
+    }
+
+    /// The whole run's line coverage, which the baseline always has, so never `.new`.
+    func changeOfTotal(now: LineSummary) -> LineChange {
+        Self.change(from: total, to: now)
     }
 
     func change(ofModule name: String, now: LineSummary) -> LineChange {

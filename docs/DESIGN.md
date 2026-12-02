@@ -110,8 +110,10 @@ look below.
 - A baseline that can't be read, isn't a `totals.json` or has another `formatVersion`
   stops the command with a message and status 1; a report without the deltas the caller
   asked for would mislead.
-- Not done yet: the headline and the Markdown summary don't show changes
-  (`docs/plans/report-history.md`, step 4).
+- The headline shows the whole run's change right after the percentage, in the same
+  style. The Markdown summary's total line ends `, +0.4 since the baseline`, and its
+  module table gets a Change column in the same text. The baseline's total always
+  exists, so the total's change is never `new`.
 
 ## Backlog
 

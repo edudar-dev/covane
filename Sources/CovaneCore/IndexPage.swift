@@ -71,8 +71,11 @@ public struct IndexPage: Sendable {
 
     private var headlineMarkup: String {
         let total = LineSummary(adding: modules.map(\.lines))
+        let totalChange =
+            comparison.map { Self.changeSpan($0.changeOfTotal(now: total)) + " " } ?? ""
         var parts = [
             #"<span class="percent \#(total.tier.rawValue)">\#(total.percentText)</span> "#
+                + totalChange
                 + "\(groupingDigits(total.covered)) of \(groupingDigits(total.count)) lines"
         ]
         if let tests {
@@ -168,10 +171,13 @@ public struct IndexPage: Sendable {
             + #" data-missed="\#(lines.count - lines.covered)" data-lines="\#(lines.count)""#
     }
 
+    private static func changeSpan(_ change: LineChange) -> String {
+        #"<span class="change \#(change.styleName)">\#(change.text)</span>"#
+    }
+
     private static func cells(name: String, lines: LineSummary, change: LineChange?) -> String {
         let tier = lines.tier.rawValue
-        let changeCell =
-            change.map { #"<span class="change \#($0.styleName)">\#($0.text)</span>"# } ?? ""
+        let changeCell = change.map(changeSpan) ?? ""
         return #"<span class="name">\#(escapingHTML(name))</span>"#
             + #"<span class="bar"><span class="fill \#(tier)" style="width: \#(lines.percentText)"></span></span>"#
             + #"<span class="percent \#(tier)">\#(lines.percentText)</span>"# + changeCell

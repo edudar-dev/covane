@@ -19,7 +19,7 @@ public struct CoverageSite: Sendable {
     ///   - title: the site's name, shown as given in the index heading and page titles.
     ///   - tests: the run's tests; with results, the site gets `tests.html` too.
     ///   - date: when the report was built; recorded in `totals.json`.
-    ///   - baseline: an earlier run's totals; the index then shows each change.
+    ///   - baseline: an earlier run's totals; the index and the job summary then show each change.
     ///   - readSource: the text of the source file at an absolute path, as it was when
     ///     the tests ran.
     /// - Throws: `CoverageSiteError` when a file lies outside `sourcesRoot` or is shorter
@@ -63,7 +63,10 @@ public struct CoverageSite: Sendable {
                     contents: TestsPage(title: title, results: results).html))
         }
         self.files = files
-        self.jobSummary = JobSummary(files: totals, tests: tests?.counts, commit: commit).markdown
+        self.jobSummary =
+            JobSummary(
+                files: totals, tests: tests?.counts, commit: commit, baseline: baseline
+            ).markdown
     }
 
     private static func sourcePage(

@@ -75,8 +75,8 @@ Options:
 - `--commit <sha>`: show the commit in the headline.
 - `--baseline <totals.json>`: the `totals.json` of an earlier run. The coverage table
   gets a Change column (percentage points per module and file, `new` for files the
-  earlier run lacked). The command fails if the file can't be read or isn't a version
-  this Covane reads.
+  earlier run lacked); the headline and the Markdown summary show the total's change.
+  The command fails if the file can't be read or isn't a version this Covane reads.
 - `--junit <file>`: JUnit XML test results, as many as the run wrote. Covane writes
   `tests.html` from them, with failures first and every suite folding out its cases,
   and the headline shows the counts and links it. `swift test --xunit-output x.xml`
