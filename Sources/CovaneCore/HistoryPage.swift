@@ -70,7 +70,7 @@ public struct HistoryPage: Sendable {
             \(Self.legendMarkup(columns))
             </section>
             <table class="history">
-            <thead><tr><th>Commit</th><th>Message</th><th>Lines</th>\(regions ? #"<th class="regions">Regions</th>"# : "")\(branches ? "<th>Branches</th>" : "")\(conditions ? "<th>Conditions</th>" : "")<th class="date">Date</th></tr></thead>
+            <thead><tr><th>Commit</th><th>Message</th><th>Lines</th>\(regions ? #"<th class="regions">Regions</th>"# : "")\(branches ? #"<th class="branches">Branches</th>"# : "")\(conditions ? #"<th class="conditions">Conditions</th>"# : "")<th class="date">Date</th></tr></thead>
             <tbody>
             \(rows(columns))
             </tbody>

@@ -125,8 +125,8 @@ private let threeRuns = [
 @Test func historyComparesCoverageWithThePreviousAvailableRun() throws {
     let html = try page([run("old", daysAgo: 1, covered: 7), run("new", covered: 9)])
     #expect(html.contains(#"<span class="change up">+20.0</span>"#))
-    #expect(!html.contains("<th>Branches</th>"))
-    #expect(!html.contains("<th>Conditions</th>"))
+    #expect(!html.contains(">Branches</th>"))
+    #expect(!html.contains(">Conditions</th>"))
 }
 
 @Test func historyShowsRecordedBranchAndConditionColumns() throws {
@@ -139,8 +139,9 @@ private let threeRuns = [
                 conditions: CoverageCount(total: 2, covered: 1))
         ])
     let html = try page([HistoryRun(folder: "abc1234", totals: totals)])
-    #expect(html.contains("<th>Branches</th>"))
-    #expect(html.contains("<th>Conditions</th>"))
+    // Classed like their cells, so the stylesheet hides both together.
+    #expect(html.contains(#"<th class="branches">Branches</th>"#))
+    #expect(html.contains(#"<th class="conditions">Conditions</th>"#))
     #expect(html.contains("75.0%"))
     #expect(html.contains("50.0%"))
 }
