@@ -150,3 +150,29 @@ private let overallBar =
     #expect(!html.contains("Overall"))
     #expect(!html.contains("data-overall"))
 }
+
+private let groupHeadings =
+    #"<div class="row groups" data-needs-script hidden><span class="name"></span><span class="bar"></span><span class="group">Lines</span><span class="group regions">Regions</span>"#
+
+@Test func linesAndRegionsHeadTheirColumnsAsGroups() {
+    #expect(index([file("Kit/A.swift", regions: covered)]).contains(groupHeadings + "</div>"))
+}
+
+@Test func theGroupHeadingsLeaveRoomForTheOtherMetrics() {
+    let html = index([file("Kit/A.swift", regions: covered, branches: covered)])
+    #expect(html.contains(groupHeadings + #"<span class="branches"></span></div>"#))
+}
+
+@Test func eachGroupsShareColumnIsHeadedCover() {
+    let html = index([file("Kit/A.swift", regions: covered)])
+    #expect(html.contains(#"data-sort="percent" data-first="ascending">Cover</button>"#))
+    #expect(
+        html.contains(
+            #"class="regions" data-sort="regionPercent" data-first="ascending">Cover</button>"#))
+}
+
+@Test func aReportWithoutRegionsHasNoGroupHeadings() {
+    let html = index([file("Kit/A.swift", regions: nil)])
+    #expect(!html.contains("row groups"))
+    #expect(html.contains(#"data-sort="percent" data-first="ascending">Lines</button>"#))
+}

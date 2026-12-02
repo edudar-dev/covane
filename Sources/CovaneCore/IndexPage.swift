@@ -59,9 +59,9 @@ public struct IndexPage: Sendable {
         <div class="toolbar" data-needs-script hidden>
         <input id="filter" type="search" placeholder="Filter files" aria-label="Filter files">
         </div>
-        <div class="row columns" data-needs-script hidden>\
+        \(groupHeadings)<div class="row columns" data-needs-script hidden>\
         <button type="button" data-sort="name" data-first="ascending">File</button>\(barHeading)\
-        <button type="button" data-sort="percent" data-first="ascending">Lines</button>\
+        <button type="button" data-sort="percent" data-first="ascending">\(lineShareTitle)</button>\
         <button type="button" data-sort="missed" data-first="descending">Missed</button>\
         \(comparison == nil ? "" : Self.sortButton("change", title: "Change", cell: "change"))\
         \(regionHeadings)\
@@ -87,12 +87,27 @@ public struct IndexPage: Sendable {
             : #"<span class="bar"></span>"#
     }
 
+    /// The row over the column headings that says which columns are lines' and which
+    /// regions'. Lines alone need none.
+    private var groupHeadings: String {
+        guard hasRegions else { return "" }
+        return #"<div class="row groups" data-needs-script hidden><span class="name"></span>"#
+            + #"<span class="bar"></span><span class="group">Lines</span>"#
+            + #"<span class="group regions">Regions</span>"#
+            + (hasBranches ? #"<span class="branches"></span>"# : "")
+            + (hasConditions ? #"<span class="conditions"></span>"# : "")
+            + "</div>\n"
+    }
+
+    /// Under a Lines group heading the share column needs no metric of its own.
+    private var lineShareTitle: String { hasRegions ? "Cover" : "Lines" }
+
     private var regionHeadings: String {
         guard hasRegions else { return "" }
         let change =
             comparison == nil
             ? "" : Self.sortButton("regionChange", title: "Change", cell: "regions-change")
-        return Self.sortButton("regionPercent", title: "Regions", cell: "regions")
+        return Self.sortButton("regionPercent", title: "Cover", cell: "regions")
             + #"<button type="button" class="regions-missed" data-sort="regionMissed" data-first="descending">Missed</button>"#
             + change
     }

@@ -142,6 +142,13 @@ public enum SiteStylesheet {
         .columns button[data-sort="name"] { justify-self: start; }
         .columns button[data-direction="ascending"]::after { content: " ↑"; }
         .columns button[data-direction="descending"]::after { content: " ↓"; }
+        .groups { padding-bottom: 0; color: var(--muted); font-size: 12px; }
+        .groups .bar { background: none; }
+        /* A group heads its metric's share and missed columns, and the change with a baseline. */
+        .row .group { grid-column: span 2; border-bottom: 1px solid var(--line); }
+        /* Specific enough to beat the right alignment of the cells below it. */
+        .groups > .group:not(.bar) { text-align: center; }
+        .has-baseline .row .group { grid-column: span 3; }
         .module { border-bottom: 1px solid var(--line); }
         .module > summary { cursor: pointer; list-style: none; font-weight: 600; }
         .module > summary::-webkit-details-marker, .suite > summary::-webkit-details-marker {
@@ -301,6 +308,8 @@ public enum SiteStylesheet {
           }
           .has-regions.has-branches .row .missed, .has-regions.has-branches .row .regions-missed,
           .has-regions.has-branches .columns [data-sort="missed"] { display: none; }
+          .has-regions.has-branches .row .group { grid-column: span 1; }
+          .has-regions.has-branches.has-baseline .row .group { grid-column: span 2; }
         }
         /* Phones retain file names, line coverage and the optional change. */
         @media (max-width: 560px) {
@@ -313,6 +322,8 @@ public enum SiteStylesheet {
           .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; padding: 8px; }
           .has-baseline .row { grid-template-columns: minmax(0, 1fr) 64px 48px; }
           .row .bar, .row .missed, .columns [data-sort="missed"], .row .regions, .row .regions-missed, .row .regions-change, .row .branches, .row .conditions { display: none; }
+          .row .group { grid-column: span 1; }
+          .has-baseline .row .group { grid-column: span 2; }
           .history .date, .history .regions, .history .branches, .history .conditions { display: none; }
           .trend-plot { font-size: 10px; }
           .trend-dot { stroke-width: 3.5; }

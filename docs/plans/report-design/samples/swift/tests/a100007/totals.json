@@ -4,8 +4,8 @@
   "formatVersion" : 1,
   "hasTestsPage" : true,
   "lines" : {
-    "covered" : 1427,
-    "total" : 1428
+    "covered" : 1437,
+    "total" : 1438
   },
   "modules" : [
     {
@@ -111,13 +111,13 @@
         },
         {
           "lines" : {
-            "covered" : 249,
-            "total" : 249
+            "covered" : 259,
+            "total" : 259
           },
           "path" : "CovaneCore/IndexPage.swift",
           "regions" : {
-            "covered" : 104,
-            "total" : 104
+            "covered" : 113,
+            "total" : 114
           }
         },
         {
@@ -243,19 +243,19 @@
         }
       ],
       "lines" : {
-        "covered" : 1427,
-        "total" : 1428
+        "covered" : 1437,
+        "total" : 1438
       },
       "name" : "CovaneCore",
       "regions" : {
-        "covered" : 729,
-        "total" : 737
+        "covered" : 738,
+        "total" : 747
       }
     }
   ],
   "regions" : {
-    "covered" : 729,
-    "total" : 737
+    "covered" : 738,
+    "total" : 747
   },
   "subject" : "Publish runs to a branch",
   "testGroups" : [

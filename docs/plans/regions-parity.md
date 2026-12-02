@@ -78,7 +78,7 @@ File          Overall     Lines            Regions
   BaselineComparison, IndexPage; DESIGN.md D4 and D6; README.
 - [x] 2. Make the row bar show the overall state, sortable, with its tooltip.
   ReportTotals, IndexPage; D4; README.
-- [ ] 3. Group the index columns under Lines and Regions, at all three widths.
+- [x] 3. Group the index columns under Lines and Regions, at all three widths.
   IndexPage, SiteStylesheet; D4.
 - [ ] 4. Add the compact view and make it the phone layout. IndexPage, SiteStylesheet;
   D4; README.
