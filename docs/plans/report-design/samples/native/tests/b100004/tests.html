@@ -14,7 +14,7 @@
 </header>
 <main>
 <p>No test results are available for this run.</p>
-<div class="cards test-cards"><section class="card"><h2>All groups</h2><p class="value change up">0</p><p class="detail">0 passed · 0 failed · 0 skipped</p></section></div><div class="test-filters" hidden><button type="button" data-group-filter="all" aria-pressed="true">All</button><button type="button" id="failed-only" aria-pressed="false">Failed only</button><input id="test-search" type="search" placeholder="Filter tests" aria-label="Filter tests"></div>
+<div class="cards test-cards"><section class="card"><h2>All groups</h2><p class="value change up">0</p><p class="detail">0 passed · 0 failed · 0 skipped</p></section></div><div class="test-filters" hidden><button type="button" data-group-filter="all" aria-pressed="true">All</button><label class="failed-only"><input type="checkbox" id="failed-only"> Failed only</label><input id="test-search" type="search" placeholder="Filter tests" aria-label="Filter tests"></div>
 </main>
 <script>(() => {
   const controls = document.querySelector('.test-filters');
@@ -25,7 +25,7 @@
   let selected = 'all';
   const apply = () => {
     const query = search.value.trim().toLocaleLowerCase();
-    const failuresOnly = failed.getAttribute('aria-pressed') === 'true';
+    const failuresOnly = failed.checked;
     document.querySelectorAll('[data-test-group]').forEach(section => {
       const groupMatches = selected === 'all' || section.dataset.testGroup === selected;
       if (section.classList.contains('test-group')) {
@@ -52,10 +52,7 @@
     buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
     apply();
   }));
-  failed.addEventListener('click', () => {
-    failed.setAttribute('aria-pressed', String(failed.getAttribute('aria-pressed') !== 'true'));
-    apply();
-  });
+  failed.addEventListener('change', apply);
   search.addEventListener('input', apply);
 })();</script>
 </body>

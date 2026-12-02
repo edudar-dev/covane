@@ -43,13 +43,13 @@
 <tr id="L25" class="plain"><td class="number"><a href="#L25">25</a></td><td class="count"></td><td class="code"><code>    ///   - runs: in any order; each run's report is `&lt;folder&gt;/index.html` beside the page.</code></td></tr>
 <tr id="L26" class="plain"><td class="number"><a href="#L26">26</a></td><td class="count"></td><td class="code"><code>    /// - Throws: `HistoryPageError.noRuns` when `runs` is empty, since there is nothing</code></td></tr>
 <tr id="L27" class="plain"><td class="number"><a href="#L27">27</a></td><td class="count"></td><td class="code"><code>    ///   to display.</code></td></tr>
-<tr id="L28" class="covered"><td class="number"><a href="#L28">28</a></td><td class="count">16</td><td class="code"><code>    public init(title: String, runs: [HistoryRun]) throws {</code></td></tr>
-<tr id="L29" class="covered"><td class="number"><a href="#L29">29</a></td><td class="count">16</td><td class="code"><code>        guard !runs.isEmpty else { throw HistoryPageError.noRuns }</code></td></tr>
-<tr id="L30" class="covered"><td class="number"><a href="#L30">30</a></td><td class="count">15</td><td class="code"><code>        self.title = title</code></td></tr>
+<tr id="L28" class="covered"><td class="number"><a href="#L28">28</a></td><td class="count">15</td><td class="code"><code>    public init(title: String, runs: [HistoryRun]) throws {</code></td></tr>
+<tr id="L29" class="covered"><td class="number"><a href="#L29">29</a></td><td class="count">15</td><td class="code"><code>        guard !runs.isEmpty else { throw HistoryPageError.noRuns }</code></td></tr>
+<tr id="L30" class="covered"><td class="number"><a href="#L30">30</a></td><td class="count">14</td><td class="code"><code>        self.title = title</code></td></tr>
 <tr id="L31" class="covered"><td class="number"><a href="#L31">31</a></td><td class="count">20</td><td class="code"><code>        self.newestFirst = runs.sorted {</code></td></tr>
 <tr id="L32" class="covered"><td class="number"><a href="#L32">32</a></td><td class="count">20</td><td class="code"><code>            ($0.totals.date, $1.folder) &gt; ($1.totals.date, $0.folder)</code></td></tr>
 <tr id="L33" class="covered"><td class="number"><a href="#L33">33</a></td><td class="count">20</td><td class="code"><code>        }</code></td></tr>
-<tr id="L34" class="covered"><td class="number"><a href="#L34">34</a></td><td class="count">15</td><td class="code"><code>    }</code></td></tr>
+<tr id="L34" class="covered"><td class="number"><a href="#L34">34</a></td><td class="count">14</td><td class="code"><code>    }</code></td></tr>
 <tr id="L35" class="plain"><td class="number"><a href="#L35">35</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L36" class="plain"><td class="number"><a href="#L36">36</a></td><td class="count"></td><td class="code"><code>    private let title: String</code></td></tr>
 <tr id="L37" class="plain"><td class="number"><a href="#L37">37</a></td><td class="count"></td><td class="code"><code>    private let newestFirst: [HistoryRun]</code></td></tr>
@@ -63,9 +63,9 @@
 <tr id="L45" class="covered"><td class="number"><a href="#L45">45</a></td><td class="count">15</td><td class="code"><code>            title: title, currentTab: .history, hasTestsPage: latest.totals.hasTestsPage == true,</code></td></tr>
 <tr id="L46" class="covered"><td class="number"><a href="#L46">46</a></td><td class="count">15</td><td class="code"><code>            rootPath: String(Self.reportLink(latest).dropLast(IndexPage.sitePath.count)),</code></td></tr>
 <tr id="L47" class="covered"><td class="number"><a href="#L47">47</a></td><td class="count">15</td><td class="code"><code>            run: ReportHeader(historyPath: &quot;../index.html&quot;))</code></td></tr>
-<tr id="L48" class="covered"><td class="number"><a href="#L48">48</a></td><td class="count">28</td><td class="code"><code>        let branches = newestFirst.contains { $0.totals.branches != nil }</code></td></tr>
+<tr id="L48" class="covered"><td class="number"><a href="#L48">48</a></td><td class="count">27</td><td class="code"><code>        let branches = newestFirst.contains { $0.totals.branches != nil }</code></td></tr>
 <tr id="L49" class="covered"><td class="number"><a href="#L49">49</a></td><td class="count">28</td><td class="code"><code>        let conditions = newestFirst.contains { $0.totals.conditions != nil }</code></td></tr>
-<tr id="L50" class="covered"><td class="number"><a href="#L50">50</a></td><td class="count">28</td><td class="code"><code>        let trend = CoverageTrend(runs: newestFirst.map(\.totals))</code></td></tr>
+<tr id="L50" class="covered"><td class="number"><a href="#L50">50</a></td><td class="count">27</td><td class="code"><code>        let trend = CoverageTrend(runs: newestFirst.map(\.totals))</code></td></tr>
 <tr id="L51" class="covered"><td class="number"><a href="#L51">51</a></td><td class="count">15</td><td class="code"><code>        return</code></td></tr>
 <tr id="L52" class="covered"><td class="number"><a href="#L52">52</a></td><td class="count">15</td><td class="code"><code>            &quot;&quot;&quot;</code></td></tr>
 <tr id="L53" class="covered"><td class="number"><a href="#L53">53</a></td><td class="count">15</td><td class="code"><code>            &lt;!doctype html&gt;</code></td></tr>

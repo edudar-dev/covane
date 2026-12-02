@@ -66,7 +66,7 @@ public struct TestsPage: Sendable {
         return
             #"<div class="test-filters" hidden><button type="button" data-group-filter="all" aria-pressed="true">All</button>"#
             + groups
-            + #"<button type="button" id="failed-only" aria-pressed="false">Failed only</button>"#
+            + #"<label class="failed-only"><input type="checkbox" id="failed-only"> Failed only</label>"#
             + #"<input id="test-search" type="search" placeholder="Filter tests" aria-label="Filter tests"></div>"#
     }
 
@@ -174,7 +174,7 @@ public struct TestsPage: Sendable {
           let selected = 'all';
           const apply = () => {
             const query = search.value.trim().toLocaleLowerCase();
-            const failuresOnly = failed.getAttribute('aria-pressed') === 'true';
+            const failuresOnly = failed.checked;
             document.querySelectorAll('[data-test-group]').forEach(section => {
               const groupMatches = selected === 'all' || section.dataset.testGroup === selected;
               if (section.classList.contains('test-group')) {
@@ -201,10 +201,7 @@ public struct TestsPage: Sendable {
             buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
             apply();
           }));
-          failed.addEventListener('click', () => {
-            failed.setAttribute('aria-pressed', String(failed.getAttribute('aria-pressed') !== 'true'));
-            apply();
-          });
+          failed.addEventListener('change', apply);
           search.addEventListener('input', apply);
         })();
         """

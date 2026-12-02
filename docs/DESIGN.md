@@ -288,8 +288,9 @@ look below.
   version. Older files and count-only runs have no group counts.
 - Tests shows a card per group and an all-groups total, failures before grouped suites,
   and combined counts in the headline and job summary. Any failed group fails the run.
-- Group chips, a failed-only toggle and case/suite search progressively enhance the static
-  results with a small inline script; without scripts every group remains readable.
+- Mutually exclusive group chips, a separate labelled failed-only checkbox and case/suite
+  search progressively enhance the static results with a small inline script; without
+  scripts every group remains readable.
   The controls share a row height and wrap at phone width.
 
 ## Backlog

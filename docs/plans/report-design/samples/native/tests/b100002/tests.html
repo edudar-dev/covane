@@ -14,7 +14,7 @@
 </header>
 <main>
 
-<div class="cards test-cards"><section class="card"><h2>unit</h2><p class="value change up">12</p><p class="detail">12 passed · 0 failed · 0 skipped</p></section><section class="card"><h2>smoke</h2><p class="value change up">3</p><p class="detail">3 passed · 0 failed · 0 skipped</p></section><section class="card"><h2>e2e</h2><p class="value change down">2</p><p class="detail">1 passed · 1 failed · 0 skipped</p></section><section class="card"><h2>All groups</h2><p class="value change down">17</p><p class="detail">16 passed · 1 failed · 0 skipped</p></section></div><div class="test-filters" hidden><button type="button" data-group-filter="all" aria-pressed="true">All</button><button type="button" data-group-filter="0" aria-pressed="false">unit</button><button type="button" data-group-filter="1" aria-pressed="false">smoke</button><button type="button" data-group-filter="2" aria-pressed="false">e2e</button><button type="button" id="failed-only" aria-pressed="false">Failed only</button><input id="test-search" type="search" placeholder="Filter tests" aria-label="Filter tests"></div><section class="failures"><h2>Failures</h2><div data-test-group="2" data-outcome="failed"><article class="failure" id="failure-16"><h3>E2EChecks · e2eScenario2</h3><p>Expected report link</p><pre>Expected Coverage link after publish.
+<div class="cards test-cards"><section class="card"><h2>unit</h2><p class="value change up">12</p><p class="detail">12 passed · 0 failed · 0 skipped</p></section><section class="card"><h2>smoke</h2><p class="value change up">3</p><p class="detail">3 passed · 0 failed · 0 skipped</p></section><section class="card"><h2>e2e</h2><p class="value change down">2</p><p class="detail">1 passed · 1 failed · 0 skipped</p></section><section class="card"><h2>All groups</h2><p class="value change down">17</p><p class="detail">16 passed · 1 failed · 0 skipped</p></section></div><div class="test-filters" hidden><button type="button" data-group-filter="all" aria-pressed="true">All</button><button type="button" data-group-filter="0" aria-pressed="false">unit</button><button type="button" data-group-filter="1" aria-pressed="false">smoke</button><button type="button" data-group-filter="2" aria-pressed="false">e2e</button><label class="failed-only"><input type="checkbox" id="failed-only"> Failed only</label><input id="test-search" type="search" placeholder="Filter tests" aria-label="Filter tests"></div><section class="failures"><h2>Failures</h2><div data-test-group="2" data-outcome="failed"><article class="failure" id="failure-16"><h3>E2EChecks · e2eScenario2</h3><p>Expected report link</p><pre>Expected Coverage link after publish.
 Found: empty page.</pre></article></div></section>
 <section class="test-group" data-test-group="0"><h2>unit</h2><details class="suite"><summary>UnitChecks <span class="count">12</span></summary><ul><li class="passed">unitScenario1 <span class="time">25 ms</span></li><li class="passed">unitScenario2 <span class="time">25 ms</span></li><li class="passed">unitScenario3 <span class="time">25 ms</span></li><li class="passed">unitScenario4 <span class="time">25 ms</span></li><li class="passed">unitScenario5 <span class="time">25 ms</span></li><li class="passed">unitScenario6 <span class="time">25 ms</span></li><li class="passed">unitScenario7 <span class="time">25 ms</span></li><li class="passed">unitScenario8 <span class="time">25 ms</span></li><li class="passed">unitScenario9 <span class="time">25 ms</span></li><li class="passed">unitScenario10 <span class="time">25 ms</span></li><li class="passed">unitScenario11 <span class="time">25 ms</span></li><li class="passed">unitScenario12 <span class="time">25 ms</span></li></ul></details></section>
 <section class="test-group" data-test-group="1"><h2>smoke</h2><details class="suite"><summary>SmokeChecks <span class="count">3</span></summary><ul><li class="passed">smokeScenario1 <span class="time">25 ms</span></li><li class="passed">smokeScenario2 <span class="time">25 ms</span></li><li class="passed">smokeScenario3 <span class="time">25 ms</span></li></ul></details></section>
@@ -29,7 +29,7 @@ Found: empty page.</pre></article></div></section>
   let selected = 'all';
   const apply = () => {
     const query = search.value.trim().toLocaleLowerCase();
-    const failuresOnly = failed.getAttribute('aria-pressed') === 'true';
+    const failuresOnly = failed.checked;
     document.querySelectorAll('[data-test-group]').forEach(section => {
       const groupMatches = selected === 'all' || section.dataset.testGroup === selected;
       if (section.classList.contains('test-group')) {
@@ -56,10 +56,7 @@ Found: empty page.</pre></article></div></section>
     buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
     apply();
   }));
-  failed.addEventListener('click', () => {
-    failed.setAttribute('aria-pressed', String(failed.getAttribute('aria-pressed') !== 'true'));
-    apply();
-  });
+  failed.addEventListener('change', apply);
   search.addEventListener('input', apply);
 })();</script>
 </body>

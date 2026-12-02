@@ -183,6 +183,12 @@ public enum SiteStylesheet {
         }
         .test-filters button { cursor: pointer; }
         .test-filters button[aria-pressed="true"] { background: var(--target); border-color: var(--accent); }
+        .failed-only {
+          display: inline-flex; align-items: center; gap: 6px; min-height: 34px;
+          margin-inline-start: 4px; padding-inline: 12px; border-inline-start: 1px solid var(--line);
+          cursor: pointer;
+        }
+        .failed-only input { margin: 0; accent-color: var(--accent); }
         #test-search { min-width: 0; max-width: 100%; }
         .test-group { margin-top: 24px; }
         .test-group h2 { font-size: 15px; overflow-wrap: anywhere; }

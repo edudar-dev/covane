@@ -107,6 +107,15 @@ private func groupedResults() throws -> TestResults {
     #expect(html.contains("data-outcome=\"failed\""))
 }
 
+@Test func failedOnlyIsALabelledCheckboxSeparateFromGroupChoices() throws {
+    let html = TestsPage(title: "Kit", results: try groupedResults()).html
+    #expect(
+        html.contains(
+            #"<label class="failed-only"><input type="checkbox" id="failed-only"> Failed only</label>"#
+        ))
+    #expect(!html.contains(#"<button type="button" id="failed-only""#))
+}
+
 @Test func suitesWithTheSameNameStayInTheirGroups() throws {
     let html = TestsPage(title: "Kit", results: try groupedResults()).html
     #expect(html.components(separatedBy: "<summary>Shared").count == 3)
