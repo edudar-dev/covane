@@ -40,7 +40,7 @@
 <tr id="L22" class="plain"><td class="number"><a href="#L22">22</a></td><td class="count"></td><td class="code"><code>        let title: String</code></td></tr>
 <tr id="L23" class="plain"><td class="number"><a href="#L23">23</a></td><td class="count"></td><td class="code"><code>        let count: @Sendable (RunTotals) -&gt; RunTotals.Lines?</code></td></tr>
 <tr id="L24" class="plain"><td class="number"><a href="#L24">24</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L25" class="covered"><td class="number"><a href="#L25">25</a></td><td class="count">504</td><td class="code"><code>        static let lines = Metric(name: &quot;lines&quot;, title: &quot;Lines&quot;, count: { $0.lines })</code></td></tr>
+<tr id="L25" class="covered"><td class="number"><a href="#L25">25</a></td><td class="count">503</td><td class="code"><code>        static let lines = Metric(name: &quot;lines&quot;, title: &quot;Lines&quot;, count: { $0.lines })</code></td></tr>
 <tr id="L26" class="covered"><td class="number"><a href="#L26">26</a></td><td class="count">382</td><td class="code"><code>        static let regions = Metric(name: &quot;regions&quot;, title: &quot;Regions&quot;, count: { $0.regions })</code></td></tr>
 <tr id="L27" class="covered"><td class="number"><a href="#L27">27</a></td><td class="count">384</td><td class="code"><code>        static let branches = Metric(name: &quot;branches&quot;, title: &quot;Branches&quot;, count: { $0.branches })</code></td></tr>
 <tr id="L28" class="plain"><td class="number"><a href="#L28">28</a></td><td class="count"></td><td class="code"><code>        static let conditions = Metric(</code></td></tr>
@@ -170,12 +170,12 @@
 <tr id="L152" class="covered"><td class="number"><a href="#L152">152</a></td><td class="count">170</td><td class="code"><code>            .map(Self.fraction)</code></td></tr>
 <tr id="L153" class="covered"><td class="number"><a href="#L153">153</a></td><td class="count">170</td><td class="code"><code>    }</code></td></tr>
 <tr id="L154" class="plain"><td class="number"><a href="#L154">154</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L155" class="covered"><td class="number"><a href="#L155">155</a></td><td class="count">1783</td><td class="code"><code>    private static func recorded(_ metric: Metric, in run: RunTotals) -&gt; RunTotals.Lines? {</code></td></tr>
-<tr id="L156" class="covered"><td class="number"><a href="#L156">156</a></td><td class="count">1783</td><td class="code"><code>        guard run.unavailable == nil, let count = metric.count(run), count.total &gt; 0 else {</code></td></tr>
-<tr id="L157" class="covered"><td class="number"><a href="#L157">157</a></td><td class="count">1261</td><td class="code"><code>            return nil</code></td></tr>
-<tr id="L158" class="covered"><td class="number"><a href="#L158">158</a></td><td class="count">1261</td><td class="code"><code>        }</code></td></tr>
-<tr id="L159" class="covered"><td class="number"><a href="#L159">159</a></td><td class="count">522</td><td class="code"><code>        return count</code></td></tr>
-<tr id="L160" class="covered"><td class="number"><a href="#L160">160</a></td><td class="count">1783</td><td class="code"><code>    }</code></td></tr>
+<tr id="L155" class="covered"><td class="number"><a href="#L155">155</a></td><td class="count">1782</td><td class="code"><code>    private static func recorded(_ metric: Metric, in run: RunTotals) -&gt; RunTotals.Lines? {</code></td></tr>
+<tr id="L156" class="covered"><td class="number"><a href="#L156">156</a></td><td class="count">1782</td><td class="code"><code>        guard run.unavailable == nil, let count = metric.count(run), count.total &gt; 0 else {</code></td></tr>
+<tr id="L157" class="covered"><td class="number"><a href="#L157">157</a></td><td class="count">1262</td><td class="code"><code>            return nil</code></td></tr>
+<tr id="L158" class="covered"><td class="number"><a href="#L158">158</a></td><td class="count">1262</td><td class="code"><code>        }</code></td></tr>
+<tr id="L159" class="covered"><td class="number"><a href="#L159">159</a></td><td class="count">520</td><td class="code"><code>        return count</code></td></tr>
+<tr id="L160" class="covered"><td class="number"><a href="#L160">160</a></td><td class="count">1782</td><td class="code"><code>    }</code></td></tr>
 <tr id="L161" class="plain"><td class="number"><a href="#L161">161</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L162" class="plain"><td class="number"><a href="#L162">162</a></td><td class="count"></td><td class="code"><code>    /// The runs without data that none of the metrics was measured before.</code></td></tr>
 <tr id="L163" class="covered"><td class="number"><a href="#L163">163</a></td><td class="count">114</td><td class="code"><code>    private func unmeasuredRuns(among metrics: [Metric]) -&gt; [(index: Int, run: RunTotals)] {</code></td></tr>

@@ -56,6 +56,8 @@ assert "Branches" not in text("swift/tests/a100003/index.html")
 assert "Last run with coverage" in text("native/tests/b100003/index.html")
 assert "No earlier run has data" in text("first-run/tests/c100001/index.html")
 assert "No test results" in text("native/tests/b100004/tests.html")
+for tier in ("high", "medium", "low"):
+    assert f'class="percent {tier}"' in text("native/tests/b100007/index.html"), tier
 runs_per_history = 7
 for family in ("swift", "native"):
     assert len(list(samples.glob(family + "/tests/*/totals.json"))) == runs_per_history

@@ -53,7 +53,9 @@ func coverage(
         date: date, baseline: previous.last(where: { $0.totals.unavailable == nil })?.totals,
         historyPath: "../index.html", publishedRuns: previous.map(\.totals)
     ) { path in
-        if family == "native" { return nativeSource }
+        if family == "native" {
+            return path.hasSuffix("/demo.c") ? nativeSource : stepsSource
+        }
         return try String(contentsOfFile: path, encoding: .utf8)
     }
     try write(site.files, in: "\(family)/tests/\(commit)")
@@ -104,10 +106,29 @@ let nativeSource = """
     }
 
     """
+/// Lines in each file that exists to show the yellow and red coverage tiers.
+let stepCount = 20
+let stepsSource = (1...stepCount).map { "int step_\($0)(void) { return \($0); }" }
+    .joined(separator: "\n")
+
+/// How many of their first lines the two partly tested native files ran.
+struct PartialCoverage {
+    let parserLines: Int
+    let socketLines: Int
+}
+
+/// An export record for a file that ran its first `coveredLines` lines and no others.
+func stepsRecord(_ name: String, coveredLines: Int) -> String {
+    """
+    {"filename":"/sample/Sources/Native/\(name)","segments":[[1,1,1,true,true,false],
+    [\(coveredLines),2,0,true,true,false],[\(stepCount),80,0,false,false,false]]}
+    """
+}
+
 /// One variant of the native fixture: whether a block never ran, the outcome counts of
 /// its second decision's branches, and which of that decision's conditions are covered.
 func nativeExport(
-    missesBlock: Bool,
+    missesBlock: Bool, partial: PartialCoverage,
     secondDecision: (branches: String, conditions: String) = ("0,1", "false,false")
 ) throws -> CoverageExport {
     let segments =
@@ -120,7 +141,9 @@ func nativeExport(
         "branches":[[4,9,4,14,2,0,0,0,6],[4,18,4,23,1,1,0,0,6],
         [7,9,7,14,\(secondDecision.branches),0,0,6],[7,18,7,23,0,1,0,0,6]],
         "mcdc_records":[[4,9,4,23,1,1,0,0,5,[false,true]],
-        [7,9,7,23,0,1,0,0,5,[\(secondDecision.conditions)]]]}]}]}
+        [7,9,7,23,0,1,0,0,5,[\(secondDecision.conditions)]]]},
+        \(stepsRecord("parser.c", coveredLines: partial.parserLines)),
+        \(stepsRecord("socket.c", coveredLines: partial.socketLines))]}]}
         """
     return try CoverageExport(json: Data(json.utf8))
 }
@@ -169,11 +192,14 @@ try history(swiftRuns, family: "swift")
 var nativeRuns: [HistoryRun] = []
 nativeRuns.append(
     try coverage(
-        nativeExport(missesBlock: true), family: "native", commit: "b100001",
+        nativeExport(missesBlock: true, partial: PartialCoverage(parserLines: 11, socketLines: 4)),
+        family: "native", commit: "b100001",
         subject: "Earlier native sample", date: origin, previous: []))
 nativeRuns.append(
     try coverage(
-        nativeExport(missesBlock: false), family: "native", commit: "b100002",
+        nativeExport(
+            missesBlock: false, partial: PartialCoverage(parserLines: 17, socketLines: 12)),
+        family: "native", commit: "b100002",
         subject: "Branch and condition sample", date: origin.addingTimeInterval(day),
         previous: nativeRuns,
         failing: true))
@@ -188,12 +214,16 @@ for (offset, reason) in ["Tests failed", "Tests did not run", "Report could not 
 }
 nativeRuns.append(
     try coverage(
-        nativeExport(missesBlock: true, secondDecision: ("1,1", "true,false")),
+        nativeExport(
+            missesBlock: true, partial: PartialCoverage(parserLines: 15, socketLines: 8),
+            secondDecision: ("1,1", "true,false")),
         family: "native", commit: "b100006", subject: "Cover the negative branch",
         date: origin.addingTimeInterval(day * 5), previous: nativeRuns))
 nativeRuns.append(
     try coverage(
-        nativeExport(missesBlock: false, secondDecision: ("1,1", "true,true")),
+        nativeExport(
+            missesBlock: false, partial: PartialCoverage(parserLines: 17, socketLines: 11),
+            secondDecision: ("1,1", "true,true")),
         family: "native", commit: "b100007", subject: "Cover both conditions",
         date: origin.addingTimeInterval(day * 6), previous: nativeRuns))
 try history(nativeRuns, family: "native")

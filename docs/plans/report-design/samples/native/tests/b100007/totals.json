@@ -12,8 +12,8 @@
   "formatVersion" : 1,
   "hasTestsPage" : true,
   "lines" : {
-    "covered" : 17,
-    "total" : 17
+    "covered" : 45,
+    "total" : 57
   },
   "modules" : [
     {
@@ -40,11 +40,25 @@
             "total" : 17
           },
           "path" : "Native/demo.c"
+        },
+        {
+          "lines" : {
+            "covered" : 17,
+            "total" : 20
+          },
+          "path" : "Native/parser.c"
+        },
+        {
+          "lines" : {
+            "covered" : 11,
+            "total" : 20
+          },
+          "path" : "Native/socket.c"
         }
       ],
       "lines" : {
-        "covered" : 17,
-        "total" : 17
+        "covered" : 45,
+        "total" : 57
       },
       "name" : "Native"
     }
