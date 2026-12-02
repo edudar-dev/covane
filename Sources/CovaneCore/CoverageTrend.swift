@@ -11,6 +11,9 @@ public struct CoverageTrend: Sendable {
     /// a neighbouring one, even next to the outermost label, which turns inward.
     private static let widestRunSpacing = 80.0
     private static let chartHeight = 160.0
+    /// The strip under the chart's scale that holds the no-data markers, so none reads
+    /// as a value.
+    private static let noDataStripHeight = 16.0
     private static let pointRadius = 2
     private static let unavailableRadius = 3
     /// The least share of coverage the vertical axis spans, so a 0.1-point change isn't
@@ -47,9 +50,14 @@ public struct CoverageTrend: Sendable {
     /// Where runs and fractions covered fall inside an SVG of a given size.
     private struct Plot {
         let width: Double
+        /// The height the axis spans, with its padding.
         let height: Double
+        /// Extra room under the axis.
+        var stripHeight = 0.0
         let runCount: Int
         let axis: ClosedRange<Double>
+
+        var drawingHeight: Double { height + stripHeight }
 
         func x(ofRun index: Int) -> Double {
             let plotWidth = width - CoverageTrend.padding * 2
@@ -91,7 +99,8 @@ public struct CoverageTrend: Sendable {
     /// supplied. Runs sit a fixed distance apart until they fill the width available.
     public var chart: String {
         guard !runs.isEmpty else { return "" }
-        let plot = plot(width: chartWidth, height: Self.chartHeight)
+        var plot = plot(width: chartWidth, height: Self.chartHeight)
+        plot.stripHeight = Self.noDataStripHeight
         let series = [Metric.lines, .branches, .conditions].map { metric in
             let segments = segments(of: metric, in: plot)
             let markers = segments.joined().map { Self.marker($0, of: metric) }
@@ -99,7 +108,8 @@ public struct CoverageTrend: Sendable {
         }
         let missing = unavailableRuns.map { index, run in
             Self.dot(
-                x: plot.x(ofRun: index), y: plot.height - Self.padding, style: "trend-unavailable",
+                x: plot.x(ofRun: index), y: plot.height + plot.stripHeight / 2,
+                style: "trend-unavailable",
                 title: "\(Self.label(of: run)) · No coverage data")
         }
         let values = axisValues(in: plot)
@@ -203,7 +213,7 @@ public struct CoverageTrend: Sendable {
     }
 
     private func svg(_ plot: Plot, attributes: String, contents: String) -> String {
-        #"<svg class="coverage-trend" viewBox="0 0 \#(Self.number(plot.width)) \#(Self.number(plot.height))" \#(attributes) aria-label="Coverage history"><title>Coverage history</title>\#(contents)</svg>"#
+        #"<svg class="coverage-trend" viewBox="0 0 \#(Self.number(plot.width)) \#(Self.number(plot.drawingHeight))" \#(attributes) aria-label="Coverage history"><title>Coverage history</title>\#(contents)</svg>"#
     }
 
     /// The top, middle and bottom of the axis; none when nothing is plotted. The axis

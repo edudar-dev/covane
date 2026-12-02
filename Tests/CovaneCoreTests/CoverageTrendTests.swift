@@ -185,7 +185,7 @@ private func keptRuns() -> [RunTotals] {
 
 @Test func everyKeptRunFitsTheChartWidth() {
     let chart = CoverageTrend(runs: keptRuns()).chart
-    #expect(chart.contains(#"viewBox="0 0 1000.0 160.0""#))
+    #expect(chart.contains(#"viewBox="0 0 1000.0 176.0""#))
     #expect(
         chart.components(separatedBy: #"class="trend-lines trend-dot""#).count - 1 == keptRunCount)
     #expect(chart.contains(#"d="M996.0,"#))
@@ -208,4 +208,12 @@ private func keptRuns() -> [RunTotals] {
 @Test func aCommitLabelIsEscaped() {
     let run = RunTotals(commit: "<abcdefghij", date: trendDate, tests: nil, files: [])
     #expect(commitTicks(in: CoverageTrend(runs: [run]).chart) == ["&lt;abcdef"])
+}
+
+@Test func noDataMarkersSitBelowTheLowestGridLine() {
+    let chart = CoverageTrend(runs: [
+        trendRun(0, covered: 50), trendRun(1, covered: 0, unavailable: "Tests failed"),
+    ]).chart
+    #expect(chart.contains(#"class="trend-grid" style="top: 156.0px""#))
+    #expect(chart.contains(#"class="trend-unavailable trend-dot" d="M84.0,168.0h0""#))
 }
