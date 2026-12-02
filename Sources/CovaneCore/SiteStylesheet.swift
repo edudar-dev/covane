@@ -362,7 +362,7 @@ public enum SiteStylesheet {
             --branches-column: initial; --conditions-column: initial;
           }
           .index-page.has-regions.has-baseline { --change-column: 44px; --regions-change-column: 44px; }
-          .history .date, .history .regions, .history .branches, .history .conditions { display: none; }
+          .history .date, .history .branches, .history .conditions { display: none; }
           .trend-plot { font-size: 10px; }
           .trend-dot { stroke-width: 3.5; }
         }

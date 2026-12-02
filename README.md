@@ -171,7 +171,7 @@ its commit, value and message; a run without data is a grey dot at the value bef
 at 0% when nothing was measured before. Clicking a metric in the legend hides or shows its
 line, and the chart rescales to the lines shown. It lists every commit with its subject,
 line coverage, changes and date, newest first. Region, branch and condition columns appear
-when recorded; runs without data show their reason. It reads each folder's `totals.json`
+when recorded (phones keep lines and regions); runs without data show their reason. It reads each folder's `totals.json`
 and writes `report.css` beside the page. The command fails, naming the folder, if the runs
 folder holds no run or a `totals.json` is missing, unreadable or of another format
 version. Design: D7 in [docs/DESIGN.md](docs/DESIGN.md).

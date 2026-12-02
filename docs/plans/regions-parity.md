@@ -89,7 +89,7 @@ File          Overall     Lines            Regions
   IndexPage, SiteStylesheet; D4.
 - [x] 6. Match the source page header and job summary. SourcePage, JobSummary; D3, D4 and
   D6; README.
-- [ ] 7. Fix the history table at phone width: its own commit for the hidden headings,
+- [x] 7. Fix the history table at phone width: its own commit for the hidden headings,
   then keep Regions there. HistoryPage, SiteStylesheet; D7.
 - [ ] 8. Regenerate the samples and extend `verify-samples.py`.
 

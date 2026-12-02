@@ -229,8 +229,8 @@ look below.
   date, newest first; ties sort by folder. Each metric shows its change from the previous
   run with coverage. Unavailable runs show their escaped reason instead of line coverage.
   Region, branch and condition columns appear only when any run recorded them; runs
-  recorded without one show a dash and no point. Phone layouts omit date and those
-  metrics. Dates are written in UTC, and a small inline script rewrites them in the
+  recorded without one show a dash and no point. Phone layouts keep lines and regions
+  and omit date, branches and conditions, headings included. Dates are written in UTC, and a small inline script rewrites them in the
   viewer's time zone, which a static build can't know.
 - Header tabs link to the newest run's Coverage and Tests (when `hasTestsPage` is true)
   and mark History current. Older totals omit `hasTestsPage`, so their Tests link is
