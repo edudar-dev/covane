@@ -87,7 +87,8 @@ a { color: var(--accent); }
 .trend-lines { stroke: var(--hit); fill: var(--hit); }
 .trend-branches { stroke: var(--partial); fill: var(--partial); }
 .trend-conditions { stroke: var(--fg); fill: var(--fg); }
-.trend-unavailable { fill: var(--miss); }
+.trend-gap { stroke-dasharray: 3 3; opacity: .6; }
+.trend-unavailable { fill: var(--muted); }
 .cards { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-bottom: 20px; }
 .cards.secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .card { min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
@@ -153,6 +154,7 @@ a { color: var(--accent); }
 .history th { padding: 4px 12px 6px 0; text-align: left; color: var(--muted); font: 12px var(--sans); }
 .history td { padding: 6px 12px 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
 .history .unavailable, .unavailable-page .reason { color: var(--muted); }
+.unavailable-card { max-width: 720px; padding: 24px; margin-top: 16px; }
 .unavailable-page .notice { margin: 0 0 4px; font-weight: 600; }
 .unavailable-page .reason { margin: 0; overflow-wrap: anywhere; }
 .history .commit { font-family: var(--mono); }
@@ -164,6 +166,23 @@ a { color: var(--accent); }
 .history-chart .coverage-trend { width: 100%; height: auto; }
 .trend-legend { color: var(--muted); font-size: 12px; }
 .tests-page main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.test-cards { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.test-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px; }
+.test-filters button, #test-search {
+  min-height: 34px; padding: 6px 12px; font: inherit; color: var(--fg);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+}
+.test-filters button { cursor: pointer; }
+.test-filters button[aria-pressed="true"] { background: var(--target); border-color: var(--accent); }
+.failed-only {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px;
+  margin-inline-start: 4px; padding-inline: 12px; border-inline-start: 1px solid var(--line);
+  cursor: pointer;
+}
+.failed-only input { margin: 0; accent-color: var(--accent); }
+#test-search { min-width: 0; max-width: 100%; }
+.test-group { margin-top: 24px; }
+.test-group h2 { font-size: 15px; overflow-wrap: anywhere; }
 .failures h2 { margin: 0 0 8px; font-size: 15px; color: var(--miss); }
 .failure { margin-bottom: 12px; padding: 8px 12px; border-left: 3px solid var(--miss);
   background: var(--miss-soft); }
