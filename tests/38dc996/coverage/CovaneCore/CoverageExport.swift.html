@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CovaneCore/CoverageExport.swift · Covane</title>
+<link rel="stylesheet" href="../../report.css">
+</head>
+<body class="source-page">
+<header class="page-header">
+<div class="site-heading"><h1 class="site-title">Covane</h1><span class="run">38dc996 · Fit the history chart's axis to the plotted values</span></div>
+<nav class="tabs" aria-label="Report"><a href="../../index.html" aria-current="page">Coverage</a><a href="../../tests.html">Tests</a><a href="../../../index.html">History</a></nav>
+<p class="path">CovaneCore/CoverageExport.swift</p>
+<p class="totals"><span class="percent high">100.0%</span> 39 of 39 lines · 0 missed · 0 partly covered</p>
+</header>
+<main>
+<table class="source">
+<tbody>
+<tr id="L1" class="plain"><td class="number"><a href="#L1">1</a></td><td class="count"></td><td class="code"><code>import Foundation</code></td></tr>
+<tr id="L2" class="plain"><td class="number"><a href="#L2">2</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L3" class="plain"><td class="number"><a href="#L3">3</a></td><td class="count"></td><td class="code"><code>/// The coverage of every source file in one `llvm-cov export -format=text` run.</code></td></tr>
+<tr id="L4" class="plain"><td class="number"><a href="#L4">4</a></td><td class="count"></td><td class="code"><code>///</code></td></tr>
+<tr id="L5" class="plain"><td class="number"><a href="#L5">5</a></td><td class="count"></td><td class="code"><code>/// Reads format version 3 (LLVM 12 and later). Only the parts the report uses are</code></td></tr>
+<tr id="L6" class="plain"><td class="number"><a href="#L6">6</a></td><td class="count"></td><td class="code"><code>/// decoded: each file's path and its segments. llvm-cov's own summaries are left out:</code></td></tr>
+<tr id="L7" class="plain"><td class="number"><a href="#L7">7</a></td><td class="count"></td><td class="code"><code>/// they add up lines per function, so a line holding a closure counts twice.</code></td></tr>
+<tr id="L8" class="plain"><td class="number"><a href="#L8">8</a></td><td class="count"></td><td class="code"><code>public struct CoverageExport: Sendable {</code></td></tr>
+<tr id="L9" class="plain"><td class="number"><a href="#L9">9</a></td><td class="count"></td><td class="code"><code>    public let files: [FileCoverage]</code></td></tr>
+<tr id="L10" class="plain"><td class="number"><a href="#L10">10</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L11" class="plain"><td class="number"><a href="#L11">11</a></td><td class="count"></td><td class="code"><code>    /// Decodes an export.</code></td></tr>
+<tr id="L12" class="plain"><td class="number"><a href="#L12">12</a></td><td class="count"></td><td class="code"><code>    ///</code></td></tr>
+<tr id="L13" class="plain"><td class="number"><a href="#L13">13</a></td><td class="count"></td><td class="code"><code>    /// - Throws: `CoverageExportError` when the JSON isn't a version 3 llvm-cov export</code></td></tr>
+<tr id="L14" class="plain"><td class="number"><a href="#L14">14</a></td><td class="count"></td><td class="code"><code>    ///   holding exactly one set of files, or `DecodingError` when it is malformed.</code></td></tr>
+<tr id="L15" class="covered"><td class="number"><a href="#L15">15</a></td><td class="count">31</td><td class="code"><code>    public init(json: Data) throws {</code></td></tr>
+<tr id="L16" class="covered"><td class="number"><a href="#L16">16</a></td><td class="count">31</td><td class="code"><code>        let decoder = JSONDecoder()</code></td></tr>
+<tr id="L17" class="covered"><td class="number"><a href="#L17">17</a></td><td class="count">31</td><td class="code"><code>        let format = try decoder.decode(Format.self, from: json)</code></td></tr>
+<tr id="L18" class="covered"><td class="number"><a href="#L18">18</a></td><td class="count">31</td><td class="code"><code>        guard format.type == &quot;llvm.coverage.json.export&quot;, format.version.hasPrefix(&quot;3.&quot;) else {</code></td></tr>
+<tr id="L19" class="covered"><td class="number"><a href="#L19">19</a></td><td class="count">2</td><td class="code"><code>            throw CoverageExportError.unsupportedFormat(type: format.type, version: format.version)</code></td></tr>
+<tr id="L20" class="covered"><td class="number"><a href="#L20">20</a></td><td class="count">29</td><td class="code"><code>        }</code></td></tr>
+<tr id="L21" class="covered"><td class="number"><a href="#L21">21</a></td><td class="count">29</td><td class="code"><code>        let contents = try decoder.decode(Contents.self, from: json)</code></td></tr>
+<tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">28</td><td class="code"><code>        guard contents.data.count == 1 else {</code></td></tr>
+<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">1</td><td class="code"><code>            throw CoverageExportError.unexpectedDataCount(contents.data.count)</code></td></tr>
+<tr id="L24" class="covered"><td class="number"><a href="#L24">24</a></td><td class="count">27</td><td class="code"><code>        }</code></td></tr>
+<tr id="L25" class="covered"><td class="number"><a href="#L25">25</a></td><td class="count">27</td><td class="code"><code>        files = contents.data[0].files</code></td></tr>
+<tr id="L26" class="covered"><td class="number"><a href="#L26">26</a></td><td class="count">27</td><td class="code"><code>    }</code></td></tr>
+<tr id="L27" class="plain"><td class="number"><a href="#L27">27</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L28" class="plain"><td class="number"><a href="#L28">28</a></td><td class="count"></td><td class="code"><code>    /// Read on its own first, so an export of another version fails on its version</code></td></tr>
+<tr id="L29" class="plain"><td class="number"><a href="#L29">29</a></td><td class="count"></td><td class="code"><code>    /// instead of on whichever field changed shape.</code></td></tr>
+<tr id="L30" class="plain"><td class="number"><a href="#L30">30</a></td><td class="count"></td><td class="code"><code>    private struct Format: Decodable {</code></td></tr>
+<tr id="L31" class="plain"><td class="number"><a href="#L31">31</a></td><td class="count"></td><td class="code"><code>        let type: String</code></td></tr>
+<tr id="L32" class="plain"><td class="number"><a href="#L32">32</a></td><td class="count"></td><td class="code"><code>        let version: String</code></td></tr>
+<tr id="L33" class="plain"><td class="number"><a href="#L33">33</a></td><td class="count"></td><td class="code"><code>    }</code></td></tr>
+<tr id="L34" class="plain"><td class="number"><a href="#L34">34</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L35" class="plain"><td class="number"><a href="#L35">35</a></td><td class="count"></td><td class="code"><code>    private struct Contents: Decodable {</code></td></tr>
+<tr id="L36" class="plain"><td class="number"><a href="#L36">36</a></td><td class="count"></td><td class="code"><code>        struct Entry: Decodable {</code></td></tr>
+<tr id="L37" class="plain"><td class="number"><a href="#L37">37</a></td><td class="count"></td><td class="code"><code>            let files: [FileCoverage]</code></td></tr>
+<tr id="L38" class="plain"><td class="number"><a href="#L38">38</a></td><td class="count"></td><td class="code"><code>        }</code></td></tr>
+<tr id="L39" class="plain"><td class="number"><a href="#L39">39</a></td><td class="count"></td><td class="code"><code>        let data: [Entry]</code></td></tr>
+<tr id="L40" class="plain"><td class="number"><a href="#L40">40</a></td><td class="count"></td><td class="code"><code>    }</code></td></tr>
+<tr id="L41" class="plain"><td class="number"><a href="#L41">41</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
+<tr id="L42" class="plain"><td class="number"><a href="#L42">42</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L43" class="plain"><td class="number"><a href="#L43">43</a></td><td class="count"></td><td class="code"><code>public enum CoverageExportError: Error, Equatable {</code></td></tr>
+<tr id="L44" class="plain"><td class="number"><a href="#L44">44</a></td><td class="count"></td><td class="code"><code>    case unsupportedFormat(type: String, version: String)</code></td></tr>
+<tr id="L45" class="plain"><td class="number"><a href="#L45">45</a></td><td class="count"></td><td class="code"><code>    /// llvm-cov writes one entry per export; more would mean a merged or unknown file.</code></td></tr>
+<tr id="L46" class="plain"><td class="number"><a href="#L46">46</a></td><td class="count"></td><td class="code"><code>    case unexpectedDataCount(Int)</code></td></tr>
+<tr id="L47" class="plain"><td class="number"><a href="#L47">47</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
+<tr id="L48" class="plain"><td class="number"><a href="#L48">48</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L49" class="plain"><td class="number"><a href="#L49">49</a></td><td class="count"></td><td class="code"><code>/// One source file's coverage as llvm-cov reports it.</code></td></tr>
+<tr id="L50" class="plain"><td class="number"><a href="#L50">50</a></td><td class="count"></td><td class="code"><code>public struct FileCoverage: Sendable, Decodable {</code></td></tr>
+<tr id="L51" class="plain"><td class="number"><a href="#L51">51</a></td><td class="count"></td><td class="code"><code>    /// The absolute path llvm-cov recorded at build time.</code></td></tr>
+<tr id="L52" class="plain"><td class="number"><a href="#L52">52</a></td><td class="count"></td><td class="code"><code>    public let path: String</code></td></tr>
+<tr id="L53" class="plain"><td class="number"><a href="#L53">53</a></td><td class="count"></td><td class="code"><code>    /// Ordered by line, then column.</code></td></tr>
+<tr id="L54" class="plain"><td class="number"><a href="#L54">54</a></td><td class="count"></td><td class="code"><code>    public let segments: [CoverageSegment]</code></td></tr>
+<tr id="L55" class="plain"><td class="number"><a href="#L55">55</a></td><td class="count"></td><td class="code"><code>    /// Empty for Swift, which llvm-cov exports no branch data for.</code></td></tr>
+<tr id="L56" class="plain"><td class="number"><a href="#L56">56</a></td><td class="count"></td><td class="code"><code>    public let branches: [BranchRegion]</code></td></tr>
+<tr id="L57" class="plain"><td class="number"><a href="#L57">57</a></td><td class="count"></td><td class="code"><code>    /// Empty unless the code was built with clang's `-fcoverage-mcdc`.</code></td></tr>
+<tr id="L58" class="plain"><td class="number"><a href="#L58">58</a></td><td class="count"></td><td class="code"><code>    public let conditionRecords: [ConditionRecord]</code></td></tr>
+<tr id="L59" class="plain"><td class="number"><a href="#L59">59</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L60" class="plain"><td class="number"><a href="#L60">60</a></td><td class="count"></td><td class="code"><code>    private enum CodingKeys: String, CodingKey {</code></td></tr>
+<tr id="L61" class="plain"><td class="number"><a href="#L61">61</a></td><td class="count"></td><td class="code"><code>        case path = &quot;filename&quot;</code></td></tr>
+<tr id="L62" class="plain"><td class="number"><a href="#L62">62</a></td><td class="count"></td><td class="code"><code>        case segments</code></td></tr>
+<tr id="L63" class="plain"><td class="number"><a href="#L63">63</a></td><td class="count"></td><td class="code"><code>        case branches</code></td></tr>
+<tr id="L64" class="plain"><td class="number"><a href="#L64">64</a></td><td class="count"></td><td class="code"><code>        case conditionRecords = &quot;mcdc_records&quot;</code></td></tr>
+<tr id="L65" class="plain"><td class="number"><a href="#L65">65</a></td><td class="count"></td><td class="code"><code>    }</code></td></tr>
+<tr id="L66" class="plain"><td class="number"><a href="#L66">66</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L67" class="plain"><td class="number"><a href="#L67">67</a></td><td class="count"></td><td class="code"><code>    /// The branch keys may be missing; the file then has none.</code></td></tr>
+<tr id="L68" class="covered"><td class="number"><a href="#L68">68</a></td><td class="count">52</td><td class="code"><code>    public init(from decoder: any Decoder) throws {</code></td></tr>
+<tr id="L69" class="covered"><td class="number"><a href="#L69">69</a></td><td class="count">52</td><td class="code"><code>        let values = try decoder.container(keyedBy: CodingKeys.self)</code></td></tr>
+<tr id="L70" class="covered"><td class="number"><a href="#L70">70</a></td><td class="count">52</td><td class="code"><code>        path = try values.decode(String.self, forKey: .path)</code></td></tr>
+<tr id="L71" class="covered"><td class="number"><a href="#L71">71</a></td><td class="count">52</td><td class="code"><code>        segments = try values.decode([CoverageSegment].self, forKey: .segments)</code></td></tr>
+<tr id="L72" class="covered"><td class="number"><a href="#L72">72</a></td><td class="count">51</td><td class="code"><code>        branches = try values.decodeIfPresent([BranchRegion].self, forKey: .branches) ?? []</code></td></tr>
+<tr id="L73" class="covered"><td class="number"><a href="#L73">73</a></td><td class="count">51</td><td class="code"><code>        conditionRecords =</code></td></tr>
+<tr id="L74" class="covered"><td class="number"><a href="#L74">74</a></td><td class="count">51</td><td class="code"><code>            try values.decodeIfPresent([ConditionRecord].self, forKey: .conditionRecords) ?? []</code></td></tr>
+<tr id="L75" class="covered"><td class="number"><a href="#L75">75</a></td><td class="count">51</td><td class="code"><code>    }</code></td></tr>
+<tr id="L76" class="plain"><td class="number"><a href="#L76">76</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
+<tr id="L77" class="plain"><td class="number"><a href="#L77">77</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L78" class="plain"><td class="number"><a href="#L78">78</a></td><td class="count"></td><td class="code"><code>/// A point in a file where the active coverage region changes.</code></td></tr>
+<tr id="L79" class="plain"><td class="number"><a href="#L79">79</a></td><td class="count"></td><td class="code"><code>///</code></td></tr>
+<tr id="L80" class="plain"><td class="number"><a href="#L80">80</a></td><td class="count"></td><td class="code"><code>/// The region that starts here runs until the next segment. Encoded by llvm-cov as</code></td></tr>
+<tr id="L81" class="plain"><td class="number"><a href="#L81">81</a></td><td class="count"></td><td class="code"><code>/// `[line, column, count, hasCount, isRegionEntry, isGapRegion]`.</code></td></tr>
+<tr id="L82" class="plain"><td class="number"><a href="#L82">82</a></td><td class="count"></td><td class="code"><code>public struct CoverageSegment: Sendable, Equatable {</code></td></tr>
+<tr id="L83" class="plain"><td class="number"><a href="#L83">83</a></td><td class="count"></td><td class="code"><code>    public let line: Int</code></td></tr>
+<tr id="L84" class="plain"><td class="number"><a href="#L84">84</a></td><td class="count"></td><td class="code"><code>    /// 1-based.</code></td></tr>
+<tr id="L85" class="plain"><td class="number"><a href="#L85">85</a></td><td class="count"></td><td class="code"><code>    public let column: Int</code></td></tr>
+<tr id="L86" class="plain"><td class="number"><a href="#L86">86</a></td><td class="count"></td><td class="code"><code>    public let count: UInt64</code></td></tr>
+<tr id="L87" class="plain"><td class="number"><a href="#L87">87</a></td><td class="count"></td><td class="code"><code>    /// False for code the compiler skipped (for example an inactive `#if` branch).</code></td></tr>
+<tr id="L88" class="plain"><td class="number"><a href="#L88">88</a></td><td class="count"></td><td class="code"><code>    public let hasCount: Bool</code></td></tr>
+<tr id="L89" class="plain"><td class="number"><a href="#L89">89</a></td><td class="count"></td><td class="code"><code>    /// True when a region starts here; false when an enclosing region resumes.</code></td></tr>
+<tr id="L90" class="plain"><td class="number"><a href="#L90">90</a></td><td class="count"></td><td class="code"><code>    public let isRegionEntry: Bool</code></td></tr>
+<tr id="L91" class="plain"><td class="number"><a href="#L91">91</a></td><td class="count"></td><td class="code"><code>    /// True for the whitespace between regions, which never counts as code.</code></td></tr>
+<tr id="L92" class="plain"><td class="number"><a href="#L92">92</a></td><td class="count"></td><td class="code"><code>    public let isGapRegion: Bool</code></td></tr>
+<tr id="L93" class="plain"><td class="number"><a href="#L93">93</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L94" class="plain"><td class="number"><a href="#L94">94</a></td><td class="count"></td><td class="code"><code>    public init(</code></td></tr>
+<tr id="L95" class="plain"><td class="number"><a href="#L95">95</a></td><td class="count"></td><td class="code"><code>        line: Int, column: Int, count: UInt64, hasCount: Bool = true,</code></td></tr>
+<tr id="L96" class="plain"><td class="number"><a href="#L96">96</a></td><td class="count"></td><td class="code"><code>        isRegionEntry: Bool = true, isGapRegion: Bool = false</code></td></tr>
+<tr id="L97" class="covered"><td class="number"><a href="#L97">97</a></td><td class="count">293</td><td class="code"><code>    ) {</code></td></tr>
+<tr id="L98" class="covered"><td class="number"><a href="#L98">98</a></td><td class="count">293</td><td class="code"><code>        self.line = line</code></td></tr>
+<tr id="L99" class="covered"><td class="number"><a href="#L99">99</a></td><td class="count">293</td><td class="code"><code>        self.column = column</code></td></tr>
+<tr id="L100" class="covered"><td class="number"><a href="#L100">100</a></td><td class="count">293</td><td class="code"><code>        self.count = count</code></td></tr>
+<tr id="L101" class="covered"><td class="number"><a href="#L101">101</a></td><td class="count">293</td><td class="code"><code>        self.hasCount = hasCount</code></td></tr>
+<tr id="L102" class="covered"><td class="number"><a href="#L102">102</a></td><td class="count">293</td><td class="code"><code>        self.isRegionEntry = isRegionEntry</code></td></tr>
+<tr id="L103" class="covered"><td class="number"><a href="#L103">103</a></td><td class="count">293</td><td class="code"><code>        self.isGapRegion = isGapRegion</code></td></tr>
+<tr id="L104" class="covered"><td class="number"><a href="#L104">104</a></td><td class="count">293</td><td class="code"><code>    }</code></td></tr>
+<tr id="L105" class="plain"><td class="number"><a href="#L105">105</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
+<tr id="L106" class="plain"><td class="number"><a href="#L106">106</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L107" class="plain"><td class="number"><a href="#L107">107</a></td><td class="count"></td><td class="code"><code>extension CoverageSegment: Decodable {</code></td></tr>
+<tr id="L108" class="covered"><td class="number"><a href="#L108">108</a></td><td class="count">273</td><td class="code"><code>    public init(from decoder: any Decoder) throws {</code></td></tr>
+<tr id="L109" class="covered"><td class="number"><a href="#L109">109</a></td><td class="count">273</td><td class="code"><code>        var fields = try decoder.unkeyedContainer()</code></td></tr>
+<tr id="L110" class="covered"><td class="number"><a href="#L110">110</a></td><td class="count">273</td><td class="code"><code>        self.init(</code></td></tr>
+<tr id="L111" class="covered"><td class="number"><a href="#L111">111</a></td><td class="count">273</td><td class="code"><code>            line: try fields.decode(Int.self),</code></td></tr>
+<tr id="L112" class="covered"><td class="number"><a href="#L112">112</a></td><td class="count">273</td><td class="code"><code>            column: try fields.decode(Int.self),</code></td></tr>
+<tr id="L113" class="covered"><td class="number"><a href="#L113">113</a></td><td class="count">273</td><td class="code"><code>            count: try fields.decode(UInt64.self),</code></td></tr>
+<tr id="L114" class="covered"><td class="number"><a href="#L114">114</a></td><td class="count">273</td><td class="code"><code>            hasCount: try fields.decode(Bool.self),</code></td></tr>
+<tr id="L115" class="covered"><td class="number"><a href="#L115">115</a></td><td class="count">272</td><td class="code"><code>            isRegionEntry: try fields.decode(Bool.self),</code></td></tr>
+<tr id="L116" class="covered"><td class="number"><a href="#L116">116</a></td><td class="count">272</td><td class="code"><code>            isGapRegion: try fields.decode(Bool.self)</code></td></tr>
+<tr id="L117" class="covered"><td class="number"><a href="#L117">117</a></td><td class="count">272</td><td class="code"><code>        )</code></td></tr>
+<tr id="L118" class="covered"><td class="number"><a href="#L118">118</a></td><td class="count">272</td><td class="code"><code>    }</code></td></tr>
+<tr id="L119" class="plain"><td class="number"><a href="#L119">119</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
+</tbody>
+</table>
+</main>
+
+<script>(() => {
+  const header = document.querySelector(".page-header");
+  const measureHeader = () =>
+    document.documentElement.style.setProperty("--header-height", header.offsetHeight + "px");
+  measureHeader();
+  addEventListener("resize", measureHeader);
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  const isMiss = row => row && (row.classList.contains("missed") || row.classList.contains("partly"));
+  const runs = [...document.querySelectorAll("tr.missed, tr.partly")]
+    .filter(row => !isMiss(row.previousElementSibling));
+  document.addEventListener("keydown", event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || (event.key !== "n" && event.key !== "p")) return;
+    // Rows land a little below the sticky header, and "next" means below that spot,
+    // so pressing n again moves on instead of finding the same row.
+    const spot = header.getBoundingClientRect().bottom + 24;
+    const target = event.key === "n"
+      ? runs.find(row => row.getBoundingClientRect().top > spot + 2)
+      : runs.findLast(row => row.getBoundingClientRect().top < spot - 2);
+    if (!target) return;
+    event.preventDefault();
+    window.scrollBy(0, target.getBoundingClientRect().top - spot);
+    history.replaceState(null, "", "#" + target.id);
+  });
+})();</script>
+</body>
+</html>

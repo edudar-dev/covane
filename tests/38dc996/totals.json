@@ -1,0 +1,225 @@
+{
+  "commit" : "38dc996",
+  "date" : "2026-12-02T19:07:53Z",
+  "formatVersion" : 1,
+  "hasTestsPage" : true,
+  "lines" : {
+    "covered" : 1475,
+    "total" : 1477
+  },
+  "modules" : [
+    {
+      "files" : [
+        {
+          "lines" : {
+            "covered" : 51,
+            "total" : 51
+          },
+          "path" : "CovaneCore/BaselineComparison.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 52,
+            "total" : 52
+          },
+          "path" : "CovaneCore/BranchCoverage.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 39,
+            "total" : 39
+          },
+          "path" : "CovaneCore/CoverageExport.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 71,
+            "total" : 71
+          },
+          "path" : "CovaneCore/CoverageSite.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 10,
+            "total" : 10
+          },
+          "path" : "CovaneCore/CoverageTier.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 81,
+            "total" : 81
+          },
+          "path" : "CovaneCore/CoverageTrend.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 14,
+            "total" : 14
+          },
+          "path" : "CovaneCore/HTMLText.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 6,
+            "total" : 6
+          },
+          "path" : "CovaneCore/HistoryOptions.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 105,
+            "total" : 106
+          },
+          "path" : "CovaneCore/HistoryPage.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 159,
+            "total" : 159
+          },
+          "path" : "CovaneCore/IndexPage.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 38,
+            "total" : 38
+          },
+          "path" : "CovaneCore/JobSummary.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 78,
+            "total" : 78
+          },
+          "path" : "CovaneCore/LineCoverage.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 20,
+            "total" : 20
+          },
+          "path" : "CovaneCore/OptionValues.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 26,
+            "total" : 26
+          },
+          "path" : "CovaneCore/PublishOptions.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 41,
+            "total" : 41
+          },
+          "path" : "CovaneCore/PublishedLayout.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 3,
+            "total" : 3
+          },
+          "path" : "CovaneCore/PublishedRuns.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 5,
+            "total" : 5
+          },
+          "path" : "CovaneCore/ReportHeader.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 116,
+            "total" : 116
+          },
+          "path" : "CovaneCore/ReportOptions.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 62,
+            "total" : 62
+          },
+          "path" : "CovaneCore/ReportTotals.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 75,
+            "total" : 75
+          },
+          "path" : "CovaneCore/RunTotals.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 26,
+            "total" : 26
+          },
+          "path" : "CovaneCore/SiteHeader.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 146,
+            "total" : 147
+          },
+          "path" : "CovaneCore/SourcePage.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 107,
+            "total" : 107
+          },
+          "path" : "CovaneCore/TestResults.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 89,
+            "total" : 89
+          },
+          "path" : "CovaneCore/TestsPage.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 8,
+            "total" : 8
+          },
+          "path" : "CovaneCore/UnavailableOptions.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 35,
+            "total" : 35
+          },
+          "path" : "CovaneCore/UnavailablePage.swift"
+        },
+        {
+          "lines" : {
+            "covered" : 12,
+            "total" : 12
+          },
+          "path" : "CovaneCore/UnavailableSite.swift"
+        }
+      ],
+      "lines" : {
+        "covered" : 1475,
+        "total" : 1477
+      },
+      "name" : "CovaneCore"
+    }
+  ],
+  "subject" : "Fit the history chart's axis to the plotted values",
+  "testGroups" : [
+    {
+      "counts" : {
+        "failed" : 0,
+        "skipped" : 0,
+        "total" : 234
+      }
+    }
+  ],
+  "tests" : {
+    "failed" : 0,
+    "skipped" : 0,
+    "total" : 234
+  }
+}
