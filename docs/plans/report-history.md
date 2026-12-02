@@ -112,7 +112,8 @@ item stops for approval before its commit (AGENTS.md "Commits").
 - [x] Step 8b: workflow builds Covane from the checkout and publishes from a `publish`
   job to `gh-pages`; `deploy-pages` removed (D9)
 - [ ] Step 8c: maintainer creates the `gh-pages` branch and switches the Pages source
-- [ ] Step 9: Twin Panes CI
+- [ ] Step 9: Twin Panes CI (superseded: [publish-action.md](publish-action.md) packages
+  the publishing as a command and Actions first)
 
 ## Verifying
 
