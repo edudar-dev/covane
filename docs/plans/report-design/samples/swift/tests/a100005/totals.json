@@ -4,8 +4,8 @@
   "formatVersion" : 1,
   "hasTestsPage" : true,
   "lines" : {
-    "covered" : 747,
-    "total" : 750
+    "covered" : 726,
+    "total" : 729
   },
   "modules" : [
     {
@@ -67,13 +67,13 @@
         },
         {
           "lines" : {
-            "covered" : 196,
-            "total" : 198
+            "covered" : 175,
+            "total" : 177
           },
           "path" : "CovaneCore/CoverageTrend.swift",
           "regions" : {
-            "covered" : 92,
-            "total" : 94
+            "covered" : 78,
+            "total" : 80
           }
         },
         {
@@ -122,19 +122,19 @@
         }
       ],
       "lines" : {
-        "covered" : 747,
-        "total" : 750
+        "covered" : 726,
+        "total" : 729
       },
       "name" : "CovaneCore",
       "regions" : {
-        "covered" : 358,
-        "total" : 369
+        "covered" : 344,
+        "total" : 355
       }
     }
   ],
   "regions" : {
-    "covered" : 358,
-    "total" : 369
+    "covered" : 344,
+    "total" : 355
   },
   "subject" : "Add report totals",
   "testGroups" : [

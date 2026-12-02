@@ -7,8 +7,8 @@ public struct CoverageTrend: Sendable {
     private static let sparklineWidth = 120.0
     private static let sparklineHeight = 32.0
     private static let widestChartWidth = 1000.0
-    /// The distance between runs until the chart is full: room for a commit label beside
-    /// a neighbouring one, even next to the outermost label, which turns inward.
+    /// The distance between runs until the chart is full: close, but with each run's dots
+    /// easy to point at.
     private static let widestRunSpacing = 80.0
     private static let chartHeight = 160.0
     /// The strip under the chart's scale that holds the no-data markers, so none reads
@@ -19,10 +19,6 @@ public struct CoverageTrend: Sendable {
     /// The least share of coverage the vertical axis spans, so a 0.1-point change isn't
     /// drawn as a cliff.
     private static let minimumSpan = 0.035
-    /// As many commit labels as fit side by side under a full-width chart, and on a
-    /// phone.
-    private static let maximumCommitLabels = 8
-    private static let maximumNarrowCommitLabels = 4
 
     private struct Metric: Sendable {
         let name: String
@@ -98,8 +94,8 @@ public struct CoverageTrend: Sendable {
             contents: Self.polylines(segments, of: .lines) + loneDots.joined() + missing.joined())
     }
 
-    /// Lines and any recorded region, branch and condition series, with percentage and commit axes,
-    /// a marker on every recorded value and no-data markers; empty when no runs were
+    /// Lines and any recorded region, branch and condition series, with a percentage axis, a
+    /// marker on every recorded value and no-data markers; empty when no runs were
     /// supplied. Runs sit a fixed distance apart until they fill the width available.
     public var chart: String {
         guard !runs.isEmpty else { return "" }
@@ -115,7 +111,7 @@ public struct CoverageTrend: Sendable {
             Self.dot(
                 x: plot.x(ofRun: index), y: plot.height + plot.stripHeight / 2,
                 style: "trend-unavailable",
-                title: "\(Self.label(of: run)) · No coverage data")
+                title: Self.title(of: run, showing: "No coverage data"))
         }
         let values = axisValues(in: plot)
         // Stretched only when the page is narrower than the runs need; strokes and dots
@@ -127,8 +123,7 @@ public struct CoverageTrend: Sendable {
             + #"<div class="trend-values">\#(Self.valueLabels(values, in: plot))</div>"#
             + #"<div class="trend-area">\#(Self.gridLines(values, in: plot))"#
             + #"<div class="trend-data" style="width: min(100%, \#(Self.number(naturalWidth))px)">"#
-            + drawing
-            + #"<div class="trend-commits">\#(commitLabels(in: plot))</div></div></div></div>"#
+            + drawing + "</div></div></div>"
     }
 
     /// The width at which runs sit `widestRunSpacing` apart; a lone run gets one space.
@@ -210,7 +205,13 @@ public struct CoverageTrend: Sendable {
             + "(\(groupingDigits(summary.covered)) of \(groupingDigits(summary.count)))"
         return dot(
             x: point.x, y: point.y, style: "trend-\(metric.name)",
-            title: "\(label(of: point.run)) · \(value)")
+            title: title(of: point.run, showing: value))
+    }
+
+    /// The run and what its dot shows, with the commit message on a line of its own.
+    private static func title(of run: RunTotals, showing value: String) -> String {
+        let message = run.subject.flatMap { $0.isEmpty ? nil : "\n\($0)" } ?? ""
+        return "\(label(of: run)) · \(value)\(message)"
     }
 
     /// A zero-length path with round caps: unlike a circle, it stays round when the
@@ -244,35 +245,6 @@ public struct CoverageTrend: Sendable {
         values.map { value in
             #"<span class="trend-value" style="top: \#(number(plot.y(of: value)))px">"#
                 + "\(percent(value))</span>"
-        }.joined()
-    }
-
-    /// Up to `picks` of the indices below `count`, evenly spaced and always including
-    /// the first and the last.
-    private static func evenlySpaced(_ picks: Int, below count: Int) -> [Int] {
-        let picks = min(picks, count)
-        guard picks > 1 else { return Array(0..<picks) }
-        return (0..<picks).map { pick in
-            Int((Double(pick * (count - 1)) / Double(picks - 1)).rounded())
-        }
-    }
-
-    /// Commits under evenly spaced runs, each showing its message on hover.
-    private func commitLabels(in plot: Plot) -> String {
-        let labelled = Self.evenlySpaced(Self.maximumCommitLabels, below: runs.count)
-        let kept = Self.evenlySpaced(Self.maximumNarrowCommitLabels, below: labelled.count)
-        return labelled.enumerated().map { position, index in
-            // The outermost labels turn inward so they stay inside the chart.
-            let edge =
-                runs.count == 1
-                ? "" : index == 0 ? " first" : index == runs.count - 1 ? " last" : ""
-            let minor = kept.contains(position) ? "" : " minor"
-            let left = Self.number(plot.x(ofRun: index) / plot.width * 100)
-            let message = runs[index].subject.flatMap { $0.isEmpty ? nil : $0 }
-            let tooltip = message.map { #" title="\#(escapingHTML($0))""# } ?? ""
-            return
-                #"<span class="trend-commit\#(edge)\#(minor)" style="left: \#(left)%"\#(tooltip)>"#
-                + "\(escapingHTML(Self.label(of: runs[index])))</span>"
         }.joined()
     }
 

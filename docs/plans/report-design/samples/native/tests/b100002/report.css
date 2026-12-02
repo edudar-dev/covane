@@ -177,12 +177,7 @@ a { color: var(--accent); }
 .trend-value { position: absolute; right: 0; transform: translateY(-50%); white-space: nowrap; }
 .trend-area { position: relative; }
 .trend-grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
-.trend-data, .trend-commits { position: relative; }
-.trend-commits { height: 2em; }
-.trend-commit { position: absolute; top: 2px; transform: translateX(-50%); white-space: nowrap; }
-.trend-commit.first { transform: none; }
-.trend-commit.last { transform: translateX(-100%); }
-@media (max-width: 760px) { .trend-commit.minor { display: none; } }
+.trend-data { position: relative; }
 .trend-legend {
   display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; list-style: none;
   color: var(--muted); font-size: 12px;
