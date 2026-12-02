@@ -111,7 +111,9 @@ Options:
   `covane history`.
 - `--baseline <totals.json>`: the `totals.json` of an earlier run. The coverage table
   gets a Change column (percentage points per module and file, `new` for files the
-  earlier run lacked); the headline and the Markdown summary show the total's change.
+  earlier run lacked). Coverage cards show line coverage, missed lines and files, with
+  baseline changes and new-file counts; branch and condition cards appear when recorded.
+  The Markdown summary also shows the total's change.
   The command fails if the file can't be read or isn't a version this Covane reads.
 - `--pages-branch <name>`: instead of a file, compare with the newest run that has
   coverage published under `tests/<commit>/totals.json` on that branch (such as
@@ -122,10 +124,10 @@ Options:
   folder; standalone reports omit it.
 - `--junit <file>`: JUnit XML test results, as many as the run wrote. Covane writes
   `tests.html` from them, with failures first and every suite folding out its cases,
-  and the headline shows the counts and links it. `swift test --xunit-output x.xml`
+  and a Tests tab links it. `swift test --xunit-output x.xml`
   writes `x.xml` for XCTest and `x-swift-testing.xml` for Swift Testing; pass whichever
   exist.
-- `--tests <n> --failed <n> --skipped <n>`: show test counts in the headline without a
+- `--tests <n> --failed <n> --skipped <n>`: record test counts in the summary without a
   results page (all three or none). Not together with `--junit`.
 
 The export and the sources must come from the same checkout: the command fails, naming

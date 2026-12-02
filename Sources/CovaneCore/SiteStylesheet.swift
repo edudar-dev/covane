@@ -90,7 +90,13 @@ public enum SiteStylesheet {
         .minimap .mark.missed { background: var(--miss); }
         .minimap .mark.partly { background: var(--partial); }
 
-        .index-page main { max-width: 1100px; margin: 0 auto; padding: 24px 8px 48px; }
+        .index-page main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
+        .cards { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+        .cards.secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .card { min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+        .card h2 { margin: 0 0 8px; font-size: 12px; color: var(--muted); font-weight: 500; }
+        .card .value { margin: 0; font: 600 28px/1.2 var(--mono); }
+        .card .detail { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
         .legend, .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
         .legend { margin: 0; padding: 0 16px 10px; color: var(--muted); font-size: 13px; }
         .legend .key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: -8px; }
@@ -111,7 +117,7 @@ public enum SiteStylesheet {
         .row {
           display: grid; align-items: center; gap: 12px;
           grid-template-columns:
-            minmax(0, 1fr) 120px 64px var(--change-column,) 64px 72px
+            minmax(0, 1fr) 100px 64px 64px var(--change-column,)
             var(--branches-column,) var(--conditions-column,);
           padding: 6px 16px; font-variant-numeric: tabular-nums;
         }
@@ -180,14 +186,17 @@ public enum SiteStylesheet {
         .change.up { color: var(--hit); }
         .change.down { color: var(--miss); }
         .change.flat, .change.new { color: var(--muted); }
-        /* Phones: drop the bars and narrow the number columns. */
+        /* Phones retain file names, line coverage and the optional change. */
         @media (max-width: 560px) {
           .page-header { padding: 12px 16px; }
           .tabs a { padding: 6px 8px; }
           .tests-page main { padding: 16px; }
-          .row { grid-template-columns: minmax(0, 1fr) 56px 48px 56px; gap: 8px; }
-          .has-baseline .row { grid-template-columns: minmax(0, 1fr) 56px 48px 48px 56px; }
-          .row .bar, .row .branches, .row .conditions { display: none; }
+          .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+          .card { padding: 14px; }
+          .card .value { font-size: 24px; }
+          .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; padding: 8px; }
+          .has-baseline .row { grid-template-columns: minmax(0, 1fr) 64px 48px; }
+          .row .bar, .row .missed, .columns [data-sort="missed"], .row .branches, .row .conditions { display: none; }
           .history .date { white-space: normal; }
         }
         """

@@ -160,7 +160,7 @@ private let bothFiles = [
                 title: "Kit coverage", results: results, run: ReportHeader(commit: "abc1234")
             ).html)
     let index = try #require(site.files.first { $0.path == "index.html" })
-    #expect(index.contents.contains(#"<a href="tests.html">Test results</a>"#))
+    #expect(index.contents.contains(#"<a href="tests.html">Tests</a>"#))
     #expect(site.jobSummary.contains("**1 test**"))
 }
 
@@ -169,7 +169,8 @@ private let bothFiles = [
 
     #expect(!site.files.contains { $0.path == "tests.html" })
     let index = try #require(site.files.first { $0.path == "index.html" })
-    #expect(index.contents.contains("3 tests: 3 passed"))
+    #expect(!index.contents.contains("3 tests"))
+    #expect(site.jobSummary.contains("**3 tests**: 3 passed"))
     #expect(!index.contents.contains("tests.html"))
 }
 

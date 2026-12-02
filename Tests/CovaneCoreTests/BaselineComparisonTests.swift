@@ -31,14 +31,14 @@ private let comparison = BaselineComparison(
 }
 
 @Test func aMoveThatRoundsToNothingShowsZeroAsFlat() {
-    let change = LineChange.points(0.04)
+    let change = CoverageChange.points(0.04)
 
     #expect(change.text == "0.0")
     #expect(change.styleName == "flat")
 }
 
 @Test func aSmallLossIsNotShownAsNegativeZero() {
-    #expect(LineChange.points(-0.04).text == "0.0")
+    #expect(CoverageChange.points(-0.04).text == "0.0")
 }
 
 @Test func aFileMissingFromTheBaselineIsNew() {
@@ -69,4 +69,30 @@ private let comparison = BaselineComparison(
     let change = empty.change(ofFile: "App/Empty.swift", now: LineSummary(count: 4, covered: 3))
 
     #expect(change == .points(-25))
+}
+
+@Test func missedLineChangeCountsRemovedUncoveredLines() {
+    #expect(comparison.missedLineChange(now: LineSummary(count: 10, covered: 9)) == -5)
+}
+
+@Test func newFileCountComparesPathsRatherThanTotalCounts() {
+    let current = [
+        FileTotals(relativePath: "App/View.swift", lines: LineSummary(count: 1, covered: 1)),
+        FileTotals(relativePath: "App/New.swift", lines: LineSummary(count: 1, covered: 1)),
+    ]
+    #expect(comparison.newFileCount(in: current) == 1)
+}
+
+@Test func branchChangeUsesTheBaselinesBranchTotals() {
+    let before = BaselineComparison(
+        baseline: baselineRun([
+            FileTotals(
+                relativePath: "Kit/a.c", lines: LineSummary(count: 1, covered: 1),
+                branches: CoverageCount(total: 4, covered: 1))
+        ]))
+    #expect(before.branchChange(now: CoverageCount(total: 8, covered: 4)) == .points(25))
+}
+
+@Test func conditionsWithoutEarlierDataAreNew() {
+    #expect(comparison.conditionChange(now: CoverageCount(total: 2, covered: 1)) == .new)
 }

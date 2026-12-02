@@ -3,19 +3,19 @@ import Testing
 
 @testable import CovaneCore
 
-@Test func theHeadlineShowsTotalsTestsAndCommit() {
+@Test func coverageCardsShowLineTotalsAndTheHeaderShowsTheCommit() {
     let html = IndexPage(
         title: "Coverage", files: sampleFiles,
         tests: .counts(TestCounts(total: 905, failed: 2, skipped: 1)), commit: "abc1234"
     ).html
 
-    #expect(html.contains(#"<span class="percent medium">76.4%</span> 107 of 140 lines"#))
-    #expect(html.contains("905 tests: 902 passed, 2 failed, 1 skipped"))
+    #expect(html.contains(#"<p class="value">76.4%</p><p class="detail">107 of 140 lines"#))
+    #expect(!html.contains("905 tests"))
     #expect(!html.contains("tests.html"))
     #expect(html.contains(#"<span class="run">abc1234</span>"#))
 }
 
-@Test func testResultsAddALinkToTheirPage() {
+@Test func testResultsAddTheTestsTab() {
     let results = TestResults(cases: [
         TestResults.TestCase(suite: "KitTests", name: "a()", seconds: nil, outcome: .passed)
     ])
@@ -24,9 +24,7 @@ import Testing
     )
     .html
 
-    #expect(
-        html.contains(
-            #"1 test: 1 passed, 0 failed, 0 skipped · <a href="tests.html">Test results</a>"#))
+    #expect(html.contains(#"<a href="tests.html">Tests</a>"#))
 }
 
 @Test func withoutTestCountsTheHeadlineLeavesTestsOut() {
@@ -44,7 +42,7 @@ import Testing
             #"<summary class="row"><span class="name">App</span>"#
                 + #"<span class="bar"><span class="fill low" style="width: 70.0%"></span></span>"#
                 + #"<span class="percent low">70.0%</span><span class="missed">30</span>"#
-                + #"<span class="lines">100</span></summary>"#))
+                + "</summary>"))
 }
 
 @Test func eachFileRowLinksToItsSourcePage() {
@@ -109,7 +107,7 @@ import Testing
     #expect(html.contains(#"<button type="button" data-sort="name" data-first="ascending">"#))
     #expect(html.contains(#"<button type="button" data-sort="percent" data-first="ascending">"#))
     #expect(html.contains(#"<button type="button" data-sort="missed" data-first="descending">"#))
-    #expect(html.contains(#"<button type="button" data-sort="lines" data-first="descending">"#))
+    #expect(!html.contains(#"data-sort="lines""#))
 }
 
 @Test func controlsThatNeedTheScriptStartHidden() {
@@ -179,7 +177,7 @@ private let baselineRun = RunTotals(
         FileTotals(relativePath: "App/UI/View.swift", lines: LineSummary(count: 100, covered: 60))
     ])
 
-@Test func withABaselineEachRowShowsItsChangeAfterThePercentage() {
+@Test func withABaselineEachRowShowsItsChangeAfterMissedLines() {
     let html = IndexPage(
         title: "Coverage", files: sampleFiles, tests: nil, commit: nil, baseline: baselineRun
     ).html
@@ -187,7 +185,7 @@ private let baselineRun = RunTotals(
     #expect(
         html.contains(
             #"<span class="percent low">70.0%</span>"#
-                + #"<span class="change up">+10.0</span><span class="missed">30</span>"#))
+                + #"<span class="missed">30</span><span class="change up">+10.0</span>"#))
 }
 
 @Test func withABaselineFilesMissingFromItShowNew() {
@@ -214,21 +212,21 @@ private let baselineRun = RunTotals(
     #expect(!html.contains("has-baseline"))
 }
 
-@Test func withABaselineTheHeadlineShowsTheTotalChangeAfterThePercentage() {
+@Test func withABaselineTheCoverageCardShowsTheTotalChange() {
     let html = IndexPage(
         title: "Coverage", files: sampleFiles, tests: nil, commit: nil, baseline: baselineRun
     ).html
 
     #expect(
         html.contains(
-            #"<span class="percent medium">76.4%</span> "#
-                + #"<span class="change up">+16.4</span> 107 of 140 lines"#))
+            #"<p class="value">76.4%</p><p class="detail">"#
+                + #"<span class="change up">+16.4</span> since baseline · 107 of 140 lines"#))
 }
 
-@Test func withoutABaselineTheHeadlineHasNoChange() {
+@Test func withoutABaselineTheCoverageCardHasNoChange() {
     let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil).html
 
-    #expect(html.contains(#"<span class="percent medium">76.4%</span> 107 of 140 lines"#))
+    #expect(html.contains(#"<p class="value">76.4%</p><p class="detail">107 of 140 lines"#))
 }
 
 @Test func withABaselineTheJobSummaryShowsTheTotalChange() {
@@ -249,4 +247,49 @@ private let baselineRun = RunTotals(
     #expect(markdown.contains("| --- | ---: | ---: | ---: | ---: |"))
     #expect(markdown.contains("| App | 70.0% | +10.0 | 30 | 100 |"))
     #expect(markdown.contains("| Core | 92.5% | new | 3 | 40 |"))
+}
+
+@Test func coverageCardsShowTotalsWithoutTestCounts() {
+    let html = IndexPage(
+        title: "Coverage", files: sampleFiles,
+        tests: .counts(TestCounts(total: 905, failed: 2, skipped: 1)), commit: nil
+    ).html
+    #expect(html.contains("Line coverage</h2>"))
+    #expect(html.contains("107 of 140 lines"))
+    #expect(html.contains("Missed lines</h2><p class=\"value\">33</p>"))
+    #expect(html.contains("Files</h2><p class=\"value\">4</p>"))
+    #expect(!html.contains("905 tests"))
+}
+
+@Test func coverageCardsShowMissedAndNewFileChangesAgainstTheBaseline() {
+    let html = IndexPage(
+        title: "Coverage", files: sampleFiles, tests: nil, commit: nil,
+        baseline: baselineRun
+    ).html
+    #expect(html.contains("-7 since baseline"))
+    #expect(html.contains("3 new since baseline"))
+}
+
+@Test func branchAndConditionCardsShowTheirTotalsAndChanges() {
+    let file = FileTotals(
+        relativePath: "Kit/a.c", lines: LineSummary(count: 10, covered: 8),
+        branches: CoverageCount(total: 8, covered: 5),
+        conditions: CoverageCount(total: 4, covered: 1))
+    let before = RunTotals(
+        commit: nil, date: Date(timeIntervalSince1970: 0), tests: nil,
+        files: [
+            FileTotals(
+                relativePath: "Kit/a.c", lines: file.lines,
+                branches: CoverageCount(total: 4, covered: 2),
+                conditions: CoverageCount(total: 4, covered: 2))
+        ])
+    let html = IndexPage(
+        title: "Coverage", files: [file], tests: nil, commit: nil, baseline: before
+    ).html
+    #expect(html.contains("Branch coverage</h2>"))
+    #expect(html.contains("5 of 8 outcomes"))
+    #expect(html.contains("+12.5</span> since baseline"))
+    #expect(html.contains("Condition coverage</h2>"))
+    #expect(html.contains("1 of 4 conditions"))
+    #expect(html.contains("-25.0</span> since baseline"))
 }

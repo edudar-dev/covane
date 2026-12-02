@@ -1,6 +1,6 @@
 # Plan: report redesign (Coverage, Tests, History, runs without data)
 
-Status: in progress; steps 1–2 complete. Steps are implemented and committed in order.
+Status: in progress; steps 1–3 complete. Steps are implemented and committed in order.
 
 The mockups are full-width static pages in [report-design/](report-design/) (one HTML file
 per page and state, sharing `mockup.css`, light and dark through `prefers-color-scheme`);
@@ -71,11 +71,15 @@ Each commit is one logical change (<=250 lines, 350 hard), builds, passes lint, 
 the x86_64 build. The maintainer authorized proceeding and committing each step.
 Interface first, then tests, then code.
 
+The maintainer will review visuals after implementation. Do not retry browser
+inspection for each step; generate sample HTML reports covering the redesigned pages
+and states at the end for the maintainer to inspect. Code checks remain required.
+
 - [x] Step 1: Docs: the plan, the mockups and DESIGN.md text (D4 columns and cards, D7 history page,
    D8 no-data page, new decision for test groups). Docs-only: no builds.
 - [x] Step 2: Header and base styles: tabs with History, commit and subject line, new type and
    spacing in `report.css` (`SiteHeader.swift`).
-- [ ] Step 3: Coverage cards and table: cards, deltas, the new table, no-baseline variant
+- [x] Step 3: Coverage cards and table: cards, deltas, the new table, no-baseline variant
    (`IndexPage.swift`, `BaselineComparison.swift`, `ReportTotals.swift`).
 - [ ] Step 4: Trend series and chart: per-run series from `PublishedRuns`/`RunTotals`, a pure SVG
    sparkline/chart builder in `CovaneCore`, unit-tested; sparkline on the coverage card.
@@ -88,6 +92,9 @@ Interface first, then tests, then code.
 - [ ] Step 8: Run-without-data page: restyle, `--run-url` for the CI link, last-good-run link
    (`UnavailablePage.swift`, `PublishOptions.swift`, `Publisher.swift`).
 - [ ] Step 9: README, Covane's own CI (labelled `--junit`, `--run-url`), DESIGN.md finished.
+- [ ] Step 10: Generate sample HTML reports for maintainer visual review: coverage with
+   and without baseline, branches/conditions, source, grouped passing/failing tests,
+   history and no-data states. Include a sample index and local-server instructions.
 
 Then resume the paused work: push, watch the live site, a second push for the Change
 column, a deliberately failing test for the no-data page, release 0.4.0 (only when
@@ -106,7 +113,8 @@ told), Twin Panes switch (smoke and end-to-end as groups).
 - Unit tests for each new page part, option, series and chart builder; `swift format lint
   --strict`, `swift test`, `swift build --triple x86_64-apple-macosx15.0` per code
   commit.
-- Build this package's own export, the clang fixture (branches, conditions) and a
-  three-group JUnit set; serve the site with `python3 -m http.server` and compare each
-  page with its mockup in light, dark and phone width (never `file://`).
+- Generate sample HTML reports from this package's own export, the clang fixture
+  (branches, conditions) and grouped JUnit results, including history and no-data
+  states. The maintainer will inspect light, dark and phone layouts through a local
+  server; browser inspection by the implementer is waived for this work.
 - After pushing, check the live site and the job summary.

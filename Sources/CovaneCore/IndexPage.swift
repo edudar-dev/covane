@@ -1,6 +1,6 @@
 import Foundation
 
-/// The site's front page: the run's headline and every module, each folding out its files.
+/// Coverage cards and every module, each folding out its files.
 public struct IndexPage: Sendable {
     public static let sitePath = "index.html"
     private let title: String
@@ -13,8 +13,7 @@ public struct IndexPage: Sendable {
 
     /// - Parameters:
     ///   - title: the site's name, shown as given in the page's title and heading.
-    ///   - tests: the run's tests; nil leaves them out of the headline. With results, the
-    ///     headline links the test results page beside this one.
+    ///   - tests: results add the Tests tab; counts alone do not create a page.
     ///   - commit: the commit the report was built from, shortened in the header.
     ///   - subject: the commit's first message line.
     ///   - historyPath: the History destination relative to the report root, if available.
@@ -46,9 +45,9 @@ public struct IndexPage: Sendable {
         <body class="\(bodyClasses)">
         <header class="page-header">
         \(SiteHeader(title: title, currentTab: .coverage, hasTestsPage: hasTestsPage, rootPath: "", run: run).html)
-        \(headlineMarkup)
         </header>
         <main>
+        \(cardsMarkup)
         <p class="legend"><span class="key high"></span>90% and up \
         <span class="key medium"></span>75% and up <span class="key low"></span>below 75%</p>
         <div class="toolbar" data-needs-script hidden>
@@ -57,9 +56,8 @@ public struct IndexPage: Sendable {
         <div class="row columns" data-needs-script hidden>\
         <button type="button" data-sort="name" data-first="ascending">File</button><span class="bar"></span>\
         <button type="button" data-sort="percent" data-first="ascending">Lines</button>\
-        \(comparison == nil ? "" : #"<span class="change">Change</span>"#)\
         <button type="button" data-sort="missed" data-first="descending">Missed</button>\
-        <button type="button" data-sort="lines" data-first="descending">Total</button>\
+        \(comparison == nil ? "" : #"<span class="change">Change</span>"#)\
         \(hasBranches ? #"<span class="branches">Branches</span>"# : "")\
         \(hasConditions ? #"<span class="conditions">Conditions</span>"# : "")</div>
         <div class="modules">
@@ -86,26 +84,66 @@ public struct IndexPage: Sendable {
         if case .results = tests { true } else { false }
     }
 
-    private var headlineMarkup: String {
+    private var cardsMarkup: String {
         let total = LineSummary(adding: modules.map(\.lines))
-        let totalChange =
-            comparison.map { Self.changeSpan($0.changeOfTotal(now: total)) + " " } ?? ""
-        var parts = [
-            #"<span class="percent \#(total.tier.rawValue)">\#(total.percentText)</span> "#
-                + totalChange
-                + "\(groupingDigits(total.covered)) of \(groupingDigits(total.count)) lines"
+        let files = modules.flatMap(\.files)
+        let coverageChange =
+            comparison.map { Self.changeSpan($0.changeOfTotal(now: total)) + " since baseline · " }
+            ?? ""
+        let missedChange =
+            comparison.map { baseline in
+                let difference = baseline.missedLineChange(now: total)
+                let style = difference < 0 ? "up" : difference > 0 ? "down" : "flat"
+                let sign = difference > 0 ? "+" : ""
+                return
+                    #"<span class="change \#(style)">\#(sign)\#(groupingDigits(difference)) since baseline</span>"#
+            } ?? ""
+        let newFiles = comparison.map { "\($0.newFileCount(in: files)) new since baseline" } ?? ""
+        let cards = [
+            Self.card(
+                title: "Line coverage", value: total.percentText,
+                detail: coverageChange
+                    + "\(groupingDigits(total.covered)) of \(groupingDigits(total.count)) lines"),
+            Self.card(
+                title: "Missed lines", value: groupingDigits(total.count - total.covered),
+                detail: missedChange),
+            Self.card(title: "Files", value: groupingDigits(files.count), detail: newFiles),
         ]
-        if let tests {
-            let counts = tests.counts
-            parts.append(
-                "\(counts.totalText): \(groupingDigits(counts.passed)) passed, "
-                    + "\(groupingDigits(counts.failed)) failed, \(groupingDigits(counts.skipped)) skipped"
-            )
-            if case .results = tests {
-                parts.append(#"<a href="\#(TestsPage.sitePath)">Test results</a>"#)
-            }
+        var additional = [String]()
+        if let branches = CoverageCount(addingPresent: files.map(\.branches)) {
+            additional.append(
+                Self.card(
+                    title: "Branch coverage", value: branches.percentText,
+                    detail: metricDetail(
+                        branches, noun: "outcomes", change: comparison?.branchChange(now: branches))
+                ))
         }
-        return #"<p class="totals">"# + parts.joined(separator: " · ") + "</p>"
+        if let conditions = CoverageCount(addingPresent: files.map(\.conditions)) {
+            additional.append(
+                Self.card(
+                    title: "Condition coverage", value: conditions.percentText,
+                    detail: metricDetail(
+                        conditions, noun: "conditions",
+                        change: comparison?.conditionChange(now: conditions))))
+        }
+        let secondary =
+            additional.isEmpty
+            ? ""
+            : #"<section class="cards secondary" aria-label="Additional coverage">"#
+                + additional.joined() + "</section>"
+        return #"<section class="cards" aria-label="Coverage summary">"# + cards.joined()
+            + "</section>" + secondary
+    }
+
+    private static func card(title: String, value: String, detail: String) -> String {
+        #"<article class="card"><h2>\#(title)</h2><p class="value">\#(value)</p><p class="detail">\#(detail)</p></article>"#
+    }
+
+    private func metricDetail(
+        _ count: CoverageCount, noun: String, change: CoverageChange?
+    ) -> String {
+        let delta = change.map { Self.changeSpan($0) + " since baseline · " } ?? ""
+        return delta + "\(groupingDigits(count.covered)) of \(groupingDigits(count.total)) \(noun)"
     }
 
     /// Shows the controls, sorts modules and the files inside each by the clicked column
@@ -185,12 +223,12 @@ public struct IndexPage: Sendable {
             + #" data-missed="\#(lines.count - lines.covered)" data-lines="\#(lines.count)""#
     }
 
-    private static func changeSpan(_ change: LineChange) -> String {
+    private static func changeSpan(_ change: CoverageChange) -> String {
         #"<span class="change \#(change.styleName)">\#(change.text)</span>"#
     }
 
     private func cells(
-        name: String, lines: LineSummary, change: LineChange?, branches: CoverageCount?,
+        name: String, lines: LineSummary, change: CoverageChange?, branches: CoverageCount?,
         conditions: CoverageCount?
     ) -> String {
         let tier = lines.tier.rawValue
@@ -199,9 +237,9 @@ public struct IndexPage: Sendable {
         let conditionCell = hasConditions ? Self.countCell(conditions, className: "conditions") : ""
         return #"<span class="name">\#(escapingHTML(name))</span>"#
             + #"<span class="bar"><span class="fill \#(tier)" style="width: \#(lines.percentText)"></span></span>"#
-            + #"<span class="percent \#(tier)">\#(lines.percentText)</span>"# + changeCell
+            + #"<span class="percent \#(tier)">\#(lines.percentText)</span>"#
             + #"<span class="missed">\#(groupingDigits(lines.count - lines.covered))</span>"#
-            + #"<span class="lines">\#(groupingDigits(lines.count))</span>"#
+            + changeCell
             + branchCell + conditionCell
     }
 

@@ -58,7 +58,7 @@ look below.
 ## D4: the look
 
 > Redesign in progress in [report-design](plans/report-design.md): header and base styles
-> landed; cards with a trend and deltas above the table, branch and condition cards remain.
+> and coverage cards landed; the coverage trend remains for the chart step.
 > Mockups are in `docs/plans/report-design/`. The text below describes today's behaviour.
 
 - **Header:** the project's name (`--title`), short commit and subject when supplied,
@@ -68,18 +68,23 @@ look below.
   history location (D9); standalone reports omit it. The current tab has a rounded
   background and `aria-current`. Source pages mark Coverage and show the file path.
   Links are relative to the page's folder (D3).
-- **Index:** a headline (tests, line coverage), then a row per module with a
-  thin bar, line percentage, missed and total lines, each folding out its files with
-  the same columns. Sortable columns and a file filter. Only the bar and the number
-  take the threshold colour, never the row.
-- **Branches and Conditions:** two more columns, after Total, only when some file in the
-  export has `branches` or `mcdc_records`; otherwise the page has no trace of them. Each
+- **Index:** cards for line coverage (covered of total), missed lines and files. With
+  a baseline, show the line percentage-point change, missed-line count change and
+  number of new file paths. No test counts on Coverage; the Tests tab opens results.
+  Then a row per module with a thin bar, line percentage, missed lines and optional
+  change, each folding out its files with the same columns. Sortable name, percentage
+  and missed columns and a file filter. At phone width retain name, percentage and
+  optional change. Only bars and percentages take the threshold colour, never rows.
+- **Branches and Conditions:** a second card row and two columns, after Change, only
+  when some file in the export has `branches` or `mcdc_records`; otherwise the page has no trace of them. Each
   cell is the percentage in its tier colour and `covered/total`; a file or module
   without data while others have it shows a dash. A branch has two outcomes (true and
   false), each covered when its count is above 0, so a decision's total is 2 per branch.
   Conditions are MC/DC: one per flag in a record's condition array, covered when true.
-  Sums are over files, as for lines. The columns aren't sortable and, like the bars,
-  are dropped at phone width. Swift exports have none, so Swift reports are unchanged;
+  Sums are over files, as for lines. Cards show covered of total and the percentage-point
+  change against the baseline (`new` when it had no matching metric). The columns aren't
+  sortable and, like bars and missed lines, are dropped at phone width. Swift exports
+  have none, so their reports omit both cards and columns;
   clang (`-fcoverage-mcdc` for conditions) and Rust export them.
 - **Source page:** a 3 px gutter stripe per code line (green covered, amber partly
   covered, red missed); a pale background on missed lines only, so covered code stays
@@ -91,7 +96,7 @@ look below.
 - **Theme:** light and dark from `prefers-color-scheme`, every colour a token; system
   font for text, monospace for code and numbers; usable at phone width.
 - **Left out:** history charts (Covane sees one run). Branch and condition counts stay
-  out of the Markdown summary and the headline; per-line branch marks stay off the
+  out of the Markdown summary; per-line branch marks stay off the
   source pages.
 
 ## D5: `totals.json` records each run's numbers
