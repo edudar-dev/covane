@@ -134,6 +134,38 @@ a `totals.json` carrying the reason. `covane history` lists the commit with the 
 in place of coverage; `--baseline` refuses such a file. Design: D8 in
 [docs/DESIGN.md](docs/DESIGN.md).
 
+### Publishing
+
+`covane publish` puts a finished report on a branch of the repository (such as
+`gh-pages`), one folder per commit, run from a checkout of that repository:
+
+```bash
+covane publish --site build/site --pages-branch gh-pages --title "Kit" \
+  --tests-outcome success --report-outcome success
+```
+
+- The site goes to `tests/<first 7 characters of the commit>/`, replacing a folder
+  already there. The commit and its subject come from the checkout (`git rev-parse HEAD`,
+  `git log -1 --format=%s`) unless `--commit` and `--subject` say otherwise.
+- `--tests-outcome` and `--report-outcome` are GitHub Actions' step outcomes (`success`,
+  `failure`, `skipped`, `cancelled`; default `success`). When the tests did not succeed
+  or the report was not built, `--site` is not read (it need not exist) and the commit
+  gets the unavailable page instead, saying "The package tests failed", "The package
+  tests did not run" or "The coverage report could not be built".
+- It rebuilds `tests/index.html` (the history above), writes a root `index.html` that
+  redirects to `tests/`, and `.nojekyll`. Only the newest `--runs-to-keep` runs by date
+  (default 100) are kept; a `totals.json` that can't be read stops the command, naming
+  its folder.
+- The branch is fetched from `origin`, and created empty if it doesn't exist yet. The
+  work happens in a temporary git worktree that is removed afterwards, so your working
+  tree and branch are untouched. The commit is made as `github-actions[bot]` (no git
+  configuration is changed), with the message `Publish <commit>: <subject>`, and pushed
+  to `origin`. If the push is rejected because another run pushed first, the command
+  starts again from the branch's new tip and tries once more. It prints "Nothing
+  changed" and exits 0 when the branch already has this content.
+
+Design: D9 in [docs/DESIGN.md](docs/DESIGN.md).
+
 Exit status: 0 on success, 64 for bad arguments, 1 for anything else.
 
 Why the report looks and counts the way it does: [docs/DESIGN.md](docs/DESIGN.md).

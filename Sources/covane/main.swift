@@ -18,6 +18,7 @@ func message(for error: any Error) -> String {
     case let error as CoverageSiteError: error.description
     case let error as CoverageExportError: error.description
     case let error as TestResultsError: error.description
+    case let error as PublishError: error.description
     case let error as GitError: error.description
     default: error.localizedDescription
     }
@@ -66,9 +67,29 @@ func writeUnavailable(arguments: [String]) -> Never {
     }
 }
 
+/// `covane publish`: puts the report on the Pages branch (DESIGN.md D9).
+func publish(arguments: [String]) -> Never {
+    let options: PublishOptions
+    do {
+        options = try PublishOptions(arguments: arguments)
+    } catch {
+        fail("covane publish: \(error)\n\(PublishOptions.usage)", status: 64)
+    }
+    do {
+        print(try Publisher(options: options).publish())
+        exit(0)
+    } catch {
+        fail("covane publish: \(message(for: error))", status: 1)
+    }
+}
+
 let arguments = Array(CommandLine.arguments.dropFirst())
 if arguments.first == HistoryOptions.commandWord {
     writeHistory(arguments: Array(arguments.dropFirst()))
+}
+
+if arguments.first == PublishOptions.commandWord {
+    publish(arguments: Array(arguments.dropFirst()))
 }
 
 if arguments.first == UnavailableOptions.commandWord {

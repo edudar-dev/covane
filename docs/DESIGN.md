@@ -213,6 +213,17 @@ look below.
   did not run" or "The coverage report could not be built" (D8); the job stays red.
   The reason names what failed and nothing about the runner. `scripts/prepare-site.sh`
   chooses the site from the step outcomes.
+- `covane publish` does the publishing in the binary (plan `docs/plans/publish-action.md`);
+  `scripts/pages-*.sh`, `prepare-site.sh` and `publish-site.sh` and their workflow steps
+  are replaced by it in the next step. `CovaneCore` decides (the run folder from the
+  commit, which runs to prune, the unavailable reason from the step outcomes, the root
+  redirect); the command does the git and file work in a temporary worktree of the
+  repository it runs in, so credentials already configured for `origin` are used and
+  the user's working tree and branch are untouched. A missing branch starts as an
+  orphan. The commit is `Publish <sha>: <subject>`, made with `-c user.name/user.email`
+  and without hooks or signing. The run just published is never pruned, whatever its
+  date, and counts toward `--runs-to-keep`. A `--commit` that doesn't start with seven
+  hexadecimal digits is refused, so a folder name can't leave `tests/`.
 - The commit is made as `github-actions[bot]`. A rejected push starts again from the
   remote branch and rebuilds the list, since replaying onto it would conflict in
   `tests/index.html`; it is tried once more.
