@@ -34,7 +34,7 @@ private func commitTicks(in chart: String) -> [String] {
         trendRun(0, covered: 50), trendRun(1, covered: 0, unavailable: "Tests failed"),
         trendRun(2, covered: 100),
     ])
-    #expect(trend.chart.contains(#"class="trend-unavailable""#))
+    #expect(trend.chart.contains(#"class="trend-unavailable trend-dot""#))
     #expect(trend.chart.contains("No coverage data"))
 }
 
@@ -56,8 +56,8 @@ private func commitTicks(in chart: String) -> [String] {
     let trend = CoverageTrend(runs: [
         RunTotals(commit: nil, date: trendDate, tests: nil, files: files)
     ])
-    #expect(trend.chart.contains(#"class="trend-branches""#))
-    #expect(trend.chart.contains(#"class="trend-conditions""#))
+    #expect(trend.chart.contains(#"class="trend-branches trend-dot""#))
+    #expect(trend.chart.contains(#"class="trend-conditions trend-dot""#))
     #expect(!trend.sparkline.contains("trend-branches"))
 }
 
@@ -80,7 +80,7 @@ private func commitTicks(in chart: String) -> [String] {
     let html = CoverageTrend(runs: [older, middle, newer]).chart
     #expect(html.contains(#"<polyline class="trend-lines""#))
     #expect(!html.contains(#"<polyline class="trend-branches""#))
-    #expect(html.components(separatedBy: #"<circle class="trend-branches""#).count == 3)
+    #expect(html.components(separatedBy: #"class="trend-branches trend-dot""#).count == 3)
 }
 
 @Test func trendScalesToTheRangeOfItsValues() {
@@ -102,7 +102,7 @@ private func commitTicks(in chart: String) -> [String] {
     ])
     #expect(
         trend.chart.contains(
-            #"<polyline class="trend-lines trend-gap" points="4.0,156.0 636.0,4.0"/>"#))
+            #"<polyline class="trend-lines trend-gap" points="4.0,156.0 164.0,4.0"/>"#))
 }
 
 @Test func trendDrawsNoBridgeWithoutAGap() {
@@ -112,8 +112,8 @@ private func commitTicks(in chart: String) -> [String] {
 
 @Test func everyRecordedValueHasAMarkerNamingItsRunAndNumbers() {
     let chart = CoverageTrend(runs: [trendRun(0, covered: 50), trendRun(1, covered: 100)]).chart
-    #expect(chart.contains("<title>run0 · Lines 50.0% (50 of 100)</title></circle>"))
-    #expect(chart.contains("<title>run1 · Lines 100.0% (100 of 100)</title></circle>"))
+    #expect(chart.contains("<title>run0 · Lines 50.0% (50 of 100)</title></path>"))
+    #expect(chart.contains("<title>run1 · Lines 100.0% (100 of 100)</title></path>"))
 }
 
 @Test func aNoDataMarkerNamesItsRun() {
@@ -157,9 +157,52 @@ private func commitTicks(in chart: String) -> [String] {
     #expect(commitTicks(in: chart) == ["run0", "run1"])
 }
 
-@Test func aLongHistoryLabelsFourEvenlySpacedRuns() {
-    let chart = CoverageTrend(runs: (0..<10).map { trendRun($0, covered: 50) }).chart
-    #expect(commitTicks(in: chart) == ["run0", "run3", "run6", "run9"])
+private let keptRunCount = 100
+
+private func keptRuns() -> [RunTotals] {
+    (0..<keptRunCount).map { trendRun($0, covered: 50) }
+}
+
+@Test func aLongHistoryLabelsEightEvenlySpacedRuns() {
+    let chart = CoverageTrend(runs: keptRuns()).chart
+    #expect(
+        commitTicks(in: chart) == [0, 14, 28, 42, 57, 71, 85, 99].map { "run\($0)" })
+}
+
+@Test func narrowScreensKeepFourOfTheCommitLabels() {
+    let chart = CoverageTrend(runs: keptRuns()).chart
+    let kept = chart.matches(of: /class="trend-commit(?: first| last)?"[^>]*>([^<]+)</)
+    #expect(kept.map { String($0.output.1) } == ["run0", "run28", "run71", "run99"])
+}
+
+@Test func fewRunsStayCloseTogetherInsteadOfStretching() {
+    let chart = CoverageTrend(runs: [
+        trendRun(0, covered: 50), trendRun(1, covered: 100), trendRun(2, covered: 100),
+    ]).chart
+    #expect(chart.contains(#"points="4.0,156.0 84.0,4.0 164.0,4.0""#))
+    #expect(chart.contains(#"style="width: min(100%, 168.0px)""#))
+}
+
+@Test func everyKeptRunFitsTheChartWidth() {
+    let chart = CoverageTrend(runs: keptRuns()).chart
+    #expect(chart.contains(#"viewBox="0 0 1000.0 160.0""#))
+    #expect(
+        chart.components(separatedBy: #"class="trend-lines trend-dot""#).count - 1 == keptRunCount)
+    #expect(chart.contains(#"d="M996.0,"#))
+}
+
+@Test func aCommitLabelShowsItsMessageOnHover() {
+    let run = RunTotals(
+        commit: "abc1234", subject: #"Fix "sorting" & <more>"#, date: trendDate, tests: nil,
+        files: [])
+    #expect(
+        CoverageTrend(runs: [run]).chart.contains(
+            #"title="Fix &quot;sorting&quot; &amp; &lt;more&gt;">abc1234</span>"#))
+}
+
+@Test func aCommitLabelWithoutAMessageHasNoTooltip() {
+    let chart = CoverageTrend(runs: [trendRun(0, covered: 50)]).chart
+    #expect(!chart.contains("title=\""))
 }
 
 @Test func aCommitLabelIsEscaped() {

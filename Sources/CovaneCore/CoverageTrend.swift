@@ -6,15 +6,20 @@ public struct CoverageTrend: Sendable {
     private static let padding = 4.0
     private static let sparklineWidth = 120.0
     private static let sparklineHeight = 32.0
-    private static let chartWidth = 640.0
+    private static let widestChartWidth = 1000.0
+    /// The distance between runs until the chart is full: room for a commit label beside
+    /// a neighbouring one, even next to the outermost label, which turns inward.
+    private static let widestRunSpacing = 80.0
     private static let chartHeight = 160.0
     private static let pointRadius = 2
     private static let unavailableRadius = 3
     /// The least share of coverage the vertical axis spans, so a 0.1-point change isn't
     /// drawn as a cliff.
     private static let minimumSpan = 0.035
-    /// As many commit labels as fit side by side under the chart on a phone.
-    private static let maximumCommitLabels = 4
+    /// As many commit labels as fit side by side under a full-width chart, and on a
+    /// phone.
+    private static let maximumCommitLabels = 8
+    private static let maximumNarrowCommitLabels = 4
 
     private struct Metric: Sendable {
         let name: String
@@ -70,31 +75,58 @@ public struct CoverageTrend: Sendable {
         guard !runs.isEmpty else { return "" }
         let plot = plot(width: Self.sparklineWidth, height: Self.sparklineHeight)
         let segments = segments(of: .lines, in: plot)
-        let loneDots = segments.filter { $0.count == 1 }.joined().map {
-            Self.dotStart($0, of: .lines) + "/>"
+        let loneDots = segments.filter { $0.count == 1 }.joined().map { point in
+            #"<circle class="trend-lines" cx="\#(Self.number(point.x))" cy="\#(Self.number(point.y))" r="\#(Self.pointRadius)"/>"#
+        }
+        let missing = unavailableRuns.map { index, run in
+            #"<circle class="trend-unavailable" cx="\#(Self.number(plot.x(ofRun: index)))" cy="\#(Self.number(plot.height - Self.padding))" r="\#(Self.unavailableRadius)"><title>\#(escapingHTML(Self.label(of: run))) · No coverage data</title></circle>"#
         }
         return svg(
-            plot, role: "img", contents: Self.polylines(segments, of: .lines) + loneDots.joined())
+            plot, attributes: #"role="img""#,
+            contents: Self.polylines(segments, of: .lines) + loneDots.joined() + missing.joined())
     }
 
     /// Lines and any recorded branch/condition series, with percentage and commit axes,
     /// a marker on every recorded value and no-data markers; empty when no runs were
-    /// supplied.
+    /// supplied. Runs sit a fixed distance apart until they fill the width available.
     public var chart: String {
         guard !runs.isEmpty else { return "" }
-        let plot = plot(width: Self.chartWidth, height: Self.chartHeight)
+        let plot = plot(width: chartWidth, height: Self.chartHeight)
         let series = [Metric.lines, .branches, .conditions].map { metric in
             let segments = segments(of: metric, in: plot)
             let markers = segments.joined().map { Self.marker($0, of: metric) }
             return Self.polylines(segments, of: metric) + markers.joined()
         }
+        let missing = unavailableRuns.map { index, run in
+            Self.dot(
+                x: plot.x(ofRun: index), y: plot.height - Self.padding, style: "trend-unavailable",
+                title: "\(Self.label(of: run)) · No coverage data")
+        }
         let values = axisValues(in: plot)
+        // Stretched only when the page is narrower than the runs need; strokes and dots
+        // don't scale, so they keep their shape.
         let drawing = svg(
-            plot, role: "group", contents: Self.gridLines(values, in: plot) + series.joined())
+            plot, attributes: #"preserveAspectRatio="none" role="group""#,
+            contents: series.joined() + missing.joined())
         return #"<div class="trend-plot">"#
             + #"<div class="trend-values">\#(Self.valueLabels(values, in: plot))</div>"#
+            + #"<div class="trend-area">\#(Self.gridLines(values, in: plot))"#
+            + #"<div class="trend-data" style="width: min(100%, \#(Self.number(naturalWidth))px)">"#
             + drawing
-            + #"<div class="trend-commits">\#(commitLabels(in: plot))</div></div>"#
+            + #"<div class="trend-commits">\#(commitLabels(in: plot))</div></div></div></div>"#
+    }
+
+    /// The width at which runs sit `widestRunSpacing` apart; a lone run gets one space.
+    private var naturalWidth: Double {
+        Double(max(runs.count - 1, 1)) * Self.widestRunSpacing + Self.padding * 2
+    }
+
+    private var chartWidth: Double {
+        min(naturalWidth, Self.widestChartWidth)
+    }
+
+    private var unavailableRuns: [(index: Int, run: RunTotals)] {
+        runs.enumerated().filter { $0.element.unavailable != nil }.map { ($0.offset, $0.element) }
     }
 
     /// Fractions covered that every series plots, widened to the minimum span and kept
@@ -152,26 +184,26 @@ public struct CoverageTrend: Sendable {
         return bridges.joined() + lines.joined()
     }
 
-    private static func dotStart(_ point: Point, of metric: Metric) -> String {
-        #"<circle class="trend-\#(metric.name)" cx="\#(number(point.x))" cy="\#(number(point.y))" r="\#(pointRadius)""#
-    }
-
     /// A dot whose title names the run and the value, for pointers and screen readers.
     private static func marker(_ point: Point, of metric: Metric) -> String {
         let summary = LineSummary(count: point.count.total, covered: point.count.covered)
         let value =
             "\(metric.title) \(summary.percentText) "
             + "(\(groupingDigits(summary.covered)) of \(groupingDigits(summary.count)))"
-        return dotStart(point, of: metric)
-            + "><title>\(escapingHTML(label(of: point.run))) · \(value)</title></circle>"
+        return dot(
+            x: point.x, y: point.y, style: "trend-\(metric.name)",
+            title: "\(label(of: point.run)) · \(value)")
     }
 
-    private func svg(_ plot: Plot, role: String, contents: String) -> String {
-        let missing = runs.enumerated().filter { $0.element.unavailable != nil }.map { index, run in
-            #"<circle class="trend-unavailable" cx="\#(Self.number(plot.x(ofRun: index)))" cy="\#(Self.number(plot.height - Self.padding))" r="\#(Self.unavailableRadius)"><title>\#(escapingHTML(Self.label(of: run))) · No coverage data</title></circle>"#
-        }
-        return
-            #"<svg class="coverage-trend" viewBox="0 0 \#(Self.number(plot.width)) \#(Self.number(plot.height))" role="\#(role)" aria-label="Coverage history"><title>Coverage history</title>\#(contents)\#(missing.joined())</svg>"#
+    /// A zero-length path with round caps: unlike a circle, it stays round when the
+    /// chart is stretched.
+    private static func dot(x: Double, y: Double, style: String, title: String) -> String {
+        #"<path class="\#(style) trend-dot" d="M\#(number(x)),\#(number(y))h0">"#
+            + "<title>\(escapingHTML(title))</title></path>"
+    }
+
+    private func svg(_ plot: Plot, attributes: String, contents: String) -> String {
+        #"<svg class="coverage-trend" viewBox="0 0 \#(Self.number(plot.width)) \#(Self.number(plot.height))" \#(attributes) aria-label="Coverage history"><title>Coverage history</title>\#(contents)</svg>"#
     }
 
     /// The top, middle and bottom of the axis; none when nothing is plotted. The axis
@@ -182,39 +214,46 @@ public struct CoverageTrend: Sendable {
         return [plot.axis.upperBound, middle, plot.axis.lowerBound]
     }
 
+    /// HTML across the whole chart, so the grid reaches the edge before the runs do.
     private static func gridLines(_ values: [Double], in plot: Plot) -> String {
         values.map { value in
-            let y = number(plot.y(of: value))
-            return #"<line class="trend-grid" x1="\#(number(padding))" y1="\#(y)""#
-                + #" x2="\#(number(plot.width - padding))" y2="\#(y)"/>"#
+            #"<span class="trend-grid" style="top: \#(number(plot.y(of: value)))px"></span>"#
         }.joined()
     }
 
-    /// HTML rather than SVG text, which would shrink with the chart on a phone.
+    /// HTML rather than SVG text, which would be squeezed with the chart on a phone.
     private static func valueLabels(_ values: [Double], in plot: Plot) -> String {
         values.map { value in
-            let top = number(plot.y(of: value) / plot.height * 100)
-            return #"<span class="trend-value" style="top: \#(top)%">\#(percent(value))</span>"#
+            #"<span class="trend-value" style="top: \#(number(plot.y(of: value)))px">"#
+                + "\(percent(value))</span>"
         }.joined()
     }
 
-    /// Evenly spaced runs, always including the oldest and the newest.
-    private var labelledRunIndices: [Int] {
-        let count = min(runs.count, Self.maximumCommitLabels)
-        guard count > 1 else { return Array(runs.indices) }
-        return (0..<count).map { label in
-            Int((Double(label * (runs.count - 1)) / Double(count - 1)).rounded())
+    /// Up to `picks` of the indices below `count`, evenly spaced and always including
+    /// the first and the last.
+    private static func evenlySpaced(_ picks: Int, below count: Int) -> [Int] {
+        let picks = min(picks, count)
+        guard picks > 1 else { return Array(0..<picks) }
+        return (0..<picks).map { pick in
+            Int((Double(pick * (count - 1)) / Double(picks - 1)).rounded())
         }
     }
 
+    /// Commits under evenly spaced runs, each showing its message on hover.
     private func commitLabels(in plot: Plot) -> String {
-        labelledRunIndices.map { index in
+        let labelled = Self.evenlySpaced(Self.maximumCommitLabels, below: runs.count)
+        let kept = Self.evenlySpaced(Self.maximumNarrowCommitLabels, below: labelled.count)
+        return labelled.enumerated().map { position, index in
             // The outermost labels turn inward so they stay inside the chart.
             let edge =
                 runs.count == 1
                 ? "" : index == 0 ? " first" : index == runs.count - 1 ? " last" : ""
+            let minor = kept.contains(position) ? "" : " minor"
             let left = Self.number(plot.x(ofRun: index) / plot.width * 100)
-            return #"<span class="trend-commit\#(edge)" style="left: \#(left)%">"#
+            let message = runs[index].subject.flatMap { $0.isEmpty ? nil : $0 }
+            let tooltip = message.map { #" title="\#(escapingHTML($0))""# } ?? ""
+            return
+                #"<span class="trend-commit\#(edge)\#(minor)" style="left: \#(left)%"\#(tooltip)>"#
                 + "\(escapingHTML(Self.label(of: runs[index])))</span>"
         }.joined()
     }

@@ -4,8 +4,8 @@
   "formatVersion" : 1,
   "hasTestsPage" : true,
   "lines" : {
-    "covered" : 1658,
-    "total" : 1660
+    "covered" : 1681,
+    "total" : 1685
   },
   "modules" : [
     {
@@ -47,8 +47,8 @@
         },
         {
           "lines" : {
-            "covered" : 163,
-            "total" : 163
+            "covered" : 186,
+            "total" : 188
           },
           "path" : "CovaneCore/CoverageTrend.swift"
         },
@@ -201,8 +201,8 @@
         }
       ],
       "lines" : {
-        "covered" : 1658,
-        "total" : 1660
+        "covered" : 1681,
+        "total" : 1685
       },
       "name" : "CovaneCore"
     }

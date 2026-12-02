@@ -156,7 +156,7 @@ func historyOnlyLinksTestsWhenTheNewestRunWroteATestsPage(hasTestsPage: Bool?) t
             date: newestDate - secondsPerDay))
     let html = try page([run("old", daysAgo: 2, covered: 7), unavailable, run("new", covered: 9)])
     #expect(html.contains(#"<span class="change up">+20.0</span>"#))
-    #expect(html.contains(#"class="trend-unavailable""#))
+    #expect(html.contains(#"class="trend-unavailable trend-dot""#))
 }
 
 @Test func historyLegendDescribesMissingCoverageAsGrey() throws {

@@ -163,19 +163,26 @@ a { color: var(--accent); }
 .history .lines, .history .branches, .history .conditions { white-space: nowrap; }
 .history .unavailable { white-space: normal; }
 .history-chart { margin-bottom: 24px; }
-.history-chart .coverage-trend { width: 100%; max-width: none; height: auto; }
-.history-chart polyline, .trend-grid { vector-effect: non-scaling-stroke; }
-.trend-grid { stroke: var(--line); }
+/* The height matches the chart's viewBox, so only its width ever stretches. */
+.history-chart .coverage-trend { width: 100%; max-width: none; height: 160px; }
+.history-chart polyline, .trend-dot { vector-effect: non-scaling-stroke; }
+.trend-dot { fill: none; stroke-width: 5; stroke-linecap: round; }
+.trend-dot.trend-unavailable { stroke: var(--muted); stroke-width: 7; }
 .trend-plot {
   display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 8px;
-  max-width: 44rem; padding-top: 8px; color: var(--muted); font: 11px var(--mono);
+  padding-top: 8px; color: var(--muted); font: 11px var(--mono);
 }
 .trend-values { position: relative; min-width: 6ch; }
 .trend-value { position: absolute; right: 0; transform: translateY(-50%); white-space: nowrap; }
-.trend-commits { grid-column: 2; position: relative; height: 2em; }
+.trend-area { position: relative; }
+.trend-grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
+.trend-data, .trend-commits { position: relative; }
+.trend-commits { height: 2em; }
 .trend-commit { position: absolute; top: 2px; transform: translateX(-50%); white-space: nowrap; }
+.trend-commit[title] { cursor: help; }
 .trend-commit.first { transform: none; }
 .trend-commit.last { transform: translateX(-100%); }
+@media (max-width: 760px) { .trend-commit.minor { display: none; } }
 .trend-legend {
   display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; list-style: none;
   color: var(--muted); font-size: 12px;
@@ -241,4 +248,5 @@ a { color: var(--accent); }
   .row .bar, .row .missed, .columns [data-sort="missed"], .row .branches, .row .conditions { display: none; }
   .history .date, .history .branches, .history .conditions { display: none; }
   .trend-plot { font-size: 10px; }
+  .trend-dot { stroke-width: 3.5; }
 }

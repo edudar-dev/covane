@@ -167,14 +167,18 @@ look below.
   series. In the chart every recorded value has a dot, titled with its short commit (the
   month and day for a run without one), metric, percentage and counts. The vertical axis
   fits the plotted values, with grid lines and percentages at its top, middle and
-  bottom. Up to four evenly spaced runs, always the oldest and newest, are labelled
-  below. Axis labels are HTML, so they keep their size when the chart shrinks on a
-  phone. A legend keys each recorded metric and the no-data mark with a colour swatch;
-  series lines stay solid, since dashes already mean a gap. The list shows commit,
-  subject (headed Message), coverage and date, newest first; ties sort by folder. Each
-  metric shows its change from the previous run with coverage. Unavailable runs show
-  their escaped reason instead of line coverage. Branch and condition columns appear
-  only when any run recorded them. Phone layouts omit date and those metrics.
+  bottom. The chart spans the table's width, as do its grid lines. Runs start at the
+  left, 80 px apart, until they fill it; then they share the width, which has to hold
+  the 100 runs publishing keeps (D9). Up to eight evenly spaced runs, always the oldest
+  and newest, are labelled below, four of them on narrow screens, and a label shows the
+  commit's message on hover. Axis labels are HTML and dots don't stretch, so both keep
+  their shape when a narrow page squeezes the chart. A legend keys each recorded metric
+  and the no-data mark with a colour swatch; series lines stay solid, since dashes
+  already mean a gap. The list shows commit, subject (headed Message), coverage and
+  date, newest first; ties sort by folder. Each metric shows its change from the
+  previous run with coverage. Unavailable runs show their escaped reason instead of line
+  coverage. Branch and condition columns appear only when any run recorded them. Phone
+  layouts omit date and those metrics.
 - Header tabs link to the newest run's Coverage and Tests (when `hasTestsPage` is true)
   and mark History current. Older totals omit `hasTestsPage`, so their Tests link is
   conservatively omitted. The optional field keeps format version 1 (D5).
