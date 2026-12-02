@@ -12,10 +12,13 @@ public struct CoverageSite: Sendable {
 
     public let files: [File]
     public let jobSummary: String
+    /// How many of the export's files lie outside the sources folder, so aren't reported.
+    public let filesOutsideSources: Int
 
     /// - Parameters:
-    ///   - sourcesRoot: the absolute folder every file in the export must sit under, such
-    ///     as `<checkout>/Sources`; pages are named relative to it.
+    ///   - sourcesRoot: the absolute folder whose files are reported, such as
+    ///     `<checkout>/Sources`; pages are named relative to it. The export's other files
+    ///     are left out and counted in `filesOutsideSources`.
     ///   - title: the site's name, shown as given in the index heading and page titles.
     ///   - tests: the run's tests; with results, the site gets `tests.html` too.
     ///   - subject: the commit's first message line; shown in headers and `totals.json`.
@@ -26,7 +29,7 @@ public struct CoverageSite: Sendable {
     ///     when no published runs are supplied. The current commit replaces its earlier point.
     ///   - readSource: the text of the source file at an absolute path, as it was when
     ///     the tests ran.
-    /// - Throws: `CoverageSiteError` when a file lies outside `sourcesRoot` or is shorter
+    /// - Throws: `CoverageSiteError` when no file lies in `sourcesRoot` or one is shorter
     ///   than its coverage reaches, and whatever `readSource` throws.
     public init(
         export: CoverageExport, sourcesRoot: String, title: String, tests: TestRun?,
@@ -36,11 +39,15 @@ public struct CoverageSite: Sendable {
     ) throws {
         let run = ReportHeader(commit: commit, subject: subject, historyPath: historyPath)
         let root = sourcesRoot.hasSuffix("/") ? sourcesRoot : sourcesRoot + "/"
+        let reported = export.files.filter { $0.path.hasPrefix(root) }
+        guard !reported.isEmpty else {
+            throw CoverageSiteError.noFilesInSources(folder: sourcesRoot)
+        }
         var files: [File] = []
         let hasTestsPage =
             if case .results = tests { true } else { false }
         var totals: [FileTotals] = []
-        for file in export.files {
+        for file in reported {
             let (page, lines) = try Self.sourcePage(
                 of: file, root: root, title: title, hasTestsPage: hasTestsPage, run: run,
                 readSource: readSource)
@@ -83,6 +90,7 @@ public struct CoverageSite: Sendable {
                     contents: TestsPage(title: title, results: results, run: run).html))
         }
         self.files = files
+        self.filesOutsideSources = export.files.count - reported.count
         self.jobSummary =
             JobSummary(
                 files: totals, tests: tests?.counts, commit: commit, baseline: baseline,
@@ -94,9 +102,6 @@ public struct CoverageSite: Sendable {
         of file: FileCoverage, root: String, title: String, hasTestsPage: Bool, run: ReportHeader,
         readSource: (String) throws -> String
     ) throws -> (SourcePage, [LineCoverage]) {
-        guard file.path.hasPrefix(root) else {
-            throw CoverageSiteError.outsideSources(path: file.path)
-        }
         let source = try readSource(file.path)
         let lineCount = SourcePage.lineCount(of: source)
         let coveredLine = file.segments.map(\.line).max() ?? 0
@@ -114,7 +119,9 @@ public struct CoverageSite: Sendable {
 }
 
 public enum CoverageSiteError: Error, Equatable {
-    case outsideSources(path: String)
+    /// The export has no file to report: the sources folder is wrong, or nothing in it
+    /// was measured.
+    case noFilesInSources(folder: String)
     /// The source has fewer lines than the export's segments reach, so it changed after
     /// the tests ran and the marks would land on the wrong lines. A file that grew can't
     /// be caught this way; the export and the checkout must come from the same build.

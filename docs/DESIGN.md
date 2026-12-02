@@ -39,6 +39,12 @@ look below.
   merges regions that start at one place and combines template instantiations first.
 - **Overflowed counters:** a region whose counter wrapped around is clamped to
   `Int64.max` in the JSON. It counts as covered; the page doesn't print the number.
+- **Only files under the sources folder are reported** (`--sources`). An export of a
+  whole build also lists tests and generated code, so the others are left out rather
+  than making every caller filter them; the command says how many on stderr. An export
+  with none inside stops the command, since the folder is then most likely wrong.
+  Rejected: stopping at the first file outside, which needed an
+  `-ignore-filename-regex` for each repository.
 - **Sources must match the export.** A source file shorter than its segments reach
   changed after the tests ran, and the marks would land on the wrong lines, so the
   command fails, naming the file.

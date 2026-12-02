@@ -156,8 +156,9 @@ covane --export coverage.json --sources Sources --output site --summary summary.
 Options:
 
 - `--export <file>`: the `llvm-cov export` JSON (format version 3).
-- `--sources <folder>`: the folder every covered file sits under; pages are named
-  relative to it.
+- `--sources <folder>`: the folder whose files are reported; pages are named relative
+  to it. Files in the export from elsewhere (tests, generated code) are left out, with a
+  note on stderr saying how many. The command fails if none is inside.
 - `--output <folder>`: where the site goes. Files already there are overwritten, never
   deleted.
 - `--summary <file>`: write the Markdown summary there: totals and a table of modules,

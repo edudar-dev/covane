@@ -152,8 +152,8 @@ extension RunTotalsError: CustomStringConvertible {
 extension CoverageSiteError: CustomStringConvertible {
     public var description: String {
         switch self {
-        case .outsideSources(let path):
-            "\(path) is not inside the sources folder."
+        case .noFilesInSources(let folder):
+            "No file in the export is inside the sources folder \(folder)."
         case .sourceChanged(let path, let sourceLines, let coveredLine):
             "\(path) has \(sourceLines) lines but its coverage reaches line \(coveredLine): "
                 + "the export and the sources come from different builds."

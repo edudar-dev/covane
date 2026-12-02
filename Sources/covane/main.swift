@@ -122,12 +122,14 @@ func testRun(_ options: ReportOptions) throws -> TestRun? {
     return .results(TestResults(merging: results))
 }
 
+/// Says on stderr what the report goes on without.
+func note(_ text: String) {
+    FileHandle.standardError.write(Data("covane: note: \(text)\n".utf8))
+}
+
 /// Published runs for the baseline and trend (D6). Unlike a named file, runs found by
 /// looking are optional: what can't be read is noted on stderr and the report goes on.
 func pagesBranchRuns(_ branch: String) -> [RunTotals] {
-    let note = { (text: String) in
-        FileHandle.standardError.write(Data("covane: note: \(text)\n".utf8))
-    }
     let runs = PagesBranch(name: branch, note: note).runs()
     let baseline = RunTotals.baseline(among: runs)
     if baseline == nil && !runs.isEmpty {
@@ -174,6 +176,9 @@ do {
         publishedRuns: publishedRuns
     ) { path in
         try String(contentsOfFile: path, encoding: .utf8)
+    }
+    if site.filesOutsideSources > 0 {
+        note("left out \(site.filesOutsideSources) files outside \(options.sourcesRoot)")
     }
     let output = URL(fileURLWithPath: options.outputFolder)
     try write(site.files, to: output)

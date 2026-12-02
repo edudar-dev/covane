@@ -116,9 +116,37 @@ private let bothFiles = [
     #expect(site.files.contains { $0.path == "coverage/App/View.swift.html" })
 }
 
-@Test func aFileOutsideTheSourcesIsRejected() {
-    #expect(throws: CoverageSiteError.outsideSources(path: "/elsewhere/Tool.swift")) {
-        try site([(path: "/elsewhere/Tool.swift", lastLine: 1)])
+private let outsideFile = (path: "/elsewhere/Tool.swift", lastLine: 1)
+
+@Test func aFileOutsideTheSourcesGetsNoPageAndIsNotRead() throws {
+    let site = try site(bothFiles + [outsideFile])
+
+    #expect(
+        site.files.map(\.path).filter { $0.hasPrefix("coverage/") }.sorted() == [
+            "coverage/App/View.swift.html", "coverage/Core/Model.swift.html",
+        ])
+}
+
+@Test func aFileOutsideTheSourcesIsLeftOutOfTheTotals() throws {
+    let withOutsideFile = try site(bothFiles + [outsideFile])
+    let without = try site(bothFiles)
+
+    #expect(withOutsideFile.files == without.files)
+}
+
+@Test func filesOutsideTheSourcesAreCounted() throws {
+    #expect(try site(bothFiles + [outsideFile]).filesOutsideSources == 1)
+}
+
+@Test func aFolderSharingTheSourcesNameAsAPrefixIsOutside() throws {
+    let sibling = (path: "/checkout/SourcesExtra/Tool.swift", lastLine: 1)
+
+    #expect(try site(bothFiles + [sibling]).filesOutsideSources == 1)
+}
+
+@Test func anExportWithNoFileInTheSourcesFails() {
+    #expect(throws: CoverageSiteError.noFilesInSources(folder: "/checkout/Sources")) {
+        try site([outsideFile])
     }
 }
 
