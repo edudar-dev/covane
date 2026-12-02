@@ -235,3 +235,25 @@ private func failedRun(_ day: Int) -> RunTotals {
     ]).sparkline
     #expect(sparkline.contains(#"<circle class="trend-unavailable" cx="116.0" cy="4.0""#))
 }
+
+private func seriesGroup(_ name: String, in chart: String) -> String {
+    let after = chart.components(separatedBy: #"<g data-series="\#(name)">"#).dropFirst().first
+    return after?.components(separatedBy: "</g>").first ?? ""
+}
+
+@Test func aSeriesGroupsItsLinesAndDotsIncludingTheNoDataOnes() {
+    let chart = CoverageTrend(runs: [
+        trendRun(0, covered: 50), failedRun(1), trendRun(2, covered: 100),
+    ])
+    .chart
+    let lines = seriesGroup("lines", in: chart)
+    #expect(lines.contains("trend-gap"))
+    #expect(lines.contains(#"class="trend-lines trend-dot""#))
+    #expect(lines.contains(#"class="trend-unavailable trend-dot""#))
+}
+
+@Test func aNoDataDotAtZeroStaysOutsideEverySeries() {
+    let chart = CoverageTrend(runs: [failedRun(0), trendRun(1, covered: 100)]).chart
+    #expect(chart.contains(#"class="trend-unavailable trend-dot""#))
+    #expect(!seriesGroup("lines", in: chart).contains("trend-unavailable"))
+}

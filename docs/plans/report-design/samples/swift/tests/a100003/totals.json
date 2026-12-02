@@ -4,8 +4,8 @@
   "formatVersion" : 1,
   "hasTestsPage" : true,
   "lines" : {
-    "covered" : 1770,
-    "total" : 1772
+    "covered" : 1774,
+    "total" : 1776
   },
   "modules" : [
     {
@@ -67,13 +67,13 @@
         },
         {
           "lines" : {
-            "covered" : 213,
-            "total" : 213
+            "covered" : 216,
+            "total" : 216
           },
           "path" : "CovaneCore/CoverageTrend.swift",
           "regions" : {
-            "covered" : 97,
-            "total" : 98
+            "covered" : 101,
+            "total" : 102
           }
         },
         {
@@ -100,8 +100,8 @@
         },
         {
           "lines" : {
-            "covered" : 120,
-            "total" : 121
+            "covered" : 121,
+            "total" : 122
           },
           "path" : "CovaneCore/HistoryPage.swift",
           "regions" : {
@@ -309,19 +309,19 @@
         }
       ],
       "lines" : {
-        "covered" : 1770,
-        "total" : 1772
+        "covered" : 1774,
+        "total" : 1776
       },
       "name" : "CovaneCore",
       "regions" : {
-        "covered" : 861,
-        "total" : 878
+        "covered" : 865,
+        "total" : 882
       }
     }
   ],
   "regions" : {
-    "covered" : 861,
-    "total" : 878
+    "covered" : 865,
+    "total" : 882
   },
   "subject" : "Current package coverage",
   "testGroups" : [

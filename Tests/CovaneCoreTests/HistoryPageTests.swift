@@ -193,3 +193,16 @@ func historyOnlyLinksTestsWhenTheNewestRunWroteATestsPage(hasTestsPage: Bool?) t
 @Test func theCommitMessageColumnIsHeadedMessage() throws {
     #expect(try page(threeRuns).contains("<th>Commit</th><th>Message</th>"))
 }
+
+@Test func aRecordedSeriesHasALegendToggleThatStartsOn() throws {
+    #expect(
+        try page(threeRuns).contains(
+            #"<label><input type="checkbox" data-toggle="lines" checked><span class="swatch trend-lines-swatch"></span>Lines</label>"#
+        ))
+}
+
+@Test func theNoDataKeyIsNotAToggle() throws {
+    let html = try page(threeRuns)
+
+    #expect(html.components(separatedBy: #"type="checkbox""#).count - 1 == 1)
+}

@@ -83,17 +83,19 @@ public struct HistoryPage: Sendable {
             """
     }
 
-    /// Keys each recorded series, and the no-data marker, to its colour in the chart.
+    /// Keys each recorded series, and the no-data marker, to its colour in the chart. A
+    /// series' key is a checkbox, which the stylesheet reads to hide it without a script.
     private static func legendMarkup(_ columns: Columns) -> String {
-        var keys = [("trend-lines-swatch", "Lines")]
-        if columns.regions { keys.append(("trend-regions-swatch", "Regions")) }
-        if columns.branches { keys.append(("trend-branches-swatch", "Branches")) }
-        if columns.conditions { keys.append(("trend-conditions-swatch", "Conditions")) }
-        keys.append(("no-data-swatch", "Grey marks: no data"))
-        let items = keys.map { swatch, name in
-            #"<li><span class="swatch \#(swatch)"></span>\#(name)</li>"#
+        var series = [("lines", "Lines")]
+        if columns.regions { series.append(("regions", "Regions")) }
+        if columns.branches { series.append(("branches", "Branches")) }
+        if columns.conditions { series.append(("conditions", "Conditions")) }
+        let toggles = series.map { name, label in
+            #"<li><label><input type="checkbox" data-toggle="\#(name)" checked>"#
+                + #"<span class="swatch trend-\#(name)-swatch"></span>\#(label)</label></li>"#
         }
-        return #"<ul class="trend-legend">\#(items.joined())</ul>"#
+        let noData = #"<li><span class="swatch no-data-swatch"></span>Grey marks: no data</li>"#
+        return #"<ul class="trend-legend">\#(toggles.joined())\#(noData)</ul>"#
     }
 
     /// Relative to the page, with the folder's name encoded so any name stays one link.

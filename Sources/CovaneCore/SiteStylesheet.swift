@@ -195,7 +195,17 @@ public enum SiteStylesheet {
           display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; list-style: none;
           color: var(--muted); font-size: 12px;
         }
-        .trend-legend li { display: flex; align-items: center; gap: 6px; }
+        .trend-legend li, .trend-legend label { display: flex; align-items: center; gap: 6px; }
+        .trend-legend label { position: relative; cursor: pointer; user-select: none; }
+        .trend-legend input { position: absolute; opacity: 0; pointer-events: none; }
+        .trend-legend label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+        .trend-legend label:has(input:not(:checked)) { opacity: .5; text-decoration: line-through; }
+        .history-chart:has([data-toggle="lines"]:not(:checked)) [data-series="lines"],
+        .history-chart:has([data-toggle="regions"]:not(:checked)) [data-series="regions"],
+        .history-chart:has([data-toggle="branches"]:not(:checked)) [data-series="branches"],
+        .history-chart:has([data-toggle="conditions"]:not(:checked)) [data-series="conditions"] {
+          display: none;
+        }
         .swatch { width: 10px; height: 10px; border-radius: 2px; }
         .trend-lines-swatch { background: var(--hit); }
         .trend-regions-swatch { background: var(--accent); }

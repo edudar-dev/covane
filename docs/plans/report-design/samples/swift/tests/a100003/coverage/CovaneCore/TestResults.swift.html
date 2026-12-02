@@ -38,12 +38,12 @@
 <tr id="L20" class="plain"><td class="number"><a href="#L20">20</a></td><td class="count"></td><td class="code"><code>        public let seconds: Double?</code></td></tr>
 <tr id="L21" class="plain"><td class="number"><a href="#L21">21</a></td><td class="count"></td><td class="code"><code>        public let outcome: Outcome</code></td></tr>
 <tr id="L22" class="plain"><td class="number"><a href="#L22">22</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">82</td><td class="code"><code>        public init(suite: String, name: String, seconds: Double?, outcome: Outcome) {</code></td></tr>
-<tr id="L24" class="covered"><td class="number"><a href="#L24">24</a></td><td class="count">82</td><td class="code"><code>            self.suite = suite</code></td></tr>
-<tr id="L25" class="covered"><td class="number"><a href="#L25">25</a></td><td class="count">82</td><td class="code"><code>            self.name = name</code></td></tr>
-<tr id="L26" class="covered"><td class="number"><a href="#L26">26</a></td><td class="count">82</td><td class="code"><code>            self.seconds = seconds</code></td></tr>
-<tr id="L27" class="covered"><td class="number"><a href="#L27">27</a></td><td class="count">82</td><td class="code"><code>            self.outcome = outcome</code></td></tr>
-<tr id="L28" class="covered"><td class="number"><a href="#L28">28</a></td><td class="count">82</td><td class="code"><code>        }</code></td></tr>
+<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">83</td><td class="code"><code>        public init(suite: String, name: String, seconds: Double?, outcome: Outcome) {</code></td></tr>
+<tr id="L24" class="covered"><td class="number"><a href="#L24">24</a></td><td class="count">83</td><td class="code"><code>            self.suite = suite</code></td></tr>
+<tr id="L25" class="covered"><td class="number"><a href="#L25">25</a></td><td class="count">83</td><td class="code"><code>            self.name = name</code></td></tr>
+<tr id="L26" class="covered"><td class="number"><a href="#L26">26</a></td><td class="count">83</td><td class="code"><code>            self.seconds = seconds</code></td></tr>
+<tr id="L27" class="covered"><td class="number"><a href="#L27">27</a></td><td class="count">83</td><td class="code"><code>            self.outcome = outcome</code></td></tr>
+<tr id="L28" class="covered"><td class="number"><a href="#L28">28</a></td><td class="count">83</td><td class="code"><code>        }</code></td></tr>
 <tr id="L29" class="plain"><td class="number"><a href="#L29">29</a></td><td class="count"></td><td class="code"><code>    }</code></td></tr>
 <tr id="L30" class="plain"><td class="number"><a href="#L30">30</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L31" class="plain"><td class="number"><a href="#L31">31</a></td><td class="count"></td><td class="code"><code>    public enum Outcome: Sendable, Equatable {</code></td></tr>
@@ -132,64 +132,64 @@
 <tr id="L114" class="plain"><td class="number"><a href="#L114">114</a></td><td class="count"></td><td class="code"><code>    func parser(</code></td></tr>
 <tr id="L115" class="plain"><td class="number"><a href="#L115">115</a></td><td class="count"></td><td class="code"><code>        _ parser: XMLParser, didStartElement element: String, namespaceURI: String?,</code></td></tr>
 <tr id="L116" class="plain"><td class="number"><a href="#L116">116</a></td><td class="count"></td><td class="code"><code>        qualifiedName: String?, attributes: [String: String] = [:]</code></td></tr>
-<tr id="L117" class="covered"><td class="number"><a href="#L117">117</a></td><td class="count">144</td><td class="code"><code>    ) {</code></td></tr>
-<tr id="L118" class="covered"><td class="number"><a href="#L118">118</a></td><td class="count">144</td><td class="code"><code>        if root == nil {</code></td></tr>
+<tr id="L117" class="covered"><td class="number"><a href="#L117">117</a></td><td class="count">149</td><td class="code"><code>    ) {</code></td></tr>
+<tr id="L118" class="covered"><td class="number"><a href="#L118">118</a></td><td class="count">149</td><td class="code"><code>        if root == nil {</code></td></tr>
 <tr id="L119" class="covered"><td class="number"><a href="#L119">119</a></td><td class="count">34</td><td class="code"><code>            root = element</code></td></tr>
 <tr id="L120" class="covered"><td class="number"><a href="#L120">120</a></td><td class="count">34</td><td class="code"><code>            guard Self.roots.contains(element) else {</code></td></tr>
 <tr id="L121" class="covered"><td class="number"><a href="#L121">121</a></td><td class="count">1</td><td class="code"><code>                parser.abortParsing()</code></td></tr>
 <tr id="L122" class="covered"><td class="number"><a href="#L122">122</a></td><td class="count">1</td><td class="code"><code>                return</code></td></tr>
 <tr id="L123" class="covered"><td class="number"><a href="#L123">123</a></td><td class="count">33</td><td class="code"><code>            }</code></td></tr>
-<tr id="L124" class="covered"><td class="number"><a href="#L124">124</a></td><td class="count">143</td><td class="code"><code>        }</code></td></tr>
-<tr id="L125" class="covered"><td class="number"><a href="#L125">125</a></td><td class="count">143</td><td class="code"><code>        switch element {</code></td></tr>
-<tr id="L126" class="covered"><td class="number"><a href="#L126">126</a></td><td class="count">143</td><td class="code"><code>        case &quot;testsuite&quot;:</code></td></tr>
+<tr id="L124" class="covered"><td class="number"><a href="#L124">124</a></td><td class="count">148</td><td class="code"><code>        }</code></td></tr>
+<tr id="L125" class="covered"><td class="number"><a href="#L125">125</a></td><td class="count">148</td><td class="code"><code>        switch element {</code></td></tr>
+<tr id="L126" class="covered"><td class="number"><a href="#L126">126</a></td><td class="count">148</td><td class="code"><code>        case &quot;testsuite&quot;:</code></td></tr>
 <tr id="L127" class="covered"><td class="number"><a href="#L127">127</a></td><td class="count">33</td><td class="code"><code>            suiteNames.append(attributes[&quot;name&quot;] ?? &quot;&quot;)</code></td></tr>
-<tr id="L128" class="covered"><td class="number"><a href="#L128">128</a></td><td class="count">143</td><td class="code"><code>        case &quot;testcase&quot;:</code></td></tr>
-<tr id="L129" class="covered"><td class="number"><a href="#L129">129</a></td><td class="count">65</td><td class="code"><code>            openCase = (</code></td></tr>
-<tr id="L130" class="partly"><td class="number"><a href="#L130">130</a></td><td class="count">65</td><td class="code"><code>                suite: attributes[&quot;classname&quot;] ?? suiteNames.last ?? <span class="unrun">&quot;&quot;</span>,</code></td></tr>
-<tr id="L131" class="partly"><td class="number"><a href="#L131">131</a></td><td class="count">65</td><td class="code"><code>                name: attributes[&quot;name&quot;] ?? <span class="unrun">&quot;&quot;</span>,</code></td></tr>
-<tr id="L132" class="covered"><td class="number"><a href="#L132">132</a></td><td class="count">65</td><td class="code"><code>                seconds: attributes[&quot;time&quot;].flatMap(Double.init)</code></td></tr>
-<tr id="L133" class="covered"><td class="number"><a href="#L133">133</a></td><td class="count">65</td><td class="code"><code>            )</code></td></tr>
-<tr id="L134" class="covered"><td class="number"><a href="#L134">134</a></td><td class="count">65</td><td class="code"><code>            outcome = .passed</code></td></tr>
-<tr id="L135" class="covered"><td class="number"><a href="#L135">135</a></td><td class="count">143</td><td class="code"><code>        case &quot;failure&quot;,</code></td></tr>
+<tr id="L128" class="covered"><td class="number"><a href="#L128">128</a></td><td class="count">148</td><td class="code"><code>        case &quot;testcase&quot;:</code></td></tr>
+<tr id="L129" class="covered"><td class="number"><a href="#L129">129</a></td><td class="count">68</td><td class="code"><code>            openCase = (</code></td></tr>
+<tr id="L130" class="partly"><td class="number"><a href="#L130">130</a></td><td class="count">68</td><td class="code"><code>                suite: attributes[&quot;classname&quot;] ?? suiteNames.last ?? <span class="unrun">&quot;&quot;</span>,</code></td></tr>
+<tr id="L131" class="partly"><td class="number"><a href="#L131">131</a></td><td class="count">68</td><td class="code"><code>                name: attributes[&quot;name&quot;] ?? <span class="unrun">&quot;&quot;</span>,</code></td></tr>
+<tr id="L132" class="covered"><td class="number"><a href="#L132">132</a></td><td class="count">68</td><td class="code"><code>                seconds: attributes[&quot;time&quot;].flatMap(Double.init)</code></td></tr>
+<tr id="L133" class="covered"><td class="number"><a href="#L133">133</a></td><td class="count">68</td><td class="code"><code>            )</code></td></tr>
+<tr id="L134" class="covered"><td class="number"><a href="#L134">134</a></td><td class="count">68</td><td class="code"><code>            outcome = .passed</code></td></tr>
+<tr id="L135" class="covered"><td class="number"><a href="#L135">135</a></td><td class="count">148</td><td class="code"><code>        case &quot;failure&quot;,</code></td></tr>
 <tr id="L136" class="covered"><td class="number"><a href="#L136">136</a></td><td class="count">28</td><td class="code"><code>            &quot;error&quot; where openCase != nil:</code></td></tr>
 <tr id="L137" class="covered"><td class="number"><a href="#L137">137</a></td><td class="count">28</td><td class="code"><code>            openFailure = (message: attributes[&quot;message&quot;] ?? &quot;&quot;, text: &quot;&quot;)</code></td></tr>
-<tr id="L138" class="covered"><td class="number"><a href="#L138">138</a></td><td class="count">143</td><td class="code"><code>        case &quot;skipped&quot; where openCase != nil:</code></td></tr>
+<tr id="L138" class="covered"><td class="number"><a href="#L138">138</a></td><td class="count">148</td><td class="code"><code>        case &quot;skipped&quot; where openCase != nil:</code></td></tr>
 <tr id="L139" class="partly"><td class="number"><a href="#L139">139</a></td><td class="count">9</td><td class="code"><code>            outcome = .skipped(message: attributes[&quot;message&quot;] ?? <span class="unrun">&quot;&quot;</span>)</code></td></tr>
-<tr id="L140" class="covered"><td class="number"><a href="#L140">140</a></td><td class="count">143</td><td class="code"><code>        default:</code></td></tr>
+<tr id="L140" class="covered"><td class="number"><a href="#L140">140</a></td><td class="count">148</td><td class="code"><code>        default:</code></td></tr>
 <tr id="L141" class="covered"><td class="number"><a href="#L141">141</a></td><td class="count">10</td><td class="code"><code>            break</code></td></tr>
-<tr id="L142" class="covered"><td class="number"><a href="#L142">142</a></td><td class="count">145</td><td class="code"><code>        }</code></td></tr>
-<tr id="L143" class="covered"><td class="number"><a href="#L143">143</a></td><td class="count">145</td><td class="code"><code>    }</code></td></tr>
+<tr id="L142" class="covered"><td class="number"><a href="#L142">142</a></td><td class="count">148</td><td class="code"><code>        }</code></td></tr>
+<tr id="L143" class="covered"><td class="number"><a href="#L143">143</a></td><td class="count">148</td><td class="code"><code>    }</code></td></tr>
 <tr id="L144" class="plain"><td class="number"><a href="#L144">144</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L145" class="covered"><td class="number"><a href="#L145">145</a></td><td class="count">132</td><td class="code"><code>    func parser(_ parser: XMLParser, foundCharacters string: String) {</code></td></tr>
-<tr id="L146" class="covered"><td class="number"><a href="#L146">146</a></td><td class="count">132</td><td class="code"><code>        openFailure?.text += string</code></td></tr>
-<tr id="L147" class="covered"><td class="number"><a href="#L147">147</a></td><td class="count">132</td><td class="code"><code>    }</code></td></tr>
+<tr id="L145" class="covered"><td class="number"><a href="#L145">145</a></td><td class="count">134</td><td class="code"><code>    func parser(_ parser: XMLParser, foundCharacters string: String) {</code></td></tr>
+<tr id="L146" class="covered"><td class="number"><a href="#L146">146</a></td><td class="count">134</td><td class="code"><code>        openFailure?.text += string</code></td></tr>
+<tr id="L147" class="covered"><td class="number"><a href="#L147">147</a></td><td class="count">134</td><td class="code"><code>    }</code></td></tr>
 <tr id="L148" class="plain"><td class="number"><a href="#L148">148</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L149" class="plain"><td class="number"><a href="#L149">149</a></td><td class="count"></td><td class="code"><code>    func parser(</code></td></tr>
 <tr id="L150" class="plain"><td class="number"><a href="#L150">150</a></td><td class="count"></td><td class="code"><code>        _ parser: XMLParser, didEndElement element: String, namespaceURI: String?,</code></td></tr>
 <tr id="L151" class="plain"><td class="number"><a href="#L151">151</a></td><td class="count"></td><td class="code"><code>        qualifiedName: String?</code></td></tr>
-<tr id="L152" class="covered"><td class="number"><a href="#L152">152</a></td><td class="count">144</td><td class="code"><code>    ) {</code></td></tr>
-<tr id="L153" class="covered"><td class="number"><a href="#L153">153</a></td><td class="count">144</td><td class="code"><code>        switch element {</code></td></tr>
-<tr id="L154" class="covered"><td class="number"><a href="#L154">154</a></td><td class="count">144</td><td class="code"><code>        case &quot;testsuite&quot;:</code></td></tr>
-<tr id="L155" class="covered"><td class="number"><a href="#L155">155</a></td><td class="count">31</td><td class="code"><code>            suiteNames.removeLast()</code></td></tr>
-<tr id="L156" class="covered"><td class="number"><a href="#L156">156</a></td><td class="count">144</td><td class="code"><code>        case &quot;failure&quot;, &quot;error&quot;:</code></td></tr>
+<tr id="L152" class="covered"><td class="number"><a href="#L152">152</a></td><td class="count">146</td><td class="code"><code>    ) {</code></td></tr>
+<tr id="L153" class="covered"><td class="number"><a href="#L153">153</a></td><td class="count">146</td><td class="code"><code>        switch element {</code></td></tr>
+<tr id="L154" class="covered"><td class="number"><a href="#L154">154</a></td><td class="count">146</td><td class="code"><code>        case &quot;testsuite&quot;:</code></td></tr>
+<tr id="L155" class="covered"><td class="number"><a href="#L155">155</a></td><td class="count">32</td><td class="code"><code>            suiteNames.removeLast()</code></td></tr>
+<tr id="L156" class="covered"><td class="number"><a href="#L156">156</a></td><td class="count">146</td><td class="code"><code>        case &quot;failure&quot;, &quot;error&quot;:</code></td></tr>
 <tr id="L157" class="covered"><td class="number"><a href="#L157">157</a></td><td class="count">28</td><td class="code"><code>            if let failure = openFailure {</code></td></tr>
 <tr id="L158" class="covered"><td class="number"><a href="#L158">158</a></td><td class="count">28</td><td class="code"><code>                outcome = .failed(</code></td></tr>
 <tr id="L159" class="covered"><td class="number"><a href="#L159">159</a></td><td class="count">28</td><td class="code"><code>                    message: failure.message,</code></td></tr>
 <tr id="L160" class="covered"><td class="number"><a href="#L160">160</a></td><td class="count">28</td><td class="code"><code>                    details: failure.text.trimmingCharacters(in: .whitespacesAndNewlines))</code></td></tr>
 <tr id="L161" class="covered"><td class="number"><a href="#L161">161</a></td><td class="count">28</td><td class="code"><code>            }</code></td></tr>
 <tr id="L162" class="covered"><td class="number"><a href="#L162">162</a></td><td class="count">28</td><td class="code"><code>            openFailure = nil</code></td></tr>
-<tr id="L163" class="covered"><td class="number"><a href="#L163">163</a></td><td class="count">144</td><td class="code"><code>        case &quot;testcase&quot;:</code></td></tr>
+<tr id="L163" class="covered"><td class="number"><a href="#L163">163</a></td><td class="count">146</td><td class="code"><code>        case &quot;testcase&quot;:</code></td></tr>
 <tr id="L164" class="covered"><td class="number"><a href="#L164">164</a></td><td class="count">68</td><td class="code"><code>            if let testCase = openCase {</code></td></tr>
-<tr id="L165" class="covered"><td class="number"><a href="#L165">165</a></td><td class="count">67</td><td class="code"><code>                cases.append(</code></td></tr>
-<tr id="L166" class="covered"><td class="number"><a href="#L166">166</a></td><td class="count">67</td><td class="code"><code>                    TestResults.TestCase(</code></td></tr>
-<tr id="L167" class="covered"><td class="number"><a href="#L167">167</a></td><td class="count">67</td><td class="code"><code>                        suite: testCase.suite, name: testCase.name, seconds: testCase.seconds,</code></td></tr>
-<tr id="L168" class="covered"><td class="number"><a href="#L168">168</a></td><td class="count">67</td><td class="code"><code>                        outcome: outcome))</code></td></tr>
-<tr id="L169" class="covered"><td class="number"><a href="#L169">169</a></td><td class="count">67</td><td class="code"><code>            }</code></td></tr>
+<tr id="L165" class="covered"><td class="number"><a href="#L165">165</a></td><td class="count">68</td><td class="code"><code>                cases.append(</code></td></tr>
+<tr id="L166" class="covered"><td class="number"><a href="#L166">166</a></td><td class="count">68</td><td class="code"><code>                    TestResults.TestCase(</code></td></tr>
+<tr id="L167" class="covered"><td class="number"><a href="#L167">167</a></td><td class="count">68</td><td class="code"><code>                        suite: testCase.suite, name: testCase.name, seconds: testCase.seconds,</code></td></tr>
+<tr id="L168" class="covered"><td class="number"><a href="#L168">168</a></td><td class="count">68</td><td class="code"><code>                        outcome: outcome))</code></td></tr>
+<tr id="L169" class="covered"><td class="number"><a href="#L169">169</a></td><td class="count">68</td><td class="code"><code>            }</code></td></tr>
 <tr id="L170" class="covered"><td class="number"><a href="#L170">170</a></td><td class="count">68</td><td class="code"><code>            openCase = nil</code></td></tr>
-<tr id="L171" class="covered"><td class="number"><a href="#L171">171</a></td><td class="count">144</td><td class="code"><code>        default:</code></td></tr>
+<tr id="L171" class="covered"><td class="number"><a href="#L171">171</a></td><td class="count">146</td><td class="code"><code>        default:</code></td></tr>
 <tr id="L172" class="covered"><td class="number"><a href="#L172">172</a></td><td class="count">18</td><td class="code"><code>            break</code></td></tr>
-<tr id="L173" class="covered"><td class="number"><a href="#L173">173</a></td><td class="count">145</td><td class="code"><code>        }</code></td></tr>
-<tr id="L174" class="covered"><td class="number"><a href="#L174">174</a></td><td class="count">145</td><td class="code"><code>    }</code></td></tr>
+<tr id="L173" class="covered"><td class="number"><a href="#L173">173</a></td><td class="count">146</td><td class="code"><code>        }</code></td></tr>
+<tr id="L174" class="covered"><td class="number"><a href="#L174">174</a></td><td class="count">146</td><td class="code"><code>    }</code></td></tr>
 <tr id="L175" class="plain"><td class="number"><a href="#L175">175</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 </tbody>
 </table>

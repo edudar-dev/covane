@@ -106,31 +106,38 @@ public struct CoverageTrend: Sendable {
         guard !runs.isEmpty else { return "" }
         let metrics = [Metric.lines, .regions, .branches, .conditions]
         let plot = plot(width: chartWidth, height: Self.chartHeight, fitting: metrics)
-        let series = metrics.map { metric in
-            let segments = segments(of: metric, in: plot)
-            let markers = segments.joined().map { Self.marker($0, of: metric) }
-            return Self.polylines(segments, through: noDataDots(of: metric, in: plot), of: metric)
-                + markers.joined()
-        }
-        let missing =
-            metrics.flatMap { noDataDots(of: $0, in: plot) }
-            + unmeasuredDots(among: metrics, in: plot)
-        let missingMarkers = missing.map { dot in
-            Self.dot(
-                x: dot.x, y: dot.y, style: "trend-unavailable",
-                title: Self.title(of: dot.run, showing: "No coverage data"))
-        }
+        let series = metrics.map { seriesMarkup($0, in: plot) }
+        let unmeasured = unmeasuredDots(among: metrics, in: plot).map(Self.marker)
         let values = axisValues(in: plot)
         // Stretched only when the page is narrower than the runs need; strokes and dots
         // don't scale, so they keep their shape.
         let drawing = svg(
             plot, attributes: #"preserveAspectRatio="none" role="group""#,
-            contents: series.joined() + missingMarkers.joined())
+            contents: series.joined() + unmeasured.joined())
         return #"<div class="trend-plot">"#
             + #"<div class="trend-values">\#(Self.valueLabels(values, in: plot))</div>"#
             + #"<div class="trend-area">\#(Self.gridLines(values, in: plot))"#
             + #"<div class="trend-data" style="width: min(100%, \#(Self.number(naturalWidth))px)">"#
             + drawing + "</div></div></div>"
+    }
+
+    /// The metric's lines and dots, grouped so the legend can hide them together; empty
+    /// when it was never measured.
+    private func seriesMarkup(_ metric: Metric, in plot: Plot) -> String {
+        let segments = segments(of: metric, in: plot)
+        guard !segments.isEmpty else { return "" }
+        let noData = noDataDots(of: metric, in: plot)
+        let contents =
+            Self.polylines(segments, through: noData, of: metric)
+            + segments.joined().map { Self.marker($0, of: metric) }.joined()
+            + noData.map(Self.marker).joined()
+        return #"<g data-series="\#(metric.name)">\#(contents)</g>"#
+    }
+
+    private static func marker(_ noData: NoDataDot) -> String {
+        dot(
+            x: noData.x, y: noData.y, style: "trend-unavailable",
+            title: title(of: noData.run, showing: "No coverage data"))
     }
 
     /// The width at which runs sit `widestRunSpacing` apart; a lone run gets one space.
