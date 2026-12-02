@@ -205,3 +205,22 @@ private let bothFiles = [
         #expect(page.contents.contains(#"href="\#(root)../index.html">History</a>"#))
     }
 }
+
+@Test func siteTrendAppendsCurrentCoverageAndReplacesTheSameCommit() throws {
+    let previous = [0, 1, 2].map { index in
+        RunTotals(
+            commit: index == 2 ? "current" : "old\(index)",
+            date: Date(timeIntervalSince1970: Double(index)), tests: nil,
+            files: [
+                FileTotals(
+                    relativePath: "Core/Model.swift",
+                    lines: LineSummary(count: 2, covered: index))
+            ])
+    }
+    let report = try CoverageSite(
+        export: export(bothFiles), sourcesRoot: "/checkout/Sources", title: "Kit", tests: nil,
+        commit: "current", date: Date(timeIntervalSince1970: 3), publishedRuns: previous,
+        readSource: readSource)
+    let index = try #require(report.files.first { $0.path == IndexPage.sitePath })
+    #expect(index.contents.contains(#"points="4.0,28.0 60.0,16.0 116.0,4.0"#))
+}

@@ -113,6 +113,8 @@ Options:
   gets a Change column (percentage points per module and file, `new` for files the
   earlier run lacked). Coverage cards show line coverage, missed lines and files, with
   baseline changes and new-file counts; branch and condition cards appear when recorded.
+  The line card includes a coverage sparkline from published runs (or the named baseline)
+  through the current run. Missing-data runs are marked in red.
   The Markdown summary also shows the total's change.
   The command fails if the file can't be read or isn't a version this Covane reads.
 - `--pages-branch <name>`: instead of a file, compare with the newest run that has

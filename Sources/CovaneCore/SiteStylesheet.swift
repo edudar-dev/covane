@@ -91,6 +91,13 @@ public enum SiteStylesheet {
         .minimap .mark.partly { background: var(--partial); }
 
         .index-page main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
+        .coverage-trend { display: block; width: 100%; max-width: 40rem; }
+        .card .coverage-trend { width: 7.5rem; margin-top: .5rem; }
+        .coverage-trend polyline { fill: none; stroke-width: 2; }
+        .trend-lines { stroke: var(--hit); fill: var(--hit); }
+        .trend-branches { stroke: var(--partial); fill: var(--partial); }
+        .trend-conditions { stroke: var(--fg); fill: var(--fg); }
+        .trend-unavailable { fill: var(--miss); }
         .cards { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-bottom: 20px; }
         .cards.secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .card { min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }

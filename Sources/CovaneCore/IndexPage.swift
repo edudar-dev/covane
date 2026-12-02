@@ -9,6 +9,7 @@ public struct IndexPage: Sendable {
     private let run: ReportHeader
     private let comparison: BaselineComparison?
     private let hasBranches: Bool
+    private let trend: CoverageTrend
     private let hasConditions: Bool
 
     /// - Parameters:
@@ -17,12 +18,15 @@ public struct IndexPage: Sendable {
     ///   - commit: the commit the report was built from, shortened in the header.
     ///   - subject: the commit's first message line.
     ///   - historyPath: the History destination relative to the report root, if available.
+    ///   - trend: the line series shown in the coverage card.
     ///   - baseline: an earlier run to compare with; with it, the table gets a change
     ///     column.
     public init(
         title: String, files: [FileTotals], tests: TestRun?, commit: String?,
-        baseline: RunTotals? = nil, subject: String? = nil, historyPath: String? = nil
+        baseline: RunTotals? = nil, subject: String? = nil, historyPath: String? = nil,
+        trend: CoverageTrend = CoverageTrend(runs: [])
     ) {
+        self.trend = trend
         self.comparison = baseline.map(BaselineComparison.init)
         self.title = title
         self.modules = ModuleTotals.grouping(files)
@@ -103,7 +107,8 @@ public struct IndexPage: Sendable {
             Self.card(
                 title: "Line coverage", value: total.percentText,
                 detail: coverageChange
-                    + "\(groupingDigits(total.covered)) of \(groupingDigits(total.count)) lines"),
+                    + "\(groupingDigits(total.covered)) of \(groupingDigits(total.count)) lines"
+                    + trend.sparkline),
             Self.card(
                 title: "Missed lines", value: groupingDigits(total.count - total.covered),
                 detail: missedChange),

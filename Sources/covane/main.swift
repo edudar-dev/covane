@@ -118,9 +118,9 @@ func testRun(_ options: ReportOptions) throws -> TestRun? {
     return .results(TestResults(merging: results))
 }
 
-/// The newest run with coverage on the branch (D6). Unlike a named file, a run found by
-/// looking is optional: what can't be read is noted on stderr and the report goes on.
-func pagesBranchBaseline(_ branch: String) -> RunTotals? {
+/// Published runs for the baseline and trend (D6). Unlike a named file, runs found by
+/// looking are optional: what can't be read is noted on stderr and the report goes on.
+func pagesBranchRuns(_ branch: String) -> [RunTotals] {
     let note = { (text: String) in
         FileHandle.standardError.write(Data("covane: note: \(text)\n".utf8))
     }
@@ -129,14 +129,14 @@ func pagesBranchBaseline(_ branch: String) -> RunTotals? {
     if baseline == nil && !runs.isEmpty {
         note("branch \(branch) has no run with coverage, so no baseline")
     }
-    return baseline
+    return runs
 }
 
 /// The earlier run to compare with; stops the command when it can't be used, since a
 /// report silently built without its deltas would mislead.
-func baseline(_ options: ReportOptions) throws -> RunTotals? {
-    if let branch = options.pagesBranch {
-        return pagesBranchBaseline(branch)
+func baseline(_ options: ReportOptions, publishedRuns: [RunTotals]) throws -> RunTotals? {
+    if options.pagesBranch != nil {
+        return RunTotals.baseline(among: publishedRuns)
     }
     guard let path = options.baselinePath else { return nil }
     let json: Data
@@ -159,12 +159,15 @@ func baseline(_ options: ReportOptions) throws -> RunTotals? {
 do {
     let export = try CoverageExport(
         json: Data(contentsOf: URL(fileURLWithPath: options.exportPath)))
+    let publishedRuns = options.pagesBranch.map(pagesBranchRuns) ?? []
     let site = try CoverageSite(
         export: export,
         sourcesRoot: URL(fileURLWithPath: options.sourcesRoot).standardizedFileURL.path,
         title: options.title, tests: testRun(options), commit: options.commit,
-        subject: options.subject, date: Date(), baseline: baseline(options),
-        historyPath: options.pagesBranch == nil ? nil : "../index.html"
+        subject: options.subject, date: Date(),
+        baseline: baseline(options, publishedRuns: publishedRuns),
+        historyPath: options.pagesBranch == nil ? nil : "../index.html",
+        publishedRuns: publishedRuns
     ) { path in
         try String(contentsOfFile: path, encoding: .utf8)
     }

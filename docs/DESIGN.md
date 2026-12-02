@@ -58,7 +58,7 @@ look below.
 ## D4: the look
 
 > Redesign in progress in [report-design](plans/report-design.md): header and base styles
-> and coverage cards landed; the coverage trend remains for the chart step.
+> and coverage cards with trends landed; History and grouped tests remain planned.
 > Mockups are in `docs/plans/report-design/`. The text below describes today's behaviour.
 
 - **Header:** the project's name (`--title`), short commit and subject when supplied,
@@ -70,7 +70,11 @@ look below.
   Links are relative to the page's folder (D3).
 - **Index:** cards for line coverage (covered of total), missed lines and files. With
   a baseline, show the line percentage-point change, missed-line count change and
-  number of new file paths. No test counts on Coverage; the Tests tab opens results.
+  number of new file paths. The line card includes a script-free SVG sparkline of published
+  runs and the current run (or the named baseline and current run). Points are oldest
+  first, equally spaced on a 0–100% scale; missing data breaks the line and gets a red
+  marker. Rebuilding a commit replaces its earlier point. No test counts on Coverage;
+  the Tests tab opens results.
   Then a row per module with a thin bar, line percentage, missed lines and optional
   change, each folding out its files with the same columns. Sortable name, percentage
   and missed columns and a file filter. At phone width retain name, percentage and

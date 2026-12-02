@@ -22,6 +22,8 @@ public struct CoverageSite: Sendable {
     ///   - historyPath: the History destination relative to the report root, if available.
     ///   - date: when the report was built; recorded in `totals.json`.
     ///   - baseline: an earlier run's totals; the index and the job summary then show each change.
+    ///   - publishedRuns: earlier published runs for the trend; a named baseline is used
+    ///     when no published runs are supplied. The current commit replaces its earlier point.
     ///   - readSource: the text of the source file at an absolute path, as it was when
     ///     the tests ran.
     /// - Throws: `CoverageSiteError` when a file lies outside `sourcesRoot` or is shorter
@@ -29,7 +31,8 @@ public struct CoverageSite: Sendable {
     public init(
         export: CoverageExport, sourcesRoot: String, title: String, tests: TestRun?,
         commit: String?, subject: String? = nil, date: Date, baseline: RunTotals? = nil,
-        historyPath: String? = nil, readSource: (String) throws -> String
+        historyPath: String? = nil, publishedRuns: [RunTotals] = [],
+        readSource: (String) throws -> String
     ) throws {
         let run = ReportHeader(commit: commit, subject: subject, historyPath: historyPath)
         let root = sourcesRoot.hasSuffix("/") ? sourcesRoot : sourcesRoot + "/"
@@ -47,16 +50,21 @@ public struct CoverageSite: Sendable {
                     relativePath: page.relativePath, lines: LineSummary(lines: lines),
                     branches: file.branchCount, conditions: file.conditionCount))
         }
+        let runTotals = RunTotals(
+            commit: commit, subject: subject, date: date, tests: tests?.counts, files: totals)
+        let previousRuns = publishedRuns.isEmpty ? baseline.map { [$0] } ?? [] : publishedRuns
+        let trend = CoverageTrend(
+            runs: previousRuns.filter {
+                commit == nil || $0.commit != commit
+            } + [runTotals])
         files.append(
             File(
                 path: IndexPage.sitePath,
                 contents: IndexPage(
                     title: title, files: totals, tests: tests, commit: commit, baseline: baseline,
-                    subject: subject, historyPath: historyPath
+                    subject: subject, historyPath: historyPath, trend: trend
                 ).html)
         )
-        let runTotals = RunTotals(
-            commit: commit, subject: subject, date: date, tests: tests?.counts, files: totals)
         files.append(
             File(
                 path: RunTotals.fileName,
