@@ -22,9 +22,67 @@ func message(for error: any Error) -> String {
     }
 }
 
+/// `covane history`: reads every `<commit>/totals.json` under the runs folder and writes
+/// the page that lists them. Stops with a message naming the folder at fault.
+func writeHistory(arguments: [String]) -> Never {
+    let options: HistoryOptions
+    do {
+        options = try HistoryOptions(arguments: arguments)
+    } catch {
+        fail("covane history: \(error)\n\(HistoryOptions.usage)", status: 64)
+    }
+    let runsFolder = URL(fileURLWithPath: options.runsFolder)
+    let folders: [URL]
+    do {
+        folders = try FileManager.default.contentsOfDirectory(
+            at: runsFolder, includingPropertiesForKeys: [.isDirectoryKey],
+            options: [.skipsHiddenFiles]
+        ).filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
+    } catch {
+        fail(
+            "covane history: cannot read the runs folder \(options.runsFolder): "
+                + error.localizedDescription, status: 1)
+    }
+    let runs = folders.map { folder in
+        let file = folder.appendingPathComponent(RunTotals.fileName)
+        do {
+            return HistoryRun(
+                folder: folder.lastPathComponent,
+                totals: try RunTotals(json: Data(contentsOf: file)))
+        } catch let error as RunTotalsError {
+            fail("covane history: \(file.path): \(error)", status: 1)
+        } catch {
+            fail(
+                "covane history: \(file.path) is missing or is not a Covane totals.json.",
+                status: 1)
+        }
+    }
+    do {
+        let page = try HistoryPage(title: options.title, runs: runs)
+        let output = URL(fileURLWithPath: options.outputPath)
+        try FileManager.default.createDirectory(
+            at: output.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(page.html.utf8).write(to: output)
+        try Data(SiteStylesheet.contents.utf8).write(
+            to: output.deletingLastPathComponent().appendingPathComponent(
+                HistoryPage.stylesheetPath))
+        print("Wrote the history of \(runs.count) runs to \(options.outputPath)")
+        exit(0)
+    } catch HistoryPageError.noRuns {
+        fail("covane history: no <commit>/totals.json folders in \(options.runsFolder).", status: 1)
+    } catch {
+        fail("covane history: \(message(for: error))", status: 1)
+    }
+}
+
+let arguments = Array(CommandLine.arguments.dropFirst())
+if arguments.first == HistoryOptions.commandWord {
+    writeHistory(arguments: Array(arguments.dropFirst()))
+}
+
 let options: ReportOptions
 do {
-    options = try ReportOptions(arguments: Array(CommandLine.arguments.dropFirst()))
+    options = try ReportOptions(arguments: arguments)
 } catch {
     fail("covane: \(error)\n\(ReportOptions.usage)", status: 64)
 }

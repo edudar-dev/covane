@@ -87,7 +87,7 @@ item stops for approval before its commit (AGENTS.md "Commits").
 - [x] Step 4a: `--baseline` option and the table's change column (D6)
 - [x] Step 4b: `--baseline` change in the headline and the Markdown summary
 - [x] Step 5a: `--subject` option, recorded in `totals.json` (D5)
-- [ ] Step 5b: `covane history` mode writing `tests/index.html` (D7)
+- [x] Step 5b: `covane history` mode writing `tests/index.html` (D7)
 - [ ] Step 6: branch and condition columns
 
 ## Verifying

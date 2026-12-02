@@ -94,6 +94,22 @@ Besides the pages, every run writes `totals.json` beside `index.html`: the commi
 build date, test counts, and covered and total lines per module and file, for comparing
 runs. The format is in [docs/DESIGN.md](docs/DESIGN.md) (D5).
 
+### History
+
+For a site that keeps one folder per commit (`tests/<commit>/`, each holding a run's
+output), `covane history` writes the page above them:
+
+```bash
+covane history --runs site/tests --output site/tests/index.html --title "Kit"
+```
+
+The page redirects to the newest commit's report (no script) and lists every commit
+with its date, line coverage and subject, newest first, so earlier ones stay reachable.
+It reads each folder's `totals.json` and writes `report.css` beside the page. The
+command fails, naming the folder, if the runs folder holds no run or a `totals.json` is
+missing, unreadable or of another format version. Design: D7 in
+[docs/DESIGN.md](docs/DESIGN.md).
+
 Exit status: 0 on success, 64 for bad arguments, 1 for anything else.
 
 Why the report looks and counts the way it does: [docs/DESIGN.md](docs/DESIGN.md).

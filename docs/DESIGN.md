@@ -117,6 +117,29 @@ look below.
   module table gets a Change column in the same text. The baseline's total always
   exists, so the total's change is never `new`.
 
+## D7: `covane history` lists the published runs
+
+- `covane history --runs <folder> --output <page.html> [--title <text>]`. The runs folder
+  holds one subfolder per commit (the 7-character short hash), each with that run's
+  `totals.json` (D5); the page is written beside them, as `tests/index.html` in a site
+  that keeps `tests/<commit>/`. Files in the runs folder and hidden folders are ignored.
+- The page redirects to the newest run's `<commit>/index.html` with a
+  `<meta http-equiv="refresh">`, no script, and lists every run, newest first by the
+  totals' `date`: commit (linking that run's report), date (UTC, to the minute), line
+  coverage in the tier colours (D4) and subject. Folders built at the same second are
+  ordered by name.
+- It has the project's name from `--title` (default `Coverage`) and no tabs, since it
+  belongs to no single report. It links `report.css`, which the command writes beside
+  the page.
+- The subject is the commit's first message line. A run records it only when given
+  `--subject <text>` (written to `totals.json`, D5); without it the cell stays empty.
+  CI passes it from `git log -1 --format=%s`. Rejected: reading git from Covane, which
+  would add a dependency on the checkout.
+- A runs folder that can't be read or holds no run, a run folder whose `totals.json` is
+  missing or isn't one, or has another `formatVersion`, stops the command with a message
+  naming the file and status 1: a list silently missing a commit would mislead.
+- Pruning old runs is the publishing script's job, not Covane's.
+
 ## Backlog
 
 - Linux x86_64 and arm64 builds in the release's artifact bundle.
