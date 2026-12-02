@@ -26,10 +26,10 @@
 <tr id="L8" class="plain"><td class="number"><a href="#L8">8</a></td><td class="count"></td><td class="code"><code>        public let covered: Int</code></td></tr>
 <tr id="L9" class="plain"><td class="number"><a href="#L9">9</a></td><td class="count"></td><td class="code"><code>        public let total: Int</code></td></tr>
 <tr id="L10" class="plain"><td class="number"><a href="#L10">10</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L11" class="covered"><td class="number"><a href="#L11">11</a></td><td class="count">960</td><td class="code"><code>        public init(covered: Int, total: Int) {</code></td></tr>
-<tr id="L12" class="covered"><td class="number"><a href="#L12">12</a></td><td class="count">960</td><td class="code"><code>            self.covered = covered</code></td></tr>
-<tr id="L13" class="covered"><td class="number"><a href="#L13">13</a></td><td class="count">960</td><td class="code"><code>            self.total = total</code></td></tr>
-<tr id="L14" class="covered"><td class="number"><a href="#L14">14</a></td><td class="count">960</td><td class="code"><code>        }</code></td></tr>
+<tr id="L11" class="covered"><td class="number"><a href="#L11">11</a></td><td class="count">961</td><td class="code"><code>        public init(covered: Int, total: Int) {</code></td></tr>
+<tr id="L12" class="covered"><td class="number"><a href="#L12">12</a></td><td class="count">961</td><td class="code"><code>            self.covered = covered</code></td></tr>
+<tr id="L13" class="covered"><td class="number"><a href="#L13">13</a></td><td class="count">961</td><td class="code"><code>            self.total = total</code></td></tr>
+<tr id="L14" class="covered"><td class="number"><a href="#L14">14</a></td><td class="count">961</td><td class="code"><code>        }</code></td></tr>
 <tr id="L15" class="plain"><td class="number"><a href="#L15">15</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L16" class="covered"><td class="number"><a href="#L16">16</a></td><td class="count">830</td><td class="code"><code>        init(_ summary: LineSummary) {</code></td></tr>
 <tr id="L17" class="covered"><td class="number"><a href="#L17">17</a></td><td class="count">830</td><td class="code"><code>            self.init(covered: summary.covered, total: summary.count)</code></td></tr>
@@ -37,8 +37,8 @@
 <tr id="L19" class="plain"><td class="number"><a href="#L19">19</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L20" class="covered"><td class="number"><a href="#L20">20</a></td><td class="count">2489</td><td class="code"><code>        init?(_ count: CoverageCount?) {</code></td></tr>
 <tr id="L21" class="covered"><td class="number"><a href="#L21">21</a></td><td class="count">2489</td><td class="code"><code>            guard let count else { return nil }</code></td></tr>
-<tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">118</td><td class="code"><code>            self.init(covered: count.covered, total: count.total)</code></td></tr>
-<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">118</td><td class="code"><code>        }</code></td></tr>
+<tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">119</td><td class="code"><code>            self.init(covered: count.covered, total: count.total)</code></td></tr>
+<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">119</td><td class="code"><code>        }</code></td></tr>
 <tr id="L24" class="plain"><td class="number"><a href="#L24">24</a></td><td class="count"></td><td class="code"><code>    }</code></td></tr>
 <tr id="L25" class="plain"><td class="number"><a href="#L25">25</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L26" class="plain"><td class="number"><a href="#L26">26</a></td><td class="count"></td><td class="code"><code>    public struct File: Sendable, Equatable, Codable {</code></td></tr>
@@ -159,15 +159,15 @@
 <tr id="L141" class="plain"><td class="number"><a href="#L141">141</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L142" class="plain"><td class="number"><a href="#L142">142</a></td><td class="count"></td><td class="code"><code>    /// - Throws: `RunTotalsError.unsupportedVersion` when the file's `formatVersion` is</code></td></tr>
 <tr id="L143" class="plain"><td class="number"><a href="#L143">143</a></td><td class="count"></td><td class="code"><code>    ///   not the current one, and `DecodingError` when it is malformed.</code></td></tr>
-<tr id="L144" class="covered"><td class="number"><a href="#L144">144</a></td><td class="count">20</td><td class="code"><code>    public init(json: Data) throws {</code></td></tr>
-<tr id="L145" class="covered"><td class="number"><a href="#L145">145</a></td><td class="count">20</td><td class="code"><code>        let decoder = JSONDecoder()</code></td></tr>
-<tr id="L146" class="covered"><td class="number"><a href="#L146">146</a></td><td class="count">20</td><td class="code"><code>        decoder.dateDecodingStrategy = .iso8601</code></td></tr>
-<tr id="L147" class="covered"><td class="number"><a href="#L147">147</a></td><td class="count">20</td><td class="code"><code>        let totals = try decoder.decode(Self.self, from: json)</code></td></tr>
-<tr id="L148" class="covered"><td class="number"><a href="#L148">148</a></td><td class="count">20</td><td class="code"><code>        guard totals.formatVersion == Self.currentFormatVersion else {</code></td></tr>
+<tr id="L144" class="covered"><td class="number"><a href="#L144">144</a></td><td class="count">21</td><td class="code"><code>    public init(json: Data) throws {</code></td></tr>
+<tr id="L145" class="covered"><td class="number"><a href="#L145">145</a></td><td class="count">21</td><td class="code"><code>        let decoder = JSONDecoder()</code></td></tr>
+<tr id="L146" class="covered"><td class="number"><a href="#L146">146</a></td><td class="count">21</td><td class="code"><code>        decoder.dateDecodingStrategy = .iso8601</code></td></tr>
+<tr id="L147" class="covered"><td class="number"><a href="#L147">147</a></td><td class="count">21</td><td class="code"><code>        let totals = try decoder.decode(Self.self, from: json)</code></td></tr>
+<tr id="L148" class="covered"><td class="number"><a href="#L148">148</a></td><td class="count">21</td><td class="code"><code>        guard totals.formatVersion == Self.currentFormatVersion else {</code></td></tr>
 <tr id="L149" class="covered"><td class="number"><a href="#L149">149</a></td><td class="count">1</td><td class="code"><code>            throw RunTotalsError.unsupportedVersion(totals.formatVersion)</code></td></tr>
-<tr id="L150" class="covered"><td class="number"><a href="#L150">150</a></td><td class="count">19</td><td class="code"><code>        }</code></td></tr>
-<tr id="L151" class="covered"><td class="number"><a href="#L151">151</a></td><td class="count">19</td><td class="code"><code>        self = totals</code></td></tr>
-<tr id="L152" class="covered"><td class="number"><a href="#L152">152</a></td><td class="count">19</td><td class="code"><code>    }</code></td></tr>
+<tr id="L150" class="covered"><td class="number"><a href="#L150">150</a></td><td class="count">20</td><td class="code"><code>        }</code></td></tr>
+<tr id="L151" class="covered"><td class="number"><a href="#L151">151</a></td><td class="count">20</td><td class="code"><code>        self = totals</code></td></tr>
+<tr id="L152" class="covered"><td class="number"><a href="#L152">152</a></td><td class="count">20</td><td class="code"><code>    }</code></td></tr>
 <tr id="L153" class="plain"><td class="number"><a href="#L153">153</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 <tr id="L154" class="plain"><td class="number"><a href="#L154">154</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L155" class="plain"><td class="number"><a href="#L155">155</a></td><td class="count"></td><td class="code"><code>public enum RunTotalsError: Error, Equatable {</code></td></tr>

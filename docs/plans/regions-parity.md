@@ -1,7 +1,6 @@
 # Plan: regions on equal terms with lines
 
-Status: in progress. Priority P2. Commits are sequential, each reviewed on
-its own.
+Status: done. Priority P2. Commits are sequential, each reviewed on its own.
 
 ## Context
 
@@ -91,7 +90,7 @@ File          Overall     Lines            Regions
   D6; README.
 - [x] 7. Fix the history table at phone width: its own commit for the hidden headings,
   then keep Regions there. HistoryPage, SiteStylesheet; D7.
-- [ ] 8. Regenerate the samples and extend `verify-samples.py`.
+- [x] 8. Regenerate the samples and extend `verify-samples.py`.
 
 ## Verification
 

@@ -41,7 +41,7 @@
 <tr id="L23" class="plain"><td class="number"><a href="#L23">23</a></td><td class="count"></td><td class="code"><code>        let count: @Sendable (RunTotals) -&gt; RunTotals.Lines?</code></td></tr>
 <tr id="L24" class="plain"><td class="number"><a href="#L24">24</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L25" class="covered"><td class="number"><a href="#L25">25</a></td><td class="count">789</td><td class="code"><code>        static let lines = Metric(name: &quot;lines&quot;, title: &quot;Lines&quot;, count: { $0.lines })</code></td></tr>
-<tr id="L26" class="covered"><td class="number"><a href="#L26">26</a></td><td class="count">638</td><td class="code"><code>        static let regions = Metric(name: &quot;regions&quot;, title: &quot;Regions&quot;, count: { $0.regions })</code></td></tr>
+<tr id="L26" class="covered"><td class="number"><a href="#L26">26</a></td><td class="count">639</td><td class="code"><code>        static let regions = Metric(name: &quot;regions&quot;, title: &quot;Regions&quot;, count: { $0.regions })</code></td></tr>
 <tr id="L27" class="covered"><td class="number"><a href="#L27">27</a></td><td class="count">637</td><td class="code"><code>        static let branches = Metric(name: &quot;branches&quot;, title: &quot;Branches&quot;, count: { $0.branches })</code></td></tr>
 <tr id="L28" class="plain"><td class="number"><a href="#L28">28</a></td><td class="count"></td><td class="code"><code>        static let conditions = Metric(</code></td></tr>
 <tr id="L29" class="covered"><td class="number"><a href="#L29">29</a></td><td class="count">615</td><td class="code"><code>            name: &quot;conditions&quot;, title: &quot;Conditions&quot;, count: { $0.conditions })</code></td></tr>
@@ -189,9 +189,9 @@
 <tr id="L171" class="plain"><td class="number"><a href="#L171">171</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L172" class="covered"><td class="number"><a href="#L172">172</a></td><td class="count">2906</td><td class="code"><code>    private static func recorded(_ metric: Metric, in run: RunTotals) -&gt; RunTotals.Lines? {</code></td></tr>
 <tr id="L173" class="covered"><td class="number"><a href="#L173">173</a></td><td class="count">2906</td><td class="code"><code>        guard run.unavailable == nil, let count = metric.count(run), count.total &gt; 0 else {</code></td></tr>
-<tr id="L174" class="covered"><td class="number"><a href="#L174">174</a></td><td class="count">1998</td><td class="code"><code>            return nil</code></td></tr>
-<tr id="L175" class="covered"><td class="number"><a href="#L175">175</a></td><td class="count">1998</td><td class="code"><code>        }</code></td></tr>
-<tr id="L176" class="covered"><td class="number"><a href="#L176">176</a></td><td class="count">908</td><td class="code"><code>        return count</code></td></tr>
+<tr id="L174" class="covered"><td class="number"><a href="#L174">174</a></td><td class="count">1997</td><td class="code"><code>            return nil</code></td></tr>
+<tr id="L175" class="covered"><td class="number"><a href="#L175">175</a></td><td class="count">1997</td><td class="code"><code>        }</code></td></tr>
+<tr id="L176" class="covered"><td class="number"><a href="#L176">176</a></td><td class="count">909</td><td class="code"><code>        return count</code></td></tr>
 <tr id="L177" class="covered"><td class="number"><a href="#L177">177</a></td><td class="count">2906</td><td class="code"><code>    }</code></td></tr>
 <tr id="L178" class="plain"><td class="number"><a href="#L178">178</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L179" class="plain"><td class="number"><a href="#L179">179</a></td><td class="count"></td><td class="code"><code>    /// The runs without data that none of the metrics was measured before.</code></td></tr>
@@ -399,9 +399,9 @@
 <tr id="L381" class="covered"><td class="number"><a href="#L381">381</a></td><td class="count">303</td><td class="code"><code>        String(format: &quot;%.1f%%&quot;, locale: Locale(identifier: &quot;en_US_POSIX&quot;), fraction * 100)</code></td></tr>
 <tr id="L382" class="covered"><td class="number"><a href="#L382">382</a></td><td class="count">303</td><td class="code"><code>    }</code></td></tr>
 <tr id="L383" class="plain"><td class="number"><a href="#L383">383</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L384" class="covered"><td class="number"><a href="#L384">384</a></td><td class="count">1508</td><td class="code"><code>    private static func number(_ value: Double) -&gt; String {</code></td></tr>
-<tr id="L385" class="covered"><td class="number"><a href="#L385">385</a></td><td class="count">1508</td><td class="code"><code>        String(format: &quot;%.1f&quot;, locale: Locale(identifier: &quot;en_US_POSIX&quot;), value)</code></td></tr>
-<tr id="L386" class="covered"><td class="number"><a href="#L386">386</a></td><td class="count">1508</td><td class="code"><code>    }</code></td></tr>
+<tr id="L384" class="covered"><td class="number"><a href="#L384">384</a></td><td class="count">1509</td><td class="code"><code>    private static func number(_ value: Double) -&gt; String {</code></td></tr>
+<tr id="L385" class="covered"><td class="number"><a href="#L385">385</a></td><td class="count">1509</td><td class="code"><code>        String(format: &quot;%.1f&quot;, locale: Locale(identifier: &quot;en_US_POSIX&quot;), value)</code></td></tr>
+<tr id="L386" class="covered"><td class="number"><a href="#L386">386</a></td><td class="count">1509</td><td class="code"><code>    }</code></td></tr>
 <tr id="L387" class="plain"><td class="number"><a href="#L387">387</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 </tbody>
 </table>

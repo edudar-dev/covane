@@ -67,6 +67,11 @@ for family in ("swift", "native"):
     assert "trend-regions-swatch" in text(family + "/tests/index.html"), family
 native_totals = json.loads(text("native/tests/b100007/totals.json"))
 assert native_totals["regions"] == {"covered": 30, "total": 42}
+latest = text("native/tests/b100007/index.html")
+assert '<h2>Missed regions</h2><p class="value">12</p>' in latest
+assert 'class="trend-regions"' in latest
+assert 'class="row groups"' in latest and 'id="compact"' in latest
+assert re.search(r"of \d+ regions · \d+ missed</p>", text("native/tests/b100007/coverage/Native/parser.c.html"))
 runs_per_history = 7
 for family in ("swift", "native"):
     recorded = [json.loads(p.read_text())["date"] for p in samples.glob(family + "/tests/*/totals.json")]
