@@ -6,10 +6,11 @@ llvm-cov: SwiftPM and Xcode projects, clang C and C++, Rust through `cargo llvm-
 
 - Coverage cards for lines, missed lines and files, with baseline changes and a trend
   sparkline. One row per module (the first folder under the sources folder) folds out
-  its files: a bar, line coverage, missed lines and optional change. Columns sort, and
-  a filter finds files by path. When the export has branch data (clang and Rust, not
-  Swift) the table also gets Branches and Conditions (MC/DC) columns, each covered of
-  total with its percentage; they are left out when there is no such data, and on phones.
+  its files: a bar, line coverage, missed lines and optional change. Columns sort, and a
+  filter finds files by path. Region coverage, which Swift exports count too, gets a
+  card and a column. When the export has branch data (clang and Rust, not Swift) the
+  table also gets Branches and Conditions (MC/DC) columns, each covered of total with
+  its percentage; they are left out when there is no such data, and on phones.
 - A page per source file: a gutter stripe per code line (covered, partly covered,
   missed), hit counts, never-run regions underlined, a minimap of misses, and `n` / `p`
   to jump between them.
@@ -116,7 +117,8 @@ Options:
 - `--baseline <totals.json>`: the `totals.json` of an earlier run. The coverage table
   gets a Change column (percentage points per module and file, `new` for files the
   earlier run lacked). Coverage cards show line coverage, missed lines and files, with
-  baseline changes and new-file counts; branch and condition cards appear when recorded.
+  baseline changes and new-file counts; region, branch and condition cards appear when
+  recorded.
   The line card includes a coverage sparkline from published runs (or the named baseline)
   through the current run. Missing-data runs are marked in red.
   The Markdown summary also shows the total's change.

@@ -69,6 +69,11 @@ struct BaselineComparison {
         current.filter { files[$0.relativePath] == nil }.count
     }
 
+    func regionChange(now: CoverageCount) -> CoverageChange {
+        Self.change(
+            from: baseline.regions, to: LineSummary(count: now.total, covered: now.covered))
+    }
+
     func branchChange(now: CoverageCount) -> CoverageChange {
         Self.change(
             from: baseline.branches, to: LineSummary(count: now.total, covered: now.covered))

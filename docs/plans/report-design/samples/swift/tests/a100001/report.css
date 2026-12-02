@@ -90,7 +90,7 @@ a { color: var(--accent); }
 .trend-gap { stroke-dasharray: 3 3; opacity: .6; }
 .trend-unavailable { fill: var(--muted); }
 .cards { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-bottom: 20px; }
-.cards.secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cards.secondary { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .card { min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .card h2 { margin: 0 0 8px; font-size: 12px; color: var(--muted); font-weight: 500; }
 .card .value { margin: 0; font: 600 28px/1.2 var(--mono); }
@@ -116,7 +116,7 @@ a { color: var(--accent); }
   display: grid; align-items: center; gap: 12px;
   grid-template-columns:
     minmax(0, 1fr) 100px 64px 64px var(--change-column,)
-    var(--branches-column,) var(--conditions-column,);
+    var(--regions-column,) var(--branches-column,) var(--conditions-column,);
   padding: 6px 16px; font-variant-numeric: tabular-nums;
 }
 .row > :not(.name):not(.bar) { text-align: right; }
@@ -228,12 +228,27 @@ a { color: var(--accent); }
 /* Optional columns are tracks only on the pages that have them; an unset one
    is an empty fallback, so it adds no track and no gap. */
 .has-baseline { --change-column: 56px; }
+.has-regions { --regions-column: 144px; }
 .has-branches { --branches-column: 112px; }
 .has-conditions { --conditions-column: 112px; }
 /* The change since the baseline: the sign carries the meaning, colour only echoes it. */
 .change.up { color: var(--hit); }
 .change.down { color: var(--miss); }
 .change.flat, .change.new { color: var(--muted); }
+/* Tables with branches have too many columns for a narrow window: the bars make
+   room, and counts wrap under their percentages. */
+@media (min-width: 561px) and (max-width: 860px) {
+  .has-branches .row {
+    grid-template-columns:
+      minmax(0, 1fr) 56px 48px var(--change-column,) var(--regions-column,)
+      var(--branches-column,) var(--conditions-column,);
+    gap: 8px;
+  }
+  .has-branches .row .bar { display: none; }
+  .has-branches.has-regions { --regions-column: 88px; }
+  .has-branches { --branches-column: 88px; }
+  .has-branches.has-conditions { --conditions-column: 88px; }
+}
 /* Phones retain file names, line coverage and the optional change. */
 @media (max-width: 560px) {
   .page-header { padding: 12px 16px; }
@@ -244,7 +259,7 @@ a { color: var(--accent); }
   .card .value { font-size: 24px; }
   .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; padding: 8px; }
   .has-baseline .row { grid-template-columns: minmax(0, 1fr) 64px 48px; }
-  .row .bar, .row .missed, .columns [data-sort="missed"], .row .branches, .row .conditions { display: none; }
+  .row .bar, .row .missed, .columns [data-sort="missed"], .row .regions, .row .branches, .row .conditions { display: none; }
   .history .date, .history .branches, .history .conditions { display: none; }
   .trend-plot { font-size: 10px; }
   .trend-dot { stroke-width: 3.5; }

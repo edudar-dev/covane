@@ -46,7 +46,7 @@ shows. Add region coverage to the pages, `totals.json`, the job summary and the 
 
 - [x] 1. Decode region summaries and record them in `totals.json`. CoverageExport,
   ReportTotals, RunTotals, CoverageSite; DESIGN.md D2 and D5; README.
-- [ ] 2. Show regions on the index: card, column and baseline change. IndexPage,
+- [x] 2. Show regions on the index: card, column and baseline change. IndexPage,
   BaselineComparison, SiteStylesheet; D4 and D6; README.
 - [ ] 3. Add regions to the job summary and source page headers. JobSummary,
   SourcePage, CoverageSite; D3, D4 and D6; README.

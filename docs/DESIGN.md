@@ -80,6 +80,11 @@ look below.
   change, each folding out its files with the same columns. Sortable name, percentage
   and missed columns and a file filter. At phone width retain name, percentage and
   optional change. Only bars and percentages take the threshold colour, never rows.
+- **Regions:** where the export has region counts (D2), which includes Swift: a
+  **Region coverage** card, first in the second card row, and a **Regions** column
+  after Change, shown like the Branches column below and dropped at phone width. The
+  second row fits one to three cards, two across on a phone. In windows under 860 px,
+  tables with branch columns also drop the bars and narrow the metric columns.
 - **Branches and Conditions:** a second card row and two columns, after Change, only
   when some file in the export has `branches` or `mcdc_records`; otherwise the page has
   no trace of them. Each cell is the percentage in its tier colour and `covered/total`;
@@ -155,6 +160,8 @@ look below.
   folder without a readable `totals.json`, another `formatVersion`, or no run with
   coverage each print a `covane: note:` line on stderr, and the report is built without
   those runs (without deltas if none is left). The exit status is unaffected.
+- The region card shows its change the same way, `new` when the baseline recorded no
+  regions. Table rows show changes for lines only.
 - The line coverage card shows the whole run's change beside the covered-line count,
   in the same style. The Markdown summary's total line ends `, +0.4 since the baseline`,
   and its module table gets a Change column in the same text. The baseline's total always

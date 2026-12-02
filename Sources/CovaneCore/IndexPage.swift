@@ -8,6 +8,7 @@ public struct IndexPage: Sendable {
     private let tests: TestRun?
     private let run: ReportHeader
     private let comparison: BaselineComparison?
+    private let hasRegions: Bool
     private let hasBranches: Bool
     private let trend: CoverageTrend
     private let hasConditions: Bool
@@ -30,6 +31,7 @@ public struct IndexPage: Sendable {
         self.comparison = baseline.map(BaselineComparison.init)
         self.title = title
         self.modules = ModuleTotals.grouping(files)
+        self.hasRegions = files.contains { $0.regions != nil }
         self.hasBranches = files.contains { $0.branches != nil }
         self.hasConditions = files.contains { $0.conditions != nil }
         self.tests = tests
@@ -62,6 +64,7 @@ public struct IndexPage: Sendable {
         <button type="button" data-sort="percent" data-first="ascending">Lines</button>\
         <button type="button" data-sort="missed" data-first="descending">Missed</button>\
         \(comparison == nil ? "" : #"<span class="change">Change</span>"#)\
+        \(hasRegions ? #"<span class="regions">Regions</span>"# : "")\
         \(hasBranches ? #"<span class="branches">Branches</span>"# : "")\
         \(hasConditions ? #"<span class="conditions">Conditions</span>"# : "")</div>
         <div class="modules">
@@ -79,6 +82,7 @@ public struct IndexPage: Sendable {
     private var bodyClasses: String {
         var classes = ["index-page"]
         if comparison != nil { classes.append("has-baseline") }
+        if hasRegions { classes.append("has-regions") }
         if hasBranches { classes.append("has-branches") }
         if hasConditions { classes.append("has-conditions") }
         return classes.joined(separator: " ")
@@ -115,6 +119,13 @@ public struct IndexPage: Sendable {
             Self.card(title: "Files", value: groupingDigits(files.count), detail: newFiles),
         ]
         var additional = [String]()
+        if let regions = CoverageCount(addingPresent: files.map(\.regions)) {
+            additional.append(
+                Self.card(
+                    title: "Region coverage", value: regions.percentText,
+                    detail: metricDetail(
+                        regions, noun: "regions", change: comparison?.regionChange(now: regions))))
+        }
         if let branches = CoverageCount(addingPresent: files.map(\.branches)) {
             additional.append(
                 Self.card(
@@ -209,12 +220,12 @@ public struct IndexPage: Sendable {
             return
                 #"<a class="row file" href="\#(escapingHTML(SourcePage.sitePath(for: file.relativePath)))""#
                 + "\(Self.sortKeys(name: name, lines: file.lines))>"
-                + "\(cells(name: name, lines: file.lines, change: fileChange, branches: file.branches, conditions: file.conditions))</a>"
+                + "\(cells(name: name, lines: file.lines, change: fileChange, counts: RowCounts(file)))</a>"
         }
         let moduleChange = comparison?.change(ofModule: module.name, now: module.lines)
         return """
             <details class="module"\(Self.sortKeys(name: module.name, lines: module.lines))>
-            <summary class="row">\(cells(name: module.name, lines: module.lines, change: moduleChange, branches: module.branches, conditions: module.conditions))</summary>
+            <summary class="row">\(cells(name: module.name, lines: module.lines, change: moduleChange, counts: RowCounts(module)))</summary>
             \(files.joined(separator: "\n"))
             </details>
             """
@@ -232,20 +243,36 @@ public struct IndexPage: Sendable {
         #"<span class="change \#(change.styleName)">\#(change.text)</span>"#
     }
 
+    /// The metrics a row may show beyond its lines.
+    private struct RowCounts {
+        let regions: CoverageCount?
+        let branches: CoverageCount?
+        let conditions: CoverageCount?
+
+        init(_ file: FileTotals) {
+            (regions, branches, conditions) = (file.regions, file.branches, file.conditions)
+        }
+
+        init(_ module: ModuleTotals) {
+            (regions, branches, conditions) = (module.regions, module.branches, module.conditions)
+        }
+    }
+
     private func cells(
-        name: String, lines: LineSummary, change: CoverageChange?, branches: CoverageCount?,
-        conditions: CoverageCount?
+        name: String, lines: LineSummary, change: CoverageChange?, counts: RowCounts
     ) -> String {
         let tier = lines.tier.rawValue
         let changeCell = change.map(Self.changeSpan) ?? ""
-        let branchCell = hasBranches ? Self.countCell(branches, className: "branches") : ""
-        let conditionCell = hasConditions ? Self.countCell(conditions, className: "conditions") : ""
+        let regionCell = hasRegions ? Self.countCell(counts.regions, className: "regions") : ""
+        let branchCell = hasBranches ? Self.countCell(counts.branches, className: "branches") : ""
+        let conditionCell =
+            hasConditions ? Self.countCell(counts.conditions, className: "conditions") : ""
         return #"<span class="name">\#(escapingHTML(name))</span>"#
             + #"<span class="bar"><span class="fill \#(tier)" style="width: \#(lines.percentText)"></span></span>"#
             + #"<span class="percent \#(tier)">\#(lines.percentText)</span>"#
             + #"<span class="missed">\#(groupingDigits(lines.count - lines.covered))</span>"#
             + changeCell
-            + branchCell + conditionCell
+            + regionCell + branchCell + conditionCell
     }
 
     /// The share in its tier colour and the counts it comes from; a dash where this

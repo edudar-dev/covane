@@ -4,21 +4,21 @@
   "formatVersion" : 1,
   "hasTestsPage" : true,
   "lines" : {
-    "covered" : 146,
-    "total" : 146
+    "covered" : 150,
+    "total" : 150
   },
   "modules" : [
     {
       "files" : [
         {
           "lines" : {
-            "covered" : 51,
-            "total" : 51
+            "covered" : 55,
+            "total" : 55
           },
           "path" : "CovaneCore/BaselineComparison.swift",
           "regions" : {
-            "covered" : 33,
-            "total" : 34
+            "covered" : 34,
+            "total" : 35
           }
         },
         {
@@ -45,19 +45,19 @@
         }
       ],
       "lines" : {
-        "covered" : 146,
-        "total" : 146
+        "covered" : 150,
+        "total" : 150
       },
       "name" : "CovaneCore",
       "regions" : {
-        "covered" : 100,
-        "total" : 102
+        "covered" : 101,
+        "total" : 103
       }
     }
   ],
   "regions" : {
-    "covered" : 100,
-    "total" : 102
+    "covered" : 101,
+    "total" : 103
   },
   "subject" : "First sample snapshot",
   "testGroups" : [
