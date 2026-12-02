@@ -345,6 +345,13 @@ packaging/homebrew/publish.py --from-release vX.Y.Z
 
 It needs your `gh` sign-in, or a `HOMEBREW_TAP_TOKEN` that may write to the tap.
 
+Publish the npm package, `@edudar.dev/covane`, after `npm login`; `--dry-run` publishes
+nothing:
+
+```bash
+packaging/npm/publish.mjs --from-release vX.Y.Z
+```
+
 ## License
 
 Apache 2.0; see [LICENSE](LICENSE).

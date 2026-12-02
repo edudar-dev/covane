@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import shutil
+import sys
 import urllib.request
 import zipfile
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 RELEASES_URL = "https://github.com/edudar/covane/releases/download"
@@ -84,3 +86,23 @@ def _unpack(archive: Path, member: str, target: Path) -> None:
         raise ReleaseError(f"{archive.name} does not hold {member}") from error
     except zipfile.BadZipFile as error:
         raise ReleaseError(f"{archive.name} is not a zip file") from error
+
+
+def main(arguments: list[str]) -> int:
+    """For publishers not written in Python: downloads <tag> into <folder>, from
+    [releases url] if given, and prints the Release as JSON."""
+    if len(arguments) not in (2, 3):
+        print("usage: release_assets.py <tag> <folder> [releases url]", file=sys.stderr)
+        return 64
+    tag, folder, *releases_url = arguments
+    try:
+        release = download_release(tag, Path(folder), *releases_url)
+    except ReleaseError as error:
+        print(f"release assets: {error}", file=sys.stderr)
+        return 1
+    print(json.dumps(asdict(release), default=str))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

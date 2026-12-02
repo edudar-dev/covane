@@ -1,0 +1,19 @@
+{
+  "name": "@edudar.dev/covane",
+  "version": "0.0.0",
+  "description": "Static HTML coverage reports from llvm-cov exports",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/edudar/covane",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/edudar/covane.git"
+  },
+  "os": ["darwin"],
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "covane": "bin/covane.js"
+  },
+  "files": ["bin", "vendor"]
+}
