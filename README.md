@@ -6,7 +6,9 @@ llvm-cov: SwiftPM and Xcode projects, clang C and C++, Rust through `cargo llvm-
 
 - An index with one row per module (the first folder under the sources folder), each
   folding out its files: a bar, line coverage, missed and total lines. Columns sort, and
-  a filter finds files by path.
+  a filter finds files by path. When the export has branch data (clang and Rust, not
+  Swift) the table also gets Branches and Conditions (MC/DC) columns, each covered of
+  total with its percentage; they are left out when there is no such data, and on phones.
 - A page per source file: a gutter stripe per code line (covered, partly covered,
   missed), hit counts, never-run regions underlined, a minimap of misses, and `n` / `p`
   to jump between them.

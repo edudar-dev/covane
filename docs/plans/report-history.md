@@ -90,7 +90,7 @@ item stops for approval before its commit (AGENTS.md "Commits").
 - [x] Step 5b: `covane history` mode writing `tests/index.html` (D7)
 - [x] Step 6a: read `branches` and `mcdc_records`, add them up per file and module, record
   them in `totals.json` (D5)
-- [ ] Step 6b: Branches and Conditions columns in the index, shown only when the export
+- [x] Step 6b: Branches and Conditions columns in the index, shown only when the export
   has the data (D4); a real Swift export has none, clang with `-fcoverage-mcdc` has both
 
 ## Verifying

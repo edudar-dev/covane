@@ -8,6 +8,8 @@ public struct IndexPage: Sendable {
     private let tests: TestRun?
     private let commit: String?
     private let comparison: BaselineComparison?
+    private let hasBranches: Bool
+    private let hasConditions: Bool
 
     /// - Parameters:
     ///   - title: the site's name, shown as given in the page's title and heading.
@@ -23,6 +25,8 @@ public struct IndexPage: Sendable {
         self.comparison = baseline.map(BaselineComparison.init)
         self.title = title
         self.modules = ModuleTotals.grouping(files)
+        self.hasBranches = files.contains { $0.branches != nil }
+        self.hasConditions = files.contains { $0.conditions != nil }
         self.tests = tests
         self.commit = commit
     }
@@ -37,7 +41,7 @@ public struct IndexPage: Sendable {
         <title>\(escapingHTML(title))</title>
         <link rel="stylesheet" href="\(SiteStylesheet.fileName)">
         </head>
-        <body class="\(comparison == nil ? "index-page" : "index-page has-baseline")">
+        <body class="\(bodyClasses)">
         <header class="page-header">
         \(SiteHeader(title: title, currentTab: .coverage, hasTestsPage: hasTestsPage, rootPath: "").html)
         \(headlineMarkup)
@@ -53,7 +57,9 @@ public struct IndexPage: Sendable {
         <button type="button" data-sort="percent" data-first="ascending">Lines</button>\
         \(comparison == nil ? "" : #"<span class="change">Change</span>"#)\
         <button type="button" data-sort="missed" data-first="descending">Missed</button>\
-        <button type="button" data-sort="lines" data-first="descending">Total</button></div>
+        <button type="button" data-sort="lines" data-first="descending">Total</button>\
+        \(hasBranches ? #"<span class="branches">Branches</span>"# : "")\
+        \(hasConditions ? #"<span class="conditions">Conditions</span>"# : "")</div>
         <div class="modules">
         \(modules.map(moduleMarkup).joined(separator: "\n"))
         </div>
@@ -63,6 +69,15 @@ public struct IndexPage: Sendable {
         </html>
 
         """
+    }
+
+    /// The classes the stylesheet keys its extra columns on.
+    private var bodyClasses: String {
+        var classes = ["index-page"]
+        if comparison != nil { classes.append("has-baseline") }
+        if hasBranches { classes.append("has-branches") }
+        if hasConditions { classes.append("has-conditions") }
+        return classes.joined(separator: " ")
     }
 
     private var hasTestsPage: Bool {
@@ -152,12 +167,12 @@ public struct IndexPage: Sendable {
             return
                 #"<a class="row file" href="\#(escapingHTML(SourcePage.sitePath(for: file.relativePath)))""#
                 + "\(Self.sortKeys(name: name, lines: file.lines))>"
-                + "\(Self.cells(name: name, lines: file.lines, change: fileChange))</a>"
+                + "\(cells(name: name, lines: file.lines, change: fileChange, branches: file.branches, conditions: file.conditions))</a>"
         }
         let moduleChange = comparison?.change(ofModule: module.name, now: module.lines)
         return """
             <details class="module"\(Self.sortKeys(name: module.name, lines: module.lines))>
-            <summary class="row">\(Self.cells(name: module.name, lines: module.lines, change: moduleChange))</summary>
+            <summary class="row">\(cells(name: module.name, lines: module.lines, change: moduleChange, branches: module.branches, conditions: module.conditions))</summary>
             \(files.joined(separator: "\n"))
             </details>
             """
@@ -175,13 +190,28 @@ public struct IndexPage: Sendable {
         #"<span class="change \#(change.styleName)">\#(change.text)</span>"#
     }
 
-    private static func cells(name: String, lines: LineSummary, change: LineChange?) -> String {
+    private func cells(
+        name: String, lines: LineSummary, change: LineChange?, branches: CoverageCount?,
+        conditions: CoverageCount?
+    ) -> String {
         let tier = lines.tier.rawValue
-        let changeCell = change.map(changeSpan) ?? ""
+        let changeCell = change.map(Self.changeSpan) ?? ""
+        let branchCell = hasBranches ? Self.countCell(branches, className: "branches") : ""
+        let conditionCell = hasConditions ? Self.countCell(conditions, className: "conditions") : ""
         return #"<span class="name">\#(escapingHTML(name))</span>"#
             + #"<span class="bar"><span class="fill \#(tier)" style="width: \#(lines.percentText)"></span></span>"#
             + #"<span class="percent \#(tier)">\#(lines.percentText)</span>"# + changeCell
             + #"<span class="missed">\#(groupingDigits(lines.count - lines.covered))</span>"#
             + #"<span class="lines">\#(groupingDigits(lines.count))</span>"#
+            + branchCell + conditionCell
+    }
+
+    /// The share in its tier colour and the counts it comes from; a dash where this
+    /// file or module has no data while others do.
+    private static func countCell(_ count: CoverageCount?, className: String) -> String {
+        guard let count else { return #"<span class="\#(className)">–</span>"# }
+        return #"<span class="\#(className)"><span class="percent \#(count.tier.rawValue)">"#
+            + "\(count.percentText)</span> \(groupingDigits(count.covered))/"
+            + "\(groupingDigits(count.total))</span>"
     }
 }

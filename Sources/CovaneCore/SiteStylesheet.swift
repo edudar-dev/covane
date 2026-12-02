@@ -108,7 +108,9 @@ public enum SiteStylesheet {
         /* One grid for the header, module and file rows, so their columns line up. */
         .row {
           display: grid; align-items: center; gap: 12px;
-          grid-template-columns: minmax(0, 1fr) 120px 64px 64px 72px;
+          grid-template-columns:
+            minmax(0, 1fr) 120px 64px var(--change-column,) 64px 72px
+            var(--branches-column,) var(--conditions-column,);
           padding: 6px 16px; font-variant-numeric: tabular-nums;
         }
         .row > :not(.name):not(.bar) { text-align: right; }
@@ -164,8 +166,12 @@ public enum SiteStylesheet {
         .suite li { overflow-wrap: anywhere; }
         .suite li.failed { color: var(--miss); }
         .suite li.skipped { color: var(--muted); }
+        /* Optional columns are tracks only on the pages that have them; an unset one
+           is an empty fallback, so it adds no track and no gap. */
+        .has-baseline { --change-column: 56px; }
+        .has-branches { --branches-column: 112px; }
+        .has-conditions { --conditions-column: 112px; }
         /* The change since the baseline: the sign carries the meaning, colour only echoes it. */
-        .has-baseline .row { grid-template-columns: minmax(0, 1fr) 120px 64px 56px 64px 72px; }
         .change.up { color: var(--hit); }
         .change.down { color: var(--miss); }
         .change.flat, .change.new { color: var(--muted); }
@@ -173,7 +179,7 @@ public enum SiteStylesheet {
         @media (max-width: 560px) {
           .row { grid-template-columns: minmax(0, 1fr) 56px 48px 56px; gap: 8px; }
           .has-baseline .row { grid-template-columns: minmax(0, 1fr) 56px 48px 48px 56px; }
-          .row .bar { display: none; }
+          .row .bar, .row .branches, .row .conditions { display: none; }
           .history .date { white-space: normal; }
         }
         """

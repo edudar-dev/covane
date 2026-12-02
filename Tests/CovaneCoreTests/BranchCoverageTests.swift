@@ -84,6 +84,48 @@ private func siteFile(_ site: CoverageSite, _ path: String) throws -> String {
     #expect(sum.tier == .low)
 }
 
+@Test func theIndexShowsBranchAndConditionColumnsWhenTheExportHasThem() throws {
+    let index = try siteFile(clangSite(), "index.html")
+
+    #expect(index.contains(#"<body class="index-page has-branches has-conditions">"#))
+    #expect(index.contains(#"<span class="branches">Branches</span>"#))
+    #expect(index.contains(#"<span class="conditions">Conditions</span>"#))
+    #expect(index.contains(#"<span class="branches"><span class="percent low">62.5%</span> 5/8"#))
+    #expect(
+        index.contains(#"<span class="conditions"><span class="percent low">25.0%</span> 1/4"#))
+}
+
+@Test func aModuleAddsUpItsFilesBranchesAndAFileWithoutShowsADash() {
+    let files = [
+        FileTotals(
+            relativePath: "Native/a.c", lines: LineSummary(count: 1, covered: 1),
+            branches: CoverageCount(total: 8, covered: 5)),
+        FileTotals(
+            relativePath: "Native/b.c", lines: LineSummary(count: 1, covered: 1),
+            branches: CoverageCount(total: 2, covered: 2)),
+        FileTotals(relativePath: "Native/c.c", lines: LineSummary(count: 1, covered: 1)),
+    ]
+    let html = IndexPage(title: "Kit", files: files, tests: nil, commit: nil).html
+
+    #expect(html.contains(#"<span class="percent low">70.0%</span> 7/10"#))
+    #expect(html.contains(#"<span class="branches">–</span>"#))
+    #expect(!html.contains("has-conditions"))
+}
+
+@Test func withoutBranchDataThePagesCarryNoBranchOrConditionParts() throws {
+    let files = [FileTotals(relativePath: "App/A.swift", lines: LineSummary(count: 2, covered: 1))]
+    let html = IndexPage(title: "Kit", files: files, tests: nil, commit: nil).html
+    let totals = try RunTotals(commit: nil, date: Date(), tests: nil, files: files).json()
+    let summary = JobSummary(files: files, tests: nil, commit: nil).markdown
+
+    #expect(html.contains(#"<body class="index-page">"#))
+    #expect(!html.localizedCaseInsensitiveContains("branch"))
+    #expect(!html.localizedCaseInsensitiveContains("condition"))
+    #expect(!String(decoding: totals, as: UTF8.self).contains("branches"))
+    #expect(!String(decoding: totals, as: UTF8.self).contains("conditions"))
+    #expect(!summary.localizedCaseInsensitiveContains("branch"))
+}
+
 @Test func totalsJSONRecordsBranchesAndConditionsWhenPresent() throws {
     let contents = try siteFile(clangSite(), RunTotals.fileName)
 

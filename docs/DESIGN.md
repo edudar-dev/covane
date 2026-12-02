@@ -67,6 +67,15 @@ look below.
   thin bar, line percentage, missed and total lines, each folding out its files with
   the same columns. Sortable columns and a file filter. Only the bar and the number
   take the threshold colour, never the row.
+- **Branches and Conditions:** two more columns, after Total, only when some file in the
+  export has `branches` or `mcdc_records`; otherwise the page has no trace of them. Each
+  cell is the percentage in its tier colour and `covered/total`; a file or module
+  without data while others have it shows a dash. A branch has two outcomes (true and
+  false), each covered when its count is above 0, so a decision's total is 2 per branch.
+  Conditions are MC/DC: one per flag in a record's condition array, covered when true.
+  Sums are over files, as for lines. The columns aren't sortable and, like the bars,
+  are dropped at phone width. Swift exports have none, so Swift reports are unchanged;
+  clang (`-fcoverage-mcdc` for conditions) and Rust export them.
 - **Source page:** a 3 px gutter stripe per code line (green covered, amber partly
   covered, red missed); a pale background on missed lines only, so covered code stays
   plain to read; hit counts in a muted column; never-run regions inside a partly
@@ -76,8 +85,9 @@ look below.
   legend.
 - **Theme:** light and dark from `prefers-color-scheme`, every colour a token; system
   font for text, monospace for code and numbers; usable at phone width.
-- **Left out:** a branch column (llvm-cov has no branch data for Swift) and history
-  charts (Covane sees one run).
+- **Left out:** history charts (Covane sees one run). Branch and condition counts stay
+  out of the Markdown summary and the headline; per-line branch marks stay off the
+  source pages.
 
 ## D5: `totals.json` records each run's numbers
 
