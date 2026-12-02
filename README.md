@@ -77,8 +77,19 @@ This README describes `main`. The latest release, 0.3.0, predates `covane publis
 `--pages-branch` and the setup Action; until 0.4.0 is out, build from source for those
 (see [Building](#building)).
 
-Each release on GitHub has `covane-X.Y.Z.artifactbundle.zip`, with its SHA-256 in a
-`.sha256` file beside it. The binary inside runs on Apple silicon and Intel Macs:
+The installer puts the latest release's `covane` in `~/.local/bin`, after checking its
+SHA-256:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/edudar/covane/main/packaging/install/install.sh | sh
+```
+
+`--version 0.3.0` (or `COVANE_VERSION`) picks a release and `--dir <folder>` another
+folder; pass them after `| sh -s --`.
+
+To install by hand: each release on GitHub has `covane-X.Y.Z.artifactbundle.zip`, with
+its SHA-256 in a `.sha256` file beside it. The binary inside runs on Apple silicon and
+Intel Macs:
 
 ```bash
 shasum -a 256 -c covane-0.3.0.artifactbundle.zip.sha256
