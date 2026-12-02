@@ -102,7 +102,7 @@ item stops for approval before its commit (AGENTS.md "Commits").
   has the data (D4); a real Swift export has none, clang with `-fcoverage-mcdc` has both
 - [x] Step 6c-1: `unavailable` in `totals.json`; `--baseline` refuses such a run (D5, D6)
 - [x] Step 6c-2: `covane unavailable` command and page (decision 7; D8)
-- [ ] Step 6c-3: the history lists them with the reason (D7)
+- [x] Step 6c-3: the history lists them with the reason (D7)
 
 ## Verifying
 

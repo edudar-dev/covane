@@ -124,7 +124,8 @@ covane unavailable --output site/tests/abc1234 --reason "Package tests failed" \
 ```
 
 It writes `index.html` saying that coverage is not available and why, `report.css` and
-a `totals.json` carrying the reason. `--baseline` refuses such a file. Design: D8 in
+a `totals.json` carrying the reason. `covane history` lists the commit with the reason
+in place of coverage; `--baseline` refuses such a file. Design: D8 in
 [docs/DESIGN.md](docs/DESIGN.md).
 
 Exit status: 0 on success, 64 for bad arguments, 1 for anything else.

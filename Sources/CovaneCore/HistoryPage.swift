@@ -79,14 +79,21 @@ public struct HistoryPage: Sendable {
         charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~")
 
     private static func rowMarkup(_ run: HistoryRun) -> String {
-        let lines = LineSummary(count: run.totals.lines.total, covered: run.totals.lines.covered)
         let subject = escapingHTML(run.totals.subject ?? "")
         return #"<tr><td class="commit"><a href="\#(escapingHTML(reportLink(run)))">"#
             + "\(escapingHTML(run.folder))</a></td>"
             + #"<td class="date">\#(dateMarkup(run.totals.date))</td>"#
-            + #"<td class="lines"><span class="percent \#(lines.tier.rawValue)">"#
-            + "\(lines.percentText)</span></td>"
+            + #"<td class="lines">\#(linesMarkup(run.totals))</td>"#
             + #"<td class="subject">\#(subject)</td></tr>"#
+    }
+
+    /// The line coverage, or the reason a run has none.
+    private static func linesMarkup(_ totals: RunTotals) -> String {
+        if let reason = totals.unavailable {
+            return #"<span class="unavailable">\#(escapingHTML(reason))</span>"#
+        }
+        let lines = LineSummary(count: totals.lines.total, covered: totals.lines.covered)
+        return #"<span class="percent \#(lines.tier.rawValue)">\#(lines.percentText)</span>"#
     }
 
     /// The machine-readable date with a short text beside it, `2026-12-01 08:30 UTC`.

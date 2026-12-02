@@ -81,3 +81,30 @@ private let threeRuns = [
         try HistoryPage(title: "Kit", runs: [])
     }
 }
+
+@Test func aRunWithoutCoverageShowsItsReasonEscapedInPlaceOfTheLineCoverage() throws {
+    let unavailable = HistoryRun(
+        folder: "abc1234",
+        totals: RunTotals(
+            unavailableBecause: "<b>Tests</b> failed", commit: "abc1234", subject: nil,
+            date: newestDate))
+
+    let html = try page([unavailable])
+
+    #expect(html.contains(#"<td class="lines"><span class="unavailable">"#))
+    #expect(html.contains("&lt;b&gt;Tests&lt;/b&gt; failed"))
+    #expect(!html.contains("%</span>"))
+    #expect(html.contains(#"href="abc1234/index.html""#))
+}
+
+@Test func theRedirectGoesToTheNewestRunEvenWithoutCoverage() throws {
+    let unavailable = HistoryRun(
+        folder: "9999999",
+        totals: RunTotals(
+            unavailableBecause: "Tests failed", commit: "9999999", subject: nil,
+            date: newestDate + secondsPerDay))
+
+    let html = try page(threeRuns + [unavailable])
+
+    #expect(html.contains("url=9999999/index.html"))
+}

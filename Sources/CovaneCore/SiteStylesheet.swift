@@ -147,7 +147,7 @@ public enum SiteStylesheet {
         .history { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
         .history th { padding: 4px 12px 6px 0; text-align: left; color: var(--muted); font: 12px var(--sans); }
         .history td { padding: 6px 12px 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
-        .unavailable-page .reason { color: var(--muted); }
+        .history .unavailable, .unavailable-page .reason { color: var(--muted); }
         .unavailable-page .notice { margin: 0 0 4px; font-weight: 600; }
         .unavailable-page .reason { margin: 0; overflow-wrap: anywhere; }
         .history .commit { font-family: var(--mono); }

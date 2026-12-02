@@ -142,7 +142,8 @@ look below.
 - The page redirects to the newest run's `<commit>/index.html` with a
   `<meta http-equiv="refresh">`, no script, and lists every run, newest first by the
   totals' `date`: commit (linking that run's report), date (UTC, to the minute), line
-  coverage in the tier colours (D4) and subject. Folders built at the same second are
+  coverage in the tier colours (D4) (for a run without coverage, D8, its reason in muted
+  text instead) and subject. Folders built at the same second are
   ordered by name.
 - It has the project's name from `--title` (default `Coverage`) and no tabs, since it
   belongs to no single report. It links `report.css`, which the command writes beside
@@ -169,7 +170,8 @@ look below.
   `lines` and empty `modules` mean readers that ignore it still read the file (as 0 of 0).
   Rejected: making `lines` optional, which would change what version 1 files promise.
 - Such a run is never a baseline: `--baseline` naming one stops the command with status 1
-  (D6).
+  (D6). The history (D7) lists it with the reason in place of coverage and links its
+  folder; the redirect still goes to the newest run, as that is the commit just pushed.
 - Exit status as the other commands: 64 for bad arguments, 1 for anything else.
 
 ## Backlog
