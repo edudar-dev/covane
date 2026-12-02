@@ -27,12 +27,18 @@ private let threeRuns = [
     run("1111111", daysAgo: 2), run("3333333", daysAgo: 0), run("2222222", daysAgo: 1),
 ]
 
-@Test func theHistoryPageStaysOpenAndChartsCoverageWithoutScript() throws {
+@Test func theHistoryPageStaysOpenAndChartsCoverageInTheMarkup() throws {
     let html = try page(threeRuns)
 
     #expect(!html.contains("http-equiv=\"refresh\""))
     #expect(html.contains("<svg class=\"coverage-trend\""))
-    #expect(!html.contains("<script"))
+}
+
+@Test func aScriptRewritesTheDatesInTheViewersTimeZone() throws {
+    let html = try page(threeRuns)
+
+    #expect(html.contains(#"querySelectorAll("time[datetime]")"#))
+    #expect(html.contains("getHours()"))
 }
 
 @Test func theListHoldsEveryRunNewestFirst() throws {

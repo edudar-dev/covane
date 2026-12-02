@@ -4,8 +4,8 @@
   "formatVersion" : 1,
   "hasTestsPage" : true,
   "lines" : {
-    "covered" : 1690,
-    "total" : 1694
+    "covered" : 1691,
+    "total" : 1695
   },
   "modules" : [
     {
@@ -100,8 +100,8 @@
         },
         {
           "lines" : {
-            "covered" : 113,
-            "total" : 114
+            "covered" : 114,
+            "total" : 115
           },
           "path" : "CovaneCore/HistoryPage.swift",
           "regions" : {
@@ -309,8 +309,8 @@
         }
       ],
       "lines" : {
-        "covered" : 1690,
-        "total" : 1694
+        "covered" : 1691,
+        "total" : 1695
       },
       "name" : "CovaneCore",
       "regions" : {
