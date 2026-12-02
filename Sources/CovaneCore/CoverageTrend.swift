@@ -87,15 +87,23 @@ public struct CoverageTrend: Sendable {
                 }
             }
             if !points.isEmpty { segments.append(points) }
-            return segments.map { segment in
-                if segment.count == 1, let point = segment.first {
-                    let coordinates = point.split(separator: ",")
-                    return
-                        #"<circle class="trend-\#(name)" cx="\#(coordinates[0])" cy="\#(coordinates[1])" r="\#(Self.pointRadius)"/>"#
+            let bridges = zip(segments, segments.dropFirst()).compactMap { earlier, later in
+                earlier.last.flatMap { from in
+                    later.first.map { to in
+                        #"<polyline class="trend-\#(name) trend-gap" points="\#(from) \#(to)"/>"#
+                    }
                 }
-                return
-                    #"<polyline class="trend-\#(name)" points="\#(segment.joined(separator: " "))"/>"#
-            }.joined()
+            }
+            return bridges.joined()
+                + segments.map { segment in
+                    if segment.count == 1, let point = segment.first {
+                        let coordinates = point.split(separator: ",")
+                        return
+                            #"<circle class="trend-\#(name)" cx="\#(coordinates[0])" cy="\#(coordinates[1])" r="\#(Self.pointRadius)"/>"#
+                    }
+                    return
+                        #"<polyline class="trend-\#(name)" points="\#(segment.joined(separator: " "))"/>"#
+                }.joined()
         }.joined()
         let missing = runs.enumerated().filter { $0.element.unavailable != nil }.map { index, _ in
             #"<circle class="trend-unavailable" cx="\#(Self.number(x(index)))" cy="\#(Self.number(height - Self.padding))" r="\#(Self.unavailableRadius)"><title>No coverage data</title></circle>"#
