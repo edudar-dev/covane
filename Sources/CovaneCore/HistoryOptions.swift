@@ -16,25 +16,9 @@ public struct HistoryOptions: Sendable, Equatable {
     /// - Throws: `ReportOptionsError` for an unknown option, an option without its value
     ///   or a missing required option.
     public init(arguments: [String]) throws {
-        var values: [String: String] = [:]
-        var index = arguments.startIndex
-        while index < arguments.endIndex {
-            let option = arguments[index]
-            guard Self.options.contains(option) else {
-                throw ReportOptionsError.unknownOption(option)
-            }
-            guard index + 1 < arguments.endIndex else {
-                throw ReportOptionsError.missingValue(option: option)
-            }
-            values[option] = arguments[index + 1]
-            index += 2
-        }
-        func required(_ option: String) throws -> String {
-            guard let value = values[option] else { throw ReportOptionsError.missingOption(option) }
-            return value
-        }
-        runsFolder = try required("--runs")
-        outputPath = try required("--output")
+        let values = try OptionValues(arguments: arguments, allowed: Self.options)
+        runsFolder = try values.required("--runs")
+        outputPath = try values.required("--output")
         title = values["--title"] ?? ReportOptions.defaultTitle
     }
 
