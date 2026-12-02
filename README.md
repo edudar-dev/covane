@@ -39,6 +39,38 @@ unzip covane-0.1.0.artifactbundle.zip
 covane-0.1.0.artifactbundle/covane-0.1.0-macos/bin/covane
 ```
 
+## Use in CI
+
+On a macOS runner, three calls put a Swift package's report on the `gh-pages` branch
+(Pages source: that branch). `setup` installs the release with the same tag as the
+Action (`@v0.4.0` installs 0.4.0, checked against its SHA-256; `version:` overrides
+it; a branch name like `@main` fails and says so), so pin both together:
+
+```yaml
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: edudar/covane/setup@v0.4.0
+      - name: Tests
+        run: swift test --enable-code-coverage --xunit-output build/tests.xml
+      - name: Report
+        run: |
+          # write coverage.json with `xcrun llvm-cov export` (see Usage)
+          covane --export coverage.json --sources Sources --output build/site \
+            --junit build/tests.xml --junit build/tests-swift-testing.xml \
+            --title "Kit" --pages-branch gh-pages
+      - name: Publish
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: covane publish --site build/site --pages-branch gh-pages --title "Kit"
+```
+
+The job that runs `covane publish` needs `permissions: contents: write`. Covane's own
+workflow, [.github/workflows/ci.yml](.github/workflows/ci.yml), keeps the publishing in a
+separate job, and passes `--tests-outcome` and `--report-outcome` so a failed run gets the
+unavailable page. Design: D9 in [docs/DESIGN.md](docs/DESIGN.md).
+
 ## Usage
 
 Build an export, then the site. For a SwiftPM package:

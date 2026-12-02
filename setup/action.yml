@@ -1,0 +1,24 @@
+name: Set up Covane
+description: >
+  Installs the Covane release that matches the Action's own tag (or the `version` input)
+  and puts `covane` on the PATH. Verifies the release's SHA-256. macOS runners only;
+  nothing is cached.
+
+inputs:
+  version:
+    description: >
+      The Covane version to install, such as 0.4.0. Defaults to the tag the Action is
+      used by (edudar/covane/setup@v0.4.0 installs 0.4.0).
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Install Covane
+      shell: bash
+      env:
+        COVANE_VERSION: ${{ inputs.version }}
+        COVANE_ACTION_REF: ${{ github.action_ref }}
+        GH_TOKEN: ${{ github.token }}
+      run: ${{ github.action_path }}/install.sh

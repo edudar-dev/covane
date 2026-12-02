@@ -2,8 +2,9 @@
 
 Status: draft, waiting for review. Steps 1 to 3 are committed. Step 4 (Covane's own CI
 calls `report` and `publish`; the four scripts deleted; D9 and README rewritten) is done
-in the working tree, not committed. Left: step 5 (the maintainer verifies on the real
-repository), step 6 (the `setup` Action or script), then 7 and 8.
+in the working tree, not committed. Step 6 (the `setup` Action, `setup/`) is done in the working tree, not committed, and
+unverified as an Action until a tag exists. Left: step 5 (the maintainer verifies on the
+real repository), then 7 and 8.
 
 Follows [report-history.md](report-history.md). Priority: **P2**, because every repository
 that wants the per-commit history would otherwise copy four shell scripts and about

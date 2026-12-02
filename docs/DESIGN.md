@@ -245,6 +245,18 @@ look below.
   `covane publish` takes both from the checkout. On a pull request the subject is the
   merge commit's.
 
+- Repositories install Covane with `uses: edudar/covane/setup@vX.Y.Z`, a composite Action
+  (`setup/action.yml`, logic in `setup/install.sh`) that installs the release whose
+  version is the Action's own tag (`github.action_ref`), so pinning the Action pins the
+  binary and a release's report options always match its Action. It downloads the zip and
+  its `.sha256` (`gh release download` when `gh` and a token are there, else `curl`),
+  fails on a checksum mismatch, unpacks into `$RUNNER_TEMP` and appends the bin folder to
+  `$GITHUB_PATH`. A `version` input overrides the tag; a branch ref without it is an
+  error. macOS runners only; nothing is cached. The shell has no Swift tests; it was
+  rehearsed against a published release (plan `docs/plans/publish-action.md`). Rejected:
+  a pin script each repository vendors (`covane.sh` and a lock file), which every
+  adopter would copy and keep current.
+
 ## Backlog
 
 - Linux x86_64 and arm64 builds in the release's artifact bundle.
