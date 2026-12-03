@@ -76,8 +76,8 @@ public struct HistoryPage: Sendable {
             </tbody>
             </table>
             </main>
-            <script>\(Self.localDateScript)</script>
-            <script>\(ChartTooltip.script)</script>
+            <script>\(EmbeddedWebAssets.Scripts.historyDates)</script>
+            <script>\(EmbeddedWebAssets.Scripts.chartTooltip)</script>
             <script>\(SeriesRescaling.script)</script>
             </body>
             </html>
@@ -166,19 +166,6 @@ public struct HistoryPage: Sendable {
         }
         return text
     }
-
-    /// Rewrites each date in the viewer's time zone, which the build can't know. Without
-    /// scripts the dates stay in UTC and say so.
-    private static let localDateScript = """
-        (() => {
-          const two = number => String(number).padStart(2, "0");
-          for (const time of document.querySelectorAll("time[datetime]")) {
-            const date = new Date(time.dateTime);
-            time.textContent = `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())} `
-              + `${two(date.getHours())}:${two(date.getMinutes())}`;
-          }
-        })();
-        """
 
     /// The machine-readable date with a short text beside it, `2026-12-01 08:30 UTC`.
     private static func dateMarkup(_ date: Date) -> String {

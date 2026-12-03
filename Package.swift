@@ -8,8 +8,18 @@ let package = Package(
     name: "Covane",
     platforms: [.macOS(.v12)],
     targets: [
-        .target(name: "CovaneCore"),
+        .target(
+            name: "CovaneCore",
+            exclude: ["Web"],
+            plugins: [.plugin(name: "EmbedWebAssetsPlugin")]
+        ),
         .executableTarget(name: "covane", dependencies: ["CovaneCore"]),
+        .executableTarget(name: "EmbedWebAssets"),
+        .plugin(
+            name: "EmbedWebAssetsPlugin",
+            capability: .buildTool(),
+            dependencies: ["EmbedWebAssets"]
+        ),
         .testTarget(
             name: "CovaneCoreTests",
             dependencies: ["CovaneCore"],

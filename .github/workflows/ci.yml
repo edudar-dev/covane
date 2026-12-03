@@ -37,7 +37,7 @@ jobs:
         run: swift test
 
       - name: Build for x86_64
-        run: swift build --triple x86_64-apple-macosx12.0
+        run: swift build --build-system native --triple x86_64-apple-macosx12.0
 
   test-macos-27:
     name: macOS 27
@@ -58,7 +58,7 @@ jobs:
           swift --version
 
       - name: Lint (swift-format)
-        run: swift format lint --strict --recursive Package.swift Sources Tests
+        run: swift format lint --strict --recursive Package.swift Plugins Sources Tests
 
       - name: Build Covane
         id: build
@@ -97,7 +97,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Build for x86_64
-        run: swift build --triple x86_64-apple-macosx12.0
+        run: swift build --build-system native --triple x86_64-apple-macosx12.0
 
   packaging:
     # The installer and publishers, on a stand-in binary; nothing is published.
