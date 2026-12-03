@@ -223,6 +223,10 @@ documentation needs no builds or tests and does not invalidate earlier results.
   belonging to your change (`git add <paths>`); never use `git add -A` or
   `git commit -a`, so unrelated or parallel work in the tree is left untouched.
 - **Releases:** tagging a release publishes it; tag only when the maintainer says so.
+  Because commits land directly on `main` without pull requests, `--generate-notes` in
+  `release.yml` only emits a compare link; after the release workflow creates a GitHub
+  Release, update its notes (`gh release edit <tag> --notes ...`) with a concise,
+  human-readable summary of the changes since the previous tag.
 - **Handoff summary:** when handing back a change or stopping for approval, briefly
   report: (1) what changed and why, (2) verification results (exact checks run or
   skipped and why), (3) assumptions made or deviations from these rules, and
