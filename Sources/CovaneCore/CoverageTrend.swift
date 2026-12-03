@@ -97,16 +97,32 @@ public struct CoverageTrend: Sendable {
             width: Self.sparklineWidth, height: Self.sparklineHeight, fitting: [metric])
         let segments = segments(of: metric, in: plot)
         let loneDots = segments.filter { $0.count == 1 }.joined().map { point in
-            #"<circle class="trend-\#(metric.name)" cx="\#(Self.number(point.x))" cy="\#(Self.number(point.y))" r="\#(Self.pointRadius)"/>"#
+            TemplateValue.object([
+                "x": .string(Self.number(point.x)),
+                "y": .string(Self.number(point.y)),
+            ])
         }
         let noData = noDataDots(of: metric, in: plot)
-        let missing = noData.map { dot in
-            #"<circle class="trend-unavailable" cx="\#(Self.number(dot.x))" cy="\#(Self.number(dot.y))" r="\#(Self.unavailableRadius)"><title>\#(escapingHTML(Self.label(of: dot.run))) · No coverage data</title></circle>"#
+        let missingDots = noData.map { dot in
+            TemplateValue.object([
+                "x": .string(Self.number(dot.x)),
+                "y": .string(Self.number(dot.y)),
+                "label": .string(Self.label(of: dot.run)),
+            ])
         }
-        return svg(
-            plot, attributes: #"role="img""#,
-            contents: Self.polylines(segments, through: noData, of: metric) + loneDots.joined()
-                + missing.joined())
+        let context: TemplateValue = [
+            "width": .string(Self.number(plot.width)),
+            "height": .string(Self.number(plot.height)),
+            "metric": .string(metric.name),
+            "pointRadius": .string(String(Self.pointRadius)),
+            "unavailableRadius": .string(String(Self.unavailableRadius)),
+            "bridges": .array(
+                Self.bridgePoints(segments, through: noData).map(TemplateValue.string)),
+            "lines": .array(Self.linePoints(segments).map(TemplateValue.string)),
+            "loneDots": .array(loneDots),
+            "missingDots": .array(missingDots),
+        ]
+        return TemplateRenderer.embedded.renderEmbedded("sparkline", with: context)
     }
 
     /// Lines and any recorded region, branch and condition series, with a percentage axis, a
@@ -116,38 +132,42 @@ public struct CoverageTrend: Sendable {
         guard !runs.isEmpty else { return "" }
         let metrics = [Metric.lines, .regions, .branches, .conditions]
         let plot = plot(width: chartWidth, height: Self.chartHeight, fitting: metrics)
-        let series = metrics.map { seriesMarkup($0, in: plot) }
-        let unmeasured = unmeasuredDots(among: metrics, in: plot).map(Self.marker)
-        let values = axisValues(in: plot)
+        let axis = axisValues(in: plot).map { value in
+            TemplateValue.object([
+                "top": .string(Self.number(plot.y(of: value))),
+                "label": .string(Self.percent(value)),
+            ])
+        }
+        let series = metrics.compactMap { seriesContext($0, in: plot) }
+        let unmeasured = unmeasuredDots(among: metrics, in: plot).map(Self.noDataDotContext)
         // Stretched only when the page is narrower than the runs need; strokes and dots
         // don't scale, so they keep their shape.
-        let drawing = svg(
-            plot, attributes: #"preserveAspectRatio="none" role="group""#,
-            contents: series.joined() + unmeasured.joined())
-        return #"<div class="trend-plot">"#
-            + #"<div class="trend-values">\#(Self.valueLabels(values, in: plot))</div>"#
-            + #"<div class="trend-area">\#(Self.gridLines(values, in: plot))"#
-            + #"<div class="trend-data" style="width: min(100%, \#(Self.number(naturalWidth))px)">"#
-            + drawing + "</div></div></div>" + scalesMarkup(of: metrics, from: plot)
+        let context: TemplateValue = [
+            "axisValues": .array(axis),
+            "naturalWidth": .string(Self.number(naturalWidth)),
+            "width": .string(Self.number(plot.width)),
+            "height": .string(Self.number(plot.height)),
+            "series": .array(series),
+            "unmeasuredDots": .array(unmeasured),
+            "scalesMarkup": .string(scalesMarkup(of: metrics, from: plot)),
+        ]
+        return TemplateRenderer.embedded.renderEmbedded("trend-chart", with: context)
     }
 
-    /// The metric's lines and dots, grouped so the legend can hide them together; empty
+    /// The metric's lines and dots, grouped so the legend can hide them together; nil
     /// when it was never measured.
-    private func seriesMarkup(_ metric: Metric, in plot: Plot) -> String {
+    private func seriesContext(_ metric: Metric, in plot: Plot) -> TemplateValue? {
         let segments = segments(of: metric, in: plot)
-        guard !segments.isEmpty else { return "" }
+        guard !segments.isEmpty else { return nil }
         let noData = noDataDots(of: metric, in: plot)
-        let contents =
-            Self.polylines(segments, through: noData, of: metric)
-            + segments.joined().map { Self.marker($0, of: metric) }.joined()
-            + noData.map(Self.marker).joined()
-        return #"<g data-series="\#(metric.name)">\#(contents)</g>"#
-    }
-
-    private static func marker(_ noData: NoDataDot) -> String {
-        dot(
-            x: noData.x, y: noData.y, style: "trend-unavailable",
-            title: title(of: noData.run, showing: "No coverage data"))
+        return .object([
+            "name": .string(metric.name),
+            "bridges": .array(
+                Self.bridgePoints(segments, through: noData).map(TemplateValue.string)),
+            "lines": .array(Self.linePoints(segments).map(TemplateValue.string)),
+            "dots": .array(segments.joined().map { Self.dotContext($0, of: metric) }),
+            "noDataDots": .array(noData.map(Self.noDataDotContext)),
+        ])
     }
 
     /// The width at which runs sit `widestRunSpacing` apart; a lone run gets one space.
@@ -247,53 +267,52 @@ public struct CoverageTrend: Sendable {
         return segments
     }
 
-    /// A line through each segment, and a dashed bridge across each gap between two,
-    /// passing through the gap's no-data dots.
-    private static func polylines(
-        _ segments: [[Point]], through noData: [NoDataDot], of metric: Metric
-    ) -> String {
-        let bridges = zip(segments, segments.dropFirst()).compactMap { earlier, later in
+    /// A dashed bridge across each gap between two segments, passing through the gap's
+    /// no-data dots.
+    private static func bridgePoints(_ segments: [[Point]], through noData: [NoDataDot]) -> [String]
+    {
+        zip(segments, segments.dropFirst()).compactMap { earlier, later in
             earlier.last.flatMap { from in
                 later.first.map { to in
                     let between = noData.filter { $0.x > from.x && $0.x < to.x }
                     let points = [from.coordinates] + between.map(\.coordinates) + [to.coordinates]
-                    return
-                        #"<polyline class="trend-\#(metric.name) trend-gap" points="\#(points.joined(separator: " "))"/>"#
+                    return points.joined(separator: " ")
                 }
             }
         }
-        let lines = segments.filter { $0.count > 1 }.map { segment in
-            #"<polyline class="trend-\#(metric.name)" points="\#(segment.map(\.coordinates).joined(separator: " "))"/>"#
+    }
+
+    private static func linePoints(_ segments: [[Point]]) -> [String] {
+        segments.filter { $0.count > 1 }.map { segment in
+            segment.map(\.coordinates).joined(separator: " ")
         }
-        return bridges.joined() + lines.joined()
     }
 
     /// A dot whose title names the run and the value, for pointers and screen readers.
-    private static func marker(_ point: Point, of metric: Metric) -> String {
+    private static func dotContext(_ point: Point, of metric: Metric) -> TemplateValue {
         let summary = LineSummary(count: point.count.total, covered: point.count.covered)
         let value =
             "\(metric.title) \(summary.percentText) "
             + "(\(groupingDigits(summary.covered)) of \(groupingDigits(summary.count)))"
-        return dot(
-            x: point.x, y: point.y, style: "trend-\(metric.name)",
-            title: title(of: point.run, showing: value))
+        return .object([
+            "x": .string(number(point.x)),
+            "y": .string(number(point.y)),
+            "title": .string(title(of: point.run, showing: value)),
+        ])
+    }
+
+    private static func noDataDotContext(_ noData: NoDataDot) -> TemplateValue {
+        .object([
+            "x": .string(number(noData.x)),
+            "y": .string(number(noData.y)),
+            "title": .string(title(of: noData.run, showing: "No coverage data")),
+        ])
     }
 
     /// The run and what its dot shows, with the commit message on a line of its own.
     private static func title(of run: RunTotals, showing value: String) -> String {
         let message = run.subject.flatMap { $0.isEmpty ? nil : "\n\($0)" } ?? ""
         return "\(label(of: run)) · \(value)\(message)"
-    }
-
-    /// A zero-length path with round caps: unlike a circle, it stays round when the
-    /// chart is stretched.
-    private static func dot(x: Double, y: Double, style: String, title: String) -> String {
-        #"<path class="\#(style) trend-dot" d="M\#(number(x)),\#(number(y))h0">"#
-            + "<title>\(escapingHTML(title))</title></path>"
-    }
-
-    private func svg(_ plot: Plot, attributes: String, contents: String) -> String {
-        #"<svg class="coverage-trend" viewBox="0 0 \#(Self.number(plot.width)) \#(Self.number(plot.height))" \#(attributes) aria-label="Coverage history"><title>Coverage history</title>\#(contents)</svg>"#
     }
 
     /// The top, middle and bottom of the axis; none when nothing is plotted. The axis
@@ -343,21 +362,6 @@ public struct CoverageTrend: Sendable {
 
     private static func span(of axis: ClosedRange<Double>) -> Double {
         axis.upperBound - axis.lowerBound
-    }
-
-    /// HTML across the whole chart, so the grid reaches the edge before the runs do.
-    private static func gridLines(_ values: [Double], in plot: Plot) -> String {
-        values.map { value in
-            #"<span class="trend-grid" style="top: \#(number(plot.y(of: value)))px"></span>"#
-        }.joined()
-    }
-
-    /// HTML rather than SVG text, which would be squeezed with the chart on a phone.
-    private static func valueLabels(_ values: [Double], in plot: Plot) -> String {
-        values.map { value in
-            #"<span class="trend-value" style="top: \#(number(plot.y(of: value)))px">"#
-                + "\(percent(value))</span>"
-        }.joined()
     }
 
     /// The short commit, or the month and day for a run without one.

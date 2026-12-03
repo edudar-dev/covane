@@ -320,3 +320,16 @@ private func regionRun(_ day: Int, covered: Int) -> RunTotals {
 @Test func theRegionSparklineIsEmptyWhenNoRunRecordedRegions() {
     #expect(CoverageTrend(runs: [trendRun(0, covered: 50)]).regionSparkline.isEmpty)
 }
+
+@Test func theSparklinesNoDataDotShortensAndEscapesItsCommit() {
+    let failed = RunTotals(
+        unavailableBecause: "Tests failed", commit: "<abcdefghij", subject: nil,
+        date: trendDate + trendDay)
+    let sparkline = CoverageTrend(runs: [trendRun(0, covered: 50), failed]).sparkline
+    #expect(sparkline.contains("<title>&lt;abcdef · No coverage data</title>"))
+}
+
+@Test func sparklineAndTrendChartTemplatesAreEmbedded() {
+    #expect(EmbeddedWebAssets.templates["sparkline"] != nil)
+    #expect(EmbeddedWebAssets.templates["trend-chart"] != nil)
+}

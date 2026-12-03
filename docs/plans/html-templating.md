@@ -198,7 +198,7 @@ Sources/CovaneCore/
   inside `<code>` and measuring large-file rendering time before and after.
 - [x] 7. Migrate `IndexPage` to view models and `index.mustache` (with row/card partials
   as needed to avoid repeating module and file row markup).
-- [ ] 8. Migrate `CoverageTrend` SVG and HTML plot wrapper to `sparkline.mustache` and
+- [x] 8. Migrate `CoverageTrend` SVG and HTML plot wrapper to `sparkline.mustache` and
   `trend-chart.mustache`, keeping geometry and axis math in Swift.
 - [ ] 9. Update `docs/DESIGN.md` (D1, D3), mark this plan done, regenerate samples with
   `docs/plans/report-design/generate-samples.sh` and run `verify-samples.py`.
