@@ -162,14 +162,24 @@ func exportJSON(_ options: ReportOptions) throws -> Data {
     return try Data(contentsOf: URL(fileURLWithPath: path))
 }
 
+/// The commit and subject to record, from the options or the repository here (D7).
+func reportedCommit(_ options: ReportOptions) -> ReportedCommit {
+    let reported = ReportedCommit(commit: options.commit, subject: options.subject) {
+        try Git().run($0)
+    }
+    if let omission = reported.omissionNote { note(omission) }
+    return reported
+}
+
 do {
     let export = try CoverageExport(json: exportJSON(options))
+    let reported = reportedCommit(options)
     let publishedRuns = options.pagesBranch.map(pagesBranchRuns) ?? []
     let site = try CoverageSite(
         export: export,
         sourcesRoot: URL(fileURLWithPath: options.sourcesRoot).standardizedFileURL.path,
-        title: options.title, tests: testRun(options), commit: options.commit,
-        subject: options.subject, date: Date(),
+        title: options.title, tests: testRun(options), commit: reported.commit,
+        subject: reported.subject, date: Date(),
         baseline: baseline(options, publishedRuns: publishedRuns),
         historyPath: options.pagesBranch == nil ? nil : "../index.html",
         publishedRuns: publishedRuns

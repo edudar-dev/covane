@@ -181,9 +181,13 @@ Options:
   with the same coverage, missed and count columns for lines and, if counted, regions.
 - `--title <text>`: the project's name, in every page's heading and title. Defaults to
   `Coverage`.
-- `--commit <sha>`: show the commit in the headline.
-- `--subject <text>`: the commit's first message line, recorded in `totals.json` for
-  `covane history`.
+- `--commit <sha>`: the commit in the headline, the summary and `totals.json`. Without
+  it, the first 7 characters of `git rev-parse HEAD` in the folder you run in, even with
+  uncommitted changes.
+- `--subject <text>`: the commit's first message line, shown beside it and recorded for
+  `covane history`. Without it, HEAD's, whatever `--commit` names. Where git can't read
+  HEAD (outside a checkout, before the first commit, without `git`), whichever wasn't
+  given is left out, with a note on stderr saying why.
 - `--baseline <totals.json>`: the `totals.json` of an earlier run. The coverage table
   gets Change columns for lines and regions (percentage points per module and file,
   `new` for those the earlier run lacked). Coverage cards show line coverage, missed

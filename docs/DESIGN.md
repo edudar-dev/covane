@@ -157,9 +157,9 @@ look below.
 - Written beside `index.html` on every run, so later runs can compare with it (the plan
   in `docs/plans/report-history.md`). Not linked from any page.
 - JSON, pretty-printed with sorted keys, so equal runs give equal bytes:
-  `formatVersion` (an integer, now `1`), `commit` (as given by `--commit`; left out
-  without it), `date` (when the report was built, ISO 8601 in UTC to the second),
-  `subject` (the commit's first message line, from `--subject`; left out without it),
+  `formatVersion` (an integer, now `1`), `commit` (as given by `--commit`, else HEAD's,
+  D7), `date` (when the report was built, ISO 8601 in UTC to the second),
+  `subject` (the commit's first message line, from `--subject`, else HEAD's, D7),
   `tests` (`total`, `failed`, `skipped`; left out without test counts), `lines`
   (`covered`, `total`), and `modules`: per module `name`, `lines` and `files`, per file
   `path` (below the sources folder, as in D3) and `lines`. The run, each module and each
@@ -257,10 +257,17 @@ look below.
   and mark History current. Older totals omit `hasTestsPage`, so their Tests link is
   conservatively omitted. The optional field keeps format version 1 (D5).
   The command writes `report.css` beside the page.
-- The subject is the commit's first message line. A run records it only when given
-  `--subject <text>` (written to `totals.json`, D5); without it the cell stays empty.
-  CI passes it from `git log -1 --format=%s`. Rejected: reading git from Covane, which
-  would add a dependency on the checkout.
+- The subject is the commit's first message line, kept in `totals.json` (D5); without
+  it the cell stays empty. A report takes it, and the commit, from HEAD of the repository
+  it runs in, as `publish` does (D9), so a workflow needs no git calls of its own.
+  `--commit` and `--subject` each override their own value; with both, git isn't run.
+  HEAD's commit is recorded as its first seven characters, the form published runs hold,
+  so rebuilding it replaces its trend point (D4). Where git can't read HEAD (no checkout,
+  no commit yet, no `git`, or git refusing the folder), the values not given are left out
+  (D5) and a `covane: note:` line gives git's reason; the report is still built.
+  `unavailable` records only what it is given. This reverses the earlier rejection of
+  reading git from Covane: the dependency on a checkout is optional, and every caller
+  was repeating the same commands.
 - A runs folder that can't be read or holds no run, a run folder whose `totals.json` is
   missing or isn't one, or has another `formatVersion`, stops the command with a message
   naming the file and status 1: a list silently missing a commit would mislead.

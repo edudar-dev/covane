@@ -19,8 +19,10 @@ public struct ReportOptions: Sendable, Equatable {
     public let summaryPath: String?
     /// The site's name, in the index page's heading and every page's title.
     public let title: String
+    /// Nil to take the repository's current commit, if there is one.
     public let commit: String?
-    /// The commit's first message line, recorded in `totals.json` for the history page.
+    /// The commit's first message line, recorded in `totals.json` for the history page;
+    /// nil to take the current commit's.
     public let subject: String?
     /// A previous run's `totals.json` to compare with; nil compares with nothing.
     public let baselinePath: String?

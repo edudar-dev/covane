@@ -1,6 +1,6 @@
 # Plan: set up Covane without a script
 
-Status: approved; commits 1 to 3 are done. Decision 2 revised 2026-12-02, before commit
+Status: approved; commits 1 to 4 are done. Decision 2 revised 2026-12-02, before commit
 2, and again during it (declared test targets' bundles only). Priority P2.
 
 ## Context
@@ -36,7 +36,9 @@ None of it is specific to a repository. With Swift 6.4.2:
 ```yaml
 - uses: edudar/covane/setup@v0.4.0
 - name: Tests
-  run: swift test --enable-code-coverage --xunit-output build/results/tests.xml
+  run: |
+    mkdir -p build/results
+    swift test --enable-code-coverage --xunit-output build/results/tests.xml
 - name: Report
   run: |
     covane --output build/site --junit unit=build/results --title "Kit" \
@@ -44,8 +46,10 @@ None of it is specific to a repository. With Swift 6.4.2:
 ```
 
 The publish step stays as it is, apart from `--junit unit=build/results`. Locally the
-same two commands work, with no script. A package with XCTest tests also needs
-`--parallel` on the test step: without it no XCTest XML was written.
+same commands work, with no script. `swift test` does not create the xunit output folder
+and fails without it, so the docs and CI of commit 5 need the `mkdir` too. A package with
+XCTest tests also needs `--parallel` on the test step: without it no XCTest XML was
+written.
 
 ## Decisions to review
 
