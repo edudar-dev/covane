@@ -99,15 +99,30 @@ jobs:
         run: swift build --triple x86_64-apple-macosx15.0
 
   packaging:
-    # The installer and publishers, on stand-in releases; nothing is published.
+    # The installer and publishers, on a stand-in binary; nothing is published.
     name: Packaging
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
 
-      - name: Packaging tests
-        run: scripts/test-packaging.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Create stand-in binary for smoke test
+        run: |
+          mkdir -p build/smoke
+          printf '#!/usr/bin/env sh\necho "usage: covane"\n' > build/smoke/covane
+          chmod +x build/smoke/covane
+
+      - uses: edudar/cli-pack/actions/smoke-test@v1
+        with:
+          binary: build/smoke/covane
 
   publish:
     # Adds the commit's report, or a page saying why there is none, to the gh-pages

@@ -1,0 +1,25 @@
+schema = 1
+
+[package]
+name = "covane"
+repo = "edudar/covane"
+description = "Static HTML coverage reports from llvm-cov exports"
+homepage = "https://github.com/edudar/covane"
+license = "Apache-2.0"
+binary = "covane"
+docs = ["LICENSE", "README.md"]
+targets = ["macos-arm64", "macos-x64"]
+
+[npm]
+package = "@edudar.dev/covane"
+
+[pypi]
+name = "covane"
+requires_python = ">=3.9"
+
+[homebrew]
+tap = "edudar/homebrew-covane"
+test_help_match = "usage: covane"
+
+[install]
+env_prefix = "COVANE"

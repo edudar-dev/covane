@@ -1,13 +1,13 @@
 # A tag vX.Y.Z publishes release X.Y.Z: lint and tests first (the package's and the
-# packaging scripts'), then the universal binary as a SwiftPM artifact bundle with its
-# SHA-256 (scripts/package-release.sh). Runs on the newest image only, which also gives
-# the lint its swift-format version.
+# cli-pack smoke tests), then the universal binary as a SwiftPM artifact bundle and
+# per-target tarballs with SHA256SUMS.txt + installers.
 
 name: Release
 
 on:
   push:
     tags: ["v*.*.*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -20,6 +20,24 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Determine release version
+        run: |
+          if [[ "${GITHUB_REF_TYPE:-}" == "tag" && "${GITHUB_REF_NAME:-}" == v* ]]; then
+            echo "RELEASE_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+            echo "RELEASE_TAG=${GITHUB_REF_NAME}" >> "$GITHUB_ENV"
+          else
+            echo "RELEASE_VERSION=0.0.0" >> "$GITHUB_ENV"
+            echo "RELEASE_TAG=v0.0.0" >> "$GITHUB_ENV"
+          fi
+
       - name: Toolchain
         run: |
           sw_vers
@@ -31,39 +49,57 @@ jobs:
       - name: Tests
         run: swift test
 
-      - name: Packaging tests
-        run: scripts/test-packaging.sh
-
-      - name: Package
-        run: scripts/package-release.sh "${GITHUB_REF_NAME#v}" build/release
-
-      - name: Check the binary
+      - name: Create stand-in binary for smoke test
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          unzip -q "build/release/covane-$version.artifactbundle.zip" -d build/unpacked
-          binary="build/unpacked/covane-$version.artifactbundle/covane-$version-macos/bin/covane"
+          mkdir -p build/smoke
+          printf '#!/usr/bin/env sh\necho "usage: covane"\n' > build/smoke/covane
+          chmod +x build/smoke/covane
+
+      - name: Smoke test packaging
+        uses: edudar/cli-pack/actions/smoke-test@v1
+        with:
+          binary: build/smoke/covane
+
+      - name: Package SwiftPM artifact bundle
+        run: scripts/package-release.sh "$RELEASE_VERSION" build/release
+
+      - name: Check and package per-target tarballs
+        run: |
+          unzip -q "build/release/covane-${RELEASE_VERSION}.artifactbundle.zip" -d build/unpacked
+          binary="build/unpacked/covane-${RELEASE_VERSION}.artifactbundle/covane-${RELEASE_VERSION}-macos/bin/covane"
           archs=$(lipo -archs "$binary")
           [[ "$archs" == *arm64* && "$archs" == *x86_64* ]] || { echo "archs: $archs"; exit 1; }
           # With no arguments the command prints its usage and exits 64.
           usage=$("$binary" 2>&1 || true)
           [[ "$usage" == *"usage: covane"* ]] || { echo "$usage"; exit 1; }
 
-      - name: Publish
+          mkdir -p build/stage
+          cp "$binary" build/stage/covane
+          cp LICENSE README.md build/stage/
+          for target in macos-arm64 macos-x64; do
+            tar -C build/stage -czf "build/release/covane-${RELEASE_VERSION}-${target}.tar.gz" .
+          done
+
+      - name: Prepare checksums and installers
+        uses: edudar/cli-pack/actions/prepare-release@v1
+        with:
+          assets-dir: build/release
+          version: ${{ env.RELEASE_TAG }}
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version="${GITHUB_REF_NAME#v}"
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes \
-            "build/release/covane-$version.artifactbundle.zip" \
-            "build/release/covane-$version.artifactbundle.zip.sha256"
+            build/release/*
 
   # The other channels (D11). Each runs only when its repository variable is "true", so
-  # a tag does not fail before that registry is set up. They need no macOS: they only
-  # repackage the release's assets.
+  # a tag does not fail before that registry is set up.
   publish-npm:
     name: Publish to npm
     needs: release
-    if: ${{ vars.PUBLISH_NPM == 'true' }}
+    if: startsWith(github.ref, 'refs/tags/v') && vars.PUBLISH_NPM == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -72,18 +108,25 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: "22"
           registry-url: https://registry.npmjs.org
 
-      - name: Publish
-        run: packaging/publish.py --only npm --from-release "$GITHUB_REF_NAME"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: edudar/cli-pack/actions/publish-npm@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          version: ${{ github.ref_name }}
 
   publish-pypi:
     name: Publish to PyPI
     needs: release
-    if: ${{ vars.PUBLISH_PYPI == 'true' }}
+    if: startsWith(github.ref, 'refs/tags/v') && vars.PUBLISH_PYPI == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -92,17 +135,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Build the wheel
-        run: packaging/pip/publish.py --from-release "$GITHUB_REF_NAME" --build-only wheels
-
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: actions/setup-python@v5
         with:
-          packages-dir: wheels
+          python-version: "3.12"
+
+      - uses: edudar/cli-pack/actions/publish-pypi@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          version: ${{ github.ref_name }}
 
   publish-homebrew:
     name: Publish to Homebrew
     needs: release
-    if: ${{ vars.PUBLISH_HOMEBREW == 'true' }}
+    if: startsWith(github.ref, 'refs/tags/v') && vars.PUBLISH_HOMEBREW == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -110,10 +156,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Publish
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: edudar/cli-pack/actions/publish-homebrew@v1
         env:
+          GH_TOKEN: ${{ github.token }}
           HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-        run: |
-          # Without a token the publisher would look for a `gh` sign-in instead.
-          [[ -n "$HOMEBREW_TAP_TOKEN" ]] || { echo "HOMEBREW_TAP_TOKEN is not set"; exit 1; }
-          packaging/publish.py --only homebrew --from-release "$GITHUB_REF_NAME"
+        with:
+          version: ${{ github.ref_name }}

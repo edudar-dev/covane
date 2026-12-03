@@ -81,7 +81,7 @@ The installer puts the latest release's `covane` in `~/.local/bin`, after checki
 SHA-256:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/edudar/covane/main/packaging/install/install.sh | sh
+curl -fsSL https://github.com/edudar/covane/releases/latest/download/install.sh | sh
 ```
 
 `--version 0.3.0` (or `COVANE_VERSION`) picks a release and `--dir <folder>` another
@@ -353,12 +353,7 @@ swift build -c release
 swift test
 ```
 
-The installer and publishers under `packaging/` have their own tests, which need Python
-3, Node and npm:
-
-```bash
-scripts/test-packaging.sh
-```
+Packaging manifest and smoke tests are run via `edudar/cli-pack@v1` in CI.
 
 Covane reports on itself: the macOS 27 CI job builds Covane from the commit under test,
 records coverage and JUnit XML, builds the site with that build (the baseline comes from
@@ -395,30 +390,15 @@ Homebrew in that order and stops at the first failure; it takes `--only <channel
 `--skip-npm`, `--skip-pypi`, `--skip-homebrew` and `--dry-run`:
 
 ```bash
-packaging/publish.py --from-release vX.Y.Z
+uvx --from git+https://github.com/edudar/cli-pack@v1 cli-pack publish --from-release vX.Y.Z
 ```
 
-Each channel also publishes on its own. Homebrew writes the release's formula to the
-tap (`edudar/homebrew-covane`); `--dry-run` prints the formula instead:
+Each channel also publishes on its own (`publish-homebrew`, `publish-npm`, `publish-pypi`):
 
 ```bash
-packaging/homebrew/publish.py --from-release vX.Y.Z
-```
-
-It needs your `gh` sign-in, or a `HOMEBREW_TAP_TOKEN` that may write to the tap.
-
-Publish the npm package, `@edudar.dev/covane`, after `npm login`; `--dry-run` publishes
-nothing:
-
-```bash
-packaging/npm/publish.mjs --from-release vX.Y.Z
-```
-
-Publish the PyPI package, `covane`, with `twine` and its credentials; `--dry-run`
-uploads nothing, and `--build-only <folder>` only writes the wheel:
-
-```bash
-packaging/pip/publish.py --from-release vX.Y.Z
+uvx --from git+https://github.com/edudar/cli-pack@v1 cli-pack publish-homebrew --from-release vX.Y.Z
+uvx --from git+https://github.com/edudar/cli-pack@v1 cli-pack publish-npm --from-release vX.Y.Z
+uvx --from git+https://github.com/edudar/cli-pack@v1 cli-pack publish-pypi --from-release vX.Y.Z
 ```
 
 The release workflow can do this itself. Each channel's job runs only when its
