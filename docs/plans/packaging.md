@@ -1,7 +1,8 @@
 # Plan: publish Covane through more channels
 
-Status: approved 2026-12-02; commits 1–8 done. Priority P2.
-Nothing is created or published.
+Status: superseded 2026-12-02. All eight commits landed, then `0829a6b` replaced
+`packaging/` with `edudar/cli-pack@v1`. Frozen; the current design is D11 in
+[DESIGN.md](../DESIGN.md).
 
 ## Context
 

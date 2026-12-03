@@ -396,28 +396,35 @@ look below.
   scripts every group remains readable.
   The controls share a row height and wrap at phone width.
 
-## D11: other channels repackage the GitHub release
+## D11: other channels repackage the GitHub release through cli-pack
 
-- A release's artifact bundle is the only source. `install.sh`, the npm package, the
-  PyPI wheel and the Homebrew formula are built from that download after its SHA-256
-  matches; none of them builds Covane. The release's assets and the setup Action (D9)
-  are unchanged.
-- macOS only, as one universal binary: one npm package, `@edudar.dev/covane`
-  (`"os": ["darwin"]`, a small launcher), one wheel, `covane`, tagged
-  `macosx_15_0_universal2`, and one formula in the tap `edudar/homebrew-covane`. No
-  Windows installer. Rejected: a package per platform, which has nothing to hold until
-  Linux builds exist (backlog).
-- The code is under `packaging/`: Python (standard library) and, for npm, Node. `npm`
-  and `twine` are needed only to publish; the Swift package gains no dependency.
-  `scripts/test-packaging.sh` runs the tests, in CI and before a release.
-- `packaging/publish.py` runs npm, PyPI and Homebrew in order and stops at the first
-  failure. After a release the workflow runs each channel as its own job, only when the
-  repository variable `PUBLISH_NPM`, `PUBLISH_PYPI` or `PUBLISH_HOMEBREW` is `true`.
-  npm and PyPI use trusted publishing, so no registry token is stored; the tap push
-  needs the `HOMEBREW_TAP_TOKEN` secret.
-- Without a `--version` option, packaging checks run `covane` with no arguments and
-  expect its usage and exit status 64.
+- A tag's release carries the SwiftPM artifact bundle with its `.sha256` (what the setup
+  Action reads, D9), `covane-X.Y.Z-macos-arm64.tar.gz` and `-macos-x64.tar.gz` (both the
+  same universal binary, with LICENSE and README), `SHA256SUMS.txt` for those two
+  archives, and `install.sh` and `install.ps1`. There is no Windows build for
+  `install.ps1` to install.
+- The installers and publishers come from `edudar/cli-pack@v1`, configured by
+  `packaging.toml`; this repository holds no packaging code. Rejected: our own
+  publishers under `packaging/`, which duplicated what the shared tool does
+  ([plan](plans/packaging.md), superseded).
+- Channels: npm `@edudar.dev/covane`, a wrapper over one package per macOS
+  architecture; PyPI `covane`, one wheel per architecture; the formula in the tap
+  `edudar/homebrew-covane`; and `install.sh`, which defaults to the version of the
+  release it is attached to. Publishers and installer check `SHA256SUMS.txt`.
+- CI and the release workflow run cli-pack's smoke test on a stand-in script, not on
+  the built binary. The release workflow checks the real binary's architectures and
+  usage itself.
+- After a release each channel is its own job, only when the repository variable
+  `PUBLISH_NPM`, `PUBLISH_PYPI` or `PUBLISH_HOMEBREW` is `true`. npm and PyPI use
+  trusted publishing; the tap push needs the `HOMEBREW_TAP_TOKEN` secret. A manual run
+  of the workflow builds the assets as 0.0.0 and publishes nothing.
 
 ## Backlog
 
+- Packaging (D11), to settle before the first publish to each channel, as read from
+  cli-pack `v1` on 2026-12-02:
+  - Homebrew: the formula's test runs `covane --help` and expects success, but Covane
+    exits 64 there, so `brew test` would fail.
+  - Homebrew and PyPI: nothing requires macOS 15. The formula states no macOS version,
+    and the wheels are tagged for macOS 11 (arm64) and 10.15 (x86_64).
 - Linux x86_64 and arm64 builds in the release's artifact bundle.

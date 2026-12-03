@@ -77,15 +77,17 @@ This README describes `main`. The latest release, 0.3.0, predates `covane publis
 `--pages-branch`, running without `--export` and the setup Action; until 0.4.0 is out,
 build from source for those (see [Building](#building)).
 
-The installer puts the latest release's `covane` in `~/.local/bin`, after checking its
-SHA-256:
+From release 0.4.0 on, the installer puts the latest release's `covane` in
+`~/.local/bin`, after checking its SHA-256 (0.3.0 has no installer, so until then this
+address returns an error):
 
 ```bash
 curl -fsSL https://github.com/edudar/covane/releases/latest/download/install.sh | sh
 ```
 
-`--version 0.3.0` (or `COVANE_VERSION`) picks a release and `--dir <folder>` another
-folder; pass them after `| sh -s --`.
+`--version <X.Y.Z>` (or `COVANE_VERSION`) picks a release, 0.4.0 or later, and
+`--dir <folder>` (or `COVANE_INSTALL_DIR`) another folder; pass options after
+`| sh -s --`.
 
 To install by hand: each release on GitHub has `covane-X.Y.Z.artifactbundle.zip`, with
 its SHA-256 in a `.sha256` file beside it. The binary inside runs on Apple silicon and
@@ -382,8 +384,10 @@ Without a `gh-pages` branch on `origin` the report is built without a change col
 ## Releasing
 
 Push a tag `vX.Y.Z` on `main`. The release workflow lints, tests, builds the bundle
-with `scripts/package-release.sh X.Y.Z build/release` and publishes it with its
-SHA-256. The script runs locally too.
+with `scripts/package-release.sh X.Y.Z build/release`, and publishes it with its
+SHA-256, the per-architecture archives, `SHA256SUMS.txt` and the installers. The script
+runs locally too. Running the workflow by hand builds all of this and publishes
+nothing.
 
 After the release, publish it to the other channels. One command runs npm, PyPI and
 Homebrew in that order and stops at the first failure; it takes `--only <channel>`,

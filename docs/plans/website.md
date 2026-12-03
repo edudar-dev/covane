@@ -70,9 +70,11 @@ changes, so no Swift checks.
 
 - **agburn's setup:** is its Worker's source somewhere, or was it made in the Cloudflare
   dashboard? If there is a source, this plan should follow it instead.
-- **Installer:** settled by [packaging.md](packaging.md): the site serves `/install.sh`
-  through a small Worker, so it goes live after the 0.4.0 tag. Its DESIGN.md decision is
-  D12, not D11.
+- **Installer:** the site serves `/install.sh` from the latest release's assets, where
+  cli-pack puts it (D11 in [DESIGN.md](../DESIGN.md)), through a small Worker or a
+  redirect. No release has the asset yet, so the site goes live after the 0.4.0 tag.
+  This replaces "No Worker code" under Decisions. The site's DESIGN.md decision is D12,
+  not D11.
 - **Release:** `main` has `covane publish`, `--pages-branch` and the `setup` Action;
   the latest release, 0.3.0, does not. Recommended: tag 0.4.0 before the site goes
   live, so its commands work as written.
