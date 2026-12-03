@@ -6,7 +6,7 @@ import PackageDescription
 
 let package = Package(
     name: "Covane",
-    platforms: [.macOS(.v15)],
+    platforms: [.macOS(.v12)],
     targets: [
         .target(name: "CovaneCore"),
         .executableTarget(name: "covane", dependencies: ["CovaneCore"]),

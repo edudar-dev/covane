@@ -1,5 +1,6 @@
 # Lint on the newest image, so formatting rules come from one swift-format version.
-# Tests on the oldest supported macOS (the package's deployment target) and the newest.
+# Tests on macOS 15, the oldest runner, and the newest. The deployment target is lower
+# (DESIGN.md D1).
 # GitHub serves macOS 27 as the `xcode-27` image; there is no `macos-27` label.
 # The two are separate jobs, not a matrix: the macOS 27 job reports its step outcomes as
 # job outputs, and a matrix would let whichever leg finishes last decide them.
@@ -36,7 +37,7 @@ jobs:
         run: swift test
 
       - name: Build for x86_64
-        run: swift build --triple x86_64-apple-macosx15.0
+        run: swift build --triple x86_64-apple-macosx12.0
 
   test-macos-27:
     name: macOS 27
@@ -96,7 +97,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Build for x86_64
-        run: swift build --triple x86_64-apple-macosx15.0
+        run: swift build --triple x86_64-apple-macosx12.0
 
   packaging:
     # The installer and publishers, on a stand-in binary; nothing is published.

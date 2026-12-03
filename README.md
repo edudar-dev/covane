@@ -91,7 +91,8 @@ curl -fsSL https://github.com/edudar/covane/releases/latest/download/install.sh 
 
 To install by hand: each release on GitHub has `covane-X.Y.Z.artifactbundle.zip`, with
 its SHA-256 in a `.sha256` file beside it. The binary inside runs on Apple silicon and
-Intel Macs:
+Intel Macs. From 0.4.0 it needs macOS 12 or later (CI tests macOS 15 and 27); earlier
+releases need macOS 15.
 
 ```bash
 shasum -a 256 -c covane-0.3.0.artifactbundle.zip.sha256
@@ -346,7 +347,7 @@ Why the report looks and counts the way it does: [docs/DESIGN.md](docs/DESIGN.md
 
 ## Building
 
-Swift 6 and macOS 15 or later:
+Building needs Swift 6:
 
 ```bash
 swift build -c release

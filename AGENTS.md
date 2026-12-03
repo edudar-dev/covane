@@ -175,7 +175,7 @@ swift test
 ```
 
 ```bash
-swift build --triple x86_64-apple-macosx15.0
+swift build --triple x86_64-apple-macosx12.0
 ```
 
 Reuse successful results when the reviewed change is unchanged: approval to commit
@@ -183,8 +183,9 @@ does not itself require another run. Rerun only when code, tests, build settings
 the environment have changed since verification. A change that touches only
 documentation needs no builds or tests and does not invalidate earlier results.
 
-- CI tests on macOS 15 (the deployment target) and on the newest image, and must pass
-  on both: don't use APIs or language features the oldest toolchain lacks.
+- CI tests on macOS 15 (the oldest runner; the deployment target is macOS 12, D1) and on
+  the newest image, and must pass on both: don't use APIs or language features the oldest
+  toolchain lacks.
 - CI lints with the newest image's swift-format. If your local version disagrees with
   CI, CI is right.
 - The x86_64 build matters because releases ship a universal binary.
