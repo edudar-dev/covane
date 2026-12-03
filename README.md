@@ -74,8 +74,8 @@ On a phone:
 ## Installing
 
 This README describes `main`. The latest release, 0.3.0, predates `covane publish`,
-`--pages-branch` and the setup Action; until 0.4.0 is out, build from source for those
-(see [Building](#building)).
+`--pages-branch`, running without `--export` and the setup Action; until 0.4.0 is out,
+build from source for those (see [Building](#building)).
 
 The installer puts the latest release's `covane` in `~/.local/bin`, after checking its
 SHA-256:
@@ -141,7 +141,7 @@ unavailable page. Design: D9 in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Usage
 
-Build an export, then the site. For a SwiftPM package:
+Build an export, then the site, or leave `--export` out for a SwiftPM package. By hand:
 
 ```bash
 swift test --enable-code-coverage --xunit-output tests.xml
@@ -166,10 +166,15 @@ covane --export coverage.json --sources Sources --output site --summary summary.
 
 Options:
 
-- `--export <file>`: the `llvm-cov export` JSON (format version 3).
-- `--sources <folder>`: the folder whose files are reported; pages are named relative
-  to it. Files in the export from elsewhere (tests, generated code) are left out, with a
-  note on stderr saying how many. The command fails if none is inside.
+- `--export <file>`: the `llvm-cov export` JSON (format version 3). Without it, Covane
+  makes one for the SwiftPM package in the current folder from its last
+  `swift test --enable-code-coverage`, ignoring (with a note) bundles of removed or
+  renamed test targets; it fails if the profile or a test target's bundle is missing.
+  Pass `--export` for builds with their own `--scratch-path` or configuration.
+- `--sources <folder>`: the folder whose files are reported, `Sources` by default; pages
+  are named relative to it. Files in the export from elsewhere (tests, generated code)
+  are left out, with a note on stderr saying how many. The command fails if none is
+  inside.
 - `--output <folder>`: where the site goes. Files already there are overwritten, never
   deleted.
 - `--summary <file>`: write the Markdown summary there: totals and a table of modules,

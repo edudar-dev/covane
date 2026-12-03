@@ -13,11 +13,23 @@ look below.
 - `CovaneCore` holds the logic and works on values: it decodes the export, computes
   line states, and returns every page and the summary as strings. Reading sources is a
   closure the caller passes in, so tests need no files.
-- `covane` parses arguments and reads and writes files, nothing else.
+- `covane` parses arguments, reads and writes files and runs the programs it needs
+  (`git`, and `swift` and `llvm-cov` to make an export, D2), nothing else.
 - No dependencies beyond Foundation; argument parsing is hand-written.
 
 ## D2: input is `llvm-cov export` JSON; line states come from segments
 
+- Without `--export` the command makes the export for the SwiftPM package in the
+  current folder: `xcrun llvm-cov export -skip-functions` with the `default.profdata`
+  beside `swift test --show-codecov-path`. The objects, in `swift build --show-bin-path`,
+  are the bundles of the test targets `swift package describe` declares
+  (`<target>.xctest`), or the native build system's one `<package>PackageTests.xctest`.
+  Other bundles are ignored with a note, since removed and renamed targets leave theirs.
+  A missing profile or declared bundle stops the command, as does a failing `swift` or
+  `llvm-cov`, with its message. `--sources` defaults to `Sources`. Other projects, and
+  builds with their own `--scratch-path` or configuration, pass `--export`. Rejected:
+  every bundle in the folder, as left-over ones break the report or add old lines to it;
+  SwiftPM's own export, which can miss test targets and outlive its run.
 - `llvm-cov export -format=text` (format version 3) gives, per file, `segments`:
   `[line, column, count, hasCount, isRegionEntry, isGapRegion]`.
 - Per line, as llvm-cov's `LineCoverageStats` does: the segments starting on the line,

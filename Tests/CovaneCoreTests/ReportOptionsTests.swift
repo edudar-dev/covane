@@ -42,9 +42,17 @@ private let required = ["--export", "e.json", "--sources", "src", "--output", "s
 }
 
 @Test func rejectsAMissingRequiredOption() {
-    #expect(throws: ReportOptionsError.missingOption("--sources")) {
-        try ReportOptions(arguments: ["--export", "e.json", "--output", "site"])
+    #expect(throws: ReportOptionsError.missingOption("--output")) {
+        try ReportOptions(arguments: ["--export", "e.json", "--sources", "src"])
     }
+}
+
+@Test func withoutAnExportOneIsToBeMade() throws {
+    #expect(try ReportOptions(arguments: ["--output", "site"]).exportPath == nil)
+}
+
+@Test func theSourcesFolderDefaultsToSources() throws {
+    #expect(try ReportOptions(arguments: ["--output", "site"]).sourcesRoot == "Sources")
 }
 
 @Test func rejectsACountThatIsNotAWholeNumber() {

@@ -20,6 +20,8 @@ func message(for error: any Error) -> String {
     case let error as TestResultsError: error.description
     case let error as PublishError: error.description
     case let error as GitError: error.description
+    case let error as SwiftPMExportError: error.description
+    case let error as ProgramError: error.description
     default: error.localizedDescription
     }
 }
@@ -162,9 +164,14 @@ func baseline(_ options: ReportOptions, publishedRuns: [RunTotals]) throws -> Ru
     }
 }
 
+/// The export `--export` names, or without it one made for the package here (D2).
+func exportJSON(_ options: ReportOptions) throws -> Data {
+    guard let path = options.exportPath else { return try exportSwiftPMCoverage(note: note) }
+    return try Data(contentsOf: URL(fileURLWithPath: path))
+}
+
 do {
-    let export = try CoverageExport(
-        json: Data(contentsOf: URL(fileURLWithPath: options.exportPath)))
+    let export = try CoverageExport(json: exportJSON(options))
     let publishedRuns = options.pagesBranch.map(pagesBranchRuns) ?? []
     let site = try CoverageSite(
         export: export,

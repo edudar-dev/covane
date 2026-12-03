@@ -1,15 +1,17 @@
 /// What the `covane` command was asked to do, read from its arguments.
 public struct ReportOptions: Sendable, Equatable {
     public static let usage = """
-        usage: covane --export <llvm-cov export.json> --sources <sources folder>
-                      --output <site folder> [--summary <summary.md>]
+        usage: covane --output <site folder> [--export <llvm-cov export.json>]
+                      [--sources <sources folder>] [--summary <summary.md>]
                       [--title <text>] [--commit <sha>] [--subject <text>]
                       [--baseline <totals.json> | --pages-branch <name>]
                       [--junit <[label=]file>]... | [--tests <n> --failed <n> --skipped <n>]
         """
 
-    public let exportPath: String
-    /// The folder every file in the export sits under, such as `Sources`.
+    /// The `llvm-cov export` to report; nil makes one for the SwiftPM package in the
+    /// current folder (D2).
+    public let exportPath: String?
+    /// The folder whose files are reported; files in the export from elsewhere are left out.
     public let sourcesRoot: String
     public let outputFolder: String
     /// Where to write the job summary's Markdown; nil writes none.
@@ -54,8 +56,8 @@ public struct ReportOptions: Sendable, Equatable {
             guard let value = values[option] else { throw ReportOptionsError.missingOption(option) }
             return value
         }
-        exportPath = try required("--export")
-        sourcesRoot = try required("--sources")
+        exportPath = values["--export"]
+        sourcesRoot = values["--sources"] ?? Self.defaultSourcesRoot
         outputFolder = try required("--output")
         summaryPath = values["--summary"]
         title = values["--title"] ?? Self.defaultTitle
@@ -74,6 +76,7 @@ public struct ReportOptions: Sendable, Equatable {
     }
 
     public static let defaultTitle = "Coverage"
+    public static let defaultSourcesRoot = "Sources"
 
     private static let options: Set = [
         "--export", "--sources", "--output", "--summary", "--title", "--commit", "--subject",
