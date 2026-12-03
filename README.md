@@ -118,11 +118,11 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: macos-15
-    permissions:
-      contents: write # for covane publish
     steps:
       - uses: actions/checkout@v7
       - uses: edudar/covane/setup@v0.4.0
@@ -134,19 +134,38 @@ jobs:
         run: |
           covane --output build/site --junit unit=build/results --title "Kit" \
             --pages-branch gh-pages --summary "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: build/site
+  publish:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    permissions:
+      contents: write
+    concurrency:
+      group: gh-pages
+    steps:
+      - uses: actions/checkout@v7
+      - uses: edudar/covane/setup@v0.4.0
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: build/site
       - name: Publish
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           covane publish --site build/site --pages-branch gh-pages --title "Kit" \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 ```
 
 `swift test` fails if the results folder is missing, and a package with XCTest tests also
-needs `--parallel` there, or their results aren't written. The job that runs
-`covane publish` needs `permissions: contents: write`. Covane's own workflow,
-[.github/workflows/ci.yml](.github/workflows/ci.yml), keeps the publishing in a separate
-job, and passes `--tests-outcome` and `--report-outcome` so a failed run gets the
-unavailable page. Design: D9 in [docs/DESIGN.md](docs/DESIGN.md).
+needs `--parallel` there, or their results aren't written. Only the `publish` job may
+write to the repository, so code under test never runs with that permission. The example
+publishes successful runs only. Covane's own workflow,
+[.github/workflows/ci.yml](.github/workflows/ci.yml), also publishes failed ones: it
+passes `--tests-outcome` and `--report-outcome`, so such a commit gets the unavailable
+page. Design: D9 in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Usage
 
