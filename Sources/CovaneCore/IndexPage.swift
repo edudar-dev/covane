@@ -303,8 +303,13 @@ public struct IndexPage: Sendable {
     /// A `<details>` per module, so its files fold out without any script.
     private func moduleMarkup(_ module: ModuleTotals) -> String {
         let files = module.files.map { file in
+            let prefix = module.name + "/"
+            let fileName =
+                file.relativePath.hasPrefix(prefix)
+                ? String(file.relativePath.dropFirst(prefix.count))
+                : file.relativePath
             let values = RowValues(
-                name: String(file.relativePath.dropFirst(module.name.count + 1)),
+                name: fileName,
                 lines: file.lines,
                 change: comparison?.change(ofFile: file.relativePath, now: file.lines),
                 regions: file.regions,

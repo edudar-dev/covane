@@ -295,3 +295,13 @@ private let baselineRun = RunTotals(
     #expect(html.contains("1 of 4 conditions"))
     #expect(html.contains("-25.0</span> since baseline"))
 }
+
+@Test func topLevelFileWithoutFolderKeepsItsNameInFileRow() {
+    let html = IndexPage(
+        title: "Coverage",
+        files: [FileTotals(relativePath: "main.rs", lines: LineSummary(count: 10, covered: 8))],
+        tests: nil, commit: nil
+    ).html
+    #expect(html.contains(#"<a class="row file" href="coverage/main.rs.html" data-name="main.rs""#))
+    #expect(!html.contains(#"<span class="name"></span>"#))
+}
