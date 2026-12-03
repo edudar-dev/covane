@@ -20,53 +20,53 @@ public struct TestsPage: Sendable {
     }
 
     public var html: String {
-        """
-        <!doctype html>
-        <html lang="en">
-        <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Tests · \(escapingHTML(title))</title>
-        <link rel="stylesheet" href="\(SiteStylesheet.fileName)">
-        </head>
-        <body class="tests-page">
-        <header class="page-header">
-        \(SiteHeader(title: title, currentTab: .tests, hasTestsPage: true, rootPath: "", run: run).html)
-        </header>
-        <main>
-        \(results.cases.isEmpty ? "<p>No test results are available for this run.</p>" : "")
-        \(cardsMarkup)\(filtersMarkup)\(failuresMarkup)\(suitesMarkup)
-        </main>
-        <script>\(EmbeddedWebAssets.Scripts.testsFilter)</script>
-        </body>
-        </html>
-
-        """
+        let header = SiteHeader(
+            title: title, currentTab: .tests, hasTestsPage: true, rootPath: "", run: run)
+        let indexedCases = groupedCases
+        let failures = Self.failureValues(from: indexedCases)
+        return TemplateRenderer.embedded.renderEmbedded(
+            "tests",
+            with: [
+                "pageTitle": .string("Tests · \(title)"),
+                "stylesheetHref": .string(SiteStylesheet.fileName),
+                "bodyClass": .string("tests-page"),
+                "header": header.templateValue,
+                "scripts": .array([.string(EmbeddedWebAssets.Scripts.testsFilter)]),
+                "isEmpty": .bool(results.cases.isEmpty),
+                "cards": .array(cardValues),
+                "filterGroups": .array(filterGroupValues),
+                "hasFailures": .bool(!failures.isEmpty),
+                "failures": .array(failures),
+                "groups": .array(groupValues(from: indexedCases)),
+            ]
+        )
     }
 
-    private var cardsMarkup: String {
-        let cards = results.groups.map { Self.card(label: $0.label ?? "Tests", counts: $0.counts) }
-        return #"<div class="cards test-cards">"#
-            + (cards + [Self.card(label: "All groups", counts: results.counts)]).joined() + "</div>"
+    private var cardValues: [TemplateValue] {
+        let groupCards = results.groups.map {
+            Self.cardValue(label: $0.label ?? "Tests", counts: $0.counts)
+        }
+        return groupCards + [Self.cardValue(label: "All groups", counts: results.counts)]
     }
 
-    private static func card(label: String, counts: TestCounts) -> String {
-        let style = counts.failed > 0 ? "down" : "up"
-        return #"<section class="card"><h2>"# + escapingHTML(label) + "</h2>"
-            + #"<p class="value change \#(style)">\#(groupingDigits(counts.total))</p>"#
-            + #"<p class="detail">\#(counts.passed) passed · \#(counts.failed) failed · \#(counts.skipped) skipped</p></section>"#
+    private static func cardValue(label: String, counts: TestCounts) -> TemplateValue {
+        .object([
+            "label": .string(label),
+            "style": .string(counts.failed > 0 ? "down" : "up"),
+            "total": .string(groupingDigits(counts.total)),
+            "passed": .string("\(counts.passed)"),
+            "failed": .string("\(counts.failed)"),
+            "skipped": .string("\(counts.skipped)"),
+        ])
     }
 
-    private var filtersMarkup: String {
-        let groups = results.groups.enumerated().map { index, group in
-            #"<button type="button" data-group-filter="\#(index)" aria-pressed="false">"#
-                + escapingHTML(group.label ?? "Tests") + "</button>"
-        }.joined()
-        return
-            #"<div class="test-filters" hidden><button type="button" data-group-filter="all" aria-pressed="true">All</button>"#
-            + groups
-            + #"<label class="failed-only"><input type="checkbox" id="failed-only"> Failed only</label>"#
-            + #"<input id="test-search" type="search" placeholder="Filter tests" aria-label="Filter tests"></div>"#
+    private var filterGroupValues: [TemplateValue] {
+        results.groups.enumerated().map { index, group in
+            .object([
+                "index": .string("\(index)"),
+                "label": .string(group.label ?? "Tests"),
+            ])
+        }
     }
 
     private var groupedCases: [(group: Int, index: Int, testCase: TestResults.TestCase)] {
@@ -80,33 +80,42 @@ public struct TestsPage: Sendable {
     }
 
     /// Empty when nothing failed.
-    private var failuresMarkup: String {
-        let failures = groupedCases.compactMap { group, index, testCase -> String? in
+    private static func failureValues(
+        from indexedCases: [(group: Int, index: Int, testCase: TestResults.TestCase)]
+    ) -> [TemplateValue] {
+        indexedCases.compactMap { group, index, testCase in
             guard case .failed(let message, let details) = testCase.outcome else { return nil }
-            let detailsMarkup = details.isEmpty ? "" : "<pre>\(escapingHTML(details))</pre>"
-            return
-                #"<div data-test-group="\#(group)" data-outcome="failed"><article class="failure" id="\#(Self.failureID(at: index))"><h3>"#
-                + "\(escapingHTML(testCase.suite)) · \(escapingHTML(testCase.name))</h3>"
-                + "<p>\(escapingHTML(message))</p>\(detailsMarkup)</article></div>"
+            return .object([
+                "groupIndex": .string("\(group)"),
+                "id": .string(failureID(at: index)),
+                "suite": .string(testCase.suite),
+                "name": .string(testCase.name),
+                "message": .string(message),
+                "details": .string(details),
+            ])
         }
-        guard !failures.isEmpty else { return "" }
-        return #"<section class="failures"><h2>Failures</h2>"# + failures.joined() + "</section>\n"
     }
 
     /// One folded block per suite, in the order suites first appear; a suite with a
     /// failure starts open.
-    private var suitesMarkup: String {
+    private func groupValues(
+        from indexedCases: [(group: Int, index: Int, testCase: TestResults.TestCase)]
+    ) -> [TemplateValue] {
         results.groups.enumerated().map { index, group in
-            #"<section class="test-group" data-test-group="\#(index)"><h2>"#
-                + escapingHTML(group.label ?? "Tests") + "</h2>"
-                + suitesMarkup(
-                    cases: groupedCases.filter { $0.group == index }.map { ($0.index, $0.testCase) }
-                )
-                + "</section>"
-        }.joined(separator: "\n")
+            let groupCases = indexedCases.filter { $0.group == index }.map {
+                ($0.index, $0.testCase)
+            }
+            return .object([
+                "index": .string("\(index)"),
+                "label": .string(group.label ?? "Tests"),
+                "suites": .array(Self.suiteValues(from: groupCases)),
+            ])
+        }
     }
 
-    private func suitesMarkup(cases: [(index: Int, testCase: TestResults.TestCase)]) -> String {
+    private static func suiteValues(
+        from cases: [(index: Int, testCase: TestResults.TestCase)]
+    ) -> [TemplateValue] {
         var order: [String] = []
         var casesBySuite: [String: [(index: Int, testCase: TestResults.TestCase)]] = [:]
         for (index, testCase) in cases {
@@ -116,14 +125,17 @@ public struct TestsPage: Sendable {
             casesBySuite[testCase.suite, default: []].append((index, testCase))
         }
         return order.map { suite in
-            let cases = casesBySuite[suite] ?? []
-            let hasFailure = cases.contains {
+            let suiteCases = casesBySuite[suite] ?? []
+            let hasFailure = suiteCases.contains {
                 if case .failed = $0.testCase.outcome { true } else { false }
             }
-            return #"<details class="suite""# + (hasFailure ? " open" : "")
-                + "><summary>\(escapingHTML(suite)) <span class=\"count\">\(cases.count)</span>"
-                + "</summary><ul>" + cases.map(Self.caseMarkup).joined() + "</ul></details>"
-        }.joined(separator: "\n")
+            return .object([
+                "name": .string(suite),
+                "count": .string("\(suiteCases.count)"),
+                "hasFailure": .bool(hasFailure),
+                "cases": .array(suiteCases.map(caseValue)),
+            ])
+        }
     }
 
     /// Names a failure by its position among all cases, so the list entry can link to it.
@@ -131,29 +143,41 @@ public struct TestsPage: Sendable {
         "failure-\(index)"
     }
 
-    private static func caseMarkup(index: Int, testCase: TestResults.TestCase) -> String {
-        let name = escapingHTML(testCase.name)
+    private static func caseValue(index: Int, testCase: TestResults.TestCase) -> TemplateValue {
         switch testCase.outcome {
         case .passed:
-            return #"<li class="passed">\#(name)\#(timeMarkup(testCase.seconds))</li>"#
+            return .object([
+                "outcomeClass": .string("passed"),
+                "name": .string(testCase.name),
+                "failureID": .bool(false),
+                "time": formattedTime(testCase.seconds).map(TemplateValue.string) ?? .bool(false),
+                "reason": .bool(false),
+            ])
         case .failed:
-            let link = ##"<a href="#\##(failureID(at: index))">\##(name)</a>"##
-            return #"<li class="failed">\#(link)\#(timeMarkup(testCase.seconds))</li>"#
+            return .object([
+                "outcomeClass": .string("failed"),
+                "name": .string(testCase.name),
+                "failureID": .string(failureID(at: index)),
+                "time": formattedTime(testCase.seconds).map(TemplateValue.string) ?? .bool(false),
+                "reason": .bool(false),
+            ])
         case .skipped(let message):
-            let reason =
-                message.isEmpty ? "" : #" <span class="reason">\#(escapingHTML(message))</span>"#
-            return #"<li class="skipped">\#(name)\#(reason)</li>"#
+            return .object([
+                "outcomeClass": .string("skipped"),
+                "name": .string(testCase.name),
+                "failureID": .bool(false),
+                "time": .bool(false),
+                "reason": .string(message),
+            ])
         }
     }
 
     /// Under a second in whole milliseconds, longer in seconds with two decimals.
-    private static func timeMarkup(_ seconds: Double?) -> String {
-        guard let seconds else { return "" }
-        let text =
-            seconds < 1
+    private static func formattedTime(_ seconds: Double?) -> String? {
+        guard let seconds else { return nil }
+        return seconds < 1
             ? "\(Int((seconds * millisecondsPerSecond).rounded())) ms"
             : String(format: "%.2f s", seconds)
-        return #" <span class="time">\#(text)</span>"#
     }
 
     private static let millisecondsPerSecond = 1000.0

@@ -155,3 +155,34 @@ private func groupedResults() throws -> TestResults {
         #expect(html.components(separatedBy: "href=\"#failure-\(index)\"").count == 2)
     }
 }
+
+@Test func emptyResultsShowNoTestResultsMessage() {
+    #expect(page([]).contains("<p>No test results are available for this run.</p>"))
+}
+
+@Test func failedCaseWithoutDetailsOmitsPreElement() {
+    let html = page([testCase("PathTests", "fails()", .failed(message: "Boom", details: ""))])
+
+    #expect(html.contains("<p>Boom</p>"))
+    #expect(!html.contains("<pre>"))
+}
+
+@Test func skippedReasonIsEscaped() {
+    let html = page([
+        testCase("FieldTests", "onLinux()", .skipped(message: "Needs <Linux> & macOS"))
+    ])
+
+    #expect(html.contains(#"<span class="reason">Needs &lt;Linux&gt; &amp; macOS</span>"#))
+}
+
+@Test func headerIncludesCommitSubjectAndHistoryTabWhenProvided() {
+    let html = TestsPage(
+        title: "Kit",
+        results: TestResults(cases: []),
+        run: ReportHeader(commit: "abcdef123456", subject: "Fix bug", historyPath: "history.html")
+    ).html
+
+    #expect(html.contains("abcdef1"))
+    #expect(html.contains("Fix bug"))
+    #expect(html.contains(#"<a href="history.html">History</a>"#))
+}

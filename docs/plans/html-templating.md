@@ -192,7 +192,7 @@ Sources/CovaneCore/
 - [x] 3. Add the in-repo Mustache-subset renderer (`TemplateRenderer`), `layout.mustache`,
   `partials/site-header.mustache`, `unavailable.mustache` and `root-redirect.mustache`.
   Migrate `SiteHeader`, `UnavailablePage` and `RootRedirectPage`.
-- [ ] 4. Migrate `TestsPage` to view models and `tests.mustache`.
+- [x] 4. Migrate `TestsPage` to view models and `tests.mustache`.
 - [ ] 5. Migrate `HistoryPage` to view models and `history.mustache`.
 - [ ] 6. Migrate `SourcePage` to view models and `source.mustache`, checking whitespace
   inside `<code>` and measuring large-file rendering time before and after.
