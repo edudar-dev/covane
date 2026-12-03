@@ -155,7 +155,7 @@ look below.
 - **Source page:** a 3 px gutter stripe per code line (green covered, amber partly
   covered, red missed); a pale background on missed lines only, so covered code stays
   plain to read; hit counts in a muted column; never-run regions inside a partly covered
-  line underlined. The header's totals (lines, and the file's regions where the export
+  line highlighted. The header's totals (lines, and the file's regions where the export
   counts them, each with its share, covered of total and missed count; partly covered
   counts lines), a minimap of misses down the right edge, and `n` / `p` for the next
   and previous miss.

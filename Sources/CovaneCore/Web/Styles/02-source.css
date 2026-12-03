@@ -19,8 +19,7 @@
 .source tr.missed td.code { background: var(--miss-soft); }
 .source tr:target td { background: var(--target); }
 .unrun {
-  background: var(--unrun-soft);
-  text-decoration: underline wavy var(--miss) 1px; text-underline-offset: 3px;
+  background: var(--unrun-soft); border-radius: 2px;
 }
 
 /* Above the sticky header, so every mark stays reachable. */
