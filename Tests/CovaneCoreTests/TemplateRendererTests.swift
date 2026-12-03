@@ -151,3 +151,47 @@ import Testing
 
     _ = try TemplateRenderer(templates: templates)
 }
+
+@Test func rendersDottedKeysAndIgnoresNonObjectIntermediates() throws {
+    let renderer = try TemplateRenderer(templates: [
+        "dotted": "{{user.name}}|{{user.missing}}|{{flat.sub}}"
+    ])
+    let output = try renderer.render(
+        "dotted",
+        with: ["user": ["name": "Ada"], "flat": "text"]
+    )
+    #expect(output == "Ada||")
+}
+
+@Test func rendersBooleanVariablesAsText() throws {
+    let renderer = try TemplateRenderer(templates: [
+        "flags": "{{yesFlag}}/{{noFlag}}"
+    ])
+    let output = try renderer.render(
+        "flags",
+        with: ["yesFlag": true, "noFlag": false]
+    )
+    #expect(output == "true/false")
+}
+
+@Test func templateErrorDescriptionsExplainEachFailure() {
+    let errors: [(TemplateError, String)] = [
+        (.missingTemplate("home"), "Missing template 'home'"),
+        (.missingPartial("nav", inTemplate: "home"), "Missing partial 'nav' referenced in 'home'"),
+        (.unclosedTag(inTemplate: "home"), "Unclosed Mustache tag in 'home'"),
+        (.unclosedSection("items", inTemplate: "home"), "Unclosed section '{{#items}}' in 'home'"),
+        (
+            .unexpectedClosingSection("items", inTemplate: "home"),
+            "Unexpected closing section '{{/items}}' in 'home'"
+        ),
+        (
+            .mismatchedSection(expected: "a", found: "b", inTemplate: "home"),
+            "Mismatched section in 'home': expected '{{/a}}', found '{{/b}}'"
+        ),
+        (.emptyTag(inTemplate: "home"), "Empty Mustache tag in 'home'"),
+        (.cyclicPartial("nav"), "Cyclic partial inclusion involving 'nav'"),
+    ]
+    for (error, expected) in errors {
+        #expect(error.description == expected)
+    }
+}
