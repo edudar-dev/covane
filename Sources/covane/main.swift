@@ -18,6 +18,7 @@ func message(for error: any Error) -> String {
     case let error as CoverageSiteError: error.description
     case let error as CoverageExportError: error.description
     case let error as TestResultsError: error.description
+    case let error as JUnitFolderError: error.description
     case let error as PublishError: error.description
     case let error as GitError: error.description
     case let error as SwiftPMExportError: error.description
@@ -62,7 +63,7 @@ func writeUnavailable(arguments: [String]) -> Never {
             title: options.title, reason: options.reason, commit: options.commit,
             subject: options.subject, date: Date(),
             links: UnavailableLinks(runURL: options.runURL),
-            results: readTestResults(options.junitInputs))
+            results: readTestResults(availableJUnitFiles(options.junitInputs, note: note)))
         try write(site.files, to: URL(fileURLWithPath: options.outputFolder))
         print("Wrote \(site.files.count) files to \(options.outputFolder)")
         exit(0)
@@ -112,16 +113,7 @@ func testRun(_ options: ReportOptions) throws -> TestRun? {
     guard !options.junitPaths.isEmpty else {
         return options.tests.map(TestRun.counts)
     }
-    let results = try options.junitInputs.map { input in
-        let path = input.path
-        do {
-            return try TestResults(
-                junitXML: Data(contentsOf: URL(fileURLWithPath: path)), label: input.label)
-        } catch let error as TestResultsError {
-            fail("covane: \(path): \(error)", status: 1)
-        }
-    }
-    return .results(TestResults(merging: results))
+    return .results(try readTestResults(junitFiles(options.junitInputs)))
 }
 
 /// Says on stderr what the report goes on without.

@@ -110,7 +110,7 @@ struct Publisher {
                 title: options.title, reason: reason, commit: commit,
                 subject: subject.isEmpty ? nil : subject, date: Date(),
                 links: UnavailableLinks(runURL: options.runURL, publishedRuns: earlierRuns),
-                results: readTestResults(options.junitInputs))
+                results: readTestResults(availableJUnitFiles(options.junitInputs, note: note)))
             try write(site.files, to: folder)
             note("publishing an unavailable page: \(reason)")
             return

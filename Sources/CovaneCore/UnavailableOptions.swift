@@ -6,7 +6,7 @@ public struct UnavailableOptions: Sendable, Equatable {
     public static let usage = """
         usage: covane unavailable --output <site folder> --reason <text>
                                   [--title <text>] [--commit <sha>] [--subject <text>]
-                                  [--run-url <https-url>] [--junit <[label=]file>]...
+                                  [--run-url <https-url>] [--junit <[label=]file|folder>]...
         """
 
     /// The folder to write the run's files to, as `--output` of a normal run.

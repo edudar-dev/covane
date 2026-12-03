@@ -1,6 +1,6 @@
 # Plan: set up Covane without a script
 
-Status: approved; commits 1 and 2 are done. Decision 2 revised 2026-12-02, before commit
+Status: approved; commits 1 to 3 are done. Decision 2 revised 2026-12-02, before commit
 2, and again during it (declared test targets' bundles only). Priority P2.
 
 ## Context

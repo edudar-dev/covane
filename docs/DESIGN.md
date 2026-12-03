@@ -269,7 +269,7 @@ look below.
 ## D8: `covane unavailable` publishes a run without coverage
 
 - `covane unavailable --output <folder> --reason <text> [--title <text>] [--commit <sha>]
-  [--subject <text>] [--run-url <https-url>] [--junit <[label=]file>]...` lets CI
+  [--subject <text>] [--run-url <https-url>] [--junit <[label=]file|folder>]...` lets CI
   publish a commit whose tests failed or left no profile data. Earlier runs stay.
 - It writes `index.html` (the project's name, "Coverage is not available for this
   commit.", the reason, commit details and shared tabs), `tests.html` (grouped results
@@ -370,6 +370,14 @@ look below.
   label and path; either part must be nonempty. Files with the same label merge, in
   first-seen group order; unlabelled files share one group. Flattened cases retain input
   order, and the aggregate counts include every group.
+- A folder in place of a file stands for the `.xml` files directly in it (not those in
+  its subfolders), in name order, each under the input's label. Which files SwiftPM writes
+  depends on the test frameworks and flags (XCTest's only seen with `--parallel`), so
+  naming them one by one can fail. A report refuses a missing folder or one without
+  `.xml` files; `unavailable` and `publish` note it on stderr and go on, since the tests
+  may have stopped before writing anything. For them, nothing at a path that doesn't end
+  in `.xml` counts as a missing folder; a missing `.xml` file and malformed XML are
+  errors everywhere.
 - `totals.json` adds optional `testGroups` (label and counts) without changing D5's
   version. Older files and count-only runs have no group counts.
 - Tests shows a card per group and an all-groups total, failures before grouped suites,

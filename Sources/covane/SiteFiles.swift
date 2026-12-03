@@ -59,11 +59,47 @@ func writeHistoryPage(title: String, runs: [HistoryRun], to output: URL) throws 
         to: folder.appendingPathComponent(HistoryPage.stylesheetPath))
 }
 
-/// Reads labelled JUnit inputs once, preserving groups and propagating malformed files.
-func readTestResults(_ inputs: [JUnitInput]) throws -> TestResults {
+/// The JUnit files the inputs name, in argument order, listing the folders among them.
+/// - Throws: `JUnitFolderError`, or what listing a folder throws.
+func junitFiles(_ inputs: [JUnitInput]) throws -> [JUnitInput] {
+    try inputs.flatMap { try $0.files(at: junitPath($0.path)) }
+}
+
+/// `junitFiles` for a run without coverage: its tests may have stopped before writing
+/// anything, so a missing or empty folder is only noted.
+func availableJUnitFiles(_ inputs: [JUnitInput], note: (String) -> Void) throws -> [JUnitInput] {
+    try inputs.flatMap { input in
+        do {
+            return try junitFiles([input])
+        } catch let error as JUnitFolderError {
+            note(error.description)
+            return []
+        }
+    }
+}
+
+private func junitPath(_ path: String) throws -> JUnitPath {
+    func isFolder(_ path: String) -> Bool {
+        var isDirectory: ObjCBool = false
+        return FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory)
+            && isDirectory.boolValue
+    }
+    guard FileManager.default.fileExists(atPath: path) else { return .nothing }
+    guard isFolder(path) else { return .file }
+    let names = try FileManager.default.contentsOfDirectory(atPath: path)
+    return .folder(fileNames: names.filter { !isFolder("\(path)/\($0)") })
+}
+
+/// Reads each JUnit file once, preserving groups.
+/// - Throws: `CommandError` naming a file that isn't JUnit XML, or what reading one throws.
+func readTestResults(_ files: [JUnitInput]) throws -> TestResults {
     try TestResults(
-        merging: inputs.map { input in
-            try TestResults(
-                junitXML: Data(contentsOf: URL(fileURLWithPath: input.path)), label: input.label)
+        merging: files.map { file in
+            let xml = try Data(contentsOf: URL(fileURLWithPath: file.path))
+            do {
+                return try TestResults(junitXML: xml, label: file.label)
+            } catch let error as TestResultsError {
+                throw CommandError(message: "\(file.path): \(error)")
+            }
         })
 }

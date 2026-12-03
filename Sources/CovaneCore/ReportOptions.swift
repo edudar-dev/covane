@@ -5,7 +5,8 @@ public struct ReportOptions: Sendable, Equatable {
                       [--sources <sources folder>] [--summary <summary.md>]
                       [--title <text>] [--commit <sha>] [--subject <text>]
                       [--baseline <totals.json> | --pages-branch <name>]
-                      [--junit <[label=]file>]... | [--tests <n> --failed <n> --skipped <n>]
+                      [--junit <[label=]file|folder>]...
+                      | [--tests <n> --failed <n> --skipped <n>]
         """
 
     /// The `llvm-cov export` to report; nil makes one for the SwiftPM package in the
@@ -26,7 +27,7 @@ public struct ReportOptions: Sendable, Equatable {
     /// The branch whose newest run with coverage is the baseline (D6); nil reads none.
     public let pagesBranch: String?
     public let tests: TestCounts?
-    /// JUnit XML paths in argument order, with optional labels removed.
+    /// JUnit files and folders in argument order, with optional labels removed.
     public var junitPaths: [String] { junitInputs.map(\.path) }
     public let junitInputs: [JUnitInput]
 
@@ -124,7 +125,8 @@ extension ReportOptionsError: CustomStringConvertible {
     public var description: String {
         switch self {
         case .invalidRunURL(let value): "--run-url needs an http or https URL, not \"\(value)\"."
-        case .invalidJUnitInput(let value): "--junit needs a file or label=file, not \"\(value)\"."
+        case .invalidJUnitInput(let value):
+            "--junit takes [label=]file or [label=]folder, not \"\(value)\"."
         case .unknownOption(let option): "Unknown option \(option)."
         case .missingValue(let option): "\(option) needs a value."
         case .missingOption(let option): "\(option) is required."
@@ -185,10 +187,15 @@ extension CoverageExportError: CustomStringConvertible {
     }
 }
 
-/// One JUnit file, optionally assigned to a named test group.
+/// One JUnit file or folder of them, optionally assigned to a named test group.
 public struct JUnitInput: Sendable, Equatable {
     public let label: String?
     public let path: String
+
+    init(label: String?, path: String) {
+        self.label = label
+        self.path = path
+    }
 
     /// - Throws: `ReportOptionsError.invalidJUnitInput` for an empty label or path.
     public init(_ value: String) throws {

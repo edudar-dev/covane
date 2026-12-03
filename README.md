@@ -200,16 +200,18 @@ Options:
   read, a note on stderr says so and the report is built without it. Not together with
   `--baseline`. These reports include a History tab pointing to the published runs
   folder; standalone reports omit it.
-- `--junit <[label=]file>`: JUnit XML test results, as many as the run wrote. An optional
+- `--junit <[label=]file|folder>`: JUnit XML test results, as files or folders of them. A
+  folder stands for every `.xml` file directly in it (not in its subfolders), in name
+  order; a missing folder, or one without such files, fails the command. An optional
   label (`--junit unit=tests.xml`) groups files; repeated labels merge, and unlabelled
   files share one group. Label both Swift framework XML files `unit` to combine them;
   use separate labels for separate test sets. Every supplied case counts: passing the
   same results under two labels counts them twice. The Tests page adds group cards,
   failures first, group/failed filters and search. Group counts are recorded in `totals.json`. Covane writes
   `tests.html` from them, with failures first and every suite folding out its cases,
-  and a Tests tab links it. `swift test --xunit-output x.xml`
-  writes `x.xml` for XCTest and `x-swift-testing.xml` for Swift Testing; pass whichever
-  exist.
+  and a Tests tab links it. `swift test --xunit-output build/results/tests.xml`
+  writes `tests-swift-testing.xml` for Swift Testing; XCTest's `tests.xml` was only seen
+  with `--parallel` too. Passing the folder takes whichever exist.
 - `--tests <n> --failed <n> --skipped <n>`: record test counts in the summary without a
   results page (all three or none). Not together with `--junit`.
 
@@ -255,8 +257,12 @@ covane unavailable --output site/tests/abc1234 --reason "Package tests failed" \
 It writes `index.html` saying that coverage is not available and why, `tests.html`,
 `report.css` and a `totals.json` carrying the reason. `covane history` lists the commit
 with the reason in place of coverage; `--baseline` refuses such a file. Both
-`unavailable` and `publish` accept `--run-url <https-url>` for the CI link and repeated `--junit <[label=]file>`
-for available test results. The Tests page shows an empty state when no results exist.
+`unavailable` and `publish` accept `--run-url <https-url>` for the CI link and repeated
+`--junit <[label=]file|folder>` for available test results. Since the tests may have
+stopped before writing any, a missing folder, or one without `.xml` files, is only noted
+on stderr; a path that doesn't end in `.xml` and doesn't exist counts as such a folder.
+A missing `.xml` file or malformed XML still fails the command.
+The Tests page shows an empty state when no results exist.
 Published no-data pages link to the latest retained run with coverage, or say that no
 earlier run has data. Design: D8 in
 [docs/DESIGN.md](docs/DESIGN.md).
@@ -281,7 +287,8 @@ covane publish --site build/site --pages-branch gh-pages --title "Kit" \
   gets the unavailable page instead, saying "The package tests failed", "The package
   tests did not run" or "The coverage report could not be built".
 - `--run-url` supplies the no-data page's CI link. Repeated `--junit` inputs preserve
-  available test results when publishing a no-data run; only pass files that exist.
+  available test results when publishing a no-data run; a named `.xml` file must exist,
+  so pass a folder when the tests may not have written it.
 - It rebuilds `tests/index.html` (the history above), writes a root `index.html` that
   redirects directly to the newest run, and `.nojekyll`. Only the newest
   `--runs-to-keep` runs by date (default 100) are kept; a `totals.json` that can't be read stops the command, naming

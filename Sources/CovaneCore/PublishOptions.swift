@@ -5,7 +5,7 @@ public struct PublishOptions: Sendable, Equatable {
     public static let usage = """
         usage: covane publish --site <report folder> --pages-branch <name> [--title <text>]
                               [--commit <sha>] [--subject <text>]
-                              [--run-url <https-url>] [--junit <[label=]file>]...
+                              [--run-url <https-url>] [--junit <[label=]file|folder>]...
                               [--tests-outcome success|failure|skipped|cancelled]
                               [--report-outcome success|failure|skipped|cancelled]
                               [--runs-to-keep <n>]
