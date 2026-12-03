@@ -39,75 +39,29 @@ public struct IndexPage: Sendable {
     }
 
     public var html: String {
-        """
-        <!doctype html>
-        <html lang="en">
-        <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>\(escapingHTML(title))</title>
-        <link rel="stylesheet" href="\(SiteStylesheet.fileName)">
-        </head>
-        <body class="\(bodyClasses)">
-        <header class="page-header">
-        \(SiteHeader(title: title, currentTab: .coverage, hasTestsPage: hasTestsPage, rootPath: "", run: run).html)
-        </header>
-        <main>
-        \(cardsMarkup)
-        <p class="legend"><span class="key high"></span>90% and up \
-        <span class="key medium"></span>75% and up <span class="key low"></span>below 75%</p>
-        <div class="toolbar" data-needs-script hidden>
-        <input id="filter" type="search" placeholder="Filter files" aria-label="Filter files">\(compactToggle)
-        </div>
-        <div class="row columns" data-needs-script hidden>\
-        <button type="button" data-sort="name" data-first="ascending">File</button>\(barHeading)\
-        <button type="button" data-sort="percent" data-first="ascending">Lines</button>\
-        <button type="button" data-sort="missed" data-first="descending">Missed</button>\
-        \(comparison == nil ? "" : Self.sortButton("change", title: "Change", cell: "change"))\
-        \(regionHeadings)\
-        \(hasBranches ? #"<span class="branches">Branches</span>"# : "")\
-        \(hasConditions ? #"<span class="conditions">Conditions</span>"# : "")</div>
-        <div class="modules">
-        \(modules.map(moduleMarkup).joined(separator: "\n"))
-        </div>
-        </main>
-        <script>\(EmbeddedWebAssets.Scripts.indexSortFilter)</script>
-        </body>
-        </html>
-
-        """
+        let header = SiteHeader(
+            title: title, currentTab: .coverage, hasTestsPage: hasTestsPage, rootPath: "", run: run)
+        return TemplateRenderer.embedded.renderEmbedded(
+            "index",
+            with: [
+                "pageTitle": .string(title),
+                "stylesheetHref": .string(SiteStylesheet.fileName),
+                "bodyClass": .string(bodyClasses),
+                "header": header.templateValue,
+                "scripts": .array([.string(EmbeddedWebAssets.Scripts.indexSortFilter)]),
+                "cardRows": .array(cardRowValues),
+                "hasRegions": .bool(hasRegions),
+                "hasBranches": .bool(hasBranches),
+                "hasConditions": .bool(hasConditions),
+                "hasOtherMetrics": .bool(hasOtherMetrics),
+                "hasBaseline": .bool(comparison != nil),
+                "modules": .array(modules.map(moduleValue)),
+            ]
+        )
     }
 
     /// Whether rows have more to sum up than their lines.
     private var hasOtherMetrics: Bool { hasRegions || hasBranches || hasConditions }
-
-    private var barHeading: String {
-        hasOtherMetrics
-            ? Self.sortButton("overall", title: "Overall", cell: "bar")
-            : #"<span class="bar"></span>"#
-    }
-
-    /// Switches the table to one column per metric. Lines alone already have just one.
-    private var compactToggle: String {
-        guard hasRegions else { return "" }
-        return "\n"
-            + #"<label class="compact-toggle"><input id="compact" type="checkbox"> Compact</label>"#
-    }
-
-    private var regionHeadings: String {
-        guard hasRegions else { return "" }
-        let change =
-            comparison == nil
-            ? "" : Self.sortButton("regionChange", title: "Change", cell: "regions-change")
-        return Self.sortButton("regionPercent", title: "Regions", cell: "regions")
-            + #"<button type="button" class="regions-missed" data-sort="regionMissed" data-first="descending">Missed</button>"#
-            + change
-    }
-
-    /// A heading that sorts by a share or change, the worst rows first.
-    private static func sortButton(_ key: String, title: String, cell: String) -> String {
-        #"<button type="button" class="\#(cell)" data-sort="\#(key)" data-first="ascending">\#(title)</button>"#
-    }
 
     /// The classes the stylesheet keys its extra columns on.
     private var bodyClasses: String {
@@ -125,111 +79,148 @@ public struct IndexPage: Sendable {
 
     /// Lines alone fill one row of cards. With regions, the two coverage cards share
     /// the first row and their missed counts the second, so neither metric leads.
-    private var cardsMarkup: String {
+    private var cardRowValues: [TemplateValue] {
         let total = LineSummary(adding: modules.map(\.lines))
         let files = modules.flatMap(\.files)
-        let lineCard = lineCard(total)
-        let missedLines = Self.card(
-            title: "Missed lines", value: groupingDigits(total.count - total.covered),
-            detail: comparison.map { Self.missedChangeSpan($0.missedLineChange(now: total)) } ?? "")
-        let newFiles = comparison.map { "\($0.newFileCount(in: files)) new since baseline" } ?? ""
-        let fileCard = Self.card(
-            title: "Files", value: groupingDigits(files.count), detail: newFiles)
-        let rows =
+        let lineCard = lineCardValue(total)
+        let missedLines = Self.cardValue(
+            title: "Missed lines",
+            value: groupingDigits(total.count - total.covered),
+            change: comparison.map { Self.missedChangeValue($0.missedLineChange(now: total)) })
+        let newFiles = comparison.map { "\($0.newFileCount(in: files)) new since baseline" }
+        let fileCard = Self.cardValue(
+            title: "Files", value: groupingDigits(files.count), detailText: newFiles)
+        var rows: [TemplateValue] =
             if let regions = CoverageCount(addingPresent: files.map(\.regions)) {
-                Self.cardRow(
-                    [lineCard, regionCard(regions)], classes: "cards pair",
-                    label: "Coverage summary")
-                    + Self.cardRow(
-                        [missedLines, missedRegionCard(regions), fileCard], classes: "cards counts",
-                        label: "Coverage counts")
+                [
+                    Self.cardRowValue(
+                        [lineCard, regionCardValue(regions)],
+                        classes: "cards pair", label: "Coverage summary"),
+                    Self.cardRowValue(
+                        [missedLines, missedRegionCardValue(regions), fileCard],
+                        classes: "cards counts", label: "Coverage counts"),
+                ]
             } else {
-                Self.cardRow(
-                    [lineCard, missedLines, fileCard], classes: "cards", label: "Coverage summary")
+                [
+                    Self.cardRowValue(
+                        [lineCard, missedLines, fileCard],
+                        classes: "cards", label: "Coverage summary")
+                ]
             }
-        return rows + otherMetricCards(files)
+        if let secondary = otherMetricCardRowValue(files) {
+            rows.append(secondary)
+        }
+        return rows
     }
 
-    private func lineCard(_ total: LineSummary) -> String {
-        let change =
-            comparison.map { Self.changeSpan($0.changeOfTotal(now: total)) + " since baseline · " }
-            ?? ""
-        return Self.card(
-            title: "Line coverage", value: total.percentText,
-            detail: change
-                + "\(groupingDigits(total.covered)) of \(groupingDigits(total.count)) lines"
-                + trend.sparkline)
+    private func lineCardValue(_ total: LineSummary) -> TemplateValue {
+        let change = comparison.map { Self.changeValue($0.changeOfTotal(now: total)) }
+        return Self.cardValue(
+            title: "Line coverage",
+            value: total.percentText,
+            change: change,
+            changeSuffix: change == nil ? nil : " since baseline · ",
+            detailText: "\(groupingDigits(total.covered)) of \(groupingDigits(total.count)) lines",
+            sparkline: trend.sparkline)
     }
 
-    private func regionCard(_ regions: CoverageCount) -> String {
-        Self.card(
-            title: "Region coverage", value: regions.percentText,
-            detail: metricDetail(
-                regions, noun: "regions", change: comparison?.regionChange(now: regions))
-                + trend.regionSparkline)
+    private func regionCardValue(_ regions: CoverageCount) -> TemplateValue {
+        metricCardValue(
+            title: "Region coverage", count: regions, noun: "regions",
+            change: comparison?.regionChange(now: regions),
+            sparkline: trend.regionSparkline)
     }
 
-    private func missedRegionCard(_ regions: CoverageCount) -> String {
-        let detail =
-            comparison.map { baseline in
-                baseline.missedRegionChange(now: regions).map(Self.missedChangeSpan)
-                    ?? Self.changeSpan(.new) + " since baseline"
-            } ?? ""
-        return Self.card(
-            title: "Missed regions", value: groupingDigits(regions.total - regions.covered),
-            detail: detail)
-    }
-
-    /// Fewer missed is the improvement, so a fall is styled as `up`.
-    private static func missedChangeSpan(_ difference: Int) -> String {
-        let style = difference < 0 ? "up" : difference > 0 ? "down" : "flat"
-        let sign = difference > 0 ? "+" : ""
-        return
-            #"<span class="change \#(style)">\#(sign)\#(groupingDigits(difference)) since baseline</span>"#
+    private func missedRegionCardValue(_ regions: CoverageCount) -> TemplateValue {
+        var change: TemplateValue?
+        var changeSuffix: String?
+        if let comparison {
+            if let difference = comparison.missedRegionChange(now: regions) {
+                change = Self.missedChangeValue(difference)
+            } else {
+                change = Self.changeValue(.new)
+                changeSuffix = " since baseline"
+            }
+        }
+        return Self.cardValue(
+            title: "Missed regions",
+            value: groupingDigits(regions.total - regions.covered),
+            change: change,
+            changeSuffix: changeSuffix)
     }
 
     /// Branch and condition cards, for the exports that count them.
-    private func otherMetricCards(_ files: [FileTotals]) -> String {
-        var cards = [String]()
+    private func otherMetricCardRowValue(_ files: [FileTotals]) -> TemplateValue? {
+        var cards = [TemplateValue]()
         if let branches = CoverageCount(addingPresent: files.map(\.branches)) {
             cards.append(
-                Self.card(
-                    title: "Branch coverage", value: branches.percentText,
-                    detail: metricDetail(
-                        branches, noun: "outcomes", change: comparison?.branchChange(now: branches))
-                ))
+                metricCardValue(
+                    title: "Branch coverage", count: branches, noun: "outcomes",
+                    change: comparison?.branchChange(now: branches)))
         }
         if let conditions = CoverageCount(addingPresent: files.map(\.conditions)) {
             cards.append(
-                Self.card(
-                    title: "Condition coverage", value: conditions.percentText,
-                    detail: metricDetail(
-                        conditions, noun: "conditions",
-                        change: comparison?.conditionChange(now: conditions))))
+                metricCardValue(
+                    title: "Condition coverage", count: conditions, noun: "conditions",
+                    change: comparison?.conditionChange(now: conditions)))
         }
         return cards.isEmpty
-            ? "" : Self.cardRow(cards, classes: "cards secondary", label: "Additional coverage")
+            ? nil
+            : Self.cardRowValue(cards, classes: "cards secondary", label: "Additional coverage")
     }
 
-    private static func cardRow(_ cards: [String], classes: String, label: String) -> String {
-        #"<section class="\#(classes)" aria-label="\#(label)">"# + cards.joined() + "</section>"
+    private func metricCardValue(
+        title: String, count: CoverageCount, noun: String,
+        change: CoverageChange?, sparkline: String = ""
+    ) -> TemplateValue {
+        let changeValue = change.map(Self.changeValue)
+        let detail = "\(groupingDigits(count.covered)) of \(groupingDigits(count.total)) \(noun)"
+        return Self.cardValue(
+            title: title,
+            value: count.percentText,
+            change: changeValue,
+            changeSuffix: changeValue == nil ? nil : " since baseline · ",
+            detailText: detail,
+            sparkline: sparkline)
     }
 
-    private static func card(title: String, value: String, detail: String) -> String {
-        #"<article class="card"><h2>\#(title)</h2><p class="value">\#(value)</p><p class="detail">\#(detail)</p></article>"#
+    private static func cardRowValue(
+        _ cards: [TemplateValue], classes: String, label: String
+    ) -> TemplateValue {
+        .object([
+            "classes": .string(classes),
+            "label": .string(label),
+            "cards": .array(cards),
+        ])
     }
 
-    private func metricDetail(
-        _ count: CoverageCount, noun: String, change: CoverageChange?
-    ) -> String {
-        let delta = change.map { Self.changeSpan($0) + " since baseline · " } ?? ""
-        return delta + "\(groupingDigits(count.covered)) of \(groupingDigits(count.total)) \(noun)"
+    private static func cardValue(
+        title: String, value: String, change: TemplateValue? = nil,
+        changeSuffix: String? = nil, detailText: String? = nil, sparkline: String = ""
+    ) -> TemplateValue {
+        var fields: [String: TemplateValue] = [
+            "title": .string(title),
+            "value": .string(value),
+        ]
+        if let change { fields["change"] = change }
+        if let changeSuffix { fields["changeSuffix"] = .string(changeSuffix) }
+        if let detailText { fields["detailText"] = .string(detailText) }
+        if !sparkline.isEmpty { fields["sparkline"] = .string(sparkline) }
+        return .object(fields)
     }
 
-    /// Shows the controls, sorts modules and the files inside each by the clicked column
-    /// A `<details>` per module, so its files fold out without any script.
-    private func moduleMarkup(_ module: ModuleTotals) -> String {
-        let files = module.files.map { file in
+    /// Fewer missed is the improvement, so a fall is styled as `up`.
+    private static func missedChangeValue(_ difference: Int) -> TemplateValue {
+        let style = difference < 0 ? "up" : difference > 0 ? "down" : "flat"
+        let sign = difference > 0 ? "+" : ""
+        return .object([
+            "style": .string(style),
+            "text": .string("\(sign)\(groupingDigits(difference)) since baseline"),
+        ])
+    }
+
+    private func moduleValue(_ module: ModuleTotals) -> TemplateValue {
+        let fileValues = module.files.map { file in
             let prefix = module.name + "/"
             let fileName =
                 file.relativePath.hasPrefix(prefix)
@@ -244,9 +235,9 @@ public struct IndexPage: Sendable {
                     comparison?.regionChange(ofFile: file.relativePath, now: now)
                 },
                 branches: file.branches, conditions: file.conditions)
-            return
-                #"<a class="row file" href="\#(escapingHTML(SourcePage.sitePath(for: file.relativePath)))""#
-                + "\(sortKeys(values))>\(cells(values))</a>"
+            var fields = rowFields(values)
+            fields["href"] = .string(SourcePage.sitePath(for: file.relativePath))
+            return TemplateValue.object(fields)
         }
         let values = RowValues(
             name: module.name, lines: module.lines,
@@ -256,46 +247,20 @@ public struct IndexPage: Sendable {
                 comparison?.regionChange(ofModule: module.name, now: now)
             },
             branches: module.branches, conditions: module.conditions)
-        return """
-            <details class="module"\(sortKeys(values))>
-            <summary class="row">\(cells(values))</summary>
-            \(files.joined(separator: "\n"))
-            </details>
-            """
-    }
-
-    /// The values the index's sort script orders rows by, unformatted, so it compares
-    /// numbers rather than the text shown. A value a row lacks, or a change from
-    /// nothing, has no key.
-    private func sortKeys(_ row: RowValues) -> String {
-        var keys =
-            #" data-name="\#(escapingHTML(row.name))""#
-            + #" data-percent="\#(Self.sortNumber(row.lines.percent))""#
-            + #" data-missed="\#(row.lines.count - row.lines.covered)" data-lines="\#(row.lines.count)""#
-        if case .points(let points) = row.change {
-            keys += #" data-change="\#(Self.sortNumber(points))""#
-        }
-        if let regions = row.regions {
-            let share = LineSummary(count: regions.total, covered: regions.covered)
-            keys +=
-                #" data-region-percent="\#(Self.sortNumber(share.percent))""#
-                + #" data-region-missed="\#(regions.total - regions.covered)""#
-        }
-        if case .points(let points) = row.regionChange {
-            keys += #" data-region-change="\#(Self.sortNumber(points))""#
-        }
-        if let overall = overall(of: row) {
-            keys += #" data-overall="\#(Self.sortNumber(overall.percent))""#
-        }
-        return keys
+        var fields = rowFields(values)
+        fields["files"] = .array(fileValues)
+        return .object(fields)
     }
 
     private static func sortNumber(_ value: Double) -> String {
         String(format: "%.2f", value)
     }
 
-    private static func changeSpan(_ change: CoverageChange) -> String {
-        #"<span class="change \#(change.styleName)">\#(change.text)</span>"#
+    private static func changeValue(_ change: CoverageChange) -> TemplateValue {
+        .object([
+            "style": .string(change.styleName),
+            "text": .string(change.text),
+        ])
     }
 
     /// What one module's or file's row shows. The changes are nil without a baseline.
@@ -309,19 +274,65 @@ public struct IndexPage: Sendable {
         let conditions: CoverageCount?
     }
 
-    private func cells(_ row: RowValues) -> String {
-        let tier = row.lines.tier.rawValue
-        let changeCell = row.change.map(Self.changeSpan) ?? ""
-        let branchCell = hasBranches ? Self.countCell(row.branches, className: "branches") : ""
-        let conditionCell =
-            hasConditions ? Self.countCell(row.conditions, className: "conditions") : ""
-        return #"<span class="name">\#(escapingHTML(row.name))</span>"#
-            + barMarkup(row)
-            + #"<span class="percent \#(tier)">\#(row.lines.percentText)</span>"#
-            + #"<span class="missed">\#(groupingDigits(row.lines.count - row.lines.covered))</span>"#
-            + changeCell
-            + (hasRegions ? regionCells(row) : "")
-            + branchCell + conditionCell
+    private func rowFields(_ row: RowValues) -> [String: TemplateValue] {
+        let overall = overall(of: row)
+        var fields: [String: TemplateValue] = [
+            "name": .string(row.name),
+            "percentSort": .string(Self.sortNumber(row.lines.percent)),
+            "missedSort": .string("\(row.lines.count - row.lines.covered)"),
+            "linesSort": .string("\(row.lines.count)"),
+            "barTier": .string((overall?.tier ?? row.lines.tier).rawValue),
+            "barWidth": .string(overall?.percentText ?? row.lines.percentText),
+            "lineTier": .string(row.lines.tier.rawValue),
+            "linePercentText": .string(row.lines.percentText),
+            "missedLinesText": .string(groupingDigits(row.lines.count - row.lines.covered)),
+            // Shadow parent module fields on the Mustache scope stack when a file lacks them.
+            "changeSort": .bool(false),
+            "regionPercentSort": .bool(false),
+            "regionPercent": .bool(false),
+            "regionChangeSort": .bool(false),
+            "overallSort": .bool(false),
+            "overallBreakdown": .bool(false),
+            "change": .bool(false),
+            "regionChange": .bool(false),
+            "branches": .bool(false),
+            "conditions": .bool(false),
+        ]
+        if case .points(let points) = row.change {
+            fields["changeSort"] = .string(Self.sortNumber(points))
+        }
+        if let regions = row.regions {
+            let share = LineSummary(count: regions.total, covered: regions.covered)
+            fields["regionPercentSort"] = .string(Self.sortNumber(share.percent))
+            fields["regionMissedSort"] = .string("\(regions.total - regions.covered)")
+            fields["regionPercent"] = .object([
+                "tier": .string(regions.tier.rawValue),
+                "text": .string(regions.percentText),
+            ])
+            fields["regionMissedText"] = .string(groupingDigits(regions.total - regions.covered))
+        } else {
+            fields["regionMissedText"] = .string("–")
+        }
+        if case .points(let points) = row.regionChange {
+            fields["regionChangeSort"] = .string(Self.sortNumber(points))
+        }
+        if let overall {
+            fields["overallSort"] = .string(Self.sortNumber(overall.percent))
+            fields["overallBreakdown"] = .string(overall.breakdown)
+        }
+        if let change = row.change {
+            fields["change"] = Self.changeValue(change)
+        }
+        if let regionChange = row.regionChange {
+            fields["regionChange"] = Self.changeValue(regionChange)
+        }
+        if let branches = row.branches {
+            fields["branches"] = Self.countValue(branches)
+        }
+        if let conditions = row.conditions {
+            fields["conditions"] = Self.countValue(conditions)
+        }
+        return fields
     }
 
     /// The row summed up across its metrics; nil on a page of lines alone, whose bar
@@ -333,37 +344,11 @@ public struct IndexPage: Sendable {
             conditions: row.conditions)
     }
 
-    private func barMarkup(_ row: RowValues) -> String {
-        let overall = overall(of: row)
-        let tier = overall?.tier ?? row.lines.tier
-        let width = overall?.percentText ?? row.lines.percentText
-        let tooltip = overall.map { #" title="\#($0.breakdown)""# } ?? ""
-        return
-            #"<span class="bar"\#(tooltip)><span class="fill \#(tier.rawValue)" style="width: \#(width)"></span></span>"#
-    }
-
-    /// Share, missed and, with a baseline, change, as for lines; dashes where this row
-    /// has no region data while others do.
-    private func regionCells(_ row: RowValues) -> String {
-        let share =
-            row.regions.map { regions in
-                #"<span class="percent \#(regions.tier.rawValue)">\#(regions.percentText)</span>"#
-            } ?? "–"
-        let missed = row.regions.map { groupingDigits($0.total - $0.covered) } ?? "–"
-        let change =
-            comparison == nil
-            ? ""
-            : #"<span class="regions-change">\#(row.regionChange.map(Self.changeSpan) ?? "–")</span>"#
-        return #"<span class="regions">\#(share)</span>"#
-            + #"<span class="regions-missed">\#(missed)</span>"# + change
-    }
-
-    /// The share in its tier colour and the counts it comes from; a dash where this
-    /// file or module has no data while others do.
-    private static func countCell(_ count: CoverageCount?, className: String) -> String {
-        guard let count else { return #"<span class="\#(className)">–</span>"# }
-        return #"<span class="\#(className)"><span class="percent \#(count.tier.rawValue)">"#
-            + "\(count.percentText)</span> \(groupingDigits(count.covered))/"
-            + "\(groupingDigits(count.total))</span>"
+    private static func countValue(_ count: CoverageCount) -> TemplateValue {
+        .object([
+            "tier": .string(count.tier.rawValue),
+            "percentText": .string(count.percentText),
+            "counts": .string("\(groupingDigits(count.covered))/\(groupingDigits(count.total))"),
+        ])
     }
 }

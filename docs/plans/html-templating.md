@@ -196,7 +196,7 @@ Sources/CovaneCore/
 - [x] 5. Migrate `HistoryPage` to view models and `history.mustache`.
 - [x] 6. Migrate `SourcePage` to view models and `source.mustache`, checking whitespace
   inside `<code>` and measuring large-file rendering time before and after.
-- [ ] 7. Migrate `IndexPage` to view models and `index.mustache` (with row/card partials
+- [x] 7. Migrate `IndexPage` to view models and `index.mustache` (with row/card partials
   as needed to avoid repeating module and file row markup).
 - [ ] 8. Migrate `CoverageTrend` SVG and HTML plot wrapper to `sparkline.mustache` and
   `trend-chart.mustache`, keeping geometry and axis math in Swift.
