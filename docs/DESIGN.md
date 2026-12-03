@@ -302,11 +302,14 @@ look below.
   a new option needs no release before CI can use it. Rejected: the pinned release
   (`scripts/covane.lock`), which delayed every report feature by a release. Twin Panes
   still pins a release. If the build fails, the run stays red and publishes nothing.
-- Two commands do the work (plan `docs/plans/publish-action.md`). The macOS 27 job runs
-  `scripts/test-report.sh`, which writes the repository-specific `llvm-cov export` and
-  calls `covane report ... --pages-branch gh-pages` (D6). The `publish` job calls
+- Two commands do the work (plan `docs/plans/publish-action.md`). The macOS 27 job calls
+  the `covane` it built, which makes the export itself (D2), with `--pages-branch
+  gh-pages` (D6) and the job summary's file as `--summary`. The `publish` job calls
   `covane publish --site ... --pages-branch gh-pages --tests-outcome ... --report-outcome
-  ...`. No shell decides anything about runs.
+  ...`. No shell decides anything about runs. CI calls `covane` as an adopter would, so
+  it exercises the same path. Rejected: a script wrapping the calls
+  (`scripts/test-report.sh`), whose export, results and subject handling every adopter
+  would have had to copy (plan `docs/plans/setup-simplification.md`).
 - Pushes to `main` publish; pull requests never do, so forks need no write access. The
   `publish` job alone has `contents: write`, and its runs are serialized (concurrency
   group `gh-pages`, never cancelled). It runs even when the tests failed, since then the
@@ -318,10 +321,10 @@ look below.
   The report folder is uploaded as the `test-report` artifact, which the `publish` job
   downloads; an absent artifact is tolerated, because `covane publish` doesn't read the
   site when an outcome says it failed. A separate `test-results` artifact carries JUnit
-  XML even when tests or reporting fail. The publish job passes existing XML files as
-  `--junit unit=<file>` and the Actions run URL as `--run-url`, so no-data runs retain
-  available results and link back to CI. Both XCTest and Swift Testing files share the
-  `unit` label; labels describe test sets, not frameworks.
+  XML even when tests or reporting fail. The publish job passes its folder as `--junit
+  unit=<folder>` (D10) and the Actions run URL as `--run-url`, so no-data runs retain
+  available results and link back to CI. The folder holds only test XML, from XCTest and
+  Swift Testing alike under the `unit` label; labels describe test sets, not frameworks.
 - The `publish` job runs on `macos-15` (Covane is a macOS binary) and builds `covane`
   from its own checkout rather than passing the test job's binary on, which would lose
   the executable bit and tie the jobs together. Its checkout keeps the token, which
@@ -355,9 +358,8 @@ look below.
 - The commit is made as `github-actions[bot]`. A rejected push starts again from the
   remote branch and rebuilds the list, since replaying onto it would conflict in
   `tests/index.html`; it is tried once more.
-- `test-report.sh` passes `--subject` from `git log -1 --format=%s` and `--commit`;
-  `covane publish` takes both from the checkout. On a pull request the subject is the
-  merge commit's.
+- The report and `covane publish` both take the commit and subject from the checkout
+  (D7). On a pull request they are the merge commit's.
 
 - Repositories install Covane with `uses: edudar/covane/setup@vX.Y.Z`, a composite Action
   (`setup/action.yml`, logic in `setup/install.sh`) that installs the release whose

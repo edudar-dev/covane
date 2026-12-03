@@ -1,7 +1,8 @@
 # Plan: set up Covane without a script
 
-Status: approved; commits 1 to 4 are done. Decision 2 revised 2026-12-02, before commit
-2, and again during it (declared test targets' bundles only). Priority P2.
+Status: approved; commits 1 to 5 are done. CI on GitHub (both images, and the export's
+format version there) is unverified until a push. Decision 2 revised 2026-12-02, before
+commit 2, and again during it (declared test targets' bundles only). Priority P2.
 
 ## Context
 

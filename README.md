@@ -113,20 +113,27 @@ Action (`@v0.4.0` installs 0.4.0, checked against its SHA-256; `version:` overri
 it; a branch name like `@main` fails and says so), so pin both together:
 
 ```yaml
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   test:
     runs-on: macos-15
+    permissions:
+      contents: write # for covane publish
     steps:
       - uses: actions/checkout@v7
       - uses: edudar/covane/setup@v0.4.0
       - name: Tests
-        run: swift test --enable-code-coverage --xunit-output build/tests.xml
+        run: |
+          mkdir -p build/results
+          swift test --enable-code-coverage --xunit-output build/results/tests.xml
       - name: Report
         run: |
-          # write coverage.json with `xcrun llvm-cov export` (see Usage)
-          covane --export coverage.json --sources Sources --output build/site \
-            --junit unit=build/tests.xml --junit unit=build/tests-swift-testing.xml \
-            --title "Kit" --pages-branch gh-pages
+          covane --output build/site --junit unit=build/results --title "Kit" \
+            --pages-branch gh-pages --summary "$GITHUB_STEP_SUMMARY"
       - name: Publish
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
@@ -134,34 +141,38 @@ jobs:
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 ```
 
-The job that runs `covane publish` needs `permissions: contents: write`. Covane's own
-workflow, [.github/workflows/ci.yml](.github/workflows/ci.yml), keeps the publishing in a
-separate job, and passes `--tests-outcome` and `--report-outcome` so a failed run gets the
+`swift test` fails if the results folder is missing, and a package with XCTest tests also
+needs `--parallel` there, or their results aren't written. The job that runs
+`covane publish` needs `permissions: contents: write`. Covane's own workflow,
+[.github/workflows/ci.yml](.github/workflows/ci.yml), keeps the publishing in a separate
+job, and passes `--tests-outcome` and `--report-outcome` so a failed run gets the
 unavailable page. Design: D9 in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Usage
 
-Build an export, then the site, or leave `--export` out for a SwiftPM package. By hand:
+In a SwiftPM package, run the tests with coverage, then Covane:
 
 ```bash
-swift test --enable-code-coverage --xunit-output tests.xml
+mkdir -p build/results
+swift test --enable-code-coverage --xunit-output build/results/tests.xml
 ```
 
 ```bash
-bin=$(swift build --show-bin-path)
-profile="$(dirname "$(swift test --show-codecov-path)")/default.profdata"
-objects=()
-for bundle in "$bin"/*Tests.xctest; do
-    name=$(basename "$bundle" .xctest)
-    objects+=(-object "$bundle/Contents/MacOS/$name")
-done
-xcrun llvm-cov export "${objects[@]}" -instr-profile="$profile" \
-    -ignore-filename-regex='(/Tests/|/\.build/)' -skip-functions > coverage.json
+covane --output build/site --junit unit=build/results --summary build/summary.md
+```
+
+Other projects, and SwiftPM builds with their own `--scratch-path` or configuration, make
+the export with `llvm-cov` and name it. For a clang program built with
+`-fprofile-instr-generate -fcoverage-mapping`, after a run that wrote `default.profraw`
+(add `-object <binary>` for each further one):
+
+```bash
+xcrun llvm-profdata merge default.profraw -o default.profdata
+xcrun llvm-cov export ./tests -instr-profile=default.profdata -skip-functions > coverage.json
 ```
 
 ```bash
-covane --export coverage.json --sources Sources --output site --summary summary.md \
-    --junit unit=tests.xml --junit unit=tests-swift-testing.xml
+covane --export coverage.json --sources src --output build/site
 ```
 
 Options:
@@ -332,26 +343,27 @@ scripts/test-packaging.sh
 
 Covane reports on itself: the macOS 27 CI job builds Covane from the commit under test,
 records coverage and JUnit XML, builds the site with that build (the baseline comes from
-`--pages-branch gh-pages`) and uploads it as the `test-report` artifact. Both Swift test
-framework outputs use the `unit` label. A separate `test-results` artifact preserves XML
+`--pages-branch gh-pages`) and uploads it as the `test-report` artifact. The results
+folder is passed under the `unit` label. A separate `test-results` artifact preserves XML
 for failed/no-data runs; publishing passes those results and the Actions run URL.
-Pushes to `main` also run a `publish` job that calls `covane publish`, putting the report, or a page saying
-why there is none, with the earlier commits' reports and a list of them, on the
-`gh-pages` branch for GitHub Pages (https://edudar.github.io/covane/tests/). That needs
-the repository's Pages source set to the `gh-pages` branch; `covane publish` creates the
-branch. To build the report locally, from the repository root:
+Pushes to `main` also run a `publish` job that calls `covane publish`, putting the report,
+or a page saying why there is none, with the earlier commits' reports and a list of them,
+on the `gh-pages` branch for GitHub Pages (https://edudar.github.io/covane/tests/). That
+needs the repository's Pages source set to the `gh-pages` branch; `covane publish`
+creates the branch. To build the report locally, from the repository root:
 
 ```bash
 swift build -c release --product covane
-mkdir -p build/report && swift test --enable-code-coverage --xunit-output build/report/tests.xml
+mkdir -p build/results
+swift test --enable-code-coverage --xunit-output build/results/tests.xml
 ```
 
 ```bash
-scripts/test-report.sh build/report build/report/site build/report/summary.md
+.build/release/covane --output build/site --junit unit=build/results --title "Covane" \
+  --pages-branch gh-pages --summary build/summary.md
 ```
 
-Set `COVANE` to use another `covane` binary. Without a `gh-pages` branch on `origin` the
-report is built without a change column.
+Without a `gh-pages` branch on `origin` the report is built without a change column.
 
 ## Releasing
 
