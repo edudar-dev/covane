@@ -23,3 +23,6 @@ test_help_match = "usage: covane"
 
 [install]
 env_prefix = "COVANE"
+
+[platform.macos]
+min_version = "12"
