@@ -73,13 +73,30 @@ On a phone:
 
 ## Installing
 
-This README describes `main`. The latest release, 0.3.0, predates `covane publish`,
-`--pages-branch`, running without `--export` and the setup Action; until 0.4.0 is out,
-build from source for those (see [Building](#building)).
+Covane runs on Apple silicon and Intel Macs on macOS 12 or later (releases before 0.4.0
+need macOS 15). Install it from any of the channels below, or build from source (see
+[Building](#building)).
 
-From release 0.4.0 on, the installer puts the latest release's `covane` in
-`~/.local/bin`, after checking its SHA-256 (0.3.0 has no installer, so until then this
-address returns an error):
+**Homebrew:**
+
+```bash
+brew install edudar/covane/covane
+```
+
+**npm:**
+
+```bash
+npm install -g @edudar.dev/covane
+```
+
+**PyPI** (with `uv` or `pip`):
+
+```bash
+uv tool install covane
+```
+
+**Installer script** (puts `covane` in `~/.local/bin` after checking the macOS version
+and SHA-256):
 
 ```bash
 curl -fsSL https://github.com/edudar/covane/releases/latest/download/install.sh | sh
@@ -89,26 +106,23 @@ curl -fsSL https://github.com/edudar/covane/releases/latest/download/install.sh 
 `--dir <folder>` (or `COVANE_INSTALL_DIR`) another folder; pass options after
 `| sh -s --`.
 
-To install by hand: each release on GitHub has `covane-X.Y.Z.artifactbundle.zip`, with
-its SHA-256 in a `.sha256` file beside it. The binary inside runs on Apple silicon and
-Intel Macs. From 0.4.0 it needs macOS 12 or later (CI tests macOS 15 and 27); earlier
-releases need macOS 15.
+**Release archive:** each release on GitHub includes `covane-X.Y.Z.artifactbundle.zip`
+(with `.sha256`), as well as `covane-X.Y.Z-macos-arm64.tar.gz` and
+`covane-X.Y.Z-macos-x64.tar.gz` (with `SHA256SUMS.txt`):
 
 ```bash
-shasum -a 256 -c covane-0.3.0.artifactbundle.zip.sha256
+shasum -a 256 -c covane-0.4.0.artifactbundle.zip.sha256
 ```
 
 ```bash
-unzip covane-0.3.0.artifactbundle.zip
+unzip covane-0.4.0.artifactbundle.zip
 ```
 
 ```bash
-covane-0.3.0.artifactbundle/covane-0.3.0-macos/bin/covane
+covane-0.4.0.artifactbundle/covane-0.4.0-macos/bin/covane
 ```
 
 ## Use in CI
-
-Needs release 0.4.0, which isn't out yet (see [Installing](#installing)).
 
 On a macOS runner, three calls put a Swift package's report on the `gh-pages` branch
 (Pages source: that branch). `setup` installs the release with the same tag as the
@@ -357,7 +371,8 @@ swift build -c release
 swift test
 ```
 
-Packaging manifest and smoke tests are run via `edudar/cli-pack@v1` in CI.
+CI also checks `packaging.toml` and smoke-tests the packages with
+[cli-pack](https://github.com/edudar/cli-pack) `v1.1.0`.
 
 Covane reports on itself: the macOS 27 CI job builds Covane from the commit under test,
 records coverage and JUnit XML, builds the site with that build (the baseline comes from
@@ -387,24 +402,24 @@ Without a `gh-pages` branch on `origin` the report is built without a change col
 
 Push a tag `vX.Y.Z` on `main`. The release workflow lints, tests, builds the bundle
 with `scripts/package-release.sh X.Y.Z build/release`, and publishes it with its
-SHA-256, the per-architecture archives, `SHA256SUMS.txt` and the installers. The script
-runs locally too. Running the workflow by hand builds all of this and publishes
-nothing.
+SHA-256, the per-architecture archives, `SHA256SUMS.txt`, `release-meta.json` (the
+minimum macOS) and `install.sh`. The script runs locally too. Running the workflow by
+hand builds all of this and publishes nothing.
 
 After the release, publish it to the other channels. One command runs npm, PyPI and
 Homebrew in that order and stops at the first failure; it takes `--only <channel>`,
 `--skip-npm`, `--skip-pypi`, `--skip-homebrew` and `--dry-run`:
 
 ```bash
-uvx --from git+https://github.com/edudar/cli-pack@v1 cli-pack publish --from-release vX.Y.Z
+uvx --from git+https://github.com/edudar/cli-pack@v1.1.0 cli-pack publish --from-release vX.Y.Z
 ```
 
 Each channel also publishes on its own (`publish-homebrew`, `publish-npm`, `publish-pypi`):
 
 ```bash
-uvx --from git+https://github.com/edudar/cli-pack@v1 cli-pack publish-homebrew --from-release vX.Y.Z
-uvx --from git+https://github.com/edudar/cli-pack@v1 cli-pack publish-npm --from-release vX.Y.Z
-uvx --from git+https://github.com/edudar/cli-pack@v1 cli-pack publish-pypi --from-release vX.Y.Z
+uvx --from git+https://github.com/edudar/cli-pack@v1.1.0 cli-pack publish-homebrew --from-release vX.Y.Z
+uvx --from git+https://github.com/edudar/cli-pack@v1.1.0 cli-pack publish-npm --from-release vX.Y.Z
+uvx --from git+https://github.com/edudar/cli-pack@v1.1.0 cli-pack publish-pypi --from-release vX.Y.Z
 ```
 
 The release workflow can do this itself. Each channel's job runs only when its

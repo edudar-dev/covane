@@ -407,19 +407,26 @@ look below.
 - A tag's release carries the SwiftPM artifact bundle with its `.sha256` (what the setup
   Action reads, D9), `covane-X.Y.Z-macos-arm64.tar.gz` and `-macos-x64.tar.gz` (both the
   same universal binary, with LICENSE and README), `SHA256SUMS.txt` for those two
-  archives, and `install.sh` and `install.ps1`. There is no Windows build for
-  `install.ps1` to install.
-- The installers and publishers come from `edudar/cli-pack@v1`, configured by
-  `packaging.toml`; this repository holds no packaging code. Rejected: our own
-  publishers under `packaging/`, which duplicated what the shared tool does
-  ([plan](plans/packaging.md), superseded).
+  archives, `release-meta.json` (each target's minimum macOS) and `install.sh`. There is
+  no `install.ps1`, since no target is Windows.
+- The installers and publishers come from `edudar/cli-pack`, which the workflows pin at
+  `v1.1.0`, configured by `packaging.toml`; this repository holds no packaging code.
+  Rejected: our own publishers under `packaging/`, which duplicated what the shared tool
+  does ([plan](plans/packaging.md), superseded).
+- Every channel enforces D1's macOS floor. cli-pack reads it from the binary's headers,
+  and `[platform.macos] min_version = "12"` in `packaging.toml` guards it: a binary that
+  needs a newer macOS fails the smoke test or the release's asset preparation. The wheels
+  are tagged for it, the formula and the npm launcher check it, and `install.sh` refuses
+  an older system. Changing the deployment target means changing this setting too.
 - Channels: npm `@edudar.dev/covane`, a wrapper over one package per macOS
   architecture; PyPI `covane`, one wheel per architecture; the formula in the tap
   `edudar/homebrew-covane`; and `install.sh`, which defaults to the version of the
-  release it is attached to. Publishers and installer check `SHA256SUMS.txt`.
+  release it is attached to. Publishers and installer check `SHA256SUMS.txt`. Channels
+  start at 0.4.0: earlier releases lack the archives, and the formula's test needs
+  `covane --help` (D1).
 - CI and the release workflow run cli-pack's smoke test on a stand-in script, not on
-  the built binary. The release workflow checks the real binary's architectures and
-  usage itself.
+  the built binary, so it checks no macOS floor. The release workflow checks the real
+  binary's architectures and usage itself, and asset preparation reads its floor.
 - After a release each channel is its own job, only when the repository variable
   `PUBLISH_NPM`, `PUBLISH_PYPI` or `PUBLISH_HOMEBREW` is `true`. npm and PyPI use
   trusted publishing; the tap push needs the `HOMEBREW_TAP_TOKEN` secret. A manual run
@@ -427,10 +434,4 @@ look below.
 
 ## Backlog
 
-- Packaging (D11), to settle before the first publish to each channel, as read from
-  cli-pack `v1` on 2026-12-02:
-  - Homebrew: the formula's test runs `covane --help` and expects success, which releases
-    before 0.4.0 don't give, so `brew test` passes only from 0.4.0 on.
-  - Homebrew and PyPI: nothing requires macOS 15. The formula states no macOS version,
-    and the wheels are tagged for macOS 11 (arm64) and 10.15 (x86_64).
 - Linux x86_64 and arm64 builds in the release's artifact bundle.
