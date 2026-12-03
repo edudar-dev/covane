@@ -12,7 +12,7 @@ func exportSwiftPMCoverage(note: (String) -> Void) throws -> Data {
     let package = try SwiftPackage(
         describeJSON: Data(swift("package", "describe", "--type", "json").utf8))
     let build = try SwiftPMBuild(
-        binPathOutput: swift("build", "--show-bin-path"),
+        binPathOutput: swift("build", "--enable-code-coverage", "--show-bin-path"),
         codecovPathOutput: swift("test", "--show-codecov-path"))
     guard FileManager.default.fileExists(atPath: build.profilePath) else {
         throw SwiftPMExportError.noProfile(path: build.profilePath)
