@@ -11,7 +11,7 @@
 <div class="site-heading"><h1 class="site-title">Covane samples</h1><span class="run">a100007 · Publish runs to a branch</span></div>
 <nav class="tabs" aria-label="Report"><a href="../../index.html" aria-current="page">Coverage</a><a href="../../tests.html">Tests</a><a href="../../../index.html">History</a></nav>
 <p class="path">CovaneCore/HistoryPage.swift</p>
-<p class="totals"><span class="percent high">99.2%</span> 123 of 124 lines · 1 missed · 4 partly covered · <span class="percent high">90.2%</span> 46 of 51 regions · 5 missed</p>
+<p class="totals"><span class="percent high">99.2%</span> 121 of 122 lines · 1 missed · 2 partly covered · <span class="percent high">93.0%</span> 40 of 43 regions · 3 missed</p>
 </header>
 <main>
 <table class="source">
@@ -23,10 +23,10 @@
 <tr id="L5" class="plain"><td class="number"><a href="#L5">5</a></td><td class="count"></td><td class="code"><code>    public let folder: String</code></td></tr>
 <tr id="L6" class="plain"><td class="number"><a href="#L6">6</a></td><td class="count"></td><td class="code"><code>    public let totals: RunTotals</code></td></tr>
 <tr id="L7" class="plain"><td class="number"><a href="#L7">7</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L8" class="covered"><td class="number"><a href="#L8">8</a></td><td class="count">42</td><td class="code"><code>    public init(folder: String, totals: RunTotals) {</code></td></tr>
-<tr id="L9" class="covered"><td class="number"><a href="#L9">9</a></td><td class="count">42</td><td class="code"><code>        self.folder = folder</code></td></tr>
-<tr id="L10" class="covered"><td class="number"><a href="#L10">10</a></td><td class="count">42</td><td class="code"><code>        self.totals = totals</code></td></tr>
-<tr id="L11" class="covered"><td class="number"><a href="#L11">11</a></td><td class="count">42</td><td class="code"><code>    }</code></td></tr>
+<tr id="L8" class="covered"><td class="number"><a href="#L8">8</a></td><td class="count">44</td><td class="code"><code>    public init(folder: String, totals: RunTotals) {</code></td></tr>
+<tr id="L9" class="covered"><td class="number"><a href="#L9">9</a></td><td class="count">44</td><td class="code"><code>        self.folder = folder</code></td></tr>
+<tr id="L10" class="covered"><td class="number"><a href="#L10">10</a></td><td class="count">44</td><td class="code"><code>        self.totals = totals</code></td></tr>
+<tr id="L11" class="covered"><td class="number"><a href="#L11">11</a></td><td class="count">44</td><td class="code"><code>    }</code></td></tr>
 <tr id="L12" class="plain"><td class="number"><a href="#L12">12</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 <tr id="L13" class="plain"><td class="number"><a href="#L13">13</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L14" class="plain"><td class="number"><a href="#L14">14</a></td><td class="count"></td><td class="code"><code>public enum HistoryPageError: Error, Equatable {</code></td></tr>
@@ -43,13 +43,13 @@
 <tr id="L25" class="plain"><td class="number"><a href="#L25">25</a></td><td class="count"></td><td class="code"><code>    ///   - runs: in any order; each run's report is `&lt;folder&gt;/index.html` beside the page.</code></td></tr>
 <tr id="L26" class="plain"><td class="number"><a href="#L26">26</a></td><td class="count"></td><td class="code"><code>    /// - Throws: `HistoryPageError.noRuns` when `runs` is empty, since there is nothing</code></td></tr>
 <tr id="L27" class="plain"><td class="number"><a href="#L27">27</a></td><td class="count"></td><td class="code"><code>    ///   to display.</code></td></tr>
-<tr id="L28" class="covered"><td class="number"><a href="#L28">28</a></td><td class="count">31</td><td class="code"><code>    public init(title: String, runs: [HistoryRun]) throws {</code></td></tr>
-<tr id="L29" class="covered"><td class="number"><a href="#L29">29</a></td><td class="count">31</td><td class="code"><code>        guard !runs.isEmpty else { throw HistoryPageError.noRuns }</code></td></tr>
-<tr id="L30" class="covered"><td class="number"><a href="#L30">30</a></td><td class="count">30</td><td class="code"><code>        self.title = title</code></td></tr>
-<tr id="L31" class="covered"><td class="number"><a href="#L31">31</a></td><td class="count">52</td><td class="code"><code>        self.newestFirst = runs.sorted {</code></td></tr>
-<tr id="L32" class="covered"><td class="number"><a href="#L32">32</a></td><td class="count">52</td><td class="code"><code>            ($0.totals.date, $1.folder) &gt; ($1.totals.date, $0.folder)</code></td></tr>
-<tr id="L33" class="covered"><td class="number"><a href="#L33">33</a></td><td class="count">52</td><td class="code"><code>        }</code></td></tr>
-<tr id="L34" class="covered"><td class="number"><a href="#L34">34</a></td><td class="count">30</td><td class="code"><code>    }</code></td></tr>
+<tr id="L28" class="covered"><td class="number"><a href="#L28">28</a></td><td class="count">32</td><td class="code"><code>    public init(title: String, runs: [HistoryRun]) throws {</code></td></tr>
+<tr id="L29" class="covered"><td class="number"><a href="#L29">29</a></td><td class="count">32</td><td class="code"><code>        guard !runs.isEmpty else { throw HistoryPageError.noRuns }</code></td></tr>
+<tr id="L30" class="covered"><td class="number"><a href="#L30">30</a></td><td class="count">31</td><td class="code"><code>        self.title = title</code></td></tr>
+<tr id="L31" class="covered"><td class="number"><a href="#L31">31</a></td><td class="count">53</td><td class="code"><code>        self.newestFirst = runs.sorted {</code></td></tr>
+<tr id="L32" class="covered"><td class="number"><a href="#L32">32</a></td><td class="count">53</td><td class="code"><code>            ($0.totals.date, $1.folder) &gt; ($1.totals.date, $0.folder)</code></td></tr>
+<tr id="L33" class="covered"><td class="number"><a href="#L33">33</a></td><td class="count">53</td><td class="code"><code>        }</code></td></tr>
+<tr id="L34" class="covered"><td class="number"><a href="#L34">34</a></td><td class="count">31</td><td class="code"><code>    }</code></td></tr>
 <tr id="L35" class="plain"><td class="number"><a href="#L35">35</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L36" class="plain"><td class="number"><a href="#L36">36</a></td><td class="count"></td><td class="code"><code>    private let title: String</code></td></tr>
 <tr id="L37" class="plain"><td class="number"><a href="#L37">37</a></td><td class="count"></td><td class="code"><code>    private let newestFirst: [HistoryRun]</code></td></tr>
@@ -57,161 +57,168 @@
 <tr id="L39" class="plain"><td class="number"><a href="#L39">39</a></td><td class="count"></td><td class="code"><code>    /// The newest run, including unavailable runs, for the site root redirect.</code></td></tr>
 <tr id="L40" class="missed"><td class="number"><a href="#L40">40</a></td><td class="count">0</td><td class="code"><code>    public var newestRunFolder: String { newestFirst[0].folder }</code></td></tr>
 <tr id="L41" class="plain"><td class="number"><a href="#L41">41</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L42" class="covered"><td class="number"><a href="#L42">42</a></td><td class="count">30</td><td class="code"><code>    public var html: String {</code></td></tr>
-<tr id="L43" class="covered"><td class="number"><a href="#L43">43</a></td><td class="count">30</td><td class="code"><code>        let latest = newestFirst[0]</code></td></tr>
-<tr id="L44" class="covered"><td class="number"><a href="#L44">44</a></td><td class="count">30</td><td class="code"><code>        let header = SiteHeader(</code></td></tr>
-<tr id="L45" class="covered"><td class="number"><a href="#L45">45</a></td><td class="count">30</td><td class="code"><code>            title: title, currentTab: .history, hasTestsPage: latest.totals.hasTestsPage == true,</code></td></tr>
-<tr id="L46" class="covered"><td class="number"><a href="#L46">46</a></td><td class="count">30</td><td class="code"><code>            rootPath: String(Self.reportLink(latest).dropLast(IndexPage.sitePath.count)),</code></td></tr>
-<tr id="L47" class="covered"><td class="number"><a href="#L47">47</a></td><td class="count">30</td><td class="code"><code>            run: ReportHeader(historyPath: &quot;../index.html&quot;))</code></td></tr>
-<tr id="L48" class="covered"><td class="number"><a href="#L48">48</a></td><td class="count">63</td><td class="code"><code>        let regions = newestFirst.contains { $0.totals.regions != nil }</code></td></tr>
-<tr id="L49" class="covered"><td class="number"><a href="#L49">49</a></td><td class="count">65</td><td class="code"><code>        let branches = newestFirst.contains { $0.totals.branches != nil }</code></td></tr>
-<tr id="L50" class="covered"><td class="number"><a href="#L50">50</a></td><td class="count">65</td><td class="code"><code>        let conditions = newestFirst.contains { $0.totals.conditions != nil }</code></td></tr>
-<tr id="L51" class="covered"><td class="number"><a href="#L51">51</a></td><td class="count">30</td><td class="code"><code>        let columns = Columns(regions: regions, branches: branches, conditions: conditions)</code></td></tr>
-<tr id="L52" class="covered"><td class="number"><a href="#L52">52</a></td><td class="count">65</td><td class="code"><code>        let trend = CoverageTrend(runs: newestFirst.map(\.totals))</code></td></tr>
-<tr id="L53" class="covered"><td class="number"><a href="#L53">53</a></td><td class="count">30</td><td class="code"><code>        return</code></td></tr>
-<tr id="L54" class="covered"><td class="number"><a href="#L54">54</a></td><td class="count">30</td><td class="code"><code>            &quot;&quot;&quot;</code></td></tr>
-<tr id="L55" class="covered"><td class="number"><a href="#L55">55</a></td><td class="count">30</td><td class="code"><code>            &lt;!doctype html&gt;</code></td></tr>
-<tr id="L56" class="covered"><td class="number"><a href="#L56">56</a></td><td class="count">30</td><td class="code"><code>            &lt;html lang=&quot;en&quot;&gt;</code></td></tr>
-<tr id="L57" class="covered"><td class="number"><a href="#L57">57</a></td><td class="count">30</td><td class="code"><code>            &lt;head&gt;</code></td></tr>
-<tr id="L58" class="covered"><td class="number"><a href="#L58">58</a></td><td class="count">30</td><td class="code"><code>            &lt;meta charset=&quot;utf-8&quot;&gt;</code></td></tr>
-<tr id="L59" class="covered"><td class="number"><a href="#L59">59</a></td><td class="count">30</td><td class="code"><code>            &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;</code></td></tr>
-<tr id="L60" class="covered"><td class="number"><a href="#L60">60</a></td><td class="count">30</td><td class="code"><code>            &lt;title&gt;History · \(escapingHTML(title))&lt;/title&gt;</code></td></tr>
-<tr id="L61" class="covered"><td class="number"><a href="#L61">61</a></td><td class="count">30</td><td class="code"><code>            &lt;link rel=&quot;stylesheet&quot; href=&quot;\(Self.stylesheetPath)&quot;&gt;</code></td></tr>
-<tr id="L62" class="covered"><td class="number"><a href="#L62">62</a></td><td class="count">30</td><td class="code"><code>            &lt;/head&gt;</code></td></tr>
-<tr id="L63" class="covered"><td class="number"><a href="#L63">63</a></td><td class="count">30</td><td class="code"><code>            &lt;body class=&quot;history-page&quot;&gt;</code></td></tr>
-<tr id="L64" class="covered"><td class="number"><a href="#L64">64</a></td><td class="count">30</td><td class="code"><code>            &lt;header class=&quot;page-header&quot;&gt;</code></td></tr>
-<tr id="L65" class="covered"><td class="number"><a href="#L65">65</a></td><td class="count">30</td><td class="code"><code>            \(header.html)</code></td></tr>
-<tr id="L66" class="covered"><td class="number"><a href="#L66">66</a></td><td class="count">30</td><td class="code"><code>            &lt;/header&gt;</code></td></tr>
-<tr id="L67" class="covered"><td class="number"><a href="#L67">67</a></td><td class="count">30</td><td class="code"><code>            &lt;main&gt;</code></td></tr>
-<tr id="L68" class="covered"><td class="number"><a href="#L68">68</a></td><td class="count">30</td><td class="code"><code>            &lt;section class=&quot;history-chart&quot; aria-label=&quot;Coverage trend&quot;&gt;</code></td></tr>
-<tr id="L69" class="covered"><td class="number"><a href="#L69">69</a></td><td class="count">30</td><td class="code"><code>            \(trend.chart)</code></td></tr>
-<tr id="L70" class="covered"><td class="number"><a href="#L70">70</a></td><td class="count">30</td><td class="code"><code>            \(Self.legendMarkup(columns))</code></td></tr>
-<tr id="L71" class="covered"><td class="number"><a href="#L71">71</a></td><td class="count">30</td><td class="code"><code>            &lt;/section&gt;</code></td></tr>
-<tr id="L72" class="covered"><td class="number"><a href="#L72">72</a></td><td class="count">30</td><td class="code"><code>            &lt;table class=&quot;history&quot;&gt;</code></td></tr>
-<tr id="L73" class="covered"><td class="number"><a href="#L73">73</a></td><td class="count">30</td><td class="code"><code>            &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Commit&lt;/th&gt;&lt;th&gt;Message&lt;/th&gt;&lt;th&gt;Lines&lt;/th&gt;\(regions ? #&quot;&lt;th class=&quot;regions&quot;&gt;Regions&lt;/th&gt;&quot;# : &quot;&quot;)\(branches ? #&quot;&lt;th class=&quot;branches&quot;&gt;Branches&lt;/th&gt;&quot;# : &quot;&quot;)\(conditions ? #&quot;&lt;th class=&quot;conditions&quot;&gt;Conditions&lt;/th&gt;&quot;# : &quot;&quot;)&lt;th class=&quot;date&quot;&gt;Date&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;</code></td></tr>
-<tr id="L74" class="covered"><td class="number"><a href="#L74">74</a></td><td class="count">30</td><td class="code"><code>            &lt;tbody&gt;</code></td></tr>
-<tr id="L75" class="covered"><td class="number"><a href="#L75">75</a></td><td class="count">30</td><td class="code"><code>            \(rows(columns))</code></td></tr>
-<tr id="L76" class="covered"><td class="number"><a href="#L76">76</a></td><td class="count">30</td><td class="code"><code>            &lt;/tbody&gt;</code></td></tr>
-<tr id="L77" class="covered"><td class="number"><a href="#L77">77</a></td><td class="count">30</td><td class="code"><code>            &lt;/table&gt;</code></td></tr>
-<tr id="L78" class="covered"><td class="number"><a href="#L78">78</a></td><td class="count">30</td><td class="code"><code>            &lt;/main&gt;</code></td></tr>
-<tr id="L79" class="covered"><td class="number"><a href="#L79">79</a></td><td class="count">30</td><td class="code"><code>            &lt;script&gt;\(Self.localDateScript)&lt;/script&gt;</code></td></tr>
-<tr id="L80" class="covered"><td class="number"><a href="#L80">80</a></td><td class="count">30</td><td class="code"><code>            &lt;script&gt;\(ChartTooltip.script)&lt;/script&gt;</code></td></tr>
-<tr id="L81" class="covered"><td class="number"><a href="#L81">81</a></td><td class="count">30</td><td class="code"><code>            &lt;script&gt;\(SeriesRescaling.script)&lt;/script&gt;</code></td></tr>
-<tr id="L82" class="covered"><td class="number"><a href="#L82">82</a></td><td class="count">30</td><td class="code"><code>            &lt;/body&gt;</code></td></tr>
-<tr id="L83" class="covered"><td class="number"><a href="#L83">83</a></td><td class="count">30</td><td class="code"><code>            &lt;/html&gt;</code></td></tr>
-<tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">30</td><td class="code"><code></code></td></tr>
-<tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">30</td><td class="code"><code>            &quot;&quot;&quot;</code></td></tr>
-<tr id="L86" class="covered"><td class="number"><a href="#L86">86</a></td><td class="count">30</td><td class="code"><code>    }</code></td></tr>
-<tr id="L87" class="plain"><td class="number"><a href="#L87">87</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L88" class="plain"><td class="number"><a href="#L88">88</a></td><td class="count"></td><td class="code"><code>    /// Keys each recorded series, and the no-data marker, to its colour in the chart. A</code></td></tr>
-<tr id="L89" class="plain"><td class="number"><a href="#L89">89</a></td><td class="count"></td><td class="code"><code>    /// series' key is a checkbox, which the stylesheet reads to hide it without a script.</code></td></tr>
-<tr id="L90" class="covered"><td class="number"><a href="#L90">90</a></td><td class="count">30</td><td class="code"><code>    private static func legendMarkup(_ columns: Columns) -&gt; String {</code></td></tr>
-<tr id="L91" class="covered"><td class="number"><a href="#L91">91</a></td><td class="count">30</td><td class="code"><code>        var series = [(&quot;lines&quot;, &quot;Lines&quot;)]</code></td></tr>
-<tr id="L92" class="covered"><td class="number"><a href="#L92">92</a></td><td class="count">30</td><td class="code"><code>        if columns.regions { series.append((&quot;regions&quot;, &quot;Regions&quot;)) }</code></td></tr>
-<tr id="L93" class="covered"><td class="number"><a href="#L93">93</a></td><td class="count">30</td><td class="code"><code>        if columns.branches { series.append((&quot;branches&quot;, &quot;Branches&quot;)) }</code></td></tr>
-<tr id="L94" class="covered"><td class="number"><a href="#L94">94</a></td><td class="count">30</td><td class="code"><code>        if columns.conditions { series.append((&quot;conditions&quot;, &quot;Conditions&quot;)) }</code></td></tr>
-<tr id="L95" class="covered"><td class="number"><a href="#L95">95</a></td><td class="count">36</td><td class="code"><code>        let toggles = series.map { name, label in</code></td></tr>
-<tr id="L96" class="covered"><td class="number"><a href="#L96">96</a></td><td class="count">36</td><td class="code"><code>            #&quot;&lt;li&gt;&lt;label&gt;&lt;input type=&quot;checkbox&quot; data-toggle=&quot;\#(name)&quot; checked&gt;&quot;#</code></td></tr>
-<tr id="L97" class="covered"><td class="number"><a href="#L97">97</a></td><td class="count">36</td><td class="code"><code>                + #&quot;&lt;span class=&quot;swatch trend-\#(name)-swatch&quot;&gt;&lt;/span&gt;\#(label)&lt;/label&gt;&lt;/li&gt;&quot;#</code></td></tr>
-<tr id="L98" class="covered"><td class="number"><a href="#L98">98</a></td><td class="count">36</td><td class="code"><code>        }</code></td></tr>
-<tr id="L99" class="covered"><td class="number"><a href="#L99">99</a></td><td class="count">30</td><td class="code"><code>        let noData = #&quot;&lt;li&gt;&lt;span class=&quot;swatch no-data-swatch&quot;&gt;&lt;/span&gt;Grey marks: no data&lt;/li&gt;&quot;#</code></td></tr>
-<tr id="L100" class="covered"><td class="number"><a href="#L100">100</a></td><td class="count">30</td><td class="code"><code>        return #&quot;&lt;ul class=&quot;trend-legend&quot;&gt;\#(toggles.joined())\#(noData)&lt;/ul&gt;&quot;#</code></td></tr>
-<tr id="L101" class="covered"><td class="number"><a href="#L101">101</a></td><td class="count">30</td><td class="code"><code>    }</code></td></tr>
-<tr id="L102" class="plain"><td class="number"><a href="#L102">102</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L103" class="plain"><td class="number"><a href="#L103">103</a></td><td class="count"></td><td class="code"><code>    /// Relative to the page, with the folder's name encoded so any name stays one link.</code></td></tr>
-<tr id="L104" class="covered"><td class="number"><a href="#L104">104</a></td><td class="count">95</td><td class="code"><code>    private static func reportLink(_ run: HistoryRun) -&gt; String {</code></td></tr>
-<tr id="L105" class="covered"><td class="number"><a href="#L105">105</a></td><td class="count">95</td><td class="code"><code>        let folder = run.folder.addingPercentEncoding(withAllowedCharacters: folderCharacters)</code></td></tr>
-<tr id="L106" class="partly"><td class="number"><a href="#L106">106</a></td><td class="count">95</td><td class="code"><code>        return &quot;\(folder ?? <span class="unrun">run.folder</span>)/\(IndexPage.sitePath)&quot;</code></td></tr>
-<tr id="L107" class="covered"><td class="number"><a href="#L107">107</a></td><td class="count">95</td><td class="code"><code>    }</code></td></tr>
-<tr id="L108" class="plain"><td class="number"><a href="#L108">108</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L109" class="plain"><td class="number"><a href="#L109">109</a></td><td class="count"></td><td class="code"><code>    /// Unreserved characters only: `#`, `?`, `%` and spaces in a name must not end the path.</code></td></tr>
-<tr id="L110" class="plain"><td class="number"><a href="#L110">110</a></td><td class="count"></td><td class="code"><code>    private static let folderCharacters = CharacterSet(</code></td></tr>
-<tr id="L111" class="plain"><td class="number"><a href="#L111">111</a></td><td class="count"></td><td class="code"><code>        charactersIn: &quot;abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~&quot;)</code></td></tr>
-<tr id="L112" class="plain"><td class="number"><a href="#L112">112</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L113" class="plain"><td class="number"><a href="#L113">113</a></td><td class="count"></td><td class="code"><code>    /// The optional metrics any run recorded, which the table and legend show.</code></td></tr>
-<tr id="L114" class="plain"><td class="number"><a href="#L114">114</a></td><td class="count"></td><td class="code"><code>    private struct Columns {</code></td></tr>
-<tr id="L115" class="plain"><td class="number"><a href="#L115">115</a></td><td class="count"></td><td class="code"><code>        let regions: Bool</code></td></tr>
-<tr id="L116" class="plain"><td class="number"><a href="#L116">116</a></td><td class="count"></td><td class="code"><code>        let branches: Bool</code></td></tr>
-<tr id="L117" class="plain"><td class="number"><a href="#L117">117</a></td><td class="count"></td><td class="code"><code>        let conditions: Bool</code></td></tr>
-<tr id="L118" class="plain"><td class="number"><a href="#L118">118</a></td><td class="count"></td><td class="code"><code>    }</code></td></tr>
-<tr id="L119" class="plain"><td class="number"><a href="#L119">119</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L120" class="covered"><td class="number"><a href="#L120">120</a></td><td class="count">30</td><td class="code"><code>    private func rows(_ columns: Columns) -&gt; String {</code></td></tr>
-<tr id="L121" class="covered"><td class="number"><a href="#L121">121</a></td><td class="count">65</td><td class="code"><code>        newestFirst.enumerated().map { index, run in</code></td></tr>
-<tr id="L122" class="covered"><td class="number"><a href="#L122">122</a></td><td class="count">65</td><td class="code"><code>            let previous = newestFirst.dropFirst(index + 1).first { $0.totals.unavailable == nil }</code></td></tr>
-<tr id="L123" class="covered"><td class="number"><a href="#L123">123</a></td><td class="count">65</td><td class="code"><code>            return rowMarkup(run, previous: previous?.totals, columns: columns)</code></td></tr>
-<tr id="L124" class="covered"><td class="number"><a href="#L124">124</a></td><td class="count">65</td><td class="code"><code>        }.joined(separator: &quot;\n&quot;)</code></td></tr>
-<tr id="L125" class="covered"><td class="number"><a href="#L125">125</a></td><td class="count">30</td><td class="code"><code>    }</code></td></tr>
-<tr id="L126" class="plain"><td class="number"><a href="#L126">126</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L127" class="covered"><td class="number"><a href="#L127">127</a></td><td class="count">65</td><td class="code"><code>    private func rowMarkup(_ run: HistoryRun, previous: RunTotals?, columns: Columns) -&gt; String {</code></td></tr>
-<tr id="L128" class="covered"><td class="number"><a href="#L128">128</a></td><td class="count">65</td><td class="code"><code>        let totals = run.totals</code></td></tr>
-<tr id="L129" class="covered"><td class="number"><a href="#L129">129</a></td><td class="count">65</td><td class="code"><code>        let subject = escapingHTML(totals.subject ?? &quot;&quot;)</code></td></tr>
-<tr id="L130" class="covered"><td class="number"><a href="#L130">130</a></td><td class="count">65</td><td class="code"><code>        var cells =</code></td></tr>
-<tr id="L131" class="covered"><td class="number"><a href="#L131">131</a></td><td class="count">65</td><td class="code"><code>            #&quot;&lt;td class=&quot;commit&quot;&gt;&lt;a href=&quot;\#(escapingHTML(Self.reportLink(run)))&quot;&gt;&quot;#</code></td></tr>
-<tr id="L132" class="covered"><td class="number"><a href="#L132">132</a></td><td class="count">65</td><td class="code"><code>            + &quot;\(escapingHTML(run.folder))&lt;/a&gt;&lt;/td&gt;&quot;</code></td></tr>
-<tr id="L133" class="covered"><td class="number"><a href="#L133">133</a></td><td class="count">65</td><td class="code"><code>            + #&quot;&lt;td class=&quot;subject&quot;&gt;\#(subject)&lt;/td&gt;&quot;#</code></td></tr>
-<tr id="L134" class="covered"><td class="number"><a href="#L134">134</a></td><td class="count">65</td><td class="code"><code>        if let reason = totals.unavailable {</code></td></tr>
-<tr id="L135" class="covered"><td class="number"><a href="#L135">135</a></td><td class="count">3</td><td class="code"><code>            cells +=</code></td></tr>
-<tr id="L136" class="covered"><td class="number"><a href="#L136">136</a></td><td class="count">3</td><td class="code"><code>                #&quot;&lt;td class=&quot;lines&quot;&gt;&lt;span class=&quot;unavailable&quot;&gt;\#(escapingHTML(reason))&lt;/span&gt;&lt;/td&gt;&quot;#</code></td></tr>
-<tr id="L137" class="covered"><td class="number"><a href="#L137">137</a></td><td class="count">62</td><td class="code"><code>        } else {</code></td></tr>
-<tr id="L138" class="covered"><td class="number"><a href="#L138">138</a></td><td class="count">62</td><td class="code"><code>            cells +=</code></td></tr>
-<tr id="L139" class="covered"><td class="number"><a href="#L139">139</a></td><td class="count">62</td><td class="code"><code>                #&quot;&lt;td class=&quot;lines&quot;&gt;\#(Self.metricMarkup(totals.lines, before: previous?.lines))&lt;/td&gt;&quot;#</code></td></tr>
-<tr id="L140" class="covered"><td class="number"><a href="#L140">140</a></td><td class="count">62</td><td class="code"><code>        }</code></td></tr>
-<tr id="L141" class="covered"><td class="number"><a href="#L141">141</a></td><td class="count">65</td><td class="code"><code>        if columns.regions {</code></td></tr>
-<tr id="L142" class="covered"><td class="number"><a href="#L142">142</a></td><td class="count">6</td><td class="code"><code>            cells +=</code></td></tr>
-<tr id="L143" class="partly"><td class="number"><a href="#L143">143</a></td><td class="count">6</td><td class="code"><code>                #&quot;&lt;td class=&quot;regions&quot;&gt;\#(Self.metricMarkup(totals.unavailable == nil ? totals.regions : <span class="unrun">nil</span>, before: previous?.regions))&lt;/td&gt;&quot;#</code></td></tr>
-<tr id="L144" class="covered"><td class="number"><a href="#L144">144</a></td><td class="count">6</td><td class="code"><code>        }</code></td></tr>
-<tr id="L145" class="covered"><td class="number"><a href="#L145">145</a></td><td class="count">65</td><td class="code"><code>        if columns.branches {</code></td></tr>
-<tr id="L146" class="covered"><td class="number"><a href="#L146">146</a></td><td class="count">1</td><td class="code"><code>            cells +=</code></td></tr>
-<tr id="L147" class="partly"><td class="number"><a href="#L147">147</a></td><td class="count">1</td><td class="code"><code>                #&quot;&lt;td class=&quot;branches&quot;&gt;\#(Self.metricMarkup(totals.unavailable == nil ? totals.branches : <span class="unrun">nil</span>, before: previous?.branches))&lt;/td&gt;&quot;#</code></td></tr>
-<tr id="L148" class="covered"><td class="number"><a href="#L148">148</a></td><td class="count">1</td><td class="code"><code>        }</code></td></tr>
-<tr id="L149" class="covered"><td class="number"><a href="#L149">149</a></td><td class="count">65</td><td class="code"><code>        if columns.conditions {</code></td></tr>
-<tr id="L150" class="covered"><td class="number"><a href="#L150">150</a></td><td class="count">1</td><td class="code"><code>            cells +=</code></td></tr>
-<tr id="L151" class="partly"><td class="number"><a href="#L151">151</a></td><td class="count">1</td><td class="code"><code>                #&quot;&lt;td class=&quot;conditions&quot;&gt;\#(Self.metricMarkup(totals.unavailable == nil ? totals.conditions : <span class="unrun">nil</span>, before: previous?.conditions))&lt;/td&gt;&quot;#</code></td></tr>
-<tr id="L152" class="covered"><td class="number"><a href="#L152">152</a></td><td class="count">1</td><td class="code"><code>        }</code></td></tr>
-<tr id="L153" class="covered"><td class="number"><a href="#L153">153</a></td><td class="count">65</td><td class="code"><code>        return &quot;&lt;tr&gt;\(cells)&quot; + #&quot;&lt;td class=&quot;date&quot;&gt;\#(Self.dateMarkup(totals.date))&lt;/td&gt;&lt;/tr&gt;&quot;#</code></td></tr>
-<tr id="L154" class="covered"><td class="number"><a href="#L154">154</a></td><td class="count">65</td><td class="code"><code>    }</code></td></tr>
-<tr id="L155" class="plain"><td class="number"><a href="#L155">155</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L156" class="plain"><td class="number"><a href="#L156">156</a></td><td class="count"></td><td class="code"><code>    private static func metricMarkup(_ count: RunTotals.Lines?, before: RunTotals.Lines?) -&gt; String</code></td></tr>
-<tr id="L157" class="covered"><td class="number"><a href="#L157">157</a></td><td class="count">70</td><td class="code"><code>    {</code></td></tr>
-<tr id="L158" class="covered"><td class="number"><a href="#L158">158</a></td><td class="count">70</td><td class="code"><code>        guard let count else { return &quot;—&quot; }</code></td></tr>
-<tr id="L159" class="covered"><td class="number"><a href="#L159">159</a></td><td class="count">69</td><td class="code"><code>        let summary = LineSummary(count: count.total, covered: count.covered)</code></td></tr>
-<tr id="L160" class="covered"><td class="number"><a href="#L160">160</a></td><td class="count">69</td><td class="code"><code>        var text =</code></td></tr>
-<tr id="L161" class="covered"><td class="number"><a href="#L161">161</a></td><td class="count">69</td><td class="code"><code>            #&quot;&lt;span class=&quot;percent \#(summary.tier.rawValue)&quot;&gt;\#(summary.percentText)&lt;/span&gt;&quot;#</code></td></tr>
-<tr id="L162" class="covered"><td class="number"><a href="#L162">162</a></td><td class="count">69</td><td class="code"><code>        if let before {</code></td></tr>
-<tr id="L163" class="covered"><td class="number"><a href="#L163">163</a></td><td class="count">34</td><td class="code"><code>            let previous = LineSummary(count: before.total, covered: before.covered)</code></td></tr>
-<tr id="L164" class="covered"><td class="number"><a href="#L164">164</a></td><td class="count">34</td><td class="code"><code>            let change = CoverageChange.points(summary.percent - previous.percent)</code></td></tr>
-<tr id="L165" class="covered"><td class="number"><a href="#L165">165</a></td><td class="count">34</td><td class="code"><code>            text += #&quot; &lt;span class=&quot;change \#(change.styleName)&quot;&gt;\#(change.text)&lt;/span&gt;&quot;#</code></td></tr>
-<tr id="L166" class="covered"><td class="number"><a href="#L166">166</a></td><td class="count">34</td><td class="code"><code>        }</code></td></tr>
-<tr id="L167" class="covered"><td class="number"><a href="#L167">167</a></td><td class="count">69</td><td class="code"><code>        return text</code></td></tr>
-<tr id="L168" class="covered"><td class="number"><a href="#L168">168</a></td><td class="count">70</td><td class="code"><code>    }</code></td></tr>
-<tr id="L169" class="plain"><td class="number"><a href="#L169">169</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L170" class="plain"><td class="number"><a href="#L170">170</a></td><td class="count"></td><td class="code"><code>    /// Rewrites each date in the viewer's time zone, which the build can't know. Without</code></td></tr>
-<tr id="L171" class="plain"><td class="number"><a href="#L171">171</a></td><td class="count"></td><td class="code"><code>    /// scripts the dates stay in UTC and say so.</code></td></tr>
-<tr id="L172" class="plain"><td class="number"><a href="#L172">172</a></td><td class="count"></td><td class="code"><code>    private static let localDateScript = &quot;&quot;&quot;</code></td></tr>
-<tr id="L173" class="plain"><td class="number"><a href="#L173">173</a></td><td class="count"></td><td class="code"><code>        (() =&gt; {</code></td></tr>
-<tr id="L174" class="plain"><td class="number"><a href="#L174">174</a></td><td class="count"></td><td class="code"><code>          const two = number =&gt; String(number).padStart(2, &quot;0&quot;);</code></td></tr>
-<tr id="L175" class="plain"><td class="number"><a href="#L175">175</a></td><td class="count"></td><td class="code"><code>          for (const time of document.querySelectorAll(&quot;time[datetime]&quot;)) {</code></td></tr>
-<tr id="L176" class="plain"><td class="number"><a href="#L176">176</a></td><td class="count"></td><td class="code"><code>            const date = new Date(time.dateTime);</code></td></tr>
-<tr id="L177" class="plain"><td class="number"><a href="#L177">177</a></td><td class="count"></td><td class="code"><code>            time.textContent = `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())} `</code></td></tr>
-<tr id="L178" class="plain"><td class="number"><a href="#L178">178</a></td><td class="count"></td><td class="code"><code>              + `${two(date.getHours())}:${two(date.getMinutes())}`;</code></td></tr>
-<tr id="L179" class="plain"><td class="number"><a href="#L179">179</a></td><td class="count"></td><td class="code"><code>          }</code></td></tr>
-<tr id="L180" class="plain"><td class="number"><a href="#L180">180</a></td><td class="count"></td><td class="code"><code>        })();</code></td></tr>
-<tr id="L181" class="plain"><td class="number"><a href="#L181">181</a></td><td class="count"></td><td class="code"><code>        &quot;&quot;&quot;</code></td></tr>
-<tr id="L182" class="plain"><td class="number"><a href="#L182">182</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L183" class="plain"><td class="number"><a href="#L183">183</a></td><td class="count"></td><td class="code"><code>    /// The machine-readable date with a short text beside it, `2026-12-01 08:30 UTC`.</code></td></tr>
-<tr id="L184" class="covered"><td class="number"><a href="#L184">184</a></td><td class="count">65</td><td class="code"><code>    private static func dateMarkup(_ date: Date) -&gt; String {</code></td></tr>
-<tr id="L185" class="covered"><td class="number"><a href="#L185">185</a></td><td class="count">65</td><td class="code"><code>        let iso = date.formatted(.iso8601)</code></td></tr>
-<tr id="L186" class="covered"><td class="number"><a href="#L186">186</a></td><td class="count">65</td><td class="code"><code>        let shown = iso.prefix(shownDateLength).replacingOccurrences(of: &quot;T&quot;, with: &quot; &quot;)</code></td></tr>
-<tr id="L187" class="covered"><td class="number"><a href="#L187">187</a></td><td class="count">65</td><td class="code"><code>        return #&quot;&lt;time datetime=&quot;\#(iso)&quot;&gt;\#(shown) UTC&lt;/time&gt;&quot;#</code></td></tr>
-<tr id="L188" class="covered"><td class="number"><a href="#L188">188</a></td><td class="count">65</td><td class="code"><code>    }</code></td></tr>
-<tr id="L189" class="plain"><td class="number"><a href="#L189">189</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L190" class="plain"><td class="number"><a href="#L190">190</a></td><td class="count"></td><td class="code"><code>    /// `2026-12-01T08:30`: up to the minute.</code></td></tr>
-<tr id="L191" class="plain"><td class="number"><a href="#L191">191</a></td><td class="count"></td><td class="code"><code>    private static let shownDateLength = 16</code></td></tr>
-<tr id="L192" class="plain"><td class="number"><a href="#L192">192</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
+<tr id="L42" class="covered"><td class="number"><a href="#L42">42</a></td><td class="count">31</td><td class="code"><code>    public var html: String {</code></td></tr>
+<tr id="L43" class="covered"><td class="number"><a href="#L43">43</a></td><td class="count">31</td><td class="code"><code>        let latest = newestFirst[0]</code></td></tr>
+<tr id="L44" class="covered"><td class="number"><a href="#L44">44</a></td><td class="count">31</td><td class="code"><code>        let header = SiteHeader(</code></td></tr>
+<tr id="L45" class="covered"><td class="number"><a href="#L45">45</a></td><td class="count">31</td><td class="code"><code>            title: title, currentTab: .history, hasTestsPage: latest.totals.hasTestsPage == true,</code></td></tr>
+<tr id="L46" class="covered"><td class="number"><a href="#L46">46</a></td><td class="count">31</td><td class="code"><code>            rootPath: String(Self.reportLink(latest).dropLast(IndexPage.sitePath.count)),</code></td></tr>
+<tr id="L47" class="covered"><td class="number"><a href="#L47">47</a></td><td class="count">31</td><td class="code"><code>            run: ReportHeader(historyPath: &quot;../index.html&quot;))</code></td></tr>
+<tr id="L48" class="covered"><td class="number"><a href="#L48">48</a></td><td class="count">31</td><td class="code"><code>        let optionalColumns = recordedOptionalColumns</code></td></tr>
+<tr id="L49" class="covered"><td class="number"><a href="#L49">49</a></td><td class="count">67</td><td class="code"><code>        let trend = CoverageTrend(runs: newestFirst.map(\.totals))</code></td></tr>
+<tr id="L50" class="covered"><td class="number"><a href="#L50">50</a></td><td class="count">31</td><td class="code"><code>        return TemplateRenderer.embedded.renderEmbedded(</code></td></tr>
+<tr id="L51" class="covered"><td class="number"><a href="#L51">51</a></td><td class="count">31</td><td class="code"><code>            &quot;history&quot;,</code></td></tr>
+<tr id="L52" class="covered"><td class="number"><a href="#L52">52</a></td><td class="count">31</td><td class="code"><code>            with: [</code></td></tr>
+<tr id="L53" class="covered"><td class="number"><a href="#L53">53</a></td><td class="count">31</td><td class="code"><code>                &quot;pageTitle&quot;: .string(&quot;History · \(title)&quot;),</code></td></tr>
+<tr id="L54" class="covered"><td class="number"><a href="#L54">54</a></td><td class="count">31</td><td class="code"><code>                &quot;stylesheetHref&quot;: .string(Self.stylesheetPath),</code></td></tr>
+<tr id="L55" class="covered"><td class="number"><a href="#L55">55</a></td><td class="count">31</td><td class="code"><code>                &quot;bodyClass&quot;: .string(&quot;history-page&quot;),</code></td></tr>
+<tr id="L56" class="covered"><td class="number"><a href="#L56">56</a></td><td class="count">31</td><td class="code"><code>                &quot;header&quot;: header.templateValue,</code></td></tr>
+<tr id="L57" class="covered"><td class="number"><a href="#L57">57</a></td><td class="count">31</td><td class="code"><code>                &quot;scripts&quot;: .array([</code></td></tr>
+<tr id="L58" class="covered"><td class="number"><a href="#L58">58</a></td><td class="count">31</td><td class="code"><code>                    .string(EmbeddedWebAssets.Scripts.historyDates),</code></td></tr>
+<tr id="L59" class="covered"><td class="number"><a href="#L59">59</a></td><td class="count">31</td><td class="code"><code>                    .string(EmbeddedWebAssets.Scripts.chartTooltip),</code></td></tr>
+<tr id="L60" class="covered"><td class="number"><a href="#L60">60</a></td><td class="count">31</td><td class="code"><code>                    .string(SeriesRescaling.script),</code></td></tr>
+<tr id="L61" class="covered"><td class="number"><a href="#L61">61</a></td><td class="count">31</td><td class="code"><code>                ]),</code></td></tr>
+<tr id="L62" class="covered"><td class="number"><a href="#L62">62</a></td><td class="count">31</td><td class="code"><code>                &quot;trendChart&quot;: .string(trend.chart),</code></td></tr>
+<tr id="L63" class="covered"><td class="number"><a href="#L63">63</a></td><td class="count">31</td><td class="code"><code>                &quot;legendToggles&quot;: .array(Self.legendToggleValues(optionalColumns)),</code></td></tr>
+<tr id="L64" class="covered"><td class="number"><a href="#L64">64</a></td><td class="count">31</td><td class="code"><code>                &quot;optionalColumns&quot;: .array(Self.optionalColumnValues(optionalColumns)),</code></td></tr>
+<tr id="L65" class="covered"><td class="number"><a href="#L65">65</a></td><td class="count">31</td><td class="code"><code>                &quot;rows&quot;: .array(rowValues(optionalColumns: optionalColumns)),</code></td></tr>
+<tr id="L66" class="covered"><td class="number"><a href="#L66">66</a></td><td class="count">31</td><td class="code"><code>            ]</code></td></tr>
+<tr id="L67" class="covered"><td class="number"><a href="#L67">67</a></td><td class="count">31</td><td class="code"><code>        )</code></td></tr>
+<tr id="L68" class="covered"><td class="number"><a href="#L68">68</a></td><td class="count">31</td><td class="code"><code>    }</code></td></tr>
+<tr id="L69" class="plain"><td class="number"><a href="#L69">69</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L70" class="plain"><td class="number"><a href="#L70">70</a></td><td class="count"></td><td class="code"><code>    /// Keys each recorded series, and the no-data marker, to its colour in the chart. A</code></td></tr>
+<tr id="L71" class="plain"><td class="number"><a href="#L71">71</a></td><td class="count"></td><td class="code"><code>    /// series' key is a checkbox, which the stylesheet reads to hide it without a script.</code></td></tr>
+<tr id="L72" class="covered"><td class="number"><a href="#L72">72</a></td><td class="count">31</td><td class="code"><code>    private static func legendToggleValues(_ optionalColumns: [MetricColumn]) -&gt; [TemplateValue] {</code></td></tr>
+<tr id="L73" class="covered"><td class="number"><a href="#L73">73</a></td><td class="count">31</td><td class="code"><code>        let linesToggle: TemplateValue = [&quot;name&quot;: &quot;lines&quot;, &quot;label&quot;: &quot;Lines&quot;]</code></td></tr>
+<tr id="L74" class="covered"><td class="number"><a href="#L74">74</a></td><td class="count">31</td><td class="code"><code>        return [linesToggle] + optionalColumnValues(optionalColumns)</code></td></tr>
+<tr id="L75" class="covered"><td class="number"><a href="#L75">75</a></td><td class="count">31</td><td class="code"><code>    }</code></td></tr>
+<tr id="L76" class="plain"><td class="number"><a href="#L76">76</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L77" class="covered"><td class="number"><a href="#L77">77</a></td><td class="count">62</td><td class="code"><code>    private static func optionalColumnValues(_ optionalColumns: [MetricColumn]) -&gt; [TemplateValue] {</code></td></tr>
+<tr id="L78" class="covered"><td class="number"><a href="#L78">78</a></td><td class="count">62</td><td class="code"><code>        optionalColumns.map {</code></td></tr>
+<tr id="L79" class="covered"><td class="number"><a href="#L79">79</a></td><td class="count">14</td><td class="code"><code>            [&quot;name&quot;: .string($0.rawValue), &quot;label&quot;: .string($0.label)]</code></td></tr>
+<tr id="L80" class="covered"><td class="number"><a href="#L80">80</a></td><td class="count">14</td><td class="code"><code>        }</code></td></tr>
+<tr id="L81" class="covered"><td class="number"><a href="#L81">81</a></td><td class="count">62</td><td class="code"><code>    }</code></td></tr>
+<tr id="L82" class="plain"><td class="number"><a href="#L82">82</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L83" class="plain"><td class="number"><a href="#L83">83</a></td><td class="count"></td><td class="code"><code>    /// Relative to the page, with the folder's name encoded so any name stays one link.</code></td></tr>
+<tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">98</td><td class="code"><code>    private static func reportLink(_ run: HistoryRun) -&gt; String {</code></td></tr>
+<tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">98</td><td class="code"><code>        let folder = run.folder.addingPercentEncoding(withAllowedCharacters: folderCharacters)</code></td></tr>
+<tr id="L86" class="partly"><td class="number"><a href="#L86">86</a></td><td class="count">98</td><td class="code"><code>        return &quot;\(folder ?? <span class="unrun">run.folder</span>)/\(IndexPage.sitePath)&quot;</code></td></tr>
+<tr id="L87" class="covered"><td class="number"><a href="#L87">87</a></td><td class="count">98</td><td class="code"><code>    }</code></td></tr>
+<tr id="L88" class="plain"><td class="number"><a href="#L88">88</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L89" class="plain"><td class="number"><a href="#L89">89</a></td><td class="count"></td><td class="code"><code>    /// Unreserved characters only: `#`, `?`, `%` and spaces in a name must not end the path.</code></td></tr>
+<tr id="L90" class="plain"><td class="number"><a href="#L90">90</a></td><td class="count"></td><td class="code"><code>    private static let folderCharacters = CharacterSet(</code></td></tr>
+<tr id="L91" class="plain"><td class="number"><a href="#L91">91</a></td><td class="count"></td><td class="code"><code>        charactersIn: &quot;abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~&quot;)</code></td></tr>
+<tr id="L92" class="plain"><td class="number"><a href="#L92">92</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L93" class="plain"><td class="number"><a href="#L93">93</a></td><td class="count"></td><td class="code"><code>    /// The optional metrics any run recorded, which the table and legend show.</code></td></tr>
+<tr id="L94" class="plain"><td class="number"><a href="#L94">94</a></td><td class="count"></td><td class="code"><code>    private enum MetricColumn: String {</code></td></tr>
+<tr id="L95" class="plain"><td class="number"><a href="#L95">95</a></td><td class="count"></td><td class="code"><code>        case regions</code></td></tr>
+<tr id="L96" class="plain"><td class="number"><a href="#L96">96</a></td><td class="count"></td><td class="code"><code>        case branches</code></td></tr>
+<tr id="L97" class="plain"><td class="number"><a href="#L97">97</a></td><td class="count"></td><td class="code"><code>        case conditions</code></td></tr>
+<tr id="L98" class="plain"><td class="number"><a href="#L98">98</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L99" class="covered"><td class="number"><a href="#L99">99</a></td><td class="count">14</td><td class="code"><code>        var label: String {</code></td></tr>
+<tr id="L100" class="covered"><td class="number"><a href="#L100">100</a></td><td class="count">14</td><td class="code"><code>            switch self {</code></td></tr>
+<tr id="L101" class="covered"><td class="number"><a href="#L101">101</a></td><td class="count">14</td><td class="code"><code>            case .regions: &quot;Regions&quot;</code></td></tr>
+<tr id="L102" class="covered"><td class="number"><a href="#L102">102</a></td><td class="count">14</td><td class="code"><code>            case .branches: &quot;Branches&quot;</code></td></tr>
+<tr id="L103" class="covered"><td class="number"><a href="#L103">103</a></td><td class="count">14</td><td class="code"><code>            case .conditions: &quot;Conditions&quot;</code></td></tr>
+<tr id="L104" class="covered"><td class="number"><a href="#L104">104</a></td><td class="count">14</td><td class="code"><code>            }</code></td></tr>
+<tr id="L105" class="covered"><td class="number"><a href="#L105">105</a></td><td class="count">14</td><td class="code"><code>        }</code></td></tr>
+<tr id="L106" class="plain"><td class="number"><a href="#L106">106</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L107" class="covered"><td class="number"><a href="#L107">107</a></td><td class="count">211</td><td class="code"><code>        func value(in totals: RunTotals) -&gt; RunTotals.Lines? {</code></td></tr>
+<tr id="L108" class="covered"><td class="number"><a href="#L108">108</a></td><td class="count">211</td><td class="code"><code>            switch self {</code></td></tr>
+<tr id="L109" class="covered"><td class="number"><a href="#L109">109</a></td><td class="count">211</td><td class="code"><code>            case .regions: totals.regions</code></td></tr>
+<tr id="L110" class="covered"><td class="number"><a href="#L110">110</a></td><td class="count">211</td><td class="code"><code>            case .branches: totals.branches</code></td></tr>
+<tr id="L111" class="covered"><td class="number"><a href="#L111">111</a></td><td class="count">211</td><td class="code"><code>            case .conditions: totals.conditions</code></td></tr>
+<tr id="L112" class="covered"><td class="number"><a href="#L112">112</a></td><td class="count">211</td><td class="code"><code>            }</code></td></tr>
+<tr id="L113" class="covered"><td class="number"><a href="#L113">113</a></td><td class="count">211</td><td class="code"><code>        }</code></td></tr>
+<tr id="L114" class="plain"><td class="number"><a href="#L114">114</a></td><td class="count"></td><td class="code"><code>    }</code></td></tr>
+<tr id="L115" class="plain"><td class="number"><a href="#L115">115</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L116" class="covered"><td class="number"><a href="#L116">116</a></td><td class="count">31</td><td class="code"><code>    private var recordedOptionalColumns: [MetricColumn] {</code></td></tr>
+<tr id="L117" class="covered"><td class="number"><a href="#L117">117</a></td><td class="count">31</td><td class="code"><code>        let candidates: [MetricColumn] = [.regions, .branches, .conditions]</code></td></tr>
+<tr id="L118" class="covered"><td class="number"><a href="#L118">118</a></td><td class="count">93</td><td class="code"><code>        return candidates.filter { column in</code></td></tr>
+<tr id="L119" class="covered"><td class="number"><a href="#L119">119</a></td><td class="count">198</td><td class="code"><code>            newestFirst.contains { column.value(in: $0.totals) != nil }</code></td></tr>
+<tr id="L120" class="covered"><td class="number"><a href="#L120">120</a></td><td class="count">93</td><td class="code"><code>        }</code></td></tr>
+<tr id="L121" class="covered"><td class="number"><a href="#L121">121</a></td><td class="count">31</td><td class="code"><code>    }</code></td></tr>
+<tr id="L122" class="plain"><td class="number"><a href="#L122">122</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L123" class="covered"><td class="number"><a href="#L123">123</a></td><td class="count">31</td><td class="code"><code>    private func rowValues(optionalColumns: [MetricColumn]) -&gt; [TemplateValue] {</code></td></tr>
+<tr id="L124" class="covered"><td class="number"><a href="#L124">124</a></td><td class="count">67</td><td class="code"><code>        newestFirst.enumerated().map { index, run in</code></td></tr>
+<tr id="L125" class="covered"><td class="number"><a href="#L125">125</a></td><td class="count">67</td><td class="code"><code>            let previous = newestFirst.dropFirst(index + 1).first { $0.totals.unavailable == nil }</code></td></tr>
+<tr id="L126" class="covered"><td class="number"><a href="#L126">126</a></td><td class="count">67</td><td class="code"><code>            return rowValue(run, previous: previous?.totals, optionalColumns: optionalColumns)</code></td></tr>
+<tr id="L127" class="covered"><td class="number"><a href="#L127">127</a></td><td class="count">67</td><td class="code"><code>        }</code></td></tr>
+<tr id="L128" class="covered"><td class="number"><a href="#L128">128</a></td><td class="count">31</td><td class="code"><code>    }</code></td></tr>
+<tr id="L129" class="plain"><td class="number"><a href="#L129">129</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L130" class="plain"><td class="number"><a href="#L130">130</a></td><td class="count"></td><td class="code"><code>    private func rowValue(</code></td></tr>
+<tr id="L131" class="plain"><td class="number"><a href="#L131">131</a></td><td class="count"></td><td class="code"><code>        _ run: HistoryRun, previous: RunTotals?, optionalColumns: [MetricColumn]</code></td></tr>
+<tr id="L132" class="covered"><td class="number"><a href="#L132">132</a></td><td class="count">67</td><td class="code"><code>    ) -&gt; TemplateValue {</code></td></tr>
+<tr id="L133" class="covered"><td class="number"><a href="#L133">133</a></td><td class="count">67</td><td class="code"><code>        let totals = run.totals</code></td></tr>
+<tr id="L134" class="covered"><td class="number"><a href="#L134">134</a></td><td class="count">67</td><td class="code"><code>        let optionalMetrics = optionalColumns.map { column in</code></td></tr>
+<tr id="L135" class="partly"><td class="number"><a href="#L135">135</a></td><td class="count">10</td><td class="code"><code>            let count = totals.unavailable == nil ? column.value(in: totals) : <span class="unrun">nil</span></code></td></tr>
+<tr id="L136" class="covered"><td class="number"><a href="#L136">136</a></td><td class="count">10</td><td class="code"><code>            let before = previous.flatMap { column.value(in: $0) }</code></td></tr>
+<tr id="L137" class="covered"><td class="number"><a href="#L137">137</a></td><td class="count">10</td><td class="code"><code>            return TemplateValue.object([</code></td></tr>
+<tr id="L138" class="covered"><td class="number"><a href="#L138">138</a></td><td class="count">10</td><td class="code"><code>                &quot;name&quot;: .string(column.rawValue),</code></td></tr>
+<tr id="L139" class="covered"><td class="number"><a href="#L139">139</a></td><td class="count">10</td><td class="code"><code>                &quot;metric&quot;: Self.metricValue(count, before: before),</code></td></tr>
+<tr id="L140" class="covered"><td class="number"><a href="#L140">140</a></td><td class="count">10</td><td class="code"><code>            ])</code></td></tr>
+<tr id="L141" class="covered"><td class="number"><a href="#L141">141</a></td><td class="count">10</td><td class="code"><code>        }</code></td></tr>
+<tr id="L142" class="covered"><td class="number"><a href="#L142">142</a></td><td class="count">67</td><td class="code"><code>        let iso = totals.date.formatted(.iso8601)</code></td></tr>
+<tr id="L143" class="covered"><td class="number"><a href="#L143">143</a></td><td class="count">67</td><td class="code"><code>        let shown = iso.prefix(Self.shownDateLength).replacingOccurrences(of: &quot;T&quot;, with: &quot; &quot;)</code></td></tr>
+<tr id="L144" class="covered"><td class="number"><a href="#L144">144</a></td><td class="count">67</td><td class="code"><code>        var fields: [String: TemplateValue] = [</code></td></tr>
+<tr id="L145" class="covered"><td class="number"><a href="#L145">145</a></td><td class="count">67</td><td class="code"><code>            &quot;reportLink&quot;: .string(Self.reportLink(run)),</code></td></tr>
+<tr id="L146" class="covered"><td class="number"><a href="#L146">146</a></td><td class="count">67</td><td class="code"><code>            &quot;folder&quot;: .string(run.folder),</code></td></tr>
+<tr id="L147" class="covered"><td class="number"><a href="#L147">147</a></td><td class="count">67</td><td class="code"><code>            &quot;subject&quot;: .string(totals.subject ?? &quot;&quot;),</code></td></tr>
+<tr id="L148" class="covered"><td class="number"><a href="#L148">148</a></td><td class="count">67</td><td class="code"><code>            &quot;optionalMetrics&quot;: .array(optionalMetrics),</code></td></tr>
+<tr id="L149" class="covered"><td class="number"><a href="#L149">149</a></td><td class="count">67</td><td class="code"><code>            &quot;dateISO&quot;: .string(iso),</code></td></tr>
+<tr id="L150" class="covered"><td class="number"><a href="#L150">150</a></td><td class="count">67</td><td class="code"><code>            &quot;dateShown&quot;: .string(shown),</code></td></tr>
+<tr id="L151" class="covered"><td class="number"><a href="#L151">151</a></td><td class="count">67</td><td class="code"><code>        ]</code></td></tr>
+<tr id="L152" class="covered"><td class="number"><a href="#L152">152</a></td><td class="count">67</td><td class="code"><code>        if let reason = totals.unavailable {</code></td></tr>
+<tr id="L153" class="covered"><td class="number"><a href="#L153">153</a></td><td class="count">3</td><td class="code"><code>            fields[&quot;unavailableReason&quot;] = .string(reason)</code></td></tr>
+<tr id="L154" class="covered"><td class="number"><a href="#L154">154</a></td><td class="count">64</td><td class="code"><code>        } else {</code></td></tr>
+<tr id="L155" class="covered"><td class="number"><a href="#L155">155</a></td><td class="count">64</td><td class="code"><code>            fields[&quot;lines&quot;] = Self.metricValue(totals.lines, before: previous?.lines)</code></td></tr>
+<tr id="L156" class="covered"><td class="number"><a href="#L156">156</a></td><td class="count">64</td><td class="code"><code>        }</code></td></tr>
+<tr id="L157" class="covered"><td class="number"><a href="#L157">157</a></td><td class="count">67</td><td class="code"><code>        return .object(fields)</code></td></tr>
+<tr id="L158" class="covered"><td class="number"><a href="#L158">158</a></td><td class="count">67</td><td class="code"><code>    }</code></td></tr>
+<tr id="L159" class="plain"><td class="number"><a href="#L159">159</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L160" class="plain"><td class="number"><a href="#L160">160</a></td><td class="count"></td><td class="code"><code>    private static func metricValue(</code></td></tr>
+<tr id="L161" class="plain"><td class="number"><a href="#L161">161</a></td><td class="count"></td><td class="code"><code>        _ count: RunTotals.Lines?, before: RunTotals.Lines?</code></td></tr>
+<tr id="L162" class="covered"><td class="number"><a href="#L162">162</a></td><td class="count">74</td><td class="code"><code>    ) -&gt; TemplateValue {</code></td></tr>
+<tr id="L163" class="covered"><td class="number"><a href="#L163">163</a></td><td class="count">74</td><td class="code"><code>        guard let count else { return .bool(false) }</code></td></tr>
+<tr id="L164" class="covered"><td class="number"><a href="#L164">164</a></td><td class="count">72</td><td class="code"><code>        let summary = LineSummary(count: count.total, covered: count.covered)</code></td></tr>
+<tr id="L165" class="covered"><td class="number"><a href="#L165">165</a></td><td class="count">72</td><td class="code"><code>        var fields: [String: TemplateValue] = [</code></td></tr>
+<tr id="L166" class="covered"><td class="number"><a href="#L166">166</a></td><td class="count">72</td><td class="code"><code>            &quot;percentTier&quot;: .string(summary.tier.rawValue),</code></td></tr>
+<tr id="L167" class="covered"><td class="number"><a href="#L167">167</a></td><td class="count">72</td><td class="code"><code>            &quot;percentText&quot;: .string(summary.percentText),</code></td></tr>
+<tr id="L168" class="covered"><td class="number"><a href="#L168">168</a></td><td class="count">72</td><td class="code"><code>        ]</code></td></tr>
+<tr id="L169" class="covered"><td class="number"><a href="#L169">169</a></td><td class="count">72</td><td class="code"><code>        if let before {</code></td></tr>
+<tr id="L170" class="covered"><td class="number"><a href="#L170">170</a></td><td class="count">35</td><td class="code"><code>            let previous = LineSummary(count: before.total, covered: before.covered)</code></td></tr>
+<tr id="L171" class="covered"><td class="number"><a href="#L171">171</a></td><td class="count">35</td><td class="code"><code>            let change = CoverageChange.points(summary.percent - previous.percent)</code></td></tr>
+<tr id="L172" class="covered"><td class="number"><a href="#L172">172</a></td><td class="count">35</td><td class="code"><code>            fields[&quot;change&quot;] = .object([</code></td></tr>
+<tr id="L173" class="covered"><td class="number"><a href="#L173">173</a></td><td class="count">35</td><td class="code"><code>                &quot;styleName&quot;: .string(change.styleName),</code></td></tr>
+<tr id="L174" class="covered"><td class="number"><a href="#L174">174</a></td><td class="count">35</td><td class="code"><code>                &quot;text&quot;: .string(change.text),</code></td></tr>
+<tr id="L175" class="covered"><td class="number"><a href="#L175">175</a></td><td class="count">35</td><td class="code"><code>            ])</code></td></tr>
+<tr id="L176" class="covered"><td class="number"><a href="#L176">176</a></td><td class="count">35</td><td class="code"><code>        }</code></td></tr>
+<tr id="L177" class="covered"><td class="number"><a href="#L177">177</a></td><td class="count">72</td><td class="code"><code>        return .object(fields)</code></td></tr>
+<tr id="L178" class="covered"><td class="number"><a href="#L178">178</a></td><td class="count">74</td><td class="code"><code>    }</code></td></tr>
+<tr id="L179" class="plain"><td class="number"><a href="#L179">179</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L180" class="plain"><td class="number"><a href="#L180">180</a></td><td class="count"></td><td class="code"><code>    /// `2026-12-01T08:30`: up to the minute.</code></td></tr>
+<tr id="L181" class="plain"><td class="number"><a href="#L181">181</a></td><td class="count"></td><td class="code"><code>    private static let shownDateLength = 16</code></td></tr>
+<tr id="L182" class="plain"><td class="number"><a href="#L182">182</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 </tbody>
 </table>
 </main>
-<nav class="minimap" aria-label="Missed lines"><a class="mark missed" href="#L40" style="top: 20.31%; height: 0.52%"></a><a class="mark partly" href="#L106" style="top: 54.69%; height: 0.52%"></a><a class="mark partly" href="#L143" style="top: 73.96%; height: 0.52%"></a><a class="mark partly" href="#L147" style="top: 76.04%; height: 0.52%"></a><a class="mark partly" href="#L151" style="top: 78.12%; height: 0.52%"></a></nav>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<link rel="stylesheet" href="">
+</head>
+<body class="">
+<header class="page-header">
+
+</header>
+<main>
+<nav class="minimap" aria-label="Missed lines"><a class="mark missed" href="#L40" style="top: 21.43%; height: 0.55%"></a><a class="mark partly" href="#L86" style="top: 46.70%; height: 0.55%"></a><a class="mark partly" href="#L135" style="top: 73.63%; height: 0.55%"></a></nav>
+</main>
+</body>
+</html>
+
 <script>(() => {
   const header = document.querySelector(".page-header");
   const measureHeader = () =>

@@ -1,6 +1,6 @@
 # Plan: move HTML, CSS and JS out of Swift into templates and static assets
 
-Status: approved. Priority P2. Commits are sequential, each reviewed on its own.
+Status: done. Priority P2. Commits are sequential, each reviewed on its own.
 
 ## Context
 
@@ -200,7 +200,7 @@ Sources/CovaneCore/
   as needed to avoid repeating module and file row markup).
 - [x] 8. Migrate `CoverageTrend` SVG and HTML plot wrapper to `sparkline.mustache` and
   `trend-chart.mustache`, keeping geometry and axis math in Swift.
-- [ ] 9. Update `docs/DESIGN.md` (D1, D3), mark this plan done, regenerate samples with
+- [x] 9. Update `docs/DESIGN.md` (D1, D3), mark this plan done, regenerate samples with
   `docs/plans/report-design/generate-samples.sh` and run `verify-samples.py`.
 
 ## Verification

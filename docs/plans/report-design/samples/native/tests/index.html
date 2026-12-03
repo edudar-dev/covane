@@ -52,12 +52,18 @@ Report could not be built</title></path></g></svg></div></div></div><script type
   }
 })();</script>
 <script>(() => {
+  // Long enough that a pointer crossing the chart shows nothing, well short of the
+  // second or so browsers wait.
+  const delayMilliseconds = 300;
+  // Between the tooltip and its dot, and the window's edges.
+  const gapPixels = 10;
+
   const chart = document.querySelector(".history-chart");
   const tooltip = document.createElement("div");
   tooltip.className = "trend-tooltip";
   tooltip.hidden = true;
   document.body.append(tooltip);
-  const gap = 10;
+  const gap = gapPixels;
   let pending;
   const hide = () => {
     clearTimeout(pending);
@@ -85,7 +91,7 @@ Report could not be built</title></path></g></svg></div></div></div><script type
     dot.setAttribute("role", "img");
     dot.setAttribute("aria-label", text);
     dot.addEventListener("pointerenter", () => {
-      pending = setTimeout(show, 300, dot, text);
+      pending = setTimeout(show, delayMilliseconds, dot, text);
     });
     dot.addEventListener("pointerleave", hide);
   }

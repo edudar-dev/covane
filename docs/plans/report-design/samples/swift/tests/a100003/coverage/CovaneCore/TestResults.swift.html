@@ -24,7 +24,7 @@
 <tr id="L6" class="plain"><td class="number"><a href="#L6">6</a></td><td class="count"></td><td class="code"><code>    public struct Group: Sendable, Equatable {</code></td></tr>
 <tr id="L7" class="plain"><td class="number"><a href="#L7">7</a></td><td class="count"></td><td class="code"><code>        public let label: String?</code></td></tr>
 <tr id="L8" class="plain"><td class="number"><a href="#L8">8</a></td><td class="count"></td><td class="code"><code>        public let cases: [TestCase]</code></td></tr>
-<tr id="L9" class="covered"><td class="number"><a href="#L9">9</a></td><td class="count">41</td><td class="code"><code>        public var counts: TestCounts { TestResults(cases: cases).counts }</code></td></tr>
+<tr id="L9" class="covered"><td class="number"><a href="#L9">9</a></td><td class="count">45</td><td class="code"><code>        public var counts: TestCounts { TestResults(cases: cases).counts }</code></td></tr>
 <tr id="L10" class="plain"><td class="number"><a href="#L10">10</a></td><td class="count"></td><td class="code"><code>    }</code></td></tr>
 <tr id="L11" class="plain"><td class="number"><a href="#L11">11</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L12" class="plain"><td class="number"><a href="#L12">12</a></td><td class="count"></td><td class="code"><code>    /// Groups in first-seen order; unlabelled files share the nil-labelled group.</code></td></tr>
@@ -38,12 +38,12 @@
 <tr id="L20" class="plain"><td class="number"><a href="#L20">20</a></td><td class="count"></td><td class="code"><code>        public let seconds: Double?</code></td></tr>
 <tr id="L21" class="plain"><td class="number"><a href="#L21">21</a></td><td class="count"></td><td class="code"><code>        public let outcome: Outcome</code></td></tr>
 <tr id="L22" class="plain"><td class="number"><a href="#L22">22</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">83</td><td class="code"><code>        public init(suite: String, name: String, seconds: Double?, outcome: Outcome) {</code></td></tr>
-<tr id="L24" class="covered"><td class="number"><a href="#L24">24</a></td><td class="count">83</td><td class="code"><code>            self.suite = suite</code></td></tr>
-<tr id="L25" class="covered"><td class="number"><a href="#L25">25</a></td><td class="count">83</td><td class="code"><code>            self.name = name</code></td></tr>
-<tr id="L26" class="covered"><td class="number"><a href="#L26">26</a></td><td class="count">83</td><td class="code"><code>            self.seconds = seconds</code></td></tr>
-<tr id="L27" class="covered"><td class="number"><a href="#L27">27</a></td><td class="count">83</td><td class="code"><code>            self.outcome = outcome</code></td></tr>
-<tr id="L28" class="covered"><td class="number"><a href="#L28">28</a></td><td class="count">83</td><td class="code"><code>        }</code></td></tr>
+<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">84</td><td class="code"><code>        public init(suite: String, name: String, seconds: Double?, outcome: Outcome) {</code></td></tr>
+<tr id="L24" class="covered"><td class="number"><a href="#L24">24</a></td><td class="count">84</td><td class="code"><code>            self.suite = suite</code></td></tr>
+<tr id="L25" class="covered"><td class="number"><a href="#L25">25</a></td><td class="count">84</td><td class="code"><code>            self.name = name</code></td></tr>
+<tr id="L26" class="covered"><td class="number"><a href="#L26">26</a></td><td class="count">84</td><td class="code"><code>            self.seconds = seconds</code></td></tr>
+<tr id="L27" class="covered"><td class="number"><a href="#L27">27</a></td><td class="count">84</td><td class="code"><code>            self.outcome = outcome</code></td></tr>
+<tr id="L28" class="covered"><td class="number"><a href="#L28">28</a></td><td class="count">84</td><td class="code"><code>        }</code></td></tr>
 <tr id="L29" class="plain"><td class="number"><a href="#L29">29</a></td><td class="count"></td><td class="code"><code>    }</code></td></tr>
 <tr id="L30" class="plain"><td class="number"><a href="#L30">30</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L31" class="plain"><td class="number"><a href="#L31">31</a></td><td class="count"></td><td class="code"><code>    public enum Outcome: Sendable, Equatable {</code></td></tr>
@@ -75,10 +75,10 @@
 <tr id="L57" class="covered"><td class="number"><a href="#L57">57</a></td><td class="count">32</td><td class="code"><code>        groups = [Group(label: label, cases: reader.cases)]</code></td></tr>
 <tr id="L58" class="covered"><td class="number"><a href="#L58">58</a></td><td class="count">32</td><td class="code"><code>    }</code></td></tr>
 <tr id="L59" class="plain"><td class="number"><a href="#L59">59</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L60" class="covered"><td class="number"><a href="#L60">60</a></td><td class="count">55</td><td class="code"><code>    public init(cases: [TestCase]) {</code></td></tr>
-<tr id="L61" class="covered"><td class="number"><a href="#L61">61</a></td><td class="count">55</td><td class="code"><code>        self.cases = cases</code></td></tr>
-<tr id="L62" class="covered"><td class="number"><a href="#L62">62</a></td><td class="count">55</td><td class="code"><code>        groups = [Group(label: nil, cases: cases)]</code></td></tr>
-<tr id="L63" class="covered"><td class="number"><a href="#L63">63</a></td><td class="count">55</td><td class="code"><code>    }</code></td></tr>
+<tr id="L60" class="covered"><td class="number"><a href="#L60">60</a></td><td class="count">63</td><td class="code"><code>    public init(cases: [TestCase]) {</code></td></tr>
+<tr id="L61" class="covered"><td class="number"><a href="#L61">61</a></td><td class="count">63</td><td class="code"><code>        self.cases = cases</code></td></tr>
+<tr id="L62" class="covered"><td class="number"><a href="#L62">62</a></td><td class="count">63</td><td class="code"><code>        groups = [Group(label: nil, cases: cases)]</code></td></tr>
+<tr id="L63" class="covered"><td class="number"><a href="#L63">63</a></td><td class="count">63</td><td class="code"><code>    }</code></td></tr>
 <tr id="L64" class="plain"><td class="number"><a href="#L64">64</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L65" class="plain"><td class="number"><a href="#L65">65</a></td><td class="count"></td><td class="code"><code>    /// The cases of several runs, such as the XCTest and Swift Testing files of one</code></td></tr>
 <tr id="L66" class="plain"><td class="number"><a href="#L66">66</a></td><td class="count"></td><td class="code"><code>    /// `swift test`, in the order given.</code></td></tr>
@@ -95,18 +95,18 @@
 <tr id="L77" class="covered"><td class="number"><a href="#L77">77</a></td><td class="count">14</td><td class="code"><code>        groups = merged</code></td></tr>
 <tr id="L78" class="covered"><td class="number"><a href="#L78">78</a></td><td class="count">14</td><td class="code"><code>    }</code></td></tr>
 <tr id="L79" class="plain"><td class="number"><a href="#L79">79</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L80" class="covered"><td class="number"><a href="#L80">80</a></td><td class="count">82</td><td class="code"><code>    public var counts: TestCounts {</code></td></tr>
-<tr id="L81" class="covered"><td class="number"><a href="#L81">81</a></td><td class="count">82</td><td class="code"><code>        var failed = 0</code></td></tr>
-<tr id="L82" class="covered"><td class="number"><a href="#L82">82</a></td><td class="count">82</td><td class="code"><code>        var skipped = 0</code></td></tr>
-<tr id="L83" class="covered"><td class="number"><a href="#L83">83</a></td><td class="count">112</td><td class="code"><code>        for testCase in cases {</code></td></tr>
-<tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">112</td><td class="code"><code>            switch testCase.outcome {</code></td></tr>
-<tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">112</td><td class="code"><code>            case .passed: break</code></td></tr>
-<tr id="L86" class="covered"><td class="number"><a href="#L86">86</a></td><td class="count">112</td><td class="code"><code>            case .failed: failed += 1</code></td></tr>
-<tr id="L87" class="covered"><td class="number"><a href="#L87">87</a></td><td class="count">112</td><td class="code"><code>            case .skipped: skipped += 1</code></td></tr>
-<tr id="L88" class="covered"><td class="number"><a href="#L88">88</a></td><td class="count">112</td><td class="code"><code>            }</code></td></tr>
-<tr id="L89" class="covered"><td class="number"><a href="#L89">89</a></td><td class="count">112</td><td class="code"><code>        }</code></td></tr>
-<tr id="L90" class="covered"><td class="number"><a href="#L90">90</a></td><td class="count">82</td><td class="code"><code>        return TestCounts(total: cases.count, failed: failed, skipped: skipped)</code></td></tr>
-<tr id="L91" class="covered"><td class="number"><a href="#L91">91</a></td><td class="count">82</td><td class="code"><code>    }</code></td></tr>
+<tr id="L80" class="covered"><td class="number"><a href="#L80">80</a></td><td class="count">90</td><td class="code"><code>    public var counts: TestCounts {</code></td></tr>
+<tr id="L81" class="covered"><td class="number"><a href="#L81">81</a></td><td class="count">90</td><td class="code"><code>        var failed = 0</code></td></tr>
+<tr id="L82" class="covered"><td class="number"><a href="#L82">82</a></td><td class="count">90</td><td class="code"><code>        var skipped = 0</code></td></tr>
+<tr id="L83" class="covered"><td class="number"><a href="#L83">83</a></td><td class="count">116</td><td class="code"><code>        for testCase in cases {</code></td></tr>
+<tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">116</td><td class="code"><code>            switch testCase.outcome {</code></td></tr>
+<tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">116</td><td class="code"><code>            case .passed: break</code></td></tr>
+<tr id="L86" class="covered"><td class="number"><a href="#L86">86</a></td><td class="count">116</td><td class="code"><code>            case .failed: failed += 1</code></td></tr>
+<tr id="L87" class="covered"><td class="number"><a href="#L87">87</a></td><td class="count">116</td><td class="code"><code>            case .skipped: skipped += 1</code></td></tr>
+<tr id="L88" class="covered"><td class="number"><a href="#L88">88</a></td><td class="count">116</td><td class="code"><code>            }</code></td></tr>
+<tr id="L89" class="covered"><td class="number"><a href="#L89">89</a></td><td class="count">116</td><td class="code"><code>        }</code></td></tr>
+<tr id="L90" class="covered"><td class="number"><a href="#L90">90</a></td><td class="count">90</td><td class="code"><code>        return TestCounts(total: cases.count, failed: failed, skipped: skipped)</code></td></tr>
+<tr id="L91" class="covered"><td class="number"><a href="#L91">91</a></td><td class="count">90</td><td class="code"><code>    }</code></td></tr>
 <tr id="L92" class="plain"><td class="number"><a href="#L92">92</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 <tr id="L93" class="plain"><td class="number"><a href="#L93">93</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L94" class="plain"><td class="number"><a href="#L94">94</a></td><td class="count"></td><td class="code"><code>public enum TestResultsError: Error, Equatable {</code></td></tr>
@@ -180,11 +180,11 @@
 <tr id="L162" class="covered"><td class="number"><a href="#L162">162</a></td><td class="count">28</td><td class="code"><code>            openFailure = nil</code></td></tr>
 <tr id="L163" class="covered"><td class="number"><a href="#L163">163</a></td><td class="count">146</td><td class="code"><code>        case &quot;testcase&quot;:</code></td></tr>
 <tr id="L164" class="covered"><td class="number"><a href="#L164">164</a></td><td class="count">68</td><td class="code"><code>            if let testCase = openCase {</code></td></tr>
-<tr id="L165" class="covered"><td class="number"><a href="#L165">165</a></td><td class="count">68</td><td class="code"><code>                cases.append(</code></td></tr>
-<tr id="L166" class="covered"><td class="number"><a href="#L166">166</a></td><td class="count">68</td><td class="code"><code>                    TestResults.TestCase(</code></td></tr>
-<tr id="L167" class="covered"><td class="number"><a href="#L167">167</a></td><td class="count">68</td><td class="code"><code>                        suite: testCase.suite, name: testCase.name, seconds: testCase.seconds,</code></td></tr>
-<tr id="L168" class="covered"><td class="number"><a href="#L168">168</a></td><td class="count">68</td><td class="code"><code>                        outcome: outcome))</code></td></tr>
-<tr id="L169" class="covered"><td class="number"><a href="#L169">169</a></td><td class="count">68</td><td class="code"><code>            }</code></td></tr>
+<tr id="L165" class="covered"><td class="number"><a href="#L165">165</a></td><td class="count">67</td><td class="code"><code>                cases.append(</code></td></tr>
+<tr id="L166" class="covered"><td class="number"><a href="#L166">166</a></td><td class="count">67</td><td class="code"><code>                    TestResults.TestCase(</code></td></tr>
+<tr id="L167" class="covered"><td class="number"><a href="#L167">167</a></td><td class="count">67</td><td class="code"><code>                        suite: testCase.suite, name: testCase.name, seconds: testCase.seconds,</code></td></tr>
+<tr id="L168" class="covered"><td class="number"><a href="#L168">168</a></td><td class="count">67</td><td class="code"><code>                        outcome: outcome))</code></td></tr>
+<tr id="L169" class="covered"><td class="number"><a href="#L169">169</a></td><td class="count">67</td><td class="code"><code>            }</code></td></tr>
 <tr id="L170" class="covered"><td class="number"><a href="#L170">170</a></td><td class="count">68</td><td class="code"><code>            openCase = nil</code></td></tr>
 <tr id="L171" class="covered"><td class="number"><a href="#L171">171</a></td><td class="count">146</td><td class="code"><code>        default:</code></td></tr>
 <tr id="L172" class="covered"><td class="number"><a href="#L172">172</a></td><td class="count">18</td><td class="code"><code>            break</code></td></tr>
@@ -194,7 +194,24 @@
 </tbody>
 </table>
 </main>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<link rel="stylesheet" href="">
+</head>
+<body class="">
+<header class="page-header">
+
+</header>
+<main>
 <nav class="minimap" aria-label="Missed lines"><a class="mark partly" href="#L130" style="top: 73.71%; height: 1.14%"></a><a class="mark partly" href="#L139" style="top: 78.86%; height: 0.57%"></a></nav>
+</main>
+</body>
+</html>
+
 <script>(() => {
   const header = document.querySelector(".page-header");
   const measureHeader = () =>

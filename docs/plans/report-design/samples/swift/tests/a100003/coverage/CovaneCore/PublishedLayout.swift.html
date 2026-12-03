@@ -11,7 +11,7 @@
 <div class="site-heading"><h1 class="site-title">Covane samples</h1><span class="run">a100003 · Current package coverage</span></div>
 <nav class="tabs" aria-label="Report"><a href="../../index.html" aria-current="page">Coverage</a><a href="../../tests.html">Tests</a><a href="../../../index.html">History</a></nav>
 <p class="path">CovaneCore/PublishedLayout.swift</p>
-<p class="totals"><span class="percent high">100.0%</span> 41 of 41 lines · 0 missed · 0 partly covered · <span class="percent high">100.0%</span> 24 of 24 regions · 0 missed</p>
+<p class="totals"><span class="percent high">100.0%</span> 40 of 40 lines · 0 missed · 0 partly covered · <span class="percent high">100.0%</span> 24 of 24 regions · 0 missed</p>
 </header>
 <main>
 <table class="source">
@@ -33,13 +33,13 @@
 <tr id="L15" class="plain"><td class="number"><a href="#L15">15</a></td><td class="count"></td><td class="code"><code>    /// - Throws: `PublishError.notACommit` unless the text starts with at least</code></td></tr>
 <tr id="L16" class="plain"><td class="number"><a href="#L16">16</a></td><td class="count"></td><td class="code"><code>    ///   `shortCommitLength` hexadecimal digits, so a name can never point outside the</code></td></tr>
 <tr id="L17" class="plain"><td class="number"><a href="#L17">17</a></td><td class="count"></td><td class="code"><code>    ///   runs folder.</code></td></tr>
-<tr id="L18" class="covered"><td class="number"><a href="#L18">18</a></td><td class="count">6</td><td class="code"><code>    public static func runFolder(forCommit commit: String) throws -&gt; String {</code></td></tr>
-<tr id="L19" class="covered"><td class="number"><a href="#L19">19</a></td><td class="count">6</td><td class="code"><code>        let name = commit.prefix(shortCommitLength)</code></td></tr>
-<tr id="L20" class="covered"><td class="number"><a href="#L20">20</a></td><td class="count">16</td><td class="code"><code>        guard name.count == shortCommitLength, name.allSatisfy(\.isHexDigit) else {</code></td></tr>
+<tr id="L18" class="covered"><td class="number"><a href="#L18">18</a></td><td class="count">10</td><td class="code"><code>    public static func runFolder(forCommit commit: String) throws -&gt; String {</code></td></tr>
+<tr id="L19" class="covered"><td class="number"><a href="#L19">19</a></td><td class="count">10</td><td class="code"><code>        let name = commit.prefix(shortCommitLength)</code></td></tr>
+<tr id="L20" class="covered"><td class="number"><a href="#L20">20</a></td><td class="count">44</td><td class="code"><code>        guard name.count == shortCommitLength, name.allSatisfy(\.isHexDigit) else {</code></td></tr>
 <tr id="L21" class="covered"><td class="number"><a href="#L21">21</a></td><td class="count">4</td><td class="code"><code>            throw PublishError.notACommit(commit)</code></td></tr>
-<tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">4</td><td class="code"><code>        }</code></td></tr>
-<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">2</td><td class="code"><code>        return String(name)</code></td></tr>
-<tr id="L24" class="covered"><td class="number"><a href="#L24">24</a></td><td class="count">6</td><td class="code"><code>    }</code></td></tr>
+<tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">6</td><td class="code"><code>        }</code></td></tr>
+<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">6</td><td class="code"><code>        return String(name)</code></td></tr>
+<tr id="L24" class="covered"><td class="number"><a href="#L24">24</a></td><td class="count">10</td><td class="code"><code>    }</code></td></tr>
 <tr id="L25" class="plain"><td class="number"><a href="#L25">25</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L26" class="plain"><td class="number"><a href="#L26">26</a></td><td class="count"></td><td class="code"><code>    /// The run folders to remove so that `limit` runs stay: the one just published, whatever</code></td></tr>
 <tr id="L27" class="plain"><td class="number"><a href="#L27">27</a></td><td class="count"></td><td class="code"><code>    /// its date, and the newest of the others by date. Runs without coverage count like any</code></td></tr>
@@ -97,20 +97,18 @@
 <tr id="L79" class="covered"><td class="number"><a href="#L79">79</a></td><td class="count">2</td><td class="code"><code>    }</code></td></tr>
 <tr id="L80" class="plain"><td class="number"><a href="#L80">80</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L81" class="covered"><td class="number"><a href="#L81">81</a></td><td class="count">2</td><td class="code"><code>    public var html: String {</code></td></tr>
-<tr id="L82" class="covered"><td class="number"><a href="#L82">82</a></td><td class="count">2</td><td class="code"><code>        &quot;&quot;&quot;</code></td></tr>
-<tr id="L83" class="covered"><td class="number"><a href="#L83">83</a></td><td class="count">2</td><td class="code"><code>        &lt;!doctype html&gt;</code></td></tr>
-<tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">2</td><td class="code"><code>        &lt;meta charset=&quot;utf-8&quot;&gt;</code></td></tr>
-<tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">2</td><td class="code"><code>        &lt;title&gt;\(escapingHTML(title))&lt;/title&gt;</code></td></tr>
-<tr id="L86" class="covered"><td class="number"><a href="#L86">86</a></td><td class="count">2</td><td class="code"><code>        &lt;meta http-equiv=&quot;refresh&quot; content=&quot;0; url=\(PublishedLayout.runsFolder)/\(escapingHTML(latestRunFolder))/index.html&quot;&gt;</code></td></tr>
-<tr id="L87" class="covered"><td class="number"><a href="#L87">87</a></td><td class="count">2</td><td class="code"><code>        &lt;a href=&quot;\(PublishedLayout.runsFolder)/\(escapingHTML(latestRunFolder))/index.html&quot;&gt;Test and coverage reports&lt;/a&gt;</code></td></tr>
-<tr id="L88" class="covered"><td class="number"><a href="#L88">88</a></td><td class="count">2</td><td class="code"><code></code></td></tr>
-<tr id="L89" class="covered"><td class="number"><a href="#L89">89</a></td><td class="count">2</td><td class="code"><code>        &quot;&quot;&quot;</code></td></tr>
-<tr id="L90" class="covered"><td class="number"><a href="#L90">90</a></td><td class="count">2</td><td class="code"><code>    }</code></td></tr>
-<tr id="L91" class="plain"><td class="number"><a href="#L91">91</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
+<tr id="L82" class="covered"><td class="number"><a href="#L82">82</a></td><td class="count">2</td><td class="code"><code>        TemplateRenderer.embedded.renderEmbedded(</code></td></tr>
+<tr id="L83" class="covered"><td class="number"><a href="#L83">83</a></td><td class="count">2</td><td class="code"><code>            &quot;root-redirect&quot;,</code></td></tr>
+<tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">2</td><td class="code"><code>            with: [</code></td></tr>
+<tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">2</td><td class="code"><code>                &quot;title&quot;: .string(title),</code></td></tr>
+<tr id="L86" class="covered"><td class="number"><a href="#L86">86</a></td><td class="count">2</td><td class="code"><code>                &quot;targetURL&quot;: .string(&quot;\(PublishedLayout.runsFolder)/\(latestRunFolder)/index.html&quot;),</code></td></tr>
+<tr id="L87" class="covered"><td class="number"><a href="#L87">87</a></td><td class="count">2</td><td class="code"><code>            ]</code></td></tr>
+<tr id="L88" class="covered"><td class="number"><a href="#L88">88</a></td><td class="count">2</td><td class="code"><code>        )</code></td></tr>
+<tr id="L89" class="covered"><td class="number"><a href="#L89">89</a></td><td class="count">2</td><td class="code"><code>    }</code></td></tr>
+<tr id="L90" class="plain"><td class="number"><a href="#L90">90</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 </tbody>
 </table>
 </main>
-
 <script>(() => {
   const header = document.querySelector(".page-header");
   const measureHeader = () =>

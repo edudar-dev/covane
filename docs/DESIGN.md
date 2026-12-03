@@ -12,10 +12,14 @@ look below.
 
 - `CovaneCore` holds the logic and works on values: it decodes the export, computes
   line states, and returns every page and the summary as strings. Reading sources is a
-  closure the caller passes in, so tests need no files.
+  closure the caller passes in, so tests need no files. Web assets
+  (`Sources/CovaneCore/Web/`) are embedded at build time by `EmbedWebAssetsPlugin`
+  (`EmbedWebAssets`), so `CovaneCore` does no runtime file I/O and releases stay a
+  single binary.
 - `covane` parses arguments, reads and writes files and runs the programs it needs
   (`git`, and `swift` and `llvm-cov` to make an export, D2), nothing else.
-- No dependencies beyond Foundation; argument parsing is hand-written.
+- No dependencies beyond Foundation; argument parsing is hand-written, and HTML pages
+  render through an in-repo Mustache-subset `TemplateRenderer`.
 - The deployment target is macOS 12, the lowest the release toolchain (Swift 6.4) builds
   for. CI tests on macOS 15 and 27, so on 12 to 14 only the compiler's availability
   checks vouch for the binary. Releases before 0.4.0 need macOS 15.
@@ -73,8 +77,12 @@ look below.
   relative to the sources folder, so no checkout path appears anywhere.
 - A module is the first folder under the sources folder (`Sources/<Module>/` in a
   SwiftPM package).
-- A little inline JavaScript for sorting, filtering and jumping between misses; every
-  page reads fine with scripts off.
+- A little inline JavaScript (`Sources/CovaneCore/Web/Scripts/`) for sorting, filtering
+  and jumping between misses; every page reads fine with scripts off.
+- `report.css` is concatenated in filename order from `Sources/CovaneCore/Web/Styles/`.
+  HTML pages and SVG charts render from `Sources/CovaneCore/Web/Templates/` via
+  `TemplateRenderer` (D1), which HTML-escapes interpolated values by default (`{{...}}`)
+  and keeps raw insertion explicit (`{{{...}}}`).
 - Source text is escaped, not highlighted.
 - With JUnit XML results, `tests.html` beside the index lists them: failures first,
   open, with message and output; then every suite folded, its cases with outcome and

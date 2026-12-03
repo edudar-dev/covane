@@ -11,7 +11,7 @@
 <div class="site-heading"><h1 class="site-title">Covane samples</h1><span class="run">a100003 · Current package coverage</span></div>
 <nav class="tabs" aria-label="Report"><a href="../../index.html" aria-current="page">Coverage</a><a href="../../tests.html">Tests</a><a href="../../../index.html">History</a></nav>
 <p class="path">CovaneCore/UnavailablePage.swift</p>
-<p class="totals"><span class="percent high">100.0%</span> 56 of 56 lines · 0 missed · 1 partly covered · <span class="percent high">91.7%</span> 11 of 12 regions · 1 missed</p>
+<p class="totals"><span class="percent high">100.0%</span> 38 of 38 lines · 0 missed · 1 partly covered · <span class="percent high">90.9%</span> 10 of 11 regions · 1 missed</p>
 </header>
 <main>
 <table class="source">
@@ -68,48 +68,46 @@
 <tr id="L50" class="covered"><td class="number"><a href="#L50">50</a></td><td class="count">11</td><td class="code"><code>    }</code></td></tr>
 <tr id="L51" class="plain"><td class="number"><a href="#L51">51</a></td><td class="count"></td><td class="code"><code></code></td></tr>
 <tr id="L52" class="covered"><td class="number"><a href="#L52">52</a></td><td class="count">11</td><td class="code"><code>    public var html: String {</code></td></tr>
-<tr id="L53" class="covered"><td class="number"><a href="#L53">53</a></td><td class="count">11</td><td class="code"><code>        &quot;&quot;&quot;</code></td></tr>
-<tr id="L54" class="covered"><td class="number"><a href="#L54">54</a></td><td class="count">11</td><td class="code"><code>        &lt;!doctype html&gt;</code></td></tr>
-<tr id="L55" class="covered"><td class="number"><a href="#L55">55</a></td><td class="count">11</td><td class="code"><code>        &lt;html lang=&quot;en&quot;&gt;</code></td></tr>
-<tr id="L56" class="covered"><td class="number"><a href="#L56">56</a></td><td class="count">11</td><td class="code"><code>        &lt;head&gt;</code></td></tr>
-<tr id="L57" class="covered"><td class="number"><a href="#L57">57</a></td><td class="count">11</td><td class="code"><code>        &lt;meta charset=&quot;utf-8&quot;&gt;</code></td></tr>
-<tr id="L58" class="covered"><td class="number"><a href="#L58">58</a></td><td class="count">11</td><td class="code"><code>        &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;</code></td></tr>
-<tr id="L59" class="covered"><td class="number"><a href="#L59">59</a></td><td class="count">11</td><td class="code"><code>        &lt;title&gt;\(escapingHTML(title))&lt;/title&gt;</code></td></tr>
-<tr id="L60" class="covered"><td class="number"><a href="#L60">60</a></td><td class="count">11</td><td class="code"><code>        &lt;link rel=&quot;stylesheet&quot; href=&quot;\(SiteStylesheet.fileName)&quot;&gt;</code></td></tr>
-<tr id="L61" class="covered"><td class="number"><a href="#L61">61</a></td><td class="count">11</td><td class="code"><code>        &lt;/head&gt;</code></td></tr>
-<tr id="L62" class="covered"><td class="number"><a href="#L62">62</a></td><td class="count">11</td><td class="code"><code>        &lt;body class=&quot;unavailable-page&quot;&gt;</code></td></tr>
-<tr id="L63" class="covered"><td class="number"><a href="#L63">63</a></td><td class="count">11</td><td class="code"><code>        &lt;header class=&quot;page-header&quot;&gt;</code></td></tr>
-<tr id="L64" class="covered"><td class="number"><a href="#L64">64</a></td><td class="count">11</td><td class="code"><code>        \(SiteHeader(title: title, currentTab: .coverage, hasTestsPage: true, rootPath: &quot;&quot;,</code></td></tr>
-<tr id="L65" class="covered"><td class="number"><a href="#L65">65</a></td><td class="count">11</td><td class="code"><code>                     run: ReportHeader(commit: commit, subject: subject, historyPath: links.historyPath)).html)</code></td></tr>
-<tr id="L66" class="covered"><td class="number"><a href="#L66">66</a></td><td class="count">11</td><td class="code"><code>        &lt;/header&gt;</code></td></tr>
-<tr id="L67" class="covered"><td class="number"><a href="#L67">67</a></td><td class="count">11</td><td class="code"><code>        &lt;main&gt;</code></td></tr>
-<tr id="L68" class="covered"><td class="number"><a href="#L68">68</a></td><td class="count">11</td><td class="code"><code>        &lt;section class=&quot;card unavailable-card&quot;&gt;</code></td></tr>
-<tr id="L69" class="covered"><td class="number"><a href="#L69">69</a></td><td class="count">11</td><td class="code"><code>        &lt;h2&gt;Coverage unavailable&lt;/h2&gt;</code></td></tr>
-<tr id="L70" class="covered"><td class="number"><a href="#L70">70</a></td><td class="count">11</td><td class="code"><code>        &lt;p class=&quot;notice&quot;&gt;\(Self.notice)&lt;/p&gt;</code></td></tr>
-<tr id="L71" class="covered"><td class="number"><a href="#L71">71</a></td><td class="count">11</td><td class="code"><code>        &lt;p class=&quot;reason&quot;&gt;\(escapingHTML(reason))&lt;/p&gt;</code></td></tr>
-<tr id="L72" class="covered"><td class="number"><a href="#L72">72</a></td><td class="count">11</td><td class="code"><code>        \(linksMarkup)</code></td></tr>
-<tr id="L73" class="covered"><td class="number"><a href="#L73">73</a></td><td class="count">11</td><td class="code"><code>        &lt;/section&gt;</code></td></tr>
-<tr id="L74" class="covered"><td class="number"><a href="#L74">74</a></td><td class="count">11</td><td class="code"><code>        &lt;/main&gt;</code></td></tr>
-<tr id="L75" class="covered"><td class="number"><a href="#L75">75</a></td><td class="count">11</td><td class="code"><code>        &lt;/body&gt;</code></td></tr>
-<tr id="L76" class="covered"><td class="number"><a href="#L76">76</a></td><td class="count">11</td><td class="code"><code>        &lt;/html&gt;</code></td></tr>
-<tr id="L77" class="covered"><td class="number"><a href="#L77">77</a></td><td class="count">11</td><td class="code"><code></code></td></tr>
-<tr id="L78" class="covered"><td class="number"><a href="#L78">78</a></td><td class="count">11</td><td class="code"><code>        &quot;&quot;&quot;</code></td></tr>
-<tr id="L79" class="covered"><td class="number"><a href="#L79">79</a></td><td class="count">11</td><td class="code"><code>    }</code></td></tr>
-<tr id="L80" class="plain"><td class="number"><a href="#L80">80</a></td><td class="count"></td><td class="code"><code></code></td></tr>
-<tr id="L81" class="covered"><td class="number"><a href="#L81">81</a></td><td class="count">11</td><td class="code"><code>    private var linksMarkup: String {</code></td></tr>
-<tr id="L82" class="covered"><td class="number"><a href="#L82">82</a></td><td class="count">11</td><td class="code"><code>        let ci =</code></td></tr>
-<tr id="L83" class="covered"><td class="number"><a href="#L83">83</a></td><td class="count">11</td><td class="code"><code>            links.runURL.map { #&quot;&lt;p&gt;&lt;a href=&quot;\#(escapingHTML($0))&quot;&gt;View CI run&lt;/a&gt;&lt;/p&gt;&quot;# } ?? &quot;&quot;</code></td></tr>
-<tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">11</td><td class="code"><code>        let previous =</code></td></tr>
-<tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">11</td><td class="code"><code>            links.previousReportPath.map {</code></td></tr>
-<tr id="L86" class="covered"><td class="number"><a href="#L86">86</a></td><td class="count">1</td><td class="code"><code>                #&quot;&lt;p&gt;&lt;a href=&quot;\#(escapingHTML($0))&quot;&gt;Last run with coverage&lt;/a&gt;&lt;/p&gt;&quot;#</code></td></tr>
-<tr id="L87" class="covered"><td class="number"><a href="#L87">87</a></td><td class="count">10</td><td class="code"><code>            } ?? &quot;&lt;p&gt;No earlier run has data&lt;/p&gt;&quot;</code></td></tr>
-<tr id="L88" class="covered"><td class="number"><a href="#L88">88</a></td><td class="count">11</td><td class="code"><code>        return ci + previous</code></td></tr>
-<tr id="L89" class="covered"><td class="number"><a href="#L89">89</a></td><td class="count">11</td><td class="code"><code>    }</code></td></tr>
-<tr id="L90" class="plain"><td class="number"><a href="#L90">90</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
+<tr id="L53" class="covered"><td class="number"><a href="#L53">53</a></td><td class="count">11</td><td class="code"><code>        let header = SiteHeader(</code></td></tr>
+<tr id="L54" class="covered"><td class="number"><a href="#L54">54</a></td><td class="count">11</td><td class="code"><code>            title: title, currentTab: .coverage, hasTestsPage: true, rootPath: &quot;&quot;,</code></td></tr>
+<tr id="L55" class="covered"><td class="number"><a href="#L55">55</a></td><td class="count">11</td><td class="code"><code>            run: ReportHeader(commit: commit, subject: subject, historyPath: links.historyPath))</code></td></tr>
+<tr id="L56" class="covered"><td class="number"><a href="#L56">56</a></td><td class="count">11</td><td class="code"><code>        return TemplateRenderer.embedded.renderEmbedded(</code></td></tr>
+<tr id="L57" class="covered"><td class="number"><a href="#L57">57</a></td><td class="count">11</td><td class="code"><code>            &quot;unavailable&quot;,</code></td></tr>
+<tr id="L58" class="covered"><td class="number"><a href="#L58">58</a></td><td class="count">11</td><td class="code"><code>            with: [</code></td></tr>
+<tr id="L59" class="covered"><td class="number"><a href="#L59">59</a></td><td class="count">11</td><td class="code"><code>                &quot;pageTitle&quot;: .string(title),</code></td></tr>
+<tr id="L60" class="covered"><td class="number"><a href="#L60">60</a></td><td class="count">11</td><td class="code"><code>                &quot;stylesheetHref&quot;: .string(SiteStylesheet.fileName),</code></td></tr>
+<tr id="L61" class="covered"><td class="number"><a href="#L61">61</a></td><td class="count">11</td><td class="code"><code>                &quot;bodyClass&quot;: .string(&quot;unavailable-page&quot;),</code></td></tr>
+<tr id="L62" class="covered"><td class="number"><a href="#L62">62</a></td><td class="count">11</td><td class="code"><code>                &quot;header&quot;: header.templateValue,</code></td></tr>
+<tr id="L63" class="covered"><td class="number"><a href="#L63">63</a></td><td class="count">11</td><td class="code"><code>                &quot;notice&quot;: .string(Self.notice),</code></td></tr>
+<tr id="L64" class="covered"><td class="number"><a href="#L64">64</a></td><td class="count">11</td><td class="code"><code>                &quot;reason&quot;: .string(reason),</code></td></tr>
+<tr id="L65" class="covered"><td class="number"><a href="#L65">65</a></td><td class="count">12</td><td class="code"><code>                &quot;runURL&quot;: links.runURL.map(TemplateValue.string) ?? .bool(false),</code></td></tr>
+<tr id="L66" class="covered"><td class="number"><a href="#L66">66</a></td><td class="count">12</td><td class="code"><code>                &quot;previousReportPath&quot;: links.previousReportPath.map(TemplateValue.string)</code></td></tr>
+<tr id="L67" class="covered"><td class="number"><a href="#L67">67</a></td><td class="count">11</td><td class="code"><code>                    ?? .bool(false),</code></td></tr>
+<tr id="L68" class="covered"><td class="number"><a href="#L68">68</a></td><td class="count">11</td><td class="code"><code>            ]</code></td></tr>
+<tr id="L69" class="covered"><td class="number"><a href="#L69">69</a></td><td class="count">11</td><td class="code"><code>        )</code></td></tr>
+<tr id="L70" class="covered"><td class="number"><a href="#L70">70</a></td><td class="count">11</td><td class="code"><code>    }</code></td></tr>
+<tr id="L71" class="plain"><td class="number"><a href="#L71">71</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
 </tbody>
 </table>
 </main>
-<nav class="minimap" aria-label="Missed lines"><a class="mark partly" href="#L10" style="top: 10.00%; height: 1.11%"></a></nav>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<link rel="stylesheet" href="">
+</head>
+<body class="">
+<header class="page-header">
+
+</header>
+<main>
+<nav class="minimap" aria-label="Missed lines"><a class="mark partly" href="#L10" style="top: 12.68%; height: 1.41%"></a></nav>
+</main>
+</body>
+</html>
+
 <script>(() => {
   const header = document.querySelector(".page-header");
   const measureHeader = () =>

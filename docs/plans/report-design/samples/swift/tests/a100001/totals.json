@@ -4,8 +4,8 @@
   "formatVersion" : 1,
   "hasTestsPage" : true,
   "lines" : {
-    "covered" : 171,
-    "total" : 171
+    "covered" : 158,
+    "total" : 158
   },
   "modules" : [
     {
@@ -34,30 +34,30 @@
         },
         {
           "lines" : {
-            "covered" : 43,
-            "total" : 43
+            "covered" : 30,
+            "total" : 30
           },
-          "path" : "CovaneCore/CoverageExport.swift",
+          "path" : "CovaneCore/CommandHelp.swift",
           "regions" : {
-            "covered" : 28,
-            "total" : 28
+            "covered" : 13,
+            "total" : 14
           }
         }
       ],
       "lines" : {
-        "covered" : 171,
-        "total" : 171
+        "covered" : 158,
+        "total" : 158
       },
       "name" : "CovaneCore",
       "regions" : {
-        "covered" : 110,
-        "total" : 112
+        "covered" : 95,
+        "total" : 98
       }
     }
   ],
   "regions" : {
-    "covered" : 110,
-    "total" : 112
+    "covered" : 95,
+    "total" : 98
   },
   "subject" : "First sample snapshot",
   "testGroups" : [
