@@ -111,22 +111,22 @@ curl -fsSL https://covane.edudar.dev/install.sh | sh
 `covane-X.Y.Z-macos-x64.tar.gz` (with `SHA256SUMS.txt`):
 
 ```bash
-shasum -a 256 -c covane-0.4.0.artifactbundle.zip.sha256
+shasum -a 256 -c covane-0.5.0.artifactbundle.zip.sha256
 ```
 
 ```bash
-unzip covane-0.4.0.artifactbundle.zip
+unzip covane-0.5.0.artifactbundle.zip
 ```
 
 ```bash
-covane-0.4.0.artifactbundle/covane-0.4.0-macos/bin/covane
+covane-0.5.0.artifactbundle/covane-0.5.0-macos/bin/covane
 ```
 
 ## Use in CI
 
 On a macOS runner, three calls put a Swift package's report on the `gh-pages` branch
 (Pages source: that branch). `setup` installs the release with the same tag as the
-Action (`@v0.4.0` installs 0.4.0, checked against its SHA-256; `version:` overrides
+Action (`@v0.5.0` installs 0.5.0, checked against its SHA-256; `version:` overrides
 it; a branch name like `@main` fails and says so), so pin both together:
 
 ```yaml
@@ -142,7 +142,7 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
-      - uses: edudar/covane/setup@v0.4.0
+      - uses: edudar/covane/setup@v0.5.0
       - name: Tests
         run: |
           mkdir -p build/results
@@ -165,7 +165,7 @@ jobs:
       group: gh-pages
     steps:
       - uses: actions/checkout@v7
-      - uses: edudar/covane/setup@v0.4.0
+      - uses: edudar/covane/setup@v0.5.0
       - uses: actions/download-artifact@v8
         with:
           name: site
