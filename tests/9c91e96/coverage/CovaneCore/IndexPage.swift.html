@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CovaneCore/IndexPage.swift · Covane</title>
+<link rel="stylesheet" href="../../report.css">
+</head>
+<body class="source-page">
+<header class="page-header">
+<div class="site-heading"><h1 class="site-title">Covane</h1><span class="run">9c91e96 · Pass --enable-code-coverage to swift build --show-bin-path</span></div>
+<nav class="tabs" aria-label="Report"><a href="../../index.html" aria-current="page">Coverage</a><a href="../../tests.html">Tests</a><a href="../../../index.html">History</a></nav>
+<p class="path">CovaneCore/IndexPage.swift</p>
+<p class="totals"><span class="percent high">100.0%</span> 277 of 277 lines · 0 missed · 0 partly covered · <span class="percent high">100.0%</span> 118 of 118 regions · 0 missed</p>
+</header>
+<main>
+<table class="source">
+<tbody>
+<tr id="L1" class="plain"><td class="number"><a href="#L1">1</a></td><td class="count"></td><td class="code"><code>import Foundation</code></td></tr>
+<tr id="L2" class="plain"><td class="number"><a href="#L2">2</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L3" class="plain"><td class="number"><a href="#L3">3</a></td><td class="count"></td><td class="code"><code>/// Coverage cards and every module, each folding out its files.</code></td></tr>
+<tr id="L4" class="plain"><td class="number"><a href="#L4">4</a></td><td class="count"></td><td class="code"><code>public struct IndexPage: Sendable {</code></td></tr>
+<tr id="L5" class="plain"><td class="number"><a href="#L5">5</a></td><td class="count"></td><td class="code"><code>    public static let sitePath = &quot;index.html&quot;</code></td></tr>
+<tr id="L6" class="plain"><td class="number"><a href="#L6">6</a></td><td class="count"></td><td class="code"><code>    private let title: String</code></td></tr>
+<tr id="L7" class="plain"><td class="number"><a href="#L7">7</a></td><td class="count"></td><td class="code"><code>    private let modules: [ModuleTotals]</code></td></tr>
+<tr id="L8" class="plain"><td class="number"><a href="#L8">8</a></td><td class="count"></td><td class="code"><code>    private let tests: TestRun?</code></td></tr>
+<tr id="L9" class="plain"><td class="number"><a href="#L9">9</a></td><td class="count"></td><td class="code"><code>    private let run: ReportHeader</code></td></tr>
+<tr id="L10" class="plain"><td class="number"><a href="#L10">10</a></td><td class="count"></td><td class="code"><code>    private let comparison: BaselineComparison?</code></td></tr>
+<tr id="L11" class="plain"><td class="number"><a href="#L11">11</a></td><td class="count"></td><td class="code"><code>    private let hasRegions: Bool</code></td></tr>
+<tr id="L12" class="plain"><td class="number"><a href="#L12">12</a></td><td class="count"></td><td class="code"><code>    private let hasBranches: Bool</code></td></tr>
+<tr id="L13" class="plain"><td class="number"><a href="#L13">13</a></td><td class="count"></td><td class="code"><code>    private let trend: CoverageTrend</code></td></tr>
+<tr id="L14" class="plain"><td class="number"><a href="#L14">14</a></td><td class="count"></td><td class="code"><code>    private let hasConditions: Bool</code></td></tr>
+<tr id="L15" class="plain"><td class="number"><a href="#L15">15</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L16" class="plain"><td class="number"><a href="#L16">16</a></td><td class="count"></td><td class="code"><code>    /// - Parameters:</code></td></tr>
+<tr id="L17" class="plain"><td class="number"><a href="#L17">17</a></td><td class="count"></td><td class="code"><code>    ///   - title: the site's name, shown as given in the page's title and heading.</code></td></tr>
+<tr id="L18" class="plain"><td class="number"><a href="#L18">18</a></td><td class="count"></td><td class="code"><code>    ///   - tests: results add the Tests tab; counts alone do not create a page.</code></td></tr>
+<tr id="L19" class="plain"><td class="number"><a href="#L19">19</a></td><td class="count"></td><td class="code"><code>    ///   - commit: the commit the report was built from, shortened in the header.</code></td></tr>
+<tr id="L20" class="plain"><td class="number"><a href="#L20">20</a></td><td class="count"></td><td class="code"><code>    ///   - subject: the commit's first message line.</code></td></tr>
+<tr id="L21" class="plain"><td class="number"><a href="#L21">21</a></td><td class="count"></td><td class="code"><code>    ///   - historyPath: the History destination relative to the report root, if available.</code></td></tr>
+<tr id="L22" class="plain"><td class="number"><a href="#L22">22</a></td><td class="count"></td><td class="code"><code>    ///   - trend: the line series shown in the coverage card.</code></td></tr>
+<tr id="L23" class="plain"><td class="number"><a href="#L23">23</a></td><td class="count"></td><td class="code"><code>    ///   - baseline: an earlier run to compare with; with it, the table gets a change</code></td></tr>
+<tr id="L24" class="plain"><td class="number"><a href="#L24">24</a></td><td class="count"></td><td class="code"><code>    ///     column.</code></td></tr>
+<tr id="L25" class="plain"><td class="number"><a href="#L25">25</a></td><td class="count"></td><td class="code"><code>    public init(</code></td></tr>
+<tr id="L26" class="plain"><td class="number"><a href="#L26">26</a></td><td class="count"></td><td class="code"><code>        title: String, files: [FileTotals], tests: TestRun?, commit: String?,</code></td></tr>
+<tr id="L27" class="plain"><td class="number"><a href="#L27">27</a></td><td class="count"></td><td class="code"><code>        baseline: RunTotals? = nil, subject: String? = nil, historyPath: String? = nil,</code></td></tr>
+<tr id="L28" class="plain"><td class="number"><a href="#L28">28</a></td><td class="count"></td><td class="code"><code>        trend: CoverageTrend = CoverageTrend(runs: [])</code></td></tr>
+<tr id="L29" class="covered"><td class="number"><a href="#L29">29</a></td><td class="count">81</td><td class="code"><code>    ) {</code></td></tr>
+<tr id="L30" class="covered"><td class="number"><a href="#L30">30</a></td><td class="count">81</td><td class="code"><code>        self.trend = trend</code></td></tr>
+<tr id="L31" class="covered"><td class="number"><a href="#L31">31</a></td><td class="count">81</td><td class="code"><code>        self.comparison = baseline.map(BaselineComparison.init)</code></td></tr>
+<tr id="L32" class="covered"><td class="number"><a href="#L32">32</a></td><td class="count">81</td><td class="code"><code>        self.title = title</code></td></tr>
+<tr id="L33" class="covered"><td class="number"><a href="#L33">33</a></td><td class="count">81</td><td class="code"><code>        self.modules = ModuleTotals.grouping(files)</code></td></tr>
+<tr id="L34" class="covered"><td class="number"><a href="#L34">34</a></td><td class="count">169</td><td class="code"><code>        self.hasRegions = files.contains { $0.regions != nil }</code></td></tr>
+<tr id="L35" class="covered"><td class="number"><a href="#L35">35</a></td><td class="count">172</td><td class="code"><code>        self.hasBranches = files.contains { $0.branches != nil }</code></td></tr>
+<tr id="L36" class="covered"><td class="number"><a href="#L36">36</a></td><td class="count">174</td><td class="code"><code>        self.hasConditions = files.contains { $0.conditions != nil }</code></td></tr>
+<tr id="L37" class="covered"><td class="number"><a href="#L37">37</a></td><td class="count">81</td><td class="code"><code>        self.tests = tests</code></td></tr>
+<tr id="L38" class="covered"><td class="number"><a href="#L38">38</a></td><td class="count">81</td><td class="code"><code>        self.run = ReportHeader(commit: commit, subject: subject, historyPath: historyPath)</code></td></tr>
+<tr id="L39" class="covered"><td class="number"><a href="#L39">39</a></td><td class="count">81</td><td class="code"><code>    }</code></td></tr>
+<tr id="L40" class="plain"><td class="number"><a href="#L40">40</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L41" class="covered"><td class="number"><a href="#L41">41</a></td><td class="count">81</td><td class="code"><code>    public var html: String {</code></td></tr>
+<tr id="L42" class="covered"><td class="number"><a href="#L42">42</a></td><td class="count">81</td><td class="code"><code>        &quot;&quot;&quot;</code></td></tr>
+<tr id="L43" class="covered"><td class="number"><a href="#L43">43</a></td><td class="count">81</td><td class="code"><code>        &lt;!doctype html&gt;</code></td></tr>
+<tr id="L44" class="covered"><td class="number"><a href="#L44">44</a></td><td class="count">81</td><td class="code"><code>        &lt;html lang=&quot;en&quot;&gt;</code></td></tr>
+<tr id="L45" class="covered"><td class="number"><a href="#L45">45</a></td><td class="count">81</td><td class="code"><code>        &lt;head&gt;</code></td></tr>
+<tr id="L46" class="covered"><td class="number"><a href="#L46">46</a></td><td class="count">81</td><td class="code"><code>        &lt;meta charset=&quot;utf-8&quot;&gt;</code></td></tr>
+<tr id="L47" class="covered"><td class="number"><a href="#L47">47</a></td><td class="count">81</td><td class="code"><code>        &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;</code></td></tr>
+<tr id="L48" class="covered"><td class="number"><a href="#L48">48</a></td><td class="count">81</td><td class="code"><code>        &lt;title&gt;\(escapingHTML(title))&lt;/title&gt;</code></td></tr>
+<tr id="L49" class="covered"><td class="number"><a href="#L49">49</a></td><td class="count">81</td><td class="code"><code>        &lt;link rel=&quot;stylesheet&quot; href=&quot;\(SiteStylesheet.fileName)&quot;&gt;</code></td></tr>
+<tr id="L50" class="covered"><td class="number"><a href="#L50">50</a></td><td class="count">81</td><td class="code"><code>        &lt;/head&gt;</code></td></tr>
+<tr id="L51" class="covered"><td class="number"><a href="#L51">51</a></td><td class="count">81</td><td class="code"><code>        &lt;body class=&quot;\(bodyClasses)&quot;&gt;</code></td></tr>
+<tr id="L52" class="covered"><td class="number"><a href="#L52">52</a></td><td class="count">81</td><td class="code"><code>        &lt;header class=&quot;page-header&quot;&gt;</code></td></tr>
+<tr id="L53" class="covered"><td class="number"><a href="#L53">53</a></td><td class="count">81</td><td class="code"><code>        \(SiteHeader(title: title, currentTab: .coverage, hasTestsPage: hasTestsPage, rootPath: &quot;&quot;, run: run).html)</code></td></tr>
+<tr id="L54" class="covered"><td class="number"><a href="#L54">54</a></td><td class="count">81</td><td class="code"><code>        &lt;/header&gt;</code></td></tr>
+<tr id="L55" class="covered"><td class="number"><a href="#L55">55</a></td><td class="count">81</td><td class="code"><code>        &lt;main&gt;</code></td></tr>
+<tr id="L56" class="covered"><td class="number"><a href="#L56">56</a></td><td class="count">81</td><td class="code"><code>        \(cardsMarkup)</code></td></tr>
+<tr id="L57" class="covered"><td class="number"><a href="#L57">57</a></td><td class="count">81</td><td class="code"><code>        &lt;p class=&quot;legend&quot;&gt;&lt;span class=&quot;key high&quot;&gt;&lt;/span&gt;90% and up \</code></td></tr>
+<tr id="L58" class="covered"><td class="number"><a href="#L58">58</a></td><td class="count">81</td><td class="code"><code>        &lt;span class=&quot;key medium&quot;&gt;&lt;/span&gt;75% and up &lt;span class=&quot;key low&quot;&gt;&lt;/span&gt;below 75%&lt;/p&gt;</code></td></tr>
+<tr id="L59" class="covered"><td class="number"><a href="#L59">59</a></td><td class="count">81</td><td class="code"><code>        &lt;div class=&quot;toolbar&quot; data-needs-script hidden&gt;</code></td></tr>
+<tr id="L60" class="covered"><td class="number"><a href="#L60">60</a></td><td class="count">81</td><td class="code"><code>        &lt;input id=&quot;filter&quot; type=&quot;search&quot; placeholder=&quot;Filter files&quot; aria-label=&quot;Filter files&quot;&gt;\(compactToggle)</code></td></tr>
+<tr id="L61" class="covered"><td class="number"><a href="#L61">61</a></td><td class="count">81</td><td class="code"><code>        &lt;/div&gt;</code></td></tr>
+<tr id="L62" class="covered"><td class="number"><a href="#L62">62</a></td><td class="count">81</td><td class="code"><code>        &lt;div class=&quot;row columns&quot; data-needs-script hidden&gt;\</code></td></tr>
+<tr id="L63" class="covered"><td class="number"><a href="#L63">63</a></td><td class="count">81</td><td class="code"><code>        &lt;button type=&quot;button&quot; data-sort=&quot;name&quot; data-first=&quot;ascending&quot;&gt;File&lt;/button&gt;\(barHeading)\</code></td></tr>
+<tr id="L64" class="covered"><td class="number"><a href="#L64">64</a></td><td class="count">81</td><td class="code"><code>        &lt;button type=&quot;button&quot; data-sort=&quot;percent&quot; data-first=&quot;ascending&quot;&gt;Lines&lt;/button&gt;\</code></td></tr>
+<tr id="L65" class="covered"><td class="number"><a href="#L65">65</a></td><td class="count">81</td><td class="code"><code>        &lt;button type=&quot;button&quot; data-sort=&quot;missed&quot; data-first=&quot;descending&quot;&gt;Missed&lt;/button&gt;\</code></td></tr>
+<tr id="L66" class="covered"><td class="number"><a href="#L66">66</a></td><td class="count">81</td><td class="code"><code>        \(comparison == nil ? &quot;&quot; : Self.sortButton(&quot;change&quot;, title: &quot;Change&quot;, cell: &quot;change&quot;))\</code></td></tr>
+<tr id="L67" class="covered"><td class="number"><a href="#L67">67</a></td><td class="count">81</td><td class="code"><code>        \(regionHeadings)\</code></td></tr>
+<tr id="L68" class="covered"><td class="number"><a href="#L68">68</a></td><td class="count">81</td><td class="code"><code>        \(hasBranches ? #&quot;&lt;span class=&quot;branches&quot;&gt;Branches&lt;/span&gt;&quot;# : &quot;&quot;)\</code></td></tr>
+<tr id="L69" class="covered"><td class="number"><a href="#L69">69</a></td><td class="count">81</td><td class="code"><code>        \(hasConditions ? #&quot;&lt;span class=&quot;conditions&quot;&gt;Conditions&lt;/span&gt;&quot;# : &quot;&quot;)&lt;/div&gt;</code></td></tr>
+<tr id="L70" class="covered"><td class="number"><a href="#L70">70</a></td><td class="count">81</td><td class="code"><code>        &lt;div class=&quot;modules&quot;&gt;</code></td></tr>
+<tr id="L71" class="covered"><td class="number"><a href="#L71">71</a></td><td class="count">204</td><td class="code"><code>        \(modules.map(moduleMarkup).joined(separator: &quot;\n&quot;))</code></td></tr>
+<tr id="L72" class="covered"><td class="number"><a href="#L72">72</a></td><td class="count">81</td><td class="code"><code>        &lt;/div&gt;</code></td></tr>
+<tr id="L73" class="covered"><td class="number"><a href="#L73">73</a></td><td class="count">81</td><td class="code"><code>        &lt;/main&gt;</code></td></tr>
+<tr id="L74" class="covered"><td class="number"><a href="#L74">74</a></td><td class="count">81</td><td class="code"><code>        &lt;script&gt;\(Self.sortAndFilterScript)&lt;/script&gt;</code></td></tr>
+<tr id="L75" class="covered"><td class="number"><a href="#L75">75</a></td><td class="count">81</td><td class="code"><code>        &lt;/body&gt;</code></td></tr>
+<tr id="L76" class="covered"><td class="number"><a href="#L76">76</a></td><td class="count">81</td><td class="code"><code>        &lt;/html&gt;</code></td></tr>
+<tr id="L77" class="covered"><td class="number"><a href="#L77">77</a></td><td class="count">81</td><td class="code"><code></code></td></tr>
+<tr id="L78" class="covered"><td class="number"><a href="#L78">78</a></td><td class="count">81</td><td class="code"><code>        &quot;&quot;&quot;</code></td></tr>
+<tr id="L79" class="covered"><td class="number"><a href="#L79">79</a></td><td class="count">81</td><td class="code"><code>    }</code></td></tr>
+<tr id="L80" class="plain"><td class="number"><a href="#L80">80</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L81" class="plain"><td class="number"><a href="#L81">81</a></td><td class="count"></td><td class="code"><code>    /// Whether rows have more to sum up than their lines.</code></td></tr>
+<tr id="L82" class="covered"><td class="number"><a href="#L82">82</a></td><td class="count">675</td><td class="code"><code>    private var hasOtherMetrics: Bool { hasRegions || hasBranches || hasConditions }</code></td></tr>
+<tr id="L83" class="plain"><td class="number"><a href="#L83">83</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">81</td><td class="code"><code>    private var barHeading: String {</code></td></tr>
+<tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">81</td><td class="code"><code>        hasOtherMetrics</code></td></tr>
+<tr id="L86" class="covered"><td class="number"><a href="#L86">86</a></td><td class="count">81</td><td class="code"><code>            ? Self.sortButton(&quot;overall&quot;, title: &quot;Overall&quot;, cell: &quot;bar&quot;)</code></td></tr>
+<tr id="L87" class="covered"><td class="number"><a href="#L87">87</a></td><td class="count">81</td><td class="code"><code>            : #&quot;&lt;span class=&quot;bar&quot;&gt;&lt;/span&gt;&quot;#</code></td></tr>
+<tr id="L88" class="covered"><td class="number"><a href="#L88">88</a></td><td class="count">81</td><td class="code"><code>    }</code></td></tr>
+<tr id="L89" class="plain"><td class="number"><a href="#L89">89</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L90" class="plain"><td class="number"><a href="#L90">90</a></td><td class="count"></td><td class="code"><code>    /// Switches the table to one column per metric. Lines alone already have just one.</code></td></tr>
+<tr id="L91" class="covered"><td class="number"><a href="#L91">91</a></td><td class="count">81</td><td class="code"><code>    private var compactToggle: String {</code></td></tr>
+<tr id="L92" class="covered"><td class="number"><a href="#L92">92</a></td><td class="count">81</td><td class="code"><code>        guard hasRegions else { return &quot;&quot; }</code></td></tr>
+<tr id="L93" class="covered"><td class="number"><a href="#L93">93</a></td><td class="count">28</td><td class="code"><code>        return &quot;\n&quot;</code></td></tr>
+<tr id="L94" class="covered"><td class="number"><a href="#L94">94</a></td><td class="count">28</td><td class="code"><code>            + #&quot;&lt;label class=&quot;compact-toggle&quot;&gt;&lt;input id=&quot;compact&quot; type=&quot;checkbox&quot;&gt; Compact&lt;/label&gt;&quot;#</code></td></tr>
+<tr id="L95" class="covered"><td class="number"><a href="#L95">95</a></td><td class="count">81</td><td class="code"><code>    }</code></td></tr>
+<tr id="L96" class="plain"><td class="number"><a href="#L96">96</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L97" class="covered"><td class="number"><a href="#L97">97</a></td><td class="count">81</td><td class="code"><code>    private var regionHeadings: String {</code></td></tr>
+<tr id="L98" class="covered"><td class="number"><a href="#L98">98</a></td><td class="count">81</td><td class="code"><code>        guard hasRegions else { return &quot;&quot; }</code></td></tr>
+<tr id="L99" class="covered"><td class="number"><a href="#L99">99</a></td><td class="count">28</td><td class="code"><code>        let change =</code></td></tr>
+<tr id="L100" class="covered"><td class="number"><a href="#L100">100</a></td><td class="count">28</td><td class="code"><code>            comparison == nil</code></td></tr>
+<tr id="L101" class="covered"><td class="number"><a href="#L101">101</a></td><td class="count">28</td><td class="code"><code>            ? &quot;&quot; : Self.sortButton(&quot;regionChange&quot;, title: &quot;Change&quot;, cell: &quot;regions-change&quot;)</code></td></tr>
+<tr id="L102" class="covered"><td class="number"><a href="#L102">102</a></td><td class="count">28</td><td class="code"><code>        return Self.sortButton(&quot;regionPercent&quot;, title: &quot;Regions&quot;, cell: &quot;regions&quot;)</code></td></tr>
+<tr id="L103" class="covered"><td class="number"><a href="#L103">103</a></td><td class="count">28</td><td class="code"><code>            + #&quot;&lt;button type=&quot;button&quot; class=&quot;regions-missed&quot; data-sort=&quot;regionMissed&quot; data-first=&quot;descending&quot;&gt;Missed&lt;/button&gt;&quot;#</code></td></tr>
+<tr id="L104" class="covered"><td class="number"><a href="#L104">104</a></td><td class="count">28</td><td class="code"><code>            + change</code></td></tr>
+<tr id="L105" class="covered"><td class="number"><a href="#L105">105</a></td><td class="count">81</td><td class="code"><code>    }</code></td></tr>
+<tr id="L106" class="plain"><td class="number"><a href="#L106">106</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L107" class="plain"><td class="number"><a href="#L107">107</a></td><td class="count"></td><td class="code"><code>    /// A heading that sorts by a share or change, the worst rows first.</code></td></tr>
+<tr id="L108" class="covered"><td class="number"><a href="#L108">108</a></td><td class="count">87</td><td class="code"><code>    private static func sortButton(_ key: String, title: String, cell: String) -&gt; String {</code></td></tr>
+<tr id="L109" class="covered"><td class="number"><a href="#L109">109</a></td><td class="count">87</td><td class="code"><code>        #&quot;&lt;button type=&quot;button&quot; class=&quot;\#(cell)&quot; data-sort=&quot;\#(key)&quot; data-first=&quot;ascending&quot;&gt;\#(title)&lt;/button&gt;&quot;#</code></td></tr>
+<tr id="L110" class="covered"><td class="number"><a href="#L110">110</a></td><td class="count">87</td><td class="code"><code>    }</code></td></tr>
+<tr id="L111" class="plain"><td class="number"><a href="#L111">111</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L112" class="plain"><td class="number"><a href="#L112">112</a></td><td class="count"></td><td class="code"><code>    /// The classes the stylesheet keys its extra columns on.</code></td></tr>
+<tr id="L113" class="covered"><td class="number"><a href="#L113">113</a></td><td class="count">81</td><td class="code"><code>    private var bodyClasses: String {</code></td></tr>
+<tr id="L114" class="covered"><td class="number"><a href="#L114">114</a></td><td class="count">81</td><td class="code"><code>        var classes = [&quot;index-page&quot;]</code></td></tr>
+<tr id="L115" class="covered"><td class="number"><a href="#L115">115</a></td><td class="count">81</td><td class="code"><code>        if comparison != nil { classes.append(&quot;has-baseline&quot;) }</code></td></tr>
+<tr id="L116" class="covered"><td class="number"><a href="#L116">116</a></td><td class="count">81</td><td class="code"><code>        if hasRegions { classes.append(&quot;has-regions&quot;) }</code></td></tr>
+<tr id="L117" class="covered"><td class="number"><a href="#L117">117</a></td><td class="count">81</td><td class="code"><code>        if hasBranches { classes.append(&quot;has-branches&quot;) }</code></td></tr>
+<tr id="L118" class="covered"><td class="number"><a href="#L118">118</a></td><td class="count">81</td><td class="code"><code>        if hasConditions { classes.append(&quot;has-conditions&quot;) }</code></td></tr>
+<tr id="L119" class="covered"><td class="number"><a href="#L119">119</a></td><td class="count">81</td><td class="code"><code>        return classes.joined(separator: &quot; &quot;)</code></td></tr>
+<tr id="L120" class="covered"><td class="number"><a href="#L120">120</a></td><td class="count">81</td><td class="code"><code>    }</code></td></tr>
+<tr id="L121" class="plain"><td class="number"><a href="#L121">121</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L122" class="covered"><td class="number"><a href="#L122">122</a></td><td class="count">81</td><td class="code"><code>    private var hasTestsPage: Bool {</code></td></tr>
+<tr id="L123" class="covered"><td class="number"><a href="#L123">123</a></td><td class="count">81</td><td class="code"><code>        if case .results = tests { true } else { false }</code></td></tr>
+<tr id="L124" class="covered"><td class="number"><a href="#L124">124</a></td><td class="count">81</td><td class="code"><code>    }</code></td></tr>
+<tr id="L125" class="plain"><td class="number"><a href="#L125">125</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L126" class="plain"><td class="number"><a href="#L126">126</a></td><td class="count"></td><td class="code"><code>    /// Lines alone fill one row of cards. With regions, the two coverage cards share</code></td></tr>
+<tr id="L127" class="plain"><td class="number"><a href="#L127">127</a></td><td class="count"></td><td class="code"><code>    /// the first row and their missed counts the second, so neither metric leads.</code></td></tr>
+<tr id="L128" class="covered"><td class="number"><a href="#L128">128</a></td><td class="count">81</td><td class="code"><code>    private var cardsMarkup: String {</code></td></tr>
+<tr id="L129" class="covered"><td class="number"><a href="#L129">129</a></td><td class="count">123</td><td class="code"><code>        let total = LineSummary(adding: modules.map(\.lines))</code></td></tr>
+<tr id="L130" class="covered"><td class="number"><a href="#L130">130</a></td><td class="count">123</td><td class="code"><code>        let files = modules.flatMap(\.files)</code></td></tr>
+<tr id="L131" class="covered"><td class="number"><a href="#L131">131</a></td><td class="count">81</td><td class="code"><code>        let lineCard = lineCard(total)</code></td></tr>
+<tr id="L132" class="covered"><td class="number"><a href="#L132">132</a></td><td class="count">81</td><td class="code"><code>        let missedLines = Self.card(</code></td></tr>
+<tr id="L133" class="covered"><td class="number"><a href="#L133">133</a></td><td class="count">81</td><td class="code"><code>            title: &quot;Missed lines&quot;, value: groupingDigits(total.count - total.covered),</code></td></tr>
+<tr id="L134" class="covered"><td class="number"><a href="#L134">134</a></td><td class="count">81</td><td class="code"><code>            detail: comparison.map { Self.missedChangeSpan($0.missedLineChange(now: total)) } ?? &quot;&quot;)</code></td></tr>
+<tr id="L135" class="covered"><td class="number"><a href="#L135">135</a></td><td class="count">81</td><td class="code"><code>        let newFiles = comparison.map { &quot;\($0.newFileCount(in: files)) new since baseline&quot; } ?? &quot;&quot;</code></td></tr>
+<tr id="L136" class="covered"><td class="number"><a href="#L136">136</a></td><td class="count">81</td><td class="code"><code>        let fileCard = Self.card(</code></td></tr>
+<tr id="L137" class="covered"><td class="number"><a href="#L137">137</a></td><td class="count">81</td><td class="code"><code>            title: &quot;Files&quot;, value: groupingDigits(files.count), detail: newFiles)</code></td></tr>
+<tr id="L138" class="covered"><td class="number"><a href="#L138">138</a></td><td class="count">81</td><td class="code"><code>        let rows =</code></td></tr>
+<tr id="L139" class="covered"><td class="number"><a href="#L139">139</a></td><td class="count">174</td><td class="code"><code>            if let regions = CoverageCount(addingPresent: files.map(\.regions)) {</code></td></tr>
+<tr id="L140" class="covered"><td class="number"><a href="#L140">140</a></td><td class="count">28</td><td class="code"><code>                Self.cardRow(</code></td></tr>
+<tr id="L141" class="covered"><td class="number"><a href="#L141">141</a></td><td class="count">28</td><td class="code"><code>                    [lineCard, regionCard(regions)], classes: &quot;cards pair&quot;,</code></td></tr>
+<tr id="L142" class="covered"><td class="number"><a href="#L142">142</a></td><td class="count">28</td><td class="code"><code>                    label: &quot;Coverage summary&quot;)</code></td></tr>
+<tr id="L143" class="covered"><td class="number"><a href="#L143">143</a></td><td class="count">28</td><td class="code"><code>                    + Self.cardRow(</code></td></tr>
+<tr id="L144" class="covered"><td class="number"><a href="#L144">144</a></td><td class="count">28</td><td class="code"><code>                        [missedLines, missedRegionCard(regions), fileCard], classes: &quot;cards counts&quot;,</code></td></tr>
+<tr id="L145" class="covered"><td class="number"><a href="#L145">145</a></td><td class="count">28</td><td class="code"><code>                        label: &quot;Coverage counts&quot;)</code></td></tr>
+<tr id="L146" class="covered"><td class="number"><a href="#L146">146</a></td><td class="count">53</td><td class="code"><code>            } else {</code></td></tr>
+<tr id="L147" class="covered"><td class="number"><a href="#L147">147</a></td><td class="count">53</td><td class="code"><code>                Self.cardRow(</code></td></tr>
+<tr id="L148" class="covered"><td class="number"><a href="#L148">148</a></td><td class="count">53</td><td class="code"><code>                    [lineCard, missedLines, fileCard], classes: &quot;cards&quot;, label: &quot;Coverage summary&quot;)</code></td></tr>
+<tr id="L149" class="covered"><td class="number"><a href="#L149">149</a></td><td class="count">53</td><td class="code"><code>            }</code></td></tr>
+<tr id="L150" class="covered"><td class="number"><a href="#L150">150</a></td><td class="count">81</td><td class="code"><code>        return rows + otherMetricCards(files)</code></td></tr>
+<tr id="L151" class="covered"><td class="number"><a href="#L151">151</a></td><td class="count">81</td><td class="code"><code>    }</code></td></tr>
+<tr id="L152" class="plain"><td class="number"><a href="#L152">152</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L153" class="covered"><td class="number"><a href="#L153">153</a></td><td class="count">81</td><td class="code"><code>    private func lineCard(_ total: LineSummary) -&gt; String {</code></td></tr>
+<tr id="L154" class="covered"><td class="number"><a href="#L154">154</a></td><td class="count">81</td><td class="code"><code>        let change =</code></td></tr>
+<tr id="L155" class="covered"><td class="number"><a href="#L155">155</a></td><td class="count">81</td><td class="code"><code>            comparison.map { Self.changeSpan($0.changeOfTotal(now: total)) + &quot; since baseline · &quot; }</code></td></tr>
+<tr id="L156" class="covered"><td class="number"><a href="#L156">156</a></td><td class="count">81</td><td class="code"><code>            ?? &quot;&quot;</code></td></tr>
+<tr id="L157" class="covered"><td class="number"><a href="#L157">157</a></td><td class="count">81</td><td class="code"><code>        return Self.card(</code></td></tr>
+<tr id="L158" class="covered"><td class="number"><a href="#L158">158</a></td><td class="count">81</td><td class="code"><code>            title: &quot;Line coverage&quot;, value: total.percentText,</code></td></tr>
+<tr id="L159" class="covered"><td class="number"><a href="#L159">159</a></td><td class="count">81</td><td class="code"><code>            detail: change</code></td></tr>
+<tr id="L160" class="covered"><td class="number"><a href="#L160">160</a></td><td class="count">81</td><td class="code"><code>                + &quot;\(groupingDigits(total.covered)) of \(groupingDigits(total.count)) lines&quot;</code></td></tr>
+<tr id="L161" class="covered"><td class="number"><a href="#L161">161</a></td><td class="count">81</td><td class="code"><code>                + trend.sparkline)</code></td></tr>
+<tr id="L162" class="covered"><td class="number"><a href="#L162">162</a></td><td class="count">81</td><td class="code"><code>    }</code></td></tr>
+<tr id="L163" class="plain"><td class="number"><a href="#L163">163</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L164" class="covered"><td class="number"><a href="#L164">164</a></td><td class="count">28</td><td class="code"><code>    private func regionCard(_ regions: CoverageCount) -&gt; String {</code></td></tr>
+<tr id="L165" class="covered"><td class="number"><a href="#L165">165</a></td><td class="count">28</td><td class="code"><code>        Self.card(</code></td></tr>
+<tr id="L166" class="covered"><td class="number"><a href="#L166">166</a></td><td class="count">28</td><td class="code"><code>            title: &quot;Region coverage&quot;, value: regions.percentText,</code></td></tr>
+<tr id="L167" class="covered"><td class="number"><a href="#L167">167</a></td><td class="count">28</td><td class="code"><code>            detail: metricDetail(</code></td></tr>
+<tr id="L168" class="covered"><td class="number"><a href="#L168">168</a></td><td class="count">28</td><td class="code"><code>                regions, noun: &quot;regions&quot;, change: comparison?.regionChange(now: regions))</code></td></tr>
+<tr id="L169" class="covered"><td class="number"><a href="#L169">169</a></td><td class="count">28</td><td class="code"><code>                + trend.regionSparkline)</code></td></tr>
+<tr id="L170" class="covered"><td class="number"><a href="#L170">170</a></td><td class="count">28</td><td class="code"><code>    }</code></td></tr>
+<tr id="L171" class="plain"><td class="number"><a href="#L171">171</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L172" class="covered"><td class="number"><a href="#L172">172</a></td><td class="count">28</td><td class="code"><code>    private func missedRegionCard(_ regions: CoverageCount) -&gt; String {</code></td></tr>
+<tr id="L173" class="covered"><td class="number"><a href="#L173">173</a></td><td class="count">28</td><td class="code"><code>        let detail =</code></td></tr>
+<tr id="L174" class="covered"><td class="number"><a href="#L174">174</a></td><td class="count">28</td><td class="code"><code>            comparison.map { baseline in</code></td></tr>
+<tr id="L175" class="covered"><td class="number"><a href="#L175">175</a></td><td class="count">10</td><td class="code"><code>                baseline.missedRegionChange(now: regions).map(Self.missedChangeSpan)</code></td></tr>
+<tr id="L176" class="covered"><td class="number"><a href="#L176">176</a></td><td class="count">10</td><td class="code"><code>                    ?? Self.changeSpan(.new) + &quot; since baseline&quot;</code></td></tr>
+<tr id="L177" class="covered"><td class="number"><a href="#L177">177</a></td><td class="count">18</td><td class="code"><code>            } ?? &quot;&quot;</code></td></tr>
+<tr id="L178" class="covered"><td class="number"><a href="#L178">178</a></td><td class="count">28</td><td class="code"><code>        return Self.card(</code></td></tr>
+<tr id="L179" class="covered"><td class="number"><a href="#L179">179</a></td><td class="count">28</td><td class="code"><code>            title: &quot;Missed regions&quot;, value: groupingDigits(regions.total - regions.covered),</code></td></tr>
+<tr id="L180" class="covered"><td class="number"><a href="#L180">180</a></td><td class="count">28</td><td class="code"><code>            detail: detail)</code></td></tr>
+<tr id="L181" class="covered"><td class="number"><a href="#L181">181</a></td><td class="count">28</td><td class="code"><code>    }</code></td></tr>
+<tr id="L182" class="plain"><td class="number"><a href="#L182">182</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L183" class="plain"><td class="number"><a href="#L183">183</a></td><td class="count"></td><td class="code"><code>    /// Fewer missed is the improvement, so a fall is styled as `up`.</code></td></tr>
+<tr id="L184" class="covered"><td class="number"><a href="#L184">184</a></td><td class="count">23</td><td class="code"><code>    private static func missedChangeSpan(_ difference: Int) -&gt; String {</code></td></tr>
+<tr id="L185" class="covered"><td class="number"><a href="#L185">185</a></td><td class="count">23</td><td class="code"><code>        let style = difference &lt; 0 ? &quot;up&quot; : difference &gt; 0 ? &quot;down&quot; : &quot;flat&quot;</code></td></tr>
+<tr id="L186" class="covered"><td class="number"><a href="#L186">186</a></td><td class="count">23</td><td class="code"><code>        let sign = difference &gt; 0 ? &quot;+&quot; : &quot;&quot;</code></td></tr>
+<tr id="L187" class="covered"><td class="number"><a href="#L187">187</a></td><td class="count">23</td><td class="code"><code>        return</code></td></tr>
+<tr id="L188" class="covered"><td class="number"><a href="#L188">188</a></td><td class="count">23</td><td class="code"><code>            #&quot;&lt;span class=&quot;change \#(style)&quot;&gt;\#(sign)\#(groupingDigits(difference)) since baseline&lt;/span&gt;&quot;#</code></td></tr>
+<tr id="L189" class="covered"><td class="number"><a href="#L189">189</a></td><td class="count">23</td><td class="code"><code>    }</code></td></tr>
+<tr id="L190" class="plain"><td class="number"><a href="#L190">190</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L191" class="plain"><td class="number"><a href="#L191">191</a></td><td class="count"></td><td class="code"><code>    /// Branch and condition cards, for the exports that count them.</code></td></tr>
+<tr id="L192" class="covered"><td class="number"><a href="#L192">192</a></td><td class="count">81</td><td class="code"><code>    private func otherMetricCards(_ files: [FileTotals]) -&gt; String {</code></td></tr>
+<tr id="L193" class="covered"><td class="number"><a href="#L193">193</a></td><td class="count">81</td><td class="code"><code>        var cards = [String]()</code></td></tr>
+<tr id="L194" class="covered"><td class="number"><a href="#L194">194</a></td><td class="count">174</td><td class="code"><code>        if let branches = CoverageCount(addingPresent: files.map(\.branches)) {</code></td></tr>
+<tr id="L195" class="covered"><td class="number"><a href="#L195">195</a></td><td class="count">5</td><td class="code"><code>            cards.append(</code></td></tr>
+<tr id="L196" class="covered"><td class="number"><a href="#L196">196</a></td><td class="count">5</td><td class="code"><code>                Self.card(</code></td></tr>
+<tr id="L197" class="covered"><td class="number"><a href="#L197">197</a></td><td class="count">5</td><td class="code"><code>                    title: &quot;Branch coverage&quot;, value: branches.percentText,</code></td></tr>
+<tr id="L198" class="covered"><td class="number"><a href="#L198">198</a></td><td class="count">5</td><td class="code"><code>                    detail: metricDetail(</code></td></tr>
+<tr id="L199" class="covered"><td class="number"><a href="#L199">199</a></td><td class="count">5</td><td class="code"><code>                        branches, noun: &quot;outcomes&quot;, change: comparison?.branchChange(now: branches))</code></td></tr>
+<tr id="L200" class="covered"><td class="number"><a href="#L200">200</a></td><td class="count">5</td><td class="code"><code>                ))</code></td></tr>
+<tr id="L201" class="covered"><td class="number"><a href="#L201">201</a></td><td class="count">5</td><td class="code"><code>        }</code></td></tr>
+<tr id="L202" class="covered"><td class="number"><a href="#L202">202</a></td><td class="count">174</td><td class="code"><code>        if let conditions = CoverageCount(addingPresent: files.map(\.conditions)) {</code></td></tr>
+<tr id="L203" class="covered"><td class="number"><a href="#L203">203</a></td><td class="count">3</td><td class="code"><code>            cards.append(</code></td></tr>
+<tr id="L204" class="covered"><td class="number"><a href="#L204">204</a></td><td class="count">3</td><td class="code"><code>                Self.card(</code></td></tr>
+<tr id="L205" class="covered"><td class="number"><a href="#L205">205</a></td><td class="count">3</td><td class="code"><code>                    title: &quot;Condition coverage&quot;, value: conditions.percentText,</code></td></tr>
+<tr id="L206" class="covered"><td class="number"><a href="#L206">206</a></td><td class="count">3</td><td class="code"><code>                    detail: metricDetail(</code></td></tr>
+<tr id="L207" class="covered"><td class="number"><a href="#L207">207</a></td><td class="count">3</td><td class="code"><code>                        conditions, noun: &quot;conditions&quot;,</code></td></tr>
+<tr id="L208" class="covered"><td class="number"><a href="#L208">208</a></td><td class="count">3</td><td class="code"><code>                        change: comparison?.conditionChange(now: conditions))))</code></td></tr>
+<tr id="L209" class="covered"><td class="number"><a href="#L209">209</a></td><td class="count">3</td><td class="code"><code>        }</code></td></tr>
+<tr id="L210" class="covered"><td class="number"><a href="#L210">210</a></td><td class="count">81</td><td class="code"><code>        return cards.isEmpty</code></td></tr>
+<tr id="L211" class="covered"><td class="number"><a href="#L211">211</a></td><td class="count">81</td><td class="code"><code>            ? &quot;&quot; : Self.cardRow(cards, classes: &quot;cards secondary&quot;, label: &quot;Additional coverage&quot;)</code></td></tr>
+<tr id="L212" class="covered"><td class="number"><a href="#L212">212</a></td><td class="count">81</td><td class="code"><code>    }</code></td></tr>
+<tr id="L213" class="plain"><td class="number"><a href="#L213">213</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L214" class="covered"><td class="number"><a href="#L214">214</a></td><td class="count">114</td><td class="code"><code>    private static func cardRow(_ cards: [String], classes: String, label: String) -&gt; String {</code></td></tr>
+<tr id="L215" class="covered"><td class="number"><a href="#L215">215</a></td><td class="count">114</td><td class="code"><code>        #&quot;&lt;section class=&quot;\#(classes)&quot; aria-label=&quot;\#(label)&quot;&gt;&quot;# + cards.joined() + &quot;&lt;/section&gt;&quot;</code></td></tr>
+<tr id="L216" class="covered"><td class="number"><a href="#L216">216</a></td><td class="count">114</td><td class="code"><code>    }</code></td></tr>
+<tr id="L217" class="plain"><td class="number"><a href="#L217">217</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L218" class="covered"><td class="number"><a href="#L218">218</a></td><td class="count">307</td><td class="code"><code>    private static func card(title: String, value: String, detail: String) -&gt; String {</code></td></tr>
+<tr id="L219" class="covered"><td class="number"><a href="#L219">219</a></td><td class="count">307</td><td class="code"><code>        #&quot;&lt;article class=&quot;card&quot;&gt;&lt;h2&gt;\#(title)&lt;/h2&gt;&lt;p class=&quot;value&quot;&gt;\#(value)&lt;/p&gt;&lt;p class=&quot;detail&quot;&gt;\#(detail)&lt;/p&gt;&lt;/article&gt;&quot;#</code></td></tr>
+<tr id="L220" class="covered"><td class="number"><a href="#L220">220</a></td><td class="count">307</td><td class="code"><code>    }</code></td></tr>
+<tr id="L221" class="plain"><td class="number"><a href="#L221">221</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L222" class="plain"><td class="number"><a href="#L222">222</a></td><td class="count"></td><td class="code"><code>    private func metricDetail(</code></td></tr>
+<tr id="L223" class="plain"><td class="number"><a href="#L223">223</a></td><td class="count"></td><td class="code"><code>        _ count: CoverageCount, noun: String, change: CoverageChange?</code></td></tr>
+<tr id="L224" class="covered"><td class="number"><a href="#L224">224</a></td><td class="count">36</td><td class="code"><code>    ) -&gt; String {</code></td></tr>
+<tr id="L225" class="covered"><td class="number"><a href="#L225">225</a></td><td class="count">36</td><td class="code"><code>        let delta = change.map { Self.changeSpan($0) + &quot; since baseline · &quot; } ?? &quot;&quot;</code></td></tr>
+<tr id="L226" class="covered"><td class="number"><a href="#L226">226</a></td><td class="count">36</td><td class="code"><code>        return delta + &quot;\(groupingDigits(count.covered)) of \(groupingDigits(count.total)) \(noun)&quot;</code></td></tr>
+<tr id="L227" class="covered"><td class="number"><a href="#L227">227</a></td><td class="count">36</td><td class="code"><code>    }</code></td></tr>
+<tr id="L228" class="plain"><td class="number"><a href="#L228">228</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L229" class="plain"><td class="number"><a href="#L229">229</a></td><td class="count"></td><td class="code"><code>    /// Shows the controls, sorts modules and the files inside each by the clicked column</code></td></tr>
+<tr id="L230" class="plain"><td class="number"><a href="#L230">230</a></td><td class="count"></td><td class="code"><code>    /// (a second click reverses it), and filters files by path, opening the modules</code></td></tr>
+<tr id="L231" class="plain"><td class="number"><a href="#L231">231</a></td><td class="count"></td><td class="code"><code>    /// that still have matches. Without scripts the modules still fold out by hand.</code></td></tr>
+<tr id="L232" class="plain"><td class="number"><a href="#L232">232</a></td><td class="count"></td><td class="code"><code>    private static let sortAndFilterScript = &quot;&quot;&quot;</code></td></tr>
+<tr id="L233" class="plain"><td class="number"><a href="#L233">233</a></td><td class="count"></td><td class="code"><code>        (() =&gt; {</code></td></tr>
+<tr id="L234" class="plain"><td class="number"><a href="#L234">234</a></td><td class="count"></td><td class="code"><code>          const list = document.querySelector(&quot;.modules&quot;);</code></td></tr>
+<tr id="L235" class="plain"><td class="number"><a href="#L235">235</a></td><td class="count"></td><td class="code"><code>          const modules = [...list.querySelectorAll(&quot;details.module&quot;)];</code></td></tr>
+<tr id="L236" class="plain"><td class="number"><a href="#L236">236</a></td><td class="count"></td><td class="code"><code>          const buttons = [...document.querySelectorAll(&quot;button[data-sort]&quot;)];</code></td></tr>
+<tr id="L237" class="plain"><td class="number"><a href="#L237">237</a></td><td class="count"></td><td class="code"><code>          const filter = document.getElementById(&quot;filter&quot;);</code></td></tr>
+<tr id="L238" class="plain"><td class="number"><a href="#L238">238</a></td><td class="count"></td><td class="code"><code>          document.querySelectorAll(&quot;[data-needs-script]&quot;).forEach(element =&gt; element.hidden = false);</code></td></tr>
+<tr id="L239" class="plain"><td class="number"><a href="#L239">239</a></td><td class="count"></td><td class="code"><code>          let key = &quot;name&quot;;</code></td></tr>
+<tr id="L240" class="plain"><td class="number"><a href="#L240">240</a></td><td class="count"></td><td class="code"><code>          let ascending = true;</code></td></tr>
+<tr id="L241" class="plain"><td class="number"><a href="#L241">241</a></td><td class="count"></td><td class="code"><code>          const value = row =&gt; key === &quot;name&quot; ? row.dataset.name.toLowerCase() : parseFloat(row.dataset[key]);</code></td></tr>
+<tr id="L242" class="plain"><td class="number"><a href="#L242">242</a></td><td class="count"></td><td class="code"><code>          const order = (a, b) =&gt; {</code></td></tr>
+<tr id="L243" class="plain"><td class="number"><a href="#L243">243</a></td><td class="count"></td><td class="code"><code>            const [x, y] = [value(a), value(b)];</code></td></tr>
+<tr id="L244" class="plain"><td class="number"><a href="#L244">244</a></td><td class="count"></td><td class="code"><code>            // Rows without the value go last, whichever way the rest are sorted.</code></td></tr>
+<tr id="L245" class="plain"><td class="number"><a href="#L245">245</a></td><td class="count"></td><td class="code"><code>            if (Number.isNaN(x) || Number.isNaN(y)) return Number.isNaN(x) - Number.isNaN(y);</code></td></tr>
+<tr id="L246" class="plain"><td class="number"><a href="#L246">246</a></td><td class="count"></td><td class="code"><code>            return (x &lt; y ? -1 : x &gt; y ? 1 : 0) * (ascending ? 1 : -1);</code></td></tr>
+<tr id="L247" class="plain"><td class="number"><a href="#L247">247</a></td><td class="count"></td><td class="code"><code>          };</code></td></tr>
+<tr id="L248" class="plain"><td class="number"><a href="#L248">248</a></td><td class="count"></td><td class="code"><code>          const sort = () =&gt; {</code></td></tr>
+<tr id="L249" class="plain"><td class="number"><a href="#L249">249</a></td><td class="count"></td><td class="code"><code>            for (const module of modules.sort(order)) {</code></td></tr>
+<tr id="L250" class="plain"><td class="number"><a href="#L250">250</a></td><td class="count"></td><td class="code"><code>              module.append(...[...module.querySelectorAll(&quot;a.file&quot;)].sort(order));</code></td></tr>
+<tr id="L251" class="plain"><td class="number"><a href="#L251">251</a></td><td class="count"></td><td class="code"><code>              list.append(module);</code></td></tr>
+<tr id="L252" class="plain"><td class="number"><a href="#L252">252</a></td><td class="count"></td><td class="code"><code>            }</code></td></tr>
+<tr id="L253" class="plain"><td class="number"><a href="#L253">253</a></td><td class="count"></td><td class="code"><code>            for (const button of buttons) {</code></td></tr>
+<tr id="L254" class="plain"><td class="number"><a href="#L254">254</a></td><td class="count"></td><td class="code"><code>              button.dataset.direction = button.dataset.sort === key ? (ascending ? &quot;ascending&quot; : &quot;descending&quot;) : &quot;&quot;;</code></td></tr>
+<tr id="L255" class="plain"><td class="number"><a href="#L255">255</a></td><td class="count"></td><td class="code"><code>            }</code></td></tr>
+<tr id="L256" class="plain"><td class="number"><a href="#L256">256</a></td><td class="count"></td><td class="code"><code>          };</code></td></tr>
+<tr id="L257" class="plain"><td class="number"><a href="#L257">257</a></td><td class="count"></td><td class="code"><code>          for (const button of buttons) {</code></td></tr>
+<tr id="L258" class="plain"><td class="number"><a href="#L258">258</a></td><td class="count"></td><td class="code"><code>            button.addEventListener(&quot;click&quot;, () =&gt; {</code></td></tr>
+<tr id="L259" class="plain"><td class="number"><a href="#L259">259</a></td><td class="count"></td><td class="code"><code>              ascending = button.dataset.sort === key ? !ascending : button.dataset.first === &quot;ascending&quot;;</code></td></tr>
+<tr id="L260" class="plain"><td class="number"><a href="#L260">260</a></td><td class="count"></td><td class="code"><code>              key = button.dataset.sort;</code></td></tr>
+<tr id="L261" class="plain"><td class="number"><a href="#L261">261</a></td><td class="count"></td><td class="code"><code>              sort();</code></td></tr>
+<tr id="L262" class="plain"><td class="number"><a href="#L262">262</a></td><td class="count"></td><td class="code"><code>            });</code></td></tr>
+<tr id="L263" class="plain"><td class="number"><a href="#L263">263</a></td><td class="count"></td><td class="code"><code>          }</code></td></tr>
+<tr id="L264" class="plain"><td class="number"><a href="#L264">264</a></td><td class="count"></td><td class="code"><code>          filter.addEventListener(&quot;input&quot;, () =&gt; {</code></td></tr>
+<tr id="L265" class="plain"><td class="number"><a href="#L265">265</a></td><td class="count"></td><td class="code"><code>            const query = filter.value.trim().toLowerCase();</code></td></tr>
+<tr id="L266" class="plain"><td class="number"><a href="#L266">266</a></td><td class="count"></td><td class="code"><code>            for (const module of modules) {</code></td></tr>
+<tr id="L267" class="plain"><td class="number"><a href="#L267">267</a></td><td class="count"></td><td class="code"><code>              let hasMatch = false;</code></td></tr>
+<tr id="L268" class="plain"><td class="number"><a href="#L268">268</a></td><td class="count"></td><td class="code"><code>              for (const file of module.querySelectorAll(&quot;a.file&quot;)) {</code></td></tr>
+<tr id="L269" class="plain"><td class="number"><a href="#L269">269</a></td><td class="count"></td><td class="code"><code>                const path = (module.dataset.name + &quot;/&quot; + file.dataset.name).toLowerCase();</code></td></tr>
+<tr id="L270" class="plain"><td class="number"><a href="#L270">270</a></td><td class="count"></td><td class="code"><code>                file.hidden = query !== &quot;&quot; &amp;&amp; !path.includes(query);</code></td></tr>
+<tr id="L271" class="plain"><td class="number"><a href="#L271">271</a></td><td class="count"></td><td class="code"><code>                hasMatch = hasMatch || !file.hidden;</code></td></tr>
+<tr id="L272" class="plain"><td class="number"><a href="#L272">272</a></td><td class="count"></td><td class="code"><code>              }</code></td></tr>
+<tr id="L273" class="plain"><td class="number"><a href="#L273">273</a></td><td class="count"></td><td class="code"><code>              module.hidden = !hasMatch;</code></td></tr>
+<tr id="L274" class="plain"><td class="number"><a href="#L274">274</a></td><td class="count"></td><td class="code"><code>              module.open = query !== &quot;&quot; &amp;&amp; hasMatch;</code></td></tr>
+<tr id="L275" class="plain"><td class="number"><a href="#L275">275</a></td><td class="count"></td><td class="code"><code>            }</code></td></tr>
+<tr id="L276" class="plain"><td class="number"><a href="#L276">276</a></td><td class="count"></td><td class="code"><code>          });</code></td></tr>
+<tr id="L277" class="plain"><td class="number"><a href="#L277">277</a></td><td class="count"></td><td class="code"><code>          const compact = document.getElementById(&quot;compact&quot;);</code></td></tr>
+<tr id="L278" class="plain"><td class="number"><a href="#L278">278</a></td><td class="count"></td><td class="code"><code>          if (compact) {</code></td></tr>
+<tr id="L279" class="plain"><td class="number"><a href="#L279">279</a></td><td class="count"></td><td class="code"><code>            const storageKey = &quot;covane.compact&quot;;</code></td></tr>
+<tr id="L280" class="plain"><td class="number"><a href="#L280">280</a></td><td class="count"></td><td class="code"><code>            // Browsers may refuse storage; the view then just starts out normal.</code></td></tr>
+<tr id="L281" class="plain"><td class="number"><a href="#L281">281</a></td><td class="count"></td><td class="code"><code>            try { compact.checked = localStorage.getItem(storageKey) === &quot;true&quot;; } catch {}</code></td></tr>
+<tr id="L282" class="plain"><td class="number"><a href="#L282">282</a></td><td class="count"></td><td class="code"><code>            const shareColumns = { missed: &quot;percent&quot;, change: &quot;percent&quot;, regionMissed: &quot;regionPercent&quot;, regionChange: &quot;regionPercent&quot; };</code></td></tr>
+<tr id="L283" class="plain"><td class="number"><a href="#L283">283</a></td><td class="count"></td><td class="code"><code>            const apply = () =&gt; {</code></td></tr>
+<tr id="L284" class="plain"><td class="number"><a href="#L284">284</a></td><td class="count"></td><td class="code"><code>              document.body.classList.toggle(&quot;compact&quot;, compact.checked);</code></td></tr>
+<tr id="L285" class="plain"><td class="number"><a href="#L285">285</a></td><td class="count"></td><td class="code"><code>              // Never leave the rows ordered by a column the compact view hides.</code></td></tr>
+<tr id="L286" class="plain"><td class="number"><a href="#L286">286</a></td><td class="count"></td><td class="code"><code>              if (compact.checked &amp;&amp; key in shareColumns) {</code></td></tr>
+<tr id="L287" class="plain"><td class="number"><a href="#L287">287</a></td><td class="count"></td><td class="code"><code>                key = shareColumns[key];</code></td></tr>
+<tr id="L288" class="plain"><td class="number"><a href="#L288">288</a></td><td class="count"></td><td class="code"><code>                ascending = true;</code></td></tr>
+<tr id="L289" class="plain"><td class="number"><a href="#L289">289</a></td><td class="count"></td><td class="code"><code>              }</code></td></tr>
+<tr id="L290" class="plain"><td class="number"><a href="#L290">290</a></td><td class="count"></td><td class="code"><code>              sort();</code></td></tr>
+<tr id="L291" class="plain"><td class="number"><a href="#L291">291</a></td><td class="count"></td><td class="code"><code>            };</code></td></tr>
+<tr id="L292" class="plain"><td class="number"><a href="#L292">292</a></td><td class="count"></td><td class="code"><code>            compact.addEventListener(&quot;change&quot;, () =&gt; {</code></td></tr>
+<tr id="L293" class="plain"><td class="number"><a href="#L293">293</a></td><td class="count"></td><td class="code"><code>              try { localStorage.setItem(storageKey, compact.checked); } catch {}</code></td></tr>
+<tr id="L294" class="plain"><td class="number"><a href="#L294">294</a></td><td class="count"></td><td class="code"><code>              apply();</code></td></tr>
+<tr id="L295" class="plain"><td class="number"><a href="#L295">295</a></td><td class="count"></td><td class="code"><code>            });</code></td></tr>
+<tr id="L296" class="plain"><td class="number"><a href="#L296">296</a></td><td class="count"></td><td class="code"><code>            apply();</code></td></tr>
+<tr id="L297" class="plain"><td class="number"><a href="#L297">297</a></td><td class="count"></td><td class="code"><code>          } else {</code></td></tr>
+<tr id="L298" class="plain"><td class="number"><a href="#L298">298</a></td><td class="count"></td><td class="code"><code>            sort();</code></td></tr>
+<tr id="L299" class="plain"><td class="number"><a href="#L299">299</a></td><td class="count"></td><td class="code"><code>          }</code></td></tr>
+<tr id="L300" class="plain"><td class="number"><a href="#L300">300</a></td><td class="count"></td><td class="code"><code>        })();</code></td></tr>
+<tr id="L301" class="plain"><td class="number"><a href="#L301">301</a></td><td class="count"></td><td class="code"><code>        &quot;&quot;&quot;</code></td></tr>
+<tr id="L302" class="plain"><td class="number"><a href="#L302">302</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L303" class="plain"><td class="number"><a href="#L303">303</a></td><td class="count"></td><td class="code"><code>    /// A `&lt;details&gt;` per module, so its files fold out without any script.</code></td></tr>
+<tr id="L304" class="covered"><td class="number"><a href="#L304">304</a></td><td class="count">123</td><td class="code"><code>    private func moduleMarkup(_ module: ModuleTotals) -&gt; String {</code></td></tr>
+<tr id="L305" class="covered"><td class="number"><a href="#L305">305</a></td><td class="count">174</td><td class="code"><code>        let files = module.files.map { file in</code></td></tr>
+<tr id="L306" class="covered"><td class="number"><a href="#L306">306</a></td><td class="count">174</td><td class="code"><code>            let values = RowValues(</code></td></tr>
+<tr id="L307" class="covered"><td class="number"><a href="#L307">307</a></td><td class="count">174</td><td class="code"><code>                name: String(file.relativePath.dropFirst(module.name.count + 1)),</code></td></tr>
+<tr id="L308" class="covered"><td class="number"><a href="#L308">308</a></td><td class="count">174</td><td class="code"><code>                lines: file.lines,</code></td></tr>
+<tr id="L309" class="covered"><td class="number"><a href="#L309">309</a></td><td class="count">174</td><td class="code"><code>                change: comparison?.change(ofFile: file.relativePath, now: file.lines),</code></td></tr>
+<tr id="L310" class="covered"><td class="number"><a href="#L310">310</a></td><td class="count">174</td><td class="code"><code>                regions: file.regions,</code></td></tr>
+<tr id="L311" class="covered"><td class="number"><a href="#L311">311</a></td><td class="count">174</td><td class="code"><code>                regionChange: file.regions.flatMap { now in</code></td></tr>
+<tr id="L312" class="covered"><td class="number"><a href="#L312">312</a></td><td class="count">30</td><td class="code"><code>                    comparison?.regionChange(ofFile: file.relativePath, now: now)</code></td></tr>
+<tr id="L313" class="covered"><td class="number"><a href="#L313">313</a></td><td class="count">30</td><td class="code"><code>                },</code></td></tr>
+<tr id="L314" class="covered"><td class="number"><a href="#L314">314</a></td><td class="count">174</td><td class="code"><code>                branches: file.branches, conditions: file.conditions)</code></td></tr>
+<tr id="L315" class="covered"><td class="number"><a href="#L315">315</a></td><td class="count">174</td><td class="code"><code>            return</code></td></tr>
+<tr id="L316" class="covered"><td class="number"><a href="#L316">316</a></td><td class="count">174</td><td class="code"><code>                #&quot;&lt;a class=&quot;row file&quot; href=&quot;\#(escapingHTML(SourcePage.sitePath(for: file.relativePath)))&quot;&quot;#</code></td></tr>
+<tr id="L317" class="covered"><td class="number"><a href="#L317">317</a></td><td class="count">174</td><td class="code"><code>                + &quot;\(sortKeys(values))&gt;\(cells(values))&lt;/a&gt;&quot;</code></td></tr>
+<tr id="L318" class="covered"><td class="number"><a href="#L318">318</a></td><td class="count">174</td><td class="code"><code>        }</code></td></tr>
+<tr id="L319" class="covered"><td class="number"><a href="#L319">319</a></td><td class="count">123</td><td class="code"><code>        let values = RowValues(</code></td></tr>
+<tr id="L320" class="covered"><td class="number"><a href="#L320">320</a></td><td class="count">123</td><td class="code"><code>            name: module.name, lines: module.lines,</code></td></tr>
+<tr id="L321" class="covered"><td class="number"><a href="#L321">321</a></td><td class="count">123</td><td class="code"><code>            change: comparison?.change(ofModule: module.name, now: module.lines),</code></td></tr>
+<tr id="L322" class="covered"><td class="number"><a href="#L322">322</a></td><td class="count">123</td><td class="code"><code>            regions: module.regions,</code></td></tr>
+<tr id="L323" class="covered"><td class="number"><a href="#L323">323</a></td><td class="count">123</td><td class="code"><code>            regionChange: module.regions.flatMap { now in</code></td></tr>
+<tr id="L324" class="covered"><td class="number"><a href="#L324">324</a></td><td class="count">28</td><td class="code"><code>                comparison?.regionChange(ofModule: module.name, now: now)</code></td></tr>
+<tr id="L325" class="covered"><td class="number"><a href="#L325">325</a></td><td class="count">28</td><td class="code"><code>            },</code></td></tr>
+<tr id="L326" class="covered"><td class="number"><a href="#L326">326</a></td><td class="count">123</td><td class="code"><code>            branches: module.branches, conditions: module.conditions)</code></td></tr>
+<tr id="L327" class="covered"><td class="number"><a href="#L327">327</a></td><td class="count">123</td><td class="code"><code>        return &quot;&quot;&quot;</code></td></tr>
+<tr id="L328" class="covered"><td class="number"><a href="#L328">328</a></td><td class="count">123</td><td class="code"><code>            &lt;details class=&quot;module&quot;\(sortKeys(values))&gt;</code></td></tr>
+<tr id="L329" class="covered"><td class="number"><a href="#L329">329</a></td><td class="count">123</td><td class="code"><code>            &lt;summary class=&quot;row&quot;&gt;\(cells(values))&lt;/summary&gt;</code></td></tr>
+<tr id="L330" class="covered"><td class="number"><a href="#L330">330</a></td><td class="count">123</td><td class="code"><code>            \(files.joined(separator: &quot;\n&quot;))</code></td></tr>
+<tr id="L331" class="covered"><td class="number"><a href="#L331">331</a></td><td class="count">123</td><td class="code"><code>            &lt;/details&gt;</code></td></tr>
+<tr id="L332" class="covered"><td class="number"><a href="#L332">332</a></td><td class="count">123</td><td class="code"><code>            &quot;&quot;&quot;</code></td></tr>
+<tr id="L333" class="covered"><td class="number"><a href="#L333">333</a></td><td class="count">123</td><td class="code"><code>    }</code></td></tr>
+<tr id="L334" class="plain"><td class="number"><a href="#L334">334</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L335" class="plain"><td class="number"><a href="#L335">335</a></td><td class="count"></td><td class="code"><code>    /// The values the index's sort script orders rows by, unformatted, so it compares</code></td></tr>
+<tr id="L336" class="plain"><td class="number"><a href="#L336">336</a></td><td class="count"></td><td class="code"><code>    /// numbers rather than the text shown. A value a row lacks, or a change from</code></td></tr>
+<tr id="L337" class="plain"><td class="number"><a href="#L337">337</a></td><td class="count"></td><td class="code"><code>    /// nothing, has no key.</code></td></tr>
+<tr id="L338" class="covered"><td class="number"><a href="#L338">338</a></td><td class="count">297</td><td class="code"><code>    private func sortKeys(_ row: RowValues) -&gt; String {</code></td></tr>
+<tr id="L339" class="covered"><td class="number"><a href="#L339">339</a></td><td class="count">297</td><td class="code"><code>        var keys =</code></td></tr>
+<tr id="L340" class="covered"><td class="number"><a href="#L340">340</a></td><td class="count">297</td><td class="code"><code>            #&quot; data-name=&quot;\#(escapingHTML(row.name))&quot;&quot;#</code></td></tr>
+<tr id="L341" class="covered"><td class="number"><a href="#L341">341</a></td><td class="count">297</td><td class="code"><code>            + #&quot; data-percent=&quot;\#(Self.sortNumber(row.lines.percent))&quot;&quot;#</code></td></tr>
+<tr id="L342" class="covered"><td class="number"><a href="#L342">342</a></td><td class="count">297</td><td class="code"><code>            + #&quot; data-missed=&quot;\#(row.lines.count - row.lines.covered)&quot; data-lines=&quot;\#(row.lines.count)&quot;&quot;#</code></td></tr>
+<tr id="L343" class="covered"><td class="number"><a href="#L343">343</a></td><td class="count">297</td><td class="code"><code>        if case .points(let points) = row.change {</code></td></tr>
+<tr id="L344" class="covered"><td class="number"><a href="#L344">344</a></td><td class="count">34</td><td class="code"><code>            keys += #&quot; data-change=&quot;\#(Self.sortNumber(points))&quot;&quot;#</code></td></tr>
+<tr id="L345" class="covered"><td class="number"><a href="#L345">345</a></td><td class="count">34</td><td class="code"><code>        }</code></td></tr>
+<tr id="L346" class="covered"><td class="number"><a href="#L346">346</a></td><td class="count">297</td><td class="code"><code>        if let regions = row.regions {</code></td></tr>
+<tr id="L347" class="covered"><td class="number"><a href="#L347">347</a></td><td class="count">58</td><td class="code"><code>            let share = LineSummary(count: regions.total, covered: regions.covered)</code></td></tr>
+<tr id="L348" class="covered"><td class="number"><a href="#L348">348</a></td><td class="count">58</td><td class="code"><code>            keys +=</code></td></tr>
+<tr id="L349" class="covered"><td class="number"><a href="#L349">349</a></td><td class="count">58</td><td class="code"><code>                #&quot; data-region-percent=&quot;\#(Self.sortNumber(share.percent))&quot;&quot;#</code></td></tr>
+<tr id="L350" class="covered"><td class="number"><a href="#L350">350</a></td><td class="count">58</td><td class="code"><code>                + #&quot; data-region-missed=&quot;\#(regions.total - regions.covered)&quot;&quot;#</code></td></tr>
+<tr id="L351" class="covered"><td class="number"><a href="#L351">351</a></td><td class="count">58</td><td class="code"><code>        }</code></td></tr>
+<tr id="L352" class="covered"><td class="number"><a href="#L352">352</a></td><td class="count">297</td><td class="code"><code>        if case .points(let points) = row.regionChange {</code></td></tr>
+<tr id="L353" class="covered"><td class="number"><a href="#L353">353</a></td><td class="count">12</td><td class="code"><code>            keys += #&quot; data-region-change=&quot;\#(Self.sortNumber(points))&quot;&quot;#</code></td></tr>
+<tr id="L354" class="covered"><td class="number"><a href="#L354">354</a></td><td class="count">12</td><td class="code"><code>        }</code></td></tr>
+<tr id="L355" class="covered"><td class="number"><a href="#L355">355</a></td><td class="count">297</td><td class="code"><code>        if let overall = overall(of: row) {</code></td></tr>
+<tr id="L356" class="covered"><td class="number"><a href="#L356">356</a></td><td class="count">71</td><td class="code"><code>            keys += #&quot; data-overall=&quot;\#(Self.sortNumber(overall.percent))&quot;&quot;#</code></td></tr>
+<tr id="L357" class="covered"><td class="number"><a href="#L357">357</a></td><td class="count">71</td><td class="code"><code>        }</code></td></tr>
+<tr id="L358" class="covered"><td class="number"><a href="#L358">358</a></td><td class="count">297</td><td class="code"><code>        return keys</code></td></tr>
+<tr id="L359" class="covered"><td class="number"><a href="#L359">359</a></td><td class="count">297</td><td class="code"><code>    }</code></td></tr>
+<tr id="L360" class="plain"><td class="number"><a href="#L360">360</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L361" class="covered"><td class="number"><a href="#L361">361</a></td><td class="count">472</td><td class="code"><code>    private static func sortNumber(_ value: Double) -&gt; String {</code></td></tr>
+<tr id="L362" class="covered"><td class="number"><a href="#L362">362</a></td><td class="count">472</td><td class="code"><code>        String(format: &quot;%.2f&quot;, value)</code></td></tr>
+<tr id="L363" class="covered"><td class="number"><a href="#L363">363</a></td><td class="count">472</td><td class="code"><code>    }</code></td></tr>
+<tr id="L364" class="plain"><td class="number"><a href="#L364">364</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L365" class="covered"><td class="number"><a href="#L365">365</a></td><td class="count">110</td><td class="code"><code>    private static func changeSpan(_ change: CoverageChange) -&gt; String {</code></td></tr>
+<tr id="L366" class="covered"><td class="number"><a href="#L366">366</a></td><td class="count">110</td><td class="code"><code>        #&quot;&lt;span class=&quot;change \#(change.styleName)&quot;&gt;\#(change.text)&lt;/span&gt;&quot;#</code></td></tr>
+<tr id="L367" class="covered"><td class="number"><a href="#L367">367</a></td><td class="count">110</td><td class="code"><code>    }</code></td></tr>
+<tr id="L368" class="plain"><td class="number"><a href="#L368">368</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L369" class="plain"><td class="number"><a href="#L369">369</a></td><td class="count"></td><td class="code"><code>    /// What one module's or file's row shows. The changes are nil without a baseline.</code></td></tr>
+<tr id="L370" class="plain"><td class="number"><a href="#L370">370</a></td><td class="count"></td><td class="code"><code>    private struct RowValues {</code></td></tr>
+<tr id="L371" class="plain"><td class="number"><a href="#L371">371</a></td><td class="count"></td><td class="code"><code>        let name: String</code></td></tr>
+<tr id="L372" class="plain"><td class="number"><a href="#L372">372</a></td><td class="count"></td><td class="code"><code>        let lines: LineSummary</code></td></tr>
+<tr id="L373" class="plain"><td class="number"><a href="#L373">373</a></td><td class="count"></td><td class="code"><code>        let change: CoverageChange?</code></td></tr>
+<tr id="L374" class="plain"><td class="number"><a href="#L374">374</a></td><td class="count"></td><td class="code"><code>        let regions: CoverageCount?</code></td></tr>
+<tr id="L375" class="plain"><td class="number"><a href="#L375">375</a></td><td class="count"></td><td class="code"><code>        let regionChange: CoverageChange?</code></td></tr>
+<tr id="L376" class="plain"><td class="number"><a href="#L376">376</a></td><td class="count"></td><td class="code"><code>        let branches: CoverageCount?</code></td></tr>
+<tr id="L377" class="plain"><td class="number"><a href="#L377">377</a></td><td class="count"></td><td class="code"><code>        let conditions: CoverageCount?</code></td></tr>
+<tr id="L378" class="plain"><td class="number"><a href="#L378">378</a></td><td class="count"></td><td class="code"><code>    }</code></td></tr>
+<tr id="L379" class="plain"><td class="number"><a href="#L379">379</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L380" class="covered"><td class="number"><a href="#L380">380</a></td><td class="count">297</td><td class="code"><code>    private func cells(_ row: RowValues) -&gt; String {</code></td></tr>
+<tr id="L381" class="covered"><td class="number"><a href="#L381">381</a></td><td class="count">297</td><td class="code"><code>        let tier = row.lines.tier.rawValue</code></td></tr>
+<tr id="L382" class="covered"><td class="number"><a href="#L382">382</a></td><td class="count">297</td><td class="code"><code>        let changeCell = row.change.map(Self.changeSpan) ?? &quot;&quot;</code></td></tr>
+<tr id="L383" class="covered"><td class="number"><a href="#L383">383</a></td><td class="count">297</td><td class="code"><code>        let branchCell = hasBranches ? Self.countCell(row.branches, className: &quot;branches&quot;) : &quot;&quot;</code></td></tr>
+<tr id="L384" class="covered"><td class="number"><a href="#L384">384</a></td><td class="count">297</td><td class="code"><code>        let conditionCell =</code></td></tr>
+<tr id="L385" class="covered"><td class="number"><a href="#L385">385</a></td><td class="count">297</td><td class="code"><code>            hasConditions ? Self.countCell(row.conditions, className: &quot;conditions&quot;) : &quot;&quot;</code></td></tr>
+<tr id="L386" class="covered"><td class="number"><a href="#L386">386</a></td><td class="count">297</td><td class="code"><code>        return #&quot;&lt;span class=&quot;name&quot;&gt;\#(escapingHTML(row.name))&lt;/span&gt;&quot;#</code></td></tr>
+<tr id="L387" class="covered"><td class="number"><a href="#L387">387</a></td><td class="count">297</td><td class="code"><code>            + barMarkup(row)</code></td></tr>
+<tr id="L388" class="covered"><td class="number"><a href="#L388">388</a></td><td class="count">297</td><td class="code"><code>            + #&quot;&lt;span class=&quot;percent \#(tier)&quot;&gt;\#(row.lines.percentText)&lt;/span&gt;&quot;#</code></td></tr>
+<tr id="L389" class="covered"><td class="number"><a href="#L389">389</a></td><td class="count">297</td><td class="code"><code>            + #&quot;&lt;span class=&quot;missed&quot;&gt;\#(groupingDigits(row.lines.count - row.lines.covered))&lt;/span&gt;&quot;#</code></td></tr>
+<tr id="L390" class="covered"><td class="number"><a href="#L390">390</a></td><td class="count">297</td><td class="code"><code>            + changeCell</code></td></tr>
+<tr id="L391" class="covered"><td class="number"><a href="#L391">391</a></td><td class="count">297</td><td class="code"><code>            + (hasRegions ? regionCells(row) : &quot;&quot;)</code></td></tr>
+<tr id="L392" class="covered"><td class="number"><a href="#L392">392</a></td><td class="count">297</td><td class="code"><code>            + branchCell + conditionCell</code></td></tr>
+<tr id="L393" class="covered"><td class="number"><a href="#L393">393</a></td><td class="count">297</td><td class="code"><code>    }</code></td></tr>
+<tr id="L394" class="plain"><td class="number"><a href="#L394">394</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L395" class="plain"><td class="number"><a href="#L395">395</a></td><td class="count"></td><td class="code"><code>    /// The row summed up across its metrics; nil on a page of lines alone, whose bar</code></td></tr>
+<tr id="L396" class="plain"><td class="number"><a href="#L396">396</a></td><td class="count"></td><td class="code"><code>    /// needs no summing up.</code></td></tr>
+<tr id="L397" class="covered"><td class="number"><a href="#L397">397</a></td><td class="count">594</td><td class="code"><code>    private func overall(of row: RowValues) -&gt; OverallCoverage? {</code></td></tr>
+<tr id="L398" class="covered"><td class="number"><a href="#L398">398</a></td><td class="count">594</td><td class="code"><code>        guard hasOtherMetrics else { return nil }</code></td></tr>
+<tr id="L399" class="covered"><td class="number"><a href="#L399">399</a></td><td class="count">142</td><td class="code"><code>        return OverallCoverage(</code></td></tr>
+<tr id="L400" class="covered"><td class="number"><a href="#L400">400</a></td><td class="count">142</td><td class="code"><code>            lines: row.lines, regions: row.regions, branches: row.branches,</code></td></tr>
+<tr id="L401" class="covered"><td class="number"><a href="#L401">401</a></td><td class="count">142</td><td class="code"><code>            conditions: row.conditions)</code></td></tr>
+<tr id="L402" class="covered"><td class="number"><a href="#L402">402</a></td><td class="count">594</td><td class="code"><code>    }</code></td></tr>
+<tr id="L403" class="plain"><td class="number"><a href="#L403">403</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L404" class="covered"><td class="number"><a href="#L404">404</a></td><td class="count">297</td><td class="code"><code>    private func barMarkup(_ row: RowValues) -&gt; String {</code></td></tr>
+<tr id="L405" class="covered"><td class="number"><a href="#L405">405</a></td><td class="count">297</td><td class="code"><code>        let overall = overall(of: row)</code></td></tr>
+<tr id="L406" class="covered"><td class="number"><a href="#L406">406</a></td><td class="count">297</td><td class="code"><code>        let tier = overall?.tier ?? row.lines.tier</code></td></tr>
+<tr id="L407" class="covered"><td class="number"><a href="#L407">407</a></td><td class="count">297</td><td class="code"><code>        let width = overall?.percentText ?? row.lines.percentText</code></td></tr>
+<tr id="L408" class="covered"><td class="number"><a href="#L408">408</a></td><td class="count">297</td><td class="code"><code>        let tooltip = overall.map { #&quot; title=&quot;\#($0.breakdown)&quot;&quot;# } ?? &quot;&quot;</code></td></tr>
+<tr id="L409" class="covered"><td class="number"><a href="#L409">409</a></td><td class="count">297</td><td class="code"><code>        return</code></td></tr>
+<tr id="L410" class="covered"><td class="number"><a href="#L410">410</a></td><td class="count">297</td><td class="code"><code>            #&quot;&lt;span class=&quot;bar&quot;\#(tooltip)&gt;&lt;span class=&quot;fill \#(tier.rawValue)&quot; style=&quot;width: \#(width)&quot;&gt;&lt;/span&gt;&lt;/span&gt;&quot;#</code></td></tr>
+<tr id="L411" class="covered"><td class="number"><a href="#L411">411</a></td><td class="count">297</td><td class="code"><code>    }</code></td></tr>
+<tr id="L412" class="plain"><td class="number"><a href="#L412">412</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L413" class="plain"><td class="number"><a href="#L413">413</a></td><td class="count"></td><td class="code"><code>    /// Share, missed and, with a baseline, change, as for lines; dashes where this row</code></td></tr>
+<tr id="L414" class="plain"><td class="number"><a href="#L414">414</a></td><td class="count"></td><td class="code"><code>    /// has no region data while others do.</code></td></tr>
+<tr id="L415" class="covered"><td class="number"><a href="#L415">415</a></td><td class="count">61</td><td class="code"><code>    private func regionCells(_ row: RowValues) -&gt; String {</code></td></tr>
+<tr id="L416" class="covered"><td class="number"><a href="#L416">416</a></td><td class="count">61</td><td class="code"><code>        let share =</code></td></tr>
+<tr id="L417" class="covered"><td class="number"><a href="#L417">417</a></td><td class="count">61</td><td class="code"><code>            row.regions.map { regions in</code></td></tr>
+<tr id="L418" class="covered"><td class="number"><a href="#L418">418</a></td><td class="count">58</td><td class="code"><code>                #&quot;&lt;span class=&quot;percent \#(regions.tier.rawValue)&quot;&gt;\#(regions.percentText)&lt;/span&gt;&quot;#</code></td></tr>
+<tr id="L419" class="covered"><td class="number"><a href="#L419">419</a></td><td class="count">58</td><td class="code"><code>            } ?? &quot;–&quot;</code></td></tr>
+<tr id="L420" class="covered"><td class="number"><a href="#L420">420</a></td><td class="count">61</td><td class="code"><code>        let missed = row.regions.map { groupingDigits($0.total - $0.covered) } ?? &quot;–&quot;</code></td></tr>
+<tr id="L421" class="covered"><td class="number"><a href="#L421">421</a></td><td class="count">61</td><td class="code"><code>        let change =</code></td></tr>
+<tr id="L422" class="covered"><td class="number"><a href="#L422">422</a></td><td class="count">61</td><td class="code"><code>            comparison == nil</code></td></tr>
+<tr id="L423" class="covered"><td class="number"><a href="#L423">423</a></td><td class="count">61</td><td class="code"><code>            ? &quot;&quot;</code></td></tr>
+<tr id="L424" class="covered"><td class="number"><a href="#L424">424</a></td><td class="count">61</td><td class="code"><code>            : #&quot;&lt;span class=&quot;regions-change&quot;&gt;\#(row.regionChange.map(Self.changeSpan) ?? &quot;–&quot;)&lt;/span&gt;&quot;#</code></td></tr>
+<tr id="L425" class="covered"><td class="number"><a href="#L425">425</a></td><td class="count">61</td><td class="code"><code>        return #&quot;&lt;span class=&quot;regions&quot;&gt;\#(share)&lt;/span&gt;&quot;#</code></td></tr>
+<tr id="L426" class="covered"><td class="number"><a href="#L426">426</a></td><td class="count">61</td><td class="code"><code>            + #&quot;&lt;span class=&quot;regions-missed&quot;&gt;\#(missed)&lt;/span&gt;&quot;# + change</code></td></tr>
+<tr id="L427" class="covered"><td class="number"><a href="#L427">427</a></td><td class="count">61</td><td class="code"><code>    }</code></td></tr>
+<tr id="L428" class="plain"><td class="number"><a href="#L428">428</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L429" class="plain"><td class="number"><a href="#L429">429</a></td><td class="count"></td><td class="code"><code>    /// The share in its tier colour and the counts it comes from; a dash where this</code></td></tr>
+<tr id="L430" class="plain"><td class="number"><a href="#L430">430</a></td><td class="count"></td><td class="code"><code>    /// file or module has no data while others do.</code></td></tr>
+<tr id="L431" class="covered"><td class="number"><a href="#L431">431</a></td><td class="count">18</td><td class="code"><code>    private static func countCell(_ count: CoverageCount?, className: String) -&gt; String {</code></td></tr>
+<tr id="L432" class="covered"><td class="number"><a href="#L432">432</a></td><td class="count">18</td><td class="code"><code>        guard let count else { return #&quot;&lt;span class=&quot;\#(className)&quot;&gt;–&lt;/span&gt;&quot;# }</code></td></tr>
+<tr id="L433" class="covered"><td class="number"><a href="#L433">433</a></td><td class="count">17</td><td class="code"><code>        return #&quot;&lt;span class=&quot;\#(className)&quot;&gt;&lt;span class=&quot;percent \#(count.tier.rawValue)&quot;&gt;&quot;#</code></td></tr>
+<tr id="L434" class="covered"><td class="number"><a href="#L434">434</a></td><td class="count">17</td><td class="code"><code>            + &quot;\(count.percentText)&lt;/span&gt; \(groupingDigits(count.covered))/&quot;</code></td></tr>
+<tr id="L435" class="covered"><td class="number"><a href="#L435">435</a></td><td class="count">17</td><td class="code"><code>            + &quot;\(groupingDigits(count.total))&lt;/span&gt;&quot;</code></td></tr>
+<tr id="L436" class="covered"><td class="number"><a href="#L436">436</a></td><td class="count">18</td><td class="code"><code>    }</code></td></tr>
+<tr id="L437" class="plain"><td class="number"><a href="#L437">437</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
+</tbody>
+</table>
+</main>
+
+<script>(() => {
+  const header = document.querySelector(".page-header");
+  const measureHeader = () =>
+    document.documentElement.style.setProperty("--header-height", header.offsetHeight + "px");
+  measureHeader();
+  addEventListener("resize", measureHeader);
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  const isMiss = row => row && (row.classList.contains("missed") || row.classList.contains("partly"));
+  const runs = [...document.querySelectorAll("tr.missed, tr.partly")]
+    .filter(row => !isMiss(row.previousElementSibling));
+  document.addEventListener("keydown", event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || (event.key !== "n" && event.key !== "p")) return;
+    // Rows land a little below the sticky header, and "next" means below that spot,
+    // so pressing n again moves on instead of finding the same row.
+    const spot = header.getBoundingClientRect().bottom + 24;
+    const target = event.key === "n"
+      ? runs.find(row => row.getBoundingClientRect().top > spot + 2)
+      : runs.findLast(row => row.getBoundingClientRect().top < spot - 2);
+    if (!target) return;
+    event.preventDefault();
+    window.scrollBy(0, target.getBoundingClientRect().top - spot);
+    history.replaceState(null, "", "#" + target.id);
+  });
+})();</script>
+</body>
+</html>
