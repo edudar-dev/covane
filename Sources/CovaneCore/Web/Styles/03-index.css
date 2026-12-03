@@ -1,0 +1,79 @@
+.index-page main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
+.coverage-trend { display: block; width: 100%; max-width: 40rem; }
+.card .coverage-trend { width: 7.5rem; margin-top: .5rem; }
+.coverage-trend polyline { fill: none; stroke-width: 2; }
+.trend-lines { stroke: var(--hit); fill: var(--hit); }
+.trend-regions { stroke: var(--accent); fill: var(--accent); }
+.trend-branches { stroke: var(--partial); fill: var(--partial); }
+.trend-conditions { stroke: var(--fg); fill: var(--fg); }
+.trend-gap { stroke-dasharray: 3 3; opacity: .6; }
+.trend-unavailable { fill: var(--muted); }
+.cards { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.cards.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cards.counts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cards.secondary { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.card { min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.card h2 { margin: 0 0 8px; font-size: 12px; color: var(--muted); font-weight: 500; }
+.card .value { margin: 0; font: 600 28px/1.2 var(--mono); }
+.card .detail { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+.legend, .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.legend { margin: 0; padding: 0 16px 10px; color: var(--muted); font-size: 13px; }
+.legend .key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: -8px; }
+.key.high, .fill.high { background: var(--hit); }
+.key.medium, .fill.medium { background: var(--partial); }
+.key.low, .fill.low { background: var(--miss); }
+.toolbar { padding: 0 16px 12px; }
+#filter {
+  width: min(320px, 100%); padding: 6px 10px; font: inherit;
+  color: var(--fg); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 6px;
+}
+#filter:focus-visible, .columns button:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+
+/* One grid for the header, module and file rows, so their columns line up. */
+.row {
+  display: grid; align-items: center; gap: 12px;
+  grid-template-columns:
+    minmax(0, 1fr) 100px var(--share-column, 64px) 64px var(--change-column,)
+    var(--regions-column,) var(--regions-missed-column,) var(--regions-change-column,)
+    var(--branches-column,) var(--conditions-column,);
+  padding: 6px 16px; font-variant-numeric: tabular-nums;
+}
+.row > :not(.name):not(.bar) { text-align: right; }
+.row .name { overflow-wrap: anywhere; }
+.columns { border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.columns button {
+  padding: 0; font: inherit; color: inherit; background: none; border: 0; cursor: pointer;
+}
+/* Buttons keep their own width in a grid cell, so they are placed, not aligned. */
+.columns button { justify-self: end; white-space: nowrap; }
+.columns button[data-sort="name"] { justify-self: start; }
+.columns button[data-direction="ascending"]::after { content: " ↑"; }
+.columns button[data-direction="descending"]::after { content: " ↓"; }
+/* The share headings name their metric, and so open each metric's group of columns;
+   the wider share column sets the groups apart. */
+.has-regions .columns [data-sort="percent"], .has-regions .columns [data-sort="regionPercent"] {
+  color: var(--fg); font-weight: 600;
+}
+.module { border-bottom: 1px solid var(--line); }
+.module > summary { cursor: pointer; list-style: none; font-weight: 600; }
+.module > summary::-webkit-details-marker, .suite > summary::-webkit-details-marker {
+  display: none;
+}
+.module > summary .name::before, .suite > summary::before {
+  content: "▸"; display: inline-block; width: 1em; color: var(--muted);
+  transition: transform 0.15s;
+}
+.module[open] > summary .name::before, .suite[open] > summary::before {
+  transform: rotate(90deg);
+}
+.row.file { color: var(--fg); text-decoration: none; font-size: 13px; }
+.row.file .name { padding-left: 1em; font-family: var(--mono); font-size: 12.5px; }
+.module > summary:hover, .row.file:hover { background: var(--target); }
+.bar { height: 6px; border-radius: 3px; overflow: hidden; background: var(--line); }
+/* The bar's heading shares its class, to be placed and dropped with the bars. */
+.columns .bar { justify-self: start; height: auto; overflow: visible; background: none; }
+.fill { display: block; height: 100%; }
+@media (prefers-reduced-motion: reduce) { .module > summary .name::before, .suite > summary::before { transition: none; } }

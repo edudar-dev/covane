@@ -187,7 +187,7 @@ Sources/CovaneCore/
 - [x] 1. Add `EmbedWebAssetsPlugin` and extract the six inline JS scripts into
   `Sources/CovaneCore/Web/Scripts/`. Remove `ChartTooltip.swift`. Verify universal build
   (`scripts/package-release.sh`), x86_64 build, `swift test` and `generate-samples.sh`.
-- [ ] 2. Split `report.css` out of `SiteStylesheet.swift` into ordered CSS files under
+- [x] 2. Split `report.css` out of `SiteStylesheet.swift` into ordered CSS files under
   `Sources/CovaneCore/Web/Styles/`, concatenated at build time by `EmbedWebAssetsPlugin`.
 - [ ] 3. Add the in-repo Mustache-subset renderer (`TemplateRenderer`), `layout.mustache`,
   `partials/site-header.mustache`, `unavailable.mustache` and `root-redirect.mustache`.

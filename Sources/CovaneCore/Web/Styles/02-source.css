@@ -1,0 +1,33 @@
+/* Wide lines scroll inside main, never the page; the right padding keeps code
+   clear of the minimap. */
+.source-page main { overflow-x: auto; padding-right: 12px; }
+.source { border-collapse: collapse; font: 12.5px/1.6 var(--mono); min-width: 100%; }
+.source td { padding: 0; vertical-align: top; }
+.source td.number, .source td.count {
+  width: 1%; text-align: right; white-space: nowrap; user-select: none;
+  color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.source td.number { padding-left: 16px; padding-right: 10px; }
+.source td.number a { color: inherit; text-decoration: none; }
+.source td.count { padding-right: 8px; border-right: 3px solid transparent; }
+.source td.code { padding-left: 12px; white-space: pre; }
+/* --header-height is set by the page script; the header wraps on narrow screens. */
+.source tr { scroll-margin-top: calc(var(--header-height, 3rem) + 24px); }
+.source tr.covered td.count { border-right-color: var(--hit); }
+.source tr.partly td.count { border-right-color: var(--partial); }
+.source tr.missed td.count { border-right-color: var(--miss); }
+.source tr.missed td.code { background: var(--miss-soft); }
+.source tr:target td { background: var(--target); }
+.unrun {
+  background: var(--unrun-soft);
+  text-decoration: underline wavy var(--miss) 1px; text-underline-offset: 3px;
+}
+
+/* Above the sticky header, so every mark stays reachable. */
+.minimap {
+  position: fixed; top: 0; bottom: 0; right: 0; z-index: 3; width: 10px;
+  background: var(--surface); border-left: 1px solid var(--line);
+}
+.minimap .mark { position: absolute; left: 1px; right: 1px; min-height: 3px; }
+.minimap .mark.missed { background: var(--miss); }
+.minimap .mark.partly { background: var(--partial); }

@@ -49,3 +49,37 @@ import Testing
     #expect(script.contains("trend-scales"))
     #expect(script.contains("pageshow"))
 }
+
+@Test func embeddedStylesheetConcatenatesAllSectionsInOrder() throws {
+    let css = EmbeddedWebAssets.stylesheet
+    #expect(css.hasPrefix(":root {"))
+    #expect(css.hasSuffix("}"))
+
+    let expectedMarkers = [
+        "@media (prefers-color-scheme: dark)",
+        ".page-header",
+        ".source-page main",
+        ".minimap",
+        ".index-page main",
+        ".coverage-trend",
+        ".history-page main",
+        ".trend-tooltip",
+        ".tests-page main",
+        ".test-filters",
+        ".has-regions.compact .row",
+        "@media (max-width: 560px)",
+        ".index-page.has-regions .row",
+    ]
+    var searchStart = css.startIndex
+    for marker in expectedMarkers {
+        let range = try #require(
+            css.range(of: marker, range: searchStart..<css.endIndex),
+            "Missing or out-of-order CSS marker: \(marker)"
+        )
+        searchStart = range.upperBound
+    }
+}
+
+@Test func siteStylesheetMatchesEmbeddedStylesheet() {
+    #expect(SiteStylesheet.contents == EmbeddedWebAssets.stylesheet)
+}
