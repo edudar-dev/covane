@@ -1,0 +1,6 @@
+<section class="card unavailable-card">
+<h2>Coverage unavailable</h2>
+<p class="notice">{{notice}}</p>
+<p class="reason">{{reason}}</p>
+{{#runURL}}<p><a href="{{.}}">View CI run</a></p>{{/runURL}}{{#previousReportPath}}<p><a href="{{.}}">Last run with coverage</a></p>{{/previousReportPath}}{{^previousReportPath}}<p>No earlier run has data</p>{{/previousReportPath}}
+</section>

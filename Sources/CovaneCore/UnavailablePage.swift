@@ -50,41 +50,22 @@ public struct UnavailablePage: Sendable {
     }
 
     public var html: String {
-        """
-        <!doctype html>
-        <html lang="en">
-        <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>\(escapingHTML(title))</title>
-        <link rel="stylesheet" href="\(SiteStylesheet.fileName)">
-        </head>
-        <body class="unavailable-page">
-        <header class="page-header">
-        \(SiteHeader(title: title, currentTab: .coverage, hasTestsPage: true, rootPath: "",
-                     run: ReportHeader(commit: commit, subject: subject, historyPath: links.historyPath)).html)
-        </header>
-        <main>
-        <section class="card unavailable-card">
-        <h2>Coverage unavailable</h2>
-        <p class="notice">\(Self.notice)</p>
-        <p class="reason">\(escapingHTML(reason))</p>
-        \(linksMarkup)
-        </section>
-        </main>
-        </body>
-        </html>
-
-        """
-    }
-
-    private var linksMarkup: String {
-        let ci =
-            links.runURL.map { #"<p><a href="\#(escapingHTML($0))">View CI run</a></p>"# } ?? ""
-        let previous =
-            links.previousReportPath.map {
-                #"<p><a href="\#(escapingHTML($0))">Last run with coverage</a></p>"#
-            } ?? "<p>No earlier run has data</p>"
-        return ci + previous
+        let header = SiteHeader(
+            title: title, currentTab: .coverage, hasTestsPage: true, rootPath: "",
+            run: ReportHeader(commit: commit, subject: subject, historyPath: links.historyPath))
+        return TemplateRenderer.embedded.renderEmbedded(
+            "unavailable",
+            with: [
+                "pageTitle": .string(title),
+                "stylesheetHref": .string(SiteStylesheet.fileName),
+                "bodyClass": .string("unavailable-page"),
+                "header": header.templateValue,
+                "notice": .string(Self.notice),
+                "reason": .string(reason),
+                "runURL": links.runURL.map(TemplateValue.string) ?? .bool(false),
+                "previousReportPath": links.previousReportPath.map(TemplateValue.string)
+                    ?? .bool(false),
+            ]
+        )
     }
 }

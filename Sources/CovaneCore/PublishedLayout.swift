@@ -79,13 +79,12 @@ public struct RootRedirectPage: Sendable {
     }
 
     public var html: String {
-        """
-        <!doctype html>
-        <meta charset="utf-8">
-        <title>\(escapingHTML(title))</title>
-        <meta http-equiv="refresh" content="0; url=\(PublishedLayout.runsFolder)/\(escapingHTML(latestRunFolder))/index.html">
-        <a href="\(PublishedLayout.runsFolder)/\(escapingHTML(latestRunFolder))/index.html">Test and coverage reports</a>
-
-        """
+        TemplateRenderer.embedded.renderEmbedded(
+            "root-redirect",
+            with: [
+                "title": .string(title),
+                "targetURL": .string("\(PublishedLayout.runsFolder)/\(latestRunFolder)/index.html"),
+            ]
+        )
     }
 }

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{pageTitle}}</title>
+<link rel="stylesheet" href="{{stylesheetHref}}">
+</head>
+<body class="{{bodyClass}}">
+<header class="page-header">
+{{#header}}{{>partials/site-header}}{{/header}}{{#headerExtra}}
+{{{.}}}{{/headerExtra}}
+</header>
+<main>
+{{{content}}}
+</main>{{#afterMain}}
+{{{.}}}{{/afterMain}}{{#scripts}}
+<script>{{{.}}}</script>{{/scripts}}
+</body>
+</html>
+

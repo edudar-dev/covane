@@ -20,30 +20,41 @@ struct SiteHeader {
 
     /// The heading and the tabs, for the page to put at the top of its `<header>`.
     var html: String {
-        var tabs = [tabMarkup(.coverage, name: "Coverage", file: IndexPage.sitePath)]
+        TemplateRenderer.embedded.renderEmbedded("partials/site-header", with: templateValue)
+    }
+
+    var templateValue: TemplateValue {
+        var tabs: [TemplateValue] = [
+            tabValue(.coverage, label: "Coverage", href: rootPath + IndexPage.sitePath)
+        ]
         if hasTestsPage {
-            tabs.append(tabMarkup(.tests, name: "Tests", file: TestsPage.sitePath))
+            tabs.append(tabValue(.tests, label: "Tests", href: rootPath + TestsPage.sitePath))
         }
         if let historyPath = run.historyPath {
-            let path = currentTab == .history ? "index.html" : rootPath + historyPath
-            let current = currentTab == .history ? #" aria-current="page""# : ""
-            tabs.append(#"<a href="\#(escapingHTML(path))"\#(current)>History</a>"#)
+            let href = currentTab == .history ? "index.html" : rootPath + historyPath
+            tabs.append(tabValue(.history, label: "History", href: href))
         }
-        return """
-            <div class="site-heading"><h1 class="site-title">\(escapingHTML(title))</h1>\(runMarkup)</div>
-            <nav class="tabs" aria-label="Report">\(tabs.joined())</nav>
-            """
+        var fields: [String: TemplateValue] = [
+            "title": .string(title),
+            "tabs": .array(tabs),
+        ]
+        if let runText {
+            fields["run"] = .string(runText)
+        }
+        return .object(fields)
     }
 
-    private var runMarkup: String {
+    private var runText: String? {
         let shortCommit = run.commit.map { String($0.prefix(PublishedLayout.shortCommitLength)) }
         let parts = [shortCommit, run.subject].compactMap { $0 }.filter { !$0.isEmpty }
-        guard !parts.isEmpty else { return "" }
-        return #"<span class="run">\#(escapingHTML(parts.joined(separator: " · ")))</span>"#
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
-    private func tabMarkup(_ tab: Tab, name: String, file: String) -> String {
-        let current = tab == currentTab ? #" aria-current="page""# : ""
-        return #"<a href="\#(rootPath)\#(file)"\#(current)>\#(name)</a>"#
+    private func tabValue(_ tab: Tab, label: String, href: String) -> TemplateValue {
+        .object([
+            "href": .string(href),
+            "label": .string(label),
+            "isCurrent": .bool(tab == currentTab),
+        ])
     }
 }
