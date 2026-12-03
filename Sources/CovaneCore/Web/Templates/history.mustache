@@ -1,0 +1,10 @@
+<section class="history-chart" aria-label="Coverage trend">
+{{{trendChart}}}
+<ul class="trend-legend">{{#legendToggles}}<li><label><input type="checkbox" data-toggle="{{name}}" checked><span class="swatch trend-{{name}}-swatch"></span>{{label}}</label></li>{{/legendToggles}}<li><span class="swatch no-data-swatch"></span>Grey marks: no data</li></ul>
+</section>
+<table class="history">
+<thead><tr><th>Commit</th><th>Message</th><th>Lines</th>{{#optionalColumns}}<th class="{{name}}">{{label}}</th>{{/optionalColumns}}<th class="date">Date</th></tr></thead>
+<tbody>
+{{#rows}}<tr><td class="commit"><a href="{{reportLink}}">{{folder}}</a></td><td class="subject">{{subject}}</td><td class="lines">{{#unavailableReason}}<span class="unavailable">{{.}}</span>{{/unavailableReason}}{{^unavailableReason}}{{#lines}}<span class="percent {{percentTier}}">{{percentText}}</span>{{#change}} <span class="change {{styleName}}">{{text}}</span>{{/change}}{{/lines}}{{^lines}}—{{/lines}}{{/unavailableReason}}</td>{{#optionalMetrics}}<td class="{{name}}">{{#metric}}<span class="percent {{percentTier}}">{{percentText}}</span>{{#change}} <span class="change {{styleName}}">{{text}}</span>{{/change}}{{/metric}}{{^metric}}—{{/metric}}</td>{{/optionalMetrics}}<td class="date"><time datetime="{{dateISO}}">{{dateShown}} UTC</time></td></tr>
+{{/rows}}</tbody>
+</table>

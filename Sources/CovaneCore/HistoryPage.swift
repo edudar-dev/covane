@@ -45,59 +45,39 @@ public struct HistoryPage: Sendable {
             title: title, currentTab: .history, hasTestsPage: latest.totals.hasTestsPage == true,
             rootPath: String(Self.reportLink(latest).dropLast(IndexPage.sitePath.count)),
             run: ReportHeader(historyPath: "../index.html"))
-        let regions = newestFirst.contains { $0.totals.regions != nil }
-        let branches = newestFirst.contains { $0.totals.branches != nil }
-        let conditions = newestFirst.contains { $0.totals.conditions != nil }
-        let columns = Columns(regions: regions, branches: branches, conditions: conditions)
+        let optionalColumns = recordedOptionalColumns
         let trend = CoverageTrend(runs: newestFirst.map(\.totals))
-        return
-            """
-            <!doctype html>
-            <html lang="en">
-            <head>
-            <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>History · \(escapingHTML(title))</title>
-            <link rel="stylesheet" href="\(Self.stylesheetPath)">
-            </head>
-            <body class="history-page">
-            <header class="page-header">
-            \(header.html)
-            </header>
-            <main>
-            <section class="history-chart" aria-label="Coverage trend">
-            \(trend.chart)
-            \(Self.legendMarkup(columns))
-            </section>
-            <table class="history">
-            <thead><tr><th>Commit</th><th>Message</th><th>Lines</th>\(regions ? #"<th class="regions">Regions</th>"# : "")\(branches ? #"<th class="branches">Branches</th>"# : "")\(conditions ? #"<th class="conditions">Conditions</th>"# : "")<th class="date">Date</th></tr></thead>
-            <tbody>
-            \(rows(columns))
-            </tbody>
-            </table>
-            </main>
-            <script>\(EmbeddedWebAssets.Scripts.historyDates)</script>
-            <script>\(EmbeddedWebAssets.Scripts.chartTooltip)</script>
-            <script>\(SeriesRescaling.script)</script>
-            </body>
-            </html>
-
-            """
+        return TemplateRenderer.embedded.renderEmbedded(
+            "history",
+            with: [
+                "pageTitle": .string("History · \(title)"),
+                "stylesheetHref": .string(Self.stylesheetPath),
+                "bodyClass": .string("history-page"),
+                "header": header.templateValue,
+                "scripts": .array([
+                    .string(EmbeddedWebAssets.Scripts.historyDates),
+                    .string(EmbeddedWebAssets.Scripts.chartTooltip),
+                    .string(SeriesRescaling.script),
+                ]),
+                "trendChart": .string(trend.chart),
+                "legendToggles": .array(Self.legendToggleValues(optionalColumns)),
+                "optionalColumns": .array(Self.optionalColumnValues(optionalColumns)),
+                "rows": .array(rowValues(optionalColumns: optionalColumns)),
+            ]
+        )
     }
 
     /// Keys each recorded series, and the no-data marker, to its colour in the chart. A
     /// series' key is a checkbox, which the stylesheet reads to hide it without a script.
-    private static func legendMarkup(_ columns: Columns) -> String {
-        var series = [("lines", "Lines")]
-        if columns.regions { series.append(("regions", "Regions")) }
-        if columns.branches { series.append(("branches", "Branches")) }
-        if columns.conditions { series.append(("conditions", "Conditions")) }
-        let toggles = series.map { name, label in
-            #"<li><label><input type="checkbox" data-toggle="\#(name)" checked>"#
-                + #"<span class="swatch trend-\#(name)-swatch"></span>\#(label)</label></li>"#
+    private static func legendToggleValues(_ optionalColumns: [MetricColumn]) -> [TemplateValue] {
+        let linesToggle: TemplateValue = ["name": "lines", "label": "Lines"]
+        return [linesToggle] + optionalColumnValues(optionalColumns)
+    }
+
+    private static func optionalColumnValues(_ optionalColumns: [MetricColumn]) -> [TemplateValue] {
+        optionalColumns.map {
+            ["name": .string($0.rawValue), "label": .string($0.label)]
         }
-        let noData = #"<li><span class="swatch no-data-swatch"></span>Grey marks: no data</li>"#
-        return #"<ul class="trend-legend">\#(toggles.joined())\#(noData)</ul>"#
     }
 
     /// Relative to the page, with the folder's name encoded so any name stays one link.
@@ -111,67 +91,90 @@ public struct HistoryPage: Sendable {
         charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~")
 
     /// The optional metrics any run recorded, which the table and legend show.
-    private struct Columns {
-        let regions: Bool
-        let branches: Bool
-        let conditions: Bool
+    private enum MetricColumn: String {
+        case regions
+        case branches
+        case conditions
+
+        var label: String {
+            switch self {
+            case .regions: "Regions"
+            case .branches: "Branches"
+            case .conditions: "Conditions"
+            }
+        }
+
+        func value(in totals: RunTotals) -> RunTotals.Lines? {
+            switch self {
+            case .regions: totals.regions
+            case .branches: totals.branches
+            case .conditions: totals.conditions
+            }
+        }
     }
 
-    private func rows(_ columns: Columns) -> String {
+    private var recordedOptionalColumns: [MetricColumn] {
+        let candidates: [MetricColumn] = [.regions, .branches, .conditions]
+        return candidates.filter { column in
+            newestFirst.contains { column.value(in: $0.totals) != nil }
+        }
+    }
+
+    private func rowValues(optionalColumns: [MetricColumn]) -> [TemplateValue] {
         newestFirst.enumerated().map { index, run in
             let previous = newestFirst.dropFirst(index + 1).first { $0.totals.unavailable == nil }
-            return rowMarkup(run, previous: previous?.totals, columns: columns)
-        }.joined(separator: "\n")
+            return rowValue(run, previous: previous?.totals, optionalColumns: optionalColumns)
+        }
     }
 
-    private func rowMarkup(_ run: HistoryRun, previous: RunTotals?, columns: Columns) -> String {
+    private func rowValue(
+        _ run: HistoryRun, previous: RunTotals?, optionalColumns: [MetricColumn]
+    ) -> TemplateValue {
         let totals = run.totals
-        let subject = escapingHTML(totals.subject ?? "")
-        var cells =
-            #"<td class="commit"><a href="\#(escapingHTML(Self.reportLink(run)))">"#
-            + "\(escapingHTML(run.folder))</a></td>"
-            + #"<td class="subject">\#(subject)</td>"#
+        let optionalMetrics = optionalColumns.map { column in
+            let count = totals.unavailable == nil ? column.value(in: totals) : nil
+            let before = previous.flatMap { column.value(in: $0) }
+            return TemplateValue.object([
+                "name": .string(column.rawValue),
+                "metric": Self.metricValue(count, before: before),
+            ])
+        }
+        let iso = totals.date.formatted(.iso8601)
+        let shown = iso.prefix(Self.shownDateLength).replacingOccurrences(of: "T", with: " ")
+        var fields: [String: TemplateValue] = [
+            "reportLink": .string(Self.reportLink(run)),
+            "folder": .string(run.folder),
+            "subject": .string(totals.subject ?? ""),
+            "optionalMetrics": .array(optionalMetrics),
+            "dateISO": .string(iso),
+            "dateShown": .string(shown),
+        ]
         if let reason = totals.unavailable {
-            cells +=
-                #"<td class="lines"><span class="unavailable">\#(escapingHTML(reason))</span></td>"#
+            fields["unavailableReason"] = .string(reason)
         } else {
-            cells +=
-                #"<td class="lines">\#(Self.metricMarkup(totals.lines, before: previous?.lines))</td>"#
+            fields["lines"] = Self.metricValue(totals.lines, before: previous?.lines)
         }
-        if columns.regions {
-            cells +=
-                #"<td class="regions">\#(Self.metricMarkup(totals.unavailable == nil ? totals.regions : nil, before: previous?.regions))</td>"#
-        }
-        if columns.branches {
-            cells +=
-                #"<td class="branches">\#(Self.metricMarkup(totals.unavailable == nil ? totals.branches : nil, before: previous?.branches))</td>"#
-        }
-        if columns.conditions {
-            cells +=
-                #"<td class="conditions">\#(Self.metricMarkup(totals.unavailable == nil ? totals.conditions : nil, before: previous?.conditions))</td>"#
-        }
-        return "<tr>\(cells)" + #"<td class="date">\#(Self.dateMarkup(totals.date))</td></tr>"#
+        return .object(fields)
     }
 
-    private static func metricMarkup(_ count: RunTotals.Lines?, before: RunTotals.Lines?) -> String
-    {
-        guard let count else { return "—" }
+    private static func metricValue(
+        _ count: RunTotals.Lines?, before: RunTotals.Lines?
+    ) -> TemplateValue {
+        guard let count else { return .bool(false) }
         let summary = LineSummary(count: count.total, covered: count.covered)
-        var text =
-            #"<span class="percent \#(summary.tier.rawValue)">\#(summary.percentText)</span>"#
+        var fields: [String: TemplateValue] = [
+            "percentTier": .string(summary.tier.rawValue),
+            "percentText": .string(summary.percentText),
+        ]
         if let before {
             let previous = LineSummary(count: before.total, covered: before.covered)
             let change = CoverageChange.points(summary.percent - previous.percent)
-            text += #" <span class="change \#(change.styleName)">\#(change.text)</span>"#
+            fields["change"] = .object([
+                "styleName": .string(change.styleName),
+                "text": .string(change.text),
+            ])
         }
-        return text
-    }
-
-    /// The machine-readable date with a short text beside it, `2026-12-01 08:30 UTC`.
-    private static func dateMarkup(_ date: Date) -> String {
-        let iso = date.formatted(.iso8601)
-        let shown = iso.prefix(shownDateLength).replacingOccurrences(of: "T", with: " ")
-        return #"<time datetime="\#(iso)">\#(shown) UTC</time>"#
+        return .object(fields)
     }
 
     /// `2026-12-01T08:30`: up to the minute.

@@ -225,3 +225,21 @@ func historyOnlyLinksTestsWhenTheNewestRunWroteATestsPage(hasTestsPage: Bool?) t
 @Test func aScriptRescalesTheChartWhenTheLegendChanges() throws {
     #expect(try page(threeRuns).contains(#"addEventListener("change""#))
 }
+
+@Test func aMissingOptionalMetricShowsADashWhenAnotherRunRecordedIt() throws {
+    let withRegions = HistoryRun(
+        folder: "withreg",
+        totals: RunTotals(
+            commit: "withreg", date: newestDate, tests: nil,
+            files: [
+                FileTotals(
+                    relativePath: "Core/a.c", lines: LineSummary(count: 10, covered: 9),
+                    regions: CoverageCount(total: 4, covered: 3))
+            ]))
+    let withoutRegions = run("without", daysAgo: 1)
+
+    let html = try page([withRegions, withoutRegions])
+
+    #expect(html.contains(#"<th class="regions">Regions</th>"#))
+    #expect(html.contains(#"<td class="regions">—</td>"#))
+}

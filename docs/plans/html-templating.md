@@ -193,7 +193,7 @@ Sources/CovaneCore/
   `partials/site-header.mustache`, `unavailable.mustache` and `root-redirect.mustache`.
   Migrate `SiteHeader`, `UnavailablePage` and `RootRedirectPage`.
 - [x] 4. Migrate `TestsPage` to view models and `tests.mustache`.
-- [ ] 5. Migrate `HistoryPage` to view models and `history.mustache`.
+- [x] 5. Migrate `HistoryPage` to view models and `history.mustache`.
 - [ ] 6. Migrate `SourcePage` to view models and `source.mustache`, checking whitespace
   inside `<code>` and measuring large-file rendering time before and after.
 - [ ] 7. Migrate `IndexPage` to view models and `index.mustache` (with row/card partials
