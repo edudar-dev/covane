@@ -99,7 +99,7 @@ uv tool install covane
 and SHA-256):
 
 ```bash
-curl -fsSL https://github.com/edudar/covane/releases/latest/download/install.sh | sh
+curl -fsSL https://covane.edudar.dev/install.sh | sh
 ```
 
 `--version <X.Y.Z>` (or `COVANE_VERSION`) picks a release, 0.4.0 or later, and
