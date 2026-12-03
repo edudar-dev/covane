@@ -59,68 +59,73 @@ public struct SourcePage: Sendable {
     /// works from any folder or host.
     public var html: String {
         let root = String(repeating: "../", count: sitePath.split(separator: "/").count - 1)
-        let path = escapingHTML(relativePath)
-        return """
-            <!doctype html>
-            <html lang="en">
-            <head>
-            <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>\(path) · \(escapingHTML(siteTitle))</title>
-            <link rel="stylesheet" href="\(root)\(SiteStylesheet.fileName)">
-            </head>
-            <body class="source-page">
-            <header class="page-header">
-            \(SiteHeader(title: siteTitle, currentTab: .coverage, hasTestsPage: hasTestsPage, rootPath: root, run: run).html)
-            <p class="path">\(path)</p>
-            \(totalsMarkup)
-            </header>
-            <main>
-            <table class="source">
-            <tbody>
-            \(rowsMarkup)
-            </tbody>
-            </table>
-            </main>
-            \(minimapMarkup)
-            <script>\(EmbeddedWebAssets.Scripts.sourceNavigation)</script>
-            </body>
-            </html>
-
-            """
+        let header = SiteHeader(
+            title: siteTitle, currentTab: .coverage, hasTestsPage: hasTestsPage, rootPath: root,
+            run: run)
+        var context: [String: TemplateValue] = [
+            "pageTitle": .string("\(relativePath) · \(siteTitle)"),
+            "stylesheetHref": .string("\(root)\(SiteStylesheet.fileName)"),
+            "bodyClass": .string("source-page"),
+            "header": header.templateValue,
+            "headerExtra": .string(headerExtraMarkup),
+            "scripts": .array([.string(EmbeddedWebAssets.Scripts.sourceNavigation)]),
+            "rows": .array(rowValues),
+        ]
+        let marks = minimapMarkValues
+        if !marks.isEmpty {
+            context["afterMain"] = .string(
+                TemplateRenderer.embedded.renderEmbedded(
+                    "partials/source-minimap", with: ["marks": .array(marks)]))
+        }
+        return TemplateRenderer.embedded.renderEmbedded("source", with: context)
     }
 
-    private var totalsMarkup: String {
+    private var headerExtraMarkup: String {
         let summary = LineSummary(lines: coverage)
         let missed = coverage.count { $0.state == .missed }
         let partly = coverage.count { $0.state == .partlyCovered }
-        return """
-            <p class="totals"><span class="percent \(summary.tier.rawValue)">\
-            \(summary.percentText)</span> \(groupingDigits(summary.covered)) of \
-            \(groupingDigits(summary.count)) lines · \(groupingDigits(missed)) missed · \
-            \(groupingDigits(partly)) partly covered\(regionsMarkup)</p>
-            """
+        var context: [String: TemplateValue] = [
+            "relativePath": .string(relativePath),
+            "summaryTier": .string(summary.tier.rawValue),
+            "summaryPercentText": .string(summary.percentText),
+            "summaryCovered": .string(groupingDigits(summary.covered)),
+            "summaryTotal": .string(groupingDigits(summary.count)),
+            "missedLines": .string(groupingDigits(missed)),
+            "partlyLines": .string(groupingDigits(partly)),
+        ]
+        if let regions {
+            context["regions"] = .object([
+                "tier": .string(regions.tier.rawValue),
+                "percentText": .string(regions.percentText),
+                "covered": .string(groupingDigits(regions.covered)),
+                "total": .string(groupingDigits(regions.total)),
+                "missed": .string(groupingDigits(regions.total - regions.covered)),
+            ])
+        }
+        return TemplateRenderer.embedded.renderEmbedded(
+            "partials/source-header", with: .object(context))
     }
 
-    private var regionsMarkup: String {
-        guard let regions else { return "" }
-        return
-            #" · <span class="percent \#(regions.tier.rawValue)">\#(regions.percentText)</span> "#
-            + "\(groupingDigits(regions.covered)) of \(groupingDigits(regions.total)) regions"
-            + " · \(groupingDigits(regions.total - regions.covered)) missed"
-    }
-
-    private var rowsMarkup: String {
+    private var rowValues: [TemplateValue] {
         sourceLines.indices.map { index in
             let line = lineCoverage(at: index)
-            let number = index + 1
-            return """
-                <tr id="L\(number)" class="\(Self.rowClass(of: line.state))">\
-                <td class="number"><a href="#L\(number)">\(number)</a></td>\
-                \(Self.countCell(line.count))\
-                <td class="code"><code>\(Self.codeMarkup(sourceLines[index], missedSpans: line.missedSpans))</code></td></tr>
-                """
-        }.joined(separator: "\n")
+            var fields: [String: TemplateValue] = [
+                "number": .string(String(index + 1)),
+                "rowClass": .string(Self.rowClass(of: line.state)),
+                "codeHTML": .string(
+                    Self.codeMarkup(sourceLines[index], missedSpans: line.missedSpans)),
+            ]
+            switch Self.countDisplay(line.count) {
+            case .empty:
+                fields["countText"] = .string("")
+            case .overflowed:
+                fields["countTitle"] = .string("The counter overflowed")
+                fields["countText"] = .string("")
+            case .value(let text):
+                fields["countText"] = .string(text)
+            }
+            return .object(fields)
+        }
     }
 
     private func lineCoverage(at index: Int) -> LineCoverage {
@@ -129,9 +134,9 @@ public struct SourcePage: Sendable {
 
     /// A mark down the right edge for each run of missed or partly covered lines, placed
     /// and sized by where the run sits in the file; red if any line in it never ran.
-    private var minimapMarkup: String {
+    private var minimapMarkValues: [TemplateValue] {
         let total = sourceLines.count
-        var marks: [String] = []
+        var marks: [TemplateValue] = []
         var index = 0
         while index < total {
             let start = index
@@ -144,15 +149,16 @@ public struct SourcePage: Sendable {
                 index += 1
                 continue
             }
-            let position = String(
+            let style = String(
                 format: "top: %.2f%%; height: %.2f%%", Double(start) * 100 / Double(total),
                 Double(index - start) * 100 / Double(total))
-            let state = isAnyLineMissed ? "missed" : "partly"
-            marks.append(
-                ##"<a class="mark \##(state)" href="#L\##(start + 1)" style="\##(position)"></a>"##)
+            marks.append([
+                "state": .string(isAnyLineMissed ? "missed" : "partly"),
+                "startLine": .string(String(start + 1)),
+                "style": .string(style),
+            ])
         }
-        guard !marks.isEmpty else { return "" }
-        return #"<nav class="minimap" aria-label="Missed lines">"# + marks.joined() + "</nav>"
+        return marks
     }
 
     private static func rowClass(of state: LineState) -> String {
@@ -164,14 +170,18 @@ public struct SourcePage: Sendable {
         }
     }
 
+    private enum CountDisplay {
+        case empty
+        case overflowed
+        case value(String)
+    }
+
     /// llvm-cov clamps a counter that wrapped around to `Int64.max` (docs/DESIGN.md,
     /// D2); printing it would only mislead.
-    private static func countCell(_ count: UInt64?) -> String {
-        guard let count else { return #"<td class="count"></td>"# }
-        guard count < UInt64(Int64.max) else {
-            return #"<td class="count" title="The counter overflowed"></td>"#
-        }
-        return #"<td class="count">\#(shortened(count))</td>"#
+    private static func countDisplay(_ count: UInt64?) -> CountDisplay {
+        guard let count else { return .empty }
+        guard count < UInt64(Int64.max) else { return .overflowed }
+        return .value(shortened(count))
     }
 
     private static func shortened(_ count: UInt64) -> String {

@@ -208,3 +208,28 @@ private func page(
 @Test func withoutATestsPageTheHeaderHasNoTestsTab() {
     #expect(!page("x\n", []).html.contains("tests.html"))
 }
+
+@Test func codeCellsPreserveLiteralWhitespaceWithoutTemplateIndentation() throws {
+    let source = "    let indented = 1\n\t\ttabbed  \n\n"
+    let page = page(
+        source,
+        [
+            LineCoverage(state: .covered, count: 1),
+            LineCoverage(state: .covered, count: 1),
+            LineCoverage(state: .notCode, count: nil),
+        ])
+
+    #expect(try row(1, of: page).contains("<code>    let indented = 1</code>"))
+    #expect(try row(2, of: page).contains("<code>\t\ttabbed  </code>"))
+    #expect(try row(3, of: page).contains("<code></code>"))
+}
+
+@Test func theHeaderShowsRegionTotalsWhenProvided() {
+    let page = SourcePage(
+        relativePath: "Kit/File.swift", siteTitle: "Coverage", hasTestsPage: false,
+        source: "a\n", coverage: [LineCoverage(state: .covered, count: 1)],
+        regions: CoverageCount(total: 10, covered: 8))
+    let html = page.html
+
+    #expect(html.contains(#"<span class="percent medium">80.0%</span> 8 of 10 regions · 2 missed"#))
+}
