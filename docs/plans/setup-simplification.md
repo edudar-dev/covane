@@ -1,8 +1,10 @@
 # Plan: set up Covane without a script
 
-Status: approved; commits 1 to 5 are done. CI on GitHub (both images, and the export's
-format version there) is unverified until a push. Decision 2 revised 2026-12-02, before
-commit 2, and again during it (declared test targets' bundles only). Priority P2.
+Status: done 2026-12-02; frozen. CI passed on both images on `1d3f998`, on the second
+attempt (the first lost name resolution on the macOS 27 runner). Covane read the export
+made on macOS 27 and published the report; the macOS 15 job runs only the tests, so no
+export has been made there. Decision 2 revised 2026-12-02, before commit 2, and again
+during it (declared test targets' bundles only). Priority P2.
 
 ## Context
 
