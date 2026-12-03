@@ -1,0 +1,42 @@
+import CovaneCore
+import Testing
+
+private let commandUsages = [
+    (HistoryOptions.commandWord, HistoryOptions.usage),
+    (PublishOptions.commandWord, PublishOptions.usage),
+    (UnavailableOptions.commandWord, UnavailableOptions.usage),
+]
+
+@Test(arguments: ["--help", "-h"])
+func helpShowsTheReportUsage(flag: String) throws {
+    let help = try #require(CommandHelp.text(for: [flag]))
+
+    #expect(help.contains(ReportOptions.usage))
+}
+
+@Test(arguments: commandUsages.map(\.0))
+func helpNamesEveryOtherCommand(command: String) throws {
+    let help = try #require(CommandHelp.text(for: ["--help"]))
+
+    #expect(help.contains("covane \(command) "))
+}
+
+@Test(arguments: commandUsages)
+func helpOfACommandShowsItsOwnUsage(command: String, usage: String) throws {
+    let help = try #require(CommandHelp.text(for: [command, "--help"]))
+
+    #expect(help.contains(usage))
+    #expect(!help.contains(ReportOptions.usage))
+}
+
+@Test func helpIsFoundAfterOtherOptions() {
+    #expect(CommandHelp.text(for: ["--output", "site", "-h"]) != nil)
+}
+
+@Test(arguments: [
+    [], ["--output", "site"], ["publish"], ["publish", "--subject", "-h"],
+    ["--title", "--help", "--output", "site"],
+])
+func argumentsThatAskForWorkGetNoHelp(arguments: [String]) {
+    #expect(CommandHelp.text(for: arguments) == nil)
+}

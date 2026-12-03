@@ -89,6 +89,11 @@ func publish(arguments: [String]) -> Never {
 }
 
 let arguments = Array(CommandLine.arguments.dropFirst())
+if let help = CommandHelp.text(for: arguments) {
+    print(help)
+    exit(0)
+}
+
 if arguments.first == HistoryOptions.commandWord {
     writeHistory(arguments: Array(arguments.dropFirst()))
 }

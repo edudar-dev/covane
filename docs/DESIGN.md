@@ -16,6 +16,9 @@ look below.
 - `covane` parses arguments, reads and writes files and runs the programs it needs
   (`git`, and `swift` and `llvm-cov` to make an export, D2), nothing else.
 - No dependencies beyond Foundation; argument parsing is hand-written.
+- `--help` or `-h` where an option is expected prints that command's usage on stdout and
+  exits 0; `covane`'s own help also lists the other commands. In a value's place they are
+  the value. Bad arguments, including none, still print the usage on stderr and exit 64.
 
 ## D2: input is `llvm-cov export` JSON; line states come from segments
 
@@ -423,8 +426,8 @@ look below.
 
 - Packaging (D11), to settle before the first publish to each channel, as read from
   cli-pack `v1` on 2026-12-02:
-  - Homebrew: the formula's test runs `covane --help` and expects success, but Covane
-    exits 64 there, so `brew test` would fail.
+  - Homebrew: the formula's test runs `covane --help` and expects success, which releases
+    before 0.4.0 don't give, so `brew test` passes only from 0.4.0 on.
   - Homebrew and PyPI: nothing requires macOS 15. The formula states no macOS version,
     and the wheels are tagged for macOS 11 (arm64) and 10.15 (x86_64).
 - Linux x86_64 and arm64 builds in the release's artifact bundle.

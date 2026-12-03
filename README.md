@@ -339,7 +339,8 @@ covane publish --site build/site --pages-branch gh-pages --title "Kit" \
 
 Design: D9 in [docs/DESIGN.md](docs/DESIGN.md).
 
-Exit status: 0 on success, 64 for bad arguments, 1 for anything else.
+`covane --help` (or `-h`) prints the usage and the other commands; each command takes it
+too. Exit status: 0 on success and for help, 64 for bad arguments, 1 for anything else.
 
 Why the report looks and counts the way it does: [docs/DESIGN.md](docs/DESIGN.md).
 
