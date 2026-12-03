@@ -29,7 +29,7 @@ Covane's own report is published on every push to `main`:
   percentage, when the export has that data (clang and Rust, not Swift). Phones leave the
   columns out.
 - **Source pages.** Line and region totals with missed counts, a gutter stripe per code
-  line (covered, partly covered, missed), hit counts, never-run regions underlined, a
+  line (covered, partly covered, missed), hit counts, never-run regions highlighted, a
   minimap of misses, and `n` / `p` to jump between them.
 - **Tests page** from labelled JUnit XML: cards and filters for each group, search,
   failures first with their messages, then each group's suites folding out their cases.
@@ -49,9 +49,9 @@ counts lines per function.
 
 All taken from Covane's report on its own tests.
 
-A source page, with regions that never ran underlined and the minimap on the right:
+A source page, with regions that never ran highlighted and the minimap on the right:
 
-![Source page with hit counts, gutter stripes and underlined never-run
+![Source page with hit counts, gutter stripes and highlighted never-run
 regions](docs/images/source.png)
 
 The history across commits:
