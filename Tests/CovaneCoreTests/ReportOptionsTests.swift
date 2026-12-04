@@ -7,7 +7,7 @@ private let required = ["--export", "e.json", "--sources", "src", "--output", "s
     let options = try ReportOptions(arguments: required)
 
     #expect(options.exportPath == "e.json")
-    #expect(options.sourcesRoot == "src")
+    #expect(options.sourceRoots == [SourceRoot(folder: "src")])
     #expect(options.outputFolder == "site")
     #expect(options.summaryPath == nil)
     #expect(options.title == "Coverage")
@@ -52,7 +52,10 @@ private let required = ["--export", "e.json", "--sources", "src", "--output", "s
 }
 
 @Test func theSourcesFolderDefaultsToSources() throws {
-    #expect(try ReportOptions(arguments: ["--output", "site"]).sourcesRoot == "Sources")
+    #expect(
+        try ReportOptions(arguments: ["--output", "site"]).sourceRoots == [
+            SourceRoot(folder: "Sources")
+        ])
 }
 
 @Test func rejectsACountThatIsNotAWholeNumber() {
@@ -165,7 +168,7 @@ func theSourcesFolderDefaultsUnderPackagePath(packagePath: String) throws {
     let options = try ReportOptions(
         arguments: ["--package-path", packagePath, "--output", "site"])
 
-    #expect(options.sourcesRoot == "TwinPanesKit/Sources")
+    #expect(options.sourceRoots == [SourceRoot(folder: "TwinPanesKit/Sources")])
 }
 
 @Test func anExplicitSourcesFolderOverridesThePackagePathDefault() throws {
@@ -174,5 +177,27 @@ func theSourcesFolderDefaultsUnderPackagePath(packagePath: String) throws {
             "--package-path", "TwinPanesKit", "--sources", "CustomSources", "--output", "site",
         ])
 
-    #expect(options.sourcesRoot == "CustomSources")
+    #expect(options.sourceRoots == [SourceRoot(folder: "CustomSources")])
+}
+
+@Test func sourceRootsSeparateLabelFromFolder() throws {
+    let options = try ReportOptions(
+        arguments: [
+            "--export", "e.json", "--output", "site",
+            "--sources", "TwinPanesKit/Sources", "--sources", "TwinPanes=TwinPanes",
+        ])
+
+    #expect(
+        options.sourceRoots == [
+            SourceRoot(folder: "TwinPanesKit/Sources"),
+            SourceRoot(label: "TwinPanes", folder: "TwinPanes"),
+        ])
+}
+
+@Test func sourceRootsRejectEmptyLabelOrFolder() {
+    for value in ["", "=Sources", "App="] {
+        #expect(throws: ReportOptionsError.invalidSourceRoot(value)) {
+            try SourceRoot(value)
+        }
+    }
 }

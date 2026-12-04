@@ -91,7 +91,8 @@ private let mixedModules = [
          "summary": {"regions": {"count": 4, "covered": 3}}}]}]}
         """
     let site = try CoverageSite(
-        export: CoverageExport(json: Data(json.utf8)), sourcesRoot: "/checkout/Sources",
+        export: CoverageExport(json: Data(json.utf8)),
+        sourceRoots: [SourceRoot(folder: "/checkout/Sources")],
         title: "Kit", tests: nil, commit: nil, date: Date(timeIntervalSince1970: 0),
         readSource: { _ in "" })
     let page = try #require(site.files.first { $0.path == "coverage/Kit/A.swift.html" })

@@ -22,6 +22,10 @@ private func export(_ files: [(path: String, lastLine: Int)]) throws -> Coverage
 private let sources = [
     "/checkout/Sources/Core/Model.swift": "struct Model<T> {\n    let value: T\n}\n",
     "/checkout/Sources/App/View.swift": "let view = 1\nlet other = 2\n",
+    "/checkout/App/AppDelegate.swift": "let delegate = 1\n",
+    "/checkout/App/Views/MainView.swift": "let mainView = 1\n",
+    "/checkout/SourcesExtra/Tool.swift": "let tool = 1\n",
+    "/checkout/OtherSources/Core/Model.swift": "let duplicate = 1\n",
 ]
 
 private func readSource(_ path: String) throws -> String {
@@ -30,11 +34,12 @@ private func readSource(_ path: String) throws -> String {
 }
 
 private func site(
-    _ files: [(path: String, lastLine: Int)], sourcesRoot: String = "/checkout/Sources",
+    _ files: [(path: String, lastLine: Int)],
+    sourceRoots: [SourceRoot] = [SourceRoot(folder: "/checkout/Sources")],
     tests: TestRun? = nil
 ) throws -> CoverageSite {
     try CoverageSite(
-        export: export(files), sourcesRoot: sourcesRoot, title: "Kit coverage", tests: tests,
+        export: export(files), sourceRoots: sourceRoots, title: "Kit coverage", tests: tests,
         commit: "abc1234", date: Date(timeIntervalSince1970: 0),
         readSource: readSource)
 }
@@ -67,9 +72,9 @@ private let bothFiles = [
 
 @Test func totalsJSONHoldsTheCommitSubjectWhenGiven() throws {
     let site = try CoverageSite(
-        export: export(bothFiles), sourcesRoot: "/checkout/Sources", title: "Kit", tests: nil,
-        commit: "abc1234", subject: "Fix sorting", date: Date(timeIntervalSince1970: 0),
-        readSource: readSource)
+        export: export(bothFiles), sourceRoots: [SourceRoot(folder: "/checkout/Sources")],
+        title: "Kit", tests: nil, commit: "abc1234", subject: "Fix sorting",
+        date: Date(timeIntervalSince1970: 0), readSource: readSource)
 
     let contents = try #require(site.files.first { $0.path == RunTotals.fileName }?.contents)
     #expect(try RunTotals(json: Data(contents.utf8)).subject == "Fix sorting")
@@ -82,9 +87,9 @@ private let bothFiles = [
             FileTotals(relativePath: "App/View.swift", lines: LineSummary(count: 2, covered: 1))
         ])
     let site = try CoverageSite(
-        export: export(bothFiles), sourcesRoot: "/checkout/Sources", title: "Kit", tests: nil,
-        commit: nil, date: Date(timeIntervalSince1970: 0), baseline: baseline,
-        readSource: readSource)
+        export: export(bothFiles), sourceRoots: [SourceRoot(folder: "/checkout/Sources")],
+        title: "Kit", tests: nil, commit: nil, date: Date(timeIntervalSince1970: 0),
+        baseline: baseline, readSource: readSource)
 
     let index = try #require(site.files.first { $0.path == "index.html" })
     #expect(index.contents.contains(#"<span class="change up">+50.0</span>"#))
@@ -111,7 +116,7 @@ private let bothFiles = [
 }
 
 @Test func aTrailingSlashOnTheSourcesRootChangesNothing() throws {
-    let site = try site(bothFiles, sourcesRoot: "/checkout/Sources/")
+    let site = try site(bothFiles, sourceRoots: [SourceRoot(folder: "/checkout/Sources/")])
 
     #expect(site.files.contains { $0.path == "coverage/App/View.swift.html" })
 }
@@ -145,7 +150,7 @@ private let outsideFile = (path: "/elsewhere/Tool.swift", lastLine: 1)
 }
 
 @Test func anExportWithNoFileInTheSourcesFails() {
-    #expect(throws: CoverageSiteError.noFilesInSources(folder: "/checkout/Sources")) {
+    #expect(throws: CoverageSiteError.noFilesInSources(folders: ["/checkout/Sources"])) {
         try site([outsideFile])
     }
 }
@@ -225,8 +230,8 @@ private let outsideFile = (path: "/elsewhere/Tool.swift", lastLine: 1)
 @Test func everyReportPageSharesRunDetailsAndHistoryDestination() throws {
     let results = TestResults(cases: [])
     let site = try CoverageSite(
-        export: export(bothFiles), sourcesRoot: "/checkout/Sources", title: "Kit",
-        tests: .results(results), commit: "abc123456789", subject: "Fix <sorting>",
+        export: export(bothFiles), sourceRoots: [SourceRoot(folder: "/checkout/Sources")],
+        title: "Kit", tests: .results(results), commit: "abc123456789", subject: "Fix <sorting>",
         date: Date(timeIntervalSince1970: 0), historyPath: "../index.html",
         readSource: readSource)
     let pages = site.files.filter { $0.path.hasSuffix(".html") }
@@ -250,9 +255,9 @@ private let outsideFile = (path: "/elsewhere/Tool.swift", lastLine: 1)
             ])
     }
     let report = try CoverageSite(
-        export: export(bothFiles), sourcesRoot: "/checkout/Sources", title: "Kit", tests: nil,
-        commit: "current", date: Date(timeIntervalSince1970: 3), publishedRuns: previous,
-        readSource: readSource)
+        export: export(bothFiles), sourceRoots: [SourceRoot(folder: "/checkout/Sources")],
+        title: "Kit", tests: nil, commit: "current", date: Date(timeIntervalSince1970: 3),
+        publishedRuns: previous, readSource: readSource)
     let index = try #require(report.files.first { $0.path == IndexPage.sitePath })
     #expect(index.contents.contains(#"points="4.0,28.0 60.0,16.0 116.0,4.0"#))
 }
@@ -270,4 +275,91 @@ private let outsideFile = (path: "/elsewhere/Tool.swift", lastLine: 1)
     #expect(totals.testGroups?.map(\.label) == ["unit", "smoke"])
     #expect(totals.testGroups?.map(\.counts.failed) == [0, 1])
     #expect(totals.tests == TestCounts(total: 2, failed: 1, skipped: 0))
+}
+
+@Test func labelledSourceRootAssignsAllFilesToThatModule() throws {
+    let appFiles = [
+        (path: "/checkout/App/AppDelegate.swift", lastLine: 1),
+        (path: "/checkout/App/Views/MainView.swift", lastLine: 1),
+    ]
+    let report = try site(
+        appFiles, sourceRoots: [SourceRoot(label: "TwinPanes", folder: "/checkout/App")])
+
+    let paths = report.files.map(\.path).filter { $0.hasPrefix("coverage/") }.sorted()
+    #expect(
+        paths == [
+            "coverage/TwinPanes/AppDelegate.swift.html",
+            "coverage/TwinPanes/Views/MainView.swift.html",
+        ])
+    let totalsJSON = try #require(report.files.first { $0.path == RunTotals.fileName }?.contents)
+    let totals = try RunTotals(json: Data(totalsJSON.utf8))
+    #expect(totals.modules.map(\.name) == ["TwinPanes"])
+}
+
+@Test func mixedLabelledAndUnlabelledSourceRootsPreserveModulesAndCountOutside() throws {
+    let mixedFiles =
+        bothFiles + [
+            (path: "/checkout/App/AppDelegate.swift", lastLine: 1),
+            outsideFile,
+        ]
+    let report = try site(
+        mixedFiles,
+        sourceRoots: [
+            SourceRoot(folder: "/checkout/Sources"),
+            SourceRoot(label: "TwinPanes", folder: "/checkout/App"),
+        ])
+
+    #expect(report.filesOutsideSources == 1)
+    let totalsJSON = try #require(report.files.first { $0.path == RunTotals.fileName }?.contents)
+    let totals = try RunTotals(json: Data(totalsJSON.utf8))
+    #expect(totals.modules.map(\.name) == ["App", "Core", "TwinPanes"])
+    #expect(
+        report.files.contains { $0.path == "coverage/TwinPanes/AppDelegate.swift.html" })
+    #expect(report.files.contains { $0.path == "coverage/Core/Model.swift.html" })
+}
+
+@Test func siblingSourceRootsWithSharedNamePrefixDoNotOverlap() throws {
+    let siblingFiles = bothFiles + [(path: "/checkout/SourcesExtra/Tool.swift", lastLine: 1)]
+    let report = try site(
+        siblingFiles,
+        sourceRoots: [
+            SourceRoot(folder: "/checkout/Sources"),
+            SourceRoot(label: "Tools", folder: "/checkout/SourcesExtra"),
+        ])
+
+    #expect(report.filesOutsideSources == 0)
+    #expect(report.files.contains { $0.path == "coverage/Tools/Tool.swift.html" })
+}
+
+@Test(arguments: [
+    ("/checkout/Sources", "/checkout/Sources/"),
+    ("/checkout", "/checkout/Sources"),
+    ("/checkout/Sources", "/checkout"),
+])
+func overlappingSourceRootsAreRejected(first: String, second: String) {
+    #expect(throws: CoverageSiteError.overlappingSourceRoots(first: first, second: second)) {
+        try site(
+            bothFiles,
+            sourceRoots: [SourceRoot(folder: first), SourceRoot(folder: second)])
+    }
+}
+
+@Test func collidingRelativePathsAcrossSourceRootsAreRejected() {
+    let collidingFiles = [
+        (path: "/checkout/Sources/Core/Model.swift", lastLine: 3),
+        (path: "/checkout/OtherSources/Core/Model.swift", lastLine: 1),
+    ]
+    #expect(
+        throws: CoverageSiteError.duplicateRelativePath(
+            path: "Core/Model.swift",
+            first: "/checkout/Sources/Core/Model.swift",
+            second: "/checkout/OtherSources/Core/Model.swift")
+    ) {
+        try site(
+            collidingFiles,
+            sourceRoots: [
+                SourceRoot(folder: "/checkout/Sources"),
+                SourceRoot(folder: "/checkout/OtherSources"),
+            ])
+    }
 }

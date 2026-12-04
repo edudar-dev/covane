@@ -185,7 +185,11 @@ do {
     let publishedRuns = options.pagesBranch.map(pagesBranchRuns) ?? []
     let site = try CoverageSite(
         export: export,
-        sourcesRoot: URL(fileURLWithPath: options.sourcesRoot).standardizedFileURL.path,
+        sourceRoots: options.sourceRoots.map {
+            SourceRoot(
+                label: $0.label,
+                folder: URL(fileURLWithPath: $0.folder).standardizedFileURL.path)
+        },
         title: options.title, tests: testRun(options), commit: reported.commit,
         subject: reported.subject, date: Date(),
         baseline: baseline(options, publishedRuns: publishedRuns),
@@ -195,7 +199,8 @@ do {
         try String(contentsOfFile: path, encoding: .utf8)
     }
     if site.filesOutsideSources > 0 {
-        note("left out \(site.filesOutsideSources) files outside \(options.sourcesRoot)")
+        let folders = options.sourceRoots.map(\.folder).joined(separator: ", ")
+        note("left out \(site.filesOutsideSources) files outside \(folders)")
     }
     let output = URL(fileURLWithPath: options.outputFolder)
     try write(site.files, to: output)

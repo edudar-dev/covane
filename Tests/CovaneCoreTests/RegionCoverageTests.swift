@@ -26,7 +26,8 @@ private func summary(_ regions: CoverageCount) -> String {
 
 private func totals(summaries: [String?]) throws -> (RunTotals, json: String) {
     let site = try CoverageSite(
-        export: export(summaries: summaries), sourcesRoot: sourcesRoot, title: "Kit", tests: nil,
+        export: export(summaries: summaries), sourceRoots: [SourceRoot(folder: sourcesRoot)],
+        title: "Kit", tests: nil,
         commit: nil, date: Date(timeIntervalSince1970: 0), readSource: { _ in "" })
     let json = try #require(site.files.first { $0.path == RunTotals.fileName }?.contents)
     return (try RunTotals(json: Data(json.utf8)), json)

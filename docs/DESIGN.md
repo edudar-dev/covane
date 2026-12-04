@@ -64,10 +64,11 @@ look below.
   merges regions that start at one place and combines template instantiations first.
 - **Overflowed counters:** a region whose counter wrapped around is clamped to
   `Int64.max` in the JSON. It counts as covered; the page doesn't print the number.
-- **Only files under the sources folder are reported** (`--sources`). An export of a
-  whole build also lists tests and generated code, so the others are left out rather
-  than making every caller filter them; the command says how many on stderr. An export
-  with none inside stops the command, since the folder is then most likely wrong.
+- **Only files under the sources folders are reported** (`--sources`, repeatable as
+  `[label=]<folder>`). An export of a whole build also lists tests and generated code, so
+  the others are left out rather than making every caller filter them; the command says
+  how many on stderr. Overlapping sources folders, colliding relative paths across roots,
+  or an export with none inside stops the command.
   Rejected: stopping at the first file outside, which needed an
   `-ignore-filename-regex` for each repository.
 - **Sources must match the export.** A source file shorter than its segments reach
@@ -77,9 +78,9 @@ look below.
 ## D3: output is a static site with relative paths
 
 - `index.html`, `report.css`, and `coverage/<path>.html` per source file, with paths
-  relative to the sources folder, so no checkout path appears anywhere.
-- A module is the first folder under the sources folder (`Sources/<Module>/` in a
-  SwiftPM package).
+  relative to the matching sources folder, so no checkout path appears anywhere.
+- A module is the first folder under an unlabelled sources folder (`Sources/<Module>/` in
+  a SwiftPM package), or `<label>` when `--sources <label>=<folder>` is given.
 - A little inline JavaScript (`Sources/CovaneCore/Web/Scripts/`) for sorting, filtering
   and jumping between misses; every page reads fine with scripts off.
 - `report.css` is concatenated in filename order from `Sources/CovaneCore/Web/Styles/`.

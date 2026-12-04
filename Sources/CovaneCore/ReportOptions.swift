@@ -3,7 +3,7 @@ public struct ReportOptions: Sendable, Equatable {
     public static let usage = """
         usage: covane --output <site folder>
                       [--export <llvm-cov export.json> | --package-path <folder>]
-                      [--sources <sources folder>] [--summary <summary.md>]
+                      [--sources <[label=]folder>]... [--summary <summary.md>]
                       [--title <text>] [--commit <sha>] [--subject <text>]
                       [--baseline <totals.json> | --pages-branch <name>]
                       [--junit <[label=]file|folder>]...
@@ -16,8 +16,8 @@ public struct ReportOptions: Sendable, Equatable {
     /// The SwiftPM package folder to inspect when `--export` is omitted; nil uses the
     /// current folder (D2).
     public let packagePath: String?
-    /// The folder whose files are reported; files in the export from elsewhere are left out.
-    public let sourcesRoot: String
+    /// The folders whose files are reported; files in the export from elsewhere are left out.
+    public let sourceRoots: [SourceRoot]
     public let outputFolder: String
     /// Where to write the job summary's Markdown; nil writes none.
     public let summaryPath: String?
@@ -43,6 +43,7 @@ public struct ReportOptions: Sendable, Equatable {
     public init(arguments: [String]) throws {
         var values: [String: String] = [:]
         var junitPaths: [String] = []
+        var sourceValues: [String] = []
         var index = arguments.startIndex
         while index < arguments.endIndex {
             let option = arguments[index]
@@ -54,6 +55,8 @@ public struct ReportOptions: Sendable, Equatable {
             }
             if option == "--junit" {
                 junitPaths.append(arguments[index + 1])
+            } else if option == "--sources" {
+                sourceValues.append(arguments[index + 1])
             } else {
                 values[option] = arguments[index + 1]
             }
@@ -68,7 +71,11 @@ public struct ReportOptions: Sendable, Equatable {
         guard exportPath == nil || packagePath == nil else {
             throw ReportOptionsError.exportWithPackagePath
         }
-        sourcesRoot = values["--sources"] ?? Self.defaultSourcesRoot(forPackagePath: packagePath)
+        if sourceValues.isEmpty {
+            sourceRoots = [SourceRoot(folder: Self.defaultSourcesRoot(forPackagePath: packagePath))]
+        } else {
+            sourceRoots = try sourceValues.map(SourceRoot.init)
+        }
         outputFolder = try required("--output")
         summaryPath = values["--summary"]
         title = values["--title"] ?? Self.defaultTitle
@@ -123,6 +130,7 @@ public struct ReportOptions: Sendable, Equatable {
 public enum ReportOptionsError: Error, Equatable {
     case invalidRunURL(String)
     case invalidJUnitInput(String)
+    case invalidSourceRoot(String)
     case unknownOption(String)
     case missingValue(option: String)
     case missingOption(String)
@@ -145,6 +153,8 @@ extension ReportOptionsError: CustomStringConvertible {
         case .invalidRunURL(let value): "--run-url needs an http or https URL, not \"\(value)\"."
         case .invalidJUnitInput(let value):
             "--junit takes [label=]file or [label=]folder, not \"\(value)\"."
+        case .invalidSourceRoot(let value):
+            "--sources takes [label=]folder, not \"\(value)\"."
         case .unknownOption(let option): "Unknown option \(option)."
         case .missingValue(let option): "\(option) needs a value."
         case .missingOption(let option): "\(option) is required."
@@ -176,8 +186,16 @@ extension RunTotalsError: CustomStringConvertible {
 extension CoverageSiteError: CustomStringConvertible {
     public var description: String {
         switch self {
-        case .noFilesInSources(let folder):
-            "No file in the export is inside the sources folder \(folder)."
+        case .noFilesInSources(let folders):
+            if folders.count == 1 {
+                "No file in the export is inside the sources folder \(folders[0])."
+            } else {
+                "No file in the export is inside the sources folders \(folders.joined(separator: ", "))."
+            }
+        case .overlappingSourceRoots(let first, let second):
+            "Source folders \(first) and \(second) overlap."
+        case .duplicateRelativePath(let path, let first, let second):
+            "Multiple source files map to \(path): \(first) and \(second)."
         case .sourceChanged(let path, let sourceLines, let coveredLine):
             "\(path) has \(sourceLines) lines but its coverage reaches line \(coveredLine): "
                 + "the export and the sources come from different builds."

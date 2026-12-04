@@ -223,10 +223,13 @@ Options:
   current one (passes `--package-path` to `swift package`, `swift build` and
   `swift test`, and defaults `--sources` to `<folder>/Sources`). Not together with
   `--export`.
-- `--sources <folder>`: the folder whose files are reported, `<package-path>/Sources`
-  when `--package-path` is given or `Sources` by default; pages are named relative to it.
+- `--sources <[label=]folder>`: the folder whose files are reported, repeatable; defaults
+  to `<package-path>/Sources` when `--package-path` is given or `Sources` otherwise.
+  Without a label, pages are named relative to `<folder>` and the first subfolder is the
+  module; with `<label>=<folder>`, every file in `<folder>` belongs to module `<label>`.
   Files in the export from elsewhere (tests, generated code) are left out, with a note on
-  stderr saying how many. The command fails if none is inside.
+  stderr saying how many. The command fails if roots overlap, relative paths collide, or
+  no file is inside any root.
 - `--output <folder>`: where the site goes. Files already there are overwritten, never
   deleted.
 - `--summary <file>`: write the Markdown summary there: totals and a table of modules,

@@ -26,7 +26,8 @@ private func clangFile() throws -> FileCoverage {
 
 private func clangSite() throws -> CoverageSite {
     try CoverageSite(
-        export: CoverageExport(json: Data(clangExport.utf8)), sourcesRoot: "/checkout/Sources",
+        export: CoverageExport(json: Data(clangExport.utf8)),
+        sourceRoots: [SourceRoot(folder: "/checkout/Sources")],
         title: "Kit", tests: nil, commit: nil, date: Date(timeIntervalSince1970: 0),
         readSource: { _ in clangSource })
 }

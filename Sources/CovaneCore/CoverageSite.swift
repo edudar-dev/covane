@@ -16,9 +16,9 @@ public struct CoverageSite: Sendable {
     public let filesOutsideSources: Int
 
     /// - Parameters:
-    ///   - sourcesRoot: the absolute folder whose files are reported, such as
-    ///     `<checkout>/Sources`; pages are named relative to it. The export's other files
-    ///     are left out and counted in `filesOutsideSources`.
+    ///   - sourceRoots: the absolute folders whose files are reported, each optionally
+    ///     assigning all of its files to a module label; pages are named relative to them.
+    ///     The export's other files are left out and counted in `filesOutsideSources`.
     ///   - title: the site's name, shown as given in the index heading and page titles.
     ///   - tests: the run's tests; with results, the site gets `tests.html` too.
     ///   - subject: the commit's first message line; shown in headers and `totals.json`.
@@ -29,34 +29,56 @@ public struct CoverageSite: Sendable {
     ///     when no published runs are supplied. The current commit replaces its earlier point.
     ///   - readSource: the text of the source file at an absolute path, as it was when
     ///     the tests ran.
-    /// - Throws: `CoverageSiteError` when no file lies in `sourcesRoot` or one is shorter
-    ///   than its coverage reaches, and whatever `readSource` throws.
+    /// - Throws: `CoverageSiteError` when source roots overlap, duplicate relative paths
+    ///   collide, no file lies in `sourceRoots`, or one is shorter than its coverage reaches,
+    ///   and whatever `readSource` throws.
     public init(
-        export: CoverageExport, sourcesRoot: String, title: String, tests: TestRun?,
+        export: CoverageExport, sourceRoots: [SourceRoot], title: String, tests: TestRun?,
         commit: String?, subject: String? = nil, date: Date, baseline: RunTotals? = nil,
         historyPath: String? = nil, publishedRuns: [RunTotals] = [],
         readSource: (String) throws -> String
     ) throws {
         let run = ReportHeader(commit: commit, subject: subject, historyPath: historyPath)
-        let root = sourcesRoot.hasSuffix("/") ? sourcesRoot : sourcesRoot + "/"
-        let reported = export.files.filter { $0.path.hasPrefix(root) }
+        for i in sourceRoots.indices {
+            for j in sourceRoots.indices where j > i {
+                if sourceRoots[i].overlaps(sourceRoots[j]) {
+                    throw CoverageSiteError.overlappingSourceRoots(
+                        first: sourceRoots[i].folder, second: sourceRoots[j].folder)
+                }
+            }
+        }
+        var reported: [(file: FileCoverage, relativePath: String)] = []
+        var seenRelativePaths: [String: String] = [:]
+        for file in export.files {
+            guard
+                let match = sourceRoots.lazy.compactMap({ root in
+                    root.relativePath(for: file.path).map { (file: file, relativePath: $0) }
+                }).first
+            else { continue }
+            if let existing = seenRelativePaths[match.relativePath] {
+                throw CoverageSiteError.duplicateRelativePath(
+                    path: match.relativePath, first: existing, second: file.path)
+            }
+            seenRelativePaths[match.relativePath] = file.path
+            reported.append(match)
+        }
         guard !reported.isEmpty else {
-            throw CoverageSiteError.noFilesInSources(folder: sourcesRoot)
+            throw CoverageSiteError.noFilesInSources(folders: sourceRoots.map(\.folder))
         }
         var files: [File] = []
         let hasTestsPage =
             if case .results = tests { true } else { false }
         var totals: [FileTotals] = []
-        for file in reported {
+        for item in reported {
             let (page, lines) = try Self.sourcePage(
-                of: file, root: root, title: title, hasTestsPage: hasTestsPage, run: run,
-                readSource: readSource)
+                of: item.file, relativePath: item.relativePath, title: title,
+                hasTestsPage: hasTestsPage, run: run, readSource: readSource)
             files.append(File(path: page.sitePath, contents: page.html))
             totals.append(
                 FileTotals(
                     relativePath: page.relativePath, lines: LineSummary(lines: lines),
-                    regions: file.regionCount, branches: file.branchCount,
-                    conditions: file.conditionCount))
+                    regions: item.file.regionCount, branches: item.file.branchCount,
+                    conditions: item.file.conditionCount))
         }
         let testGroups: [RunTotals.TestGroup]? =
             if case .results(let results) = tests {
@@ -99,8 +121,8 @@ public struct CoverageSite: Sendable {
     }
 
     private static func sourcePage(
-        of file: FileCoverage, root: String, title: String, hasTestsPage: Bool, run: ReportHeader,
-        readSource: (String) throws -> String
+        of file: FileCoverage, relativePath: String, title: String, hasTestsPage: Bool,
+        run: ReportHeader, readSource: (String) throws -> String
     ) throws -> (SourcePage, [LineCoverage]) {
         let source = try readSource(file.path)
         let lineCount = SourcePage.lineCount(of: source)
@@ -111,7 +133,7 @@ public struct CoverageSite: Sendable {
         }
         let lines = LineCoverage.lines(from: file.segments, lineCount: lineCount)
         let page = SourcePage(
-            relativePath: String(file.path.dropFirst(root.count)), siteTitle: title,
+            relativePath: relativePath, siteTitle: title,
             hasTestsPage: hasTestsPage, source: source, coverage: lines,
             regions: file.regionCount, run: run)
         return (page, lines)
@@ -119,9 +141,13 @@ public struct CoverageSite: Sendable {
 }
 
 public enum CoverageSiteError: Error, Equatable {
-    /// The export has no file to report: the sources folder is wrong, or nothing in it
+    /// The export has no file to report: the sources folders are wrong, or nothing in them
     /// was measured.
-    case noFilesInSources(folder: String)
+    case noFilesInSources(folders: [String])
+    /// Two `--sources` folders overlap on disk, so a file's relative path is ambiguous.
+    case overlappingSourceRoots(first: String, second: String)
+    /// Two files from different `--sources` folders resolve to the same relative path.
+    case duplicateRelativePath(path: String, first: String, second: String)
     /// The source has fewer lines than the export's segments reach, so it changed after
     /// the tests ran and the marks would land on the wrong lines. A file that grew can't
     /// be caught this way; the export and the checkout must come from the same build.
