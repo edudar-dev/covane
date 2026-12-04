@@ -9,10 +9,11 @@ struct Publisher {
     private static let disablesJekyllFileName = ".nojekyll"
 
     let options: PublishOptions
-    private let repository = Git()
+    private let repository: Git
 
-    init(options: PublishOptions) {
+    init(options: PublishOptions, directory: URL? = nil) {
         self.options = options
+        self.repository = Git(directory: directory)
     }
 
     /// - Returns: the sentence to tell the user.

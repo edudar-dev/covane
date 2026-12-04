@@ -1,6 +1,6 @@
 # Plan: CovaneCLI target, CovaneCore subfolders, and CLI test coverage
 
-Status: in progress (Commit 3). Priority P2.
+Status: implemented (Commits 1–4). Priority P2.
 
 ## Context
 
