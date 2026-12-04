@@ -84,3 +84,8 @@ import Testing
 @Test func siteStylesheetMatchesEmbeddedStylesheet() {
     #expect(SiteStylesheet.contents == EmbeddedWebAssets.stylesheet)
 }
+
+@Test func topLevelFileNamesAreNotBold() {
+    let css = EmbeddedWebAssets.stylesheet
+    #expect(!css.contains(".modules > .row.file .name"))
+}
