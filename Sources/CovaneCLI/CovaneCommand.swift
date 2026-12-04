@@ -99,33 +99,75 @@ func publish(arguments: [String]) -> Never {
     }
 }
 
-let arguments = Array(CommandLine.arguments.dropFirst())
-if let help = CommandHelp.text(for: arguments) {
-    print(help)
-    exit(0)
+@main
+struct CovaneCommand {
+    static func main() {
+        let arguments = Array(CommandLine.arguments.dropFirst())
+        if let help = CommandHelp.text(for: arguments) {
+            print(help)
+            exit(0)
+        }
+
+        if arguments.first == HistoryOptions.commandWord {
+            writeHistory(arguments: Array(arguments.dropFirst()))
+        }
+
+        if arguments.first == PublishOptions.commandWord {
+            publish(arguments: Array(arguments.dropFirst()))
+        }
+
+        if arguments.first == RecordOptions.commandWord {
+            record(arguments: Array(arguments.dropFirst()))
+        }
+
+        if arguments.first == UnavailableOptions.commandWord {
+            writeUnavailable(arguments: Array(arguments.dropFirst()))
+        }
+
+        let options: ReportOptions
+        do {
+            options = try ReportOptions(arguments: arguments)
+        } catch {
+            fail("covane: \(error)\n\(ReportOptions.usage)", status: 64)
+        }
+
+        runReport(options: options)
+    }
 }
 
-if arguments.first == HistoryOptions.commandWord {
-    writeHistory(arguments: Array(arguments.dropFirst()))
-}
-
-if arguments.first == PublishOptions.commandWord {
-    publish(arguments: Array(arguments.dropFirst()))
-}
-
-if arguments.first == RecordOptions.commandWord {
-    record(arguments: Array(arguments.dropFirst()))
-}
-
-if arguments.first == UnavailableOptions.commandWord {
-    writeUnavailable(arguments: Array(arguments.dropFirst()))
-}
-
-let options: ReportOptions
-do {
-    options = try ReportOptions(arguments: arguments)
-} catch {
-    fail("covane: \(error)\n\(ReportOptions.usage)", status: 64)
+func runReport(options: ReportOptions) {
+    do {
+        let export = try CoverageExport(json: exportJSON(options))
+        let reported = reportedCommit(options)
+        let publishedRuns = options.pagesBranch.map(pagesBranchRuns) ?? []
+        let site = try CoverageSite(
+            export: export,
+            sourceRoots: options.sourceRoots.map {
+                SourceRoot(
+                    label: $0.label,
+                    folder: URL(fileURLWithPath: $0.folder).standardizedFileURL.path)
+            },
+            title: options.title, tests: testRun(options), commit: reported.commit,
+            subject: reported.subject, date: Date(),
+            baseline: baseline(options, publishedRuns: publishedRuns),
+            historyPath: options.pagesBranch == nil ? nil : "../index.html",
+            publishedRuns: publishedRuns
+        ) { path in
+            try String(contentsOfFile: path, encoding: .utf8)
+        }
+        if site.filesOutsideSources > 0 {
+            let folders = options.sourceRoots.map(\.folder).joined(separator: ", ")
+            note("left out \(site.filesOutsideSources) files outside \(folders)")
+        }
+        let output = URL(fileURLWithPath: options.outputFolder)
+        try write(site.files, to: output)
+        if let summaryPath = options.summaryPath {
+            try Data(site.jobSummary.utf8).write(to: URL(fileURLWithPath: summaryPath))
+        }
+        print("Wrote \(site.files.count) files to \(options.outputFolder)")
+    } catch {
+        fail("covane: \(message(for: error))", status: 1)
+    }
 }
 
 /// The run's tests as the options give them: JUnit files read and merged, or the counts.
@@ -192,37 +234,4 @@ func reportedCommit(_ options: ReportOptions) -> ReportedCommit {
     }
     if let omission = reported.omissionNote { note(omission) }
     return reported
-}
-
-do {
-    let export = try CoverageExport(json: exportJSON(options))
-    let reported = reportedCommit(options)
-    let publishedRuns = options.pagesBranch.map(pagesBranchRuns) ?? []
-    let site = try CoverageSite(
-        export: export,
-        sourceRoots: options.sourceRoots.map {
-            SourceRoot(
-                label: $0.label,
-                folder: URL(fileURLWithPath: $0.folder).standardizedFileURL.path)
-        },
-        title: options.title, tests: testRun(options), commit: reported.commit,
-        subject: reported.subject, date: Date(),
-        baseline: baseline(options, publishedRuns: publishedRuns),
-        historyPath: options.pagesBranch == nil ? nil : "../index.html",
-        publishedRuns: publishedRuns
-    ) { path in
-        try String(contentsOfFile: path, encoding: .utf8)
-    }
-    if site.filesOutsideSources > 0 {
-        let folders = options.sourceRoots.map(\.folder).joined(separator: ", ")
-        note("left out \(site.filesOutsideSources) files outside \(folders)")
-    }
-    let output = URL(fileURLWithPath: options.outputFolder)
-    try write(site.files, to: output)
-    if let summaryPath = options.summaryPath {
-        try Data(site.jobSummary.utf8).write(to: URL(fileURLWithPath: summaryPath))
-    }
-    print("Wrote \(site.files.count) files to \(options.outputFolder)")
-} catch {
-    fail("covane: \(message(for: error))", status: 1)
 }

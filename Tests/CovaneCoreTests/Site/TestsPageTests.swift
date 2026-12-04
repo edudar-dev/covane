@@ -255,3 +255,95 @@ private func groupedResults() throws -> TestResults {
             ".cards.counts > :last-child, .test-cards > :nth-child(odd):last-child { grid-column: 1 / -1; }"
         ))
 }
+
+@Test func dotSeparatedSuitesGroupUnderAPackageWithTotalCount() throws {
+    let html = page([
+        testCase("WorkspaceKitTests.MainWindowTests", "opens()"),
+        testCase("WorkspaceKitTests.MainWindowTests", "closes()"),
+        testCase("WorkspaceKitTests.TabDragTests", "reorders()"),
+    ])
+
+    let packageRange = try #require(
+        html.range(
+            of:
+                #"<details class="package"><summary>WorkspaceKitTests <span class="count">3</span></summary>"#
+        )
+    )
+    let firstSuiteRange = try #require(
+        html.range(
+            of:
+                #"<details class="suite"><summary>MainWindowTests <span class="count">2</span></summary>"#
+        )
+    )
+    let secondSuiteRange = try #require(
+        html.range(
+            of:
+                #"<details class="suite"><summary>TabDragTests <span class="count">1</span></summary>"#
+        )
+    )
+    #expect(packageRange.upperBound <= firstSuiteRange.lowerBound)
+    #expect(firstSuiteRange.upperBound < secondSuiteRange.lowerBound)
+    #expect(!html.contains("<summary>WorkspaceKitTests.MainWindowTests"))
+}
+
+@Test func doubleColonSeparatedSuitesGroupUnderAPackageWithTotalCount() throws {
+    let html = page([
+        testCase("agburn::rust_aggregate", "sums_tokens"),
+        testCase("agburn::rust_cli", "parses_flags"),
+        testCase("agburn::rust_cli", "prints_help"),
+    ])
+
+    #expect(
+        html.contains(
+            #"<details class="package"><summary>agburn <span class="count">3</span></summary>"#))
+    #expect(
+        html.contains(
+            #"<details class="suite"><summary>rust_aggregate <span class="count">1</span></summary>"#
+        ))
+    #expect(
+        html.contains(
+            #"<details class="suite"><summary>rust_cli <span class="count">2</span></summary>"#))
+}
+
+@Test func standaloneSuitesRenderDirectlyWithoutAPackageWrapperInFirstSeenOrder() throws {
+    let html = page([
+        testCase("smoke", "boots()"),
+        testCase("WorkspaceKitTests.MainWindowTests", "opens()"),
+    ])
+
+    let smokeRange = try #require(
+        html.range(
+            of: #"<details class="suite"><summary>smoke <span class="count">1</span></summary>"#)
+    )
+    let packageRange = try #require(
+        html.range(
+            of:
+                #"<details class="package"><summary>WorkspaceKitTests <span class="count">1</span></summary>"#
+        )
+    )
+    #expect(smokeRange.upperBound < packageRange.lowerBound)
+    #expect(html.components(separatedBy: #"<details class="package""#).count == 2)
+}
+
+@Test func failureInNestedSuiteOpensPackageAndFailingSuiteOnly() {
+    let html = page([
+        testCase("WorkspaceKitTests.PassingTests", "works()"),
+        testCase(
+            "WorkspaceKitTests.FailingTests", "breaks()",
+            .failed(message: "Boom", details: "File.swift:10")),
+    ])
+
+    #expect(
+        html.contains(
+            #"<details class="package" open><summary>WorkspaceKitTests <span class="count">2</span></summary>"#
+        ))
+    #expect(
+        html.contains(
+            #"<details class="suite"><summary>PassingTests <span class="count">1</span></summary>"#
+        ))
+    #expect(
+        html.contains(
+            #"<details class="suite" open><summary>FailingTests <span class="count">1</span></summary>"#
+        ))
+    #expect(html.contains("<h3>WorkspaceKitTests.FailingTests · breaks()</h3>"))
+}

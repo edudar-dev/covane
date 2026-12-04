@@ -12,16 +12,24 @@
       const groupMatches = selected === 'all' || section.dataset.testGroup === selected;
       if (section.classList.contains('test-group')) {
         section.querySelectorAll('.suite').forEach(suite => {
+          const pkg = suite.closest('.package');
+          const packageName = pkg ? pkg.querySelector('summary').textContent : '';
           const suiteName = suite.querySelector('summary').textContent;
           const cases = [...suite.querySelectorAll('li')];
           cases.forEach(row => {
             row.hidden = (failuresOnly && !row.classList.contains('failed')) ||
-              !(suiteName + ' ' + row.textContent).toLocaleLowerCase().includes(query);
+              !(packageName + ' ' + suiteName + ' ' + row.textContent).toLocaleLowerCase().includes(query);
           });
           suite.hidden = cases.every(row => row.hidden);
           if (query || failuresOnly) suite.open = !suite.hidden;
         });
-        section.hidden = !groupMatches || [...section.querySelectorAll('.suite')].every(suite => suite.hidden);
+        section.querySelectorAll('.package').forEach(pkg => {
+          const suites = [...pkg.querySelectorAll('.suite')];
+          pkg.hidden = suites.every(suite => suite.hidden);
+          if (query || failuresOnly) pkg.open = !pkg.hidden;
+        });
+        const entries = [...section.querySelectorAll(':scope > .package, :scope > .suite')];
+        section.hidden = !groupMatches || entries.every(entry => entry.hidden);
       } else {
         section.hidden = !groupMatches || !section.textContent.toLocaleLowerCase().includes(query);
       }

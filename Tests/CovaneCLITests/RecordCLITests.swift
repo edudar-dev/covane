@@ -2,6 +2,8 @@ import CovaneCore
 import Foundation
 import Testing
 
+@testable import CovaneCLI
+
 @Test func recordCLIRecordsPassingCommandAndStreamsOutput() throws {
     let covaneURL = try #require(findCovaneExecutable())
     let tempRoot = FileManager.default.temporaryDirectory
@@ -99,19 +101,6 @@ import Testing
     } else {
         Issue.record("Expected failed outcome")
     }
-}
-
-private func findCovaneExecutable() -> URL? {
-    let maxAncestorDepth = 5
-    var directory = Bundle.module.bundleURL.deletingLastPathComponent()
-    for _ in 0..<maxAncestorDepth {
-        let candidate = directory.appendingPathComponent("covane")
-        if FileManager.default.isExecutableFile(atPath: candidate.path) {
-            return candidate
-        }
-        directory = directory.deletingLastPathComponent()
-    }
-    return nil
 }
 
 private struct CLIResult {

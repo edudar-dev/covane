@@ -16,7 +16,8 @@ look below.
   (`Sources/CovaneCore/Web/`) are embedded at build time by `EmbedWebAssetsPlugin`
   (`EmbedWebAssets`), so `CovaneCore` does no runtime file I/O and releases stay a
   single binary.
-- `covane` parses arguments, reads and writes files and runs the programs it needs
+- `CovaneCLI` (the `covane` command) parses arguments, reads and writes files and runs the
+  programs it needs
   (`git`, `swift` and `llvm-cov` to make an export, D2, and any command wrapped by
   `covane record`, D10), nothing else.
 - No dependencies beyond Foundation; argument parsing is hand-written, and HTML pages

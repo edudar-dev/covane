@@ -22,12 +22,17 @@
 .failure h3 { margin: 0; font: 600 13px var(--mono); overflow-wrap: anywhere; }
 .failure p { margin: 4px 0 0; }
 .failure pre { margin: 6px 0 0; font: 12.5px/1.5 var(--mono); white-space: pre-wrap; }
-.suite { border-bottom: 1px solid var(--line); }
-.suite > summary {
+.package, .suite { border-bottom: 1px solid var(--line); }
+.package > summary, .suite > summary {
   padding: 6px 0; cursor: pointer; list-style: none; font-family: var(--mono);
 }
-.suite .count, .suite .time, .suite .reason { color: var(--muted); }
+.package > summary { font-weight: 600; }
+.package > summary:hover { background: var(--target); }
+.package > .suite > summary { padding-left: 1em; }
+.package > .suite:last-child { border-bottom: none; }
+.package .count, .suite .count, .suite .time, .suite .reason { color: var(--muted); }
 .suite ul { margin: 0 0 8px; padding-left: 1.5em; font: 12.5px/1.6 var(--mono); }
+.package > .suite ul { padding-left: 2.5em; }
 .suite li { overflow-wrap: anywhere; }
 .suite li.failed { color: var(--miss); }
 .suite li.skipped { color: var(--muted); }

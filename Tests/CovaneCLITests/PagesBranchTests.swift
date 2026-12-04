@@ -2,6 +2,8 @@ import CovaneCore
 import Foundation
 import Testing
 
+@testable import CovaneCLI
+
 @Test func pagesBranchReadsPublishedRunsFromNestedSubdirectory() throws {
     let covaneURL = try #require(findCovaneExecutable())
 
@@ -77,19 +79,6 @@ import Testing
         contentsOf: siteDir.appendingPathComponent("index.html"), encoding: .utf8)
     #expect(indexHTML.contains(">Change<"))
     #expect(indexHTML.contains("<polyline"))
-}
-
-private func findCovaneExecutable() -> URL? {
-    let maxAncestorDepth = 5
-    var directory = Bundle.module.bundleURL.deletingLastPathComponent()
-    for _ in 0..<maxAncestorDepth {
-        let candidate = directory.appendingPathComponent("covane")
-        if FileManager.default.isExecutableFile(atPath: candidate.path) {
-            return candidate
-        }
-        directory = directory.deletingLastPathComponent()
-    }
-    return nil
 }
 
 private func minimalExportJSON(filePath: String) -> String {

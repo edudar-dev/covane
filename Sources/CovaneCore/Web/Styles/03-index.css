@@ -59,14 +59,16 @@
 }
 .module, .modules > .row.file { border-bottom: 1px solid var(--line); }
 .module > summary { cursor: pointer; list-style: none; font-weight: 600; }
-.module > summary::-webkit-details-marker, .suite > summary::-webkit-details-marker {
+.module > summary::-webkit-details-marker, .package > summary::-webkit-details-marker,
+.suite > summary::-webkit-details-marker {
   display: none;
 }
-.module > summary .name::before, .suite > summary::before {
+.module > summary .name::before, .package > summary::before, .suite > summary::before {
   content: "▸"; display: inline-block; width: 1em; color: var(--muted);
   transition: transform 0.15s;
 }
-.module[open] > summary .name::before, .suite[open] > summary::before {
+.module[open] > summary .name::before, .package[open] > summary::before,
+.suite[open] > summary::before {
   transform: rotate(90deg);
 }
 .row.file { color: var(--fg); text-decoration: none; font-size: 13px; }
@@ -77,4 +79,8 @@
 /* The bar's heading shares its class, to be placed and dropped with the bars. */
 .columns .bar { justify-self: start; height: auto; overflow: visible; background: none; }
 .fill { display: block; height: 100%; }
-@media (prefers-reduced-motion: reduce) { .module > summary .name::before, .suite > summary::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .module > summary .name::before, .package > summary::before, .suite > summary::before {
+    transition: none;
+  }
+}

@@ -160,8 +160,8 @@ public struct TestsPage: Sendable {
         }
     }
 
-    /// One folded block per suite, in the order suites first appear; a suite with a
-    /// failure starts open.
+    /// One folded block per package or standalone suite, in the order they first appear;
+    /// a package or suite with a failure starts open.
     private func groupValues(
         from indexedCases: [(group: Int, index: Int, testCase: TestResults.TestCase)]
     ) -> [TemplateValue] {
@@ -172,33 +172,99 @@ public struct TestsPage: Sendable {
             return .object([
                 "index": .string("\(index)"),
                 "label": .string(group.label ?? "Tests"),
-                "suites": .array(Self.suiteValues(from: groupCases)),
+                "entries": .array(Self.entryValues(from: groupCases)),
             ])
         }
     }
 
-    private static func suiteValues(
-        from cases: [(index: Int, testCase: TestResults.TestCase)]
-    ) -> [TemplateValue] {
+    private enum EntryKey: Hashable {
+        case package(String)
+        case standaloneSuite(String)
+    }
+
+    private typealias IndexedCase = (index: Int, testCase: TestResults.TestCase)
+
+    private struct PackageBucket {
         var order: [String] = []
-        var casesBySuite: [String: [(index: Int, testCase: TestResults.TestCase)]] = [:]
-        for (index, testCase) in cases {
-            if casesBySuite[testCase.suite] == nil {
-                order.append(testCase.suite)
+        var cases: [String: [IndexedCase]] = [:]
+    }
+
+    private static func splitSuiteName(_ suite: String) -> (package: String?, suite: String) {
+        for separator in ["::", "."] {
+            if let range = suite.range(of: separator),
+                range.lowerBound > suite.startIndex,
+                range.upperBound < suite.endIndex
+            {
+                return (String(suite[..<range.lowerBound]), String(suite[range.upperBound...]))
             }
-            casesBySuite[testCase.suite, default: []].append((index, testCase))
         }
-        return order.map { suite in
-            let suiteCases = casesBySuite[suite] ?? []
-            let hasFailure = suiteCases.contains {
-                if case .failed = $0.testCase.outcome { true } else { false }
+        return (nil, suite)
+    }
+
+    private static func entryValues(from cases: [IndexedCase]) -> [TemplateValue] {
+        var entryOrder: [EntryKey] = []
+        var packageSuites: [String: PackageBucket] = [:]
+        var standaloneCases: [String: [IndexedCase]] = [:]
+
+        for (index, testCase) in cases {
+            let (package, suiteName) = splitSuiteName(testCase.suite)
+            if let package {
+                if packageSuites[package] == nil {
+                    entryOrder.append(.package(package))
+                    packageSuites[package] = PackageBucket()
+                }
+                if packageSuites[package]?.cases[suiteName] == nil {
+                    packageSuites[package]?.order.append(suiteName)
+                }
+                packageSuites[package]?.cases[suiteName, default: []].append((index, testCase))
+            } else {
+                if standaloneCases[suiteName] == nil {
+                    entryOrder.append(.standaloneSuite(suiteName))
+                }
+                standaloneCases[suiteName, default: []].append((index, testCase))
             }
-            return .object([
-                "name": .string(suite),
-                "count": .string("\(suiteCases.count)"),
-                "hasFailure": .bool(hasFailure),
-                "cases": .array(suiteCases.map(caseValue)),
-            ])
+        }
+
+        return entryOrder.map { entry in
+            switch entry {
+            case .package(let name):
+                let bucket = packageSuites[name] ?? PackageBucket()
+                let totalCount = bucket.order.reduce(0) { $0 + (bucket.cases[$1]?.count ?? 0) }
+                let hasFailure = bucket.order.contains { suiteName in
+                    hasAnyFailure(bucket.cases[suiteName] ?? [])
+                }
+                let suites = bucket.order.map { suiteName in
+                    suiteTemplateValue(name: suiteName, cases: bucket.cases[suiteName] ?? [])
+                }
+                return .object([
+                    "isPackage": .bool(true),
+                    "name": .string(name),
+                    "count": .string(groupingDigits(totalCount)),
+                    "hasFailure": .bool(hasFailure),
+                    "suites": .array(suites),
+                ])
+            case .standaloneSuite(let name):
+                return suiteTemplateValue(name: name, cases: standaloneCases[name] ?? [])
+            }
+        }
+    }
+
+    private static func suiteTemplateValue(
+        name: String,
+        cases: [IndexedCase]
+    ) -> TemplateValue {
+        .object([
+            "isPackage": .bool(false),
+            "name": .string(name),
+            "count": .string(groupingDigits(cases.count)),
+            "hasFailure": .bool(hasAnyFailure(cases)),
+            "cases": .array(cases.map(caseValue)),
+        ])
+    }
+
+    private static func hasAnyFailure(_ cases: [IndexedCase]) -> Bool {
+        cases.contains {
+            if case .failed = $0.testCase.outcome { true } else { false }
         }
     }
 

@@ -7,13 +7,16 @@ import PackageDescription
 let package = Package(
     name: "Covane",
     platforms: [.macOS(.v12)],
+    products: [
+        .executable(name: "covane", targets: ["CovaneCLI"])
+    ],
     targets: [
         .target(
             name: "CovaneCore",
             exclude: ["Web"],
             plugins: [.plugin(name: "EmbedWebAssetsPlugin")]
         ),
-        .executableTarget(name: "covane", dependencies: ["CovaneCore"]),
+        .executableTarget(name: "CovaneCLI", dependencies: ["CovaneCore"]),
         .executableTarget(name: "EmbedWebAssets"),
         .plugin(
             name: "EmbedWebAssetsPlugin",
@@ -22,8 +25,12 @@ let package = Package(
         ),
         .testTarget(
             name: "CovaneCoreTests",
-            dependencies: ["CovaneCore", "covane"],
+            dependencies: ["CovaneCore"],
             resources: [.copy("Fixtures")]
+        ),
+        .testTarget(
+            name: "CovaneCLITests",
+            dependencies: ["CovaneCLI", "CovaneCore"]
         ),
     ]
 )

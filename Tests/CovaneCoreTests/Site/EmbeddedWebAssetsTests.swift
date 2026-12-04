@@ -24,6 +24,7 @@ import Testing
     #expect(script.hasSuffix("})();"))
     #expect(script.contains(".test-filters"))
     #expect(script.contains("data-group-filter"))
+    #expect(script.contains(".package"))
 }
 
 @Test func embeddedHistoryDatesScriptIsComplete() {
