@@ -111,22 +111,22 @@ curl -fsSL https://covane.edudar.dev/install.sh | sh
 `covane-X.Y.Z-macos-x64.tar.gz` (with `SHA256SUMS.txt`):
 
 ```bash
-shasum -a 256 -c covane-0.5.0.artifactbundle.zip.sha256
+shasum -a 256 -c covane-0.6.1.artifactbundle.zip.sha256
 ```
 
 ```bash
-unzip covane-0.5.0.artifactbundle.zip
+unzip covane-0.6.1.artifactbundle.zip
 ```
 
 ```bash
-covane-0.5.0.artifactbundle/covane-0.5.0-macos/bin/covane
+covane-0.6.1.artifactbundle/covane-0.6.1-macos/bin/covane
 ```
 
 ## Use in CI
 
 On a macOS runner, three calls put a Swift package's report on the `gh-pages` branch
 (Pages source: that branch). `setup` installs the release with the same tag as the
-Action (`@v0.5.0` installs 0.5.0, checked against its SHA-256; `version:` overrides
+Action (`@v0.6.1` installs 0.6.1, checked against its SHA-256; `version:` overrides
 it; a branch name like `@main` fails and says so), so pin both together:
 
 ```yaml
@@ -142,7 +142,7 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
-      - uses: edudar/covane/setup@v0.5.0
+      - uses: edudar/covane/setup@v0.6.1
       - name: Tests
         run: |
           mkdir -p build/results
@@ -165,7 +165,7 @@ jobs:
       group: gh-pages
     steps:
       - uses: actions/checkout@v7
-      - uses: edudar/covane/setup@v0.5.0
+      - uses: edudar/covane/setup@v0.6.1
       - uses: actions/download-artifact@v8
         with:
           name: site
@@ -218,9 +218,10 @@ with `--package-path`:
 Coverage stays scoped to unit tests so startup paths in the smoke test do not inflate line
 coverage. With `continue-on-error: true` on the smoke step, a failing smoke test still
 publishes valid unit coverage alongside the red `smoke` group on `tests.html` and in the
-History `Tests` column; pass `steps.tests.outcome` to `covane publish --tests-outcome`
-and upload `build/report/unit` and `build/report/smoke` for no-data runs when unit tests
-fail.
+History `Tests` column (add a final `if: ${{ steps.smoke.outcome == 'failure' }}` step
+after uploading artifacts if a smoke failure should still fail the job). Pass
+`steps.tests.outcome` to `covane publish --tests-outcome` and upload `build/report/unit`
+and `build/report/smoke` for no-data runs when unit tests fail.
 
 If unit tests span multiple targets (such as an Xcode app test target alongside
 `AppKit/Sources`), merge their raw profiles with `xcrun llvm-profdata merge`, export them
@@ -263,6 +264,21 @@ smoke check with `covane record` into one folder and pass repeatable `--junit` g
 
 All `.xml` files in `build/results/smoke` merge under the `smoke` group, keeping coverage
 unit-only while tracking smoke pass/fail status and duration across runs.
+
+For a Rust CLI using `cargo-llvm-cov` and `cargo-nextest` (with `[profile.ci.junit]` in
+`.config/nextest.toml`), export coverage and JUnit XML in one run, then pass
+`--export coverage.json --sources src`:
+
+```bash
+cargo llvm-cov nextest --offline --locked --profile ci --json --output-path coverage.json
+find target -name junit.xml -exec cp {} build/results/unit/tests.xml \;
+covane --export coverage.json --sources src --output build/site \
+  --junit unit=build/results/unit --junit smoke=build/results/smoke \
+  --title "mycli" --pages-branch gh-pages
+```
+
+Top-level files under `src/` (such as `main.rs`) render as plain file rows, while
+subdirectories (such as `providers/`) stay expandable.
 
 ## Usage
 
