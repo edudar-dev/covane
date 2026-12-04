@@ -1,6 +1,6 @@
 (() => {
   const list = document.querySelector(".modules");
-  const modules = [...list.querySelectorAll("details.module")];
+  const items = [...list.children];
   const buttons = [...document.querySelectorAll("button[data-sort]")];
   const filter = document.getElementById("filter");
   document.querySelectorAll("[data-needs-script]").forEach(element => element.hidden = false);
@@ -14,9 +14,11 @@
     return (x < y ? -1 : x > y ? 1 : 0) * (ascending ? 1 : -1);
   };
   const sort = () => {
-    for (const module of modules.sort(order)) {
-      module.append(...[...module.querySelectorAll("a.file")].sort(order));
-      list.append(module);
+    for (const item of items.sort(order)) {
+      if (item.matches("details.module")) {
+        item.append(...[...item.querySelectorAll("a.file")].sort(order));
+      }
+      list.append(item);
     }
     for (const button of buttons) {
       button.dataset.direction = button.dataset.sort === key ? (ascending ? "ascending" : "descending") : "";
@@ -31,15 +33,20 @@
   }
   filter.addEventListener("input", () => {
     const query = filter.value.trim().toLowerCase();
-    for (const module of modules) {
-      let hasMatch = false;
-      for (const file of module.querySelectorAll("a.file")) {
-        const path = (module.dataset.name + "/" + file.dataset.name).toLowerCase();
-        file.hidden = query !== "" && !path.includes(query);
-        hasMatch = hasMatch || !file.hidden;
+    for (const item of items) {
+      if (item.matches("details.module")) {
+        let hasMatch = false;
+        for (const file of item.querySelectorAll("a.file")) {
+          const path = (item.dataset.name + "/" + file.dataset.name).toLowerCase();
+          file.hidden = query !== "" && !path.includes(query);
+          hasMatch = hasMatch || !file.hidden;
+        }
+        item.hidden = !hasMatch;
+        item.open = query !== "" && hasMatch;
+      } else {
+        const path = item.dataset.name.toLowerCase();
+        item.hidden = query !== "" && !path.includes(query);
       }
-      module.hidden = !hasMatch;
-      module.open = query !== "" && hasMatch;
     }
   });
   const compact = document.getElementById("compact");

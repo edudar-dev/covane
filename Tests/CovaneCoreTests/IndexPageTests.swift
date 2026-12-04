@@ -305,3 +305,38 @@ private let baselineRun = RunTotals(
     #expect(html.contains(#"<a class="row file" href="coverage/main.rs.html" data-name="main.rs""#))
     #expect(!html.contains(#"<span class="name"></span>"#))
 }
+
+@Test func topLevelFileRendersAsPlainRowWithoutModuleWrapper() {
+    let html = IndexPage(
+        title: "Coverage",
+        files: [FileTotals(relativePath: "metadata.rs", lines: LineSummary(count: 10, covered: 8))],
+        tests: nil, commit: nil
+    ).html
+    let modulesSection = html.components(separatedBy: #"<div class="modules">"#)[1]
+    #expect(
+        modulesSection.contains(
+            #"<a class="row file" href="coverage/metadata.rs.html" data-name="metadata.rs""#))
+    #expect(!modulesSection.contains(#"<details class="module""#))
+    let nameTag = #"<span class="name">metadata.rs</span>"#
+    #expect(modulesSection.components(separatedBy: nameTag).count == 2)
+}
+
+@Test func mixedTopLevelFilesAndFolderModulesRenderAppropriately() {
+    let html = IndexPage(
+        title: "Coverage",
+        files: [
+            FileTotals(relativePath: "metadata.rs", lines: LineSummary(count: 10, covered: 8)),
+            FileTotals(
+                relativePath: "pricing/command.rs", lines: LineSummary(count: 20, covered: 15)),
+        ],
+        tests: nil, commit: nil
+    ).html
+    let modulesSection = html.components(separatedBy: #"<div class="modules">"#)[1]
+    #expect(
+        modulesSection.contains(
+            #"<a class="row file" href="coverage/metadata.rs.html" data-name="metadata.rs""#))
+    #expect(
+        modulesSection.contains(
+            #"<details class="module" data-name="pricing""#))
+    #expect(!modulesSection.contains(#"<details class="module" data-name="metadata.rs""#))
+}

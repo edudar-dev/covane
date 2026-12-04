@@ -220,24 +220,19 @@ public struct IndexPage: Sendable {
     }
 
     private func moduleValue(_ module: ModuleTotals) -> TemplateValue {
+        if module.files.count == 1, let file = module.files.first, file.relativePath == module.name
+        {
+            var fields = fileRowFields(file, displayName: file.relativePath)
+            fields["isTopLevelFile"] = .bool(true)
+            return .object(fields)
+        }
         let fileValues = module.files.map { file in
             let prefix = module.name + "/"
             let fileName =
                 file.relativePath.hasPrefix(prefix)
                 ? String(file.relativePath.dropFirst(prefix.count))
                 : file.relativePath
-            let values = RowValues(
-                name: fileName,
-                lines: file.lines,
-                change: comparison?.change(ofFile: file.relativePath, now: file.lines),
-                regions: file.regions,
-                regionChange: file.regions.flatMap { now in
-                    comparison?.regionChange(ofFile: file.relativePath, now: now)
-                },
-                branches: file.branches, conditions: file.conditions)
-            var fields = rowFields(values)
-            fields["href"] = .string(SourcePage.sitePath(for: file.relativePath))
-            return TemplateValue.object(fields)
+            return TemplateValue.object(fileRowFields(file, displayName: fileName))
         }
         let values = RowValues(
             name: module.name, lines: module.lines,
@@ -248,8 +243,24 @@ public struct IndexPage: Sendable {
             },
             branches: module.branches, conditions: module.conditions)
         var fields = rowFields(values)
+        fields["isTopLevelFile"] = .bool(false)
         fields["files"] = .array(fileValues)
         return .object(fields)
+    }
+
+    private func fileRowFields(_ file: FileTotals, displayName: String) -> [String: TemplateValue] {
+        let values = RowValues(
+            name: displayName,
+            lines: file.lines,
+            change: comparison?.change(ofFile: file.relativePath, now: file.lines),
+            regions: file.regions,
+            regionChange: file.regions.flatMap { now in
+                comparison?.regionChange(ofFile: file.relativePath, now: now)
+            },
+            branches: file.branches, conditions: file.conditions)
+        var fields = rowFields(values)
+        fields["href"] = .string(SourcePage.sitePath(for: file.relativePath))
+        return fields
     }
 
     private static func sortNumber(_ value: Double) -> String {
