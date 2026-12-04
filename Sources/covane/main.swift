@@ -161,9 +161,12 @@ func baseline(_ options: ReportOptions, publishedRuns: [RunTotals]) throws -> Ru
     }
 }
 
-/// The export `--export` names, or without it one made for the package here (D2).
+/// The export `--export` names, or without it one made for the package here or at
+/// `--package-path` (D2).
 func exportJSON(_ options: ReportOptions) throws -> Data {
-    guard let path = options.exportPath else { return try exportSwiftPMCoverage(note: note) }
+    guard let path = options.exportPath else {
+        return try exportSwiftPMCoverage(packagePath: options.packagePath, note: note)
+    }
     return try Data(contentsOf: URL(fileURLWithPath: path))
 }
 

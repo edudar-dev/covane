@@ -1,7 +1,8 @@
 /// What the `covane` command was asked to do, read from its arguments.
 public struct ReportOptions: Sendable, Equatable {
     public static let usage = """
-        usage: covane --output <site folder> [--export <llvm-cov export.json>]
+        usage: covane --output <site folder>
+                      [--export <llvm-cov export.json> | --package-path <folder>]
                       [--sources <sources folder>] [--summary <summary.md>]
                       [--title <text>] [--commit <sha>] [--subject <text>]
                       [--baseline <totals.json> | --pages-branch <name>]
@@ -10,8 +11,11 @@ public struct ReportOptions: Sendable, Equatable {
         """
 
     /// The `llvm-cov export` to report; nil makes one for the SwiftPM package in the
-    /// current folder (D2).
+    /// current folder or `--package-path` (D2).
     public let exportPath: String?
+    /// The SwiftPM package folder to inspect when `--export` is omitted; nil uses the
+    /// current folder (D2).
+    public let packagePath: String?
     /// The folder whose files are reported; files in the export from elsewhere are left out.
     public let sourcesRoot: String
     public let outputFolder: String
@@ -60,7 +64,11 @@ public struct ReportOptions: Sendable, Equatable {
             return value
         }
         exportPath = values["--export"]
-        sourcesRoot = values["--sources"] ?? Self.defaultSourcesRoot
+        packagePath = values["--package-path"]
+        guard exportPath == nil || packagePath == nil else {
+            throw ReportOptionsError.exportWithPackagePath
+        }
+        sourcesRoot = values["--sources"] ?? Self.defaultSourcesRoot(forPackagePath: packagePath)
         outputFolder = try required("--output")
         summaryPath = values["--summary"]
         title = values["--title"] ?? Self.defaultTitle
@@ -82,10 +90,16 @@ public struct ReportOptions: Sendable, Equatable {
     public static let defaultSourcesRoot = "Sources"
 
     private static let options: Set = [
-        "--export", "--sources", "--output", "--summary", "--title", "--commit", "--subject",
-        "--tests",
-        "--failed", "--junit", "--skipped", "--baseline", "--pages-branch",
+        "--export", "--package-path", "--sources", "--output", "--summary", "--title", "--commit",
+        "--subject", "--tests", "--failed", "--junit", "--skipped", "--baseline", "--pages-branch",
     ]
+
+    private static func defaultSourcesRoot(forPackagePath packagePath: String?) -> String {
+        guard let packagePath, !packagePath.isEmpty else { return defaultSourcesRoot }
+        if packagePath == "/" { return "/\(defaultSourcesRoot)" }
+        let trimmed = packagePath.hasSuffix("/") ? String(packagePath.dropLast()) : packagePath
+        return "\(trimmed)/\(defaultSourcesRoot)"
+    }
 
     private static func testCounts(from values: [String: String]) throws -> TestCounts? {
         let counts = try ["--tests", "--failed", "--skipped"].map { option in
@@ -119,6 +133,8 @@ public enum ReportOptionsError: Error, Equatable {
     case junitWithTestCounts
     /// Two baselines were named; the command won't guess which one is meant.
     case baselineWithPagesBranch
+    /// `--export` supplies a finished export; `--package-path` asks Covane to make one.
+    case exportWithPackagePath
     case notAnOutcome(option: String, value: String)
     case notPositive(option: String, value: String)
 }
@@ -136,6 +152,7 @@ extension ReportOptionsError: CustomStringConvertible {
         case .partialTestCounts: "--tests, --failed and --skipped go together."
         case .junitWithTestCounts: "--junit replaces --tests, --failed and --skipped."
         case .baselineWithPagesBranch: "--baseline and --pages-branch both name a baseline."
+        case .exportWithPackagePath: "--export and --package-path cannot be used together."
         case .notAnOutcome(let option, let value):
             "\(option) takes success, failure, skipped or cancelled, not \"\(value)\"."
         case .notPositive(let option, let value):

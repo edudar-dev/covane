@@ -142,3 +142,37 @@ private let required = ["--export", "e.json", "--sources", "src", "--output", "s
         }
     }
 }
+
+@Test func readsThePackagePath() throws {
+    let options = try ReportOptions(
+        arguments: ["--package-path", "TwinPanesKit", "--output", "site"])
+
+    #expect(options.packagePath == "TwinPanesKit")
+    #expect(options.exportPath == nil)
+}
+
+@Test func rejectsExportTogetherWithPackagePath() {
+    #expect(throws: ReportOptionsError.exportWithPackagePath) {
+        try ReportOptions(
+            arguments: [
+                "--export", "e.json", "--package-path", "TwinPanesKit", "--output", "site",
+            ])
+    }
+}
+
+@Test(arguments: ["TwinPanesKit", "TwinPanesKit/"])
+func theSourcesFolderDefaultsUnderPackagePath(packagePath: String) throws {
+    let options = try ReportOptions(
+        arguments: ["--package-path", packagePath, "--output", "site"])
+
+    #expect(options.sourcesRoot == "TwinPanesKit/Sources")
+}
+
+@Test func anExplicitSourcesFolderOverridesThePackagePathDefault() throws {
+    let options = try ReportOptions(
+        arguments: [
+            "--package-path", "TwinPanesKit", "--sources", "CustomSources", "--output", "site",
+        ])
+
+    #expect(options.sourcesRoot == "CustomSources")
+}

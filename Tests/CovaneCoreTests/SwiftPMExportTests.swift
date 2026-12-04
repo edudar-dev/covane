@@ -95,3 +95,26 @@ func aBinFolderWithNoUsableBundleIsAnError(testTargets: [String]) throws {
 func aRunThatLeftNothingToExportSaysHowToRunTheTests(error: SwiftPMExportError) {
     #expect(error.description.hasSuffix("Run the tests with --enable-code-coverage."))
 }
+
+@Test func swiftPMCommandsWithoutPackagePathOmitPackagePathFlag() {
+    #expect(SwiftPMCommand.describeArguments() == ["package", "describe", "--type", "json"])
+    #expect(
+        SwiftPMCommand.binPathArguments()
+            == ["build", "--enable-code-coverage", "--show-bin-path"])
+    #expect(SwiftPMCommand.codecovPathArguments() == ["test", "--show-codecov-path"])
+}
+
+@Test func swiftPMCommandsWithPackagePathPassPackagePathFlag() {
+    #expect(
+        SwiftPMCommand.describeArguments(packagePath: "TwinPanesKit")
+            == ["package", "--package-path", "TwinPanesKit", "describe", "--type", "json"])
+    #expect(
+        SwiftPMCommand.binPathArguments(packagePath: "TwinPanesKit")
+            == [
+                "build", "--package-path", "TwinPanesKit", "--enable-code-coverage",
+                "--show-bin-path",
+            ])
+    #expect(
+        SwiftPMCommand.codecovPathArguments(packagePath: "TwinPanesKit")
+            == ["test", "--package-path", "TwinPanesKit", "--show-codecov-path"])
+}

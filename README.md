@@ -214,14 +214,19 @@ covane --export coverage.json --sources src --output build/site
 Options:
 
 - `--export <file>`: the `llvm-cov export` JSON (format version 3). Without it, Covane
-  makes one for the SwiftPM package in the current folder from its last
-  `swift test --enable-code-coverage`, ignoring (with a note) bundles of removed or
+  makes one for the SwiftPM package in the current folder (or `--package-path`) from its
+  last `swift test --enable-code-coverage`, ignoring (with a note) bundles of removed or
   renamed test targets; it fails if the profile or a test target's bundle is missing.
-  Pass `--export` for builds with their own `--scratch-path` or configuration.
-- `--sources <folder>`: the folder whose files are reported, `Sources` by default; pages
-  are named relative to it. Files in the export from elsewhere (tests, generated code)
-  are left out, with a note on stderr saying how many. The command fails if none is
-  inside.
+  Pass `--export` for builds with their own `--scratch-path` or configuration. Not
+  together with `--package-path`.
+- `--package-path <folder>`: inspect a SwiftPM package in another folder instead of the
+  current one (passes `--package-path` to `swift package`, `swift build` and
+  `swift test`, and defaults `--sources` to `<folder>/Sources`). Not together with
+  `--export`.
+- `--sources <folder>`: the folder whose files are reported, `<package-path>/Sources`
+  when `--package-path` is given or `Sources` by default; pages are named relative to it.
+  Files in the export from elsewhere (tests, generated code) are left out, with a note on
+  stderr saying how many. The command fails if none is inside.
 - `--output <folder>`: where the site goes. Files already there are overwritten, never
   deleted.
 - `--summary <file>`: write the Markdown summary there: totals and a table of modules,

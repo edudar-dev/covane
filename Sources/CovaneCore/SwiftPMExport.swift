@@ -93,6 +93,31 @@ public enum SwiftPMExportError: Error, Equatable {
     case missingTestBundles(targets: [String], binFolder: String)
 }
 
+/// Arguments for the `swift` commands that inspect a SwiftPM package's coverage build (D2).
+public enum SwiftPMCommand {
+    /// Arguments for `swift` to describe the package as JSON.
+    public static func describeArguments(packagePath: String? = nil) -> [String] {
+        ["package"] + packagePathArguments(packagePath) + ["describe", "--type", "json"]
+    }
+
+    /// Arguments for `swift` to print the coverage build's binary folder.
+    public static func binPathArguments(packagePath: String? = nil) -> [String] {
+        ["build"] + packagePathArguments(packagePath) + [
+            "--enable-code-coverage", "--show-bin-path",
+        ]
+    }
+
+    /// Arguments for `swift` to print the coverage JSON path beside `default.profdata`.
+    public static func codecovPathArguments(packagePath: String? = nil) -> [String] {
+        ["test"] + packagePathArguments(packagePath) + ["--show-codecov-path"]
+    }
+
+    private static func packagePathArguments(_ packagePath: String?) -> [String] {
+        guard let packagePath else { return [] }
+        return ["--package-path", packagePath]
+    }
+}
+
 extension SwiftPMExportError: CustomStringConvertible {
     public var description: String {
         let remedy = "Run the tests with --enable-code-coverage."
