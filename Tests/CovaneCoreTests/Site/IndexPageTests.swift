@@ -340,3 +340,11 @@ private let baselineRun = RunTotals(
             #"<details class="module" data-name="pricing""#))
     #expect(!modulesSection.contains(#"<details class="module" data-name="metadata.rs""#))
 }
+
+@Test func moduleAndFileNamesShareTheMonospaceFont() {
+    #expect(
+        SiteStylesheet.contents.contains(
+            ".row .name { overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; }"
+        ))
+    #expect(SiteStylesheet.contents.contains(".row.file .name { padding-left: 1em; }"))
+}
