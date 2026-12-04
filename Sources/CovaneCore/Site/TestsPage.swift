@@ -172,94 +172,83 @@ public struct TestsPage: Sendable {
             return .object([
                 "index": .string("\(index)"),
                 "label": .string(group.label ?? "Tests"),
-                "entries": .array(Self.entryValues(from: groupCases)),
+                "entries": .string(Self.renderEntries(from: groupCases)),
             ])
         }
     }
 
-    private enum EntryKey: Hashable {
-        case package(String)
-        case standaloneSuite(String)
-    }
-
     private typealias IndexedCase = (index: Int, testCase: TestResults.TestCase)
 
-    private struct PackageBucket {
-        var order: [String] = []
-        var cases: [String: [IndexedCase]] = [:]
-    }
+    private final class SuiteNode {
+        let name: String
+        var cases: [IndexedCase] = []
+        var childOrder: [String] = []
+        var children: [String: SuiteNode] = [:]
 
-    private static func splitSuiteName(_ suite: String) -> (package: String?, suite: String) {
-        for separator in ["::", "."] {
-            if let range = suite.range(of: separator),
-                range.lowerBound > suite.startIndex,
-                range.upperBound < suite.endIndex
-            {
-                return (String(suite[..<range.lowerBound]), String(suite[range.upperBound...]))
-            }
+        init(name: String) {
+            self.name = name
         }
-        return (nil, suite)
-    }
 
-    private static func entryValues(from cases: [IndexedCase]) -> [TemplateValue] {
-        var entryOrder: [EntryKey] = []
-        var packageSuites: [String: PackageBucket] = [:]
-        var standaloneCases: [String: [IndexedCase]] = [:]
-
-        for (index, testCase) in cases {
-            let (package, suiteName) = splitSuiteName(testCase.suite)
-            if let package {
-                if packageSuites[package] == nil {
-                    entryOrder.append(.package(package))
-                    packageSuites[package] = PackageBucket()
-                }
-                if packageSuites[package]?.cases[suiteName] == nil {
-                    packageSuites[package]?.order.append(suiteName)
-                }
-                packageSuites[package]?.cases[suiteName, default: []].append((index, testCase))
+        func insert(segments: ArraySlice<String>, testCase: IndexedCase) {
+            guard let head = segments.first else {
+                cases.append(testCase)
+                return
+            }
+            let child: SuiteNode
+            if let existing = children[head] {
+                child = existing
             } else {
-                if standaloneCases[suiteName] == nil {
-                    entryOrder.append(.standaloneSuite(suiteName))
-                }
-                standaloneCases[suiteName, default: []].append((index, testCase))
+                child = SuiteNode(name: head)
+                childOrder.append(head)
+                children[head] = child
             }
+            child.insert(segments: segments.dropFirst(), testCase: testCase)
         }
 
-        return entryOrder.map { entry in
-            switch entry {
-            case .package(let name):
-                let bucket = packageSuites[name] ?? PackageBucket()
-                let totalCount = bucket.order.reduce(0) { $0 + (bucket.cases[$1]?.count ?? 0) }
-                let hasFailure = bucket.order.contains { suiteName in
-                    hasAnyFailure(bucket.cases[suiteName] ?? [])
-                }
-                let suites = bucket.order.map { suiteName in
-                    suiteTemplateValue(name: suiteName, cases: bucket.cases[suiteName] ?? [])
-                }
-                return .object([
-                    "isPackage": .bool(true),
-                    "name": .string(name),
-                    "count": .string(groupingDigits(totalCount)),
-                    "hasFailure": .bool(hasFailure),
-                    "suites": .array(suites),
-                ])
-            case .standaloneSuite(let name):
-                return suiteTemplateValue(name: name, cases: standaloneCases[name] ?? [])
-            }
+        var totalCount: Int {
+            cases.count + childOrder.reduce(0) { $0 + (children[$1]?.totalCount ?? 0) }
+        }
+
+        var hasFailure: Bool {
+            TestsPage.hasAnyFailure(cases)
+                || childOrder.contains { children[$0]?.hasFailure ?? false }
         }
     }
 
-    private static func suiteTemplateValue(
-        name: String,
-        cases: [IndexedCase]
-    ) -> TemplateValue {
-        .object([
-            "isPackage": .bool(false),
-            "name": .string(name),
-            "count": .string(groupingDigits(cases.count)),
-            "hasFailure": .bool(hasAnyFailure(cases)),
-            "cases": .array(cases.map(caseValue)),
-        ])
+    private static func suiteSegments(for suite: String) -> [String] {
+        for separator in ["::", "."] {
+            if suite.contains(separator) {
+                let parts = suite.components(separatedBy: separator)
+                if parts.allSatisfy({ !$0.isEmpty }) {
+                    return parts
+                }
+            }
+        }
+        return [suite]
+    }
+
+    private static func renderEntries(from cases: [IndexedCase]) -> String {
+        let root = SuiteNode(name: "")
+        for indexedCase in cases {
+            let segments = suiteSegments(for: indexedCase.testCase.suite)
+            root.insert(segments: segments[...], testCase: indexedCase)
+        }
+        return root.childOrder.compactMap { root.children[$0] }.map(renderNode).joined()
+    }
+
+    private static func renderNode(_ node: SuiteNode) -> String {
+        let childrenHTML = node.childOrder.compactMap { node.children[$0] }.map(renderNode).joined()
+        return TemplateRenderer.embedded.renderEmbedded(
+            "partials/test-suite-node",
+            with: [
+                "isPackage": .bool(!node.childOrder.isEmpty),
+                "name": .string(node.name),
+                "count": .string(groupingDigits(node.totalCount)),
+                "hasFailure": .bool(node.hasFailure),
+                "hasCases": .bool(!node.cases.isEmpty),
+                "cases": .array(node.cases.map(caseValue)),
+                "children": .string(childrenHTML),
+            ])
     }
 
     private static func hasAnyFailure(_ cases: [IndexedCase]) -> Bool {

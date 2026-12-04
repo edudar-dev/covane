@@ -347,3 +347,118 @@ private func groupedResults() throws -> TestResults {
         ))
     #expect(html.contains("<h3>WorkspaceKitTests.FailingTests · breaks()</h3>"))
 }
+
+@Test func multiLevelDotSeparatedSuitesNestBelowTopLevel() throws {
+    let html = page([
+        testCase("CovaneCoreTests.Coverage.LineCoverageTests", "a()"),
+        testCase("CovaneCoreTests.Coverage.LineCoverageTests", "b()"),
+        testCase("CovaneCoreTests.Coverage.BranchCoverageTests", "c()"),
+        testCase("CovaneCoreTests.Site.TestsPageTests", "d()"),
+    ])
+
+    let top = try #require(
+        html.range(
+            of:
+                #"<details class="package"><summary>CovaneCoreTests <span class="count">4</span></summary>"#
+        ))
+    let coverage = try #require(
+        html.range(
+            of:
+                #"<details class="package"><summary>Coverage <span class="count">3</span></summary>"#
+        ))
+    let line = try #require(
+        html.range(
+            of:
+                #"<details class="suite"><summary>LineCoverageTests <span class="count">2</span></summary>"#
+        ))
+    let branch = try #require(
+        html.range(
+            of:
+                #"<details class="suite"><summary>BranchCoverageTests <span class="count">1</span></summary>"#
+        ))
+    let site = try #require(
+        html.range(
+            of: #"<details class="package"><summary>Site <span class="count">1</span></summary>"#
+        ))
+
+    #expect(top.upperBound <= coverage.lowerBound)
+    #expect(coverage.upperBound <= line.lowerBound)
+    #expect(line.upperBound < branch.lowerBound)
+    #expect(branch.upperBound < site.lowerBound)
+    #expect(!html.contains("<summary>Coverage.LineCoverageTests"))
+}
+
+@Test func multiLevelDoubleColonSuitesNestBelowTopLevel() throws {
+    let html = page([
+        testCase("agburn::core::parser", "parses()"),
+        testCase("agburn::core::lexer", "lexes()"),
+        testCase("agburn::cli::args", "reads()"),
+    ])
+
+    #expect(
+        html.contains(
+            #"<details class="package"><summary>agburn <span class="count">3</span></summary>"#))
+    #expect(
+        html.contains(
+            #"<details class="package"><summary>core <span class="count">2</span></summary>"#))
+    #expect(
+        html.contains(
+            #"<details class="suite"><summary>parser <span class="count">1</span></summary>"#))
+    #expect(
+        html.contains(
+            #"<details class="suite"><summary>lexer <span class="count">1</span></summary>"#))
+    #expect(
+        html.contains(
+            #"<details class="package"><summary>cli <span class="count">1</span></summary>"#))
+}
+
+@Test func failureInDeeplyNestedSuiteOpensOnlyAncestors() {
+    let html = page([
+        testCase("CovaneCoreTests.Coverage.PassingTests", "works()"),
+        testCase(
+            "CovaneCoreTests.Coverage.FailingTests", "breaks()",
+            .failed(message: "Boom", details: "File.swift:10")),
+        testCase("CovaneCoreTests.Site.OtherTests", "alsoWorks()"),
+    ])
+
+    #expect(
+        html.contains(
+            #"<details class="package" open><summary>CovaneCoreTests <span class="count">3</span></summary>"#
+        ))
+    #expect(
+        html.contains(
+            #"<details class="package" open><summary>Coverage <span class="count">2</span></summary>"#
+        ))
+    #expect(
+        html.contains(
+            #"<details class="suite" open><summary>FailingTests <span class="count">1</span></summary>"#
+        ))
+    #expect(
+        html.contains(
+            #"<details class="suite"><summary>PassingTests <span class="count">1</span></summary>"#
+        ))
+    #expect(
+        html.contains(
+            #"<details class="package"><summary>Site <span class="count">1</span></summary>"#
+        ))
+}
+
+@Test func parentSuiteWithBothDirectCasesAndSubsuitesRendersBoth() throws {
+    let html = page([
+        testCase("CovaneCoreTests", "topLevel()"),
+        testCase("CovaneCoreTests.Coverage", "nested()"),
+    ])
+
+    let top = try #require(
+        html.range(
+            of:
+                #"<details class="package"><summary>CovaneCoreTests <span class="count">2</span></summary>"#
+        ))
+    let topCase = try #require(html.range(of: #"<li class="passed">topLevel() "#))
+    let nested = try #require(
+        html.range(
+            of: #"<details class="suite"><summary>Coverage <span class="count">1</span></summary>"#
+        ))
+    #expect(top.upperBound <= topCase.lowerBound)
+    #expect(topCase.upperBound < nested.lowerBound)
+}
