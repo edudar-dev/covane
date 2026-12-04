@@ -1,7 +1,6 @@
 # Plan: support diverse project structures
 
-Status: reviewed 2026-12-03; ready to implement. Priority P0 (commit 1), P1 (commits 2–5),
-P2 (commit 6).
+Status: done 2026-12-03; all 6 commits implemented.
 
 ## Context
 

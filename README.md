@@ -184,6 +184,86 @@ publishes successful runs only. Covane's own workflow,
 passes `--tests-outcome` and `--report-outcome`, so such a commit gets the unavailable
 page. Design: D9 in [docs/DESIGN.md](docs/DESIGN.md).
 
+### App with a nested package and smoke test
+
+When an app repository keeps its core in a nested SwiftPM package (such as `AppKit/`) and
+verifies the built app with a separate smoke test, run `covane` from the repository root
+with `--package-path`:
+
+```yaml
+- name: Package tests
+  id: tests
+  run: |
+    mkdir -p build/report/unit build/report/smoke
+    swift test --parallel --enable-code-coverage \
+      --xunit-output build/report/unit/tests.xml --package-path AppKit
+
+- name: Smoke test
+  id: smoke
+  continue-on-error: true
+  run: |
+    covane record --output build/report/smoke/launch.xml \
+      --suite smoke --name "App launch" \
+      -- "$APP/Contents/MacOS/MyApp" --smoke-test
+
+- name: Test report
+  id: report
+  if: ${{ !cancelled() && steps.tests.outcome == 'success' }}
+  run: |
+    covane --package-path AppKit --output build/report/site \
+      --junit unit=build/report/unit --junit smoke=build/report/smoke \
+      --title "MyApp" --pages-branch gh-pages --summary "$GITHUB_STEP_SUMMARY"
+```
+
+Coverage stays scoped to unit tests so startup paths in the smoke test do not inflate line
+coverage. With `continue-on-error: true` on the smoke step, a failing smoke test still
+publishes valid unit coverage alongside the red `smoke` group on `tests.html` and in the
+History `Tests` column; pass `steps.tests.outcome` to `covane publish --tests-outcome`
+and upload `build/report/unit` and `build/report/smoke` for no-data runs when unit tests
+fail.
+
+If unit tests span multiple targets (such as an Xcode app test target alongside
+`AppKit/Sources`), merge their raw profiles with `xcrun llvm-profdata merge`, export them
+together with `xcrun llvm-cov export` passing `-object` for each test binary, and pass
+`--export` with repeatable `--sources`:
+
+```bash
+covane --export coverage.json --output build/report/site \
+  --sources AppKit/Sources --sources MyApp=MyApp \
+  --junit unit=build/report/unit --junit smoke=build/report/smoke
+```
+
+### CLI with smoke tests
+
+For a CLI tool tested with both unit tests and end-to-end command invocations, wrap each
+smoke check with `covane record` into one folder and pass repeatable `--junit` groups:
+
+```yaml
+- name: Unit tests
+  id: tests
+  run: |
+    mkdir -p build/results/unit build/results/smoke
+    swift test --enable-code-coverage --xunit-output build/results/unit/tests.xml
+
+- name: Smoke tests
+  continue-on-error: true
+  run: |
+    covane record --output build/results/smoke/help.xml \
+      --suite smoke --name "Prints help" -- .build/debug/mycli --help
+    covane record --output build/results/smoke/version.xml \
+      --suite smoke --name "Prints version" -- .build/debug/mycli --version
+
+- name: Report
+  if: ${{ !cancelled() && steps.tests.outcome == 'success' }}
+  run: |
+    covane --output build/site \
+      --junit unit=build/results/unit --junit smoke=build/results/smoke \
+      --title "mycli" --pages-branch gh-pages --summary "$GITHUB_STEP_SUMMARY"
+```
+
+All `.xml` files in `build/results/smoke` merge under the `smoke` group, keeping coverage
+unit-only while tracking smoke pass/fail status and duration across runs.
+
 ## Usage
 
 In a SwiftPM package, run the tests with coverage, then Covane:
