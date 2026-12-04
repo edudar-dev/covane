@@ -211,9 +211,10 @@ look below.
 - `--pages-branch <name>` finds the baseline itself: the newest run by `date` whose
   `totals.json` has no `unavailable`, under `tests/<commit>/totals.json` on that branch of
   the repository the command runs in. The command runs `git fetch --quiet origin
-  refs/heads/<name>` and reads the fetched tip (`git ls-tree`, `git show`); `CovaneCore`
-  only chooses among the decoded runs (`RunTotals.baseline(among:)`). No local branch is
-  consulted. Together with `--baseline` it is a usage error (status 64).
+  refs/heads/<name>` and reads the fetched tip (`git ls-tree --full-tree`, `git show`),
+  so `tests/` is always read from the branch root regardless of the caller's working
+  directory; `CovaneCore` only chooses among the decoded runs (`RunTotals.baseline(among:)`).
+  No local branch is consulted. Together with `--baseline` it is a usage error (status 64).
 - Unlike a named file, a discovered baseline is optional: a missing remote or branch, a
   folder without a readable `totals.json`, another `formatVersion`, or no run with
   coverage each print a `covane: note:` line on stderr, and the report is built without

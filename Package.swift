@@ -22,7 +22,7 @@ let package = Package(
         ),
         .testTarget(
             name: "CovaneCoreTests",
-            dependencies: ["CovaneCore"],
+            dependencies: ["CovaneCore", "covane"],
             resources: [.copy("Fixtures")]
         ),
     ]

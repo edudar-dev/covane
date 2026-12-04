@@ -27,7 +27,7 @@ struct PagesBranch {
         let folders: [String]
         do {
             folders = try git.run([
-                "ls-tree", "-d", "--name-only", "FETCH_HEAD", Self.runsFolder + "/",
+                "ls-tree", "-d", "--name-only", "--full-tree", "FETCH_HEAD", Self.runsFolder + "/",
             ])
             .split(separator: "\n").map(String.init)
         } catch {
