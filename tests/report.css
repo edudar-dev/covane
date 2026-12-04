@@ -167,7 +167,10 @@ a { color: var(--accent); }
 .history .commit { font-family: var(--mono); }
 .history .date { white-space: nowrap; color: var(--muted); }
 .history .subject { overflow-wrap: anywhere; }
-.history .lines, .history .regions, .history .branches, .history .conditions { white-space: nowrap; }
+.history .lines, .history .regions, .history .branches, .history .conditions, .history .tests { white-space: nowrap; }
+.history .tests .failed { color: var(--miss); }
+.history .tests a { text-decoration: none; }
+.history .tests a:hover { text-decoration: underline; }
 .history .unavailable { white-space: normal; }
 .history-chart { margin-bottom: 24px; }
 /* The height matches the chart's viewBox, so only its width ever stretches. Visible
@@ -325,7 +328,7 @@ a { color: var(--accent); }
   .tabs a { padding: 6px 8px; }
   .tests-page main { padding: 16px; }
   .cards, .cards.counts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .cards.counts > :last-child { grid-column: 1 / -1; }
+  .cards.counts > :last-child, .test-cards > :nth-child(odd):last-child { grid-column: 1 / -1; }
   .card { padding: 14px; }
   .card .value { font-size: 24px; }
   .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; padding: 8px; }
@@ -355,7 +358,7 @@ a { color: var(--accent); }
     --share-column: 52px; --regions-column: 52px;
     --change-column: 44px; --regions-change-column: 44px;
   }
-  .history .date, .history .branches, .history .conditions { display: none; }
+  .history .date, .history .branches, .history .conditions, .history .tests { display: none; }
   .trend-plot { font-size: 10px; }
   .trend-dot { stroke-width: 3.5; }
 }
