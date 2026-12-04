@@ -26,6 +26,9 @@ public enum CommandHelp {
             word: PublishOptions.commandWord, summary: "Put a report on a Pages branch",
             usage: PublishOptions.usage),
         Command(
+            word: RecordOptions.commandWord, summary: "Run a command and write JUnit XML",
+            usage: RecordOptions.usage),
+        Command(
             word: UnavailableOptions.commandWord, summary: "Write a run that has no coverage",
             usage: UnavailableOptions.usage),
     ]
@@ -50,10 +53,12 @@ public enum CommandHelp {
 
     private static let columnGap = 3
 
-    /// Every option takes a value, so options sit at every other place.
+    /// Every option takes a value, so options sit at every other place; `--` ends options.
     private static func asksForHelp(options: ArraySlice<String>) -> Bool {
-        stride(from: options.startIndex, to: options.endIndex, by: 2).contains { index in
-            ["--help", "-h"].contains(options[index])
+        for index in stride(from: options.startIndex, to: options.endIndex, by: 2) {
+            if options[index] == "--" { return false }
+            if ["--help", "-h"].contains(options[index]) { return true }
         }
+        return false
     }
 }

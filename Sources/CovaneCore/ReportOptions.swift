@@ -145,6 +145,8 @@ public enum ReportOptionsError: Error, Equatable {
     case exportWithPackagePath
     case notAnOutcome(option: String, value: String)
     case notPositive(option: String, value: String)
+    /// `covane record` needs `-- <command> [args...]`.
+    case missingCommand
 }
 
 extension ReportOptionsError: CustomStringConvertible {
@@ -167,6 +169,8 @@ extension ReportOptionsError: CustomStringConvertible {
             "\(option) takes success, failure, skipped or cancelled, not \"\(value)\"."
         case .notPositive(let option, let value):
             "\(option) takes a whole number of at least 1, not \"\(value)\"."
+        case .missingCommand:
+            "-- <command> [args...] is required."
         }
     }
 }

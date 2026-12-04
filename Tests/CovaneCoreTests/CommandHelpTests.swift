@@ -4,6 +4,7 @@ import Testing
 private let commandUsages = [
     (HistoryOptions.commandWord, HistoryOptions.usage),
     (PublishOptions.commandWord, PublishOptions.usage),
+    (RecordOptions.commandWord, RecordOptions.usage),
     (UnavailableOptions.commandWord, UnavailableOptions.usage),
 ]
 
@@ -36,6 +37,8 @@ func helpOfACommandShowsItsOwnUsage(command: String, usage: String) throws {
 @Test(arguments: [
     [], ["--output", "site"], ["publish"], ["publish", "--subject", "-h"],
     ["--title", "--help", "--output", "site"],
+    ["record", "--output", "out.xml", "--suite", "s", "--name", "n", "--", "app", "--help"],
+    ["record", "--output", "out.xml", "--suite", "s", "--name", "n", "--", "app", "-h"],
 ])
 func argumentsThatAskForWorkGetNoHelp(arguments: [String]) {
     #expect(CommandHelp.text(for: arguments) == nil)

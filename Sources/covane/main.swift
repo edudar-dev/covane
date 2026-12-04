@@ -72,6 +72,17 @@ func writeUnavailable(arguments: [String]) -> Never {
     }
 }
 
+/// `covane record`: runs a command, writes JUnit XML, and exits with its status.
+func record(arguments: [String]) -> Never {
+    let options: RecordOptions
+    do {
+        options = try RecordOptions(arguments: arguments)
+    } catch {
+        fail("covane record: \(error)\n\(RecordOptions.usage)", status: 64)
+    }
+    runRecord(options: options)
+}
+
 /// `covane publish`: puts the report on the Pages branch (DESIGN.md D9).
 func publish(arguments: [String]) -> Never {
     let options: PublishOptions
@@ -100,6 +111,10 @@ if arguments.first == HistoryOptions.commandWord {
 
 if arguments.first == PublishOptions.commandWord {
     publish(arguments: Array(arguments.dropFirst()))
+}
+
+if arguments.first == RecordOptions.commandWord {
+    record(arguments: Array(arguments.dropFirst()))
 }
 
 if arguments.first == UnavailableOptions.commandWord {

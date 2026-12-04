@@ -282,6 +282,24 @@ build date, test counts, and covered and total lines (and regions, branches and
 conditions, when the export has them) per module and file, for comparing runs. The
 format is in [docs/DESIGN.md](docs/DESIGN.md) (D5).
 
+### Recording commands
+
+Commands that do not emit JUnit XML (smoke tests, entitlement checks, custom scripts)
+can be wrapped with `covane record`:
+
+```bash
+covane record --output build/smoke/launch.xml \
+  --suite smoke --name "App launch" \
+  -- ./build/MyApp --smoke-test
+```
+
+`covane record` streams stdout and stderr live while buffering them, measures elapsed
+time, writes a single-case JUnit XML file (recording failure details and captured output
+on non-zero exit), and exits with the wrapped command's own exit code. `--classname
+<name>` overrides the `<testcase>` `classname` attribute; `--` separates `covane record`
+options from the wrapped command and its arguments. Multiple recorded files in one folder
+merge automatically under `--junit smoke=build/smoke`.
+
 ### History
 
 For a site that keeps one folder per commit (`tests/<commit>/`, each holding a run's

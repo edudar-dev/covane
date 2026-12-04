@@ -17,7 +17,8 @@ look below.
   (`EmbedWebAssets`), so `CovaneCore` does no runtime file I/O and releases stay a
   single binary.
 - `covane` parses arguments, reads and writes files and runs the programs it needs
-  (`git`, and `swift` and `llvm-cov` to make an export, D2), nothing else.
+  (`git`, `swift` and `llvm-cov` to make an export, D2, and any command wrapped by
+  `covane record`, D10), nothing else.
 - No dependencies beyond Foundation; argument parsing is hand-written, and HTML pages
   render through an in-repo Mustache-subset `TemplateRenderer`.
 - The deployment target is macOS 12, the lowest the release toolchain (Swift 6.4) builds
@@ -414,6 +415,12 @@ look below.
   search progressively enhance the static results with a small inline script; without
   scripts every group remains readable.
   The controls share a row height and wrap at phone width.
+- `covane record --output <file.xml> --suite <name> --name <case> [--classname <name>]
+  -- <command> [args...]` wraps any non-JUnit command into a standard single-case JUnit
+  XML file, streaming stdout and stderr live while buffering them, measuring elapsed time,
+  recording failure details and captured output on non-zero exit, and exiting with the
+  command's own exit code. Multiple files in one folder merge automatically under
+  `--junit <label>=<folder>`.
 
 ## D11: other channels repackage the GitHub release through cli-pack
 
