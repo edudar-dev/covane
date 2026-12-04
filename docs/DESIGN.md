@@ -184,9 +184,10 @@ look below.
   `path` (below the sources folder, as in D3) and `lines`. The run, each module and each
   file also hold `regions`, `branches` and `conditions` (`covered`, `total`) where the
   export has that data, and lack the keys elsewhere; they came after version 1 shipped.
-- Optional `testGroups` stores each group's label and counts (D10). `hasTestsPage`
-  records whether `tests.html` exists, so History can link it without guessing from
-  test counts. Both fields were added without changing version 1; old files omit them.
+- Optional `testGroups` stores each group's label, counts and optional `seconds` (D10).
+  `hasTestsPage` records whether `tests.html` exists, so History can link it without
+  guessing from test counts. Both fields were added without changing version 1; old
+  files omit them and `seconds` when absent.
 - A run without coverage (D8) also holds `unavailable`, the reason as text, with `lines`
   at 0 of 0 and no modules; every other run lacks the key. It came after version 1
   shipped, and files without it still read.
@@ -269,10 +270,13 @@ look below.
   every axis reaches 0%. The list shows commit, subject (headed Message), coverage and
   date, newest first; ties sort by folder. Each metric shows its change from the previous
   run with coverage. Unavailable runs show their escaped reason instead of line coverage.
-  Region, branch and condition columns appear only when any run recorded them; runs
-  recorded without one show a dash and no point. Phone layouts keep lines and regions
-  and omit date, branches and conditions, headings included. Dates are written in UTC, and a small inline script rewrites them in the
-  viewer's time zone, which a static build can't know.
+  Region, branch, condition and `Tests` columns appear only when any run recorded them;
+  runs recorded without one show a dash and no point. Each `Tests` cell shows compact
+  per-group counts (highlighting failed groups) or aggregate test counts without groups,
+  and links to `<commit>/tests.html` when `hasTestsPage` is true. Phone layouts keep
+  lines and regions and omit date, branches, conditions and tests, headings included.
+  Dates are written in UTC, and a small inline script rewrites them in the viewer's time
+  zone, which a static build can't know.
 - Header tabs link to the newest run's Coverage and Tests (when `hasTestsPage` is true)
   and mark History current. Older totals omit `hasTestsPage`, so their Tests link is
   conservatively omitted. The optional field keeps format version 1 (D5).
@@ -407,10 +411,14 @@ look below.
   may have stopped before writing anything. For them, nothing at a path that doesn't end
   in `.xml` counts as a missing folder; a missing `.xml` file and malformed XML are
   errors everywhere.
-- `totals.json` adds optional `testGroups` (label and counts) without changing D5's
-  version. Older files and count-only runs have no group counts.
-- Tests shows a card per group and an all-groups total, failures before grouped suites,
-  and combined counts in the All groups card and job summary. Any failed group fails the run.
+- `totals.json` adds optional `testGroups` (label, counts and optional `seconds`, the sum
+  of case durations when any case recorded `time`) without changing D5's version. Older
+  files and count-only runs have no group counts, and older `testGroups` decode with
+  `seconds` as nil.
+- Tests shows a card per group and an all-groups total (with formatted duration when
+  recorded, and count/duration deltas or `new` when given a baseline), failures before
+  grouped suites, and combined counts in the All groups card and job summary. Any failed
+  group fails the run.
 - Mutually exclusive group chips, a separate labelled failed-only checkbox and case/suite
   search progressively enhance the static results with a small inline script; without
   scripts every group remains readable.

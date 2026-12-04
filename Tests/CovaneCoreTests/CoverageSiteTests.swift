@@ -277,6 +277,30 @@ private let outsideFile = (path: "/elsewhere/Tool.swift", lastLine: 1)
     #expect(totals.tests == TestCounts(total: 2, failed: 1, skipped: 0))
 }
 
+@Test func coverageSiteRecordsTestGroupSecondsAndPassesBaselineToTestsPage() throws {
+    let xml = Data(#"<testsuite><testcase name="pass" time="1.5"/></testsuite>"#.utf8)
+    let results = try TestResults(junitXML: xml, label: "unit")
+    let baseline = RunTotals(
+        commit: "0000001", date: Date(timeIntervalSince1970: 1),
+        tests: TestCounts(total: 2, failed: 0, skipped: 0), files: [],
+        testGroups: [
+            RunTotals.TestGroup(
+                label: "unit", counts: TestCounts(total: 2, failed: 0, skipped: 0), seconds: 1.7)
+        ])
+    let report = try CoverageSite(
+        export: export(bothFiles), sourceRoots: [SourceRoot(folder: "/checkout/Sources")],
+        title: "Kit", tests: .results(results), commit: "abc1234",
+        date: Date(timeIntervalSince1970: 2), baseline: baseline, readSource: readSource)
+
+    let json = try #require(report.files.first { $0.path == RunTotals.fileName }?.contents)
+    let totals = try RunTotals(json: Data(json.utf8))
+    #expect(totals.testGroups?.first?.seconds == 1.5)
+
+    let testsHTML = try #require(report.files.first { $0.path == TestsPage.sitePath }?.contents)
+    #expect(testsHTML.contains(#"<span class="change down">-1</span>"#))
+    #expect(testsHTML.contains(#"<span class="change up">-0.2s</span>"#))
+}
+
 @Test func labelledSourceRootAssignsAllFilesToThatModule() throws {
     let appFiles = [
         (path: "/checkout/App/AppDelegate.swift", lastLine: 1),

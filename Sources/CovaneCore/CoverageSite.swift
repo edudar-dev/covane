@@ -82,7 +82,9 @@ public struct CoverageSite: Sendable {
         }
         let testGroups: [RunTotals.TestGroup]? =
             if case .results(let results) = tests {
-                results.groups.map { RunTotals.TestGroup(label: $0.label, counts: $0.counts) }
+                results.groups.map {
+                    RunTotals.TestGroup(label: $0.label, counts: $0.counts, seconds: $0.seconds)
+                }
             } else { nil }
         let runTotals = RunTotals(
             commit: commit, subject: subject, date: date, tests: tests?.counts, files: totals,
@@ -109,7 +111,9 @@ public struct CoverageSite: Sendable {
             files.append(
                 File(
                     path: TestsPage.sitePath,
-                    contents: TestsPage(title: title, results: results, run: run).html))
+                    contents: TestsPage(
+                        title: title, results: results, baseline: baseline, run: run
+                    ).html))
         }
         self.files = files
         self.filesOutsideSources = export.files.count - reported.count

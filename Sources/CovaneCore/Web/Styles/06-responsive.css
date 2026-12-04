@@ -106,7 +106,7 @@
     --share-column: 52px; --regions-column: 52px;
     --change-column: 44px; --regions-change-column: 44px;
   }
-  .history .date, .history .branches, .history .conditions { display: none; }
+  .history .date, .history .branches, .history .conditions, .history .tests { display: none; }
   .trend-plot { font-size: 10px; }
   .trend-dot { stroke-width: 3.5; }
 }

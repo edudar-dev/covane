@@ -186,3 +186,43 @@ private func groupedResults() throws -> TestResults {
     #expect(html.contains("Fix bug"))
     #expect(html.contains(#"<a href="history.html">History</a>"#))
 }
+
+@Test func groupCardsShowFormattedDurationWhenRecorded() throws {
+    let timed = Data(
+        #"<testsuite><testcase name="a" time="0.25"/><testcase name="b" time="1.25"/></testsuite>"#
+            .utf8)
+    let untimed = Data(#"<testsuite><testcase name="c"/></testsuite>"#.utf8)
+    let results = TestResults(merging: [
+        try TestResults(junitXML: timed, label: "unit"),
+        try TestResults(junitXML: untimed, label: "smoke"),
+    ])
+
+    let html = TestsPage(title: "Kit", results: results).html
+
+    #expect(html.contains("1.50 s"))
+}
+
+@Test func groupCardsShowBaselineCountAndDurationDeltasAndNewGroups() throws {
+    let unitXML = Data(
+        #"<testsuite><testcase name="a" time="0.8"/><testcase name="b" time="0.8"/><testcase name="c" time="0.2"/></testsuite>"#
+            .utf8)
+    let smokeXML = Data(#"<testsuite><testcase name="s" time="0.6"/></testsuite>"#.utf8)
+    let results = TestResults(merging: [
+        try TestResults(junitXML: unitXML, label: "unit"),
+        try TestResults(junitXML: smokeXML, label: "smoke"),
+    ])
+    let baseline = RunTotals(
+        commit: "0000001", date: Date(timeIntervalSince1970: 1_700_000_000),
+        tests: TestCounts(total: 1, failed: 0, skipped: 0), files: [],
+        testGroups: [
+            RunTotals.TestGroup(
+                label: "unit", counts: TestCounts(total: 1, failed: 0, skipped: 0), seconds: 1.4)
+        ])
+
+    let html = TestsPage(title: "Kit", results: results, baseline: baseline).html
+
+    #expect(html.contains(#"<span class="change up">+2</span>"#))
+    #expect(html.contains(#"<span class="change down">+0.4s</span>"#))
+    #expect(html.contains(#"<span class="change new">new</span>"#))
+    #expect(html.contains(#"<span class="change up">+3</span>"#))
+}

@@ -126,11 +126,22 @@ private let unavailableTotals = RunTotals(
 
 @Test func groupedTestCountsRoundTripWithoutChangingFormatVersion() throws {
     let groups = [
-        RunTotals.TestGroup(label: "smoke", counts: TestCounts(total: 2, failed: 1, skipped: 0))
+        RunTotals.TestGroup(
+            label: "smoke", counts: TestCounts(total: 2, failed: 1, skipped: 0), seconds: 1.25)
     ]
     let written = RunTotals(
         commit: nil, date: buildDate, tests: groups[0].counts, files: [], testGroups: groups)
     let read = try RunTotals(json: written.json())
     #expect(read.testGroups == groups)
     #expect(read.formatVersion == RunTotals.currentFormatVersion)
+}
+
+@Test func olderGroupedTestCountsWithoutSecondsDecodeAsNil() throws {
+    let json = #"""
+        {"formatVersion": 1, "date": "2026-12-01T08:30:00Z",
+         "lines": {"covered": 0, "total": 0}, "modules": [],
+         "testGroups": [{"label": "unit", "counts": {"total": 5, "failed": 0, "skipped": 0}}]}
+        """#
+    let read = try RunTotals(json: Data(json.utf8))
+    #expect(read.testGroups?.first?.seconds == nil)
 }

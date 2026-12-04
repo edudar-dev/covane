@@ -46,10 +46,13 @@ public struct RunTotals: Sendable, Equatable, Codable {
     public struct TestGroup: Sendable, Equatable, Codable {
         public let label: String?
         public let counts: TestCounts
+        /// Sum of case durations in seconds; nil when no case recorded `time` or in older files.
+        public let seconds: Double?
 
-        public init(label: String?, counts: TestCounts) {
+        public init(label: String?, counts: TestCounts, seconds: Double? = nil) {
             self.label = label
             self.counts = counts
+            self.seconds = seconds
         }
     }
 

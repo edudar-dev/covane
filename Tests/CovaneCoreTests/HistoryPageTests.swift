@@ -243,3 +243,63 @@ func historyOnlyLinksTestsWhenTheNewestRunWroteATestsPage(hasTestsPage: Bool?) t
     #expect(html.contains(#"<th class="regions">Regions</th>"#))
     #expect(html.contains(#"<td class="regions">—</td>"#))
 }
+
+@Test func historyOmitsTestsColumnWhenNoRunHasTests() throws {
+    let html = try page(threeRuns)
+
+    #expect(!html.contains(#"<th class="tests">Tests</th>"#))
+}
+
+@Test func historyShowsTestsColumnWithGroupCountsFailuresAndLinks() throws {
+    let withGroups = HistoryRun(
+        folder: "abc1234",
+        totals: RunTotals(
+            commit: "abc1234", date: newestDate,
+            tests: TestCounts(total: 917, failed: 1, skipped: 0),
+            files: [
+                FileTotals(
+                    relativePath: "Core/Model.swift", lines: LineSummary(count: 10, covered: 9))
+            ],
+            hasTestsPage: true,
+            testGroups: [
+                RunTotals.TestGroup(
+                    label: "unit", counts: TestCounts(total: 905, failed: 0, skipped: 0)),
+                RunTotals.TestGroup(
+                    label: "smoke", counts: TestCounts(total: 12, failed: 1, skipped: 0)),
+            ]))
+    let withoutTests = run("0000001", daysAgo: 1)
+
+    let html = try page([withGroups, withoutTests])
+
+    #expect(html.contains(#"<th class="tests">Tests</th>"#))
+    #expect(html.contains(#"href="abc1234/tests.html""#))
+    #expect(html.contains("unit 905"))
+    #expect(html.contains(#"<span class="failed">smoke 12</span>"#))
+    #expect(html.contains(#"<td class="tests">—</td>"#))
+}
+
+@Test func historyShowsAggregateTestCountsWithoutGroupsAndOmitsLinkWithoutTestsPage() throws {
+    let countsOnly = HistoryRun(
+        folder: "abc1234",
+        totals: RunTotals(
+            commit: "abc1234", date: newestDate,
+            tests: TestCounts(total: 42, failed: 2, skipped: 0),
+            files: [
+                FileTotals(
+                    relativePath: "Core/Model.swift", lines: LineSummary(count: 10, covered: 9))
+            ],
+            hasTestsPage: false))
+
+    let html = try page([countsOnly])
+
+    #expect(html.contains(#"<th class="tests">Tests</th>"#))
+    #expect(html.contains(#"<span class="failed">42 (2 failed)</span>"#))
+    #expect(!html.contains(#"href="abc1234/tests.html""#))
+}
+
+@Test func historyTestsColumnIsOmittedAtPhoneWidth() {
+    #expect(
+        SiteStylesheet.contents.contains(
+            ".history .date, .history .branches, .history .conditions, .history .tests { display: none; }"
+        ))
+}

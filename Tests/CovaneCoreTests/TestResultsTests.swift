@@ -99,3 +99,18 @@ private func results(_ xml: String) throws -> TestResults {
     #expect(merged.groups.first?.label == nil)
     #expect(merged.groups.first?.counts == TestCounts(total: 10, failed: 4, skipped: 2))
 }
+
+@Test func groupAndTotalSecondsSumCaseDurationsWhenRecorded() throws {
+    let timed = Data(
+        #"<testsuite><testcase name="a" time="0.25"/><testcase name="b" time="1.25"/></testsuite>"#
+            .utf8)
+    let untimed = Data(#"<testsuite><testcase name="c"/></testsuite>"#.utf8)
+    let merged = TestResults(merging: [
+        try TestResults(junitXML: timed, label: "unit"),
+        try TestResults(junitXML: untimed, label: "smoke"),
+    ])
+
+    #expect(merged.groups[0].seconds == 1.5)
+    #expect(merged.groups[1].seconds == nil)
+    #expect(merged.seconds == 1.5)
+}

@@ -9,7 +9,8 @@
 .history .commit { font-family: var(--mono); }
 .history .date { white-space: nowrap; color: var(--muted); }
 .history .subject { overflow-wrap: anywhere; }
-.history .lines, .history .regions, .history .branches, .history .conditions { white-space: nowrap; }
+.history .lines, .history .regions, .history .branches, .history .conditions, .history .tests { white-space: nowrap; }
+.history .tests .failed { color: var(--miss); }
 .history .unavailable { white-space: normal; }
 .history-chart { margin-bottom: 24px; }
 /* The height matches the chart's viewBox, so only its width ever stretches. Visible

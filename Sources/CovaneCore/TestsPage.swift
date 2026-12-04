@@ -9,14 +9,20 @@ public struct TestsPage: Sendable {
     private let run: ReportHeader
     private let title: String
     private let results: TestResults
+    private let baseline: RunTotals?
 
     /// - Parameters:
     ///   - title: the site's name, shown as given in the page's title.
+    ///   - baseline: an earlier run's totals; group cards then show count and duration deltas.
     ///   - run: shared commit, subject and optional History destination.
-    public init(title: String, results: TestResults, run: ReportHeader = ReportHeader()) {
+    public init(
+        title: String, results: TestResults, baseline: RunTotals? = nil,
+        run: ReportHeader = ReportHeader()
+    ) {
         self.run = run
         self.title = title
         self.results = results
+        self.baseline = baseline
     }
 
     public var html: String {
@@ -43,22 +49,80 @@ public struct TestsPage: Sendable {
     }
 
     private var cardValues: [TemplateValue] {
-        let groupCards = results.groups.map {
-            Self.cardValue(label: $0.label ?? "Tests", counts: $0.counts)
+        let groupCards = results.groups.map { group in
+            let baselineGroup = baseline?.testGroups?.first { $0.label == group.label }
+            return Self.cardValue(
+                label: group.label ?? "Tests", counts: group.counts, seconds: group.seconds,
+                hasBaseline: baseline != nil,
+                baselineCount: baselineGroup?.counts.total,
+                baselineSeconds: baselineGroup?.seconds)
         }
-        return groupCards + [Self.cardValue(label: "All groups", counts: results.counts)]
+        let baselineTotalSeconds: Double? = baseline?.testGroups.flatMap { groups in
+            let durations = groups.compactMap(\.seconds)
+            return durations.isEmpty ? nil : durations.reduce(0, +)
+        }
+        return groupCards + [
+            Self.cardValue(
+                label: "All groups", counts: results.counts, seconds: results.seconds,
+                hasBaseline: baseline != nil,
+                baselineCount: baseline?.tests?.total,
+                baselineSeconds: baselineTotalSeconds)
+        ]
     }
 
-    private static func cardValue(label: String, counts: TestCounts) -> TemplateValue {
-        .object([
+    private static func cardValue(
+        label: String, counts: TestCounts, seconds: Double?, hasBaseline: Bool,
+        baselineCount: Int?, baselineSeconds: Double?
+    ) -> TemplateValue {
+        let isNew = hasBaseline && baselineCount == nil
+        let countChange = baselineCount.map { countDeltaValue(counts.total - $0) }
+        let duration = formattedTime(seconds)
+        let durationChange: TemplateValue? =
+            if let seconds, let baselineSeconds {
+                durationDeltaValue(seconds - baselineSeconds)
+            } else { nil }
+        let meta: TemplateValue =
+            if isNew || countChange != nil || duration != nil {
+                .object([
+                    "isNew": .bool(isNew),
+                    "countChange": countChange ?? .bool(false),
+                    "hasCountAndDuration": .bool((isNew || countChange != nil) && duration != nil),
+                    "duration": duration.map(TemplateValue.string) ?? .bool(false),
+                    "durationChange": durationChange ?? .bool(false),
+                ])
+            } else { .bool(false) }
+        return .object([
             "label": .string(label),
             "style": .string(counts.failed > 0 ? "down" : "up"),
             "total": .string(groupingDigits(counts.total)),
             "passed": .string("\(counts.passed)"),
             "failed": .string("\(counts.failed)"),
             "skipped": .string("\(counts.skipped)"),
+            "meta": meta,
         ])
     }
+
+    private static func countDeltaValue(_ difference: Int) -> TemplateValue {
+        let style = difference > 0 ? "up" : difference < 0 ? "down" : "flat"
+        let sign = difference > 0 ? "+" : ""
+        return .object([
+            "style": .string(style),
+            "text": .string("\(sign)\(groupingDigits(difference))"),
+        ])
+    }
+
+    /// Faster is an improvement, so a fall is styled as `up`.
+    private static func durationDeltaValue(_ difference: Double) -> TemplateValue {
+        let rounded = (difference * tenthsPerSecond).rounded() / tenthsPerSecond
+        let style = rounded < 0 ? "up" : rounded > 0 ? "down" : "flat"
+        let text = rounded == 0 ? "0.0s" : String(format: "%+.1fs", rounded)
+        return .object([
+            "style": .string(style),
+            "text": .string(text),
+        ])
+    }
+
+    private static let tenthsPerSecond = 10.0
 
     private var filterGroupValues: [TemplateValue] {
         results.groups.enumerated().map { index, group in

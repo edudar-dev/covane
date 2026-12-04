@@ -62,6 +62,7 @@ public struct HistoryPage: Sendable {
                 "trendChart": .string(trend.chart),
                 "legendToggles": .array(Self.legendToggleValues(optionalColumns)),
                 "optionalColumns": .array(Self.optionalColumnValues(optionalColumns)),
+                "hasTestsColumn": .bool(hasTestsColumn),
                 "rows": .array(rowValues(optionalColumns: optionalColumns)),
             ]
         )
@@ -82,8 +83,15 @@ public struct HistoryPage: Sendable {
 
     /// Relative to the page, with the folder's name encoded so any name stays one link.
     private static func reportLink(_ run: HistoryRun) -> String {
-        let folder = run.folder.addingPercentEncoding(withAllowedCharacters: folderCharacters)
-        return "\(folder ?? run.folder)/\(IndexPage.sitePath)"
+        "\(encodedFolder(run.folder))/\(IndexPage.sitePath)"
+    }
+
+    private static func testsLink(_ run: HistoryRun) -> String {
+        "\(encodedFolder(run.folder))/\(TestsPage.sitePath)"
+    }
+
+    private static func encodedFolder(_ folder: String) -> String {
+        folder.addingPercentEncoding(withAllowedCharacters: folderCharacters) ?? folder
     }
 
     /// Unreserved characters only: `#`, `?`, `%` and spaces in a name must not end the path.
@@ -120,6 +128,12 @@ public struct HistoryPage: Sendable {
         }
     }
 
+    private var hasTestsColumn: Bool {
+        newestFirst.contains {
+            $0.totals.tests != nil || !($0.totals.testGroups ?? []).isEmpty
+        }
+    }
+
     private func rowValues(optionalColumns: [MetricColumn]) -> [TemplateValue] {
         newestFirst.enumerated().map { index, run in
             let previous = newestFirst.dropFirst(index + 1).first { $0.totals.unavailable == nil }
@@ -146,6 +160,7 @@ public struct HistoryPage: Sendable {
             "folder": .string(run.folder),
             "subject": .string(totals.subject ?? ""),
             "optionalMetrics": .array(optionalMetrics),
+            "tests": Self.testsCellValue(for: run),
             "dateISO": .string(iso),
             "dateShown": .string(shown),
         ]
@@ -175,6 +190,40 @@ public struct HistoryPage: Sendable {
             ])
         }
         return .object(fields)
+    }
+
+    private static func testsCellValue(for run: HistoryRun) -> TemplateValue {
+        let totals = run.totals
+        let items: [TemplateValue]
+        if let groups = totals.testGroups, !groups.isEmpty {
+            items = groups.enumerated().map { index, group in
+                .object([
+                    "separator": .string(index > 0 ? " · " : ""),
+                    "text": .string(
+                        "\(group.label ?? "tests") \(groupingDigits(group.counts.total))"),
+                    "failed": .bool(group.counts.failed > 0),
+                ])
+            }
+        } else if let tests = totals.tests {
+            let failed = tests.failed > 0
+            let text =
+                failed
+                ? "\(groupingDigits(tests.total)) (\(groupingDigits(tests.failed)) failed)"
+                : groupingDigits(tests.total)
+            items = [
+                .object([
+                    "separator": .string(""),
+                    "text": .string(text),
+                    "failed": .bool(failed),
+                ])
+            ]
+        } else {
+            return .bool(false)
+        }
+        return .object([
+            "link": totals.hasTestsPage == true ? .string(testsLink(run)) : .bool(false),
+            "items": .array(items),
+        ])
     }
 
     /// `2026-12-01T08:30`: up to the minute.

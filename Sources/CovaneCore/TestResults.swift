@@ -7,6 +7,8 @@ public struct TestResults: Sendable, Equatable {
         public let label: String?
         public let cases: [TestCase]
         public var counts: TestCounts { TestResults(cases: cases).counts }
+        /// Sum of case durations when any case in the group recorded `time`; nil otherwise.
+        public var seconds: Double? { TestResults.totalSeconds(of: cases) }
     }
 
     /// Groups in first-seen order; unlabelled files share the nil-labelled group.
@@ -37,6 +39,13 @@ public struct TestResults: Sendable, Equatable {
 
     /// In document order.
     public let cases: [TestCase]
+    /// Sum of case durations when any case recorded `time`; nil otherwise.
+    public var seconds: Double? { Self.totalSeconds(of: cases) }
+
+    private static func totalSeconds(of cases: [TestCase]) -> Double? {
+        let durations = cases.compactMap(\.seconds)
+        return durations.isEmpty ? nil : durations.reduce(0, +)
+    }
 
     /// - Throws: `TestResultsError` when the data isn't well-formed XML or its root is
     ///   neither `<testsuites>` nor `<testsuite>`.
