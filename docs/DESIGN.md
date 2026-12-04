@@ -91,10 +91,11 @@ look below.
   and keeps raw insertion explicit (`{{{...}}}`).
 - Source text is escaped, not highlighted.
 - With JUnit XML results, `tests.html` beside the index lists them: failures first,
-  open, with message and output; then every suite folded, its cases with outcome and
-  time. Several files merge into one run, since `swift test` writes one for XCTest and
-  one for Swift Testing. The headline links the page only when Covane wrote it; bare
-  test counts show without a link, and the Tests tab (D4) appears only with the page.
+  open, with message and output; then every suite folded (nested by `::` or `.` segments
+  when present), its cases with outcome and time. Several files merge into one run, since
+  `swift test` writes one for XCTest and one for Swift Testing. The headline links the
+  page only when Covane wrote it; bare test counts show without a link, and the Tests tab
+  (D4) appears only with the page.
 - A Markdown summary with the same totals and a table of modules, for CI job pages.
   With region data (D2) it has a region total on its own line, and the table gives
   regions the same columns as lines, after them: `Region coverage`, `Missed` and the
