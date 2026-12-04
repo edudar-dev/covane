@@ -4,117 +4,127 @@ import Testing
 
 private func described(_ name: String, testTargets: [String]) throws -> SwiftPackage {
     let targets = testTargets.map { #"{"name": "\#($0)", "type": "test"},"# }.joined()
-    let json = #"{"name": "\#(name)", "targets": [\#(targets){"name": "A", "type": "library"}]}"#
+    let json =
+        #"{"name": "\#(name)", "targets": [\#(targets){"name": "A", "type": "library"}]}"#
     return try SwiftPackage(describeJSON: Data(json.utf8))
 }
 
 private let myKit = try! described("my-kit", testTargets: ["my-kit-tests", "OtherTests"])
 private let build = SwiftPMBuild(
     binPathOutput: "/p/bin\n", codecovPathOutput: "/p/bin/codecov/my-kit.json\n")
-private let targetBundles = ["OtherTests.xctest", "my-kit-tests.xctest"]
 
-private func export(_ entries: [String], of package: SwiftPackage = myKit) throws -> SwiftPMExport {
-    try SwiftPMExport(package: package, build: build, binFolderEntries: entries)
-}
+extension Coverage {
+    @Suite struct SwiftPMExportTests {
+        private let targetBundles = ["OtherTests.xctest", "my-kit-tests.xctest"]
 
-@Test func readsThePackageNameAndTestTargetsFromItsDescription() {
-    #expect(myKit.name == "my-kit")
-    #expect(myKit.testTargets == ["my-kit-tests", "OtherTests"])
-}
+        private func export(
+            _ entries: [String], of package: SwiftPackage = myKit
+        ) throws -> SwiftPMExport {
+            try SwiftPMExport(package: package, build: build, binFolderEntries: entries)
+        }
 
-@Test func rejectsOutputThatIsNotAPackageDescription() {
-    #expect(throws: SwiftPMExportError.unreadableDescription) {
-        try SwiftPackage(describeJSON: Data("warning: no".utf8))
-    }
-}
+        @Test func readsThePackageNameAndTestTargetsFromItsDescription() {
+            #expect(myKit.name == "my-kit")
+            #expect(myKit.testTargets == ["my-kit-tests", "OtherTests"])
+        }
 
-@Test func theProfileIsBesideTheCodecovPath() {
-    #expect(build.binFolder == "/p/bin")
-    #expect(build.profilePath == "/p/bin/codecov/default.profdata")
-}
+        @Test func rejectsOutputThatIsNotAPackageDescription() {
+            #expect(throws: SwiftPMExportError.unreadableDescription) {
+                try SwiftPackage(describeJSON: Data("warning: no".utf8))
+            }
+        }
 
-@Test func exportsEveryDeclaredTestTargetsBundle() throws {
-    let arguments = try export(targetBundles + ["codecov", "MyKit.o"]).xcrunArguments
+        @Test func theProfileIsBesideTheCodecovPath() {
+            #expect(build.binFolder == "/p/bin")
+            #expect(build.profilePath == "/p/bin/codecov/default.profdata")
+        }
 
-    #expect(
-        arguments == [
-            "llvm-cov", "export",
-            "-object", "/p/bin/OtherTests.xctest/Contents/MacOS/OtherTests",
-            "-object", "/p/bin/my-kit-tests.xctest/Contents/MacOS/my-kit-tests",
-            "-instr-profile=/p/bin/codecov/default.profdata", "-skip-functions",
+        @Test func exportsEveryDeclaredTestTargetsBundle() throws {
+            let arguments = try export(targetBundles + ["codecov", "MyKit.o"]).xcrunArguments
+
+            #expect(
+                arguments == [
+                    "llvm-cov", "export",
+                    "-object", "/p/bin/OtherTests.xctest/Contents/MacOS/OtherTests",
+                    "-object", "/p/bin/my-kit-tests.xctest/Contents/MacOS/my-kit-tests",
+                    "-instr-profile=/p/bin/codecov/default.profdata", "-skip-functions",
+                ])
+        }
+
+        @Test func ignoresBundlesNoDeclaredTestTargetBuilds() throws {
+            let made = try export(targetBundles + ["RenamedTests.xctest", "GoneTests.xctest"])
+
+            #expect(made.ignoredBundles == ["GoneTests.xctest", "RenamedTests.xctest"])
+            #expect(made.xcrunArguments == (try export(targetBundles)).xcrunArguments)
+        }
+
+        @Test func exportsTheOneBundleOfTheNativeBuildSystem() throws {
+            let made = try export(["my-kitPackageTests.xctest", "OldPackageTests.xctest"])
+
+            #expect(
+                made.xcrunArguments.contains(
+                    "/p/bin/my-kitPackageTests.xctest/Contents/MacOS/my-kitPackageTests"))
+            #expect(made.ignoredBundles == ["OldPackageTests.xctest"])
+        }
+
+        @Test func aTestTargetNamedLikeTheNativeBundleDoesNotStandForTheOthers() throws {
+            let lookalike = try described("Kit", testTargets: ["KitPackageTests", "OtherTests"])
+
+            #expect(throws: SwiftPMExportError.self) {  // OtherTests has no bundle.
+                try export(["KitPackageTests.xctest"], of: lookalike)
+            }
+        }
+
+        @Test func aDeclaredTestTargetWithoutABundleIsAnError() {
+            #expect(
+                throws: SwiftPMExportError.missingTestBundles(
+                    targets: ["my-kit-tests"], binFolder: "/p/bin")
+            ) {
+                try export(["OtherTests.xctest"])
+            }
+        }
+
+        @Test(arguments: [["my-kit-tests", "OtherTests"], []])
+        func aBinFolderWithNoUsableBundleIsAnError(testTargets: [String]) throws {
+            let package = try described("my-kit", testTargets: testTargets)
+
+            #expect(throws: SwiftPMExportError.noTestBundles(binFolder: "/p/bin")) {
+                try export(["Gone.xctest"], of: package)
+            }
+        }
+
+        @Test(arguments: [
+            SwiftPMExportError.noProfile(path: "/p/default.profdata"),
+            .noTestBundles(binFolder: "/p/bin"),
+            .missingTestBundles(targets: ["ATests"], binFolder: "/p/bin"),
         ])
-}
+        func aRunThatLeftNothingToExportSaysHowToRunTheTests(error: SwiftPMExportError) {
+            #expect(error.description.hasSuffix("Run the tests with --enable-code-coverage."))
+        }
 
-@Test func ignoresBundlesNoDeclaredTestTargetBuilds() throws {
-    let made = try export(targetBundles + ["RenamedTests.xctest", "GoneTests.xctest"])
+        @Test func swiftPMCommandsWithoutPackagePathOmitPackagePathFlag() {
+            #expect(
+                SwiftPMCommand.describeArguments() == ["package", "describe", "--type", "json"])
+            #expect(
+                SwiftPMCommand.binPathArguments()
+                    == ["build", "--enable-code-coverage", "--show-bin-path"])
+            #expect(SwiftPMCommand.codecovPathArguments() == ["test", "--show-codecov-path"])
+        }
 
-    #expect(made.ignoredBundles == ["GoneTests.xctest", "RenamedTests.xctest"])
-    #expect(made.xcrunArguments == (try export(targetBundles)).xcrunArguments)
-}
+        @Test func swiftPMCommandsWithPackagePathPassPackagePathFlag() {
+            #expect(
+                SwiftPMCommand.describeArguments(packagePath: "TwinPanesKit")
+                    == ["package", "--package-path", "TwinPanesKit", "describe", "--type", "json"])
+            #expect(
+                SwiftPMCommand.binPathArguments(packagePath: "TwinPanesKit")
+                    == [
+                        "build", "--package-path", "TwinPanesKit", "--enable-code-coverage",
+                        "--show-bin-path",
+                    ])
+            #expect(
+                SwiftPMCommand.codecovPathArguments(packagePath: "TwinPanesKit")
+                    == ["test", "--package-path", "TwinPanesKit", "--show-codecov-path"])
+        }
 
-@Test func exportsTheOneBundleOfTheNativeBuildSystem() throws {
-    let made = try export(["my-kitPackageTests.xctest", "OldPackageTests.xctest"])
-
-    #expect(
-        made.xcrunArguments.contains(
-            "/p/bin/my-kitPackageTests.xctest/Contents/MacOS/my-kitPackageTests"))
-    #expect(made.ignoredBundles == ["OldPackageTests.xctest"])
-}
-
-@Test func aTestTargetNamedLikeTheNativeBundleDoesNotStandForTheOthers() throws {
-    let lookalike = try described("Kit", testTargets: ["KitPackageTests", "OtherTests"])
-
-    #expect(throws: SwiftPMExportError.self) {  // OtherTests has no bundle.
-        try export(["KitPackageTests.xctest"], of: lookalike)
     }
-}
-
-@Test func aDeclaredTestTargetWithoutABundleIsAnError() {
-    #expect(
-        throws: SwiftPMExportError.missingTestBundles(
-            targets: ["my-kit-tests"], binFolder: "/p/bin")
-    ) {
-        try export(["OtherTests.xctest"])
-    }
-}
-
-@Test(arguments: [["my-kit-tests", "OtherTests"], []])
-func aBinFolderWithNoUsableBundleIsAnError(testTargets: [String]) throws {
-    let package = try described("my-kit", testTargets: testTargets)
-
-    #expect(throws: SwiftPMExportError.noTestBundles(binFolder: "/p/bin")) {
-        try export(["Gone.xctest"], of: package)
-    }
-}
-
-@Test(arguments: [
-    SwiftPMExportError.noProfile(path: "/p/default.profdata"),
-    .noTestBundles(binFolder: "/p/bin"),
-    .missingTestBundles(targets: ["ATests"], binFolder: "/p/bin"),
-])
-func aRunThatLeftNothingToExportSaysHowToRunTheTests(error: SwiftPMExportError) {
-    #expect(error.description.hasSuffix("Run the tests with --enable-code-coverage."))
-}
-
-@Test func swiftPMCommandsWithoutPackagePathOmitPackagePathFlag() {
-    #expect(SwiftPMCommand.describeArguments() == ["package", "describe", "--type", "json"])
-    #expect(
-        SwiftPMCommand.binPathArguments()
-            == ["build", "--enable-code-coverage", "--show-bin-path"])
-    #expect(SwiftPMCommand.codecovPathArguments() == ["test", "--show-codecov-path"])
-}
-
-@Test func swiftPMCommandsWithPackagePathPassPackagePathFlag() {
-    #expect(
-        SwiftPMCommand.describeArguments(packagePath: "TwinPanesKit")
-            == ["package", "--package-path", "TwinPanesKit", "describe", "--type", "json"])
-    #expect(
-        SwiftPMCommand.binPathArguments(packagePath: "TwinPanesKit")
-            == [
-                "build", "--package-path", "TwinPanesKit", "--enable-code-coverage",
-                "--show-bin-path",
-            ])
-    #expect(
-        SwiftPMCommand.codecovPathArguments(packagePath: "TwinPanesKit")
-            == ["test", "--package-path", "TwinPanesKit", "--show-codecov-path"])
 }
