@@ -58,10 +58,12 @@ public enum ActionOutcome: String, Sendable, Equatable, CaseIterable {
 
 /// Why a run has no coverage page, from the outcomes GitHub Actions gives its steps.
 public enum UnavailableReason {
-    /// Names what failed, never where, since the page is public. Nil when both steps
-    /// succeeded and the report can be published.
+    /// Names what failed, never where, since the page is public. Nil when the report can
+    /// be published: tests ran (succeeded or failed) and the report succeeded.
     public static func forOutcomes(tests: ActionOutcome, report: ActionOutcome) -> String? {
-        if tests == .failure { return "The package tests failed" }
+        if tests == .failure {
+            return report == .success ? nil : "The package tests failed"
+        }
         if tests != .success { return "The package tests did not run" }
         if report != .success { return "The coverage report could not be built" }
         return nil
