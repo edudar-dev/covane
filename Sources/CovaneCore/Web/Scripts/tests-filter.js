@@ -5,12 +5,19 @@
   const failed = document.querySelector('#failed-only');
   const buttons = [...controls.querySelectorAll('[data-group-filter]')];
   let selected = 'all';
-  const ancestorNames = element => {
-    const names = [];
-    for (let pkg = element.parentElement?.closest('.package'); pkg; pkg = pkg.parentElement?.closest('.package')) {
-      names.push(pkg.querySelector(':scope > summary').textContent);
-    }
-    return names.join(' ');
+  const filterNode = (node, prefix, query, failuresOnly) => {
+    const label = node.querySelector(':scope > summary').textContent;
+    const nextPrefix = prefix ? `${prefix} ${label}` : label;
+    const directCases = [...node.querySelectorAll(':scope > ul > li')];
+    directCases.forEach(row => {
+      row.hidden = (failuresOnly && !row.classList.contains('failed')) ||
+        !`${nextPrefix} ${row.textContent}`.toLocaleLowerCase().includes(query);
+    });
+    const children = [...node.querySelectorAll(':scope > .package, :scope > .suite')];
+    const hasVisibleChild = children.map(child => filterNode(child, nextPrefix, query, failuresOnly)).some(Boolean);
+    node.hidden = directCases.every(row => row.hidden) && !hasVisibleChild;
+    if (query || failuresOnly) node.open = !node.hidden;
+    return !node.hidden;
   };
   const apply = () => {
     const query = search.value.trim().toLocaleLowerCase();
@@ -18,29 +25,9 @@
     document.querySelectorAll('[data-test-group]').forEach(section => {
       const groupMatches = selected === 'all' || section.dataset.testGroup === selected;
       if (section.classList.contains('test-group')) {
-        section.querySelectorAll('.suite').forEach(suite => {
-          const prefix = ancestorNames(suite) + ' ' + suite.querySelector(':scope > summary').textContent;
-          const cases = [...suite.querySelectorAll(':scope > ul > li')];
-          cases.forEach(row => {
-            row.hidden = (failuresOnly && !row.classList.contains('failed')) ||
-              !(prefix + ' ' + row.textContent).toLocaleLowerCase().includes(query);
-          });
-          suite.hidden = cases.every(row => row.hidden);
-          if (query || failuresOnly) suite.open = !suite.hidden;
-        });
-        section.querySelectorAll('.package').forEach(pkg => {
-          const pkgPrefix = ancestorNames(pkg) + ' ' + pkg.querySelector(':scope > summary').textContent;
-          const directCases = [...pkg.querySelectorAll(':scope > ul > li')];
-          directCases.forEach(row => {
-            row.hidden = (failuresOnly && !row.classList.contains('failed')) ||
-              !(pkgPrefix + ' ' + row.textContent).toLocaleLowerCase().includes(query);
-          });
-          const suites = [...pkg.querySelectorAll('.suite')];
-          pkg.hidden = directCases.every(row => row.hidden) && suites.every(suite => suite.hidden);
-          if (query || failuresOnly) pkg.open = !pkg.hidden;
-        });
         const entries = [...section.querySelectorAll(':scope > .package, :scope > .suite')];
-        section.hidden = !groupMatches || entries.every(entry => entry.hidden);
+        const hasVisibleEntry = entries.map(entry => filterNode(entry, '', query, failuresOnly)).some(Boolean);
+        section.hidden = !groupMatches || !hasVisibleEntry;
       } else {
         section.hidden = !groupMatches || !section.textContent.toLocaleLowerCase().includes(query);
       }

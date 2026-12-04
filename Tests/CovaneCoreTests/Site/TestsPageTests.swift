@@ -1,6 +1,11 @@
-import CovaneCore
 import Foundation
 import Testing
+
+@testable import CovaneCore
+
+#if canImport(JavaScriptCore)
+    import JavaScriptCore
+#endif
 
 extension Site {
     @Suite struct TestsPageTests {
@@ -495,6 +500,182 @@ extension Site {
             #expect(top.upperBound <= topCase.lowerBound)
             #expect(topCase.upperBound < nested.lowerBound)
         }
+
+        #if canImport(JavaScriptCore)
+            @Test func searchFilterKeepsFailingCaseInIntermediatePackageVisible() throws {
+                let state = try runTestsFilter(query: "failingCase", failedOnly: false)
+                #expect(state.sectionHidden == false)
+                #expect(state.topPackageHidden == false)
+                #expect(state.topPackageOpen == true)
+                #expect(state.parentPackageHidden == false)
+                #expect(state.parentPackageOpen == true)
+                #expect(state.failingCaseHidden == false)
+                #expect(state.childSuiteHidden == true)
+                #expect(state.passingCaseHidden == true)
+            }
+
+            @Test func failedOnlyFilterKeepsFailingCaseInIntermediatePackageVisible() throws {
+                let state = try runTestsFilter(query: "", failedOnly: true)
+                #expect(state.sectionHidden == false)
+                #expect(state.topPackageHidden == false)
+                #expect(state.topPackageOpen == true)
+                #expect(state.parentPackageHidden == false)
+                #expect(state.parentPackageOpen == true)
+                #expect(state.failingCaseHidden == false)
+                #expect(state.childSuiteHidden == true)
+                #expect(state.passingCaseHidden == true)
+            }
+
+            private struct FilterState {
+                let sectionHidden: Bool
+                let topPackageHidden: Bool
+                let topPackageOpen: Bool
+                let parentPackageHidden: Bool
+                let parentPackageOpen: Bool
+                let failingCaseHidden: Bool
+                let childSuiteHidden: Bool
+                let passingCaseHidden: Bool
+            }
+
+            private func runTestsFilter(query: String, failedOnly: Bool) throws -> FilterState {
+                let context = try #require(JSContext())
+                var scriptError: String?
+                context.exceptionHandler = { _, value in
+                    scriptError = value?.toString()
+                }
+                let harness = #"""
+                    function makeElement(tag, classes, attrs, text) {
+                      const classSet = new Set(classes || []);
+                      const listeners = {};
+                      const el = {
+                        tagName: tag.toUpperCase(),
+                        classes: classSet,
+                        classList: { contains: c => classSet.has(c) },
+                        dataset: Object.assign({}, (attrs && attrs.dataset) || {}),
+                        attributes: Object.assign({}, attrs || {}),
+                        textContent: text || '',
+                        hidden: false,
+                        open: false,
+                        value: '',
+                        checked: false,
+                        children: [],
+                        parentElement: null,
+                        append(child) {
+                          child.parentElement = el;
+                          el.children.push(child);
+                          return child;
+                        },
+                        setAttribute(k, v) { el.attributes[k] = String(v); },
+                        addEventListener(type, fn) { (listeners[type] ||= []).push(fn); },
+                        dispatch(type) { (listeners[type] || []).forEach(fn => fn()); },
+                        closest(sel) {
+                          const cls = sel.startsWith('.') ? sel.slice(1) : null;
+                          for (let cur = el; cur; cur = cur.parentElement) {
+                            if (cls && cur.classes.has(cls)) return cur;
+                          }
+                          return null;
+                        },
+                        matches(part) {
+                          const s = part.trim();
+                          if (s.startsWith('#')) return el.attributes.id === s.slice(1);
+                          if (s.startsWith('.')) return el.classes.has(s.slice(1));
+                          if (s.startsWith('[') && s.endsWith(']')) {
+                            const key = s.slice(1, -1);
+                            return key in el.attributes || (key === 'data-test-group' && 'testGroup' in el.dataset);
+                          }
+                          return el.tagName.toLowerCase() === s.toLowerCase();
+                        },
+                        querySelectorAll(sel) {
+                          const parts = sel.split(',').map(p => p.trim());
+                          const out = [];
+                          const walk = (node, directOnly) => {
+                            for (const child of node.children) {
+                              if (parts.some(p => {
+                                if (p.startsWith(':scope > ')) {
+                                  const chain = p.slice(':scope > '.length).split(' > ').map(x => x.trim());
+                                  return chain.length === 1 && directOnly && child.matches(chain[0]);
+                                }
+                                return !directOnly && child.matches(p);
+                              })) {
+                                out.push(child);
+                              }
+                              if (!directOnly) walk(child, false);
+                            }
+                          };
+                          const hasScopeChain = parts.some(p => p.startsWith(':scope > ') && p.split(' > ').length > 2);
+                          if (hasScopeChain) {
+                            for (const p of parts) {
+                              if (p.startsWith(':scope > ')) {
+                                const chain = p.slice(':scope > '.length).split(' > ').map(x => x.trim());
+                                let level = [el];
+                                for (const seg of chain) {
+                                  level = level.flatMap(n => n.children.filter(c => c.matches(seg)));
+                                }
+                                out.push(...level);
+                              }
+                            }
+                            return out;
+                          }
+                          const scopeOnly = parts.every(p => p.startsWith(':scope > '));
+                          walk(el, scopeOnly);
+                          return out;
+                        },
+                        querySelector(sel) { return el.querySelectorAll(sel)[0] || null; }
+                      };
+                      return el;
+                    }
+
+                    const root = makeElement('div', [], {});
+                    const controls = root.append(makeElement('div', ['test-filters'], {}));
+                    const search = controls.append(makeElement('input', [], { id: 'test-search' }));
+                    const failed = controls.append(makeElement('input', [], { id: 'failed-only' }));
+                    controls.append(makeElement('button', [], { 'data-group-filter': 'all' }));
+
+                    const section = root.append(makeElement('section', ['test-group'], { dataset: { testGroup: 'unit' } }));
+                    const topPkg = section.append(makeElement('details', ['package'], {}));
+                    topPkg.append(makeElement('summary', [], {}, 'ExampleTests 2'));
+                    const parentPkg = topPkg.append(makeElement('details', ['package'], {}));
+                    parentPkg.append(makeElement('summary', [], {}, 'Parent 2'));
+                    const parentList = parentPkg.append(makeElement('ul', [], {}));
+                    const failingCase = parentList.append(makeElement('li', ['failed'], {}, 'failingCase() 2 ms'));
+                    const childSuite = parentPkg.append(makeElement('details', ['suite'], {}));
+                    childSuite.append(makeElement('summary', [], {}, 'Child 1'));
+                    const childList = childSuite.append(makeElement('ul', [], {}));
+                    const passingCase = childList.append(makeElement('li', ['passed'], {}, 'passingCase() 2 ms'));
+
+                    globalThis.document = {
+                      querySelector: sel => root.querySelector(sel),
+                      querySelectorAll: sel => root.querySelectorAll(sel)
+                    };
+                    """#
+                context.evaluateScript(harness)
+                context.evaluateScript(EmbeddedWebAssets.Scripts.testsFilter)
+                if let scriptError {
+                    Issue.record("JS setup error: \(scriptError)")
+                }
+                context.evaluateScript(
+                    """
+                    search.value = \(String(reflecting: query));
+                    failed.checked = \(failedOnly ? "true" : "false");
+                    search.dispatch('input');
+                    failed.dispatch('change');
+                    """
+                )
+                if let scriptError {
+                    Issue.record("JS execution error: \(scriptError)")
+                }
+                return FilterState(
+                    sectionHidden: context.evaluateScript("section.hidden").toBool(),
+                    topPackageHidden: context.evaluateScript("topPkg.hidden").toBool(),
+                    topPackageOpen: context.evaluateScript("topPkg.open").toBool(),
+                    parentPackageHidden: context.evaluateScript("parentPkg.hidden").toBool(),
+                    parentPackageOpen: context.evaluateScript("parentPkg.open").toBool(),
+                    failingCaseHidden: context.evaluateScript("failingCase.hidden").toBool(),
+                    childSuiteHidden: context.evaluateScript("childSuite.hidden").toBool(),
+                    passingCaseHidden: context.evaluateScript("passingCase.hidden").toBool()
+                )
+            }
+        #endif
 
     }
 }
