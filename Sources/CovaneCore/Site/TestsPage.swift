@@ -240,7 +240,7 @@ public struct TestsPage: Sendable {
         let childrenHTML = node.childOrder.compactMap { node.children[$0] }.map(renderNode).joined()
         return TemplateRenderer.embedded.renderEmbedded(
             "partials/test-suite-node",
-            with: [
+            with: .object([
                 "isPackage": .bool(!node.childOrder.isEmpty),
                 "name": .string(node.name),
                 "count": .string(groupingDigits(node.totalCount)),
@@ -248,7 +248,7 @@ public struct TestsPage: Sendable {
                 "hasCases": .bool(!node.cases.isEmpty),
                 "cases": .array(node.cases.map(caseValue)),
                 "children": .string(childrenHTML),
-            ])
+            ]))
     }
 
     private static func hasAnyFailure(_ cases: [IndexedCase]) -> Bool {

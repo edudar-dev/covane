@@ -412,6 +412,7 @@ extension Site {
             #expect(line.upperBound < branch.lowerBound)
             #expect(branch.upperBound < site.lowerBound)
             #expect(!html.contains("<summary>Coverage.LineCoverageTests"))
+            #expect(html.components(separatedBy: "<!doctype html>").count == 2)
         }
 
         @Test func multiLevelDoubleColonSuitesNestBelowTopLevel() throws {
