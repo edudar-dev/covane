@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CovaneCore/Site/PublishedRuns.swift · Covane</title>
+<link rel="stylesheet" href="../../../report.css">
+</head>
+<body class="source-page">
+<header class="page-header">
+<div class="site-heading"><h1 class="site-title">Covane</h1><span class="run">a7de325 · Tests: add CovaneCLI tests for PagesWorktree, Publisher, and SwiftPMCoverage</span></div>
+<nav class="tabs" aria-label="Report"><a href="../../../index.html" aria-current="page">Coverage</a><a href="../../../tests.html">Tests</a><a href="../../../../index.html">History</a></nav>
+<p class="path">CovaneCore/Site/PublishedRuns.swift</p>
+<p class="totals"><span class="percent high">100.0%</span> 3 of 3 lines · 0 missed · 0 partly covered · <span class="percent high">100.0%</span> 3 of 3 regions · 0 missed</p>
+</header>
+<main>
+<table class="source">
+<tbody>
+<tr id="L1" class="plain"><td class="number"><a href="#L1">1</a></td><td class="count"></td><td class="code"><code>extension RunTotals {</code></td></tr>
+<tr id="L2" class="plain"><td class="number"><a href="#L2">2</a></td><td class="count"></td><td class="code"><code>    /// The run to compare a new report with, chosen from the runs published so far</code></td></tr>
+<tr id="L3" class="plain"><td class="number"><a href="#L3">3</a></td><td class="count"></td><td class="code"><code>    /// (DESIGN.md D6, D9): the newest by `date` among those that have coverage (D8).</code></td></tr>
+<tr id="L4" class="plain"><td class="number"><a href="#L4">4</a></td><td class="count"></td><td class="code"><code>    /// Nil when there is none, so the report is built without deltas.</code></td></tr>
+<tr id="L5" class="covered"><td class="number"><a href="#L5">5</a></td><td class="count">7</td><td class="code"><code>    public static func baseline(among publishedRuns: [RunTotals]) -&gt; RunTotals? {</code></td></tr>
+<tr id="L6" class="covered"><td class="number"><a href="#L6">6</a></td><td class="count">13</td><td class="code"><code>        publishedRuns.filter { $0.unavailable == nil }.max { $0.date &lt; $1.date }</code></td></tr>
+<tr id="L7" class="covered"><td class="number"><a href="#L7">7</a></td><td class="count">7</td><td class="code"><code>    }</code></td></tr>
+<tr id="L8" class="plain"><td class="number"><a href="#L8">8</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
+</tbody>
+</table>
+</main>
+<script>(() => {
+  const header = document.querySelector(".page-header");
+  const measureHeader = () =>
+    document.documentElement.style.setProperty("--header-height", header.offsetHeight + "px");
+  measureHeader();
+  addEventListener("resize", measureHeader);
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  const isMiss = row => row && (row.classList.contains("missed") || row.classList.contains("partly"));
+  const runs = [...document.querySelectorAll("tr.missed, tr.partly")]
+    .filter(row => !isMiss(row.previousElementSibling));
+  document.addEventListener("keydown", event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || (event.key !== "n" && event.key !== "p")) return;
+    // Rows land a little below the sticky header, and "next" means below that spot,
+    // so pressing n again moves on instead of finding the same row.
+    const spot = header.getBoundingClientRect().bottom + 24;
+    const target = event.key === "n"
+      ? runs.find(row => row.getBoundingClientRect().top > spot + 2)
+      : runs.findLast(row => row.getBoundingClientRect().top < spot - 2);
+    if (!target) return;
+    event.preventDefault();
+    window.scrollBy(0, target.getBoundingClientRect().top - spot);
+    history.replaceState(null, "", "#" + target.id);
+  });
+})();</script>
+</body>
+</html>
