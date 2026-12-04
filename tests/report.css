@@ -136,8 +136,9 @@ a { color: var(--accent); }
 .has-regions .columns [data-sort="percent"], .has-regions .columns [data-sort="regionPercent"] {
   color: var(--fg); font-weight: 600;
 }
-.module, .modules > .row.file { border-bottom: 1px solid var(--line); }
+.modules > .module, .modules > .row.file { border-bottom: 1px solid var(--line); }
 .module > summary { cursor: pointer; list-style: none; font-weight: 600; }
+.module > summary .name { padding-left: calc(1em * var(--depth, 0)); }
 .module > summary::-webkit-details-marker, .package > summary::-webkit-details-marker,
 .suite > summary::-webkit-details-marker {
   display: none;
@@ -151,7 +152,7 @@ a { color: var(--accent); }
   content: "−";
 }
 .row.file { color: var(--fg); text-decoration: none; font-size: 13px; }
-.row.file .name { padding-left: 1em; font-family: var(--mono); font-size: 12.5px; }
+.row.file .name { padding-left: calc(1em + 1em * var(--depth, 0)); font-family: var(--mono); font-size: 12.5px; }
 .module > .row.file .name { padding-left: 2.25em; }
 .module > .module { padding-left: 1em; }
 .module > .module:last-child { border-bottom: none; }
