@@ -303,3 +303,10 @@ func historyOnlyLinksTestsWhenTheNewestRunWroteATestsPage(hasTestsPage: Bool?) t
             ".history .date, .history .branches, .history .conditions, .history .tests { display: none; }"
         ))
 }
+
+@Test func historyTestsLinkUnderlinesOnlyOnHover() {
+    #expect(SiteStylesheet.contents.contains(".history .tests a { text-decoration: none; }"))
+    #expect(
+        SiteStylesheet.contents.contains(".history .tests a:hover { text-decoration: underline; }")
+    )
+}

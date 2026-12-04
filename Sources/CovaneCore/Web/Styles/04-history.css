@@ -11,6 +11,8 @@
 .history .subject { overflow-wrap: anywhere; }
 .history .lines, .history .regions, .history .branches, .history .conditions, .history .tests { white-space: nowrap; }
 .history .tests .failed { color: var(--miss); }
+.history .tests a { text-decoration: none; }
+.history .tests a:hover { text-decoration: underline; }
 .history .unavailable { white-space: normal; }
 .history-chart { margin-bottom: 24px; }
 /* The height matches the chart's viewBox, so only its width ever stretches. Visible

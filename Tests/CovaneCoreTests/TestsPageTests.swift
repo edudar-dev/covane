@@ -226,3 +226,32 @@ private func groupedResults() throws -> TestResults {
     #expect(html.contains(#"<span class="change new">new</span>"#))
     #expect(html.contains(#"<span class="change up">+3</span>"#))
 }
+
+@Test func cardCountsGroupDigitsForAllOutcomes() {
+    let passed = Array(repeating: testCase("Suite", "passes()"), count: 1_693)
+    let failed = Array(
+        repeating: testCase("Suite", "fails()", .failed(message: "Boom", details: "")),
+        count: 1_002)
+    let skipped = Array(
+        repeating: testCase("Suite", "skips()", .skipped(message: "")), count: 1_234)
+    let html = page(passed + failed + skipped)
+
+    #expect(html.contains("1,693 passed · 1,002 failed · 1,234 skipped"))
+}
+
+@Test func durationsOverAMinuteFormatAsMinutesAndHours() {
+    let html = page([
+        testCase("Suite", "minute()", seconds: 75.28),
+        testCase("Suite", "hours()", seconds: 8_198.0),
+    ])
+
+    #expect(html.contains(#"<span class="time">1m 15s</span>"#))
+    #expect(html.contains(#"<span class="time">2h 16m</span>"#))
+}
+
+@Test func oddLastTestCardSpansFullWidthAtPhoneWidth() {
+    #expect(
+        SiteStylesheet.contents.contains(
+            ".cards.counts > :last-child, .test-cards > :nth-child(odd):last-child { grid-column: 1 / -1; }"
+        ))
+}

@@ -95,9 +95,9 @@ public struct TestsPage: Sendable {
             "label": .string(label),
             "style": .string(counts.failed > 0 ? "down" : "up"),
             "total": .string(groupingDigits(counts.total)),
-            "passed": .string("\(counts.passed)"),
-            "failed": .string("\(counts.failed)"),
-            "skipped": .string("\(counts.skipped)"),
+            "passed": .string(groupingDigits(counts.passed)),
+            "failed": .string(groupingDigits(counts.failed)),
+            "skipped": .string(groupingDigits(counts.skipped)),
             "meta": meta,
         ])
     }
@@ -236,13 +236,24 @@ public struct TestsPage: Sendable {
         }
     }
 
-    /// Under a second in whole milliseconds, longer in seconds with two decimals.
+    /// Under a second in whole milliseconds, under a minute in seconds with two decimals,
+    /// under an hour as `Xm Ys`, and longer as `Xh Ym`.
     private static func formattedTime(_ seconds: Double?) -> String? {
         guard let seconds else { return nil }
-        return seconds < 1
-            ? "\(Int((seconds * millisecondsPerSecond).rounded())) ms"
-            : String(format: "%.2f s", seconds)
+        if seconds < 1 {
+            return "\(Int((seconds * millisecondsPerSecond).rounded())) ms"
+        }
+        if seconds < Double(secondsPerMinute) {
+            return String(format: "%.2f s", seconds)
+        }
+        let whole = Int(seconds.rounded())
+        if whole < secondsPerHour {
+            return "\(whole / secondsPerMinute)m \(whole % secondsPerMinute)s"
+        }
+        return "\(whole / secondsPerHour)h \((whole % secondsPerHour) / secondsPerMinute)m"
     }
 
     private static let millisecondsPerSecond = 1000.0
+    private static let secondsPerMinute = 60
+    private static let secondsPerHour = 3600
 }
