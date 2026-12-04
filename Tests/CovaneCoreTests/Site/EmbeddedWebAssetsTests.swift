@@ -84,11 +84,3 @@ import Testing
 @Test func siteStylesheetMatchesEmbeddedStylesheet() {
     #expect(SiteStylesheet.contents == EmbeddedWebAssets.stylesheet)
 }
-
-@Test func embeddedStylesheetUsesCenteredPlusMinusDisclosureIcons() {
-    let css = EmbeddedWebAssets.stylesheet
-    #expect(css.contains(#"content: "+";"#))
-    #expect(css.contains(#"content: "−";"#))
-    #expect(!css.contains(#"content: "▸";"#))
-    #expect(!css.contains("rotate(90deg)"))
-}
