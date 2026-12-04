@@ -181,8 +181,8 @@ needs `--parallel` there, or their results aren't written. Only the `publish` jo
 write to the repository, so code under test never runs with that permission. The example
 publishes successful runs only. Covane's own workflow,
 [.github/workflows/ci.yml](.github/workflows/ci.yml), also publishes failed ones: it
-passes `--tests-outcome` and `--report-outcome`, so such a commit gets the unavailable
-page. Design: D9 in [docs/DESIGN.md](docs/DESIGN.md).
+passes `--tests-outcome` and `--report-outcome`, so such a commit gets the built report
+when it succeeded or the unavailable page otherwise. Design: D9 in [docs/DESIGN.md](docs/DESIGN.md).
 
 ### App with a nested package and smoke test
 
@@ -455,10 +455,11 @@ covane publish --site build/site --pages-branch gh-pages --title "Kit" \
   already there. The commit and its subject come from the checkout (`git rev-parse HEAD`,
   `git log -1 --format=%s`) unless `--commit` and `--subject` say otherwise.
 - `--tests-outcome` and `--report-outcome` are GitHub Actions' step outcomes (`success`,
-  `failure`, `skipped`, `cancelled`; default `success`). When the tests did not succeed
-  or the report was not built, `--site` is not read (it need not exist) and the commit
-  gets the unavailable page instead, saying "The package tests failed", "The package
-  tests did not run" or "The coverage report could not be built".
+  `failure`, `skipped`, `cancelled`; default `success`). When the tests failed but the
+  report succeeded, `--site` is published as usual. When the tests did not run or the
+  report was not built, `--site` is not read (it need not exist) and the commit gets the
+  unavailable page instead, saying "The package tests failed", "The package tests did not
+  run" or "The coverage report could not be built".
 - `--run-url` supplies the no-data page's CI link. Repeated `--junit` inputs preserve
   available test results when publishing a no-data run; a named `.xml` file must exist,
   so pass a folder when the tests may not have written it.
