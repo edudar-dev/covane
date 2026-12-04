@@ -51,8 +51,8 @@ import Testing
     #expect(
         html.contains(
             #"<a class="row file" href="coverage/App/UI/View.swift.html""#
-                + #" data-name="UI/View.swift" data-percent="70.00" data-missed="30" data-lines="100">"#
-                + #"<span class="name">UI/View.swift</span>"#))
+                + #" data-name="View.swift" data-percent="70.00" data-missed="30" data-lines="100""#
+                + #" style="--depth: 2"><span class="name">View.swift</span>"#))
 }
 
 @Test func theIndexLinksTheSharedStylesheetFromTheRoot() {
@@ -339,4 +339,140 @@ private let baselineRun = RunTotals(
         modulesSection.contains(
             #"<details class="module" data-name="pricing""#))
     #expect(!modulesSection.contains(#"<details class="module" data-name="metadata.rs""#))
+}
+
+@Test func nestedDirectoriesRenderAsExpandableSubmodulesInsteadOfFlattenedPaths() {
+    let files = [
+        FileTotals(
+            relativePath: "CovaneCore/Coverage/BaselineComparison.swift",
+            lines: LineSummary(count: 20, covered: 18)),
+        FileTotals(
+            relativePath: "CovaneCore/Coverage/LineCoverage.swift",
+            lines: LineSummary(count: 10, covered: 10)),
+        FileTotals(
+            relativePath: "CovaneCore/Options/CommandHelp.swift",
+            lines: LineSummary(count: 10, covered: 5)),
+        FileTotals(
+            relativePath: "CovaneCore/Root.swift",
+            lines: LineSummary(count: 10, covered: 9)),
+    ]
+    let html = IndexPage(title: "Coverage", files: files, tests: nil, commit: nil).html
+    let modulesSection = html.components(separatedBy: #"<div class="modules">"#)[1]
+
+    #expect(modulesSection.contains(#"<details class="module" data-name="CovaneCore""#))
+    #expect(
+        modulesSection.contains(
+            #"<details class="module" data-name="Coverage" data-percent="93.33""#))
+    #expect(
+        modulesSection.contains(
+            #"<details class="module" data-name="Options" data-percent="50.00""#))
+    #expect(!modulesSection.contains("Coverage/BaselineComparison.swift</span"))
+    #expect(!modulesSection.contains("Options/CommandHelp.swift</span"))
+    #expect(
+        modulesSection.contains(
+            #"<a class="row file" href="coverage/CovaneCore/Coverage/BaselineComparison.swift.html""#
+                + #" data-name="BaselineComparison.swift""#))
+    #expect(
+        modulesSection.contains(
+            #"<a class="row file" href="coverage/CovaneCore/Root.swift.html""#
+                + #" data-name="Root.swift""#))
+}
+
+@Test func nestedDirectoryRowsRollUpLineRegionBranchAndConditionTotals() {
+    let files = [
+        FileTotals(
+            relativePath: "Kit/Sub/A.swift",
+            lines: LineSummary(count: 10, covered: 8),
+            regions: CoverageCount(total: 4, covered: 2),
+            branches: CoverageCount(total: 6, covered: 3),
+            conditions: CoverageCount(total: 4, covered: 2)),
+        FileTotals(
+            relativePath: "Kit/Sub/B.swift",
+            lines: LineSummary(count: 10, covered: 10),
+            regions: CoverageCount(total: 4, covered: 4),
+            branches: CoverageCount(total: 2, covered: 1),
+            conditions: CoverageCount(total: 4, covered: 4)),
+    ]
+    let html = IndexPage(title: "Coverage", files: files, tests: nil, commit: nil).html
+    let subSection = html.components(separatedBy: #"<details class="module" data-name="Sub""#)[1]
+
+    #expect(subSection.contains(#"data-percent="90.00" data-missed="2" data-lines="20""#))
+    #expect(subSection.contains(#"data-region-percent="75.00" data-region-missed="2""#))
+    #expect(
+        subSection.contains(
+            #"<summary class="row"><span class="name">Sub</span>"#))
+    #expect(
+        subSection.contains(
+            #"<span class="percent high">90.0%</span><span class="missed">2</span>"#))
+    #expect(subSection.contains(#"50.0%</span> 4/8"#))
+    #expect(subSection.contains(#"75.0%</span> 6/8"#))
+}
+
+@Test func nestedDirectoryRowsShowBaselineChangesAndNewForAbsentSubdirectories() {
+    let before = RunTotals(
+        commit: nil, date: Date(timeIntervalSince1970: 0), tests: nil,
+        files: [
+            FileTotals(
+                relativePath: "Kit/Existing/A.swift",
+                lines: LineSummary(count: 10, covered: 5),
+                regions: CoverageCount(total: 4, covered: 2))
+        ])
+    let current = [
+        FileTotals(
+            relativePath: "Kit/Existing/A.swift",
+            lines: LineSummary(count: 10, covered: 7),
+            regions: CoverageCount(total: 4, covered: 3)),
+        FileTotals(
+            relativePath: "Kit/Existing/B.swift",
+            lines: LineSummary(count: 10, covered: 10),
+            regions: CoverageCount(total: 4, covered: 4)),
+        FileTotals(
+            relativePath: "Kit/BrandNew/C.swift",
+            lines: LineSummary(count: 10, covered: 8),
+            regions: CoverageCount(total: 4, covered: 4)),
+    ]
+    let html = IndexPage(
+        title: "Coverage", files: current, tests: nil, commit: nil, baseline: before
+    ).html
+
+    let existingStart =
+        html.components(separatedBy: #"<details class="module" data-name="Existing""#)[1]
+    let existingSummary = existingStart.components(separatedBy: "</summary>")[0]
+    #expect(existingSummary.contains(#"<span class="change up">+35.0</span>"#))
+    #expect(
+        existingSummary.contains(
+            #"<span class="regions-change"><span class="change up">+37.5</span></span>"#))
+
+    let brandNewStart =
+        html.components(separatedBy: #"<details class="module" data-name="BrandNew""#)[1]
+    let brandNewSummary = brandNewStart.components(separatedBy: "</summary>")[0]
+    #expect(brandNewSummary.contains(#"<span class="change new">new</span>"#))
+    #expect(
+        brandNewSummary.contains(
+            #"<span class="regions-change"><span class="change new">new</span></span>"#))
+}
+
+@Test func deeplyNestedDirectoriesExpandMultipleLevels() {
+    let files = [
+        FileTotals(relativePath: "A/B/C/D.swift", lines: LineSummary(count: 10, covered: 9))
+    ]
+    let html = IndexPage(title: "Coverage", files: files, tests: nil, commit: nil).html
+    let modulesSection = html.components(separatedBy: #"<div class="modules">"#)[1]
+
+    #expect(modulesSection.contains(#"<details class="module" data-name="A""#))
+    #expect(modulesSection.contains(#"<details class="module" data-name="B""#))
+    #expect(modulesSection.contains(#"<details class="module" data-name="C""#))
+    #expect(
+        modulesSection.contains(
+            #"<a class="row file" href="coverage/A/B/C/D.swift.html" data-name="D.swift""#))
+    #expect(modulesSection.contains(#"--depth: 1"#))
+    #expect(modulesSection.contains(#"--depth: 2"#))
+    #expect(modulesSection.contains(#"--depth: 3"#))
+}
+
+@Test func indexSortFilterScriptHandlesNestedModulesRecursively() {
+    let script = EmbeddedWebAssets.Scripts.indexSortFilter
+    #expect(script.contains("sortContainer"))
+    #expect(script.contains("filterContainer"))
+    #expect(!script.contains(#"querySelectorAll("a.file")"#))
 }

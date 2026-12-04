@@ -6,9 +6,4 @@
 </div>
 <div class="row columns" data-needs-script hidden><button type="button" data-sort="name" data-first="ascending">File</button>{{#hasOtherMetrics}}<button type="button" class="bar" data-sort="overall" data-first="ascending">Overall</button>{{/hasOtherMetrics}}{{^hasOtherMetrics}}<span class="bar"></span>{{/hasOtherMetrics}}<button type="button" data-sort="percent" data-first="ascending">Lines</button><button type="button" data-sort="missed" data-first="descending">Missed</button>{{#hasBaseline}}<button type="button" class="change" data-sort="change" data-first="ascending">Change</button>{{/hasBaseline}}{{#hasRegions}}<button type="button" class="regions" data-sort="regionPercent" data-first="ascending">Regions</button><button type="button" class="regions-missed" data-sort="regionMissed" data-first="descending">Missed</button>{{#hasBaseline}}<button type="button" class="regions-change" data-sort="regionChange" data-first="ascending">Change</button>{{/hasBaseline}}{{/hasRegions}}{{#hasBranches}}<span class="branches">Branches</span>{{/hasBranches}}{{#hasConditions}}<span class="conditions">Conditions</span>{{/hasConditions}}</div>
 <div class="modules">
-{{#modules}}{{#isTopLevelFile}}<a class="row file" href="{{href}}"{{>partials/index-row-attributes}}>{{>partials/index-row-cells}}</a>
-{{/isTopLevelFile}}{{^isTopLevelFile}}<details class="module"{{>partials/index-row-attributes}}>
-<summary class="row">{{>partials/index-row-cells}}</summary>
-{{#files}}<a class="row file" href="{{href}}"{{>partials/index-row-attributes}}>{{>partials/index-row-cells}}</a>
-{{/files}}</details>
-{{/isTopLevelFile}}{{/modules}}</div>
+{{{nodesHtml}}}</div>
