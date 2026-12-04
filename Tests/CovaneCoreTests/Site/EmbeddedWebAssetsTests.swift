@@ -85,7 +85,10 @@ import Testing
     #expect(SiteStylesheet.contents == EmbeddedWebAssets.stylesheet)
 }
 
-@Test func topLevelFileNamesAreNotBold() {
+@Test func embeddedStylesheetUsesCenteredPlusMinusDisclosureIcons() {
     let css = EmbeddedWebAssets.stylesheet
-    #expect(!css.contains(".modules > .row.file .name"))
+    #expect(css.contains(#"content: "+";"#))
+    #expect(css.contains(#"content: "−";"#))
+    #expect(!css.contains(#"content: "▸";"#))
+    #expect(!css.contains("rotate(90deg)"))
 }
