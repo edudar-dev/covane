@@ -3,6 +3,10 @@ import Testing
 
 @testable import CovaneCore
 
+#if canImport(JavaScriptCore)
+    import JavaScriptCore
+#endif
+
 @Test func coverageCardsShowLineTotalsAndTheHeaderShowsTheCommit() {
     let html = IndexPage(
         title: "Coverage", files: sampleFiles,
@@ -470,9 +474,141 @@ private let baselineRun = RunTotals(
     #expect(modulesSection.contains(#"--depth: 3"#))
 }
 
-@Test func indexSortFilterScriptHandlesNestedModulesRecursively() {
-    let script = EmbeddedWebAssets.Scripts.indexSortFilter
-    #expect(script.contains("sortContainer"))
-    #expect(script.contains("filterContainer"))
-    #expect(!script.contains(#"querySelectorAll("a.file")"#))
-}
+#if canImport(JavaScriptCore)
+    @Test func indexSortFilterSortsNestedSiblingsAtEachLevel() throws {
+        let context = try makeIndexSortFilterContext()
+        context.evaluateScript("percentButton.dispatch('click');")
+
+        let bOrder =
+            context.evaluateScript(
+                "moduleB.children.filter(c => !c.matches('summary')).map(c => c.dataset.name)"
+            ).toArray() as? [String]
+        #expect(bOrder == ["Z.swift", "A.swift"])
+
+        let aOrder =
+            context.evaluateScript(
+                "moduleA.children.filter(c => !c.matches('summary')).map(c => c.dataset.name)"
+            ).toArray() as? [String]
+        #expect(aOrder == ["C", "B"])
+    }
+
+    @Test func indexSortFilterFiltersFullPathsExpandsAncestorsAndClears() throws {
+        let context = try makeIndexSortFilterContext()
+        context.evaluateScript(
+            """
+            filterInput.value = 'b/a.swift';
+            filterInput.dispatch('input');
+            """
+        )
+
+        #expect(context.evaluateScript("moduleA.hidden").toBool() == false)
+        #expect(context.evaluateScript("moduleA.open").toBool() == true)
+        #expect(context.evaluateScript("moduleB.hidden").toBool() == false)
+        #expect(context.evaluateScript("moduleB.open").toBool() == true)
+        #expect(context.evaluateScript("fileA.hidden").toBool() == false)
+        #expect(context.evaluateScript("fileZ.hidden").toBool() == true)
+        #expect(context.evaluateScript("moduleC.hidden").toBool() == true)
+
+        context.evaluateScript(
+            """
+            filterInput.value = '';
+            filterInput.dispatch('input');
+            """
+        )
+
+        #expect(context.evaluateScript("moduleA.hidden").toBool() == false)
+        #expect(context.evaluateScript("moduleA.open").toBool() == false)
+        #expect(context.evaluateScript("moduleB.hidden").toBool() == false)
+        #expect(context.evaluateScript("moduleB.open").toBool() == false)
+        #expect(context.evaluateScript("fileZ.hidden").toBool() == false)
+        #expect(context.evaluateScript("moduleC.hidden").toBool() == false)
+    }
+
+    private func makeIndexSortFilterContext() throws -> JSContext {
+        let context = try #require(JSContext())
+        var scriptError: String?
+        context.exceptionHandler = { _, value in
+            scriptError = value?.toString()
+        }
+        let harness = #"""
+            function makeElement(tag, classes, dataset, attrs) {
+              const classSet = new Set(classes || []);
+              const listeners = {};
+              const el = {
+                tagName: tag.toUpperCase(),
+                classes: classSet,
+                dataset: Object.assign({}, dataset || {}),
+                attributes: Object.assign({}, attrs || {}),
+                hidden: false,
+                open: false,
+                value: '',
+                children: [],
+                parentElement: null,
+                append(child) {
+                  if (child.parentElement) {
+                    const idx = child.parentElement.children.indexOf(child);
+                    if (idx !== -1) child.parentElement.children.splice(idx, 1);
+                  }
+                  child.parentElement = el;
+                  el.children.push(child);
+                  return child;
+                },
+                addEventListener(type, fn) { (listeners[type] ||= []).push(fn); },
+                dispatch(type) { (listeners[type] || []).forEach(fn => fn()); },
+                matches(sel) {
+                  return sel.split('.').every((part, i) => {
+                    if (!part) return true;
+                    if (i === 0 && !sel.startsWith('.')) return el.tagName.toLowerCase() === part.toLowerCase();
+                    return el.classes.has(part);
+                  });
+                },
+                querySelectorAll(sel) {
+                  const out = [];
+                  const walk = node => {
+                    for (const child of node.children) {
+                      const matchesBtn = sel === 'button[data-sort]' && child.tagName === 'BUTTON' && 'sort' in child.dataset;
+                      const matchesScript = sel === '[data-needs-script]' && 'needsScript' in child.attributes;
+                      if (matchesBtn || matchesScript) out.push(child);
+                      walk(child);
+                    }
+                  };
+                  walk(el);
+                  return out;
+                },
+                querySelector(sel) {
+                  if (sel === '.modules') return list;
+                  return null;
+                }
+              };
+              return el;
+            }
+
+            const root = makeElement('div', [], {}, {});
+            const percentButton = root.append(makeElement('button', [], { sort: 'percent', first: 'ascending' }, {}));
+            const filterInput = root.append(makeElement('input', [], {}, { id: 'filter' }));
+            const list = root.append(makeElement('div', ['modules'], {}, {}));
+
+            const moduleA = list.append(makeElement('details', ['module'], { name: 'A', percent: '75' }, {}));
+            moduleA.append(makeElement('summary', [], {}, {}));
+            const moduleB = moduleA.append(makeElement('details', ['module'], { name: 'B', percent: '80' }, {}));
+            moduleB.append(makeElement('summary', [], {}, {}));
+            const fileZ = moduleB.append(makeElement('a', ['row', 'file'], { name: 'Z.swift', percent: '50' }, {}));
+            const fileA = moduleB.append(makeElement('a', ['row', 'file'], { name: 'A.swift', percent: '90' }, {}));
+            const moduleC = moduleA.append(makeElement('details', ['module'], { name: 'C', percent: '60' }, {}));
+            moduleC.append(makeElement('summary', [], {}, {}));
+            moduleC.append(makeElement('a', ['row', 'file'], { name: 'D.swift', percent: '60' }, {}));
+
+            globalThis.document = {
+              querySelector: sel => root.querySelector(sel),
+              querySelectorAll: sel => root.querySelectorAll(sel),
+              getElementById: id => id === 'filter' ? filterInput : null
+            };
+            """#
+        context.evaluateScript(harness)
+        context.evaluateScript(EmbeddedWebAssets.Scripts.indexSortFilter)
+        if let scriptError {
+            Issue.record("JS setup error: \(scriptError)")
+        }
+        return context
+    }
+#endif
