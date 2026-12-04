@@ -152,7 +152,6 @@ a { color: var(--accent); }
 }
 .row.file { color: var(--fg); text-decoration: none; font-size: 13px; }
 .row.file .name { padding-left: 1em; font-family: var(--mono); font-size: 12.5px; }
-.modules > .row.file .name { font-weight: 600; }
 .module > summary:hover, .row.file:hover { background: var(--target); }
 .bar { height: 6px; border-radius: 3px; overflow: hidden; background: var(--line); }
 /* The bar's heading shares its class, to be placed and dropped with the bars. */
