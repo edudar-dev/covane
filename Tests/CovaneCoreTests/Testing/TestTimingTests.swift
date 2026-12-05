@@ -3,6 +3,13 @@ import Foundation
 import Testing
 
 @Suite struct TestTimingTests {
+    @Test func recordingWithoutAGroupWritesOnlyTheRunMeasurement() throws {
+        let timing = try TestTiming(elapsedSeconds: 2.5)
+        let read = try TestTiming(json: JSONEncoder().encode(timing))
+        #expect(read.elapsedSeconds == 2.5)
+        #expect(read.groups.isEmpty)
+    }
+
     @Test func readsRunAndDefaultGroupMeasurements() throws {
         let timing = try TestTiming(
             json: Data(#"{"elapsedSeconds":42.7,"groups":[{"elapsedSeconds":0}]}"#.utf8))

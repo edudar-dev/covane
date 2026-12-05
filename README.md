@@ -266,8 +266,22 @@ All `.xml` files in `build/results/smoke` merge under the `smoke` group, keeping
 unit-only while tracking smoke pass/fail status across runs. The Tests cards
 omit aggregate runtime when only individual case timings are available.
 
-To show actual runtime, measure the test runner from start to finish after building
-the tests, then pass `--test-timing timing.json` to the report. For example:
+To show actual runtime, use Covane's built-in timer after building the tests:
+
+```bash
+swift build --build-tests --enable-code-coverage
+covane time --output build/results/timing.json --group unit -- \
+  swift test --skip-build --enable-code-coverage --xunit-output build/results/tests.xml
+covane --output build/site --junit unit=build/results \
+  --test-timing build/results/timing.json
+```
+
+`covane time` streams the command's output, records its elapsed interval on success or
+failure, and returns its exit status. The timer includes command startup and shutdown.
+Omit `--group` to record only the whole-run interval. Compile the tests before starting
+the timer so build time stays outside the measurement.
+
+Runners that already measure elapsed time can supply the same JSON directly:
 
 ```json
 {"elapsedSeconds":42.7,"groups":[{"label":"unit","elapsedSeconds":42.7}]}

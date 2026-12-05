@@ -445,6 +445,13 @@ look below.
   search progressively enhance the static results with a small inline script; without
   scripts every group remains readable.
   The controls share a row height and wrap at phone width.
+- `covane time --output <file.json> [--group <label>] -- <command> [args...]`
+  measures a command start to finish with a monotonic clock and inherited I/O. It writes
+  D10's timing JSON on normal or failing exits, mapping signals to 128 plus the signal.
+  A group label adds the same interval for that group; otherwise only the run is timed.
+  Before launching, it writes an empty timing object to clear stale measurements and
+  validate the output path. A launch or write error exits with status 1. Build test
+  binaries before timing the runner so compilation stays outside the measured interval.
 - `covane record --output <file.xml> --suite <name> --name <case> [--classname <name>]
   -- <command> [args...]` wraps any non-JUnit command into a standard single-case JUnit
   XML file, streaming stdout and stderr live while buffering them, measuring elapsed time,

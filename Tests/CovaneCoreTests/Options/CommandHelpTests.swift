@@ -6,6 +6,7 @@ import Testing
 extension Options {
     @Suite struct CommandHelpTests {
         private static let commandUsages = [
+            (TimeOptions.commandWord, TimeOptions.usage),
             (HistoryOptions.commandWord, HistoryOptions.usage),
             (PublishOptions.commandWord, PublishOptions.usage),
             (RecordOptions.commandWord, RecordOptions.usage),

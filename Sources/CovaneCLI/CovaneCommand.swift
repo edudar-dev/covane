@@ -118,6 +118,20 @@ struct CovaneCommand {
             publish(arguments: Array(arguments.dropFirst()))
         }
 
+        if arguments.first == TimeOptions.commandWord {
+            let options: TimeOptions
+            do {
+                options = try TimeOptions(arguments: Array(arguments.dropFirst()))
+            } catch {
+                fail("covane time: \(error)\n\(TimeOptions.usage)", status: 64)
+            }
+            do {
+                exit(try runTime(options: options))
+            } catch {
+                fail("covane time: \(message(for: error))", status: 1)
+            }
+        }
+
         if arguments.first == RecordOptions.commandWord {
             record(arguments: Array(arguments.dropFirst()))
         }

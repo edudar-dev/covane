@@ -1,14 +1,24 @@
 import Foundation
 
 /// Runner-measured elapsed intervals, independent of the case timers in JUnit XML.
-public struct TestTiming: Sendable, Equatable {
-    public struct Group: Sendable, Equatable, Decodable {
+public struct TestTiming: Sendable, Equatable, Encodable {
+    public struct Group: Sendable, Equatable, Codable {
         public let label: String?
         public let elapsedSeconds: Double
     }
 
     public let elapsedSeconds: Double?
     public let groups: [Group]
+
+    /// Records one command interval, optionally covering a named test group as well.
+    /// Throws when the measured seconds are negative or nonfinite.
+    public init(elapsedSeconds: Double, groupLabel: String? = nil) throws {
+        guard elapsedSeconds.isFinite && elapsedSeconds >= 0 else {
+            throw TestTimingError.invalidDuration
+        }
+        self.elapsedSeconds = elapsedSeconds
+        groups = groupLabel.map { [Group(label: $0, elapsedSeconds: elapsedSeconds)] } ?? []
+    }
 
     /// Reads timing JSON. Throws for malformed JSON, invalid durations or duplicate labels.
     public init(json: Data) throws {

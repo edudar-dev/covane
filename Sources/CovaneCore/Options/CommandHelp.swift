@@ -20,6 +20,9 @@ public enum CommandHelp {
 
     private static let commands = [
         Command(
+            word: TimeOptions.commandWord, summary: "Run a command and write measured test timing",
+            usage: TimeOptions.usage),
+        Command(
             word: HistoryOptions.commandWord, summary: "Write the page that lists published runs",
             usage: HistoryOptions.usage),
         Command(
