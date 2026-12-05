@@ -65,10 +65,7 @@ jobs:
         run: swift build -c release --product covane
 
       - name: Build tests
-        run: |
-          mkdir -p build/results
-          printf '{}\n' > build/results/timing.json
-          swift build --build-tests --enable-code-coverage
+        run: swift build --build-tests --enable-code-coverage
 
       - name: Tests
         id: tests
@@ -175,10 +172,6 @@ jobs:
           TESTS_OUTCOME: ${{ needs.test-macos-27.outputs.tests || 'skipped' }}
           REPORT_OUTCOME: ${{ needs.test-macos-27.outputs.report || 'skipped' }}
         run: |
-          mkdir -p build/results
-          if [ ! -f build/results/timing.json ]; then
-            printf '{}\n' > build/results/timing.json
-          fi
           .build/release/covane publish --site build/site --pages-branch gh-pages \
             --title "Covane" --tests-outcome "$TESTS_OUTCOME" --report-outcome "$REPORT_OUTCOME" \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \

@@ -291,8 +291,9 @@ The All groups card uses `elapsedSeconds`; each named card uses its matching gro
 measurement. Both fields are optional. Omit or set `label` to null for unlabelled JUnit
 inputs. Supply a whole-run interval separately when groups overlap or run sequentially.
 Covane shows **Elapsed test time** and compares it only with measured baselines. The
-interval includes runner startup and shutdown. Individual JUnit timers can include wait
-time and overlap, so they cannot supply aggregate runtime.
+interval includes runner startup and shutdown. A missing timing file is noted and leaves
+runtime unavailable, including when tests never started. Individual JUnit timers can
+include wait time and overlap, so they cannot supply aggregate runtime.
 
 For a Rust CLI using `cargo-llvm-cov` and `cargo-nextest` (with `[profile.ci.junit]` in
 `.config/nextest.toml`), export coverage and JUnit XML in one run, then pass

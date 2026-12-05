@@ -5,7 +5,8 @@ import Testing
 @testable import CovaneCLI
 
 @Suite struct PublisherTests {
-    @Test func publisherPublishesSiteAndUnavailableRunToPagesBranch() throws {
+    @Test(arguments: [Double?(5), nil])
+    func publisherPublishesSiteAndUnavailableRunToPagesBranch(elapsed: Double?) throws {
         let tempRoot = FileManager.default.temporaryDirectory
             .appendingPathComponent("covane-publisher-test-\(UUID().uuidString)")
         let originURL = tempRoot.appendingPathComponent("origin.git")
@@ -44,7 +45,9 @@ import Testing
         #expect(message == "Published 1111111 on gh-pages")
 
         let timingURL = tempRoot.appendingPathComponent("timing.json")
-        try Data(#"{"elapsedSeconds":5}"#.utf8).write(to: timingURL)
+        if let elapsed {
+            try Data("{\"elapsedSeconds\":\(elapsed)}".utf8).write(to: timingURL)
+        }
         let unavailableOptions = try PublishOptions(arguments: [
             "--site", siteURL.path,
             "--pages-branch", "gh-pages",
@@ -61,7 +64,7 @@ import Testing
 
         try repoGit.run(["fetch", "--quiet", "origin", "refs/heads/gh-pages"])
         let measuredJSON = try repoGit.run(["show", "FETCH_HEAD:tests/2222222/totals.json"])
-        #expect(try RunTotals(json: Data(measuredJSON.utf8)).elapsedTestSeconds == 5)
+        #expect(try RunTotals(json: Data(measuredJSON.utf8)).elapsedTestSeconds == elapsed)
         let history = try repoGit.run(["show", "FETCH_HEAD:tests/index.html"])
         #expect(history.contains("1111111"))
         #expect(history.contains("2222222"))

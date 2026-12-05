@@ -104,8 +104,15 @@ func readTestResults(_ files: [JUnitInput]) throws -> TestResults {
         })
 }
 
-/// Reads an explicitly supplied timing file; I/O and validation failures stop the report.
+/// Missing timing is noted and omitted; other I/O and validation failures stop the report.
 func readTestTiming(_ path: String?) throws -> TestTiming? {
     guard let path else { return nil }
-    return try TestTiming(json: Data(contentsOf: URL(fileURLWithPath: path)))
+    let json: Data
+    do {
+        json = try Data(contentsOf: URL(fileURLWithPath: path))
+    } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
+        note("test timing is unavailable: no file at \(path)")
+        return nil
+    }
+    return try TestTiming(json: json)
 }

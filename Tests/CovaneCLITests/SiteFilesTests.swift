@@ -5,6 +5,22 @@ import Testing
 @testable import CovaneCore
 
 @Suite struct SiteFilesTests {
+    @Test func missingTimingFileLeavesMeasurementsUnavailable() throws {
+        let missing = FileManager.default.temporaryDirectory
+            .appendingPathComponent("covane-missing-timing-\(UUID().uuidString)/timing.json")
+        #expect(try readTestTiming(missing.path) == nil)
+    }
+
+    @Test func malformedTimingFileStillFails() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("covane-invalid-timing-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let timing = root.appendingPathComponent("timing.json")
+        try Data("broken JSON".utf8).write(to: timing)
+        #expect(throws: (any Error).self) { try readTestTiming(timing.path) }
+    }
+
     @Test func writeCreatesNestedFoldersAndOverwritesExistingFiles() throws {
         let tempRoot = FileManager.default.temporaryDirectory
             .appendingPathComponent("covane-sitefiles-write-\(UUID().uuidString)")

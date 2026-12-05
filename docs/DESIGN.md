@@ -359,7 +359,7 @@ look below.
   `swift test --skip-build --enable-code-coverage` with `covane time`. The built-in
   command records the interval for both the `unit` group and the whole test run in
   `build/results/timing.json` (D10), preserving the test command's exit status.
-  If tests never start, an empty timing object leaves the duration absent.
+  If tests never start, missing timing leaves the duration absent.
 - The `publish` job runs on `macos-15` (Covane is a macOS binary) and builds `covane`
   from its own checkout rather than passing the test job's binary on, which would lose
   the executable bit and tie the jobs together. Its checkout keeps the token, which
@@ -440,7 +440,8 @@ look below.
   Missing or null labels match unlabelled inputs. Durations must be finite and
   nonnegative, with unique group labels. Complete reports reject unknown groups.
   Unavailable reports retain measurements only for groups with available JUnit files.
-  A supplied file that cannot be read or decoded stops report generation.
+  A missing timing file is noted on stderr and leaves duration absent. Other read
+  failures and malformed timing stop report generation.
 - Mutually exclusive group chips, a separate labelled failed-only checkbox and case/suite
   search progressively enhance the static results with a small inline script; without
   scripts every group remains readable.
