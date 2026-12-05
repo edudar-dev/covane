@@ -351,10 +351,15 @@ look below.
   The report folder is uploaded as the `test-report` artifact, which the `publish` job
   downloads; an absent artifact is tolerated, because `covane publish` doesn't read the
   site when an outcome says it failed. A separate `test-results` artifact carries JUnit
-  XML even when tests or reporting fail. The publish job passes its folder as `--junit
+  XML and measured elapsed timing even when tests or reporting fail. The publish job passes its folder as `--junit
   unit=<folder>` (D10) and the Actions run URL as `--run-url`, so no-data runs retain
   available results and link back to CI. The folder holds only test XML, from XCTest and
   Swift Testing alike under the `unit` label; labels describe test sets, not frameworks.
+- The reporting job builds test binaries with coverage before timing
+  `swift test --skip-build --enable-code-coverage` with a monotonic clock. It records
+  the start-to-finish interval for both the `unit` group and the whole test run in
+  `build/results/timing.json` (D10), preserving the test command's exit status.
+  If tests never start, an empty timing object leaves the duration absent.
 - The `publish` job runs on `macos-15` (Covane is a macOS binary) and builds `covane`
   from its own checkout rather than passing the test job's binary on, which would lose
   the executable bit and tie the jobs together. Its checkout keeps the token, which

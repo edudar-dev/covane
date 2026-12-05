@@ -64,12 +64,35 @@ jobs:
         id: build
         run: swift build -c release --product covane
 
-      - name: Tests
-        id: tests
-        # Also records coverage and JUnit XML for the test report.
+      - name: Build tests
         run: |
           mkdir -p build/results
-          swift test --enable-code-coverage --xunit-output build/results/tests.xml
+          printf '{}\n' > build/results/timing.json
+          swift build --build-tests --enable-code-coverage
+
+      - name: Tests
+        id: tests
+        # Measure the prebuilt runner once, including concurrent tests.
+        run: |
+          python3 - <<'PYTHON'
+          import json
+          import subprocess
+          import sys
+          import time
+          from pathlib import Path
+
+          started = time.monotonic()
+          result = subprocess.run([
+              "swift", "test", "--skip-build", "--enable-code-coverage",
+              "--xunit-output", "build/results/tests.xml",
+          ])
+          elapsed = time.monotonic() - started
+          Path("build/results/timing.json").write_text(json.dumps({
+              "elapsedSeconds": elapsed,
+              "groups": [{"label": "unit", "elapsedSeconds": elapsed}],
+          }))
+          sys.exit(result.returncode if result.returncode >= 0 else 128 - result.returncode)
+          PYTHON
 
       - name: Test report
         id: report
@@ -77,7 +100,8 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           .build/release/covane --output build/site --junit unit=build/results \
-            --title "Covane" --pages-branch gh-pages --summary "$GITHUB_STEP_SUMMARY"
+            --title "Covane" --pages-branch gh-pages --summary "$GITHUB_STEP_SUMMARY" \
+            --test-timing build/results/timing.json
 
       - name: Upload test report
         # Also feeds the publish job. Absent when the report never started.
@@ -93,7 +117,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: test-results
-          path: build/results/*.xml
+          path: build/results/
           if-no-files-found: ignore
 
       - name: Build for x86_64
@@ -168,7 +192,11 @@ jobs:
           TESTS_OUTCOME: ${{ needs.test-macos-27.outputs.tests || 'skipped' }}
           REPORT_OUTCOME: ${{ needs.test-macos-27.outputs.report || 'skipped' }}
         run: |
+          mkdir -p build/results
+          if [ ! -f build/results/timing.json ]; then
+            printf '{}\n' > build/results/timing.json
+          fi
           .build/release/covane publish --site build/site --pages-branch gh-pages \
             --title "Covane" --tests-outcome "$TESTS_OUTCOME" --report-outcome "$REPORT_OUTCOME" \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
-            --junit unit=build/results
+            --junit unit=build/results --test-timing build/results/timing.json
