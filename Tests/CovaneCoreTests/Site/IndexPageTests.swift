@@ -386,6 +386,24 @@ extension Site {
             #expect(!modulesSection.contains(#"<details class="module" data-name="metadata.rs""#))
         }
 
+        @Test func initialFileTableOrdersFoldersBeforeFilesAtEachLevel() {
+            let paths = [
+                "Z.swift", "Z/Z.swift", "Z/A.swift", "A.swift", "A/Z.swift", "A/A.swift",
+                "A/Z/Leaf.swift", "A/B/Leaf.swift",
+            ]
+            let files = paths.map {
+                FileTotals(relativePath: $0, lines: LineSummary(count: 1, covered: 1))
+            }
+            let html = IndexPage(title: "Coverage", files: files, tests: nil, commit: nil).html
+            let names = html.matches(of: /data-name="([^"]+)"/).map { String($0.1) }
+
+            #expect(
+                names == [
+                    "A", "B", "Leaf.swift", "Z", "Leaf.swift", "A.swift", "Z.swift",
+                    "Z", "A.swift", "Z.swift", "A.swift", "Z.swift",
+                ])
+        }
+
         @Test func nestedDirectoriesRenderAsExpandableSubmodulesInsteadOfFlattenedPaths() {
             let files = [
                 FileTotals(
@@ -517,6 +535,69 @@ extension Site {
         }
 
         #if canImport(JavaScriptCore)
+            @Test(arguments: [true, false])
+            func indexSortFilterKeepsFoldersFirstInEitherNameDirection(ascending: Bool) throws {
+                let context = try makeIndexSortFilterContext(
+                    addingRows: #"""
+                        list.append(makeElement('details', ['module'], { name: 'Z' }, {}));
+                        for (const container of [list, moduleA]) {
+                          for (const name of ['A.swift', 'Z.swift']) {
+                            container.append(makeElement('a', ['row', 'file'], { name }, {}));
+                          }
+                        }
+                        for (const name of ['B', 'Y']) {
+                          moduleB.append(makeElement('details', ['module'], { name }, {}));
+                        }
+                        """#)
+                if !ascending { context.evaluateScript("nameButton.dispatch('click');") }
+
+                let rootNames =
+                    context.evaluateScript("list.children.map(c => c.dataset.name)")
+                    .toArray() as? [String]
+                let aNames =
+                    context.evaluateScript(
+                        "moduleA.children.filter(c => !c.matches('summary')).map(c => c.dataset.name)"
+                    ).toArray() as? [String]
+                let bNames =
+                    context.evaluateScript(
+                        "moduleB.children.filter(c => !c.matches('summary')).map(c => c.dataset.name)"
+                    ).toArray() as? [String]
+
+                #expect(
+                    rootNames
+                        == (ascending
+                            ? ["A", "Z", "A.swift", "Z.swift"] : ["Z", "A", "Z.swift", "A.swift"]))
+                #expect(
+                    aNames
+                        == (ascending
+                            ? ["B", "C", "A.swift", "Z.swift"] : ["C", "B", "Z.swift", "A.swift"]))
+                #expect(
+                    bNames
+                        == (ascending
+                            ? ["B", "Y", "A.swift", "Z.swift"] : ["Y", "B", "Z.swift", "A.swift"]))
+            }
+
+            @Test(arguments: [true, false])
+            func indexSortFilterMixesFoldersAndFilesWhenSortingCoverage(ascending: Bool) throws {
+                let context = try makeIndexSortFilterContext(
+                    addingRows: #"""
+                        moduleA.append(makeElement('a', ['row', 'file'], { name: 'Low.swift', percent: '0' }, {}));
+                        moduleA.append(makeElement('a', ['row', 'file'], { name: 'High.swift', percent: '100' }, {}));
+                        """#)
+                context.evaluateScript("percentButton.dispatch('click');")
+                if !ascending { context.evaluateScript("percentButton.dispatch('click');") }
+
+                let names =
+                    context.evaluateScript(
+                        "moduleA.children.filter(c => !c.matches('summary')).map(c => c.dataset.name)"
+                    ).toArray() as? [String]
+                #expect(
+                    names
+                        == (ascending
+                            ? ["Low.swift", "C", "B", "High.swift"]
+                            : ["High.swift", "B", "C", "Low.swift"]))
+            }
+
             @Test func indexSortFilterSortsNestedSiblingsAtEachLevel() throws {
                 let context = try makeIndexSortFilterContext()
                 context.evaluateScript("percentButton.dispatch('click');")
@@ -566,7 +647,7 @@ extension Site {
                 #expect(context.evaluateScript("moduleC.hidden").toBool() == false)
             }
 
-            private func makeIndexSortFilterContext() throws -> JSContext {
+            private func makeIndexSortFilterContext(addingRows: String = "") throws -> JSContext {
                 let context = try #require(JSContext())
                 var scriptError: String?
                 context.exceptionHandler = { _, value in
@@ -626,6 +707,7 @@ extension Site {
                     }
 
                     const root = makeElement('div', [], {}, {});
+                    const nameButton = root.append(makeElement('button', [], { sort: 'name', first: 'ascending' }, {}));
                     const percentButton = root.append(makeElement('button', [], { sort: 'percent', first: 'ascending' }, {}));
                     const filterInput = root.append(makeElement('input', [], {}, { id: 'filter' }));
                     const list = root.append(makeElement('div', ['modules'], {}, {}));
@@ -647,6 +729,7 @@ extension Site {
                     };
                     """#
                 context.evaluateScript(harness)
+                context.evaluateScript(addingRows)
                 context.evaluateScript(EmbeddedWebAssets.Scripts.indexSortFilter)
                 if let scriptError {
                     Issue.record("JS setup error: \(scriptError)")

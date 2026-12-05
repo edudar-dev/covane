@@ -278,7 +278,7 @@ public struct IndexPage: Sendable {
                     conditions: CoverageCount(addingPresent: subFiles.map(\.conditions))))
         }
 
-        return (folderNodes + directFiles).sorted { $0.name < $1.name }
+        return folderNodes.sorted { $0.name < $1.name } + directFiles.sorted { $0.name < $1.name }
     }
 
     private func renderNodes(_ nodes: [TreeNode], depth: Int) -> String {
