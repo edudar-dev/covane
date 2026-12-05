@@ -1,2 +1,9 @@
-<div class="site-heading"><h1 class="site-title">{{title}}</h1>{{#run}}<span class="run">{{.}}</span>{{/run}}</div>
-<nav class="tabs" aria-label="Report">{{#tabs}}<a href="{{href}}"{{#isCurrent}} aria-current="page"{{/isCurrent}}>{{label}}</a>{{/tabs}}</nav>
+<div class="site-heading">
+  <h1 class="site-title">{{title}}</h1>
+  {{#run}}
+    <span class="run">{{.}}</span>
+  {{/run}}
+</div>
+<nav class="tabs" aria-label="Report">
+  {{#tabs}}<a href="{{href}}"{{#isCurrent}} aria-current="page"{{/isCurrent}}>{{label}}</a>{{/tabs}}
+</nav>
