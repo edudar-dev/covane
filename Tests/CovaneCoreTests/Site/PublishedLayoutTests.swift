@@ -90,15 +90,14 @@ extension Site {
             #expect(UnavailableReason.forOutcomes(tests: .success, report: .success) == nil)
         }
 
-        @Test func failedTestsGiveTheTestsFailedReason() {
-            #expect(
-                UnavailableReason.forOutcomes(tests: .failure, report: .success)
-                    == "The package tests failed")
+        @Test func noReasonWhenTestsFailedAndReportSucceeded() {
+            #expect(UnavailableReason.forOutcomes(tests: .failure, report: .success) == nil)
         }
 
-        @Test func failedTestsOutrankAFailedReport() {
+        @Test(arguments: [ActionOutcome.failure, .skipped, .cancelled])
+        func failedTestsWithoutAReportGiveTheTestsFailedReason(report: ActionOutcome) {
             #expect(
-                UnavailableReason.forOutcomes(tests: .failure, report: .skipped)
+                UnavailableReason.forOutcomes(tests: .failure, report: report)
                     == "The package tests failed")
         }
 

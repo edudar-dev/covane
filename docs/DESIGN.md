@@ -339,7 +339,8 @@ look below.
 - Pushes to `main` publish; pull requests never do, so forks need no write access. The
   `publish` job alone has `contents: write`, and its runs are serialized (concurrency
   group `gh-pages`, never cancelled). It runs even when the tests failed, since then the
-  unavailable page is what the commit gets. Rejected: `actions/deploy-pages`, which
+  built report (or the unavailable page if no report was built) is what the commit gets.
+  Rejected: `actions/deploy-pages`, which
   replaces the whole site on every run (plan decision 2).
 - The macOS 27 and macOS 15 tests are two jobs, not a matrix: the macOS 27 job exposes
   its `tests` and `report` step outcomes as job outputs, and with a matrix the leg that
@@ -367,11 +368,13 @@ look below.
   read it), so they get deltas against `main`. With no branch or no such run, the report
   has no deltas; a published file `covane` refuses (another `formatVersion`) is skipped
   with a note.
-- A run whose tests failed, was skipped or whose report couldn't be built publishes the
-  unavailable page (D8) with the reason "The package tests failed", "The package tests
-  did not run" or "The coverage report could not be built"; the job stays red. The
-  reason names what failed and nothing about the runner. `covane publish` chooses the
-  page from the step outcomes, so a lint failure that skips the tests also publishes
+- A run whose tests failed still publishes its built report when the report step
+  succeeded, so test failure details and available coverage remain visible. When tests
+  failed without a built report, were skipped, or the report couldn't be built, it
+  publishes the unavailable page (D8) with the reason "The package tests failed", "The
+  package tests did not run" or "The coverage report could not be built"; the job stays
+  red. The reason names what failed and nothing about the runner. `covane publish` chooses
+  the page from the step outcomes, so a lint failure that skips the tests also publishes
   "did not run". A job that produced no outputs counts as skipped.
 - `covane publish` decides in `CovaneCore` (the run folder from the commit, which runs to
   prune, the unavailable reason from the step outcomes, the root redirect); the command

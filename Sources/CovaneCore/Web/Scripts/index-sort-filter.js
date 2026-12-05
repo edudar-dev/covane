@@ -1,6 +1,5 @@
 (() => {
   const list = document.querySelector(".modules");
-  const items = [...list.children];
   const buttons = [...document.querySelectorAll("button[data-sort]")];
   const filter = document.getElementById("filter");
   document.querySelectorAll("[data-needs-script]").forEach(element => element.hidden = false);
@@ -13,13 +12,17 @@
     if (Number.isNaN(x) || Number.isNaN(y)) return Number.isNaN(x) - Number.isNaN(y);
     return (x < y ? -1 : x > y ? 1 : 0) * (ascending ? 1 : -1);
   };
-  const sort = () => {
-    for (const item of items.sort(order)) {
-      if (item.matches("details.module")) {
-        item.append(...[...item.querySelectorAll("a.file")].sort(order));
+  const sortContainer = container => {
+    const children = [...container.children].filter(child => !child.matches("summary"));
+    for (const child of children.sort(order)) {
+      if (child.matches("details.module")) {
+        sortContainer(child);
       }
-      list.append(item);
+      container.append(child);
     }
+  };
+  const sort = () => {
+    sortContainer(list);
     for (const button of buttons) {
       button.dataset.direction = button.dataset.sort === key ? (ascending ? "ascending" : "descending") : "";
     }
@@ -31,23 +34,27 @@
       sort();
     });
   }
-  filter.addEventListener("input", () => {
-    const query = filter.value.trim().toLowerCase();
-    for (const item of items) {
-      if (item.matches("details.module")) {
-        let hasMatch = false;
-        for (const file of item.querySelectorAll("a.file")) {
-          const path = (item.dataset.name + "/" + file.dataset.name).toLowerCase();
-          file.hidden = query !== "" && !path.includes(query);
-          hasMatch = hasMatch || !file.hidden;
-        }
-        item.hidden = !hasMatch;
-        item.open = query !== "" && hasMatch;
+  const filterContainer = (container, prefix, query) => {
+    let hasMatch = false;
+    for (const child of container.children) {
+      if (child.matches("summary")) continue;
+      const name = child.dataset.name;
+      const path = prefix ? prefix + "/" + name : name;
+      if (child.matches("details.module")) {
+        const childMatches = filterContainer(child, path, query);
+        child.hidden = !childMatches;
+        child.open = query !== "" && childMatches;
+        hasMatch = hasMatch || childMatches;
       } else {
-        const path = item.dataset.name.toLowerCase();
-        item.hidden = query !== "" && !path.includes(query);
+        child.hidden = query !== "" && !path.toLowerCase().includes(query);
+        hasMatch = hasMatch || !child.hidden;
       }
     }
+    return hasMatch;
+  };
+  filter.addEventListener("input", () => {
+    const query = filter.value.trim().toLowerCase();
+    filterContainer(list, "", query);
   });
   const compact = document.getElementById("compact");
   if (compact) {

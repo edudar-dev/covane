@@ -4,7 +4,8 @@ import Foundation
 public struct IndexPage: Sendable {
     public static let sitePath = "index.html"
     private let title: String
-    private let modules: [ModuleTotals]
+    private let files: [FileTotals]
+    private let nodes: [TreeNode]
     private let tests: TestRun?
     private let run: ReportHeader
     private let comparison: BaselineComparison?
@@ -30,7 +31,8 @@ public struct IndexPage: Sendable {
         self.trend = trend
         self.comparison = baseline.map(BaselineComparison.init)
         self.title = title
-        self.modules = ModuleTotals.grouping(files)
+        self.files = files
+        self.nodes = Self.buildTree(files)
         self.hasRegions = files.contains { $0.regions != nil }
         self.hasBranches = files.contains { $0.branches != nil }
         self.hasConditions = files.contains { $0.conditions != nil }
@@ -55,7 +57,7 @@ public struct IndexPage: Sendable {
                 "hasConditions": .bool(hasConditions),
                 "hasOtherMetrics": .bool(hasOtherMetrics),
                 "hasBaseline": .bool(comparison != nil),
-                "modules": .array(modules.map(moduleValue)),
+                "nodesHtml": .string(renderNodes(nodes, depth: 0)),
             ]
         )
     }
@@ -80,8 +82,7 @@ public struct IndexPage: Sendable {
     /// Lines alone fill one row of cards. With regions, the two coverage cards share
     /// the first row and their missed counts the second, so neither metric leads.
     private var cardRowValues: [TemplateValue] {
-        let total = LineSummary(adding: modules.map(\.lines))
-        let files = modules.flatMap(\.files)
+        let total = LineSummary(adding: files.map(\.lines))
         let lineCard = lineCardValue(total)
         let missedLines = Self.cardValue(
             title: "Missed lines",
@@ -219,32 +220,103 @@ public struct IndexPage: Sendable {
         ])
     }
 
-    private func moduleValue(_ module: ModuleTotals) -> TemplateValue {
-        if module.files.count == 1, let file = module.files.first, file.relativePath == module.name
-        {
-            var fields = fileRowFields(file, displayName: file.relativePath)
-            fields["isTopLevelFile"] = .bool(true)
-            return .object(fields)
+    private enum TreeNode {
+        case folder(FolderNode)
+        case file(name: String, file: FileTotals)
+
+        var name: String {
+            switch self {
+            case .folder(let folder): folder.name
+            case .file(let name, _): name
+            }
         }
-        let fileValues = module.files.map { file in
-            let prefix = module.name + "/"
-            let fileName =
-                file.relativePath.hasPrefix(prefix)
-                ? String(file.relativePath.dropFirst(prefix.count))
-                : file.relativePath
-            return TemplateValue.object(fileRowFields(file, displayName: fileName))
+    }
+
+    private struct FolderNode {
+        let name: String
+        let path: String
+        let children: [TreeNode]
+        let lines: LineSummary
+        let regions: CoverageCount?
+        let branches: CoverageCount?
+        let conditions: CoverageCount?
+    }
+
+    private static func buildTree(_ files: [FileTotals]) -> [TreeNode] {
+        let entries = files.map { file in
+            (parts: file.relativePath.split(separator: "/").map(String.init), file: file)
         }
-        let values = RowValues(
-            name: module.name, lines: module.lines,
-            change: comparison?.change(ofModule: module.name, now: module.lines),
-            regions: module.regions,
-            regionChange: module.regions.flatMap { now in
-                comparison?.regionChange(ofModule: module.name, now: now)
-            },
-            branches: module.branches, conditions: module.conditions)
-        var fields = rowFields(values)
-        fields["isTopLevelFile"] = .bool(false)
-        fields["files"] = .array(fileValues)
+        return buildNodes(entries, prefix: "")
+    }
+
+    private static func buildNodes(
+        _ entries: [(parts: [String], file: FileTotals)], prefix: String
+    ) -> [TreeNode] {
+        var directFiles: [TreeNode] = []
+        var groupedFolders: [String: [(parts: [String], file: FileTotals)]] = [:]
+
+        for entry in entries {
+            guard let head = entry.parts.first else { continue }
+            if entry.parts.count == 1 {
+                directFiles.append(.file(name: head, file: entry.file))
+            } else {
+                groupedFolders[head, default: []].append(
+                    (parts: Array(entry.parts.dropFirst()), file: entry.file))
+            }
+        }
+
+        let folderNodes: [TreeNode] = groupedFolders.map { name, subEntries in
+            let path = prefix.isEmpty ? name : "\(prefix)/\(name)"
+            let children = buildNodes(subEntries, prefix: path)
+            let subFiles = subEntries.map(\.file)
+            return .folder(
+                FolderNode(
+                    name: name, path: path, children: children,
+                    lines: LineSummary(adding: subFiles.map(\.lines)),
+                    regions: CoverageCount(addingPresent: subFiles.map(\.regions)),
+                    branches: CoverageCount(addingPresent: subFiles.map(\.branches)),
+                    conditions: CoverageCount(addingPresent: subFiles.map(\.conditions))))
+        }
+
+        return (folderNodes + directFiles).sorted { $0.name < $1.name }
+    }
+
+    private func renderNodes(_ nodes: [TreeNode], depth: Int) -> String {
+        let nodeValues = nodes.map { nodeValue($0, depth: depth) }
+        return TemplateRenderer.embedded.renderEmbedded(
+            "partials/index-node",
+            with: .object([
+                "nodes": .array(nodeValues),
+                "hasRegions": .bool(hasRegions),
+                "hasBranches": .bool(hasBranches),
+                "hasConditions": .bool(hasConditions),
+                "hasBaseline": .bool(comparison != nil),
+                "hasOtherMetrics": .bool(hasOtherMetrics),
+            ]))
+    }
+
+    private func nodeValue(_ node: TreeNode, depth: Int) -> TemplateValue {
+        var fields: [String: TemplateValue]
+        switch node {
+        case .file(let name, let file):
+            fields = fileRowFields(file, displayName: name)
+            fields["isFolder"] = .bool(false)
+        case .folder(let folder):
+            let values = RowValues(
+                name: folder.name, lines: folder.lines,
+                change: comparison?.change(ofFolder: folder.path, now: folder.lines),
+                regions: folder.regions,
+                regionChange: folder.regions.flatMap { now in
+                    comparison?.regionChange(ofFolder: folder.path, now: now)
+                },
+                branches: folder.branches, conditions: folder.conditions)
+            fields = rowFields(values)
+            fields["isFolder"] = .bool(true)
+            fields["childrenHtml"] = .string(renderNodes(folder.children, depth: depth + 1))
+        }
+        if depth > 0 {
+            fields["depth"] = .string("\(depth)")
+        }
         return .object(fields)
     }
 

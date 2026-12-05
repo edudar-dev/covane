@@ -113,3 +113,41 @@ extension Coverage {
 
     }
 }
+
+@Test func aNestedFolderIsComparedByItsCombinedFiles() {
+    let nested = BaselineComparison(
+        baseline: baselineRun([
+            FileTotals(
+                relativePath: "Kit/Sub/A.swift", lines: LineSummary(count: 10, covered: 5)),
+            FileTotals(
+                relativePath: "Kit/Sub/B.swift", lines: LineSummary(count: 10, covered: 9)),
+            FileTotals(
+                relativePath: "Kit/Other/C.swift", lines: LineSummary(count: 10, covered: 1)),
+        ]))
+
+    let change = nested.change(ofFolder: "Kit/Sub", now: LineSummary(count: 20, covered: 17))
+    #expect(change == .points(17 * 100 / 20.0 - 70))
+}
+
+@Test func aNestedFolderMissingFromTheBaselineIsNew() {
+    #expect(
+        comparison.change(ofFolder: "App/Fresh", now: LineSummary(count: 4, covered: 4)) == .new)
+}
+
+@Test func aNestedFolderRegionChangeCombinesItsFilesRegions() {
+    let nested = BaselineComparison(
+        baseline: baselineRun([
+            FileTotals(
+                relativePath: "Kit/Sub/A.swift", lines: LineSummary(count: 10, covered: 5),
+                regions: CoverageCount(total: 4, covered: 2)),
+            FileTotals(
+                relativePath: "Kit/Sub/B.swift", lines: LineSummary(count: 10, covered: 5),
+                regions: CoverageCount(total: 4, covered: 4)),
+        ]))
+
+    let change = nested.regionChange(ofFolder: "Kit/Sub", now: CoverageCount(total: 8, covered: 7))
+    #expect(change == .points(87.5 - 75.0))
+    #expect(
+        nested.regionChange(ofFolder: "Kit/Absent", now: CoverageCount(total: 4, covered: 4))
+            == .new)
+}

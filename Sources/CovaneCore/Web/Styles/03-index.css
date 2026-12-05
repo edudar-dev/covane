@@ -42,7 +42,7 @@
   padding: 6px 16px; font-variant-numeric: tabular-nums;
 }
 .row > :not(.name):not(.bar) { text-align: right; }
-.row .name { overflow-wrap: anywhere; }
+.row .name { overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; }
 .columns { border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 .columns button {
   padding: 0; font: inherit; color: inherit; background: none; border: 0; cursor: pointer;
@@ -57,30 +57,25 @@
 .has-regions .columns [data-sort="percent"], .has-regions .columns [data-sort="regionPercent"] {
   color: var(--fg); font-weight: 600;
 }
-.module, .modules > .row.file { border-bottom: 1px solid var(--line); }
+.modules > .module, .modules > .row.file { border-bottom: 1px solid var(--line); }
 .module > summary { cursor: pointer; list-style: none; font-weight: 600; }
+.module > summary .name { padding-left: calc(1rem * var(--depth, 0)); }
 .module > summary::-webkit-details-marker, .package > summary::-webkit-details-marker,
 .suite > summary::-webkit-details-marker {
   display: none;
 }
 .module > summary .name::before, .package > summary::before, .suite > summary::before {
-  content: "▸"; display: inline-block; width: 1em; color: var(--muted);
-  transition: transform 0.15s;
+  content: "+"; display: inline-flex; align-items: center; width: 1rem; color: var(--muted);
+  font-family: var(--mono); font-weight: 400; line-height: 1; vertical-align: middle;
 }
 .module[open] > summary .name::before, .package[open] > summary::before,
 .suite[open] > summary::before {
-  transform: rotate(90deg);
+  content: "−";
 }
 .row.file { color: var(--fg); text-decoration: none; font-size: 13px; }
-.row.file .name { padding-left: 1em; font-family: var(--mono); font-size: 12.5px; }
-.modules > .row.file .name { font-weight: 600; }
+.row.file .name { padding-left: calc(1rem + 1rem * var(--depth, 0)); }
 .module > summary:hover, .row.file:hover { background: var(--target); }
 .bar { height: 6px; border-radius: 3px; overflow: hidden; background: var(--line); }
 /* The bar's heading shares its class, to be placed and dropped with the bars. */
 .columns .bar { justify-self: start; height: auto; overflow: visible; background: none; }
 .fill { display: block; height: 100%; }
-@media (prefers-reduced-motion: reduce) {
-  .module > summary .name::before, .package > summary::before, .suite > summary::before {
-    transition: none;
-  }
-}
