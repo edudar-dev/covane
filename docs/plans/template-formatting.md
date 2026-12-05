@@ -1,7 +1,7 @@
 # Mustache template formatting
 
-Status: approved. Step 1 committed. Step 2 verified, pending commit.
-Steps 3–4 pending.
+Status: approved. Steps 1–2 committed. Step 3 verified, pending commit.
+Step 4 pending.
 
 ## Context and behavior
 
@@ -62,3 +62,9 @@ blocked checks in the pull request.
   retain their exact whitespace assertions.
 - The full suite passed after the assertion updates; strict lint and Intel build
   are checked before committing.
+
+## Step 3 verification status
+
+- The 67 focused history and chart baseline tests passed.
+- Full tests, strict lint and the Intel build passed after formatting. Three
+  structural history assertions needed the approved layout whitespace tolerance.

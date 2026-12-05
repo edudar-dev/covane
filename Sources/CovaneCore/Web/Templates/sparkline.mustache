@@ -1,1 +1,21 @@
-<svg class="coverage-trend" viewBox="0 0 {{width}} {{height}}" role="img" aria-label="Coverage history"><title>Coverage history</title>{{#bridges}}<polyline class="trend-{{metric}} trend-gap" points="{{.}}"/>{{/bridges}}{{#lines}}<polyline class="trend-{{metric}}" points="{{.}}"/>{{/lines}}{{#loneDots}}<circle class="trend-{{metric}}" cx="{{x}}" cy="{{y}}" r="{{pointRadius}}"/>{{/loneDots}}{{#missingDots}}<circle class="trend-unavailable" cx="{{x}}" cy="{{y}}" r="{{unavailableRadius}}"><title>{{label}} · No coverage data</title></circle>{{/missingDots}}</svg>
+<svg
+  class="coverage-trend"
+  viewBox="0 0 {{width}} {{height}}"
+  role="img"
+  aria-label="Coverage history">
+  <title>Coverage history</title>
+  {{#bridges}}
+    <polyline class="trend-{{metric}} trend-gap" points="{{.}}"/>
+  {{/bridges}}
+  {{#lines}}
+    <polyline class="trend-{{metric}}" points="{{.}}"/>
+  {{/lines}}
+  {{#loneDots}}
+    <circle class="trend-{{metric}}" cx="{{x}}" cy="{{y}}" r="{{pointRadius}}"/>
+  {{/loneDots}}
+  {{#missingDots}}
+    <circle class="trend-unavailable" cx="{{x}}" cy="{{y}}" r="{{unavailableRadius}}">
+      <title>{{label}} · No coverage data</title>
+    </circle>
+  {{/missingDots}}
+</svg>
