@@ -82,11 +82,8 @@ blocked checks in the pull request.
   including coverage filtering, history charts, source indentation, failure details
   and unavailable reports. The light preview disabled the dark media query only in a
   temporary copy of the generated stylesheet.
-- Review captures: [coverage](template-formatting/coverage-dark-desktop.jpg),
-  [phone history](template-formatting/history-light-phone.jpg),
-  [phone source](template-formatting/source-light-phone.jpg), and failure output
-  [before](template-formatting/failures-before-dark-desktop.jpg) and
-  [after](template-formatting/failures-dark-desktop.jpg).
+- Verification captures and logs belong on PR #23 as attachments or linked artifacts,
+  outside Git.
 - Pre-existing issue outside scope: the sample generator still passes the obsolete
   `sourcesRoot` argument. Only a temporary copy was adapted to `sourceRoots` for
   verification; the repository script was left unchanged.
