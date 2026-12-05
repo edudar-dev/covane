@@ -112,7 +112,8 @@ public struct TestsPage: Sendable {
 
     /// Faster is an improvement, so a fall is styled as `up`.
     private static func durationDeltaValue(_ difference: Double) -> TemplateValue {
-        let rounded = (difference * tenthsPerSecond).rounded() / tenthsPerSecond
+        let scaled = difference * tenthsPerSecond
+        let rounded = scaled.isFinite ? scaled.rounded() / tenthsPerSecond : difference
         let style = rounded < 0 ? "up" : rounded > 0 ? "down" : "flat"
         let text = rounded == 0 ? "0.0s" : String(format: "%+.1fs", rounded)
         return .object([
@@ -299,6 +300,9 @@ public struct TestsPage: Sendable {
         }
         if seconds < Double(secondsPerMinute) {
             return String(format: "%.2f s", seconds)
+        }
+        guard seconds.rounded() < Double(Int.max) else {
+            return String(format: "%.3g s", seconds)
         }
         let whole = Int(seconds.rounded())
         if whole < secondsPerHour {

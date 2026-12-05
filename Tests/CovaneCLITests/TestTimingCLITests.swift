@@ -5,7 +5,7 @@ import Testing
 @testable import CovaneCLI
 
 @Suite struct TestTimingCLITests {
-    @Test(arguments: ["report", "unavailable"])
+    @Test(arguments: ["report", "unavailable", "large"])
     func commandRecordsMeasuredTiming(command: String) throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("covane-timing-\(UUID().uuidString)")
@@ -19,7 +19,11 @@ import Testing
         try Data(export.utf8).write(to: root.appendingPathComponent("coverage.json"))
         try Data(#"<testsuite><testcase name="a" time="8000"/></testsuite>"#.utf8)
             .write(to: root.appendingPathComponent("tests.xml"))
-        try Data(#"{"elapsedSeconds":5,"groups":[{"label":"unit","elapsedSeconds":2}]}"#.utf8)
+        let elapsed = command == "large" ? 1e308 : 5.0
+        let timingJSON = """
+            {"elapsedSeconds":\(elapsed),"groups":[{"label":"unit","elapsedSeconds":2}]}
+            """
+        try Data(timingJSON.utf8)
             .write(to: root.appendingPathComponent("timing.json"))
         let output = root.appendingPathComponent("site")
         var arguments = [
@@ -38,13 +42,15 @@ import Testing
             [try #require(findCovaneExecutable()).path] + arguments, name: "covane")
         let totals = try RunTotals(
             json: Data(contentsOf: output.appendingPathComponent("totals.json")))
-        #expect(totals.elapsedTestSeconds == 5)
+        #expect(totals.elapsedTestSeconds == elapsed)
         #expect(totals.testGroups?.first?.elapsedSeconds == 2)
         #expect(totals.testGroups?.first?.seconds == nil)
         let html = try String(
             contentsOf: output.appendingPathComponent("tests.html"), encoding: .utf8)
         #expect(html.contains("Elapsed test time 2.00 s"))
-        #expect(html.contains("Elapsed test time 5.00 s"))
+        #expect(
+            html.contains(
+                command == "large" ? "Elapsed test time 1e+308 s" : "Elapsed test time 5.00 s"))
     }
 
     @Test func publishOptionsAcceptTimingFile() throws {
