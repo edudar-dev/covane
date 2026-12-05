@@ -1,349 +1,681 @@
-import CovaneCore
 import Foundation
 import Testing
 
-private func page(_ cases: [TestResults.TestCase], title: String = "Coverage") -> String {
-    TestsPage(title: title, results: TestResults(cases: cases)).html
-}
+@testable import CovaneCore
 
-private func testCase(
-    _ suite: String, _ name: String, _ outcome: TestResults.Outcome = .passed,
-    seconds: Double? = 0.002
-) -> TestResults.TestCase {
-    TestResults.TestCase(suite: suite, name: name, seconds: seconds, outcome: outcome)
-}
+#if canImport(JavaScriptCore)
+    import JavaScriptCore
+#endif
 
-private let failing = testCase(
-    "PathTests", "rejectsEmpty()", .failed(message: "Expected <a> & b", details: "Path.swift:12"))
+extension Site {
+    @Suite struct TestsPageTests {
+        private func page(_ cases: [TestResults.TestCase], title: String = "Coverage") -> String {
+            TestsPage(title: title, results: TestResults(cases: cases)).html
+        }
 
-@Test func theCardsCountEveryOutcomeWithoutADuplicateHeaderSummary() {
-    let html = page([
-        testCase("PathTests", "joins()"), failing,
-        testCase("FieldTests", "onLinux()", .skipped(message: "")),
-    ])
+        private func testCase(
+            _ suite: String, _ name: String, _ outcome: TestResults.Outcome = .passed,
+            seconds: Double? = 0.002
+        ) -> TestResults.TestCase {
+            TestResults.TestCase(suite: suite, name: name, seconds: seconds, outcome: outcome)
+        }
 
-    #expect(html.contains("1 passed · 1 failed · 1 skipped"))
-    #expect(!html.contains(#"<p class="totals">"#))
-}
+        private var failing: TestResults.TestCase {
+            testCase(
+                "PathTests", "rejectsEmpty()",
+                .failed(message: "Expected <a> & b", details: "Path.swift:12"))
+        }
 
-@Test func aSingleTestShowsItsOutcomeInTheCards() {
-    #expect(page([testCase("PathTests", "joins()")]).contains("1 passed · 0 failed · 0 skipped"))
-}
+        @Test func theCardsCountEveryOutcomeWithoutADuplicateHeaderSummary() {
+            let html = page([
+                testCase("PathTests", "joins()"), failing,
+                testCase("FieldTests", "onLinux()", .skipped(message: "")),
+            ])
 
-@Test func theHeaderShowsBothTabsWithTestsSelected() {
-    let html = page([])
+            #expect(html.contains("1 passed · 1 failed · 1 skipped"))
+            #expect(!html.contains(#"<p class="totals">"#))
+        }
 
-    #expect(html.contains(#"<a href="index.html">Coverage</a>"#))
-    #expect(html.contains(#"<a href="tests.html" aria-current="page">Tests</a>"#))
-}
+        @Test func aSingleTestShowsItsOutcomeInTheCards() {
+            #expect(
+                page([testCase("PathTests", "joins()")]).contains("1 passed · 0 failed · 0 skipped")
+            )
+        }
 
-@Test func failuresComeFirstWithTheirEscapedMessageAndDetails() throws {
-    let html = page([testCase("PathTests", "joins()"), failing])
-    let failures = try #require(html.range(of: #"<section class="failures">"#))
-    let suites = try #require(html.range(of: #"<details class="suite""#))
+        @Test func theHeaderShowsBothTabsWithTestsSelected() {
+            let html = page([])
 
-    #expect(failures.lowerBound < suites.lowerBound)
-    #expect(html.contains("Expected &lt;a&gt; &amp; b"))
-    #expect(html.contains("<pre>Path.swift:12</pre>"))
-}
+            #expect(html.contains(#"<a href="index.html">Coverage</a>"#))
+            #expect(html.contains(#"<a href="tests.html" aria-current="page">Tests</a>"#))
+        }
 
-@Test func eachFailedCaseLinksToItsFailure() {
-    let html = page([testCase("PathTests", "joins()"), failing])
+        @Test func failuresComeFirstWithTheirEscapedMessageAndDetails() throws {
+            let html = page([testCase("PathTests", "joins()"), failing])
+            let failures = try #require(html.range(of: #"<section class="failures">"#))
+            let suites = try #require(html.range(of: #"<details class="suite""#))
 
-    #expect(html.contains(#"<article class="failure" id="failure-1">"#))
-    #expect(html.contains(##"<li class="failed"><a href="#failure-1">rejectsEmpty()</a> "##))
-}
+            #expect(failures.lowerBound < suites.lowerBound)
+            #expect(html.contains("Expected &lt;a&gt; &amp; b"))
+            #expect(html.contains("<pre>Path.swift:12</pre>"))
+        }
 
-@Test func withoutFailuresThereIsNoFailureSection() {
-    #expect(!page([testCase("PathTests", "joins()")]).contains(#"class="failures""#))
-}
+        @Test func eachFailedCaseLinksToItsFailure() {
+            let html = page([testCase("PathTests", "joins()"), failing])
 
-@Test func eachSuiteFoldsOutItsCasesWithOutcomeAndTime() {
-    let html = page([
-        testCase("PathTests", "joins()"), testCase("PathTests", "splits()", seconds: 1.5),
-        testCase("FieldTests", "onLinux()", .skipped(message: "Needs Linux"), seconds: nil),
-    ])
+            #expect(html.contains(#"<article class="failure" id="failure-1">"#))
+            #expect(
+                html.contains(##"<li class="failed"><a href="#failure-1">rejectsEmpty()</a> "##))
+        }
 
-    #expect(html.contains(#"<details class="suite"><summary>PathTests"#))
-    #expect(html.contains(#"<li class="passed">joins() <span class="time">2 ms</span></li>"#))
-    #expect(html.contains(#"<span class="time">1.50 s</span>"#))
-    #expect(
-        html.contains(
-            #"<li class="skipped">onLinux() <span class="reason">Needs Linux</span></li>"#))
-}
+        @Test func withoutFailuresThereIsNoFailureSection() {
+            #expect(!page([testCase("PathTests", "joins()")]).contains(#"class="failures""#))
+        }
 
-@Test func aSuiteWithAFailureStartsOpen() {
-    #expect(page([failing]).contains(#"<details class="suite" open><summary>PathTests"#))
-}
+        @Test func eachSuiteFoldsOutItsCasesWithOutcomeAndTime() {
+            let html = page([
+                testCase("PathTests", "joins()"), testCase("PathTests", "splits()", seconds: 1.5),
+                testCase("FieldTests", "onLinux()", .skipped(message: "Needs Linux"), seconds: nil),
+            ])
 
-@Test func theTitleIsEscaped() {
-    #expect(page([], title: "Kit & Tools").contains("<title>Tests · Kit &amp; Tools</title>"))
-}
+            #expect(html.contains(#"<details class="suite"><summary>PathTests"#))
+            #expect(
+                html.contains(#"<li class="passed">joins() <span class="time">2 ms</span></li>"#))
+            #expect(html.contains(#"<span class="time">1.50 s</span>"#))
+            #expect(
+                html.contains(
+                    #"<li class="skipped">onLinux() <span class="reason">Needs Linux</span></li>"#))
+        }
 
-private func groupedResults() throws -> TestResults {
-    let passed = Data("<testsuite name=\"Shared\"><testcase name=\"passes\"/></testsuite>".utf8)
-    let failed = Data(
-        "<testsuite name=\"Shared\"><testcase name=\"fails\"><failure message=\"broken\"/></testcase></testsuite>"
-            .utf8)
-    return try TestResults(merging: [
-        TestResults(junitXML: passed, label: "unit & fast"),
-        TestResults(junitXML: failed, label: "smoke"),
-    ])
-}
+        @Test func aSuiteWithAFailureStartsOpen() {
+            #expect(page([failing]).contains(#"<details class="suite" open><summary>PathTests"#))
+        }
 
-@Test func groupedTestsShowCardsAndCombinedCounts() throws {
-    let html = TestsPage(title: "Kit", results: try groupedResults()).html
-    #expect(html.contains("<h2>unit &amp; fast</h2>"))
-    #expect(html.contains("<h2>smoke</h2>"))
-    #expect(html.contains("<h2>All groups</h2>"))
-    #expect(html.contains("1 passed · 1 failed · 0 skipped"))
-}
+        @Test func theTitleIsEscaped() {
+            #expect(
+                page([], title: "Kit & Tools").contains("<title>Tests · Kit &amp; Tools</title>"))
+        }
 
-@Test func testFiltersIdentifyGroupsAndFailedCases() throws {
-    let html = TestsPage(title: "Kit", results: try groupedResults()).html
-    #expect(html.contains("type=\"search\""))
-    #expect(html.contains("data-group-filter=\"1\""))
-    #expect(html.contains("Failed only"))
-    #expect(html.contains("data-test-group=\"1\""))
-    #expect(html.contains("data-outcome=\"failed\""))
-}
+        private func groupedResults() throws -> TestResults {
+            let passed = Data(
+                "<testsuite name=\"Shared\"><testcase name=\"passes\"/></testsuite>".utf8)
+            let failed = Data(
+                "<testsuite name=\"Shared\"><testcase name=\"fails\"><failure message=\"broken\"/></testcase></testsuite>"
+                    .utf8)
+            return try TestResults(merging: [
+                TestResults(junitXML: passed, label: "unit & fast"),
+                TestResults(junitXML: failed, label: "smoke"),
+            ])
+        }
 
-@Test func failedOnlyIsALabelledCheckboxSeparateFromGroupChoices() throws {
-    let html = TestsPage(title: "Kit", results: try groupedResults()).html
-    #expect(
-        html.contains(
-            #"<label class="failed-only"><input type="checkbox" id="failed-only"> Failed only</label>"#
-        ))
-    #expect(!html.contains(#"<button type="button" id="failed-only""#))
-}
+        @Test func groupedTestsShowCardsAndCombinedCounts() throws {
+            let html = TestsPage(title: "Kit", results: try groupedResults()).html
+            #expect(html.contains("<h2>unit &amp; fast</h2>"))
+            #expect(html.contains("<h2>smoke</h2>"))
+            #expect(html.contains("<h2>All groups</h2>"))
+            #expect(html.contains("1 passed · 1 failed · 0 skipped"))
+        }
 
-@Test func suitesWithTheSameNameStayInTheirGroups() throws {
-    let html = TestsPage(title: "Kit", results: try groupedResults()).html
-    #expect(html.components(separatedBy: "<summary>Shared").count == 3)
-}
+        @Test func testFiltersIdentifyGroupsAndFailedCases() throws {
+            let html = TestsPage(title: "Kit", results: try groupedResults()).html
+            #expect(html.contains("type=\"search\""))
+            #expect(html.contains("data-group-filter=\"1\""))
+            #expect(html.contains("Failed only"))
+            #expect(html.contains("data-test-group=\"1\""))
+            #expect(html.contains("data-outcome=\"failed\""))
+        }
 
-@Test func summariesIncludeNamedGroupOutcomes() throws {
-    let results = try groupedResults()
-    let groups = results.groups.map { RunTotals.TestGroup(label: $0.label, counts: $0.counts) }
-    let markdown = JobSummary(files: [], tests: results.counts, commit: nil, testGroups: groups)
-        .markdown
-    #expect(markdown.contains("unit & fast: 1 passed, 0 failed, 0 skipped"))
-    #expect(markdown.contains("smoke: 0 passed, 1 failed, 0 skipped"))
-}
+        @Test func failedOnlyIsALabelledCheckboxSeparateFromGroupChoices() throws {
+            let html = TestsPage(title: "Kit", results: try groupedResults()).html
+            #expect(
+                html.contains(
+                    #"<label class="failed-only"><input type="checkbox" id="failed-only"> Failed only</label>"#
+                ))
+            #expect(!html.contains(#"<button type="button" id="failed-only""#))
+        }
 
-@Test func matchingCasesInDifferentGroupsBothContributeToTheTotalCard() throws {
-    let xml = Data("<testsuite><testcase name=\"same\"/></testsuite>".utf8)
-    let results = try TestResults(merging: [
-        TestResults(junitXML: xml, label: "unit"), TestResults(junitXML: xml, label: "smoke"),
-    ])
-    let html = TestsPage(title: "Kit", results: results).html
-    #expect(html.contains("2 passed · 0 failed · 0 skipped"))
-    #expect(results.groups.map(\.counts.total) == [1, 1])
-}
+        @Test func suitesWithTheSameNameStayInTheirGroups() throws {
+            let html = TestsPage(title: "Kit", results: try groupedResults()).html
+            #expect(html.components(separatedBy: "<summary>Shared").count == 3)
+        }
 
-@Test func groupFailureLinksRemainUniqueWithInterleavedInputs() throws {
-    let xml = Data(
-        "<testsuite><testcase name=\"same\"><failure message=\"broken\"/></testcase></testsuite>"
-            .utf8)
-    let results = try TestResults(merging: [
-        TestResults(junitXML: xml, label: "unit"), TestResults(junitXML: xml, label: "smoke"),
-        TestResults(junitXML: xml, label: "unit"),
-    ])
-    let html = TestsPage(title: "Kit", results: results).html
-    for index in results.cases.indices {
-        #expect(html.components(separatedBy: "id=\"failure-\(index)\"").count == 2)
-        #expect(html.components(separatedBy: "href=\"#failure-\(index)\"").count == 2)
+        @Test func summariesIncludeNamedGroupOutcomes() throws {
+            let results = try groupedResults()
+            let groups = results.groups.map {
+                RunTotals.TestGroup(label: $0.label, counts: $0.counts)
+            }
+            let markdown = JobSummary(
+                files: [], tests: results.counts, commit: nil, testGroups: groups
+            )
+            .markdown
+            #expect(markdown.contains("unit & fast: 1 passed, 0 failed, 0 skipped"))
+            #expect(markdown.contains("smoke: 0 passed, 1 failed, 0 skipped"))
+        }
+
+        @Test func matchingCasesInDifferentGroupsBothContributeToTheTotalCard() throws {
+            let xml = Data("<testsuite><testcase name=\"same\"/></testsuite>".utf8)
+            let results = try TestResults(merging: [
+                TestResults(junitXML: xml, label: "unit"),
+                TestResults(junitXML: xml, label: "smoke"),
+            ])
+            let html = TestsPage(title: "Kit", results: results).html
+            #expect(html.contains("2 passed · 0 failed · 0 skipped"))
+            #expect(results.groups.map(\.counts.total) == [1, 1])
+        }
+
+        @Test func groupFailureLinksRemainUniqueWithInterleavedInputs() throws {
+            let xml = Data(
+                "<testsuite><testcase name=\"same\"><failure message=\"broken\"/></testcase></testsuite>"
+                    .utf8)
+            let results = try TestResults(merging: [
+                TestResults(junitXML: xml, label: "unit"),
+                TestResults(junitXML: xml, label: "smoke"),
+                TestResults(junitXML: xml, label: "unit"),
+            ])
+            let html = TestsPage(title: "Kit", results: results).html
+            for index in results.cases.indices {
+                #expect(html.components(separatedBy: "id=\"failure-\(index)\"").count == 2)
+                #expect(html.components(separatedBy: "href=\"#failure-\(index)\"").count == 2)
+            }
+        }
+
+        @Test func emptyResultsShowNoTestResultsMessage() {
+            #expect(page([]).contains("<p>No test results are available for this run.</p>"))
+        }
+
+        @Test func failedCaseWithoutDetailsOmitsPreElement() {
+            let html = page([
+                testCase("PathTests", "fails()", .failed(message: "Boom", details: ""))
+            ])
+
+            #expect(html.contains("<p>Boom</p>"))
+            #expect(!html.contains("<pre>"))
+        }
+
+        @Test func skippedReasonIsEscaped() {
+            let html = page([
+                testCase("FieldTests", "onLinux()", .skipped(message: "Needs <Linux> & macOS"))
+            ])
+
+            #expect(html.contains(#"<span class="reason">Needs &lt;Linux&gt; &amp; macOS</span>"#))
+        }
+
+        @Test func headerIncludesCommitSubjectAndHistoryTabWhenProvided() {
+            let html = TestsPage(
+                title: "Kit",
+                results: TestResults(cases: []),
+                run: ReportHeader(
+                    commit: "abcdef123456", subject: "Fix bug", historyPath: "history.html")
+            ).html
+
+            #expect(html.contains("abcdef1"))
+            #expect(html.contains("Fix bug"))
+            #expect(html.contains(#"<a href="history.html">History</a>"#))
+        }
+
+        @Test func groupCardsShowFormattedDurationWhenRecorded() throws {
+            let timed = Data(
+                #"<testsuite><testcase name="a" time="0.25"/><testcase name="b" time="1.25"/></testsuite>"#
+                    .utf8)
+            let untimed = Data(#"<testsuite><testcase name="c"/></testsuite>"#.utf8)
+            let results = TestResults(merging: [
+                try TestResults(junitXML: timed, label: "unit"),
+                try TestResults(junitXML: untimed, label: "smoke"),
+            ])
+
+            let html = TestsPage(title: "Kit", results: results).html
+
+            #expect(html.contains("1.50 s"))
+        }
+
+        @Test func groupCardsShowBaselineCountAndDurationDeltasAndNewGroups() throws {
+            let unitXML = Data(
+                #"<testsuite><testcase name="a" time="0.8"/><testcase name="b" time="0.8"/><testcase name="c" time="0.2"/></testsuite>"#
+                    .utf8)
+            let smokeXML = Data(#"<testsuite><testcase name="s" time="0.6"/></testsuite>"#.utf8)
+            let results = TestResults(merging: [
+                try TestResults(junitXML: unitXML, label: "unit"),
+                try TestResults(junitXML: smokeXML, label: "smoke"),
+            ])
+            let baseline = RunTotals(
+                commit: "0000001", date: Date(timeIntervalSince1970: 1_700_000_000),
+                tests: TestCounts(total: 1, failed: 0, skipped: 0), files: [],
+                testGroups: [
+                    RunTotals.TestGroup(
+                        label: "unit", counts: TestCounts(total: 1, failed: 0, skipped: 0),
+                        seconds: 1.4)
+                ])
+
+            let html = TestsPage(title: "Kit", results: results, baseline: baseline).html
+
+            #expect(html.contains(#"<span class="change up">+2</span>"#))
+            #expect(html.contains(#"<span class="change down">+0.4s</span>"#))
+            #expect(html.contains(#"<span class="change new">new</span>"#))
+            #expect(html.contains(#"<span class="change up">+3</span>"#))
+        }
+
+        @Test func cardCountsGroupDigitsForAllOutcomes() {
+            let passed = Array(repeating: testCase("Suite", "passes()"), count: 1_693)
+            let failed = Array(
+                repeating: testCase("Suite", "fails()", .failed(message: "Boom", details: "")),
+                count: 1_002)
+            let skipped = Array(
+                repeating: testCase("Suite", "skips()", .skipped(message: "")), count: 1_234)
+            let html = page(passed + failed + skipped)
+
+            #expect(html.contains("1,693 passed · 1,002 failed · 1,234 skipped"))
+        }
+
+        @Test func durationsOverAMinuteFormatAsMinutesAndHours() {
+            let html = page([
+                testCase("Suite", "minute()", seconds: 75.28),
+                testCase("Suite", "hours()", seconds: 8_198.0),
+            ])
+
+            #expect(html.contains(#"<span class="time">1m 15s</span>"#))
+            #expect(html.contains(#"<span class="time">2h 16m</span>"#))
+        }
+
+        @Test func oddLastTestCardSpansFullWidthAtPhoneWidth() {
+            #expect(
+                SiteStylesheet.contents.contains(
+                    ".cards.counts > :last-child, .test-cards > :nth-child(odd):last-child { grid-column: 1 / -1; }"
+                ))
+        }
+
+        @Test func dotSeparatedSuitesGroupUnderAPackageWithTotalCount() throws {
+            let html = page([
+                testCase("WorkspaceKitTests.MainWindowTests", "opens()"),
+                testCase("WorkspaceKitTests.MainWindowTests", "closes()"),
+                testCase("WorkspaceKitTests.TabDragTests", "reorders()"),
+            ])
+
+            let packageRange = try #require(
+                html.range(
+                    of:
+                        #"<details class="package"><summary>WorkspaceKitTests <span class="count">3</span></summary>"#
+                )
+            )
+            let firstSuiteRange = try #require(
+                html.range(
+                    of:
+                        #"<details class="suite"><summary>MainWindowTests <span class="count">2</span></summary>"#
+                )
+            )
+            let secondSuiteRange = try #require(
+                html.range(
+                    of:
+                        #"<details class="suite"><summary>TabDragTests <span class="count">1</span></summary>"#
+                )
+            )
+            #expect(packageRange.upperBound <= firstSuiteRange.lowerBound)
+            #expect(firstSuiteRange.upperBound < secondSuiteRange.lowerBound)
+            #expect(!html.contains("<summary>WorkspaceKitTests.MainWindowTests"))
+        }
+
+        @Test func doubleColonSeparatedSuitesGroupUnderAPackageWithTotalCount() throws {
+            let html = page([
+                testCase("agburn::rust_aggregate", "sums_tokens"),
+                testCase("agburn::rust_cli", "parses_flags"),
+                testCase("agburn::rust_cli", "prints_help"),
+            ])
+
+            #expect(
+                html.contains(
+                    #"<details class="package"><summary>agburn <span class="count">3</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="suite"><summary>rust_aggregate <span class="count">1</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="suite"><summary>rust_cli <span class="count">2</span></summary>"#
+                ))
+        }
+
+        @Test func standaloneSuitesRenderDirectlyWithoutAPackageWrapperInFirstSeenOrder() throws {
+            let html = page([
+                testCase("smoke", "boots()"),
+                testCase("WorkspaceKitTests.MainWindowTests", "opens()"),
+            ])
+
+            let smokeRange = try #require(
+                html.range(
+                    of:
+                        #"<details class="suite"><summary>smoke <span class="count">1</span></summary>"#
+                )
+            )
+            let packageRange = try #require(
+                html.range(
+                    of:
+                        #"<details class="package"><summary>WorkspaceKitTests <span class="count">1</span></summary>"#
+                )
+            )
+            #expect(smokeRange.upperBound < packageRange.lowerBound)
+            #expect(html.components(separatedBy: #"<details class="package""#).count == 2)
+        }
+
+        @Test func failureInNestedSuiteOpensPackageAndFailingSuiteOnly() {
+            let html = page([
+                testCase("WorkspaceKitTests.PassingTests", "works()"),
+                testCase(
+                    "WorkspaceKitTests.FailingTests", "breaks()",
+                    .failed(message: "Boom", details: "File.swift:10")),
+            ])
+
+            #expect(
+                html.contains(
+                    #"<details class="package" open><summary>WorkspaceKitTests <span class="count">2</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="suite"><summary>PassingTests <span class="count">1</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="suite" open><summary>FailingTests <span class="count">1</span></summary>"#
+                ))
+            #expect(html.contains("<h3>WorkspaceKitTests.FailingTests · breaks()</h3>"))
+        }
+
+        @Test func multiLevelDotSeparatedSuitesNestBelowTopLevel() throws {
+            let html = page([
+                testCase("CovaneCoreTests.Coverage.LineCoverageTests", "a()"),
+                testCase("CovaneCoreTests.Coverage.LineCoverageTests", "b()"),
+                testCase("CovaneCoreTests.Coverage.BranchCoverageTests", "c()"),
+                testCase("CovaneCoreTests.Site.TestsPageTests", "d()"),
+            ])
+
+            let top = try #require(
+                html.range(
+                    of:
+                        #"<details class="package"><summary>CovaneCoreTests <span class="count">4</span></summary>"#
+                ))
+            let coverage = try #require(
+                html.range(
+                    of:
+                        #"<details class="package"><summary>Coverage <span class="count">3</span></summary>"#
+                ))
+            let line = try #require(
+                html.range(
+                    of:
+                        #"<details class="suite"><summary>LineCoverageTests <span class="count">2</span></summary>"#
+                ))
+            let branch = try #require(
+                html.range(
+                    of:
+                        #"<details class="suite"><summary>BranchCoverageTests <span class="count">1</span></summary>"#
+                ))
+            let site = try #require(
+                html.range(
+                    of:
+                        #"<details class="package"><summary>Site <span class="count">1</span></summary>"#
+                ))
+
+            #expect(top.upperBound <= coverage.lowerBound)
+            #expect(coverage.upperBound <= line.lowerBound)
+            #expect(line.upperBound < branch.lowerBound)
+            #expect(branch.upperBound < site.lowerBound)
+            #expect(!html.contains("<summary>Coverage.LineCoverageTests"))
+            #expect(html.components(separatedBy: "<!doctype html>").count == 2)
+        }
+
+        @Test func multiLevelDoubleColonSuitesNestBelowTopLevel() throws {
+            let html = page([
+                testCase("agburn::core::parser", "parses()"),
+                testCase("agburn::core::lexer", "lexes()"),
+                testCase("agburn::cli::args", "reads()"),
+            ])
+
+            #expect(
+                html.contains(
+                    #"<details class="package"><summary>agburn <span class="count">3</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="package"><summary>core <span class="count">2</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="suite"><summary>parser <span class="count">1</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="suite"><summary>lexer <span class="count">1</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="package"><summary>cli <span class="count">1</span></summary>"#
+                ))
+        }
+
+        @Test func failureInDeeplyNestedSuiteOpensOnlyAncestors() {
+            let html = page([
+                testCase("CovaneCoreTests.Coverage.PassingTests", "works()"),
+                testCase(
+                    "CovaneCoreTests.Coverage.FailingTests", "breaks()",
+                    .failed(message: "Boom", details: "File.swift:10")),
+                testCase("CovaneCoreTests.Site.OtherTests", "alsoWorks()"),
+            ])
+
+            #expect(
+                html.contains(
+                    #"<details class="package" open><summary>CovaneCoreTests <span class="count">3</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="package" open><summary>Coverage <span class="count">2</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="suite" open><summary>FailingTests <span class="count">1</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="suite"><summary>PassingTests <span class="count">1</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="package"><summary>Site <span class="count">1</span></summary>"#
+                ))
+        }
+
+        @Test func parentSuiteWithBothDirectCasesAndSubsuitesRendersBoth() throws {
+            let html = page([
+                testCase("CovaneCoreTests", "topLevel()"),
+                testCase("CovaneCoreTests.Coverage", "nested()"),
+            ])
+
+            let top = try #require(
+                html.range(
+                    of:
+                        #"<details class="package"><summary>CovaneCoreTests <span class="count">2</span></summary>"#
+                ))
+            let topCase = try #require(html.range(of: #"<li class="passed">topLevel() "#))
+            let nested = try #require(
+                html.range(
+                    of:
+                        #"<details class="suite"><summary>Coverage <span class="count">1</span></summary>"#
+                ))
+            #expect(top.upperBound <= topCase.lowerBound)
+            #expect(topCase.upperBound < nested.lowerBound)
+        }
+
+        #if canImport(JavaScriptCore)
+            @Test func searchFilterKeepsFailingCaseInIntermediatePackageVisible() throws {
+                let state = try runTestsFilter(query: "failingCase", failedOnly: false)
+                #expect(state.sectionHidden == false)
+                #expect(state.topPackageHidden == false)
+                #expect(state.topPackageOpen == true)
+                #expect(state.parentPackageHidden == false)
+                #expect(state.parentPackageOpen == true)
+                #expect(state.failingCaseHidden == false)
+                #expect(state.childSuiteHidden == true)
+                #expect(state.passingCaseHidden == true)
+            }
+
+            @Test func failedOnlyFilterKeepsFailingCaseInIntermediatePackageVisible() throws {
+                let state = try runTestsFilter(query: "", failedOnly: true)
+                #expect(state.sectionHidden == false)
+                #expect(state.topPackageHidden == false)
+                #expect(state.topPackageOpen == true)
+                #expect(state.parentPackageHidden == false)
+                #expect(state.parentPackageOpen == true)
+                #expect(state.failingCaseHidden == false)
+                #expect(state.childSuiteHidden == true)
+                #expect(state.passingCaseHidden == true)
+            }
+
+            private struct FilterState {
+                let sectionHidden: Bool
+                let topPackageHidden: Bool
+                let topPackageOpen: Bool
+                let parentPackageHidden: Bool
+                let parentPackageOpen: Bool
+                let failingCaseHidden: Bool
+                let childSuiteHidden: Bool
+                let passingCaseHidden: Bool
+            }
+
+            private func runTestsFilter(query: String, failedOnly: Bool) throws -> FilterState {
+                let context = try #require(JSContext())
+                var scriptError: String?
+                context.exceptionHandler = { _, value in
+                    scriptError = value?.toString()
+                }
+                let harness = #"""
+                    function makeElement(tag, classes, attrs, text) {
+                      const classSet = new Set(classes || []);
+                      const listeners = {};
+                      const el = {
+                        tagName: tag.toUpperCase(),
+                        classes: classSet,
+                        classList: { contains: c => classSet.has(c) },
+                        dataset: Object.assign({}, (attrs && attrs.dataset) || {}),
+                        attributes: Object.assign({}, attrs || {}),
+                        textContent: text || '',
+                        hidden: false,
+                        open: false,
+                        value: '',
+                        checked: false,
+                        children: [],
+                        parentElement: null,
+                        append(child) {
+                          child.parentElement = el;
+                          el.children.push(child);
+                          return child;
+                        },
+                        setAttribute(k, v) { el.attributes[k] = String(v); },
+                        addEventListener(type, fn) { (listeners[type] ||= []).push(fn); },
+                        dispatch(type) { (listeners[type] || []).forEach(fn => fn()); },
+                        closest(sel) {
+                          const cls = sel.startsWith('.') ? sel.slice(1) : null;
+                          for (let cur = el; cur; cur = cur.parentElement) {
+                            if (cls && cur.classes.has(cls)) return cur;
+                          }
+                          return null;
+                        },
+                        matches(part) {
+                          const s = part.trim();
+                          if (s.startsWith('#')) return el.attributes.id === s.slice(1);
+                          if (s.startsWith('.')) return el.classes.has(s.slice(1));
+                          if (s.startsWith('[') && s.endsWith(']')) {
+                            const key = s.slice(1, -1);
+                            return key in el.attributes || (key === 'data-test-group' && 'testGroup' in el.dataset);
+                          }
+                          return el.tagName.toLowerCase() === s.toLowerCase();
+                        },
+                        querySelectorAll(sel) {
+                          const parts = sel.split(',').map(p => p.trim());
+                          const out = [];
+                          const walk = (node, directOnly) => {
+                            for (const child of node.children) {
+                              if (parts.some(p => {
+                                if (p.startsWith(':scope > ')) {
+                                  const chain = p.slice(':scope > '.length).split(' > ').map(x => x.trim());
+                                  return chain.length === 1 && directOnly && child.matches(chain[0]);
+                                }
+                                return !directOnly && child.matches(p);
+                              })) {
+                                out.push(child);
+                              }
+                              if (!directOnly) walk(child, false);
+                            }
+                          };
+                          const hasScopeChain = parts.some(p => p.startsWith(':scope > ') && p.split(' > ').length > 2);
+                          if (hasScopeChain) {
+                            for (const p of parts) {
+                              if (p.startsWith(':scope > ')) {
+                                const chain = p.slice(':scope > '.length).split(' > ').map(x => x.trim());
+                                let level = [el];
+                                for (const seg of chain) {
+                                  level = level.flatMap(n => n.children.filter(c => c.matches(seg)));
+                                }
+                                out.push(...level);
+                              }
+                            }
+                            return out;
+                          }
+                          const scopeOnly = parts.every(p => p.startsWith(':scope > '));
+                          walk(el, scopeOnly);
+                          return out;
+                        },
+                        querySelector(sel) { return el.querySelectorAll(sel)[0] || null; }
+                      };
+                      return el;
+                    }
+
+                    const root = makeElement('div', [], {});
+                    const controls = root.append(makeElement('div', ['test-filters'], {}));
+                    const search = controls.append(makeElement('input', [], { id: 'test-search' }));
+                    const failed = controls.append(makeElement('input', [], { id: 'failed-only' }));
+                    controls.append(makeElement('button', [], { 'data-group-filter': 'all' }));
+
+                    const section = root.append(makeElement('section', ['test-group'], { dataset: { testGroup: 'unit' } }));
+                    const topPkg = section.append(makeElement('details', ['package'], {}));
+                    topPkg.append(makeElement('summary', [], {}, 'ExampleTests 2'));
+                    const parentPkg = topPkg.append(makeElement('details', ['package'], {}));
+                    parentPkg.append(makeElement('summary', [], {}, 'Parent 2'));
+                    const parentList = parentPkg.append(makeElement('ul', [], {}));
+                    const failingCase = parentList.append(makeElement('li', ['failed'], {}, 'failingCase() 2 ms'));
+                    const childSuite = parentPkg.append(makeElement('details', ['suite'], {}));
+                    childSuite.append(makeElement('summary', [], {}, 'Child 1'));
+                    const childList = childSuite.append(makeElement('ul', [], {}));
+                    const passingCase = childList.append(makeElement('li', ['passed'], {}, 'passingCase() 2 ms'));
+
+                    globalThis.document = {
+                      querySelector: sel => root.querySelector(sel),
+                      querySelectorAll: sel => root.querySelectorAll(sel)
+                    };
+                    """#
+                context.evaluateScript(harness)
+                context.evaluateScript(EmbeddedWebAssets.Scripts.testsFilter)
+                if let scriptError {
+                    Issue.record("JS setup error: \(scriptError)")
+                }
+                context.evaluateScript(
+                    """
+                    search.value = \(String(reflecting: query));
+                    failed.checked = \(failedOnly ? "true" : "false");
+                    search.dispatch('input');
+                    failed.dispatch('change');
+                    """
+                )
+                if let scriptError {
+                    Issue.record("JS execution error: \(scriptError)")
+                }
+                return FilterState(
+                    sectionHidden: context.evaluateScript("section.hidden").toBool(),
+                    topPackageHidden: context.evaluateScript("topPkg.hidden").toBool(),
+                    topPackageOpen: context.evaluateScript("topPkg.open").toBool(),
+                    parentPackageHidden: context.evaluateScript("parentPkg.hidden").toBool(),
+                    parentPackageOpen: context.evaluateScript("parentPkg.open").toBool(),
+                    failingCaseHidden: context.evaluateScript("failingCase.hidden").toBool(),
+                    childSuiteHidden: context.evaluateScript("childSuite.hidden").toBool(),
+                    passingCaseHidden: context.evaluateScript("passingCase.hidden").toBool()
+                )
+            }
+        #endif
+
     }
-}
-
-@Test func emptyResultsShowNoTestResultsMessage() {
-    #expect(page([]).contains("<p>No test results are available for this run.</p>"))
-}
-
-@Test func failedCaseWithoutDetailsOmitsPreElement() {
-    let html = page([testCase("PathTests", "fails()", .failed(message: "Boom", details: ""))])
-
-    #expect(html.contains("<p>Boom</p>"))
-    #expect(!html.contains("<pre>"))
-}
-
-@Test func skippedReasonIsEscaped() {
-    let html = page([
-        testCase("FieldTests", "onLinux()", .skipped(message: "Needs <Linux> & macOS"))
-    ])
-
-    #expect(html.contains(#"<span class="reason">Needs &lt;Linux&gt; &amp; macOS</span>"#))
-}
-
-@Test func headerIncludesCommitSubjectAndHistoryTabWhenProvided() {
-    let html = TestsPage(
-        title: "Kit",
-        results: TestResults(cases: []),
-        run: ReportHeader(commit: "abcdef123456", subject: "Fix bug", historyPath: "history.html")
-    ).html
-
-    #expect(html.contains("abcdef1"))
-    #expect(html.contains("Fix bug"))
-    #expect(html.contains(#"<a href="history.html">History</a>"#))
-}
-
-@Test func groupCardsShowFormattedDurationWhenRecorded() throws {
-    let timed = Data(
-        #"<testsuite><testcase name="a" time="0.25"/><testcase name="b" time="1.25"/></testsuite>"#
-            .utf8)
-    let untimed = Data(#"<testsuite><testcase name="c"/></testsuite>"#.utf8)
-    let results = TestResults(merging: [
-        try TestResults(junitXML: timed, label: "unit"),
-        try TestResults(junitXML: untimed, label: "smoke"),
-    ])
-
-    let html = TestsPage(title: "Kit", results: results).html
-
-    #expect(html.contains("1.50 s"))
-}
-
-@Test func groupCardsShowBaselineCountAndDurationDeltasAndNewGroups() throws {
-    let unitXML = Data(
-        #"<testsuite><testcase name="a" time="0.8"/><testcase name="b" time="0.8"/><testcase name="c" time="0.2"/></testsuite>"#
-            .utf8)
-    let smokeXML = Data(#"<testsuite><testcase name="s" time="0.6"/></testsuite>"#.utf8)
-    let results = TestResults(merging: [
-        try TestResults(junitXML: unitXML, label: "unit"),
-        try TestResults(junitXML: smokeXML, label: "smoke"),
-    ])
-    let baseline = RunTotals(
-        commit: "0000001", date: Date(timeIntervalSince1970: 1_700_000_000),
-        tests: TestCounts(total: 1, failed: 0, skipped: 0), files: [],
-        testGroups: [
-            RunTotals.TestGroup(
-                label: "unit", counts: TestCounts(total: 1, failed: 0, skipped: 0), seconds: 1.4)
-        ])
-
-    let html = TestsPage(title: "Kit", results: results, baseline: baseline).html
-
-    #expect(html.contains(#"<span class="change up">+2</span>"#))
-    #expect(html.contains(#"<span class="change down">+0.4s</span>"#))
-    #expect(html.contains(#"<span class="change new">new</span>"#))
-    #expect(html.contains(#"<span class="change up">+3</span>"#))
-}
-
-@Test func cardCountsGroupDigitsForAllOutcomes() {
-    let passed = Array(repeating: testCase("Suite", "passes()"), count: 1_693)
-    let failed = Array(
-        repeating: testCase("Suite", "fails()", .failed(message: "Boom", details: "")),
-        count: 1_002)
-    let skipped = Array(
-        repeating: testCase("Suite", "skips()", .skipped(message: "")), count: 1_234)
-    let html = page(passed + failed + skipped)
-
-    #expect(html.contains("1,693 passed · 1,002 failed · 1,234 skipped"))
-}
-
-@Test func durationsOverAMinuteFormatAsMinutesAndHours() {
-    let html = page([
-        testCase("Suite", "minute()", seconds: 75.28),
-        testCase("Suite", "hours()", seconds: 8_198.0),
-    ])
-
-    #expect(html.contains(#"<span class="time">1m 15s</span>"#))
-    #expect(html.contains(#"<span class="time">2h 16m</span>"#))
-}
-
-@Test func oddLastTestCardSpansFullWidthAtPhoneWidth() {
-    #expect(
-        SiteStylesheet.contents.contains(
-            ".cards.counts > :last-child, .test-cards > :nth-child(odd):last-child { grid-column: 1 / -1; }"
-        ))
-}
-
-@Test func dotSeparatedSuitesGroupUnderAPackageWithTotalCount() throws {
-    let html = page([
-        testCase("WorkspaceKitTests.MainWindowTests", "opens()"),
-        testCase("WorkspaceKitTests.MainWindowTests", "closes()"),
-        testCase("WorkspaceKitTests.TabDragTests", "reorders()"),
-    ])
-
-    let packageRange = try #require(
-        html.range(
-            of:
-                #"<details class="package"><summary>WorkspaceKitTests <span class="count">3</span></summary>"#
-        )
-    )
-    let firstSuiteRange = try #require(
-        html.range(
-            of:
-                #"<details class="suite"><summary>MainWindowTests <span class="count">2</span></summary>"#
-        )
-    )
-    let secondSuiteRange = try #require(
-        html.range(
-            of:
-                #"<details class="suite"><summary>TabDragTests <span class="count">1</span></summary>"#
-        )
-    )
-    #expect(packageRange.upperBound <= firstSuiteRange.lowerBound)
-    #expect(firstSuiteRange.upperBound < secondSuiteRange.lowerBound)
-    #expect(!html.contains("<summary>WorkspaceKitTests.MainWindowTests"))
-}
-
-@Test func doubleColonSeparatedSuitesGroupUnderAPackageWithTotalCount() throws {
-    let html = page([
-        testCase("agburn::rust_aggregate", "sums_tokens"),
-        testCase("agburn::rust_cli", "parses_flags"),
-        testCase("agburn::rust_cli", "prints_help"),
-    ])
-
-    #expect(
-        html.contains(
-            #"<details class="package"><summary>agburn <span class="count">3</span></summary>"#))
-    #expect(
-        html.contains(
-            #"<details class="suite"><summary>rust_aggregate <span class="count">1</span></summary>"#
-        ))
-    #expect(
-        html.contains(
-            #"<details class="suite"><summary>rust_cli <span class="count">2</span></summary>"#))
-}
-
-@Test func standaloneSuitesRenderDirectlyWithoutAPackageWrapperInFirstSeenOrder() throws {
-    let html = page([
-        testCase("smoke", "boots()"),
-        testCase("WorkspaceKitTests.MainWindowTests", "opens()"),
-    ])
-
-    let smokeRange = try #require(
-        html.range(
-            of: #"<details class="suite"><summary>smoke <span class="count">1</span></summary>"#)
-    )
-    let packageRange = try #require(
-        html.range(
-            of:
-                #"<details class="package"><summary>WorkspaceKitTests <span class="count">1</span></summary>"#
-        )
-    )
-    #expect(smokeRange.upperBound < packageRange.lowerBound)
-    #expect(html.components(separatedBy: #"<details class="package""#).count == 2)
-}
-
-@Test func failureInNestedSuiteOpensPackageAndFailingSuiteOnly() {
-    let html = page([
-        testCase("WorkspaceKitTests.PassingTests", "works()"),
-        testCase(
-            "WorkspaceKitTests.FailingTests", "breaks()",
-            .failed(message: "Boom", details: "File.swift:10")),
-    ])
-
-    #expect(
-        html.contains(
-            #"<details class="package" open><summary>WorkspaceKitTests <span class="count">2</span></summary>"#
-        ))
-    #expect(
-        html.contains(
-            #"<details class="suite"><summary>PassingTests <span class="count">1</span></summary>"#
-        ))
-    #expect(
-        html.contains(
-            #"<details class="suite" open><summary>FailingTests <span class="count">1</span></summary>"#
-        ))
-    #expect(html.contains("<h3>WorkspaceKitTests.FailingTests · breaks()</h3>"))
 }

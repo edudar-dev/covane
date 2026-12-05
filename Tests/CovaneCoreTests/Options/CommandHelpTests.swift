@@ -1,45 +1,55 @@
 import CovaneCore
 import Testing
 
-private let commandUsages = [
-    (HistoryOptions.commandWord, HistoryOptions.usage),
-    (PublishOptions.commandWord, PublishOptions.usage),
-    (RecordOptions.commandWord, RecordOptions.usage),
-    (UnavailableOptions.commandWord, UnavailableOptions.usage),
-]
+@Suite enum Options {}
 
-@Test(arguments: ["--help", "-h"])
-func helpShowsTheReportUsage(flag: String) throws {
-    let help = try #require(CommandHelp.text(for: [flag]))
+extension Options {
+    @Suite struct CommandHelpTests {
+        private static let commandUsages = [
+            (HistoryOptions.commandWord, HistoryOptions.usage),
+            (PublishOptions.commandWord, PublishOptions.usage),
+            (RecordOptions.commandWord, RecordOptions.usage),
+            (UnavailableOptions.commandWord, UnavailableOptions.usage),
+        ]
 
-    #expect(help.contains(ReportOptions.usage))
-}
+        @Test(arguments: ["--help", "-h"])
+        func helpShowsTheReportUsage(flag: String) throws {
+            let help = try #require(CommandHelp.text(for: [flag]))
 
-@Test(arguments: commandUsages.map(\.0))
-func helpNamesEveryOtherCommand(command: String) throws {
-    let help = try #require(CommandHelp.text(for: ["--help"]))
+            #expect(help.contains(ReportOptions.usage))
+        }
 
-    #expect(help.contains("covane \(command) "))
-}
+        @Test(arguments: commandUsages.map(\.0))
+        func helpNamesEveryOtherCommand(command: String) throws {
+            let help = try #require(CommandHelp.text(for: ["--help"]))
 
-@Test(arguments: commandUsages)
-func helpOfACommandShowsItsOwnUsage(command: String, usage: String) throws {
-    let help = try #require(CommandHelp.text(for: [command, "--help"]))
+            #expect(help.contains("covane \(command) "))
+        }
 
-    #expect(help.contains(usage))
-    #expect(!help.contains(ReportOptions.usage))
-}
+        @Test(arguments: commandUsages)
+        func helpOfACommandShowsItsOwnUsage(command: String, usage: String) throws {
+            let help = try #require(CommandHelp.text(for: [command, "--help"]))
 
-@Test func helpIsFoundAfterOtherOptions() {
-    #expect(CommandHelp.text(for: ["--output", "site", "-h"]) != nil)
-}
+            #expect(help.contains(usage))
+            #expect(!help.contains(ReportOptions.usage))
+        }
 
-@Test(arguments: [
-    [], ["--output", "site"], ["publish"], ["publish", "--subject", "-h"],
-    ["--title", "--help", "--output", "site"],
-    ["record", "--output", "out.xml", "--suite", "s", "--name", "n", "--", "app", "--help"],
-    ["record", "--output", "out.xml", "--suite", "s", "--name", "n", "--", "app", "-h"],
-])
-func argumentsThatAskForWorkGetNoHelp(arguments: [String]) {
-    #expect(CommandHelp.text(for: arguments) == nil)
+        @Test func helpIsFoundAfterOtherOptions() {
+            #expect(CommandHelp.text(for: ["--output", "site", "-h"]) != nil)
+        }
+
+        @Test(arguments: [
+            [], ["--output", "site"], ["publish"], ["publish", "--subject", "-h"],
+            ["--title", "--help", "--output", "site"],
+            [
+                "record", "--output", "out.xml", "--suite", "s", "--name", "n", "--", "app",
+                "--help",
+            ],
+            ["record", "--output", "out.xml", "--suite", "s", "--name", "n", "--", "app", "-h"],
+        ])
+        func argumentsThatAskForWorkGetNoHelp(arguments: [String]) {
+            #expect(CommandHelp.text(for: arguments) == nil)
+        }
+
+    }
 }

@@ -5,31 +5,29 @@
   const failed = document.querySelector('#failed-only');
   const buttons = [...controls.querySelectorAll('[data-group-filter]')];
   let selected = 'all';
+  const filterNode = (node, prefix, query, failuresOnly) => {
+    const label = node.querySelector(':scope > summary').textContent;
+    const nextPrefix = prefix ? `${prefix} ${label}` : label;
+    const directCases = [...node.querySelectorAll(':scope > ul > li')];
+    directCases.forEach(row => {
+      row.hidden = (failuresOnly && !row.classList.contains('failed')) ||
+        !`${nextPrefix} ${row.textContent}`.toLocaleLowerCase().includes(query);
+    });
+    const children = [...node.querySelectorAll(':scope > .package, :scope > .suite')];
+    const hasVisibleChild = children.map(child => filterNode(child, nextPrefix, query, failuresOnly)).some(Boolean);
+    node.hidden = directCases.every(row => row.hidden) && !hasVisibleChild;
+    if (query || failuresOnly) node.open = !node.hidden;
+    return !node.hidden;
+  };
   const apply = () => {
     const query = search.value.trim().toLocaleLowerCase();
     const failuresOnly = failed.checked;
     document.querySelectorAll('[data-test-group]').forEach(section => {
       const groupMatches = selected === 'all' || section.dataset.testGroup === selected;
       if (section.classList.contains('test-group')) {
-        section.querySelectorAll('.suite').forEach(suite => {
-          const pkg = suite.closest('.package');
-          const packageName = pkg ? pkg.querySelector('summary').textContent : '';
-          const suiteName = suite.querySelector('summary').textContent;
-          const cases = [...suite.querySelectorAll('li')];
-          cases.forEach(row => {
-            row.hidden = (failuresOnly && !row.classList.contains('failed')) ||
-              !(packageName + ' ' + suiteName + ' ' + row.textContent).toLocaleLowerCase().includes(query);
-          });
-          suite.hidden = cases.every(row => row.hidden);
-          if (query || failuresOnly) suite.open = !suite.hidden;
-        });
-        section.querySelectorAll('.package').forEach(pkg => {
-          const suites = [...pkg.querySelectorAll('.suite')];
-          pkg.hidden = suites.every(suite => suite.hidden);
-          if (query || failuresOnly) pkg.open = !pkg.hidden;
-        });
         const entries = [...section.querySelectorAll(':scope > .package, :scope > .suite')];
-        section.hidden = !groupMatches || entries.every(entry => entry.hidden);
+        const hasVisibleEntry = entries.map(entry => filterNode(entry, '', query, failuresOnly)).some(Boolean);
+        section.hidden = !groupMatches || !hasVisibleEntry;
       } else {
         section.hidden = !groupMatches || !section.textContent.toLocaleLowerCase().includes(query);
       }
