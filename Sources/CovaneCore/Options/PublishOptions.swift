@@ -6,6 +6,7 @@ public struct PublishOptions: Sendable, Equatable {
         usage: covane publish --site <report folder> --pages-branch <name> [--title <text>]
                               [--commit <sha>] [--subject <text>]
                               [--run-url <https-url>] [--junit <[label=]file|folder>]...
+                              [--test-timing <file.json>]
                               [--tests-outcome success|failure|skipped|cancelled]
                               [--report-outcome success|failure|skipped|cancelled]
                               [--runs-to-keep <n>]
@@ -22,6 +23,8 @@ public struct PublishOptions: Sendable, Equatable {
     public let subject: String?
     public let runURL: String?
     public let junitInputs: [JUnitInput]
+    /// Runner-measured elapsed intervals in JSON; nil when no timing file was supplied.
+    public let testTimingPath: String?
     public let testsOutcome: ActionOutcome
     public let reportOutcome: ActionOutcome
     public let runsToKeep: Int
@@ -37,6 +40,7 @@ public struct PublishOptions: Sendable, Equatable {
         commit = values["--commit"]
         subject = values["--subject"]
         runURL = try values.runURL()
+        testTimingPath = values["--test-timing"]
         junitInputs = try values.all("--junit").map(JUnitInput.init)
         testsOutcome = try Self.outcome(values, "--tests-outcome")
         reportOutcome = try Self.outcome(values, "--report-outcome")
@@ -44,6 +48,7 @@ public struct PublishOptions: Sendable, Equatable {
     }
 
     private static let options: Set = [
+        "--test-timing",
         "--run-url", "--junit", "--site", "--pages-branch", "--title", "--commit", "--subject",
         "--tests-outcome",
         "--report-outcome", "--runs-to-keep",

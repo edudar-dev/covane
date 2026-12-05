@@ -43,12 +43,15 @@ import Testing
         let message = try Publisher(options: options, directory: repoURL).publish()
         #expect(message == "Published 1111111 on gh-pages")
 
+        let timingURL = tempRoot.appendingPathComponent("timing.json")
+        try Data(#"{"elapsedSeconds":5}"#.utf8).write(to: timingURL)
         let unavailableOptions = try PublishOptions(arguments: [
             "--site", siteURL.path,
             "--pages-branch", "gh-pages",
             "--title", "Covane",
             "--commit", "2222222",
             "--subject", "Failed tests",
+            "--test-timing", timingURL.path,
             "--tests-outcome", "failure",
             "--report-outcome", "skipped",
         ])
@@ -57,6 +60,8 @@ import Testing
         #expect(unavailableMessage == "Published 2222222 on gh-pages")
 
         try repoGit.run(["fetch", "--quiet", "origin", "refs/heads/gh-pages"])
+        let measuredJSON = try repoGit.run(["show", "FETCH_HEAD:tests/2222222/totals.json"])
+        #expect(try RunTotals(json: Data(measuredJSON.utf8)).elapsedTestSeconds == 5)
         let history = try repoGit.run(["show", "FETCH_HEAD:tests/index.html"])
         #expect(history.contains("1111111"))
         #expect(history.contains("2222222"))

@@ -18,6 +18,7 @@ func message(for error: any Error) -> String {
     case let error as CoverageSiteError: error.description
     case let error as CoverageExportError: error.description
     case let error as TestResultsError: error.description
+    case let error as TestTimingError: error.description
     case let error as JUnitFolderError: error.description
     case let error as PublishError: error.description
     case let error as GitError: error.description
@@ -63,7 +64,8 @@ func writeUnavailable(arguments: [String]) -> Never {
             title: options.title, reason: options.reason, commit: options.commit,
             subject: options.subject, date: Date(),
             links: UnavailableLinks(runURL: options.runURL),
-            results: readTestResults(availableJUnitFiles(options.junitInputs, note: note)))
+            results: readTestResults(availableJUnitFiles(options.junitInputs, note: note)),
+            timing: readTestTiming(options.testTimingPath))
         try write(site.files, to: URL(fileURLWithPath: options.outputFolder))
         print("Wrote \(site.files.count) files to \(options.outputFolder)")
         exit(0)
@@ -151,7 +153,7 @@ func runReport(options: ReportOptions) {
             subject: reported.subject, date: Date(),
             baseline: baseline(options, publishedRuns: publishedRuns),
             historyPath: options.pagesBranch == nil ? nil : "../index.html",
-            publishedRuns: publishedRuns
+            publishedRuns: publishedRuns, timing: readTestTiming(options.testTimingPath)
         ) { path in
             try String(contentsOfFile: path, encoding: .utf8)
         }

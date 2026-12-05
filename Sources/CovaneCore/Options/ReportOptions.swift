@@ -6,7 +6,7 @@ public struct ReportOptions: Sendable, Equatable {
                       [--sources <[label=]folder>]... [--summary <summary.md>]
                       [--title <text>] [--commit <sha>] [--subject <text>]
                       [--baseline <totals.json> | --pages-branch <name>]
-                      [--junit <[label=]file|folder>]...
+                      [--junit <[label=]file|folder>]... [--test-timing <file.json>]
                       | [--tests <n> --failed <n> --skipped <n>]
         """
 
@@ -36,6 +36,8 @@ public struct ReportOptions: Sendable, Equatable {
     /// JUnit files and folders in argument order, with optional labels removed.
     public var junitPaths: [String] { junitInputs.map(\.path) }
     public let junitInputs: [JUnitInput]
+    /// Runner-measured elapsed intervals in JSON; nil when no timing file was supplied.
+    public let testTimingPath: String?
 
     /// - Throws: `ReportOptionsError` for an unknown option, an option without its
     ///   value, a missing required option, a count that isn't a whole number, or only
@@ -90,6 +92,7 @@ public struct ReportOptions: Sendable, Equatable {
         guard junitPaths.isEmpty || tests == nil else {
             throw ReportOptionsError.junitWithTestCounts
         }
+        testTimingPath = values["--test-timing"]
         self.junitInputs = try junitPaths.map(JUnitInput.init)
     }
 
@@ -97,6 +100,7 @@ public struct ReportOptions: Sendable, Equatable {
     public static let defaultSourcesRoot = "Sources"
 
     private static let options: Set = [
+        "--test-timing",
         "--export", "--package-path", "--sources", "--output", "--summary", "--title", "--commit",
         "--subject", "--tests", "--failed", "--junit", "--skipped", "--baseline", "--pages-branch",
     ]

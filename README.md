@@ -263,8 +263,22 @@ smoke check with `covane record` into one folder and pass repeatable `--junit` g
 ```
 
 All `.xml` files in `build/results/smoke` merge under the `smoke` group, keeping coverage
-unit-only while tracking smoke pass/fail status and duration across runs. The Tests cards
+unit-only while tracking smoke pass/fail status across runs. The Tests cards
 omit aggregate runtime when only individual case timings are available.
+
+To show actual runtime, measure the test runner from start to finish after building
+the tests, then pass `--test-timing timing.json` to the report. For example:
+
+```json
+{"elapsedSeconds":42.7,"groups":[{"label":"unit","elapsedSeconds":42.7}]}
+```
+
+The All groups card uses `elapsedSeconds`; each named card uses its matching group
+measurement. Both fields are optional. Omit or set `label` to null for unlabelled JUnit
+inputs. Supply a whole-run interval separately when groups overlap or run sequentially.
+Covane shows **Elapsed test time** and compares it only with measured baselines. The
+interval includes runner startup and shutdown. Individual JUnit timers can include wait
+time and overlap, so they cannot supply aggregate runtime.
 
 For a Rust CLI using `cargo-llvm-cov` and `cargo-nextest` (with `[profile.ci.junit]` in
 `.config/nextest.toml`), export coverage and JUnit XML in one run, then pass
@@ -356,6 +370,8 @@ Options:
   read, a note on stderr says so and the report is built without it. Not together with
   `--baseline`. These reports include a History tab pointing to the published runs
   folder; standalone reports omit it.
+- `--test-timing <file.json>`: runner-measured elapsed seconds for the run and its groups,
+  as shown above. Also accepted by `unavailable` and `publish` for no-data reports.
 - `--junit <[label=]file|folder>`: JUnit XML test results, as files or folders of them. A
   folder stands for every `.xml` file directly in it (not in its subfolders), in name
   order; a missing folder, or one without such files, fails the command. An optional

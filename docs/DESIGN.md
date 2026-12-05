@@ -430,6 +430,12 @@ look below.
   Group measurements never imply a whole-run measurement. Failures appear before grouped
   suites. The All groups card and job summary show combined counts. Any failed group
   fails the run.
+- `--test-timing <file>` accepts optional run `elapsedSeconds` and optional `groups`
+  entries (`label`, `elapsedSeconds`) as JSON on report, unavailable and publish.
+  Missing or null labels match unlabelled inputs. Durations must be finite and
+  nonnegative, with unique group labels. Complete reports reject unknown groups.
+  Unavailable reports retain measurements only for groups with available JUnit files.
+  A supplied file that cannot be read or decoded stops report generation.
 - Mutually exclusive group chips, a separate labelled failed-only checkbox and case/suite
   search progressively enhance the static results with a small inline script; without
   scripts every group remains readable.

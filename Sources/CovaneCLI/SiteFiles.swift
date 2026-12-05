@@ -103,3 +103,9 @@ func readTestResults(_ files: [JUnitInput]) throws -> TestResults {
             }
         })
 }
+
+/// Reads an explicitly supplied timing file; I/O and validation failures stop the report.
+func readTestTiming(_ path: String?) throws -> TestTiming? {
+    guard let path else { return nil }
+    return try TestTiming(json: Data(contentsOf: URL(fileURLWithPath: path)))
+}
