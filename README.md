@@ -15,10 +15,9 @@ Covane's own report is published on every push to `main`:
 
 ## What you get
 
-- **Coverage page.** Cards for line coverage, missed lines and files, with changes since
-  a baseline and a trend line. Where the export counts regions (Swift exports do), line
-  and region coverage sit side by side, each with its trend, above both missed counts and
-  the files.
+- **Coverage page.** Line and region coverage are fully supported across all languages.
+  They sit side by side, each with baseline changes and a trend line, above missed line
+  and region counts and the files.
 - **File table.** One row per module (the first folder under the sources folder), folding
   out its files. Under one row of headings, **Lines** and **Regions** each open their
   coverage, missed and change columns. The Overall bar averages the row's coverage
@@ -26,8 +25,8 @@ Covane's own report is published on every push to `main`:
   before files at each level, sorting each group by name in either direction. A filter
   finds files by path, and a **Compact** checkbox gives each metric one column, which is
   also the phone layout.
-- **Branches and Conditions** (MC/DC) columns and cards, each covered of total with its
-  percentage, when the export has that data (clang and Rust, not Swift). Phones leave the
+- **Branches and Conditions** (MC/DC) have partial support: columns and cards show
+  covered of total with a percentage when the export has that data. Phones leave the
   columns out.
 - **Source pages.** Line and region totals with missed counts, a gutter stripe per code
   line (covered, partly covered, missed), hit counts, never-run regions highlighted, a
