@@ -74,25 +74,8 @@ jobs:
         id: tests
         # Measure the prebuilt runner once, including concurrent tests.
         run: |
-          python3 - <<'PYTHON'
-          import json
-          import subprocess
-          import sys
-          import time
-          from pathlib import Path
-
-          started = time.monotonic()
-          result = subprocess.run([
-              "swift", "test", "--skip-build", "--enable-code-coverage",
-              "--xunit-output", "build/results/tests.xml",
-          ])
-          elapsed = time.monotonic() - started
-          Path("build/results/timing.json").write_text(json.dumps({
-              "elapsedSeconds": elapsed,
-              "groups": [{"label": "unit", "elapsedSeconds": elapsed}],
-          }))
-          sys.exit(result.returncode if result.returncode >= 0 else 128 - result.returncode)
-          PYTHON
+          .build/release/covane time --output build/results/timing.json --group unit -- \
+            swift test --skip-build --enable-code-coverage --xunit-output build/results/tests.xml
 
       - name: Test report
         id: report

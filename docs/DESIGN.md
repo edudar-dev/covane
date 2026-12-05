@@ -356,8 +356,8 @@ look below.
   available results and link back to CI. The folder holds only test XML, from XCTest and
   Swift Testing alike under the `unit` label; labels describe test sets, not frameworks.
 - The reporting job builds test binaries with coverage before timing
-  `swift test --skip-build --enable-code-coverage` with a monotonic clock. It records
-  the start-to-finish interval for both the `unit` group and the whole test run in
+  `swift test --skip-build --enable-code-coverage` with `covane time`. The built-in
+  command records the interval for both the `unit` group and the whole test run in
   `build/results/timing.json` (D10), preserving the test command's exit status.
   If tests never start, an empty timing object leaves the duration absent.
 - The `publish` job runs on `macos-15` (Covane is a macOS binary) and builds `covane`
