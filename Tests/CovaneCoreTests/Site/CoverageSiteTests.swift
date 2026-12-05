@@ -292,7 +292,7 @@ extension Site {
             #expect(totals.tests == TestCounts(total: 2, failed: 1, skipped: 0))
         }
 
-        @Test func coverageSiteRecordsTestGroupSecondsAndPassesBaselineToTestsPage() throws {
+        @Test func coverageSiteOmitsCaseDurationSumsAndKeepsBaselineCountChanges() throws {
             let xml = Data(#"<testsuite><testcase name="pass" time="1.5"/></testsuite>"#.utf8)
             let results = try TestResults(junitXML: xml, label: "unit")
             let baseline = RunTotals(
@@ -310,12 +310,12 @@ extension Site {
 
             let json = try #require(report.files.first { $0.path == RunTotals.fileName }?.contents)
             let totals = try RunTotals(json: Data(json.utf8))
-            #expect(totals.testGroups?.first?.seconds == 1.5)
+            #expect(totals.testGroups?.first?.seconds == nil)
 
             let testsHTML = try #require(
                 report.files.first { $0.path == TestsPage.sitePath }?.contents)
             #expect(testsHTML.contains(#"<span class="change down">-1</span>"#))
-            #expect(testsHTML.contains(#"<span class="change up">-0.2s</span>"#))
+            #expect(!testsHTML.contains("-0.2s"))
         }
 
         @Test func labelledSourceRootAssignsAllFilesToThatModule() throws {

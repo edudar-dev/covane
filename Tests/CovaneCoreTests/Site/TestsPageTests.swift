@@ -212,7 +212,7 @@ extension Site {
             #expect(html.contains(#"<a href="history.html">History</a>"#))
         }
 
-        @Test func cardsLabelSummedDurationsAsCumulativeTestTime() throws {
+        @Test func cardsOmitDurationWhenOnlyCaseTimingsAreAvailable() throws {
             let timed = Data(
                 #"<testsuite><testcase name="a" time="0.25"/><testcase name="b" time="1.25"/></testsuite>"#
                     .utf8)
@@ -224,10 +224,11 @@ extension Site {
 
             let html = TestsPage(title: "Kit", results: results).html
 
-            #expect(html.components(separatedBy: "Cumulative test time 1.50 s").count == 3)
+            #expect(!html.contains(#"class="duration""#))
+            #expect(html.contains("1.50 s") == false)
         }
 
-        @Test func groupCardsShowBaselineCountAndDurationDeltasAndNewGroups() throws {
+        @Test func cardsKeepCountChangesAndNewGroupsWithoutCaseDurationDeltas() throws {
             let unitXML = Data(
                 #"<testsuite><testcase name="a" time="0.8"/><testcase name="b" time="0.8"/><testcase name="c" time="0.2"/></testsuite>"#
                     .utf8)
@@ -248,7 +249,8 @@ extension Site {
             let html = TestsPage(title: "Kit", results: results, baseline: baseline).html
 
             #expect(html.contains(#"<span class="change up">+2</span>"#))
-            #expect(html.contains(#"<span class="change down">+0.4s</span>"#))
+            #expect(!html.contains(#"class="duration""#))
+            #expect(!html.contains("+0.4s"))
             #expect(html.contains(#"<span class="change new">new</span>"#))
             #expect(html.contains(#"<span class="change up">+3</span>"#))
         }

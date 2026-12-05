@@ -419,14 +419,15 @@ look below.
   may have stopped before writing anything. For them, nothing at a path that doesn't end
   in `.xml` counts as a missing folder; a missing `.xml` file and malformed XML are
   errors everywhere.
-- `totals.json` adds optional `testGroups` (label, counts and optional `seconds`, the sum
+- `totals.json` adds optional `testGroups` (label, counts and optional `seconds`, the legacy sum
   of case durations when any case recorded `time`) without changing D5's version. Older
   files and count-only runs have no group counts, and older `testGroups` decode with
   `seconds` as nil.
-- Tests shows a card per group and an All groups card. Cards label summed case durations
-  as cumulative test time because parallel cases can overlap. A baseline adds count and
-  cumulative duration deltas or `new`. Failures appear before grouped suites, and the
-  All groups card and job summary show combined counts. Any failed group fails the run.
+- Tests shows a card per group and an All groups card. Cards show aggregate duration
+  only when a measured runtime is supplied. Individual case timings can overlap and
+  include runner wait, so their sum is omitted from cards and new totals. A baseline adds
+  count deltas or `new`. Failures appear before grouped suites. The All groups card and
+  job summary show combined counts. Any failed group fails the run.
 - Mutually exclusive group chips, a separate labelled failed-only checkbox and case/suite
   search progressively enhance the static results with a small inline script; without
   scripts every group remains readable.

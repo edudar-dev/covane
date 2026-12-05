@@ -13,7 +13,7 @@ public struct TestsPage: Sendable {
 
     /// - Parameters:
     ///   - title: the site's name, shown as given in the page's title.
-    ///   - baseline: an earlier run's totals; group cards then show count and duration deltas.
+    ///   - baseline: an earlier run's totals; group cards then show count deltas.
     ///   - run: shared commit, subject and optional History destination.
     public init(
         title: String, results: TestResults, baseline: RunTotals? = nil,
@@ -52,21 +52,17 @@ public struct TestsPage: Sendable {
         let groupCards = results.groups.map { group in
             let baselineGroup = baseline?.testGroups?.first { $0.label == group.label }
             return Self.cardValue(
-                label: group.label ?? "Tests", counts: group.counts, seconds: group.seconds,
+                label: group.label ?? "Tests", counts: group.counts, seconds: nil,
                 hasBaseline: baseline != nil,
                 baselineCount: baselineGroup?.counts.total,
-                baselineSeconds: baselineGroup?.seconds)
-        }
-        let baselineTotalSeconds: Double? = baseline?.testGroups.flatMap { groups in
-            let durations = groups.compactMap(\.seconds)
-            return durations.isEmpty ? nil : durations.reduce(0, +)
+                baselineSeconds: nil)
         }
         return groupCards + [
             Self.cardValue(
-                label: "All groups", counts: results.counts, seconds: results.seconds,
+                label: "All groups", counts: results.counts, seconds: nil,
                 hasBaseline: baseline != nil,
                 baselineCount: baseline?.tests?.total,
-                baselineSeconds: baselineTotalSeconds)
+                baselineSeconds: nil)
         ]
     }
 

@@ -18,7 +18,7 @@ public struct UnavailableSite: Sendable {
             commit: commit, subject: subject, date: date, tests: results.counts, files: [],
             unavailable: reason, hasTestsPage: true,
             testGroups: results.groups.map {
-                RunTotals.TestGroup(label: $0.label, counts: $0.counts, seconds: $0.seconds)
+                RunTotals.TestGroup(label: $0.label, counts: $0.counts)
             })
         files = [
             CoverageSite.File(path: UnavailablePage.sitePath, contents: page.html),

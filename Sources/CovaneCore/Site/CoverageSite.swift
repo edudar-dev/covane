@@ -83,7 +83,7 @@ public struct CoverageSite: Sendable {
         let testGroups: [RunTotals.TestGroup]? =
             if case .results(let results) = tests {
                 results.groups.map {
-                    RunTotals.TestGroup(label: $0.label, counts: $0.counts, seconds: $0.seconds)
+                    RunTotals.TestGroup(label: $0.label, counts: $0.counts)
                 }
             } else { nil }
         let runTotals = RunTotals(
