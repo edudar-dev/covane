@@ -22,7 +22,7 @@ extension Coverage {
         private func page(_ runs: [RunTotals]) throws -> String {
             try HistoryPage(
                 title: "Kit", runs: runs.map { HistoryRun(folder: $0.commit ?? "", totals: $0) }
-            ).html
+            ).html.withCompactHTMLLayout
         }
 
         private let half = CoverageCount(total: 4, covered: 2)

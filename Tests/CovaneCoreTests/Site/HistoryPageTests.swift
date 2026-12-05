@@ -24,7 +24,7 @@ extension Site {
         }
 
         private func page(_ runs: [HistoryRun], title: String = "Kit") throws -> String {
-            try HistoryPage(title: title, runs: runs).html
+            try HistoryPage(title: title, runs: runs).html.withCompactHTMLLayout
         }
 
         private var threeRuns: [HistoryRun] {

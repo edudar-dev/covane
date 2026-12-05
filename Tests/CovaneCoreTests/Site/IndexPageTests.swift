@@ -13,7 +13,7 @@ extension Site {
             let html = IndexPage(
                 title: "Coverage", files: sampleFiles,
                 tests: .counts(TestCounts(total: 905, failed: 2, skipped: 1)), commit: "abc1234"
-            ).html
+            ).html.withCompactHTMLLayout
 
             #expect(html.contains(#"<p class="value">76.4%</p><p class="detail">107 of 140 lines"#))
             #expect(!html.contains("905 tests"))
@@ -28,14 +28,14 @@ extension Site {
             let html = IndexPage(
                 title: "Coverage", files: sampleFiles, tests: .results(results), commit: nil
             )
-            .html
+            .html.withCompactHTMLLayout
 
             #expect(html.contains(#"<a href="tests.html">Tests</a>"#))
         }
 
         @Test func withoutTestCountsTheHeadlineLeavesTestsOut() {
             let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
-                .html
+                .html.withCompactHTMLLayout
 
             #expect(!html.contains("tests.html"))
             #expect(!html.contains("commit"))
@@ -43,7 +43,7 @@ extension Site {
 
         @Test func eachModuleRowShowsItsBarPercentageAndCounts() {
             let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
-                .html
+                .html.withCompactHTMLLayout
 
             #expect(
                 html.contains(
@@ -55,7 +55,7 @@ extension Site {
 
         @Test func eachFileRowLinksToItsSourcePage() {
             let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
-                .html
+                .html.withCompactHTMLLayout
 
             #expect(
                 html.contains(
@@ -66,7 +66,7 @@ extension Site {
 
         @Test func theIndexLinksTheSharedStylesheetFromTheRoot() {
             let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
-                .html
+                .html.withCompactHTMLLayout
 
             #expect(html.contains(#"<link rel="stylesheet" href="report.css">"#))
         }
@@ -79,7 +79,7 @@ extension Site {
                         relativePath: "A&B/C<D>.swift", lines: LineSummary(count: 1, covered: 1))
                 ],
                 tests: nil, commit: "<sha>"
-            ).html
+            ).html.withCompactHTMLLayout
 
             #expect(html.contains(#"<span class="name">A&amp;B</span>"#))
             #expect(html.contains(#"<span class="name">C&lt;D&gt;.swift</span>"#))
@@ -115,7 +115,7 @@ extension Site {
 
         @Test func columnHeadersSortWorstFirstForNumbers() {
             let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
-                .html
+                .html.withCompactHTMLLayout
 
             #expect(
                 html.contains(#"<button type="button" data-sort="name" data-first="ascending">"#))
@@ -130,7 +130,7 @@ extension Site {
 
         @Test func controlsThatNeedTheScriptStartHidden() {
             let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
-                .html
+                .html.withCompactHTMLLayout
 
             #expect(html.contains(#"<div class="toolbar" data-needs-script hidden>"#))
             #expect(html.contains(#"<div class="row columns" data-needs-script hidden>"#))
@@ -139,7 +139,7 @@ extension Site {
 
         @Test func theLegendStatesTheThresholds() {
             let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
-                .html
+                .html.withCompactHTMLLayout
 
             #expect(html.contains("90% and up"))
             #expect(html.contains("75% and up"))
@@ -148,7 +148,7 @@ extension Site {
 
         @Test func modulesSitInOneListTheScriptCanReorder() {
             let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
-                .html
+                .html.withCompactHTMLLayout
 
             let list = html.range(of: #"<div class="modules">"#)
             let firstModule = html.range(of: #"<details class="module""#)
@@ -161,7 +161,7 @@ extension Site {
             let html = IndexPage(
                 title: "Kit & Tools coverage", files: sampleFiles, tests: nil, commit: nil
             )
-            .html
+            .html.withCompactHTMLLayout
 
             #expect(html.contains("<title>Kit &amp; Tools coverage</title>"))
             #expect(html.contains("Kit &amp; Tools coverage</h1>"))
@@ -169,7 +169,7 @@ extension Site {
 
         @Test func theHeaderShowsTheCoverageTabSelected() {
             let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
-                .html
+                .html.withCompactHTMLLayout
 
             #expect(html.contains(#"<a href="index.html" aria-current="page">Coverage</a>"#))
         }
@@ -178,11 +178,11 @@ extension Site {
             let results = TestResults(cases: [])
             let withPage = IndexPage(
                 title: "Coverage", files: sampleFiles, tests: .results(results), commit: nil
-            ).html
+            ).html.withCompactHTMLLayout
             let withCountsOnly = IndexPage(
                 title: "Coverage", files: sampleFiles,
                 tests: .counts(TestCounts(total: 1, failed: 0, skipped: 0)), commit: nil
-            ).html
+            ).html.withCompactHTMLLayout
 
             #expect(withPage.contains(#"<a href="tests.html">Tests</a>"#))
             #expect(!withCountsOnly.contains(">Tests</a>"))
@@ -207,7 +207,7 @@ extension Site {
             let html = IndexPage(
                 title: "Coverage", files: sampleFiles, tests: nil, commit: nil,
                 baseline: baselineRun
-            ).html
+            ).html.withCompactHTMLLayout
 
             #expect(
                 html.contains(
@@ -219,7 +219,7 @@ extension Site {
             let html = IndexPage(
                 title: "Coverage", files: sampleFiles, tests: nil, commit: nil,
                 baseline: baselineRun
-            ).html
+            ).html.withCompactHTMLLayout
 
             #expect(html.contains(#"<span class="change new">new</span>"#))
         }
@@ -228,7 +228,7 @@ extension Site {
             let html = IndexPage(
                 title: "Coverage", files: sampleFiles, tests: nil, commit: nil,
                 baseline: baselineRun
-            ).html
+            ).html.withCompactHTMLLayout
 
             #expect(html.contains(#"data-sort="change" data-first="ascending">Change</button>"#))
             #expect(html.contains(#"<body class="index-page has-baseline">"#))
@@ -236,7 +236,7 @@ extension Site {
 
         @Test func withoutABaselineThereIsNoChangeColumn() {
             let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
-                .html
+                .html.withCompactHTMLLayout
 
             // The page script names the change columns whether or not there are any.
             let markup = html.components(separatedBy: "<script>")[0]
@@ -248,7 +248,7 @@ extension Site {
             let html = IndexPage(
                 title: "Coverage", files: sampleFiles, tests: nil, commit: nil,
                 baseline: baselineRun
-            ).html
+            ).html.withCompactHTMLLayout
 
             #expect(
                 html.contains(
@@ -259,7 +259,7 @@ extension Site {
 
         @Test func withoutABaselineTheCoverageCardHasNoChange() {
             let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
-                .html
+                .html.withCompactHTMLLayout
 
             #expect(html.contains(#"<p class="value">76.4%</p><p class="detail">107 of 140 lines"#))
         }
@@ -289,7 +289,7 @@ extension Site {
             let html = IndexPage(
                 title: "Coverage", files: sampleFiles,
                 tests: .counts(TestCounts(total: 905, failed: 2, skipped: 1)), commit: nil
-            ).html
+            ).html.withCompactHTMLLayout
             #expect(html.contains("Line coverage</h2>"))
             #expect(html.contains("107 of 140 lines"))
             #expect(html.contains("Missed lines</h2><p class=\"value\">33</p>"))
@@ -301,7 +301,7 @@ extension Site {
             let html = IndexPage(
                 title: "Coverage", files: sampleFiles, tests: nil, commit: nil,
                 baseline: baselineRun
-            ).html
+            ).html.withCompactHTMLLayout
             #expect(html.contains("-7 since baseline"))
             #expect(html.contains("3 new since baseline"))
         }
@@ -321,7 +321,7 @@ extension Site {
                 ])
             let html = IndexPage(
                 title: "Coverage", files: [file], tests: nil, commit: nil, baseline: before
-            ).html
+            ).html.withCompactHTMLLayout
             #expect(html.contains("Branch coverage</h2>"))
             #expect(html.contains("5 of 8 outcomes"))
             #expect(html.contains("+12.5</span> since baseline"))
@@ -337,7 +337,7 @@ extension Site {
                     FileTotals(relativePath: "main.rs", lines: LineSummary(count: 10, covered: 8))
                 ],
                 tests: nil, commit: nil
-            ).html
+            ).html.withCompactHTMLLayout
             #expect(
                 html.contains(
                     #"<a class="row file" href="coverage/main.rs.html" data-name="main.rs""#))
@@ -352,7 +352,7 @@ extension Site {
                         relativePath: "metadata.rs", lines: LineSummary(count: 10, covered: 8))
                 ],
                 tests: nil, commit: nil
-            ).html
+            ).html.withCompactHTMLLayout
             let modulesSection = html.components(separatedBy: #"<div class="modules">"#)[1]
             #expect(
                 modulesSection.contains(
@@ -374,7 +374,7 @@ extension Site {
                         lines: LineSummary(count: 20, covered: 15)),
                 ],
                 tests: nil, commit: nil
-            ).html
+            ).html.withCompactHTMLLayout
             let modulesSection = html.components(separatedBy: #"<div class="modules">"#)[1]
             #expect(
                 modulesSection.contains(
@@ -395,6 +395,7 @@ extension Site {
                 FileTotals(relativePath: $0, lines: LineSummary(count: 1, covered: 1))
             }
             let html = IndexPage(title: "Coverage", files: files, tests: nil, commit: nil).html
+                .withCompactHTMLLayout
             let names = html.matches(of: /data-name="([^"]+)"/).map { String($0.1) }
 
             #expect(
@@ -420,6 +421,7 @@ extension Site {
                     lines: LineSummary(count: 10, covered: 9)),
             ]
             let html = IndexPage(title: "Coverage", files: files, tests: nil, commit: nil).html
+                .withCompactHTMLLayout
             let modulesSection = html.components(separatedBy: #"<div class="modules">"#)[1]
 
             #expect(modulesSection.contains(#"<details class="module" data-name="CovaneCore""#))
@@ -457,6 +459,7 @@ extension Site {
                     conditions: CoverageCount(total: 4, covered: 4)),
             ]
             let html = IndexPage(title: "Coverage", files: files, tests: nil, commit: nil).html
+                .withCompactHTMLLayout
             let subSection = html.components(
                 separatedBy: #"<details class="module" data-name="Sub""#)[1]
 
@@ -497,7 +500,7 @@ extension Site {
             ]
             let html = IndexPage(
                 title: "Coverage", files: current, tests: nil, commit: nil, baseline: before
-            ).html
+            ).html.withCompactHTMLLayout
 
             let existingStart =
                 html.components(separatedBy: #"<details class="module" data-name="Existing""#)[1]
@@ -521,6 +524,7 @@ extension Site {
                 FileTotals(relativePath: "A/B/C/D.swift", lines: LineSummary(count: 10, covered: 9))
             ]
             let html = IndexPage(title: "Coverage", files: files, tests: nil, commit: nil).html
+                .withCompactHTMLLayout
             let modulesSection = html.components(separatedBy: #"<div class="modules">"#)[1]
 
             #expect(modulesSection.contains(#"<details class="module" data-name="A""#))

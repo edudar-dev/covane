@@ -75,7 +75,7 @@ extension Site {
             let html = page([
                 testCase("PathTests", "joins()"), testCase("PathTests", "splits()", seconds: 1.5),
                 testCase("FieldTests", "onLinux()", .skipped(message: "Needs Linux"), seconds: nil),
-            ])
+            ]).withCompactHTMLLayout
 
             #expect(html.contains(#"<details class="suite"><summary>PathTests"#))
             #expect(
@@ -87,7 +87,9 @@ extension Site {
         }
 
         @Test func aSuiteWithAFailureStartsOpen() {
-            #expect(page([failing]).contains(#"<details class="suite" open><summary>PathTests"#))
+            #expect(
+                page([failing]).withCompactHTMLLayout.contains(
+                    #"<details class="suite" open><summary>PathTests"#))
         }
 
         @Test func theTitleIsEscaped() {
@@ -289,7 +291,7 @@ extension Site {
                 testCase("WorkspaceKitTests.MainWindowTests", "opens()"),
                 testCase("WorkspaceKitTests.MainWindowTests", "closes()"),
                 testCase("WorkspaceKitTests.TabDragTests", "reorders()"),
-            ])
+            ]).withCompactHTMLLayout
 
             let packageRange = try #require(
                 html.range(
@@ -319,7 +321,7 @@ extension Site {
                 testCase("agburn::rust_aggregate", "sums_tokens"),
                 testCase("agburn::rust_cli", "parses_flags"),
                 testCase("agburn::rust_cli", "prints_help"),
-            ])
+            ]).withCompactHTMLLayout
 
             #expect(
                 html.contains(
@@ -339,7 +341,7 @@ extension Site {
             let html = page([
                 testCase("smoke", "boots()"),
                 testCase("WorkspaceKitTests.MainWindowTests", "opens()"),
-            ])
+            ]).withCompactHTMLLayout
 
             let smokeRange = try #require(
                 html.range(
@@ -363,7 +365,7 @@ extension Site {
                 testCase(
                     "WorkspaceKitTests.FailingTests", "breaks()",
                     .failed(message: "Boom", details: "File.swift:10")),
-            ])
+            ]).withCompactHTMLLayout
 
             #expect(
                 html.contains(
@@ -386,7 +388,7 @@ extension Site {
                 testCase("CovaneCoreTests.Coverage.LineCoverageTests", "b()"),
                 testCase("CovaneCoreTests.Coverage.BranchCoverageTests", "c()"),
                 testCase("CovaneCoreTests.Site.TestsPageTests", "d()"),
-            ])
+            ]).withCompactHTMLLayout
 
             let top = try #require(
                 html.range(
@@ -427,7 +429,7 @@ extension Site {
                 testCase("agburn::core::parser", "parses()"),
                 testCase("agburn::core::lexer", "lexes()"),
                 testCase("agburn::cli::args", "reads()"),
-            ])
+            ]).withCompactHTMLLayout
 
             #expect(
                 html.contains(
@@ -458,7 +460,7 @@ extension Site {
                     "CovaneCoreTests.Coverage.FailingTests", "breaks()",
                     .failed(message: "Boom", details: "File.swift:10")),
                 testCase("CovaneCoreTests.Site.OtherTests", "alsoWorks()"),
-            ])
+            ]).withCompactHTMLLayout
 
             #expect(
                 html.contains(
@@ -486,7 +488,7 @@ extension Site {
             let html = page([
                 testCase("CovaneCoreTests", "topLevel()"),
                 testCase("CovaneCoreTests.Coverage", "nested()"),
-            ])
+            ]).withCompactHTMLLayout
 
             let top = try #require(
                 html.range(
