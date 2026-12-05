@@ -423,10 +423,10 @@ look below.
   of case durations when any case recorded `time`) without changing D5's version. Older
   files and count-only runs have no group counts, and older `testGroups` decode with
   `seconds` as nil.
-- Tests shows a card per group and an all-groups total (with formatted duration when
-  recorded, and count/duration deltas or `new` when given a baseline), failures before
-  grouped suites, and combined counts in the All groups card and job summary. Any failed
-  group fails the run.
+- Tests shows a card per group and an All groups card. Cards label summed case durations
+  as cumulative test time because parallel cases can overlap. A baseline adds count and
+  cumulative duration deltas or `new`. Failures appear before grouped suites, and the
+  All groups card and job summary show combined counts. Any failed group fails the run.
 - Mutually exclusive group chips, a separate labelled failed-only checkbox and case/suite
   search progressively enhance the static results with a small inline script; without
   scripts every group remains readable.

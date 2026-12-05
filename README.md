@@ -263,7 +263,9 @@ smoke check with `covane record` into one folder and pass repeatable `--junit` g
 ```
 
 All `.xml` files in `build/results/smoke` merge under the `smoke` group, keeping coverage
-unit-only while tracking smoke pass/fail status and duration across runs.
+unit-only while tracking smoke pass/fail status and duration across runs. The Tests cards
+label summed case durations as cumulative test time. Parallel tests can overlap, so
+this sum can exceed the elapsed time of the run.
 
 For a Rust CLI using `cargo-llvm-cov` and `cargo-nextest` (with `[profile.ci.junit]` in
 `.config/nextest.toml`), export coverage and JUnit XML in one run, then pass

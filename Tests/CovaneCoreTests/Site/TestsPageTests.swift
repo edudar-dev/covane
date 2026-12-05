@@ -212,7 +212,7 @@ extension Site {
             #expect(html.contains(#"<a href="history.html">History</a>"#))
         }
 
-        @Test func groupCardsShowFormattedDurationWhenRecorded() throws {
+        @Test func cardsLabelSummedDurationsAsCumulativeTestTime() throws {
             let timed = Data(
                 #"<testsuite><testcase name="a" time="0.25"/><testcase name="b" time="1.25"/></testsuite>"#
                     .utf8)
@@ -224,7 +224,7 @@ extension Site {
 
             let html = TestsPage(title: "Kit", results: results).html
 
-            #expect(html.contains("1.50 s"))
+            #expect(html.components(separatedBy: "Cumulative test time 1.50 s").count == 3)
         }
 
         @Test func groupCardsShowBaselineCountAndDurationDeltasAndNewGroups() throws {
