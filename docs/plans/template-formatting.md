@@ -1,7 +1,6 @@
 # Mustache template formatting
 
-Status: approved. Steps 1–2 committed. Step 3 verified, pending commit.
-Step 4 pending.
+Status: complete. All four formatting steps verified. No rendering behavior changed.
 
 ## Context and behavior
 
@@ -68,3 +67,26 @@ blocked checks in the pull request.
 - The 67 focused history and chart baseline tests passed.
 - Full tests, strict lint and the Intel build passed after formatting. Three
   structural history assertions needed the approved layout whitespace tolerance.
+
+## Final verification
+
+- Strict Swift lint passed. Full tests with coverage passed: 473 core tests and
+  18 CLI tests. The Intel macOS 12 build passed with the native build system.
+  SwiftPM used isolated temporary scratch paths and `--disable-sandbox` so nested
+  integration commands could run.
+- Generated reports from the package's real LLVM coverage export and the existing
+  deterministic samples. Compared 146 HTML pages against commit `83ace04`: elements,
+  attributes and normalized text match; code, preformatted output, scripts and styles
+  match exactly.
+- Inspected served reports in dark and light themes at desktop and 390 px phone width,
+  including coverage filtering, history charts, source indentation, failure details
+  and unavailable reports. The light preview disabled the dark media query only in a
+  temporary copy of the generated stylesheet.
+- Review captures: [coverage](template-formatting/coverage-dark-desktop.jpg),
+  [phone history](template-formatting/history-light-phone.jpg),
+  [phone source](template-formatting/source-light-phone.jpg), and failure output
+  [before](template-formatting/failures-before-dark-desktop.jpg) and
+  [after](template-formatting/failures-dark-desktop.jpg).
+- Pre-existing issue outside scope: the sample generator still passes the obsolete
+  `sourcesRoot` argument. Only a temporary copy was adapted to `sourceRoots` for
+  verification; the repository script was left unchanged.
