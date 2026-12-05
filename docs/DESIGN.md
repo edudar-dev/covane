@@ -189,7 +189,7 @@ look below.
   `path` (below the sources folder, as in D3) and `lines`. The run, each module and each
   file also hold `regions`, `branches` and `conditions` (`covered`, `total`) where the
   export has that data, and lack the keys elsewhere; they came after version 1 shipped.
-- Optional `testGroups` stores each group's label, counts and optional `seconds` (D10).
+- Optional `testGroups` stores each group's label, counts and optional timings (D10).
   `hasTestsPage` records whether `tests.html` exists, so History can link it without
   guessing from test counts. Both fields were added without changing version 1; old
   files omit them and `seconds` when absent.
@@ -419,15 +419,17 @@ look below.
   may have stopped before writing anything. For them, nothing at a path that doesn't end
   in `.xml` counts as a missing folder; a missing `.xml` file and malformed XML are
   errors everywhere.
-- `totals.json` adds optional `testGroups` (label, counts and optional `seconds`, the legacy sum
-  of case durations when any case recorded `time`) without changing D5's version. Older
-  files and count-only runs have no group counts, and older `testGroups` decode with
-  `seconds` as nil.
-- Tests shows a card per group and an All groups card. Cards show aggregate duration
-  only when a measured runtime is supplied. Individual case timings can overlap and
-  include runner wait, so their sum is omitted from cards and new totals. A baseline adds
-  count deltas or `new`. Failures appear before grouped suites. The All groups card and
-  job summary show combined counts. Any failed group fails the run.
+- `totals.json` stores optional `testGroups` (label, counts, optional `elapsedSeconds`)
+  and optional run-level `elapsedTestSeconds`. These are runner-measured intervals.
+  The legacy group `seconds` sum remains readable, is omitted in new reports and is
+  never compared with an elapsed measurement. Optional fields preserve D5's version 1.
+- Tests shows a card per group and an All groups card. Cards show **Elapsed test time**
+  only when a measurement exists for their scope. Individual case timings can overlap
+  and include runner wait, so they never supply aggregate runtime. Baselines add count
+  deltas or `new` and compare elapsed time only when both scopes have measurements.
+  Group measurements never imply a whole-run measurement. Failures appear before grouped
+  suites. The All groups card and job summary show combined counts. Any failed group
+  fails the run.
 - Mutually exclusive group chips, a separate labelled failed-only checkbox and case/suite
   search progressively enhance the static results with a small inline script; without
   scripts every group remains readable.

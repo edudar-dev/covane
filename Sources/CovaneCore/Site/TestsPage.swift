@@ -10,6 +10,7 @@ public struct TestsPage: Sendable {
     private let title: String
     private let results: TestResults
     private let baseline: RunTotals?
+    private let timing: TestTiming?
 
     /// - Parameters:
     ///   - title: the site's name, shown as given in the page's title.
@@ -17,12 +18,13 @@ public struct TestsPage: Sendable {
     ///   - run: shared commit, subject and optional History destination.
     public init(
         title: String, results: TestResults, baseline: RunTotals? = nil,
-        run: ReportHeader = ReportHeader()
+        run: ReportHeader = ReportHeader(), timing: TestTiming? = nil
     ) {
         self.run = run
         self.title = title
         self.results = results
         self.baseline = baseline
+        self.timing = timing
     }
 
     public var html: String {
@@ -52,17 +54,18 @@ public struct TestsPage: Sendable {
         let groupCards = results.groups.map { group in
             let baselineGroup = baseline?.testGroups?.first { $0.label == group.label }
             return Self.cardValue(
-                label: group.label ?? "Tests", counts: group.counts, seconds: nil,
+                label: group.label ?? "Tests", counts: group.counts,
+                seconds: timing?.elapsedSeconds(for: group.label),
                 hasBaseline: baseline != nil,
                 baselineCount: baselineGroup?.counts.total,
-                baselineSeconds: nil)
+                baselineSeconds: baselineGroup?.elapsedSeconds)
         }
         return groupCards + [
             Self.cardValue(
-                label: "All groups", counts: results.counts, seconds: nil,
+                label: "All groups", counts: results.counts, seconds: timing?.elapsedSeconds,
                 hasBaseline: baseline != nil,
                 baselineCount: baseline?.tests?.total,
-                baselineSeconds: nil)
+                baselineSeconds: baseline?.elapsedTestSeconds)
         ]
     }
 

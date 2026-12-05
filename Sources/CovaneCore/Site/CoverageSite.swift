@@ -35,9 +35,12 @@ public struct CoverageSite: Sendable {
     public init(
         export: CoverageExport, sourceRoots: [SourceRoot], title: String, tests: TestRun?,
         commit: String?, subject: String? = nil, date: Date, baseline: RunTotals? = nil,
-        historyPath: String? = nil, publishedRuns: [RunTotals] = [],
+        historyPath: String? = nil, publishedRuns: [RunTotals] = [], timing: TestTiming? = nil,
         readSource: (String) throws -> String
     ) throws {
+        let results: TestResults? =
+            if case .results(let results) = tests { results } else { nil }
+        try timing?.validateGroups(in: results)
         let run = ReportHeader(commit: commit, subject: subject, historyPath: historyPath)
         for i in sourceRoots.indices {
             for j in sourceRoots.indices where j > i {
@@ -83,12 +86,15 @@ public struct CoverageSite: Sendable {
         let testGroups: [RunTotals.TestGroup]? =
             if case .results(let results) = tests {
                 results.groups.map {
-                    RunTotals.TestGroup(label: $0.label, counts: $0.counts)
+                    RunTotals.TestGroup(
+                        label: $0.label, counts: $0.counts,
+                        elapsedSeconds: timing?.elapsedSeconds(for: $0.label))
                 }
             } else { nil }
         let runTotals = RunTotals(
             commit: commit, subject: subject, date: date, tests: tests?.counts, files: totals,
-            hasTestsPage: hasTestsPage, testGroups: testGroups)
+            hasTestsPage: hasTestsPage, testGroups: testGroups,
+            elapsedTestSeconds: timing?.elapsedSeconds)
         let previousRuns = publishedRuns.isEmpty ? baseline.map { [$0] } ?? [] : publishedRuns
         let trend = CoverageTrend(
             runs: previousRuns.filter {
@@ -112,7 +118,7 @@ public struct CoverageSite: Sendable {
                 File(
                     path: TestsPage.sitePath,
                     contents: TestsPage(
-                        title: title, results: results, baseline: baseline, run: run
+                        title: title, results: results, baseline: baseline, run: run, timing: timing
                     ).html))
         }
         self.files = files
