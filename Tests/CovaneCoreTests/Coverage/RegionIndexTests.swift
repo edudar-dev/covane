@@ -21,7 +21,7 @@ extension Coverage {
                 RunTotals(commit: nil, date: Date(timeIntervalSince1970: 0), tests: nil, files: $0)
             }
             return IndexPage(title: "Kit", files: files, tests: nil, commit: nil, baseline: earlier)
-                .html
+                .html.withCompactHTMLLayout
         }
 
         private let regionCard = #"<h2>Region coverage</h2><p class="value">75.0%</p>"#
@@ -250,7 +250,7 @@ extension Coverage {
         @Test func aReportWithRegionsOffersACompactViewBesideTheFilter() {
             let html = index([file("Kit/A.swift", regions: covered)])
             #expect(
-                html.contains(#"aria-label="Filter files">"# + "\n" + compactToggle + "\n</div>"))
+                html.contains(#"aria-label="Filter files">"# + compactToggle + "</div>"))
         }
 
         @Test func aReportWithoutRegionsOffersNoCompactView() {
