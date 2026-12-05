@@ -64,12 +64,15 @@ jobs:
         id: build
         run: swift build -c release --product covane
 
+      - name: Build tests
+        run: swift build --build-tests --enable-code-coverage
+
       - name: Tests
         id: tests
-        # Also records coverage and JUnit XML for the test report.
+        # Measure the prebuilt runner once, including concurrent tests.
         run: |
-          mkdir -p build/results
-          swift test --enable-code-coverage --xunit-output build/results/tests.xml
+          .build/release/covane time --output build/results/timing.json --group unit -- \
+            swift test --skip-build --enable-code-coverage --xunit-output build/results/tests.xml
 
       - name: Test report
         id: report
@@ -77,7 +80,8 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           .build/release/covane --output build/site --junit unit=build/results \
-            --title "Covane" --pages-branch gh-pages --summary "$GITHUB_STEP_SUMMARY"
+            --title "Covane" --pages-branch gh-pages --summary "$GITHUB_STEP_SUMMARY" \
+            --test-timing build/results/timing.json
 
       - name: Upload test report
         # Also feeds the publish job. Absent when the report never started.
@@ -93,7 +97,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: test-results
-          path: build/results/*.xml
+          path: build/results/
           if-no-files-found: ignore
 
       - name: Build for x86_64
@@ -171,4 +175,4 @@ jobs:
           .build/release/covane publish --site build/site --pages-branch gh-pages \
             --title "Covane" --tests-outcome "$TESTS_OUTCOME" --report-outcome "$REPORT_OUTCOME" \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
-            --junit unit=build/results
+            --junit unit=build/results --test-timing build/results/timing.json

@@ -9,7 +9,7 @@ public struct UnavailableSite: Sendable {
     public init(
         title: String, reason: String, commit: String?, subject: String?, date: Date,
         links: UnavailableLinks = UnavailableLinks(), results: TestResults? = nil,
-        baseline: RunTotals? = nil
+        baseline: RunTotals? = nil, timing: TestTiming? = nil
     ) throws {
         let page = UnavailablePage(
             title: title, reason: reason, commit: commit, subject: subject, links: links)
@@ -18,8 +18,10 @@ public struct UnavailableSite: Sendable {
             commit: commit, subject: subject, date: date, tests: results.counts, files: [],
             unavailable: reason, hasTestsPage: true,
             testGroups: results.groups.map {
-                RunTotals.TestGroup(label: $0.label, counts: $0.counts, seconds: $0.seconds)
-            })
+                RunTotals.TestGroup(
+                    label: $0.label, counts: $0.counts,
+                    elapsedSeconds: timing?.elapsedSeconds(for: $0.label))
+            }, elapsedTestSeconds: timing?.elapsedSeconds)
         files = [
             CoverageSite.File(path: UnavailablePage.sitePath, contents: page.html),
             CoverageSite.File(
@@ -31,7 +33,8 @@ public struct UnavailableSite: Sendable {
                 contents: TestsPage(
                     title: title, results: results, baseline: baseline,
                     run: ReportHeader(
-                        commit: commit, subject: subject, historyPath: links.historyPath)
+                        commit: commit, subject: subject, historyPath: links.historyPath),
+                    timing: timing
                 ).html),
         ]
     }

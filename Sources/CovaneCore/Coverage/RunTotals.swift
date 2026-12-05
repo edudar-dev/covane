@@ -46,18 +46,25 @@ public struct RunTotals: Sendable, Equatable, Codable {
     public struct TestGroup: Sendable, Equatable, Codable {
         public let label: String?
         public let counts: TestCounts
-        /// Sum of case durations in seconds; nil when no case recorded `time` or in older files.
+        /// Legacy sum of case durations; never used as measured elapsed time.
         public let seconds: Double?
+        public let elapsedSeconds: Double?
 
-        public init(label: String?, counts: TestCounts, seconds: Double? = nil) {
+        public init(
+            label: String?, counts: TestCounts, seconds: Double? = nil,
+            elapsedSeconds: Double? = nil
+        ) {
             self.label = label
             self.counts = counts
             self.seconds = seconds
+            self.elapsedSeconds = elapsedSeconds
         }
     }
 
     /// Counts by test group; absent in older version 1 files and count-only runs.
     public let testGroups: [TestGroup]?
+    /// Measured elapsed time for all test groups together; absent from older totals.
+    public let elapsedTestSeconds: Double?
 
     /// The file name, beside `index.html`.
     public static let fileName = "totals.json"
@@ -92,7 +99,7 @@ public struct RunTotals: Sendable, Equatable, Codable {
     public init(
         commit: String?, subject: String? = nil, date: Date, tests: TestCounts?,
         files: [FileTotals], unavailable: String? = nil, hasTestsPage: Bool? = nil,
-        testGroups: [TestGroup]? = nil
+        testGroups: [TestGroup]? = nil, elapsedTestSeconds: Double? = nil
     ) {
         let modules = ModuleTotals.grouping(files)
         self.formatVersion = Self.currentFormatVersion
@@ -100,6 +107,7 @@ public struct RunTotals: Sendable, Equatable, Codable {
         self.subject = subject
         self.date = date
         self.testGroups = testGroups
+        self.elapsedTestSeconds = elapsedTestSeconds
         self.tests = tests
         self.hasTestsPage = hasTestsPage
         self.lines = Lines(LineSummary(adding: files.map(\.lines)))

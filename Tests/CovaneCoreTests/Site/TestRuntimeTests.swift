@@ -1,0 +1,86 @@
+import CovaneCore
+import Foundation
+import Testing
+
+@Suite struct TestRuntimeTests {
+    private func timing(_ json: String) throws -> TestTiming {
+        try TestTiming(json: Data(json.utf8))
+    }
+
+    private func results() throws -> TestResults {
+        let xml = Data(
+            #"<testsuite><testcase name="a" time="8000"/><testcase name="b" time="8000"/></testsuite>"#
+                .utf8)
+        return try TestResults(junitXML: xml, label: "unit")
+    }
+
+    @Test func cardsUseTheirOwnMeasuredIntervals() throws {
+        let html = TestsPage(
+            title: "Kit", results: try results(),
+            timing: try timing(
+                #"{"elapsedSeconds":5,"groups":[{"label":"unit","elapsedSeconds":2}]}"#)
+        ).html
+        #expect(html.contains("Elapsed test time 2.00 s"))
+        #expect(html.contains("Elapsed test time 5.00 s"))
+        #expect(!html.contains("4h 26m"))
+    }
+
+    @Test func groupTimingDoesNotInventAWholeRunDuration() throws {
+        let html = TestsPage(
+            title: "Kit", results: try results(),
+            timing: try timing(#"{"groups":[{"label":"unit","elapsedSeconds":2}]}"#)
+        ).html
+        #expect(html.components(separatedBy: #"class="duration""#).count == 2)
+    }
+
+    @Test func measuredBaselineComparesEachScope() throws {
+        let baseline = RunTotals(
+            commit: nil, date: Date(timeIntervalSince1970: 1), tests: nil, files: [],
+            testGroups: [
+                .init(
+                    label: "unit", counts: .init(total: 2, failed: 0, skipped: 0), elapsedSeconds: 3
+                )
+            ],
+            elapsedTestSeconds: 4)
+        let html = TestsPage(
+            title: "Kit", results: try results(), baseline: baseline,
+            timing: try timing(
+                #"{"elapsedSeconds":6,"groups":[{"label":"unit","elapsedSeconds":2}]}"#)
+        ).html
+        #expect(html.contains(#"<span class="change up">-1.0s</span>"#))
+        #expect(html.contains(#"<span class="change down">+2.0s</span>"#))
+    }
+
+    @Test func measuredRunSkipsLegacyDurationComparison() throws {
+        let baseline = RunTotals(
+            commit: nil, date: Date(timeIntervalSince1970: 1), tests: nil, files: [],
+            testGroups: [
+                .init(label: "unit", counts: .init(total: 2, failed: 0, skipped: 0), seconds: 3)
+            ])
+        let html = TestsPage(
+            title: "Kit", results: try results(), baseline: baseline,
+            timing: try timing(
+                #"{"elapsedSeconds":6,"groups":[{"label":"unit","elapsedSeconds":2}]}"#)
+        ).html
+        #expect(html.contains("Elapsed test time 2.00 s"))
+        #expect(!html.contains("-1.0s"))
+        #expect(!html.contains("+3.0s"))
+    }
+
+    @Test func unavailableReportRetainsMeasuredTimeForAvailableGroups() throws {
+        let site = try UnavailableSite(
+            title: "Kit", reason: "Failed", commit: nil, subject: nil,
+            date: Date(timeIntervalSince1970: 1), results: results(),
+            timing: try timing(
+                #"{"elapsedSeconds":6,"groups":[{"label":"unit","elapsedSeconds":2},{"label":"missing","elapsedSeconds":3}]}"#
+            ))
+        let json = try #require(site.files.first { $0.path == RunTotals.fileName }?.contents)
+        let totals = try RunTotals(json: Data(json.utf8))
+        #expect(totals.elapsedTestSeconds == 6)
+        #expect(totals.testGroups?.first?.elapsedSeconds == 2)
+        #expect(totals.testGroups?.first?.seconds == nil)
+        #expect(totals.testGroups?.count == 1)
+        let html = try #require(site.files.first { $0.path == TestsPage.sitePath }?.contents)
+        #expect(html.contains("Elapsed test time 2.00 s"))
+    }
+}

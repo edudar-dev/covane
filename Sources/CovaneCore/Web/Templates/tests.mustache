@@ -8,7 +8,7 @@
       <p class="value change {{style}}">{{total}}</p>
       <p class="detail">{{passed}} passed · {{failed}} failed · {{skipped}} skipped</p>
       {{#meta}}
-        <p class="detail">{{#isNew}}<span class="change new">new</span>{{/isNew}}{{#countChange}}<span class="change {{style}}">{{text}}</span>{{/countChange}}{{#hasCountAndDuration}} · {{/hasCountAndDuration}}{{#duration}}<span class="duration">{{.}}</span>{{/duration}}{{#durationChange}} <span class="change {{style}}">{{text}}</span>{{/durationChange}}</p>
+        <p class="detail">{{#isNew}}<span class="change new">new</span>{{/isNew}}{{#countChange}}<span class="change {{style}}">{{text}}</span>{{/countChange}}{{#hasCountAndDuration}} · {{/hasCountAndDuration}}{{#duration}}<span class="duration">Elapsed test time {{.}}</span>{{/duration}}{{#durationChange}} <span class="change {{style}}">{{text}}</span>{{/durationChange}}</p>
       {{/meta}}
     </section>
   {{/cards}}

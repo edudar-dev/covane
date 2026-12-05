@@ -10,19 +10,21 @@ public struct TestsPage: Sendable {
     private let title: String
     private let results: TestResults
     private let baseline: RunTotals?
+    private let timing: TestTiming?
 
     /// - Parameters:
     ///   - title: the site's name, shown as given in the page's title.
-    ///   - baseline: an earlier run's totals; group cards then show count and duration deltas.
+    ///   - baseline: an earlier run's totals; group cards then show count deltas.
     ///   - run: shared commit, subject and optional History destination.
     public init(
         title: String, results: TestResults, baseline: RunTotals? = nil,
-        run: ReportHeader = ReportHeader()
+        run: ReportHeader = ReportHeader(), timing: TestTiming? = nil
     ) {
         self.run = run
         self.title = title
         self.results = results
         self.baseline = baseline
+        self.timing = timing
     }
 
     public var html: String {
@@ -52,21 +54,18 @@ public struct TestsPage: Sendable {
         let groupCards = results.groups.map { group in
             let baselineGroup = baseline?.testGroups?.first { $0.label == group.label }
             return Self.cardValue(
-                label: group.label ?? "Tests", counts: group.counts, seconds: group.seconds,
+                label: group.label ?? "Tests", counts: group.counts,
+                seconds: timing?.elapsedSeconds(for: group.label),
                 hasBaseline: baseline != nil,
                 baselineCount: baselineGroup?.counts.total,
-                baselineSeconds: baselineGroup?.seconds)
-        }
-        let baselineTotalSeconds: Double? = baseline?.testGroups.flatMap { groups in
-            let durations = groups.compactMap(\.seconds)
-            return durations.isEmpty ? nil : durations.reduce(0, +)
+                baselineSeconds: baselineGroup?.elapsedSeconds)
         }
         return groupCards + [
             Self.cardValue(
-                label: "All groups", counts: results.counts, seconds: results.seconds,
+                label: "All groups", counts: results.counts, seconds: timing?.elapsedSeconds,
                 hasBaseline: baseline != nil,
                 baselineCount: baseline?.tests?.total,
-                baselineSeconds: baselineTotalSeconds)
+                baselineSeconds: baseline?.elapsedTestSeconds)
         ]
     }
 
@@ -113,7 +112,8 @@ public struct TestsPage: Sendable {
 
     /// Faster is an improvement, so a fall is styled as `up`.
     private static func durationDeltaValue(_ difference: Double) -> TemplateValue {
-        let rounded = (difference * tenthsPerSecond).rounded() / tenthsPerSecond
+        let scaled = difference * tenthsPerSecond
+        let rounded = scaled.isFinite ? scaled.rounded() / tenthsPerSecond : difference
         let style = rounded < 0 ? "up" : rounded > 0 ? "down" : "flat"
         let text = rounded == 0 ? "0.0s" : String(format: "%+.1fs", rounded)
         return .object([
@@ -300,6 +300,9 @@ public struct TestsPage: Sendable {
         }
         if seconds < Double(secondsPerMinute) {
             return String(format: "%.2f s", seconds)
+        }
+        guard seconds.rounded() < Double(Int.max) else {
+            return String(format: "%.3g s", seconds)
         }
         let whole = Int(seconds.rounded())
         if whole < secondsPerHour {

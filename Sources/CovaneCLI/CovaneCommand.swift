@@ -18,6 +18,7 @@ func message(for error: any Error) -> String {
     case let error as CoverageSiteError: error.description
     case let error as CoverageExportError: error.description
     case let error as TestResultsError: error.description
+    case let error as TestTimingError: error.description
     case let error as JUnitFolderError: error.description
     case let error as PublishError: error.description
     case let error as GitError: error.description
@@ -63,7 +64,8 @@ func writeUnavailable(arguments: [String]) -> Never {
             title: options.title, reason: options.reason, commit: options.commit,
             subject: options.subject, date: Date(),
             links: UnavailableLinks(runURL: options.runURL),
-            results: readTestResults(availableJUnitFiles(options.junitInputs, note: note)))
+            results: readTestResults(availableJUnitFiles(options.junitInputs, note: note)),
+            timing: readTestTiming(options.testTimingPath))
         try write(site.files, to: URL(fileURLWithPath: options.outputFolder))
         print("Wrote \(site.files.count) files to \(options.outputFolder)")
         exit(0)
@@ -116,6 +118,20 @@ struct CovaneCommand {
             publish(arguments: Array(arguments.dropFirst()))
         }
 
+        if arguments.first == TimeOptions.commandWord {
+            let options: TimeOptions
+            do {
+                options = try TimeOptions(arguments: Array(arguments.dropFirst()))
+            } catch {
+                fail("covane time: \(error)\n\(TimeOptions.usage)", status: 64)
+            }
+            do {
+                exit(try runTime(options: options))
+            } catch {
+                fail("covane time: \(message(for: error))", status: 1)
+            }
+        }
+
         if arguments.first == RecordOptions.commandWord {
             record(arguments: Array(arguments.dropFirst()))
         }
@@ -151,7 +167,7 @@ func runReport(options: ReportOptions) {
             subject: reported.subject, date: Date(),
             baseline: baseline(options, publishedRuns: publishedRuns),
             historyPath: options.pagesBranch == nil ? nil : "../index.html",
-            publishedRuns: publishedRuns
+            publishedRuns: publishedRuns, timing: readTestTiming(options.testTimingPath)
         ) { path in
             try String(contentsOfFile: path, encoding: .utf8)
         }

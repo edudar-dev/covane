@@ -189,7 +189,7 @@ look below.
   `path` (below the sources folder, as in D3) and `lines`. The run, each module and each
   file also hold `regions`, `branches` and `conditions` (`covered`, `total`) where the
   export has that data, and lack the keys elsewhere; they came after version 1 shipped.
-- Optional `testGroups` stores each group's label, counts and optional `seconds` (D10).
+- Optional `testGroups` stores each group's label, counts and optional timings (D10).
   `hasTestsPage` records whether `tests.html` exists, so History can link it without
   guessing from test counts. Both fields were added without changing version 1; old
   files omit them and `seconds` when absent.
@@ -351,10 +351,15 @@ look below.
   The report folder is uploaded as the `test-report` artifact, which the `publish` job
   downloads; an absent artifact is tolerated, because `covane publish` doesn't read the
   site when an outcome says it failed. A separate `test-results` artifact carries JUnit
-  XML even when tests or reporting fail. The publish job passes its folder as `--junit
+  XML and measured elapsed timing even when tests or reporting fail. The publish job passes its folder as `--junit
   unit=<folder>` (D10) and the Actions run URL as `--run-url`, so no-data runs retain
   available results and link back to CI. The folder holds only test XML, from XCTest and
   Swift Testing alike under the `unit` label; labels describe test sets, not frameworks.
+- The reporting job builds test binaries with coverage before timing
+  `swift test --skip-build --enable-code-coverage` with `covane time`. The built-in
+  command records the interval for both the `unit` group and the whole test run in
+  `build/results/timing.json` (D10), preserving the test command's exit status.
+  If tests never start, missing timing leaves the duration absent.
 - The `publish` job runs on `macos-15` (Covane is a macOS binary) and builds `covane`
   from its own checkout rather than passing the test job's binary on, which would lose
   the executable bit and tie the jobs together. Its checkout keeps the token, which
@@ -419,18 +424,35 @@ look below.
   may have stopped before writing anything. For them, nothing at a path that doesn't end
   in `.xml` counts as a missing folder; a missing `.xml` file and malformed XML are
   errors everywhere.
-- `totals.json` adds optional `testGroups` (label, counts and optional `seconds`, the sum
-  of case durations when any case recorded `time`) without changing D5's version. Older
-  files and count-only runs have no group counts, and older `testGroups` decode with
-  `seconds` as nil.
-- Tests shows a card per group and an all-groups total (with formatted duration when
-  recorded, and count/duration deltas or `new` when given a baseline), failures before
-  grouped suites, and combined counts in the All groups card and job summary. Any failed
-  group fails the run.
+- `totals.json` stores optional `testGroups` (label, counts, optional `elapsedSeconds`)
+  and optional run-level `elapsedTestSeconds`. These are runner-measured intervals.
+  The legacy group `seconds` sum remains readable, is omitted in new reports and is
+  never compared with an elapsed measurement. Optional fields preserve D5's version 1.
+- Tests shows a card per group and an All groups card. Cards show **Elapsed test time**
+  only when a measurement exists for their scope. Individual case timings can overlap
+  and include runner wait, so they never supply aggregate runtime. Baselines add count
+  deltas or `new` and compare elapsed time only when both scopes have measurements.
+  Group measurements never imply a whole-run measurement. Failures appear before grouped
+  suites. The All groups card and job summary show combined counts. Any failed group
+  fails the run.
+- `--test-timing <file>` accepts optional run `elapsedSeconds` and optional `groups`
+  entries (`label`, `elapsedSeconds`) as JSON on report, unavailable and publish.
+  Missing or null labels match unlabelled inputs. Durations must be finite and
+  nonnegative, with unique group labels. Complete reports reject unknown groups.
+  Unavailable reports retain measurements only for groups with available JUnit files.
+  A missing timing file is noted on stderr and leaves duration absent. Other read
+  failures and malformed timing stop report generation.
 - Mutually exclusive group chips, a separate labelled failed-only checkbox and case/suite
   search progressively enhance the static results with a small inline script; without
   scripts every group remains readable.
   The controls share a row height and wrap at phone width.
+- `covane time --output <file.json> [--group <label>] -- <command> [args...]`
+  measures a command start to finish with a monotonic clock and inherited I/O. It writes
+  D10's timing JSON on normal or failing exits, mapping signals to 128 plus the signal.
+  A group label adds the same interval for that group; otherwise only the run is timed.
+  Before launching, it writes an empty timing object to clear stale measurements and
+  validate the output path. A launch or write error exits with status 1. Build test
+  binaries before timing the runner so compilation stays outside the measured interval.
 - `covane record --output <file.xml> --suite <name> --name <case> [--classname <name>]
   -- <command> [args...]` wraps any non-JUnit command into a standard single-case JUnit
   XML file, streaming stdout and stderr live while buffering them, measuring elapsed time,
