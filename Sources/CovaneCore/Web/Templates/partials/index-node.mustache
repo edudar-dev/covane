@@ -1,5 +1,11 @@
-{{#nodes}}{{#isFolder}}<details class="module"{{>partials/index-row-attributes}}{{#depth}} style="--depth: {{.}}"{{/depth}}>
-<summary class="row">{{>partials/index-row-cells}}</summary>
-{{{childrenHtml}}}</details>
-{{/isFolder}}{{^isFolder}}<a class="row file" href="{{href}}"{{>partials/index-row-attributes}}{{#depth}} style="--depth: {{.}}"{{/depth}}>{{>partials/index-row-cells}}</a>
-{{/isFolder}}{{/nodes}}
+{{#nodes}}
+  {{#isFolder}}
+    <details class="module"{{>partials/index-row-attributes}}{{#depth}} style="--depth: {{.}}"{{/depth}}>
+      <summary class="row">{{>partials/index-row-cells}}</summary>
+      {{{childrenHtml}}}
+    </details>
+  {{/isFolder}}
+  {{^isFolder}}
+    <a class="row file" href="{{href}}"{{>partials/index-row-attributes}}{{#depth}} style="--depth: {{.}}"{{/depth}}>{{>partials/index-row-cells}}</a>
+  {{/isFolder}}
+{{/nodes}}

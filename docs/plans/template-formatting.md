@@ -1,7 +1,7 @@
 # Mustache template formatting
 
-Status: approved. Step 1 verified and ready to commit.
-Steps 2–4 pending.
+Status: approved. Step 1 committed. Step 2 verified, pending commit.
+Steps 3–4 pending.
 
 ## Context and behavior
 
@@ -54,3 +54,11 @@ blocked checks in the pull request.
 - Generated a real coverage report and inspected its desktop dark layout. Full
   theme/viewport comparison will follow the remaining steps.
 - Earlier sandbox staging failure is retried with the workflow-authorized permissions.
+
+## Step 2 verification status
+
+- The maintainer approved making structural HTML assertions whitespace tolerant.
+  Index tests ignore layout indentation; source, failure-output and renderer tests
+  retain their exact whitespace assertions.
+- The full suite passed after the assertion updates; strict lint and Intel build
+  are checked before committing.
