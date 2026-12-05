@@ -60,7 +60,7 @@ extension Site {
             #expect(
                 html.contains(
                     #"<a class="row file" href="coverage/App/UI/View.swift.html""#
-                        + #" style="--depth: 2" data-name="View.swift" data-percent="70.00" data-missed="30" data-lines="100">"#
+                        + #" data-name="View.swift" data-percent="70.00" data-missed="30" data-lines="100" style="--depth: 2">"#
                         + #"<span class="name">View.swift</span>"#))
         }
 
