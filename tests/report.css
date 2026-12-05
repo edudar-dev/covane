@@ -249,14 +249,13 @@ a { color: var(--accent); }
 }
 .package > summary { font-weight: 600; }
 .package > summary:hover { background: var(--target); }
-.package > .suite > summary { padding-left: 1em; }
-.package > .suite:last-child { border-bottom: none; }
+.package > .package, .package > .suite { padding-left: 1em; }
+.package > .package:last-child, .package > .suite:last-child { border-bottom: none; }
 .package .count, .suite .count, .suite .time, .suite .reason { color: var(--muted); }
-.suite ul { margin: 0 0 8px; padding-left: 1.5em; font: 12.5px/1.6 var(--mono); }
-.package > .suite ul { padding-left: 2.5em; }
-.suite li { overflow-wrap: anywhere; }
-.suite li.failed { color: var(--miss); }
-.suite li.skipped { color: var(--muted); }
+.package > ul, .suite ul { margin: 0 0 8px; padding-left: 1.5em; font: 12.5px/1.6 var(--mono); }
+.package li, .suite li { overflow-wrap: anywhere; }
+.package li.failed, .suite li.failed { color: var(--miss); }
+.package li.skipped, .suite li.skipped { color: var(--muted); }
 /* Optional columns are tracks only on the pages that have them; an unset one
    is an empty fallback, so it adds no track and no gap. */
 .has-baseline { --change-column: 56px; }
