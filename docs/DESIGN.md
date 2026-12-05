@@ -120,7 +120,10 @@ look below.
   Tests tab opens results. Then a row per module with a thin bar, line percentage, missed
   lines and optional change, each folding out its files with the same columns. Sortable
   name, percentage, missed and change columns and a file filter; rows without a value (a
-  dash or `new`) sort last either way. At phone width retain name, percentage and
+  dash or `new`) sort last either way. Sorting by **File** keeps folders before files
+  among siblings at each level, sorting each group by name in the selected direction.
+  The initial, script-free table also lists folders first. Other columns sort folders
+  and files together by value. At phone width retain name, percentage and
   optional change, of lines and, where there are any, of regions. Only bars and
   percentages take the threshold colour, never rows.
 - **Regions:** where the export has region counts (D2), which includes Swift: the cards

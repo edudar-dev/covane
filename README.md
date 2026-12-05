@@ -22,9 +22,10 @@ Covane's own report is published on every push to `main`:
 - **File table.** One row per module (the first folder under the sources folder), folding
   out its files. Under one row of headings, **Lines** and **Regions** each open their
   coverage, missed and change columns. The Overall bar averages the row's coverage
-  percentages (with lines alone it is line coverage). Columns sort, a filter finds files
-  by path, and a **Compact** checkbox gives each metric one column, which is also the
-  phone layout.
+  percentages (with lines alone it is line coverage). Sorting by **File** keeps folders
+  before files at each level, sorting each group by name in either direction. A filter
+  finds files by path, and a **Compact** checkbox gives each metric one column, which is
+  also the phone layout.
 - **Branches and Conditions** (MC/DC) columns and cards, each covered of total with its
   percentage, when the export has that data (clang and Rust, not Swift). Phones leave the
   columns out.

@@ -7,6 +7,10 @@
   let ascending = true;
   const value = row => key === "name" ? row.dataset.name.toLowerCase() : parseFloat(row.dataset[key]);
   const order = (a, b) => {
+    if (key === "name") {
+      const foldersFirst = Number(b.matches("details.module")) - Number(a.matches("details.module"));
+      if (foldersFirst !== 0) return foldersFirst;
+    }
     const [x, y] = [value(a), value(b)];
     // Rows without the value go last, whichever way the rest are sorted.
     if (Number.isNaN(x) || Number.isNaN(y)) return Number.isNaN(x) - Number.isNaN(y);
