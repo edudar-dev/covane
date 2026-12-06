@@ -12,7 +12,7 @@
 #   GH_TOKEN            with `gh` installed, downloads through `gh release download`
 set -euo pipefail
 
-repository="edudar-dev/covane"
+repository="edudar/covane"
 version_pattern='^[0-9]+\.[0-9]+\.[0-9]+$'
 
 fail() {
@@ -57,7 +57,7 @@ esac
 requested=${COVANE_VERSION:-${COVANE_ACTION_REF:-}}
 version=${requested#v}
 if ! [[ "$version" =~ $version_pattern ]]; then
-    fail "\"$requested\" is not a version like 0.4.0. Use the Action by a release tag (edudar-dev/covane/setup@v0.4.0) or pass the \`version\` input."
+    fail "\"$requested\" is not a version like 0.4.0. Use the Action by a release tag (edudar/covane/setup@v0.4.0) or pass the \`version\` input."
 fi
 
 install_dir=${COVANE_INSTALL_DIR:-${RUNNER_TEMP:-}}
@@ -85,7 +85,14 @@ for asset in "$archive" "$checksums"; do
     download "$asset" || fail "could not download $asset of release v$version."
 done
 
-expected_line=$(grep -E "[[:space:]](\./)?$archive\$" "$downloads/$checksums" || true)
+expected_line=$(tr -d '\r' < "$downloads/$checksums" | awk -v name="$archive" '
+    NF >= 2 {
+        file = $2
+        sub(/^\*/, "", file)
+        sub(/^\.\//, "", file)
+        if (file == name) { print $1 "  " name; exit }
+    }
+')
 [[ -n "$expected_line" ]] || fail "$checksums does not list $archive."
 printf '%s\n' "$expected_line" > "$downloads/target.sha256"
 

@@ -18,7 +18,8 @@ runs:
     - name: Install Covane
       shell: bash
       env:
+        COVANE_ACTION_PATH: ${{ github.action_path }}
         COVANE_VERSION: ${{ inputs.version }}
         COVANE_ACTION_REF: ${{ github.action_ref }}
         GH_TOKEN: ${{ github.token }}
-      run: ${{ github.action_path }}/install.sh
+      run: '"$COVANE_ACTION_PATH/install.sh"'
