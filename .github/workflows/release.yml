@@ -52,16 +52,7 @@ jobs:
           binary: build/smoke/covane
 
       - name: Build universal macOS binary
-        run: |
-          swift build -c release --arch arm64 --arch x86_64 --product covane
-          bin_path=$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)
-          binary="$bin_path/covane"
-          archs=$(lipo -archs "$binary")
-          [[ "$archs" == *arm64* && "$archs" == *x86_64* ]] || { echo "archs: $archs"; exit 1; }
-          usage=$("$binary" 2>&1 || true)
-          [[ "$usage" == *"usage: covane"* ]] || { echo "$usage"; exit 1; }
-          mkdir -p build/dist
-          cp "$binary" build/dist/covane
+        run: scripts/build-release-binary.sh macos build/dist
 
       - name: Upload macOS binary
         uses: actions/upload-artifact@v7
@@ -103,17 +94,7 @@ jobs:
         run: swift test
 
       - name: Build release binary
-        run: |
-          swift build -c release --static-swift-stdlib --product covane
-          bin_path=$(swift build -c release --static-swift-stdlib --show-bin-path)
-          binary="$bin_path/${{ matrix.binary }}"
-          usage=$("$binary" 2>&1 || true)
-          [[ "$usage" == *"usage: covane"* ]] || { echo "$usage"; exit 1; }
-          mkdir -p build/dist
-          cp "$binary" "build/dist/${{ matrix.binary }}"
-          if [[ "${{ matrix.target }}" == windows-* ]]; then
-            find "$bin_path" -maxdepth 1 -name '*.dll' -exec cp {} build/dist/ \;
-          fi
+        run: scripts/build-release-binary.sh "${{ matrix.target }}" build/dist
 
       - name: Upload ${{ matrix.target }} binary
         uses: actions/upload-artifact@v7
@@ -160,29 +141,7 @@ jobs:
         run: scripts/package-release.sh "$RELEASE_VERSION" build/release
 
       - name: Package per-target archives
-        run: |
-          mkdir -p build/release
-          for target in macos-arm64 macos-x64; do
-            stage="build/stage/$target"
-            mkdir -p "$stage"
-            cp build/dist/dist-macos/covane "$stage/covane"
-            chmod +x "$stage/covane"
-            cp LICENSE README.md "$stage/"
-            tar -C "$stage" -czf "build/release/covane-${RELEASE_VERSION}-${target}.tar.gz" .
-          done
-          for target in linux-x64 linux-arm64; do
-            stage="build/stage/$target"
-            mkdir -p "$stage"
-            cp "build/dist/dist-${target}/covane" "$stage/covane"
-            chmod +x "$stage/covane"
-            cp LICENSE README.md "$stage/"
-            tar -C "$stage" -czf "build/release/covane-${RELEASE_VERSION}-${target}.tar.gz" .
-          done
-          win_stage="build/stage/windows-x64"
-          mkdir -p "$win_stage"
-          cp build/dist/dist-windows-x64/* "$win_stage/"
-          cp LICENSE README.md "$win_stage/"
-          (cd "$win_stage" && zip -q -r "../../release/covane-${RELEASE_VERSION}-windows-x64.zip" .)
+        run: scripts/package-archives.sh "$RELEASE_VERSION" build/dist build/release
 
       - name: Prepare checksums and installers
         uses: edudar/cli-pack/actions/prepare-release@v1.1.0
