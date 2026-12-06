@@ -39,7 +39,7 @@ jobs:
       - uses: SwiftyLab/setup-swift@v1
         if: runner.os != 'macOS'
         with:
-          swift-version: "6.2"
+          swift-version: "6.4"
 
       - uses: actions/setup-node@v4
         if: matrix.target == 'macos'

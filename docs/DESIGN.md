@@ -23,9 +23,9 @@ look below.
 - No dependencies beyond Foundation; argument parsing is hand-written, and HTML pages
   render through an in-repo Mustache-subset `TemplateRenderer`.
 - The deployment target is macOS 12, the lowest the release toolchain (Swift 6.4) builds
-  for. CI tests on macOS 15 and 27, Linux (x64, arm64), and Windows (x64), so on macOS
-  12 to 14 only the compiler's availability checks vouch for the binary. Releases before
-  0.4.0 need macOS 15.
+  for. CI tests on macOS 27, Linux (x64, arm64), and Windows (x64) with Swift 6.4, so on
+  macOS 12 to 26 only the compiler's availability checks vouch for the binary. Releases
+  before 0.4.0 need macOS 15.
 - `--help` or `-h` where an option is expected prints that command's usage on stdout and
   exits 0; `covane`'s own help also lists the other commands. In a value's place they are
   the value. Bad arguments, including none, still print the usage on stderr and exit 64.

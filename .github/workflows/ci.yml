@@ -1,5 +1,5 @@
 # Lint on the newest image, so formatting rules come from one swift-format version.
-# Tests on macOS 27, macOS 15, Linux (x64, arm64), and Windows (x64) in one matrix.
+# Tests on macOS 27, Linux (x64, arm64), and Windows (x64) in one matrix (Swift 6.4).
 # The deployment target is lower (DESIGN.md D1).
 # GitHub serves macOS 27 as the `xcode-27` image; there is no `macos-27` label.
 # The macOS 27 leg uploads its step outcomes as an artifact for `publish`, avoiding
@@ -35,9 +35,6 @@ jobs:
           - name: macOS 27
             runner: xcode-27
             publish_report: true
-          - name: macOS 15
-            runner: macos-15
-            publish_report: false
           - name: Linux x64
             runner: ubuntu-24.04
             publish_report: false
@@ -54,7 +51,7 @@ jobs:
       - uses: SwiftyLab/setup-swift@v1
         if: runner.os != 'macOS'
         with:
-          swift-version: "6.2"
+          swift-version: "6.4"
 
       - name: Toolchain
         run: |
