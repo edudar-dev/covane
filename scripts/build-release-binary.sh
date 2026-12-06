@@ -28,8 +28,8 @@ case "$target" in
         binary_name="covane"
         ;;
     windows-x64)
-        swift build -c release --static-swift-stdlib --product covane --package-path "$root"
-        bin_path=$(swift build -c release --static-swift-stdlib --show-bin-path --package-path "$root")
+        swift build -c release --product covane --package-path "$root"
+        bin_path=$(swift build -c release --show-bin-path --package-path "$root")
         binary="$bin_path/covane.exe"
         binary_name="covane.exe"
         ;;
