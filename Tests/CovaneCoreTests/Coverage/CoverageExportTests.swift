@@ -14,6 +14,7 @@ extension Coverage {
         /// a `path:` header. An empty count means the line is not code.
         private func fixtureShowCounts() throws -> [String: [UInt64?]] {
             let text = try String(contentsOf: fixtureURL("show-counts.txt"), encoding: .utf8)
+                .replacingOccurrences(of: "\r\n", with: "\n")
             var counts: [String: [UInt64?]] = [:]
             var path = ""
             for row in text.split(separator: "\n") {

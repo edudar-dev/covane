@@ -43,11 +43,22 @@ func resolveExecutable(
     } else {
         extensions = [""]
     }
-    for directory in pathEnvironment.split(separator: separator) where !directory.isEmpty {
-        let folder = URL(fileURLWithPath: String(directory))
+    for rawDirectory in pathEnvironment.split(separator: separator) where !rawDirectory.isEmpty {
+        let directory = String(rawDirectory)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "\""))
+        guard !directory.isEmpty else { continue }
+        let folder = URL(fileURLWithPath: directory)
         for ext in extensions {
             let candidate = folder.appendingPathComponent(nameOrPath + ext)
-            if FileManager.default.isExecutableFile(atPath: candidate.path) {
+            if isWindows {
+                var isDirectory: ObjCBool = false
+                if FileManager.default.fileExists(
+                    atPath: candidate.path, isDirectory: &isDirectory),
+                    !isDirectory.boolValue
+                {
+                    return candidate
+                }
+            } else if FileManager.default.isExecutableFile(atPath: candidate.path) {
                 return candidate
             }
         }

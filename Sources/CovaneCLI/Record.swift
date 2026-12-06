@@ -16,36 +16,13 @@ func runRecord(options: RecordOptions) -> Never {
     process.standardOutput = stdoutPipe
     process.standardError = stderrPipe
 
-    drainGroup.enter()
-    stdoutPipe.fileHandleForReading.readabilityHandler = { handle in
-        let chunk = handle.availableData
-        if chunk.isEmpty {
-            handle.readabilityHandler = nil
-            drainGroup.leave()
-        } else {
-            FileHandle.standardOutput.write(chunk)
-            stdoutBuffer.append(chunk)
-        }
-    }
-
-    drainGroup.enter()
-    stderrPipe.fileHandleForReading.readabilityHandler = { handle in
-        let chunk = handle.availableData
-        if chunk.isEmpty {
-            handle.readabilityHandler = nil
-            drainGroup.leave()
-        } else {
-            FileHandle.standardError.write(chunk)
-            stderrBuffer.append(chunk)
-        }
-    }
+    streamPipe(stdoutPipe, to: FileHandle.standardOutput, buffer: stdoutBuffer, group: drainGroup)
+    streamPipe(stderrPipe, to: FileHandle.standardError, buffer: stderrBuffer, group: drainGroup)
 
     let startNanoseconds = DispatchTime.now().uptimeNanoseconds
     do {
         try process.run()
     } catch {
-        stdoutPipe.fileHandleForReading.readabilityHandler = nil
-        stderrPipe.fileHandleForReading.readabilityHandler = nil
         let seconds = elapsedSeconds(since: startNanoseconds)
         let recorded = JUnitWriter.RecordedCase(
             suite: options.suite,
@@ -85,6 +62,22 @@ func runRecord(options: RecordOptions) -> Never {
     }
 
     exitProcess(exitStatus)
+}
+
+private func streamPipe(
+    _ pipe: Pipe, to destination: FileHandle, buffer: OutputBuffer, group: DispatchGroup
+) {
+    group.enter()
+    DispatchQueue.global().async {
+        let handle = pipe.fileHandleForReading
+        while true {
+            let chunk = handle.availableData
+            if chunk.isEmpty { break }
+            destination.write(chunk)
+            buffer.append(chunk)
+        }
+        group.leave()
+    }
 }
 
 private func elapsedSeconds(since startNanoseconds: UInt64) -> Double {
