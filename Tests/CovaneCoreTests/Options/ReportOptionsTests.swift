@@ -102,8 +102,9 @@ extension Options {
                     == "/s/A.swift has 612 lines but its coverage reaches line 642: "
                     + "the export and the sources come from different builds.")
             #expect(
-                CoverageExportError.unsupportedFormat(type: "x", version: "2.0")
-                    .description == "Not an llvm-cov export of format 3 (type x, version 2.0).")
+                CoverageExportError.unsupportedFormat(type: "x", version: "1.0")
+                    .description
+                    == "Not an llvm-cov export of format 2 or 3 (type x, version 1.0).")
             #expect(
                 TestResultsError.malformedXML(line: 3, column: 7).description
                     == "Not well-formed XML (line 3, column 7).")

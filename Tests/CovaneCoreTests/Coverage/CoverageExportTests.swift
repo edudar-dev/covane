@@ -68,12 +68,17 @@ extension Coverage {
             }
         }
 
+        @Test func acceptsFormatVersion2Exports() throws {
+            let export = try CoverageExport(json: exportJSON(version: "2.0.1"))
+            #expect(export.files.isEmpty)
+        }
+
         @Test func rejectsAnExportOfAnotherFormatVersion() {
             #expect(
                 throws: CoverageExportError.unsupportedFormat(
-                    type: "llvm.coverage.json.export", version: "2.0.1")
+                    type: "llvm.coverage.json.export", version: "1.0.0")
             ) {
-                try CoverageExport(json: exportJSON(version: "2.0.1"))
+                try CoverageExport(json: exportJSON(version: "1.0.0"))
             }
         }
 

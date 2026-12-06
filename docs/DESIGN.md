@@ -48,7 +48,7 @@ look below.
   `--scratch-path` or configuration, pass `--export`. Rejected: every bundle in the
   folder, as left-over ones break the report or add old lines to it; SwiftPM's own export,
   which can miss test targets and outlive its run.
-- `llvm-cov export -format=text` (format version 3) gives, per file, `segments`:
+- `llvm-cov export -format=text` (format versions 2 and 3) gives, per file, `segments`:
   `[line, column, count, hasCount, isRegionEntry, isGapRegion]`.
 - Per line, as llvm-cov's `LineCoverageStats` does: the segments starting on the line,
   plus the one still open from the line before, decide whether the line is **not

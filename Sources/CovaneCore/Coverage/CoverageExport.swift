@@ -2,20 +2,23 @@ import Foundation
 
 /// The coverage of every source file in one `llvm-cov export -format=text` run.
 ///
-/// Reads format version 3 (LLVM 12 and later). Only the parts the report uses are
-/// decoded. Of llvm-cov's own summaries that is just the region counts: its line
-/// counts add up lines per function, so a line holding a closure counts twice.
+/// Reads format versions 2 and 3 (LLVM 12 and later, including Swift 6 toolchains on
+/// Linux and Windows). Only the parts the report uses are decoded. Of llvm-cov's own
+/// summaries that is just the region counts: its line counts add up lines per function,
+/// so a line holding a closure counts twice.
 public struct CoverageExport: Sendable {
     public let files: [FileCoverage]
 
     /// Decodes an export.
     ///
-    /// - Throws: `CoverageExportError` when the JSON isn't a version 3 llvm-cov export
-    ///   holding exactly one set of files, or `DecodingError` when it is malformed.
+    /// - Throws: `CoverageExportError` when the JSON isn't a version 2 or 3 llvm-cov
+    ///   export holding exactly one set of files, or `DecodingError` when it is malformed.
     public init(json: Data) throws {
         let decoder = JSONDecoder()
         let format = try decoder.decode(Format.self, from: json)
-        guard format.type == "llvm.coverage.json.export", format.version.hasPrefix("3.") else {
+        guard format.type == "llvm.coverage.json.export",
+            format.version.hasPrefix("2.") || format.version.hasPrefix("3.")
+        else {
             throw CoverageExportError.unsupportedFormat(type: format.type, version: format.version)
         }
         let contents = try decoder.decode(Contents.self, from: json)

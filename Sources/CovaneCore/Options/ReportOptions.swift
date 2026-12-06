@@ -225,7 +225,7 @@ extension CoverageExportError: CustomStringConvertible {
     public var description: String {
         switch self {
         case .unsupportedFormat(let type, let version):
-            "Not an llvm-cov export of format 3 (type \(type), version \(version))."
+            "Not an llvm-cov export of format 2 or 3 (type \(type), version \(version))."
         case .unexpectedDataCount(let count):
             "Expected one export in the file, found \(count)."
         }
