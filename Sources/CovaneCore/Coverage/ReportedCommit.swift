@@ -38,7 +38,10 @@ public struct ReportedCommit: Sendable, Equatable {
     private static let headLogArguments = ["log", "-1", "--no-show-signature", "--format=%H%n%s"]
 
     private static func head(fromLog log: String) throws -> (commit: String, subject: String?) {
-        let lines = log.split(separator: "\n", omittingEmptySubsequences: false)
+        let lines =
+            log
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .split(separator: "\n", omittingEmptySubsequences: false)
         let subject = lines.dropFirst().first?.trimmingCharacters(in: .whitespacesAndNewlines)
         return (
             try PublishedLayout.runFolder(forCommit: String(lines[0])),

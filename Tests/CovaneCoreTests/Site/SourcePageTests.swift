@@ -250,5 +250,9 @@ extension Site {
                     #"<span class="percent medium">80.0%</span> 8 of 10 regions · 2 missed"#))
         }
 
+        @Test func countsCRLFLineEndingsAsSeparateLines() {
+            #expect(SourcePage.lineCount(of: "let a = 1\r\nlet b = 2\r\n") == 2)
+        }
+
     }
 }
