@@ -18,9 +18,11 @@ extension Coverage {
         private let targetBundles = ["OtherTests.xctest", "my-kit-tests.xctest"]
 
         private func export(
-            _ entries: [String], of package: SwiftPackage = myKit
+            _ entries: [String], of package: SwiftPackage = myKit,
+            platform: SwiftPMPlatform = .macOS
         ) throws -> SwiftPMExport {
-            try SwiftPMExport(package: package, build: build, binFolderEntries: entries)
+            try SwiftPMExport(
+                package: package, build: build, binFolderEntries: entries, platform: platform)
         }
 
         @Test func readsThePackageNameAndTestTargetsFromItsDescription() {
@@ -40,7 +42,7 @@ extension Coverage {
         }
 
         @Test func exportsEveryDeclaredTestTargetsBundle() throws {
-            let arguments = try export(targetBundles + ["codecov", "MyKit.o"]).xcrunArguments
+            let arguments = try export(targetBundles + ["codecov", "MyKit.o"]).llvmCovArguments
 
             #expect(
                 arguments == [
@@ -55,14 +57,14 @@ extension Coverage {
             let made = try export(targetBundles + ["RenamedTests.xctest", "GoneTests.xctest"])
 
             #expect(made.ignoredBundles == ["GoneTests.xctest", "RenamedTests.xctest"])
-            #expect(made.xcrunArguments == (try export(targetBundles)).xcrunArguments)
+            #expect(made.llvmCovArguments == (try export(targetBundles)).llvmCovArguments)
         }
 
         @Test func exportsTheOneBundleOfTheNativeBuildSystem() throws {
             let made = try export(["my-kitPackageTests.xctest", "OldPackageTests.xctest"])
 
             #expect(
-                made.xcrunArguments.contains(
+                made.llvmCovArguments.contains(
                     "/p/bin/my-kitPackageTests.xctest/Contents/MacOS/my-kitPackageTests"))
             #expect(made.ignoredBundles == ["OldPackageTests.xctest"])
         }
@@ -100,6 +102,20 @@ extension Coverage {
         ])
         func aRunThatLeftNothingToExportSaysHowToRunTheTests(error: SwiftPMExportError) {
             #expect(error.description.hasSuffix("Run the tests with --enable-code-coverage."))
+        }
+
+        @Test func exportsFlatTestExecutableDirectlyOnLinuxAndWindows() throws {
+            let made = try export(
+                ["my-kitPackageTests.xctest", "OldPackageTests.xctest"],
+                platform: .flatExecutable)
+
+            #expect(
+                made.llvmCovArguments == [
+                    "llvm-cov", "export",
+                    "-object", "/p/bin/my-kitPackageTests.xctest",
+                    "-instr-profile=/p/bin/codecov/default.profdata", "-skip-functions",
+                ])
+            #expect(made.ignoredBundles == ["OldPackageTests.xctest"])
         }
 
         @Test func swiftPMCommandsWithoutPackagePathOmitPackagePathFlag() {

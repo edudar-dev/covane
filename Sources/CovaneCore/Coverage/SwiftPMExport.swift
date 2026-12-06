@@ -40,10 +40,26 @@ public struct SwiftPMBuild: Sendable, Equatable {
     }
 }
 
+/// How SwiftPM lays out test binaries in `binFolder` for a host OS.
+public enum SwiftPMPlatform: Sendable, Equatable {
+    /// macOS `.xctest` bundles (`<bundle>/Contents/MacOS/<name>`).
+    case macOS
+    /// Flat `.xctest` executables directly inside `binFolder` (Linux and Windows).
+    case flatExecutable
+
+    public static var current: Self {
+        #if os(macOS)
+            .macOS
+        #else
+            .flatExecutable
+        #endif
+    }
+}
+
 /// How to make the `llvm-cov export` of a package's test run (D2).
 public struct SwiftPMExport: Sendable, Equatable {
-    /// The arguments `xcrun` takes to write the export on standard output.
-    public let xcrunArguments: [String]
+    /// The arguments `llvm-cov` takes to write the export on standard output.
+    public let llvmCovArguments: [String]
     /// Bundles in the bin folder that the package's test targets don't build, by name.
     public let ignoredBundles: [String]
 
@@ -51,14 +67,24 @@ public struct SwiftPMExport: Sendable, Equatable {
     /// the one `<package>PackageTests.xctest` that holds them all.
     /// - Throws: `SwiftPMExportError.noTestBundles` when neither is there, or
     ///   `missingTestBundles` when only some declared targets have a bundle.
-    public init(package: SwiftPackage, build: SwiftPMBuild, binFolderEntries: [String]) throws {
+    public init(
+        package: SwiftPackage,
+        build: SwiftPMBuild,
+        binFolderEntries: [String],
+        platform: SwiftPMPlatform = .current
+    ) throws {
         let found = Set(binFolderEntries.filter { $0.hasSuffix(Self.bundleSuffix) })
         let selected = try Self.bundles(of: package, among: found, in: build.binFolder)
         let objects = selected.flatMap { bundle in
-            let executable = bundle.dropLast(Self.bundleSuffix.count)
-            return ["-object", "\(build.binFolder)/\(bundle)/Contents/MacOS/\(executable)"]
+            switch platform {
+            case .macOS:
+                let executable = bundle.dropLast(Self.bundleSuffix.count)
+                return ["-object", "\(build.binFolder)/\(bundle)/Contents/MacOS/\(executable)"]
+            case .flatExecutable:
+                return ["-object", "\(build.binFolder)/\(bundle)"]
+            }
         }
-        xcrunArguments =
+        llvmCovArguments =
             ["llvm-cov", "export"] + objects
             + ["-instr-profile=\(build.profilePath)", "-skip-functions"]
         ignoredBundles = found.subtracting(selected).sorted()

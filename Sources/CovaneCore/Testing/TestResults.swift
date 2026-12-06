@@ -1,5 +1,9 @@
 import Foundation
 
+#if canImport(FoundationXML)
+    import FoundationXML
+#endif
+
 /// The test cases of one run, read from JUnit XML such as `swift test --xunit-output`
 /// writes. Values only; reading the files is the command's job.
 public struct TestResults: Sendable, Equatable {

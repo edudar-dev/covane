@@ -21,7 +21,8 @@ public struct SourceRoot: Sendable, Equatable {
     }
 
     private var folderPrefix: String {
-        folder == "/" ? "/" : (folder.hasSuffix("/") ? folder : folder + "/")
+        let normalized = Self.normalizedPath(folder)
+        return normalized == "/" ? "/" : (normalized.hasSuffix("/") ? normalized : normalized + "/")
     }
 
     func overlaps(_ other: SourceRoot) -> Bool {
@@ -31,12 +32,22 @@ public struct SourceRoot: Sendable, Equatable {
     }
 
     func relativePath(for filePath: String) -> String? {
+        let normalizedFile = Self.normalizedPath(filePath)
         let prefix = folderPrefix
-        guard filePath.hasPrefix(prefix) else { return nil }
-        let remainder = String(filePath.dropFirst(prefix.count))
+        guard normalizedFile.hasPrefix(prefix) else { return nil }
+        let remainder = String(normalizedFile.dropFirst(prefix.count))
         if let label {
             return "\(label)/\(remainder)"
         }
         return remainder
+    }
+
+    private static func normalizedPath(_ path: String) -> String {
+        let slashed = path.replacingOccurrences(of: "\\", with: "/")
+        let chars = Array(slashed)
+        guard chars.count >= 3, chars[0].isASCII, chars[0].isLetter,
+            chars[1] == ":", chars[2] == "/"
+        else { return slashed }
+        return String(chars[0]).lowercased() + String(chars.dropFirst())
     }
 }

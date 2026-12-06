@@ -26,7 +26,7 @@ func exportSwiftPMCoverage(packagePath: String? = nil, note: (String) -> Void) t
         note("ignored test bundles that no declared test target builds: \(names)")
     }
     let llvmCov = try runProgram(
-        ["xcrun"] + export.xcrunArguments, name: "`xcrun llvm-cov export`")
+        ["xcrun"] + export.llvmCovArguments, name: "`xcrun llvm-cov export`")
     try FileHandle.standardError.write(contentsOf: llvmCov.errors)
     return llvmCov.output
 }
