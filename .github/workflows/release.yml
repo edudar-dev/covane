@@ -14,53 +14,7 @@ permissions:
   contents: write
 
 jobs:
-  build-macos:
-    name: Build macOS
-    runs-on: xcode-27
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Toolchain
-        run: |
-          sw_vers
-          swift --version
-
-      - name: Lint (swift-format)
-        run: swift format lint --strict --recursive Package.swift Plugins Sources Tests
-
-      - name: Tests
-        run: swift test
-
-      - name: Create stand-in binary for smoke test
-        run: |
-          mkdir -p build/smoke
-          printf '#!/usr/bin/env sh\necho "usage: covane"\n' > build/smoke/covane
-          chmod +x build/smoke/covane
-
-      - name: Smoke test packaging
-        uses: edudar/cli-pack/actions/smoke-test@v1.1.0
-        with:
-          binary: build/smoke/covane
-
-      - name: Build universal macOS binary
-        run: scripts/build-release-binary.sh macos build/dist
-
-      - name: Upload macOS binary
-        uses: actions/upload-artifact@v7
-        with:
-          name: dist-macos
-          path: build/dist/covane
-
-  build-cross-platform:
+  build:
     name: Build ${{ matrix.target }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
@@ -71,27 +25,54 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - target: macos
+            runner: xcode-27
           - target: linux-x64
             runner: ubuntu-24.04
-            binary: covane
           - target: linux-arm64
             runner: ubuntu-24.04-arm
-            binary: covane
           - target: windows-x64
             runner: windows-2022
-            binary: covane.exe
     steps:
       - uses: actions/checkout@v7
 
       - uses: SwiftyLab/setup-swift@v1
+        if: runner.os != 'macOS'
         with:
           swift-version: "6.2"
+
+      - uses: actions/setup-node@v4
+        if: matrix.target == 'macos'
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        if: matrix.target == 'macos'
+        with:
+          python-version: "3.12"
 
       - name: Toolchain
         run: swift --version
 
+      - name: Lint (swift-format)
+        if: matrix.target == 'macos'
+        run: swift format lint --strict --recursive Package.swift Plugins Sources Tests
+
       - name: Tests
         run: swift test
+
+      - name: Create stand-in binary for smoke test
+        if: matrix.target == 'macos'
+        run: |
+          mkdir -p build/smoke
+          printf '#!/usr/bin/env sh\necho "usage: covane"\n' > build/smoke/covane
+          chmod +x build/smoke/covane
+
+      - name: Smoke test packaging
+        if: matrix.target == 'macos'
+        uses: edudar/cli-pack/actions/smoke-test@v1.1.0
+        with:
+          binary: build/smoke/covane
 
       - name: Build release binary
         run: scripts/build-release-binary.sh "${{ matrix.target }}" build/dist
@@ -104,7 +85,7 @@ jobs:
 
   release:
     name: Release ${{ github.ref_name }}
-    needs: [build-macos, build-cross-platform]
+    needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
