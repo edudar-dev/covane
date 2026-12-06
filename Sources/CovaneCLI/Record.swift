@@ -16,9 +16,6 @@ func runRecord(options: RecordOptions) -> Never {
     process.standardOutput = stdoutPipe
     process.standardError = stderrPipe
 
-    streamPipe(stdoutPipe, to: FileHandle.standardOutput, buffer: stdoutBuffer, group: drainGroup)
-    streamPipe(stderrPipe, to: FileHandle.standardError, buffer: stderrBuffer, group: drainGroup)
-
     let startNanoseconds = DispatchTime.now().uptimeNanoseconds
     do {
         try process.run()
@@ -35,6 +32,9 @@ func runRecord(options: RecordOptions) -> Never {
         try? writeJUnitXML(JUnitWriter.xml(for: recorded), to: options.outputPath)
         fail("covane record: \(error.localizedDescription)", status: 1)
     }
+
+    streamPipe(stdoutPipe, to: FileHandle.standardOutput, buffer: stdoutBuffer, group: drainGroup)
+    streamPipe(stderrPipe, to: FileHandle.standardError, buffer: stderrBuffer, group: drainGroup)
 
     process.waitUntilExit()
     drainGroup.wait()

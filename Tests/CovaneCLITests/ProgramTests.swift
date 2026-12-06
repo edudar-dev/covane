@@ -40,60 +40,74 @@ import Testing
     }
 
     #if !os(Windows)
-        @Test func resolveExecutableFindsBinaryOnPATHAndSkipsNonExecutables() throws {
+        @Test func resolvePOSIXExecutableFindsBinaryAndSkipsNonExecutablesAndDirectories() throws {
             let tempRoot = FileManager.default.temporaryDirectory
                 .appendingPathComponent("covane-resolve-\(UUID().uuidString)")
             let firstDir = tempRoot.appendingPathComponent("first")
             let secondDir = tempRoot.appendingPathComponent("second")
+            let thirdDir = tempRoot.appendingPathComponent("third")
             try FileManager.default.createDirectory(at: firstDir, withIntermediateDirectories: true)
             try FileManager.default.createDirectory(
-                at: secondDir, withIntermediateDirectories: true)
+                at: secondDir.appendingPathComponent("mytool"), withIntermediateDirectories: true)
+            try FileManager.default.createDirectory(at: thirdDir, withIntermediateDirectories: true)
             defer { try? FileManager.default.removeItem(at: tempRoot) }
 
             let nonExecutable = firstDir.appendingPathComponent("mytool")
             try Data("text".utf8).write(to: nonExecutable)
 
-            let executable = secondDir.appendingPathComponent("mytool")
+            let executable = thirdDir.appendingPathComponent("mytool")
             try Data("#!/bin/sh\n".utf8).write(to: executable)
             try FileManager.default.setAttributes(
                 [.posixPermissions: 0o755], ofItemAtPath: executable.path)
 
-            let resolved = resolveExecutable(
+            let resolved = resolvePOSIXExecutable(
                 "mytool",
-                pathEnvironment: "\(firstDir.path):\(secondDir.path)",
-                pathExtensions: nil,
-                isWindows: false
+                pathEnvironment: "\(firstDir.path):\(secondDir.path):\(thirdDir.path)"
             )
             #expect(resolved?.standardizedFileURL == executable.standardizedFileURL)
             #expect(
-                resolveExecutable(
+                resolvePOSIXExecutable(
                     "missing-tool",
-                    pathEnvironment: "\(firstDir.path):\(secondDir.path)",
-                    pathExtensions: nil,
-                    isWindows: false
+                    pathEnvironment: "\(firstDir.path):\(secondDir.path):\(thirdDir.path)"
                 ) == nil)
         }
     #endif
 
-    @Test func resolveExecutableFindsWindowsPATHEXTAndPathSeparators() throws {
+    @Test func resolveWindowsExecutablePrefersPATHEXTOverExtensionlessAndHandlesDottedNames() throws
+    {
         let tempRoot = FileManager.default.temporaryDirectory
             .appendingPathComponent("covane-resolve-win-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: tempRoot) }
 
+        let extensionless = tempRoot.appendingPathComponent("covane")
+        try Data("#!/bin/sh\n".utf8).write(to: extensionless)
+
         let cmdFile = tempRoot.appendingPathComponent("covane.cmd")
         try Data("@echo off\r\n".utf8).write(to: cmdFile)
-        try FileManager.default.setAttributes(
-            [.posixPermissions: 0o755], ofItemAtPath: cmdFile.path)
 
-        let resolved = resolveExecutable(
-            "covane",
-            pathEnvironment: tempRoot.path,
-            pathExtensions: ".EXE;.CMD",
-            isWindows: true
-        )
-        #expect(resolved?.standardizedFileURL == cmdFile.standardizedFileURL)
-        #expect(resolveExecutable(#"C:\Tools\covane.exe"#, isWindows: true) != nil)
+        let dottedExe = tempRoot.appendingPathComponent("python3.12.exe")
+        try Data().write(to: dottedExe)
+
+        #expect(
+            resolveWindowsExecutable(
+                "covane",
+                pathEnvironment: tempRoot.path,
+                pathExtensions: ".EXE;.CMD"
+            )?.standardizedFileURL == cmdFile.standardizedFileURL)
+        #expect(
+            resolveWindowsExecutable(
+                "covane.cmd",
+                pathEnvironment: tempRoot.path,
+                pathExtensions: ".EXE;.CMD"
+            )?.standardizedFileURL == cmdFile.standardizedFileURL)
+        #expect(
+            resolveWindowsExecutable(
+                "python3.12",
+                pathEnvironment: tempRoot.path,
+                pathExtensions: ".EXE;.CMD"
+            )?.standardizedFileURL == dottedExe.standardizedFileURL)
+        #expect(resolveWindowsExecutable(#"C:\Tools\covane.exe"#) != nil)
     }
 
 }

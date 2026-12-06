@@ -16,54 +16,72 @@ func exitProcess(_ status: Int32) -> Never {
 
 /// Resolves `nameOrPath` to an executable URL using `PATH` (and `PATHEXT` on Windows)
 /// when `nameOrPath` is a bare command name.
-func resolveExecutable(
+func resolveExecutable(_ nameOrPath: String) -> URL? {
+    #if os(Windows)
+        return resolveWindowsExecutable(nameOrPath)
+    #else
+        return resolvePOSIXExecutable(nameOrPath)
+    #endif
+}
+
+func resolvePOSIXExecutable(
     _ nameOrPath: String,
-    pathEnvironment: String? = environmentValue(named: "PATH"),
-    pathExtensions: String? = environmentValue(named: "PATHEXT"),
-    isWindows: Bool = {
-        #if os(Windows)
-            true
-        #else
-            false
-        #endif
-    }()
+    pathEnvironment: String? = environmentValue(named: "PATH")
 ) -> URL? {
-    if nameOrPath.contains("/") || (isWindows && nameOrPath.contains("\\")) {
+    if nameOrPath.contains("/") {
         return URL(fileURLWithPath: nameOrPath)
     }
-    guard let pathEnvironment, !pathEnvironment.isEmpty else { return nil }
-    let separator: Character = isWindows ? ";" : ":"
-    let extensions: [String]
-    if isWindows && URL(fileURLWithPath: nameOrPath).pathExtension.isEmpty {
-        let rawExtensions = (pathExtensions ?? ".EXE;.CMD;.BAT;.COM")
-            .split(separator: ";")
-            .map { String($0).lowercased() }
-            .filter { !$0.isEmpty }
-        extensions = [""] + rawExtensions
-    } else {
-        extensions = [""]
+    for folder in pathDirectoryURLs(in: pathEnvironment, separator: ":") {
+        let candidate = folder.appendingPathComponent(nameOrPath)
+        var isDirectory: ObjCBool = false
+        if FileManager.default.fileExists(atPath: candidate.path, isDirectory: &isDirectory),
+            !isDirectory.boolValue,
+            FileManager.default.isExecutableFile(atPath: candidate.path)
+        {
+            return candidate
+        }
     }
-    for rawDirectory in pathEnvironment.split(separator: separator) where !rawDirectory.isEmpty {
-        let directory = String(rawDirectory)
-            .trimmingCharacters(in: CharacterSet(charactersIn: "\""))
-        guard !directory.isEmpty else { continue }
-        let folder = URL(fileURLWithPath: directory)
+    return nil
+}
+
+func resolveWindowsExecutable(
+    _ nameOrPath: String,
+    pathEnvironment: String? = environmentValue(named: "PATH"),
+    pathExtensions: String? = environmentValue(named: "PATHEXT")
+) -> URL? {
+    if nameOrPath.contains("/") || nameOrPath.contains("\\") {
+        return URL(fileURLWithPath: nameOrPath)
+    }
+    let rawExtensions = (pathExtensions ?? ".EXE;.CMD;.BAT;.COM")
+        .split(separator: ";")
+        .map { String($0).lowercased() }
+        .filter { !$0.isEmpty }
+    let existingExtension = URL(fileURLWithPath: nameOrPath).pathExtension.lowercased()
+    let hasKnownExtension =
+        !existingExtension.isEmpty && rawExtensions.contains(".\(existingExtension)")
+    let extensions = hasKnownExtension ? [""] : rawExtensions + [""]
+
+    for folder in pathDirectoryURLs(in: pathEnvironment, separator: ";") {
         for ext in extensions {
             let candidate = folder.appendingPathComponent(nameOrPath + ext)
-            if isWindows {
-                var isDirectory: ObjCBool = false
-                if FileManager.default.fileExists(
-                    atPath: candidate.path, isDirectory: &isDirectory),
-                    !isDirectory.boolValue
-                {
-                    return candidate
-                }
-            } else if FileManager.default.isExecutableFile(atPath: candidate.path) {
+            var isDirectory: ObjCBool = false
+            if FileManager.default.fileExists(atPath: candidate.path, isDirectory: &isDirectory),
+                !isDirectory.boolValue
+            {
                 return candidate
             }
         }
     }
     return nil
+}
+
+private func pathDirectoryURLs(in pathEnvironment: String?, separator: Character) -> [URL] {
+    guard let pathEnvironment, !pathEnvironment.isEmpty else { return [] }
+    return pathEnvironment.split(separator: separator).compactMap { rawDirectory in
+        let directory = String(rawDirectory)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "\""))
+        return directory.isEmpty ? nil : URL(fileURLWithPath: directory)
+    }
 }
 
 private func environmentValue(named name: String) -> String? {
