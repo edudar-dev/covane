@@ -23,8 +23,9 @@ look below.
 - No dependencies beyond Foundation; argument parsing is hand-written, and HTML pages
   render through an in-repo Mustache-subset `TemplateRenderer`.
 - The deployment target is macOS 12, the lowest the release toolchain (Swift 6.4) builds
-  for. CI tests on macOS 15 and 27, so on 12 to 14 only the compiler's availability
-  checks vouch for the binary. Releases before 0.4.0 need macOS 15.
+  for. CI tests on macOS 15 and 27, Linux (x64, arm64), and Windows (x64), so on macOS
+  12 to 14 only the compiler's availability checks vouch for the binary. Releases before
+  0.4.0 need macOS 15.
 - `--help` or `-h` where an option is expected prints that command's usage on stdout and
   exits 0; `covane`'s own help also lists the other commands. In a value's place they are
   the value. Bad arguments, including none, still print the usage on stderr and exit 64.
@@ -34,10 +35,12 @@ look below.
 - Without `--export` the command makes the export for the SwiftPM package in the
   current folder, or in `--package-path <folder>` when given (passing `--package-path` to
   `swift package`, `swift build` and `swift test`; not together with `--export`):
-  `xcrun llvm-cov export -skip-functions` with the `default.profdata` beside
+  `xcrun llvm-cov export -skip-functions` on macOS (or `llvm-cov export -skip-functions`
+  directly on Linux and Windows) with the `default.profdata` beside
   `swift test --show-codecov-path`. The objects, in `swift build --show-bin-path`, are the
   bundles of the test targets `swift package describe` declares (`<target>.xctest`), or
-  the native build system's one `<package>PackageTests.xctest`. Other bundles are ignored
+  the native build system's one `<package>PackageTests.xctest` (a flat executable on
+  Linux and Windows). Other bundles are ignored
   with a note, since removed and renamed targets leave theirs. A missing profile or
   declared bundle stops the command, as does a failing `swift` or `llvm-cov`, with its
   message. `--sources` defaults to `<package-path>/Sources` when `--package-path` is
@@ -401,11 +404,13 @@ look below.
 - Repositories install Covane with `uses: edudar/covane/setup@vX.Y.Z`, a composite Action
   (`setup/action.yml`, logic in `setup/install.sh`) that installs the release whose
   version is the Action's own tag (`github.action_ref`), so pinning the Action pins the
-  binary and a release's report options always match its Action. It downloads the zip and
-  its `.sha256` (`gh release download` when `gh` and a token are there, else `curl`),
+  binary and a release's report options always match its Action. It downloads the
+  runner's per-target archive (`.tar.gz` on macOS/Linux, `.zip` on Windows) and
+  `SHA256SUMS.txt` (`gh release download` when `gh` and a token are there, else `curl`),
   fails on a checksum mismatch, unpacks into `$RUNNER_TEMP` and appends the bin folder to
   `$GITHUB_PATH`. A `version` input overrides the tag; a branch ref without it is an
-  error. macOS runners only; nothing is cached. The shell has no Swift tests; it was
+  error. Supported on macOS, Linux (x64, arm64), and Windows (x64); nothing is cached.
+  The shell has no Swift tests; it was
   rehearsed against a published release (plan `docs/plans/publish-action.md`). Rejected:
   a pin script each repository vendors (`covane.sh` and a lock file), which every
   adopter would copy and keep current.
@@ -462,11 +467,11 @@ look below.
 
 ## D11: other channels repackage the GitHub release through cli-pack
 
-- A tag's release carries the SwiftPM artifact bundle with its `.sha256` (what the setup
-  Action reads, D9), `covane-X.Y.Z-macos-arm64.tar.gz` and `-macos-x64.tar.gz` (both the
-  same universal binary, with LICENSE and README), `SHA256SUMS.txt` for those two
-  archives, `release-meta.json` (each target's minimum macOS) and `install.sh`. There is
-  no `install.ps1`, since no target is Windows.
+- A tag's release carries the SwiftPM artifact bundle (macOS universal + Linux x64 and
+  arm64) with its `.sha256`, per-target archives (`covane-X.Y.Z-macos-arm64.tar.gz`,
+  `-macos-x64.tar.gz`, `-linux-x64.tar.gz`, `-linux-arm64.tar.gz`, and
+  `-windows-x64.zip`, each with LICENSE and README), `SHA256SUMS.txt` for those archives,
+  `release-meta.json` (each target's minimum macOS), `install.sh`, and `install.ps1`.
 - The installers and publishers come from `edudar/cli-pack`, which the workflows pin at
   `v1.1.0`, configured by `packaging.toml`; this repository holds no packaging code.
   Rejected: our own publishers under `packaging/`, which duplicated what the shared tool
@@ -491,5 +496,3 @@ look below.
   of the workflow builds the assets as 0.0.0 and publishes nothing.
 
 ## Backlog
-
-- Linux x86_64 and arm64 builds in the release's artifact bundle.
