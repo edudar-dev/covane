@@ -130,6 +130,17 @@ extension Coverage {
                     "-instr-profile=/p/bin/codecov/default.profdata", "-skip-functions",
                 ])
 
+            let unprefixedLinux = try export(
+                ["OtherTests.so", "my-kit-tests.so", "OtherTests-test-runner"],
+                platform: .flatExecutable)
+            #expect(
+                unprefixedLinux.llvmCovArguments == [
+                    "llvm-cov", "export",
+                    "-object", "/p/bin/OtherTests.so",
+                    "-object", "/p/bin/my-kit-tests.so",
+                    "-instr-profile=/p/bin/codecov/default.profdata", "-skip-functions",
+                ])
+
             let windows = try export(
                 ["OtherTests.dll", "my-kit-tests.dll", "OtherTests-test-runner.exe"],
                 platform: .flatExecutable)

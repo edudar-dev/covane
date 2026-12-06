@@ -111,7 +111,12 @@ public struct SwiftPMExport: Sendable, Equatable {
         of package: SwiftPackage, among entries: Set<String>, in binFolder: String
     ) throws -> [String]? {
         guard !package.testTargets.isEmpty else { return nil }
-        for makeName: (String) -> String in [{ "lib\($0).so" }, { "\($0).dll" }] {
+        for makeName: (String) -> String in [
+            { "lib\($0).so" },
+            { "\($0).so" },
+            { "\($0).dll" },
+            { "\($0)-test-runner" },
+        ] {
             let missing = package.testTargets.filter { !entries.contains(makeName($0)) }
             if missing.count < package.testTargets.count {
                 guard missing.isEmpty else {
