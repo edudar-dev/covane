@@ -1,8 +1,8 @@
 name: Set up Covane
 description: >
   Installs the Covane release that matches the Action's own tag (or the `version` input)
-  and puts `covane` on the PATH. Verifies the release's SHA-256. macOS runners only;
-  nothing is cached.
+  and puts `covane` on the PATH. Verifies the release's SHA-256 on macOS, Linux, and
+  Windows runners; nothing is cached.
 
 inputs:
   version:

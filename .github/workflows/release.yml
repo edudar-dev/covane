@@ -1,6 +1,7 @@
 # A tag vX.Y.Z publishes release X.Y.Z: lint and tests first (the package's and the
-# cli-pack smoke tests), then the universal binary as a SwiftPM artifact bundle and
-# per-target tarballs with SHA256SUMS.txt + installers.
+# cli-pack smoke tests), then native builds across macOS (universal), Linux (x64, arm64),
+# and Windows (x64), packaged as a SwiftPM artifact bundle (macOS + Linux) and per-target
+# archives with SHA256SUMS.txt + installers.
 
 name: Release
 
@@ -13,10 +14,118 @@ permissions:
   contents: write
 
 jobs:
-  release:
-    name: Release ${{ github.ref_name }}
+  build-macos:
+    name: Build macOS
     runs-on: xcode-27
     timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Toolchain
+        run: |
+          sw_vers
+          swift --version
+
+      - name: Lint (swift-format)
+        run: swift format lint --strict --recursive Package.swift Plugins Sources Tests
+
+      - name: Tests
+        run: swift test
+
+      - name: Create stand-in binary for smoke test
+        run: |
+          mkdir -p build/smoke
+          printf '#!/usr/bin/env sh\necho "usage: covane"\n' > build/smoke/covane
+          chmod +x build/smoke/covane
+
+      - name: Smoke test packaging
+        uses: edudar/cli-pack/actions/smoke-test@v1.1.0
+        with:
+          binary: build/smoke/covane
+
+      - name: Build universal macOS binary
+        run: |
+          swift build -c release --arch arm64 --arch x86_64 --product covane
+          bin_path=$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)
+          binary="$bin_path/covane"
+          archs=$(lipo -archs "$binary")
+          [[ "$archs" == *arm64* && "$archs" == *x86_64* ]] || { echo "archs: $archs"; exit 1; }
+          usage=$("$binary" 2>&1 || true)
+          [[ "$usage" == *"usage: covane"* ]] || { echo "$usage"; exit 1; }
+          mkdir -p build/dist
+          cp "$binary" build/dist/covane
+
+      - name: Upload macOS binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-macos
+          path: build/dist/covane
+
+  build-cross-platform:
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x64
+            runner: ubuntu-24.04
+            binary: covane
+          - target: linux-arm64
+            runner: ubuntu-24.04-arm
+            binary: covane
+          - target: windows-x64
+            runner: windows-2022
+            binary: covane.exe
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.2"
+
+      - name: Toolchain
+        run: swift --version
+
+      - name: Tests
+        run: swift test
+
+      - name: Build release binary
+        run: |
+          swift build -c release --static-swift-stdlib --product covane
+          bin_path=$(swift build -c release --static-swift-stdlib --show-bin-path)
+          binary="$bin_path/${{ matrix.binary }}"
+          usage=$("$binary" 2>&1 || true)
+          [[ "$usage" == *"usage: covane"* ]] || { echo "$usage"; exit 1; }
+          mkdir -p build/dist
+          cp "$binary" "build/dist/${{ matrix.binary }}"
+          if [[ "${{ matrix.target }}" == windows-* ]]; then
+            find "$bin_path" -maxdepth 1 -name '*.dll' -exec cp {} build/dist/ \;
+          fi
+
+      - name: Upload ${{ matrix.target }} binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-${{ matrix.target }}
+          path: build/dist/*
+
+  release:
+    name: Release ${{ github.ref_name }}
+    needs: [build-macos, build-cross-platform]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
@@ -38,47 +147,42 @@ jobs:
             echo "RELEASE_TAG=v0.0.0" >> "$GITHUB_ENV"
           fi
 
-      - name: Toolchain
-        run: |
-          sw_vers
-          swift --version
-
-      - name: Lint (swift-format)
-        run: swift format lint --strict --recursive Package.swift Sources Tests
-
-      - name: Tests
-        run: swift test
-
-      - name: Create stand-in binary for smoke test
-        run: |
-          mkdir -p build/smoke
-          printf '#!/usr/bin/env sh\necho "usage: covane"\n' > build/smoke/covane
-          chmod +x build/smoke/covane
-
-      - name: Smoke test packaging
-        uses: edudar/cli-pack/actions/smoke-test@v1.1.0
+      - name: Download built binaries
+        uses: actions/download-artifact@v8
         with:
-          binary: build/smoke/covane
+          path: build/dist
 
       - name: Package SwiftPM artifact bundle
+        env:
+          COVANE_MACOS_BINARY: build/dist/dist-macos/covane
+          COVANE_LINUX_X64_BINARY: build/dist/dist-linux-x64/covane
+          COVANE_LINUX_ARM64_BINARY: build/dist/dist-linux-arm64/covane
         run: scripts/package-release.sh "$RELEASE_VERSION" build/release
 
-      - name: Check and package per-target tarballs
+      - name: Package per-target archives
         run: |
-          unzip -q "build/release/covane-${RELEASE_VERSION}.artifactbundle.zip" -d build/unpacked
-          binary="build/unpacked/covane-${RELEASE_VERSION}.artifactbundle/covane-${RELEASE_VERSION}-macos/bin/covane"
-          archs=$(lipo -archs "$binary")
-          [[ "$archs" == *arm64* && "$archs" == *x86_64* ]] || { echo "archs: $archs"; exit 1; }
-          # With no arguments the command prints its usage and exits 64.
-          usage=$("$binary" 2>&1 || true)
-          [[ "$usage" == *"usage: covane"* ]] || { echo "$usage"; exit 1; }
-
-          mkdir -p build/stage
-          cp "$binary" build/stage/covane
-          cp LICENSE README.md build/stage/
+          mkdir -p build/release
           for target in macos-arm64 macos-x64; do
-            tar -C build/stage -czf "build/release/covane-${RELEASE_VERSION}-${target}.tar.gz" .
+            stage="build/stage/$target"
+            mkdir -p "$stage"
+            cp build/dist/dist-macos/covane "$stage/covane"
+            chmod +x "$stage/covane"
+            cp LICENSE README.md "$stage/"
+            tar -C "$stage" -czf "build/release/covane-${RELEASE_VERSION}-${target}.tar.gz" .
           done
+          for target in linux-x64 linux-arm64; do
+            stage="build/stage/$target"
+            mkdir -p "$stage"
+            cp "build/dist/dist-${target}/covane" "$stage/covane"
+            chmod +x "$stage/covane"
+            cp LICENSE README.md "$stage/"
+            tar -C "$stage" -czf "build/release/covane-${RELEASE_VERSION}-${target}.tar.gz" .
+          done
+          win_stage="build/stage/windows-x64"
+          mkdir -p "$win_stage"
+          cp build/dist/dist-windows-x64/* "$win_stage/"
+          cp LICENSE README.md "$win_stage/"
+          (cd "$win_stage" && zip -q -r "../../release/covane-${RELEASE_VERSION}-windows-x64.zip" .)
 
       - name: Prepare checksums and installers
         uses: edudar/cli-pack/actions/prepare-release@v1.1.0
