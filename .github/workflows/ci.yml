@@ -49,6 +49,10 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: SwiftyLab/setup-swift@v1
+        with:
+          swift-version: "6.4"
+
+      - uses: SwiftyLab/setup-swift@v1
         if: runner.os != 'macOS'
         with:
           swift-version: "6.4"
@@ -129,10 +133,14 @@ jobs:
   packaging:
     # The installer and publishers, on a stand-in binary; nothing is published.
     name: Packaging
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+
+      - uses: SwiftyLab/setup-swift@v1
+        with:
+          swift-version: "6.4"
 
       - uses: actions/setup-node@v4
         with:
@@ -160,7 +168,7 @@ jobs:
     name: Publish to gh-pages
     needs: test-cross-platform
     if: ${{ !cancelled() && github.event_name == 'push' }}
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: write
@@ -170,6 +178,10 @@ jobs:
     steps:
       # Credentials stay configured: covane publish pushes with them.
       - uses: actions/checkout@v7
+
+      - uses: SwiftyLab/setup-swift@v1
+        with:
+          swift-version: "6.4"
 
       - name: Build Covane
         run: swift build -c release --product covane
@@ -208,4 +220,4 @@ jobs:
           .build/release/covane publish --site build/site --pages-branch gh-pages \
             --title "Covane" --tests-outcome "$TESTS_OUTCOME" --report-outcome "$REPORT_OUTCOME" \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
-            --junit unit=build/results
+            --junit unit=build/results --test-timing build/results/timing.json
