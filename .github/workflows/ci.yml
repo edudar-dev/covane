@@ -103,6 +103,45 @@ jobs:
       - name: Build for x86_64
         run: swift build --build-system native --triple x86_64-apple-macosx12.0
 
+  test-cross-platform:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux x64
+            runner: ubuntu-24.04
+          - name: Linux arm64
+            runner: ubuntu-24.04-arm
+          - name: Windows x64
+            runner: windows-2022
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.2"
+
+      - name: Toolchain
+        run: swift --version
+
+      - name: Build Covane
+        run: swift build -c release --product covane
+
+      - name: Tests
+        run: |
+          mkdir -p build/results
+          swift test --enable-code-coverage --xunit-output build/results/tests.xml
+
+      - name: Smoke report
+        run: |
+          .build/release/covane --output build/site --junit unit=build/results --title "Covane"
+
   packaging:
     # The installer and publishers, on a stand-in binary; nothing is published.
     name: Packaging
