@@ -42,6 +42,17 @@ esac
 usage_output=$("$binary" 2>&1 || true)
 [[ "$usage_output" == *"usage: covane"* ]] || { echo "$usage_output" >&2; exit 1; }
 
+if [[ "$target" == linux-* ]] && command -v ldd > /dev/null; then
+    ldd_output=$(ldd "$binary")
+    echo "$ldd_output"
+    if [[ "$ldd_output" == *"not found"* ]]; then
+        echo "build-release-binary.sh: missing shared library for $binary" >&2
+        exit 1
+    fi
+elif [[ "$target" == windows-* ]] && command -v llvm-readobj > /dev/null; then
+    llvm-readobj --coff-imports "$binary" | grep -E 'Name:|^\s*$' || true
+fi
+
 mkdir -p "$out"
 cp "$binary" "$out/$binary_name"
 if [[ "$target" == windows-* ]]; then

@@ -23,6 +23,8 @@ out=$(cd "$out" && pwd)
 staging=$(mktemp -d)
 trap 'rm -rf "$staging"' EXIT
 
+packaged=0
+
 package_unix_target() {
     local target=$1
     local binary_path=$2
@@ -32,7 +34,8 @@ package_unix_target() {
     chmod +x "$stage/covane"
     cp "$root/LICENSE" "$root/README.md" "$stage/"
     local archive="$out/covane-$version-$target.tar.gz"
-    tar -C "$stage" -czf "$archive" .
+    COPYFILE_DISABLE=1 tar -C "$stage" -czf "$archive" .
+    packaged=$((packaged + 1))
     echo "Wrote $archive"
 }
 
@@ -56,5 +59,11 @@ if [[ -f "$dist/dist-windows-x64/covane.exe" ]]; then
     win_archive="$out/covane-$version-windows-x64.zip"
     rm -f "$win_archive"
     (cd "$win_stage" && zip -q -r "$win_archive" .)
+    packaged=$((packaged + 1))
     echo "Wrote $win_archive"
+fi
+
+if (( packaged == 0 )); then
+    echo "package-archives.sh: no built binaries found under $dist" >&2
+    exit 1
 fi
