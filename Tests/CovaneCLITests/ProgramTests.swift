@@ -39,38 +39,41 @@ import Testing
         #expect(error?.description == "tool failed: it exited with status 3.")
     }
 
-    @Test func resolveExecutableFindsBinaryOnPATHAndSkipsNonExecutables() throws {
-        let tempRoot = FileManager.default.temporaryDirectory
-            .appendingPathComponent("covane-resolve-\(UUID().uuidString)")
-        let firstDir = tempRoot.appendingPathComponent("first")
-        let secondDir = tempRoot.appendingPathComponent("second")
-        try FileManager.default.createDirectory(at: firstDir, withIntermediateDirectories: true)
-        try FileManager.default.createDirectory(at: secondDir, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: tempRoot) }
+    #if !os(Windows)
+        @Test func resolveExecutableFindsBinaryOnPATHAndSkipsNonExecutables() throws {
+            let tempRoot = FileManager.default.temporaryDirectory
+                .appendingPathComponent("covane-resolve-\(UUID().uuidString)")
+            let firstDir = tempRoot.appendingPathComponent("first")
+            let secondDir = tempRoot.appendingPathComponent("second")
+            try FileManager.default.createDirectory(at: firstDir, withIntermediateDirectories: true)
+            try FileManager.default.createDirectory(
+                at: secondDir, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: tempRoot) }
 
-        let nonExecutable = firstDir.appendingPathComponent("mytool")
-        try Data("text".utf8).write(to: nonExecutable)
+            let nonExecutable = firstDir.appendingPathComponent("mytool")
+            try Data("text".utf8).write(to: nonExecutable)
 
-        let executable = secondDir.appendingPathComponent("mytool")
-        try Data("#!/bin/sh\n".utf8).write(to: executable)
-        try FileManager.default.setAttributes(
-            [.posixPermissions: 0o755], ofItemAtPath: executable.path)
+            let executable = secondDir.appendingPathComponent("mytool")
+            try Data("#!/bin/sh\n".utf8).write(to: executable)
+            try FileManager.default.setAttributes(
+                [.posixPermissions: 0o755], ofItemAtPath: executable.path)
 
-        let resolved = resolveExecutable(
-            "mytool",
-            pathEnvironment: "\(firstDir.path):\(secondDir.path)",
-            pathExtensions: nil,
-            isWindows: false
-        )
-        #expect(resolved?.standardizedFileURL == executable.standardizedFileURL)
-        #expect(
-            resolveExecutable(
-                "missing-tool",
+            let resolved = resolveExecutable(
+                "mytool",
                 pathEnvironment: "\(firstDir.path):\(secondDir.path)",
                 pathExtensions: nil,
                 isWindows: false
-            ) == nil)
-    }
+            )
+            #expect(resolved?.standardizedFileURL == executable.standardizedFileURL)
+            #expect(
+                resolveExecutable(
+                    "missing-tool",
+                    pathEnvironment: "\(firstDir.path):\(secondDir.path)",
+                    pathExtensions: nil,
+                    isWindows: false
+                ) == nil)
+        }
+    #endif
 
     @Test func resolveExecutableFindsWindowsPATHEXTAndPathSeparators() throws {
         let tempRoot = FileManager.default.temporaryDirectory

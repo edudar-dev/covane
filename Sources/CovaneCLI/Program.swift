@@ -18,8 +18,8 @@ func exitProcess(_ status: Int32) -> Never {
 /// when `nameOrPath` is a bare command name.
 func resolveExecutable(
     _ nameOrPath: String,
-    pathEnvironment: String? = ProcessInfo.processInfo.environment["PATH"],
-    pathExtensions: String? = ProcessInfo.processInfo.environment["PATHEXT"],
+    pathEnvironment: String? = environmentValue(named: "PATH"),
+    pathExtensions: String? = environmentValue(named: "PATHEXT"),
     isWindows: Bool = {
         #if os(Windows)
             true
@@ -53,6 +53,13 @@ func resolveExecutable(
         }
     }
     return nil
+}
+
+private func environmentValue(named name: String) -> String? {
+    let environment = ProcessInfo.processInfo.environment
+    if let exact = environment[name] { return exact }
+    let target = name.lowercased()
+    return environment.first { $0.key.lowercased() == target }?.value
 }
 
 /// Configures `process` with the executable and arguments of `command`.

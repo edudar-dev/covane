@@ -134,7 +134,7 @@ enum EmbedWebAssets {
         guard let text = String(data: data, encoding: .utf8) else {
             throw GenerationError.unreadableAsset(url)
         }
-        return text
+        return text.replacingOccurrences(of: "\r\n", with: "\n")
     }
 
     private static func trimmingTrailingNewline(_ text: String) -> String {
