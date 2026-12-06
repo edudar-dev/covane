@@ -74,23 +74,55 @@ public struct SwiftPMExport: Sendable, Equatable {
         platform: SwiftPMPlatform = .current
     ) throws {
         let found = Set(binFolderEntries.filter { $0.hasSuffix(Self.bundleSuffix) })
-        let selected = try Self.bundles(of: package, among: found, in: build.binFolder)
-        let objects = selected.flatMap { bundle in
-            switch platform {
-            case .macOS:
-                let executable = bundle.dropLast(Self.bundleSuffix.count)
-                return ["-object", "\(build.binFolder)/\(bundle)/Contents/MacOS/\(executable)"]
-            case .flatExecutable:
-                return ["-object", "\(build.binFolder)/\(bundle)"]
+        let selected: [String]
+        let objectPaths: [String]
+        if platform == .macOS || !found.isEmpty {
+            selected = try Self.bundles(of: package, among: found, in: build.binFolder)
+            objectPaths = selected.map { bundle in
+                switch platform {
+                case .macOS:
+                    let executable = bundle.dropLast(Self.bundleSuffix.count)
+                    return "\(build.binFolder)/\(bundle)/Contents/MacOS/\(executable)"
+                case .flatExecutable:
+                    return "\(build.binFolder)/\(bundle)"
+                }
             }
+            ignoredBundles = found.subtracting(selected).sorted()
+        } else {
+            let entrySet = Set(binFolderEntries)
+            if let libraries = try Self.swiftBuildTestLibraries(
+                of: package, among: entrySet, in: build.binFolder)
+            {
+                objectPaths = libraries.map { "\(build.binFolder)/\($0)" }
+            } else {
+                throw SwiftPMExportError.noTestBundles(binFolder: build.binFolder)
+            }
+            ignoredBundles = []
         }
+        let objects = objectPaths.flatMap { ["-object", $0] }
         llvmCovArguments =
             ["llvm-cov", "export"] + objects
             + ["-instr-profile=\(build.profilePath)", "-skip-functions"]
-        ignoredBundles = found.subtracting(selected).sorted()
     }
 
     private static let bundleSuffix = ".xctest"
+
+    private static func swiftBuildTestLibraries(
+        of package: SwiftPackage, among entries: Set<String>, in binFolder: String
+    ) throws -> [String]? {
+        guard !package.testTargets.isEmpty else { return nil }
+        for makeName: (String) -> String in [{ "lib\($0).so" }, { "\($0).dll" }] {
+            let missing = package.testTargets.filter { !entries.contains(makeName($0)) }
+            if missing.count < package.testTargets.count {
+                guard missing.isEmpty else {
+                    throw SwiftPMExportError.missingTestBundles(
+                        targets: missing.sorted(), binFolder: binFolder)
+                }
+                return package.testTargets.map(makeName).sorted()
+            }
+        }
+        return nil
+    }
 
     private static func bundles(
         of package: SwiftPackage, among found: Set<String>, in binFolder: String

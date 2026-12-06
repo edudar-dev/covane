@@ -118,6 +118,30 @@ extension Coverage {
             #expect(made.ignoredBundles == ["OldPackageTests.xctest"])
         }
 
+        @Test func exportsSwiftBuildSharedLibrariesOnLinuxAndWindows() throws {
+            let linux = try export(
+                ["libOtherTests.so", "libmy-kit-tests.so", "my-kit-tests-test-runner"],
+                platform: .flatExecutable)
+            #expect(
+                linux.llvmCovArguments == [
+                    "llvm-cov", "export",
+                    "-object", "/p/bin/libOtherTests.so",
+                    "-object", "/p/bin/libmy-kit-tests.so",
+                    "-instr-profile=/p/bin/codecov/default.profdata", "-skip-functions",
+                ])
+
+            let windows = try export(
+                ["OtherTests.dll", "my-kit-tests.dll", "OtherTests-test-runner.exe"],
+                platform: .flatExecutable)
+            #expect(
+                windows.llvmCovArguments == [
+                    "llvm-cov", "export",
+                    "-object", "/p/bin/OtherTests.dll",
+                    "-object", "/p/bin/my-kit-tests.dll",
+                    "-instr-profile=/p/bin/codecov/default.profdata", "-skip-functions",
+                ])
+        }
+
         @Test func swiftPMCommandsWithoutPackagePathOmitPackagePathFlag() {
             #expect(
                 SwiftPMCommand.describeArguments() == ["package", "describe", "--type", "json"])
