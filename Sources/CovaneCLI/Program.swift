@@ -1,5 +1,67 @@
 import Foundation
 
+#if canImport(Darwin)
+    import Darwin
+#elseif canImport(Glibc)
+    import Glibc
+#elseif canImport(Musl)
+    import Musl
+#elseif canImport(ucrt)
+    import ucrt
+#endif
+
+func exitProcess(_ status: Int32) -> Never {
+    exit(status)
+}
+
+/// Resolves `nameOrPath` to an executable URL using `PATH` (and `PATHEXT` on Windows)
+/// when `nameOrPath` is a bare command name.
+func resolveExecutable(
+    _ nameOrPath: String,
+    pathEnvironment: String? = ProcessInfo.processInfo.environment["PATH"],
+    pathExtensions: String? = ProcessInfo.processInfo.environment["PATHEXT"],
+    isWindows: Bool = {
+        #if os(Windows)
+            true
+        #else
+            false
+        #endif
+    }()
+) -> URL? {
+    if nameOrPath.contains("/") || (isWindows && nameOrPath.contains("\\")) {
+        return URL(fileURLWithPath: nameOrPath)
+    }
+    guard let pathEnvironment, !pathEnvironment.isEmpty else { return nil }
+    let separator: Character = isWindows ? ";" : ":"
+    let extensions: [String]
+    if isWindows && URL(fileURLWithPath: nameOrPath).pathExtension.isEmpty {
+        let rawExtensions = (pathExtensions ?? ".EXE;.CMD;.BAT;.COM")
+            .split(separator: ";")
+            .map { String($0).lowercased() }
+            .filter { !$0.isEmpty }
+        extensions = [""] + rawExtensions
+    } else {
+        extensions = [""]
+    }
+    for directory in pathEnvironment.split(separator: separator) where !directory.isEmpty {
+        let folder = URL(fileURLWithPath: String(directory))
+        for ext in extensions {
+            let candidate = folder.appendingPathComponent(nameOrPath + ext)
+            if FileManager.default.isExecutableFile(atPath: candidate.path) {
+                return candidate
+            }
+        }
+    }
+    return nil
+}
+
+/// Configures `process` with the executable and arguments of `command`.
+func configureProcess(_ process: Process, command: [String]) {
+    let executable = command[0]
+    process.executableURL = resolveExecutable(executable) ?? URL(fileURLWithPath: executable)
+    process.arguments = Array(command.dropFirst())
+}
+
 struct ProgramError: Error, CustomStringConvertible {
     let program: String
     let message: String
@@ -18,8 +80,7 @@ func runProgram(_ arguments: [String], name: String) throws -> (output: Data, er
     let errors = try FileHandle(forWritingTo: errorFile)
     let output = Pipe()
     let process = Process()
-    process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-    process.arguments = arguments
+    configureProcess(process, command: arguments)
     process.standardOutput = output
     process.standardError = errors
     do {

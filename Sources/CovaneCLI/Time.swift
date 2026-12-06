@@ -1,4 +1,5 @@
 import CovaneCore
+import Dispatch
 import Foundation
 
 /// Streams the child's inherited I/O, records its elapsed interval and returns its exit status.
@@ -11,14 +12,7 @@ func runTime(options: TimeOptions) throws -> Int32 {
     try Data("{}".utf8).write(to: output, options: .atomic)
 
     let process = Process()
-    let executable = options.command[0]
-    if executable.contains("/") {
-        process.executableURL = URL(fileURLWithPath: executable)
-        process.arguments = Array(options.command.dropFirst())
-    } else {
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-        process.arguments = options.command
-    }
+    configureProcess(process, command: options.command)
 
     let started = DispatchTime.now().uptimeNanoseconds
     try process.run()

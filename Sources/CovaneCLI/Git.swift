@@ -13,8 +13,7 @@ struct Git {
     @discardableResult
     func run(_ arguments: [String]) throws -> String {
         let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-        process.arguments = ["git"] + arguments
+        configureProcess(process, command: ["git"] + arguments)
         process.currentDirectoryURL = directory
         let output = Pipe()
         let errors = Pipe()

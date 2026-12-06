@@ -1,4 +1,5 @@
 import CovaneCore
+import Dispatch
 import Foundation
 
 /// Runs a wrapped command, streams its stdout and stderr live while buffering them,
@@ -11,14 +12,7 @@ func runRecord(options: RecordOptions) -> Never {
     let drainGroup = DispatchGroup()
 
     let process = Process()
-    let executable = options.command[0]
-    if executable.contains("/") {
-        process.executableURL = URL(fileURLWithPath: executable)
-        process.arguments = Array(options.command.dropFirst())
-    } else {
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-        process.arguments = options.command
-    }
+    configureProcess(process, command: options.command)
     process.standardOutput = stdoutPipe
     process.standardError = stderrPipe
 
@@ -90,7 +84,7 @@ func runRecord(options: RecordOptions) -> Never {
         fail("covane record: \(error.localizedDescription)", status: 1)
     }
 
-    exit(exitStatus)
+    exitProcess(exitStatus)
 }
 
 private func elapsedSeconds(since startNanoseconds: UInt64) -> Double {
