@@ -6,7 +6,10 @@ import Testing
 @Suite struct ProgramTests {
     @Test func runProgramReturnsStdoutAndStderrOnSuccess() throws {
         let result = try runProgram(
-            ["/bin/sh", "-c", "printf 'out'; printf 'err' >&2"],
+            shellCommand(
+                posix: "printf 'out'; printf 'err' >&2",
+                windows: "[Console]::Out.Write('out'); [Console]::Error.Write('err')"
+            ),
             name: "sh"
         )
         #expect(String(decoding: result.output, as: UTF8.self) == "out")
@@ -15,14 +18,23 @@ import Testing
 
     @Test func runProgramThrowsWithStderrWhenCommandFails() {
         let error = #expect(throws: ProgramError.self) {
-            try runProgram(["/bin/sh", "-c", "printf 'bad input\\n' >&2; exit 2"], name: "tool")
+            try runProgram(
+                shellCommand(
+                    posix: "printf 'bad input\\n' >&2; exit 2",
+                    windows: "[Console]::Error.Write(\"bad input`n\"); exit 2"
+                ),
+                name: "tool"
+            )
         }
         #expect(error?.description == "tool failed: bad input")
     }
 
     @Test func runProgramThrowsExitStatusWhenStderrIsEmpty() {
         let error = #expect(throws: ProgramError.self) {
-            try runProgram(["/bin/sh", "-c", "exit 3"], name: "tool")
+            try runProgram(
+                shellCommand(posix: "exit 3", windows: "exit 3"),
+                name: "tool"
+            )
         }
         #expect(error?.description == "tool failed: it exited with status 3.")
     }
