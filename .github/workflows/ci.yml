@@ -123,7 +123,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: swift-actions/setup-swift@v2
+      - uses: SwiftyLab/setup-swift@v1
         with:
           swift-version: "6.2"
 

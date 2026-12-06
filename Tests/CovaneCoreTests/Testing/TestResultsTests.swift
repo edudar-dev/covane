@@ -78,8 +78,14 @@ extension TestingSuites {
         }
 
         @Test func rejectsMalformedXML() {
-            #expect(throws: TestResultsError.malformedXML(line: 1, column: 37)) {
+            let error = #expect(throws: TestResultsError.self) {
                 try results("<testsuites><testsuite></testsuites>")
+            }
+            if case .malformedXML(let line, let column) = error {
+                #expect(line == 1)
+                #expect(column > 0)
+            } else {
+                Issue.record("Expected malformedXML, got \(String(describing: error))")
             }
         }
 

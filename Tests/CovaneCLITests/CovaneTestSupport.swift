@@ -16,14 +16,24 @@ func findCovaneExecutable() -> URL? {
     for start in startingDirectories {
         var directory = start
         for _ in 0..<maxAncestorDepth {
-            let candidate = directory.appendingPathComponent(executableName)
-            if FileManager.default.isExecutableFile(atPath: candidate.path) {
+            for candidate in [
+                directory.appendingPathComponent(executableName),
+                directory.appendingPathComponent("release").appendingPathComponent(executableName),
+            ] where isExecutableRegularFile(at: candidate.path) {
                 return candidate
             }
             directory = directory.deletingLastPathComponent()
         }
     }
     return nil
+}
+
+private func isExecutableRegularFile(at path: String) -> Bool {
+    var isDirectory: ObjCBool = false
+    guard FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory),
+        !isDirectory.boolValue
+    else { return false }
+    return FileManager.default.isExecutableFile(atPath: path)
 }
 
 func shellCommand(posix: String, windows: String) -> [String] {

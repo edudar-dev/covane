@@ -62,7 +62,7 @@ public struct TestResults: Sendable, Equatable {
         if let root = reader.root, !JUnitReader.roots.contains(root) {
             throw TestResultsError.notJUnit(root: root)
         }
-        guard isWellFormed else {
+        guard isWellFormed, !reader.hasParseError else {
             throw TestResultsError.malformedXML(
                 line: parser.lineNumber, column: parser.columnNumber)
         }
@@ -117,6 +117,7 @@ private final class JUnitReader: NSObject, XMLParserDelegate {
 
     private(set) var root: String?
     private(set) var cases: [TestResults.TestCase] = []
+    private(set) var hasParseError = false
 
     private var suiteNames: [String] = []
     private var openCase: (suite: String, name: String, seconds: Double?)?
@@ -157,6 +158,10 @@ private final class JUnitReader: NSObject, XMLParserDelegate {
 
     func parser(_ parser: XMLParser, foundCharacters string: String) {
         openFailure?.text += string
+    }
+
+    func parser(_ parser: XMLParser, parseErrorOccurred parseError: Error) {
+        hasParseError = true
     }
 
     func parser(
