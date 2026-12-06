@@ -153,6 +153,54 @@ extension Coverage {
                 ])
         }
 
+        @Test func flatExecutableFallsBackFromStaleBundleAndSupportsTestRunners() throws {
+            let withStaleBundle = try export(
+                ["OldPackageTests.xctest", "libOtherTests.so", "libmy-kit-tests.so"],
+                platform: .flatExecutable)
+            #expect(
+                withStaleBundle.llvmCovArguments == [
+                    "llvm-cov", "export",
+                    "-object", "/p/bin/libOtherTests.so",
+                    "-object", "/p/bin/libmy-kit-tests.so",
+                    "-instr-profile=/p/bin/codecov/default.profdata", "-skip-functions",
+                ])
+            #expect(withStaleBundle.ignoredBundles == ["OldPackageTests.xctest"])
+
+            let posixRunners = try export(
+                ["OtherTests-test-runner", "my-kit-tests-test-runner"],
+                platform: .flatExecutable)
+            #expect(
+                posixRunners.llvmCovArguments == [
+                    "llvm-cov", "export",
+                    "-object", "/p/bin/OtherTests-test-runner",
+                    "-object", "/p/bin/my-kit-tests-test-runner",
+                    "-instr-profile=/p/bin/codecov/default.profdata", "-skip-functions",
+                ])
+
+            let windowsRunners = try export(
+                ["OtherTests-test-runner.exe", "my-kit-tests-test-runner.exe"],
+                platform: .flatExecutable)
+            #expect(
+                windowsRunners.llvmCovArguments == [
+                    "llvm-cov", "export",
+                    "-object", "/p/bin/OtherTests-test-runner.exe",
+                    "-object", "/p/bin/my-kit-tests-test-runner.exe",
+                    "-instr-profile=/p/bin/codecov/default.profdata", "-skip-functions",
+                ])
+        }
+
+        @Test func flatExecutableRejectsEmptyBinFolderAndIncompleteSwiftBuildLibraries() {
+            #expect(throws: SwiftPMExportError.noTestBundles(binFolder: "/p/bin")) {
+                try export([], platform: .flatExecutable)
+            }
+            #expect(
+                throws: SwiftPMExportError.missingTestBundles(
+                    targets: ["my-kit-tests"], binFolder: "/p/bin")
+            ) {
+                try export(["libOtherTests.so"], platform: .flatExecutable)
+            }
+        }
+
         @Test func swiftPMCommandsWithoutPackagePathOmitPackagePathFlag() {
             #expect(
                 SwiftPMCommand.describeArguments() == ["package", "describe", "--type", "json"])

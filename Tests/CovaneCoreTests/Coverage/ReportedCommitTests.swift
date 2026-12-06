@@ -19,6 +19,16 @@ extension Coverage {
             #expect(reported.omissionNote == nil)
         }
 
+        @Test func handlesCRLFGitLogOutput() {
+            let reported = ReportedCommit(commit: nil, subject: nil) { _ in
+                "\(headHash)\r\nFix sorting\r\n"
+            }
+
+            #expect(reported.commit == headShortHash)
+            #expect(reported.subject == "Fix sorting")
+            #expect(reported.omissionNote == nil)
+        }
+
         @Test func aNamedCommitIsKeptAsGivenAndTheSubjectComesFromHead() {
             let reported = ReportedCommit(commit: "feedfacecafe", subject: nil) { _ in headLog }
 

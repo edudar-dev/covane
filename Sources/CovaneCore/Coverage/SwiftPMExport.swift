@@ -74,30 +74,33 @@ public struct SwiftPMExport: Sendable, Equatable {
         platform: SwiftPMPlatform = .current
     ) throws {
         let found = Set(binFolderEntries.filter { $0.hasSuffix(Self.bundleSuffix) })
-        let selected: [String]
         let objectPaths: [String]
-        if platform == .macOS || !found.isEmpty {
-            selected = try Self.bundles(of: package, among: found, in: build.binFolder)
+        switch platform {
+        case .macOS:
+            let selected = try Self.bundles(of: package, among: found, in: build.binFolder)
             objectPaths = selected.map { bundle in
-                switch platform {
-                case .macOS:
-                    let executable = bundle.dropLast(Self.bundleSuffix.count)
-                    return "\(build.binFolder)/\(bundle)/Contents/MacOS/\(executable)"
-                case .flatExecutable:
-                    return "\(build.binFolder)/\(bundle)"
-                }
+                let executable = bundle.dropLast(Self.bundleSuffix.count)
+                return "\(build.binFolder)/\(bundle)/Contents/MacOS/\(executable)"
             }
             ignoredBundles = found.subtracting(selected).sorted()
-        } else {
-            let entrySet = Set(binFolderEntries)
-            if let libraries = try Self.swiftBuildTestLibraries(
-                of: package, among: entrySet, in: build.binFolder)
+        case .flatExecutable:
+            let selected: [String]?
+            do {
+                selected = try Self.bundles(of: package, among: found, in: build.binFolder)
+            } catch SwiftPMExportError.noTestBundles {
+                selected = nil
+            }
+            if let selected {
+                objectPaths = selected.map { "\(build.binFolder)/\($0)" }
+                ignoredBundles = found.subtracting(selected).sorted()
+            } else if let libraries = try Self.swiftBuildTestLibraries(
+                of: package, among: Set(binFolderEntries), in: build.binFolder)
             {
                 objectPaths = libraries.map { "\(build.binFolder)/\($0)" }
+                ignoredBundles = found.sorted()
             } else {
                 throw SwiftPMExportError.noTestBundles(binFolder: build.binFolder)
             }
-            ignoredBundles = []
         }
         let objects = objectPaths.flatMap { ["-object", $0] }
         llvmCovArguments =
@@ -116,6 +119,7 @@ public struct SwiftPMExport: Sendable, Equatable {
             { "\($0).so" },
             { "\($0).dll" },
             { "\($0)-test-runner" },
+            { "\($0)-test-runner.exe" },
         ] {
             let missing = package.testTargets.filter { !entries.contains(makeName($0)) }
             if missing.count < package.testTargets.count {
