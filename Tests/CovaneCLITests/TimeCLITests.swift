@@ -7,7 +7,7 @@ import Testing
 #if os(Windows)
     private let timeTestStatuses: [Int32] = [0, 7]
 #else
-    private let timeTestStatuses: [Int32] = [0, 7, 143]
+    private let timeTestStatuses: [Int32] = [0, 7, 137]
 #endif
 
 @Suite struct TimeCLITests {
@@ -21,7 +21,7 @@ import Testing
         let executable = try #require(findCovaneExecutable())
         process.executableURL = executable
         let timingURL = root.appendingPathComponent("nested/timing.json")
-        let posixCommand = status == 143 ? "kill -TERM $$" : "exit \(status)"
+        let posixCommand = status == 137 ? "kill -KILL $$" : "exit \(status)"
         process.arguments =
             [
                 "time", "--output", timingURL.path, "--group", "unit", "--",
