@@ -10,8 +10,6 @@ extension Site {
         /// 2026-12-01T08:30:00Z
         private let newestDate = Date(timeIntervalSince1970: 1_796_113_800)
 
-        private let fullCommit = "0123456789abcdef0123456789abcdef01234567"
-
         private func run(folder: String, daysAgo: Int) -> HistoryRun {
             HistoryRun(
                 folder: folder,

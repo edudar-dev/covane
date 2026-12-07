@@ -114,10 +114,7 @@ public enum PublishDestination: Sendable, Equatable {
                 account: account, container: container,
                 prefix: joinPrefix(segments.dropFirst()), endpointSuffix: suffix)
         }
-        if host == "s3.amazonaws.com"
-            || (host.hasPrefix("s3.") && host.hasSuffix(".amazonaws.com")
-                && host.count > "s3..amazonaws.com".count)
-        {
+        if isPathStyleS3Host(host) {
             guard let bucket = segments.first else {
                 throw PublishDestinationError.missingBucketOrContainer(raw)
             }
@@ -129,16 +126,31 @@ public enum PublishDestination: Sendable, Equatable {
         throw PublishDestinationError.unrecognizedHost(rawHost)
     }
 
+    private static func isPathStyleS3Host(_ host: String) -> Bool {
+        if host == "s3.amazonaws.com" {
+            return true
+        }
+        let prefix = "s3."
+        let suffix = ".amazonaws.com"
+        guard host.hasPrefix(prefix), host.hasSuffix(suffix),
+            host.count >= prefix.count + suffix.count
+        else {
+            return false
+        }
+        let region = host.dropFirst(prefix.count).dropLast(suffix.count)
+        return !region.isEmpty && !region.contains(".")
+    }
+
     private static func s3VirtualHostBucket(from host: String) -> String? {
         let base = String(host.dropLast(".amazonaws.com".count))
         if base.hasSuffix(".s3") {
             let bucket = String(base.dropLast(".s3".count))
             return bucket.isEmpty ? nil : bucket
         }
-        if let range = base.range(of: ".s3.") {
+        if let range = base.range(of: ".s3.", options: .backwards) {
             let bucket = String(base[..<range.lowerBound])
             let region = String(base[range.upperBound...])
-            return (!bucket.isEmpty && !region.isEmpty) ? bucket : nil
+            return (!bucket.isEmpty && !region.isEmpty && !region.contains(".")) ? bucket : nil
         }
         return nil
     }

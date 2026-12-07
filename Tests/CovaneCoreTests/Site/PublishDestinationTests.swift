@@ -26,6 +26,18 @@ extension Site {
             ("https://s3.amazonaws.com/my-bucket/covane/", "my-bucket", "covane", nil),
             ("https://s3.eu-central-1.amazonaws.com/my-bucket", "my-bucket", nil, nil),
             (
+                "https://s3.example.com.s3.amazonaws.com/docs/",
+                "s3.example.com", "docs", nil
+            ),
+            (
+                "https://s3.example.com.s3.us-east-1.amazonaws.com/docs/",
+                "s3.example.com", "docs", nil
+            ),
+            (
+                "https://my.s3.bucket.s3.us-west-2.amazonaws.com/docs/",
+                "my.s3.bucket", "docs", nil
+            ),
+            (
                 "https://acct123.r2.cloudflarestorage.com/covane-bucket/site/",
                 "covane-bucket", "site", "https://acct123.r2.cloudflarestorage.com"
             ),
@@ -83,6 +95,14 @@ extension Site {
             ("http://example.com/bucket", PublishDestinationError.unsupportedScheme("http")),
             ("ftp://example.com/bucket", PublishDestinationError.unsupportedScheme("ftp")),
             ("https://example.com/bucket", PublishDestinationError.unrecognizedHost("example.com")),
+            (
+                "https://s3...amazonaws.com/my-bucket",
+                PublishDestinationError.unrecognizedHost("s3...amazonaws.com")
+            ),
+            (
+                "https://my-bucket.s3.foo.bar.amazonaws.com/docs",
+                PublishDestinationError.unrecognizedHost("my-bucket.s3.foo.bar.amazonaws.com")
+            ),
             ("s3://", PublishDestinationError.missingBucketOrContainer("s3://")),
             (
                 "https://s3.amazonaws.com/",

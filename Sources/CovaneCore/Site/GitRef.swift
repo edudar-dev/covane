@@ -20,10 +20,6 @@ public struct GitRef: Sendable, Equatable {
             throw GitRefError.invalid(raw)
         }
         if raw.hasPrefix("refs/") {
-            let remainder = raw.dropFirst("refs/".count)
-            guard !remainder.isEmpty else {
-                throw GitRefError.invalid(raw)
-            }
             self.fullRef = raw
         } else {
             self.fullRef = "refs/heads/\(raw)"

@@ -23,7 +23,9 @@ extension Site {
 
         @Test(arguments: [
             "/leading", "trailing/", "a//b", "a..b", "has space", "refs/", "refs/covane/",
-            "bad@{ref}",
+            "bad@{ref}", "branch.lock", "refs/heads/main.lock", ".leading-dot", "trailing-dot.",
+            "a/.hidden/b", "ctrl\u{0001}char", "del\u{007F}char", "tilde~1", "caret^1", "colon:1",
+            "q?mark", "star*1", "bracket[1", "back\\slash",
         ])
         func rejectsInvalidRefs(raw: String) {
             #expect(throws: GitRefError.invalid(raw)) { try GitRef(raw) }

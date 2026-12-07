@@ -11,6 +11,9 @@ public enum PublishedLayout {
     /// How many runs `covane publish` keeps unless told otherwise.
     public static let defaultRunsToKeep = 100
 
+    private static let sha1CommitLength = 40
+    private static let sha256CommitLength = 64
+
     /// The folder name of a run.
     ///
     /// Full-length hexadecimal SHAs (40 or 64 hex digits) are shortened to
@@ -26,7 +29,9 @@ public enum PublishedLayout {
         else {
             throw PublishError.notACommit(commit)
         }
-        if (commit.count == 40 || commit.count == 64), commit.allSatisfy(\.isHexDigit) {
+        if (commit.count == sha1CommitLength || commit.count == sha256CommitLength),
+            commit.allSatisfy(\.isHexDigit)
+        {
             return String(commit.prefix(shortCommitLength))
         }
         return commit
