@@ -46,7 +46,7 @@ public enum CloudStorageTarget: Sendable, Equatable {
 
 extension CloudStorageCommand {
     private static let defaultAzureSuffix = "blob.core.windows.net"
-    private static let gcsMirrorExclude = #"--exclude=(\.git(/.*)?|\.nojekyll)$"#
+    private static let gcsMirrorExclude = #"--exclude=^(\.git(/.*)?|\.nojekyll)$"#
 
     /// Checks bucket or container reachability before reading or writing objects.
     public static func reachabilityCheck(for target: CloudStorageTarget) -> CloudStorageCommand {
@@ -83,6 +83,7 @@ extension CloudStorageCommand {
                 [
                     "storage", "blob", "download-batch", "--destination", localDir,
                     "--source", container, "--pattern", joined(prefix, runs, "*", totals),
+                    "--overwrite",
                 ])
         }
     }
@@ -131,7 +132,7 @@ extension CloudStorageCommand {
             ])
         case .azureBlob(let acct, let container, let prefix, let suffix):
             return az(
-                acct, suffix,
+                acct, suffix, endpointFlag: "--service-endpoint",
                 [
                     "storage", "blob", "sync", "--source", localDir, "--container", container,
                     "--destination", joined(prefix, runs, commitFolder),
@@ -182,7 +183,7 @@ extension CloudStorageCommand {
     }
 
     /// Mirrors `localDir` to the destination root/prefix, deleting unmatched remote
-    /// objects and omitting `.git` and `.nojekyll` where supported.
+    /// objects and omitting `.git` and `.nojekyll`.
     public static func mirrorDirectory(
         from localDir: String, to target: CloudStorageTarget
     ) -> CloudStorageCommand {
@@ -203,9 +204,11 @@ extension CloudStorageCommand {
             let destPrefix = joined(prefix)
             let destArgs = destPrefix.isEmpty ? [] : ["--destination", destPrefix]
             return az(
-                acct, suffix,
+                acct, suffix, endpointFlag: "--service-endpoint",
                 ["storage", "blob", "sync", "--source", localDir, "--container", container]
-                    + destArgs + ["--delete-destination", "true"])
+                    + destArgs + [
+                        "--delete-destination", "true", "--exclude-path", ".git;.nojekyll",
+                    ])
         }
     }
 
@@ -219,10 +222,11 @@ extension CloudStorageCommand {
     }
 
     private static func az(
-        _ account: String, _ suffix: String, _ args: [String]
+        _ account: String, _ suffix: String, endpointFlag: String = "--blob-endpoint",
+        _ args: [String]
     ) -> CloudStorageCommand {
         let endpoint =
-            suffix == defaultAzureSuffix ? [] : ["--blob-endpoint", "https://\(account).\(suffix)"]
+            suffix == defaultAzureSuffix ? [] : [endpointFlag, "https://\(account).\(suffix)"]
         return CloudStorageCommand(
             executable: "az", arguments: args + ["--account-name", account] + endpoint)
     }

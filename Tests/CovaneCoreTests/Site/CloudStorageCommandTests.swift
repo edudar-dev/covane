@@ -122,11 +122,11 @@ extension Site {
                 ),
                 (
                     Cmd.mirrorDirectory(from: "/site", to: Self.gcsRoot), "gcloud",
-                    #"storage rsync /site gs://b --recursive --delete-unmatched-destination-objects --exclude=(\.git(/.*)?|\.nojekyll)$"#
+                    #"storage rsync /site gs://b --recursive --delete-unmatched-destination-objects --exclude=^(\.git(/.*)?|\.nojekyll)$"#
                 ),
                 (
                     Cmd.mirrorDirectory(from: "/site", to: Self.gcsPrefixed), "gcloud",
-                    #"storage rsync /site gs://b/reports/main --recursive --delete-unmatched-destination-objects --exclude=(\.git(/.*)?|\.nojekyll)$"#
+                    #"storage rsync /site gs://b/reports/main --recursive --delete-unmatched-destination-objects --exclude=^(\.git(/.*)?|\.nojekyll)$"#
                 ),
             ])
         }
@@ -134,6 +134,8 @@ extension Site {
         @Test func buildsAzureCommands() {
             let pub = "--account-name acct"
             let gov = "--account-name acct --blob-endpoint https://acct.blob.core.usgovcloudapi.net"
+            let govSync =
+                "--account-name acct --service-endpoint https://acct.blob.core.usgovcloudapi.net"
             #expect(Cmd.listTotals(in: Self.azureRoot) == nil)
             expectAll([
                 (
@@ -146,11 +148,11 @@ extension Site {
                 ),
                 (
                     Cmd.fetchTotalsBatch(from: Self.azureRoot, into: "/t"), "az",
-                    "storage blob download-batch --destination /t --source site --pattern tests/*/totals.json \(pub)"
+                    "storage blob download-batch --destination /t --source site --pattern tests/*/totals.json --overwrite \(pub)"
                 ),
                 (
                     Cmd.fetchTotalsBatch(from: Self.azureGov, into: "/t"), "az",
-                    "storage blob download-batch --destination /t --source site --pattern covane/docs/tests/*/totals.json \(gov)"
+                    "storage blob download-batch --destination /t --source site --pattern covane/docs/tests/*/totals.json --overwrite \(gov)"
                 ),
                 (
                     Cmd.downloadFile(
@@ -160,7 +162,7 @@ extension Site {
                 ),
                 (
                     Cmd.uploadRunFolder(from: "/run", commitFolder: "abc", to: Self.azureGov), "az",
-                    "storage blob sync --source /run --container site --destination covane/docs/tests/abc --delete-destination true \(gov)"
+                    "storage blob sync --source /run --container site --destination covane/docs/tests/abc --delete-destination true \(govSync)"
                 ),
                 (
                     Cmd.uploadFile(
@@ -174,11 +176,11 @@ extension Site {
                 ),
                 (
                     Cmd.mirrorDirectory(from: "/site", to: Self.azureRoot), "az",
-                    "storage blob sync --source /site --container site --delete-destination true \(pub)"
+                    "storage blob sync --source /site --container site --delete-destination true --exclude-path .git;.nojekyll \(pub)"
                 ),
                 (
                     Cmd.mirrorDirectory(from: "/site", to: Self.azureGov), "az",
-                    "storage blob sync --source /site --container site --destination covane/docs --delete-destination true \(gov)"
+                    "storage blob sync --source /site --container site --destination covane/docs --delete-destination true --exclude-path .git;.nojekyll \(govSync)"
                 ),
             ])
         }
