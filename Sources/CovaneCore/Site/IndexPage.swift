@@ -9,6 +9,7 @@ public struct IndexPage: Sendable {
     private let tests: TestRun?
     private let run: ReportHeader
     private let comparison: BaselineComparison?
+    private let baselineNotice: String?
     private let hasRegions: Bool
     private let hasBranches: Bool
     private let trend: CoverageTrend
@@ -23,13 +24,15 @@ public struct IndexPage: Sendable {
     ///   - trend: the line series shown in the coverage card.
     ///   - baseline: an earlier run to compare with; with it, the table gets a change
     ///     column.
+    ///   - baselineNotice: an optional warning shown above the cards when baseline loading failed.
     public init(
         title: String, files: [FileTotals], tests: TestRun?, commit: String?,
-        baseline: RunTotals? = nil, subject: String? = nil, historyPath: String? = nil,
-        trend: CoverageTrend = CoverageTrend(runs: [])
+        baseline: RunTotals? = nil, baselineNotice: String? = nil, subject: String? = nil,
+        historyPath: String? = nil, trend: CoverageTrend = CoverageTrend(runs: [])
     ) {
         self.trend = trend
         self.comparison = baseline.map(BaselineComparison.init)
+        self.baselineNotice = baselineNotice
         self.title = title
         self.files = files
         self.nodes = Self.buildTree(files)
@@ -57,6 +60,7 @@ public struct IndexPage: Sendable {
                 "hasConditions": .bool(hasConditions),
                 "hasOtherMetrics": .bool(hasOtherMetrics),
                 "hasBaseline": .bool(comparison != nil),
+                "baselineNotice": baselineNotice.map(TemplateValue.string) ?? .bool(false),
                 "nodesHtml": .string(renderNodes(nodes, depth: 0)),
             ]
         )

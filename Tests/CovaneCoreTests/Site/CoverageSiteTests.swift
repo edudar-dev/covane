@@ -409,5 +409,29 @@ extension Site {
             }
         }
 
+        @Test func baselineNoticeReachesIndexAndJobSummaryWithoutChangingTotalsJSON() throws {
+            let baselineSite = try CoverageSite(
+                export: export(bothFiles),
+                sourceRoots: [SourceRoot(folder: "/checkout/Sources")],
+                title: "Kit coverage",
+                tests: nil,
+                commit: "abc1234",
+                date: Date(timeIntervalSince1970: 0),
+                baselineNotice: "Baseline fetch failed: 503",
+                readSource: readSource)
+            let plainSite = try site(bothFiles)
+
+            let index = try #require(
+                baselineSite.files.first { $0.path == IndexPage.sitePath }?.contents)
+            #expect(index.contains("Baseline fetch failed: 503"))
+            #expect(baselineSite.jobSummary.contains("Baseline fetch failed: 503"))
+
+            let baselineTotals = try #require(
+                baselineSite.files.first { $0.path == RunTotals.fileName }?.contents)
+            let plainTotals = try #require(
+                plainSite.files.first { $0.path == RunTotals.fileName }?.contents)
+            #expect(baselineTotals == plainTotals)
+        }
+
     }
 }
