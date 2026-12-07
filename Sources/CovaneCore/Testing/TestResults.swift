@@ -173,13 +173,19 @@ private struct JUnitReader {
 /// Minimal, zero-dependency XML parser for JUnit XML documents. Tracks 1-based line and
 /// column numbers and validates tag nesting, attributes, comments, CDATA, and entities.
 private struct JUnitXMLParser {
+    private static let utf8BOM = "\u{FEFF}"
+    private static let cdataStart = "<![CDATA["
+    private static let cdataEnd = "]]>"
+    private static let maxEntityLength = 16
+
     private let scalars: String.UnicodeScalarView
     private var index: String.UnicodeScalarView.Index
     private var line = 1
     private var column = 1
 
     init(xml: String) {
-        self.scalars = xml.unicodeScalars
+        let content = xml.hasPrefix(Self.utf8BOM) ? String(xml.dropFirst()) : xml
+        self.scalars = content.unicodeScalars
         self.index = self.scalars.startIndex
     }
 
@@ -191,13 +197,13 @@ private struct JUnitXMLParser {
             if current == "<" {
                 if starts(with: "<!--") {
                     try skipSection(opening: "<!--", closing: "-->")
-                } else if starts(with: "<![CDATA[") {
+                } else if starts(with: Self.cdataStart) {
                     guard !elementStack.isEmpty else { throw malformedError() }
                     let text = try readCDATA()
                     reader.foundCharacters(text)
                 } else if starts(with: "<?") {
                     try skipSection(opening: "<?", closing: "?>")
-                } else if starts(with: "<!") {
+                } else if starts(with: "<!DOCTYPE") {
                     guard !sawRoot else { throw malformedError() }
                     try skipDoctype()
                 } else if starts(with: "</") {
@@ -237,7 +243,7 @@ private struct JUnitXMLParser {
         var attributes: [String: String] = [:]
 
         while true {
-            skipWhitespace()
+            let hadWhitespace = skipWhitespace()
             if starts(with: "/>") {
                 advance(by: 2)
                 try reader.didStartElement(name, attributes: attributes)
@@ -250,6 +256,7 @@ private struct JUnitXMLParser {
                 try reader.didStartElement(name, attributes: attributes)
                 return
             }
+            guard hadWhitespace else { throw malformedError() }
             let attrName = try readName()
             guard attributes[attrName] == nil else { throw malformedError() }
             skipWhitespace()
@@ -327,7 +334,7 @@ private struct JUnitXMLParser {
         advance()  // '&'
         var entity = ""
         while let scalar = peek(), scalar != ";" {
-            if scalar == "<" || scalar == "&" || entity.count > 16 {
+            if scalar == "<" || scalar == "&" || entity.count > Self.maxEntityLength {
                 throw malformedError()
             }
             entity.unicodeScalars.append(scalar)
@@ -360,11 +367,11 @@ private struct JUnitXMLParser {
     }
 
     private mutating func readCDATA() throws -> String {
-        advance(by: 9)  // '<![CDATA['
+        advance(by: Self.cdataStart.unicodeScalars.count)
         var result = ""
         while peek() != nil {
-            if starts(with: "]]>") {
-                advance(by: 3)
+            if starts(with: Self.cdataEnd) {
+                advance(by: Self.cdataEnd.unicodeScalars.count)
                 return result
             }
             if let scalar = peek() {
@@ -404,21 +411,27 @@ private struct JUnitXMLParser {
         throw malformedError()
     }
 
-    private mutating func skipWhitespace() {
+    @discardableResult
+    private mutating func skipWhitespace() -> Bool {
+        var skipped = false
         while let scalar = peek(), CharacterSet.whitespacesAndNewlines.contains(scalar) {
             advance()
+            skipped = true
         }
+        return skipped
     }
 
     private func isNameScalar(_ scalar: UnicodeScalar, isFirst: Bool) -> Bool {
-        let v = scalar.value
-        if (v >= 65 && v <= 90) || (v >= 97 && v <= 122) || v == 95 || v == 58 || v >= 0x80 {
+        switch scalar {
+        case "A"..."Z", "a"..."z", "_", ":":
             return true
-        }
-        if !isFirst && ((v >= 48 && v <= 57) || v == 45 || v == 46) {
+        case _ where scalar.value >= 0x80:
             return true
+        case "0"..."9", "-", ".":
+            return !isFirst
+        default:
+            return false
         }
-        return false
     }
 
     private func peek() -> UnicodeScalar? {

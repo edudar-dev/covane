@@ -164,5 +164,16 @@ extension TestingSuites {
             }
         }
 
+        @Test func acceptsLeadingUTF8BOM() throws {
+            let parsed = try results(
+                "\u{FEFF}<?xml version=\"1.0\" encoding=\"UTF-8\"?><testsuite name=\"Kit\"><testcase name=\"a()\"/></testsuite>"
+            )
+
+            #expect(
+                parsed.cases == [
+                    TestResults.TestCase(suite: "Kit", name: "a()", seconds: nil, outcome: .passed)
+                ])
+        }
+
     }
 }

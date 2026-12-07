@@ -500,5 +500,5 @@ look below.
 
 ## Backlog
 
-- Static Linux musl SDK release build so Linux binaries do not depend on host `libicuuc`
+- Static Linux musl SDK release build so Linux binaries do not depend on host `glibc`
   / `libstdc++` versions.
