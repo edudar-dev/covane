@@ -10,26 +10,53 @@ struct Publisher {
 
     let options: PublishOptions
     private let repository: Git
+    private let directory: URL?
 
     init(options: PublishOptions, directory: URL? = nil) {
         self.options = options
+        self.directory = directory
         self.repository = Git(directory: directory)
     }
 
+    /// Returns `true` when `first` and `second` resolve to the same path or one contains
+    /// the other.
+    static func pathsOverlap(
+        _ first: String, _ second: String, relativeTo base: URL? = nil
+    )
+        -> Bool
+    {
+        let prefixA = normalizedFolderPrefix(first, relativeTo: base)
+        let prefixB = normalizedFolderPrefix(second, relativeTo: base)
+        return prefixA.hasPrefix(prefixB) || prefixB.hasPrefix(prefixA)
+    }
+
+    private static func normalizedFolderPrefix(_ path: String, relativeTo base: URL?) -> String {
+        let baseURL = base ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        let resolved = URL(fileURLWithPath: path, relativeTo: baseURL)
+            .standardizedFileURL.resolvingSymlinksInPath().standardizedFileURL.path
+        var slashed = resolved.replacingOccurrences(of: "\\", with: "/")
+        let chars = Array(slashed)
+        if chars.count >= 3, chars[0].isASCII, chars[0].isLetter, chars[1] == ":", chars[2] == "/" {
+            slashed = String(chars[0]).lowercased() + String(chars.dropFirst())
+        }
+        return slashed == "/" ? "/" : (slashed.hasSuffix("/") ? slashed : slashed + "/")
+    }
+
     /// - Returns: the sentence to tell the user.
-    /// - Throws: `PublishError`, `CommandError` or `GitError`; the Pages branch is left as
+    /// - Throws: `PublishError`, `CommandError` or `GitError`; the Pages ref is left as
     ///   it was.
     func publish() throws -> String {
-        if options.outputDestination != nil {
-            throw CommandError(message: "publish --output is not yet supported")
-        }
-        guard let targetRef = options.pagesRef, let pagesBranch = targetRef.branchName else {
-            throw CommandError(message: "publish --pages-ref requires a branch ref")
-        }
-        guard options.remote == PublishOptions.defaultRemote else {
-            throw CommandError(
-                message: "publish --remote \(options.remote) is not yet supported; only "
-                    + "\(PublishOptions.defaultRemote) is supported")
+        let localOutputPath: String?
+        switch options.outputDestination {
+        case .directory(let path):
+            if Self.pathsOverlap(options.siteFolder, path, relativeTo: directory) {
+                throw CommandError(message: "publish --site and --output must not overlap")
+            }
+            localOutputPath = path
+        case .s3, .gcs, .azureBlob:
+            throw CommandError(message: "publish --output cloud destination is not yet supported")
+        case nil:
+            localOutputPath = nil
         }
 
         let commit =
@@ -37,45 +64,99 @@ struct Publisher {
             ?? repository.run(["rev-parse", "HEAD"])
             .trimmingCharacters(in: .whitespacesAndNewlines)
         let runFolder = try PublishedLayout.runFolder(forCommit: commit)
-        let subject =
-            try options.subject
-            ?? repository.run(["log", "-1", "--format=%s"])
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        let message = subject.isEmpty ? "Publish \(runFolder)" : "Publish \(runFolder): \(subject)"
+        let subject = resolveSubject()
 
-        let worktree = try PagesWorktree.open(branch: pagesBranch, repository: repository)
+        guard let targetRef = options.pagesRef else {
+            guard let localOutputPath else {
+                throw CommandError(message: "publish requires a Git ref or local --output")
+            }
+            let outputURL = resolvedURL(for: localOutputPath)
+            try stage(in: outputURL, runFolder: runFolder, subject: subject)
+            return "Published \(runFolder) to \(localOutputPath)"
+        }
+
+        let refLabel = targetRef.branchName ?? targetRef.fullRef
+        let message = subject.isEmpty ? "Publish \(runFolder)" : "Publish \(runFolder): \(subject)"
+        let worktree = try PagesWorktree.open(
+            ref: targetRef, remote: options.remote, repository: repository)
         defer { worktree.close() }
 
         func stageAndCommit() throws -> Bool {
             try stage(in: worktree.directory, runFolder: runFolder, subject: subject)
             return try worktree.commitEverything(message: message)
         }
-        guard try stageAndCommit() else { return unchanged }
+        let exportedIfNeeded = {
+            if let localOutputPath {
+                try self.exportWorktree(
+                    from: worktree.directory, to: self.resolvedURL(for: localOutputPath))
+            }
+        }
+        guard try stageAndCommit() else {
+            try exportedIfNeeded()
+            return "Nothing changed on \(refLabel)"
+        }
         do {
             try worktree.push()
         } catch {
             // Replaying onto the other run's tests/index.html would conflict, so start
-            // again from the remote's branch and rebuild everything.
-            note("push rejected (\(error)); starting again from the remote's branch")
+            // again from the remote's ref and rebuild everything.
+            note("push rejected (\(error)); starting again from the remote's ref")
             try worktree.resetToRemoteTip()
-            guard try stageAndCommit() else { return unchanged }
+            guard try stageAndCommit() else {
+                try exportedIfNeeded()
+                return "Nothing changed on \(refLabel)"
+            }
             do {
                 try worktree.push()
             } catch {
                 throw CommandError(
-                    message: "cannot push to \(pagesBranch) on origin, even after "
+                    message: "cannot push to \(refLabel) on \(options.remote), even after "
                         + "starting again from its tip: \(error)")
             }
         }
-        return "Published \(runFolder) on \(pagesBranch)"
+        try exportedIfNeeded()
+        return "Published \(runFolder) on \(refLabel)"
     }
 
-    private var unchanged: String {
-        "Nothing changed on \(options.pagesRef.map { $0.branchName ?? $0.fullRef } ?? "output")"
+    private func resolveSubject() -> String {
+        if let explicitSubject = options.subject {
+            return explicitSubject
+        }
+        do {
+            return try repository.run(["log", "-1", "--format=%s"])
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+        } catch {
+            note("cannot read commit subject from git (\(error)); using empty subject")
+            return ""
+        }
+    }
+
+    private func resolvedURL(for path: String) -> URL {
+        guard let directory else { return URL(fileURLWithPath: path) }
+        return URL(fileURLWithPath: path, relativeTo: directory).standardizedFileURL
+    }
+
+    private func exportWorktree(from source: URL, to destination: URL) throws {
+        let fm = FileManager.default
+        let parent = destination.deletingLastPathComponent()
+        try fm.createDirectory(at: parent, withIntermediateDirectories: true)
+        let staging = parent.appendingPathComponent(".covane-export-\(UUID().uuidString)")
+        try fm.createDirectory(at: staging, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: staging) }
+
+        let items = try fm.contentsOfDirectory(at: source, includingPropertiesForKeys: nil)
+        for item in items where item.lastPathComponent != ".git" {
+            try fm.copyItem(at: item, to: staging.appendingPathComponent(item.lastPathComponent))
+        }
+        if fm.fileExists(atPath: destination.path) {
+            try fm.removeItem(at: destination)
+        }
+        try fm.moveItem(at: staging, to: destination)
     }
 
     private func note(_ text: String) {
-        FileHandle.standardError.write(Data("covane: note: \(text)\n".utf8))
+        let redacted = SecretRedactor.redact(text)
+        FileHandle.standardError.write(Data("covane: note: \(redacted)\n".utf8))
     }
 
     /// Rewrites the worktree's files for this run; commits nothing.
