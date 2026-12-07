@@ -60,6 +60,20 @@ extension Site {
             #expect(html.contains(#"<a href="../../../index.html">History</a>"#))
         }
 
+        @Test func pageTitleUsesFirstLineAndSkipsBlankCommitSubject() {
+            let multiLine = SiteHeader(
+                title: "Kit", currentTab: .coverage, hasTestsPage: false, rootPath: "",
+                run: ReportHeader(commit: "abc1234", subject: "  First line  \nSecond line")
+            ).pageTitle
+            let blankSubject = SiteHeader(
+                title: "Kit", currentTab: .coverage, hasTestsPage: false, rootPath: "",
+                run: ReportHeader(commit: "abc1234", subject: "   \n  ")
+            ).pageTitle
+
+            #expect(multiLine == "Coverage · abc1234 · First line · Kit")
+            #expect(blankSubject == "Coverage · abc1234 · Kit")
+        }
+
         @Test func standaloneHeaderOmitsHistoryAndEmptyRunDetails() {
             let html = header()
             #expect(!html.contains("History"))

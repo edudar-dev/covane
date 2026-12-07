@@ -46,7 +46,7 @@ public struct IndexPage: Sendable {
         return TemplateRenderer.embedded.renderEmbedded(
             "index",
             with: [
-                "pageTitle": .string(title),
+                "pageTitle": .string(header.pageTitle),
                 "stylesheetHref": .string(SiteStylesheet.fileName),
                 "bodyClass": .string(bodyClasses),
                 "header": header.templateValue,

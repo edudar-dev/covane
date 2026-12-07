@@ -97,6 +97,15 @@ extension Site {
                 page([], title: "Kit & Tools").contains("<title>Tests · Kit &amp; Tools</title>"))
         }
 
+        @Test func theTitleIncludesCommitAndMessageWhenSupplied() {
+            let html = TestsPage(
+                title: "Kit", results: TestResults(cases: []),
+                run: ReportHeader(commit: "abcdef123456", subject: "Add tests")
+            ).html
+
+            #expect(html.contains("<title>Tests · abcdef1 · Add tests · Kit</title>"))
+        }
+
         private func groupedResults() throws -> TestResults {
             let passed = Data(
                 "<testsuite name=\"Shared\"><testcase name=\"passes\"/></testsuite>".utf8)

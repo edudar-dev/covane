@@ -56,7 +56,7 @@ public struct UnavailablePage: Sendable {
         return TemplateRenderer.embedded.renderEmbedded(
             "unavailable",
             with: [
-                "pageTitle": .string(title),
+                "pageTitle": .string(header.pageTitle),
                 "stylesheetHref": .string(SiteStylesheet.fileName),
                 "bodyClass": .string("unavailable-page"),
                 "header": header.templateValue,
