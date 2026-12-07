@@ -355,4 +355,47 @@ import Testing
         }
         #expect(error?.message.contains("overlap") == true)
     }
+
+    @Test func pathsOverlapResolvesRelativePathInsideDirectoryWithoutTrailingSlash() throws {
+        let tempRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("covane-publisher-rel-overlap-\(UUID().uuidString)")
+        let repoURL = tempRoot.appendingPathComponent("repo")
+        try FileManager.default.createDirectory(at: repoURL, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+        #expect(
+            Publisher.pathsOverlap(
+                "site", repoURL.appendingPathComponent("site").path, relativeTo: repoURL))
+        #expect(
+            !Publisher.pathsOverlap(
+                "site", tempRoot.appendingPathComponent("site").path, relativeTo: repoURL))
+    }
+
+    @Test func publisherPublishesRelativeSiteAndOutputInsideDirectoryWithoutTrailingSlash() throws {
+        let tempRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("covane-publisher-rel-publish-\(UUID().uuidString)")
+        let repoURL = tempRoot.appendingPathComponent("repo")
+        let siteURL = repoURL.appendingPathComponent("site")
+        try FileManager.default.createDirectory(at: siteURL, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+        let totals = RunTotals(
+            commit: "1111111", date: Date(timeIntervalSince1970: 1_796_000_000), tests: nil,
+            files: [])
+        try Data("<html>relative</html>".utf8)
+            .write(to: siteURL.appendingPathComponent("index.html"))
+        try totals.json().write(to: siteURL.appendingPathComponent(RunTotals.fileName))
+
+        let options = try PublishOptions(arguments: [
+            "--site", "site",
+            "--output", "published",
+            "--title", "Covane",
+            "--commit", "1111111",
+        ])
+        let message = try Publisher(options: options, directory: repoURL).publish()
+        #expect(message.contains("1111111"))
+        #expect(
+            FileManager.default.fileExists(
+                atPath: repoURL.appendingPathComponent("published/tests/1111111/index.html").path))
+    }
 }

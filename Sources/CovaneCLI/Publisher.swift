@@ -31,10 +31,8 @@ struct Publisher {
     }
 
     private static func normalizedFolderPrefix(_ path: String, relativeTo base: URL?) -> String {
-        let baseURL =
-            base
-            ?? URL(
-                fileURLWithPath: FileManager.default.currentDirectoryPath, isDirectory: true)
+        let basePath = base?.path ?? FileManager.default.currentDirectoryPath
+        let baseURL = URL(fileURLWithPath: basePath, isDirectory: true)
         var current = URL(fileURLWithPath: path, relativeTo: baseURL).standardizedFileURL
         var trailingComponents: [String] = []
         let fm = FileManager.default
@@ -150,7 +148,8 @@ struct Publisher {
 
     private func resolvedURL(for path: String) -> URL {
         guard let directory else { return URL(fileURLWithPath: path) }
-        return URL(fileURLWithPath: path, relativeTo: directory).standardizedFileURL
+        let baseURL = URL(fileURLWithPath: directory.path, isDirectory: true)
+        return URL(fileURLWithPath: path, relativeTo: baseURL).standardizedFileURL
     }
 
     private func exportWorktree(from source: URL, to destination: URL) throws {
