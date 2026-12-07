@@ -145,6 +145,8 @@ import Testing
         partialEnv.removeValue(forKey: "GIT_AUTHOR_EMAIL")
         partialEnv.removeValue(forKey: "GIT_COMMITTER_NAME")
         partialEnv.removeValue(forKey: "GIT_COMMITTER_EMAIL")
+        partialEnv.removeValue(forKey: "GITHUB_ACTIONS")
+        partialEnv.removeValue(forKey: "GITLAB_CI")
         let isolatedGit = Git(directory: repoURL, environment: partialEnv)
 
         let worktree = try PagesWorktree.open(ref: GitRef("gh-pages"), repository: isolatedGit)
