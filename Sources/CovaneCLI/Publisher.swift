@@ -20,6 +20,18 @@ struct Publisher {
     /// - Throws: `PublishError`, `CommandError` or `GitError`; the Pages branch is left as
     ///   it was.
     func publish() throws -> String {
+        if options.outputDestination != nil {
+            throw CommandError(message: "publish --output is not yet supported")
+        }
+        guard let targetRef = options.pagesRef, let pagesBranch = targetRef.branchName else {
+            throw CommandError(message: "publish --pages-ref requires a branch ref")
+        }
+        guard options.remote == PublishOptions.defaultRemote else {
+            throw CommandError(
+                message: "publish --remote \(options.remote) is not yet supported; only "
+                    + "\(PublishOptions.defaultRemote) is supported")
+        }
+
         let commit =
             try options.commit
             ?? repository.run(["rev-parse", "HEAD"])
@@ -31,10 +43,6 @@ struct Publisher {
             .trimmingCharacters(in: .whitespacesAndNewlines)
         let message = subject.isEmpty ? "Publish \(runFolder)" : "Publish \(runFolder): \(subject)"
 
-        guard let targetRef = options.pagesRef else {
-            throw CommandError(message: "publish --output is not yet supported without --pages-ref")
-        }
-        let pagesBranch = targetRef.branchName ?? targetRef.fullRef
         let worktree = try PagesWorktree.open(branch: pagesBranch, repository: repository)
         defer { worktree.close() }
 
@@ -55,7 +63,7 @@ struct Publisher {
                 try worktree.push()
             } catch {
                 throw CommandError(
-                    message: "cannot push to \(pagesBranch) on \(options.remote), even after "
+                    message: "cannot push to \(pagesBranch) on origin, even after "
                         + "starting again from its tip: \(error)")
             }
         }

@@ -45,9 +45,11 @@ public struct ReportOptions: Sendable, Equatable {
     /// Runner-measured elapsed intervals in JSON; nil when no timing file was supplied.
     public let testTimingPath: String?
 
-    /// - Throws: `ReportOptionsError` for an unknown option, an option without its
-    ///   value, a missing required option, a count that isn't a whole number, or only
-    ///   some of the three test counts, or JUnit files together with test counts.
+    /// - Throws: `ReportOptionsError`, `GitRefError`, or `PublishDestinationError` for an
+    ///   unknown option, an option without its value, a missing required option,
+    ///   conflicting options, an invalid ref or destination, a count that isn't a whole
+    ///   number, only some of the three test counts, or JUnit files together with test
+    ///   counts.
     public init(arguments: [String]) throws {
         var values: [String: String] = [:]
         var junitPaths: [String] = []
@@ -101,10 +103,13 @@ public struct ReportOptions: Sendable, Equatable {
             throw ReportOptionsError.remoteWithoutPagesRef
         }
         remote = values["--remote"] ?? Self.defaultRemote
-        guard baselinePath == nil || pagesRef == nil else {
+        if baselinePath != nil, pagesBranch != nil {
             throw ReportOptionsError.baselineWithPagesBranch
         }
-        guard publishedSource == nil || (baselinePath == nil && pagesRef == nil) else {
+        let baselineSourceCount =
+            (baselinePath == nil ? 0 : 1) + (pagesRef == nil ? 0 : 1)
+            + (publishedSource == nil ? 0 : 1)
+        guard baselineSourceCount <= 1 else {
             throw ReportOptionsError.conflictingBaselineSources
         }
         tests = try Self.testCounts(from: values)

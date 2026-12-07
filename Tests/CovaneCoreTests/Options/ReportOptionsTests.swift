@@ -176,6 +176,7 @@ extension Options {
         }
 
         @Test(arguments: [
+            ["--baseline", "totals.json", "--pages-ref", "refs/covane/pages"],
             ["--baseline", "totals.json", "--published", "published-site"],
             ["--pages-branch", "gh-pages", "--published", "published-site"],
             ["--pages-ref", "refs/covane/pages", "--published", "published-site"],

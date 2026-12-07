@@ -153,9 +153,21 @@ struct CovaneCommand {
 
 func runReport(options: ReportOptions) {
     do {
+        if options.publishedSource != nil {
+            throw CommandError(message: "--published is not yet supported")
+        }
+        if let pagesRef = options.pagesRef, pagesRef.branchName == nil {
+            throw CommandError(
+                message: "--pages-ref \(pagesRef.fullRef) is not yet supported; pass a branch ref")
+        }
+        if options.remote != ReportOptions.defaultRemote {
+            throw CommandError(
+                message: "--remote \(options.remote) is not yet supported; only "
+                    + "\(ReportOptions.defaultRemote) is supported")
+        }
         let export = try CoverageExport(json: exportJSON(options))
         let reported = reportedCommit(options)
-        let pagesBranch = options.pagesRef.map { $0.branchName ?? $0.fullRef }
+        let pagesBranch = options.pagesRef?.branchName
         let publishedRuns = pagesBranch.map(pagesBranchRuns) ?? []
         let site = try CoverageSite(
             export: export,
