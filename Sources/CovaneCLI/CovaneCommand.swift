@@ -7,7 +7,7 @@ import CovaneCore
 import Foundation
 
 func fail(_ message: String, status: Int32) -> Never {
-    FileHandle.standardError.write(Data((message + "\n").utf8))
+    FileHandle.standardError.write(Data((SecretRedactor.redact(message) + "\n").utf8))
     exitProcess(status)
 }
 
@@ -153,22 +153,16 @@ struct CovaneCommand {
 
 func runReport(options: ReportOptions) {
     do {
-        if options.publishedSource != nil {
-            throw CommandError(message: "--published is not yet supported")
-        }
-        if let pagesRef = options.pagesRef, pagesRef.branchName == nil {
-            throw CommandError(
-                message: "--pages-ref \(pagesRef.fullRef) is not yet supported; pass a branch ref")
-        }
-        if options.remote != ReportOptions.defaultRemote {
-            throw CommandError(
-                message: "--remote \(options.remote) is not yet supported; only "
-                    + "\(ReportOptions.defaultRemote) is supported")
+        switch options.publishedSource {
+        case .s3, .gcs, .azureBlob:
+            throw CommandError(message: "--published cloud source is not yet supported")
+        case .directory, nil:
+            break
         }
         let export = try CoverageExport(json: exportJSON(options))
         let reported = reportedCommit(options)
-        let pagesBranch = options.pagesRef?.branchName
-        let publishedRuns = pagesBranch.map(pagesBranchRuns) ?? []
+        let published = loadPublishedBaseline(options)
+        let hasPublishedSource = options.pagesRef != nil || options.publishedSource != nil
         let site = try CoverageSite(
             export: export,
             sourceRoots: options.sourceRoots.map {
@@ -178,9 +172,10 @@ func runReport(options: ReportOptions) {
             },
             title: options.title, tests: testRun(options), commit: reported.commit,
             subject: reported.subject, date: Date(),
-            baseline: baseline(options, publishedRuns: publishedRuns),
-            historyPath: pagesBranch == nil ? nil : "../index.html",
-            publishedRuns: publishedRuns, timing: readTestTiming(options.testTimingPath)
+            baseline: try baseline(options, publishedRuns: published.runs),
+            baselineNotice: published.notice,
+            historyPath: hasPublishedSource ? "../index.html" : nil,
+            publishedRuns: published.runs, timing: readTestTiming(options.testTimingPath)
         ) { path in
             try String(contentsOfFile: path, encoding: .utf8)
         }
@@ -209,24 +204,94 @@ func testRun(_ options: ReportOptions) throws -> TestRun? {
 
 /// Says on stderr what the report goes on without.
 func note(_ text: String) {
-    FileHandle.standardError.write(Data("covane: note: \(text)\n".utf8))
+    FileHandle.standardError.write(Data("covane: note: \(SecretRedactor.redact(text))\n".utf8))
+}
+
+/// Loads published runs and an optional safe UI notice from `--pages-ref` or local `--published`.
+func loadPublishedBaseline(_ options: ReportOptions) -> (runs: [RunTotals], notice: String?) {
+    if let pagesRef = options.pagesRef {
+        return pagesBranchRuns(ref: pagesRef, remote: options.remote)
+    }
+    if case .directory(let folder) = options.publishedSource {
+        return localPublishedRuns(in: folder)
+    }
+    return ([], nil)
 }
 
 /// Published runs for the baseline and trend (D6). Unlike a named file, runs found by
 /// looking are optional: what can't be read is noted on stderr and the report goes on.
-func pagesBranchRuns(_ branch: String) -> [RunTotals] {
-    let runs = PagesBranch(name: branch, note: note).runs()
-    let baseline = RunTotals.baseline(among: runs)
-    if baseline == nil && !runs.isEmpty {
-        note("branch \(branch) has no run with coverage, so no baseline")
+func pagesBranchRuns(ref: GitRef, remote: String) -> (runs: [RunTotals], notice: String?) {
+    PagesBranch(ref: ref, remote: remote, note: note).loadRuns()
+}
+
+/// Published runs from a local directory for the baseline and trend.
+func localPublishedRuns(in folderPath: String) -> (runs: [RunTotals], notice: String?) {
+    let publishedURL = URL(fileURLWithPath: folderPath)
+    var isDirectory: ObjCBool = false
+    guard FileManager.default.fileExists(atPath: publishedURL.path, isDirectory: &isDirectory),
+        isDirectory.boolValue
+    else {
+        note("cannot read published folder \(folderPath), so no baseline")
+        return ([], "Published baseline could not be loaded.")
     }
-    return runs
+    let runsURL = publishedURL.appendingPathComponent(PublishedLayout.runsFolder)
+    var runsIsDir: ObjCBool = false
+    guard FileManager.default.fileExists(atPath: runsURL.path, isDirectory: &runsIsDir) else {
+        note(
+            "published folder \(folderPath) has no runs under \(PublishedLayout.runsFolder)/, "
+                + "so no baseline")
+        return ([], nil)
+    }
+    guard runsIsDir.boolValue else {
+        note("cannot list \(PublishedLayout.runsFolder)/ in \(folderPath), so no baseline")
+        return ([], "Published baseline could not be loaded.")
+    }
+    let folders: [URL]
+    do {
+        folders = try FileManager.default.contentsOfDirectory(
+            at: runsURL, includingPropertiesForKeys: [.isDirectoryKey],
+            options: [.skipsHiddenFiles]
+        ).filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
+    } catch {
+        note(
+            "cannot list \(PublishedLayout.runsFolder)/ in \(folderPath) (\(error)), so no baseline"
+        )
+        return ([], "Published baseline could not be loaded.")
+    }
+    if folders.isEmpty {
+        note(
+            "published folder \(folderPath) has no runs under \(PublishedLayout.runsFolder)/, "
+                + "so no baseline")
+        return ([], nil)
+    }
+    let runs: [RunTotals] = folders.compactMap { folder in
+        let file = folder.appendingPathComponent(RunTotals.fileName)
+        do {
+            return try RunTotals(json: Data(contentsOf: file))
+        } catch let error as RunTotalsError {
+            note(
+                "skipped \(folder.lastPathComponent)/\(RunTotals.fileName) in \(folderPath): \(error)"
+            )
+        } catch {
+            note(
+                "skipped \(folder.lastPathComponent)/\(RunTotals.fileName) in \(folderPath): "
+                    + "missing or not a Covane totals.json")
+        }
+        return nil
+    }
+    if runs.isEmpty {
+        return ([], "Published baseline runs could not be read.")
+    }
+    if RunTotals.baseline(among: runs) == nil {
+        note("published folder \(folderPath) has no run with coverage, so no baseline")
+    }
+    return (runs, nil)
 }
 
 /// The earlier run to compare with; stops the command when it can't be used, since a
 /// report silently built without its deltas would mislead.
 func baseline(_ options: ReportOptions, publishedRuns: [RunTotals]) throws -> RunTotals? {
-    if options.pagesRef != nil {
+    if options.pagesRef != nil || options.publishedSource != nil {
         return RunTotals.baseline(among: publishedRuns)
     }
     guard let path = options.baselinePath else { return nil }
