@@ -160,8 +160,8 @@ public struct TestsPage: Sendable {
         }
     }
 
-    /// One folded block per package or standalone suite, in the order they first appear;
-    /// a package or suite with a failure starts open.
+    /// One folded block per package or standalone suite, packages first then suites,
+    /// sorted alphabetically at each level; a package or suite with a failure starts open.
     private func groupValues(
         from indexedCases: [(group: Int, index: Int, testCase: TestResults.TestCase)]
     ) -> [TemplateValue] {
@@ -182,7 +182,6 @@ public struct TestsPage: Sendable {
     private final class SuiteNode {
         let name: String
         var cases: [IndexedCase] = []
-        var childOrder: [String] = []
         var children: [String: SuiteNode] = [:]
 
         init(name: String) {
@@ -199,19 +198,35 @@ public struct TestsPage: Sendable {
                 child = existing
             } else {
                 child = SuiteNode(name: head)
-                childOrder.append(head)
                 children[head] = child
             }
             child.insert(segments: segments.dropFirst(), testCase: testCase)
         }
 
+        var isPackage: Bool { !children.isEmpty }
+
         var totalCount: Int {
-            cases.count + childOrder.reduce(0) { $0 + (children[$1]?.totalCount ?? 0) }
+            cases.count + children.values.reduce(0) { $0 + $1.totalCount }
         }
 
         var hasFailure: Bool {
-            TestsPage.hasAnyFailure(cases)
-                || childOrder.contains { children[$0]?.hasFailure ?? false }
+            TestsPage.hasAnyFailure(cases) || children.values.contains { $0.hasFailure }
+        }
+
+        var sortedChildren: [SuiteNode] {
+            children.values.sorted {
+                if $0.isPackage != $1.isPackage {
+                    return $0.isPackage
+                }
+                return ($0.name.lowercased(), $0.name) < ($1.name.lowercased(), $1.name)
+            }
+        }
+
+        var sortedCases: [IndexedCase] {
+            cases.sorted {
+                ($0.testCase.name.lowercased(), $0.testCase.name, $0.index)
+                    < ($1.testCase.name.lowercased(), $1.testCase.name, $1.index)
+            }
         }
     }
 
@@ -233,20 +248,20 @@ public struct TestsPage: Sendable {
             let segments = suiteSegments(for: indexedCase.testCase.suite)
             root.insert(segments: segments[...], testCase: indexedCase)
         }
-        return root.childOrder.compactMap { root.children[$0] }.map(renderNode).joined()
+        return root.sortedChildren.map(renderNode).joined()
     }
 
     private static func renderNode(_ node: SuiteNode) -> String {
-        let childrenHTML = node.childOrder.compactMap { node.children[$0] }.map(renderNode).joined()
+        let childrenHTML = node.sortedChildren.map(renderNode).joined()
         return TemplateRenderer.embedded.renderEmbedded(
             "partials/test-suite-node",
             with: .object([
-                "isPackage": .bool(!node.childOrder.isEmpty),
+                "isPackage": .bool(node.isPackage),
                 "name": .string(node.name),
                 "count": .string(groupingDigits(node.totalCount)),
                 "hasFailure": .bool(node.hasFailure),
                 "hasCases": .bool(!node.cases.isEmpty),
-                "cases": .array(node.cases.map(caseValue)),
+                "cases": .array(node.sortedCases.map(caseValue)),
                 "children": .string(childrenHTML),
             ]))
     }
