@@ -550,18 +550,21 @@ extension Site {
         @Test func casesWithinASuiteSortAlphabetically() throws {
             let html = page([
                 testCase("TemplateRendererTests", "throwsOnInvalidSyntax()"),
-                testCase("TemplateRendererTests", "ignoresComments()"),
+                testCase("TemplateRendererTests", "IgnoresComments()"),
                 testCase("TemplateRendererTests", "embeddedTemplatesParse()"),
                 testCase("TemplateRendererTests", "BooleanSection()"),
+                testCase("TemplateRendererTests", "alpha()"),
             ]).withCompactHTMLLayout
 
+            let alpha = try #require(html.range(of: #"<li class="passed">alpha() "#))
             let boolean = try #require(html.range(of: #"<li class="passed">BooleanSection() "#))
             let embedded = try #require(
                 html.range(of: #"<li class="passed">embeddedTemplatesParse() "#))
-            let ignores = try #require(html.range(of: #"<li class="passed">ignoresComments() "#))
+            let ignores = try #require(html.range(of: #"<li class="passed">IgnoresComments() "#))
             let throwsTest = try #require(
                 html.range(of: #"<li class="passed">throwsOnInvalidSyntax() "#))
 
+            #expect(alpha.upperBound < boolean.lowerBound)
             #expect(boolean.upperBound < embedded.lowerBound)
             #expect(embedded.upperBound < ignores.lowerBound)
             #expect(ignores.upperBound < throwsTest.lowerBound)
