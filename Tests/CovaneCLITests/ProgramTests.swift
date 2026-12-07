@@ -110,7 +110,26 @@ import Testing
         #expect(resolveWindowsExecutable(#"C:\Tools\covane.exe"#) != nil)
     }
 
-    @Test func processInvocationWrapsBatchWrappersInCmdExeAndEscapesMetacharacters() {
+    @Test func quoteCmdArgumentQuotesMetacharactersAndRejectsControlCharacters() throws {
+        #expect(try quoteCmdArgument("storage") == "storage")
+        #expect(try quoteCmdArgument("") == "\"\"")
+        #expect(try quoteCmdArgument("gs://bucket/a&b") == "\"gs://bucket/a&b\"")
+        #expect(
+            try quoteCmdArgument(#"--exclude=^(\.git(/.*)?|\.nojekyll)$"#)
+                == #""--exclude=^(\.git(/.*)?|\.nojekyll)$""#)
+        #expect(try quoteCmdArgument(".git;.nojekyll") == "\".git;.nojekyll\"")
+        #expect(try quoteCmdArgument("path with spaces&more") == "\"path with spaces&more\"")
+        #expect(try quoteCmdArgument("100%") == "\"100%\"")
+        #expect(try quoteCmdArgument(#"say "hi"\"#) == #""say \"hi\"\\""#)
+
+        for invalid in ["a\rb", "a\nb", "a\0b"] {
+            #expect(throws: CommandError.self) {
+                try quoteCmdArgument(invalid)
+            }
+        }
+    }
+
+    @Test func processInvocationWrapsBatchWrappersInCmdExeWithQuotedCommandEnv() throws {
         let cmdURL = URL(fileURLWithPath: #"C:\Program Files\Google\Cloud SDK\gcloud.CMD"#)
         let batURL = URL(fileURLWithPath: #"C:\Tools\az.bat"#)
         let exeURL = URL(fileURLWithPath: #"C:\Tools\aws.exe"#)
@@ -119,25 +138,66 @@ import Testing
         #expect(isWindowsBatchFile(batURL))
         #expect(!isWindowsBatchFile(exeURL))
 
-        let cmdInvocation = processInvocation(
+        let cmdInvocation = try processInvocation(
             for: cmdURL,
-            arguments: ["storage", "ls", "gs://bucket/a&b", "path with spaces&more"],
+            arguments: [
+                "storage",
+                "ls",
+                "gs://bucket/a&b",
+                #"--exclude=^(\.git(/.*)?|\.nojekyll)$"#,
+                ".git;.nojekyll",
+                "path with spaces&more",
+            ],
             comspec: #"C:\Windows\System32\cmd.exe"#
         )
         #expect(
             cmdInvocation.executableURL == URL(fileURLWithPath: #"C:\Windows\System32\cmd.exe"#))
-        #expect(
-            cmdInvocation.arguments == [
-                "/d", "/c", "call", cmdURL.path,
-                "storage", "ls", "gs://bucket/a^&b", "path with spaces&more",
-            ])
+        #expect(cmdInvocation.arguments == ["/d", "/c", "%_COVANE_CMD%"])
+        let expectedCommand =
+            #""\#(cmdURL.path)" storage ls "gs://bucket/a&b" "#
+            + #""--exclude=^(\.git(/.*)?|\.nojekyll)$" ".git;.nojekyll" "path with spaces&more""#
+        #expect(cmdInvocation.extraEnvironment == ["_COVANE_CMD": expectedCommand])
 
-        let exeInvocation = processInvocation(
+        let exeInvocation = try processInvocation(
             for: exeURL,
             arguments: ["s3", "ls", "s3://bucket/a&b"],
             comspec: #"C:\Windows\System32\cmd.exe"#
         )
         #expect(exeInvocation.executableURL == exeURL)
         #expect(exeInvocation.arguments == ["s3", "ls", "s3://bucket/a&b"])
+        #expect(exeInvocation.extraEnvironment.isEmpty)
     }
+
+    #if os(Windows)
+        @Test func runProgramPassesMetacharacterArgumentsToBatchWrapperUnderPathWithSpaces() throws
+        {
+            let tempRoot = FileManager.default.temporaryDirectory
+                .appendingPathComponent("covane cmd test \(UUID().uuidString)")
+            try FileManager.default.createDirectory(
+                at: tempRoot, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+            let wrapper = tempRoot.appendingPathComponent("echo args.cmd")
+            let script = "@echo off\r\necho %1\r\necho %2\r\necho %3\r\necho %4\r\n"
+            try Data(script.utf8).write(to: wrapper)
+
+            let args = [
+                "gs://bucket/a&b",
+                #"--exclude=^(\.git(/.*)?|\.nojekyll)$"#,
+                ".git;.nojekyll",
+                "path with spaces&more",
+            ]
+            let result = try runProgram([wrapper.path] + args, name: "echo-args")
+            let lines = String(decoding: result.output, as: UTF8.self)
+                .split(whereSeparator: \.isNewline)
+                .map(String.init)
+            #expect(
+                lines == [
+                    "\"gs://bucket/a&b\"",
+                    #""--exclude=^(\.git(/.*)?|\.nojekyll)$""#,
+                    "\".git;.nojekyll\"",
+                    "\"path with spaces&more\"",
+                ])
+        }
+    #endif
 }

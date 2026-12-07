@@ -97,53 +97,100 @@ func isWindowsBatchFile(_ url: URL) -> Bool {
     return ext == "cmd" || ext == "bat"
 }
 
-/// Escapes `cmd.exe` metacharacters for arguments that `Process` passes unquoted.
-func escapeCmdArgument(_ argument: String) -> String {
-    guard !argument.isEmpty else { return argument }
-    if argument.contains(where: { $0 == " " || $0 == "\t" || $0 == "\"" }) {
-        return argument
-    }
-    var escaped = ""
-    escaped.reserveCapacity(argument.count)
-    for character in argument {
-        switch character {
-        case "&", "|", "<", ">", "(", ")", "^":
-            escaped.append("^")
-            escaped.append(character)
-        default:
-            escaped.append(character)
-        }
-    }
-    return escaped
+/// A resolved `Process` launch configuration, including any environment overrides needed
+/// to pass arguments safely through `cmd.exe` on Windows.
+struct ProcessInvocation: Equatable {
+    let executableURL: URL
+    let arguments: [String]
+    let extraEnvironment: [String: String]
 }
 
-/// Builds the `(executableURL, arguments)` pair for `Process`, wrapping `.cmd`/`.bat`
-/// executables in `cmd.exe /d /c call ...` so they run reliably on Windows.
+/// Quotes an argument for a single `cmd.exe` command line using standard Windows
+/// double-quoting when it is empty or contains whitespace, quotes, or `cmd.exe`
+/// metacharacters.
+/// - Throws: `CommandError` if `argument` contains `\r`, `\n`, or `\0`.
+func quoteCmdArgument(_ argument: String) throws -> String {
+    if argument.contains(where: { $0 == "\r" || $0 == "\n" || $0 == "\0" }) {
+        throw CommandError(message: "Command argument cannot contain newline or NUL characters.")
+    }
+    guard !argument.isEmpty else { return "\"\"" }
+    let cmdMetacharacters: Set<Character> = [
+        " ", "\t", "\"", "&", "|", "<", ">", "^", "(", ")", "%", "!", ";", ",", "=",
+    ]
+    guard argument.contains(where: { cmdMetacharacters.contains($0) }) else {
+        return argument
+    }
+    var quoted = "\""
+    var pendingBackslashes = 0
+    for character in argument {
+        if character == "\\" {
+            pendingBackslashes += 1
+        } else if character == "\"" {
+            quoted.append(String(repeating: "\\", count: pendingBackslashes * 2 + 1))
+            quoted.append("\"")
+            pendingBackslashes = 0
+        } else {
+            if pendingBackslashes > 0 {
+                quoted.append(String(repeating: "\\", count: pendingBackslashes))
+                pendingBackslashes = 0
+            }
+            quoted.append(character)
+        }
+    }
+    if pendingBackslashes > 0 {
+        quoted.append(String(repeating: "\\", count: pendingBackslashes * 2))
+    }
+    quoted.append("\"")
+    return quoted
+}
+
+/// Builds the `ProcessInvocation` for `Process`, wrapping `.cmd`/`.bat` executables in
+/// `cmd.exe /d /c %_COVANE_CMD%` so `cmd.exe` expands and parses the quoted command line
+/// once without `call` double-parsing.
 func processInvocation(
     for resolvedExecutable: URL,
     arguments: [String],
     comspec: String? = environmentValue(named: "COMSPEC"),
     cmdExecutable: URL? = nil
-) -> (executableURL: URL, arguments: [String]) {
+) throws -> ProcessInvocation {
     guard isWindowsBatchFile(resolvedExecutable) else {
-        return (resolvedExecutable, arguments)
+        return ProcessInvocation(
+            executableURL: resolvedExecutable,
+            arguments: arguments,
+            extraEnvironment: [:]
+        )
     }
     let shellURL =
         cmdExecutable
         ?? comspec.flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0) }
         ?? URL(fileURLWithPath: #"C:\Windows\System32\cmd.exe"#)
-    let escapedArgs = arguments.map(escapeCmdArgument)
-    return (shellURL, ["/d", "/c", "call", resolvedExecutable.path] + escapedArgs)
+    let quotedCommand = try ([resolvedExecutable.path] + arguments)
+        .map(quoteCmdArgument)
+        .joined(separator: " ")
+    return ProcessInvocation(
+        executableURL: shellURL,
+        arguments: ["/d", "/c", "%_COVANE_CMD%"],
+        extraEnvironment: ["_COVANE_CMD": quotedCommand]
+    )
 }
 
-/// Configures `process` with the executable and arguments of `command`.
-func configureProcess(_ process: Process, command: [String]) {
+/// Configures `process` with the executable and arguments of `command`, preserving any
+/// existing `process.environment`.
+func configureProcess(_ process: Process, command: [String]) throws {
     let executable = command[0]
     let resolved = resolveExecutable(executable) ?? URL(fileURLWithPath: executable)
     #if os(Windows)
-        let invocation = processInvocation(for: resolved, arguments: Array(command.dropFirst()))
+        let invocation = try processInvocation(
+            for: resolved, arguments: Array(command.dropFirst()))
         process.executableURL = invocation.executableURL
         process.arguments = invocation.arguments
+        if !invocation.extraEnvironment.isEmpty {
+            var environment = process.environment ?? ProcessInfo.processInfo.environment
+            for (key, value) in invocation.extraEnvironment {
+                environment[key] = value
+            }
+            process.environment = environment
+        }
     #else
         process.executableURL = resolved
         process.arguments = Array(command.dropFirst())
@@ -168,10 +215,10 @@ func runProgram(_ arguments: [String], name: String) throws -> (output: Data, er
     let errors = try FileHandle(forWritingTo: errorFile)
     let output = Pipe()
     let process = Process()
-    configureProcess(process, command: arguments)
-    process.standardOutput = output
-    process.standardError = errors
     do {
+        try configureProcess(process, command: arguments)
+        process.standardOutput = output
+        process.standardError = errors
         try process.run()
     } catch {
         throw ProgramError(program: name, message: error.localizedDescription)

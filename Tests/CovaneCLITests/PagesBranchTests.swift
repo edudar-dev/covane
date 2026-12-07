@@ -120,7 +120,7 @@ import Testing
         _ path: String, _ arguments: [String], in directory: URL
     ) throws -> ToolOutput {
         let process = Process()
-        configureProcess(process, command: [path] + arguments)
+        try configureProcess(process, command: [path] + arguments)
         process.currentDirectoryURL = directory
         let outPipe = Pipe()
         let errPipe = Pipe()

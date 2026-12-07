@@ -12,7 +12,7 @@ func runTime(options: TimeOptions) throws -> Int32 {
     try Data("{}".utf8).write(to: output)
 
     let process = Process()
-    configureProcess(process, command: options.command)
+    try configureProcess(process, command: options.command)
 
     let started = DispatchTime.now().uptimeNanoseconds
     try process.run()
