@@ -51,7 +51,7 @@ if [[ "$target" == linux-* ]] && command -v ldd > /dev/null; then
 elif [[ "$target" == windows-* ]] && command -v llvm-readobj > /dev/null; then
     imports=$(llvm-readobj --coff-imports "$binary" | awk '/^\s*Name:/ { print $2 }')
     echo "$imports"
-    unexpected=$(printf '%s\n' "$imports" | grep -Evi '^(kernel32|advapi32|ws2_32|bcrypt|bcryptprimitives|crypt32|shell32|user32|ole32|rpcrt4|ntdll|dbghelp|iphlpapi|userenv|secur32|synchronization|psapi|shlwapi|winhttp|vcruntime[0-9_]*|msvcp[0-9_]*|ucrtbase|api-ms-win-.*|ext-ms-win-.*)\.dll$' || true)
+    unexpected=$(printf '%s\n' "$imports" | grep -Evi '^(kernel32|advapi32|ws2_32|bcrypt|bcryptprimitives|crypt32|shell32|user32|ole32|rpcrt4|ntdll|dbghelp|iphlpapi|userenv|secur32|synchronization|psapi|shlwapi|winhttp|winmm|vcruntime[0-9_]*|msvcp[0-9_]*|ucrtbase|api-ms-win-.*|ext-ms-win-.*)\.dll$' || true)
     if [[ -n "$unexpected" ]]; then
         echo "build-release-binary.sh: unexpected non-system DLL imports:" >&2
         echo "$unexpected" >&2
