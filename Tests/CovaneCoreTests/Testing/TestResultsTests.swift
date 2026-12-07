@@ -78,8 +78,14 @@ extension TestingSuites {
         }
 
         @Test func rejectsMalformedXML() {
-            #expect(throws: TestResultsError.malformedXML(line: 1, column: 37)) {
+            let error = #expect(throws: TestResultsError.self) {
                 try results("<testsuites><testsuite></testsuites>")
+            }
+            if case .malformedXML(let line, let column) = error {
+                #expect(line == 1)
+                #expect(column > 0)
+            } else {
+                Issue.record("Expected malformedXML, got \(String(describing: error))")
             }
         }
 
@@ -121,6 +127,52 @@ extension TestingSuites {
             #expect(merged.groups[0].seconds == 1.5)
             #expect(merged.groups[1].seconds == nil)
             #expect(merged.seconds == 1.5)
+        }
+
+        @Test func parsesCommentsCDATAAndEntitiesWithoutFoundationXML() throws {
+            let xml = """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <!-- leading comment -->
+                <testsuite name='Kit'>
+                  <testcase name="a &amp; b" time="0.1">
+                    <failure message='&lt;bad&gt; &apos;x&apos; &#x26; &#33;'><![CDATA[line 1 <raw> & untouched]]></failure>
+                  </testcase>
+                </testsuite>
+                """
+            let parsed = try results(xml)
+
+            #expect(
+                parsed.cases == [
+                    TestResults.TestCase(
+                        suite: "Kit",
+                        name: "a & b",
+                        seconds: 0.1,
+                        outcome: .failed(
+                            message: "<bad> 'x' & !",
+                            details: "line 1 <raw> & untouched"))
+                ])
+        }
+
+        @Test func rejectsUnclosedCDATAAndTrailingContent() {
+            #expect(throws: TestResultsError.self) {
+                try results(
+                    "<testsuite><testcase name=\"a\"><failure><![CDATA[oops</failure></testcase></testsuite>"
+                )
+            }
+            #expect(throws: TestResultsError.self) {
+                try results("<testsuite/>extra")
+            }
+        }
+
+        @Test func acceptsLeadingUTF8BOM() throws {
+            let parsed = try results(
+                "\u{FEFF}<?xml version=\"1.0\" encoding=\"UTF-8\"?><testsuite name=\"Kit\"><testcase name=\"a()\"/></testsuite>"
+            )
+
+            #expect(
+                parsed.cases == [
+                    TestResults.TestCase(suite: "Kit", name: "a()", seconds: nil, outcome: .passed)
+                ])
         }
 
     }

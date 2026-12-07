@@ -1,6 +1,7 @@
 # A tag vX.Y.Z publishes release X.Y.Z: lint and tests first (the package's and the
-# cli-pack smoke tests), then the universal binary as a SwiftPM artifact bundle and
-# per-target tarballs with SHA256SUMS.txt + installers.
+# cli-pack smoke tests), then native builds across macOS (universal), Linux (x64, arm64),
+# and Windows (x64), packaged as a SwiftPM artifact bundle (macOS + Linux) and per-target
+# archives with SHA256SUMS.txt + installers.
 
 name: Release
 
@@ -13,10 +14,80 @@ permissions:
   contents: write
 
 jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: macos
+            runner: xcode-27
+          - target: linux-x64
+            runner: ubuntu-24.04
+          - target: linux-arm64
+            runner: ubuntu-24.04-arm
+          - target: windows-x64
+            runner: windows-2022
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: SwiftyLab/setup-swift@v1
+        if: runner.os != 'macOS'
+        with:
+          swift-version: "6.4"
+
+      - uses: actions/setup-node@v4
+        if: matrix.target == 'macos'
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        if: matrix.target == 'macos'
+        with:
+          python-version: "3.12"
+
+      - name: Toolchain
+        run: swift --version
+
+      - name: Lint (swift-format)
+        if: matrix.target == 'macos'
+        run: swift format lint --strict --recursive Package.swift Plugins Sources Tests
+
+      - name: Tests
+        run: swift test
+
+      - name: Create stand-in binary for smoke test
+        if: matrix.target == 'macos'
+        run: |
+          mkdir -p build/smoke
+          printf '#!/usr/bin/env sh\necho "usage: covane"\n' > build/smoke/covane
+          chmod +x build/smoke/covane
+
+      - name: Smoke test packaging
+        if: matrix.target == 'macos'
+        uses: edudar/cli-pack/actions/smoke-test@v1.1.0
+        with:
+          binary: build/smoke/covane
+
+      - name: Build release binary
+        run: scripts/build-release-binary.sh "${{ matrix.target }}" build/dist
+
+      - name: Upload ${{ matrix.target }} binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-${{ matrix.target }}
+          path: build/dist/*
+
   release:
     name: Release ${{ github.ref_name }}
-    runs-on: xcode-27
-    timeout-minutes: 20
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
@@ -38,47 +109,20 @@ jobs:
             echo "RELEASE_TAG=v0.0.0" >> "$GITHUB_ENV"
           fi
 
-      - name: Toolchain
-        run: |
-          sw_vers
-          swift --version
-
-      - name: Lint (swift-format)
-        run: swift format lint --strict --recursive Package.swift Sources Tests
-
-      - name: Tests
-        run: swift test
-
-      - name: Create stand-in binary for smoke test
-        run: |
-          mkdir -p build/smoke
-          printf '#!/usr/bin/env sh\necho "usage: covane"\n' > build/smoke/covane
-          chmod +x build/smoke/covane
-
-      - name: Smoke test packaging
-        uses: edudar/cli-pack/actions/smoke-test@v1.1.0
+      - name: Download built binaries
+        uses: actions/download-artifact@v8
         with:
-          binary: build/smoke/covane
+          path: build/dist
 
       - name: Package SwiftPM artifact bundle
+        env:
+          COVANE_MACOS_BINARY: build/dist/dist-macos/covane
+          COVANE_LINUX_X64_BINARY: build/dist/dist-linux-x64/covane
+          COVANE_LINUX_ARM64_BINARY: build/dist/dist-linux-arm64/covane
         run: scripts/package-release.sh "$RELEASE_VERSION" build/release
 
-      - name: Check and package per-target tarballs
-        run: |
-          unzip -q "build/release/covane-${RELEASE_VERSION}.artifactbundle.zip" -d build/unpacked
-          binary="build/unpacked/covane-${RELEASE_VERSION}.artifactbundle/covane-${RELEASE_VERSION}-macos/bin/covane"
-          archs=$(lipo -archs "$binary")
-          [[ "$archs" == *arm64* && "$archs" == *x86_64* ]] || { echo "archs: $archs"; exit 1; }
-          # With no arguments the command prints its usage and exits 64.
-          usage=$("$binary" 2>&1 || true)
-          [[ "$usage" == *"usage: covane"* ]] || { echo "$usage"; exit 1; }
-
-          mkdir -p build/stage
-          cp "$binary" build/stage/covane
-          cp LICENSE README.md build/stage/
-          for target in macos-arm64 macos-x64; do
-            tar -C build/stage -czf "build/release/covane-${RELEASE_VERSION}-${target}.tar.gz" .
-          done
+      - name: Package per-target archives
+        run: scripts/package-archives.sh "$RELEASE_VERSION" build/dist build/release
 
       - name: Prepare checksums and installers
         uses: edudar/cli-pack/actions/prepare-release@v1.1.0

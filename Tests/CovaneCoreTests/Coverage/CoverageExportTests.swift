@@ -14,6 +14,7 @@ extension Coverage {
         /// a `path:` header. An empty count means the line is not code.
         private func fixtureShowCounts() throws -> [String: [UInt64?]] {
             let text = try String(contentsOf: fixtureURL("show-counts.txt"), encoding: .utf8)
+                .replacingOccurrences(of: "\r\n", with: "\n")
             var counts: [String: [UInt64?]] = [:]
             var path = ""
             for row in text.split(separator: "\n") {
@@ -67,12 +68,17 @@ extension Coverage {
             }
         }
 
+        @Test func acceptsFormatVersion2Exports() throws {
+            let export = try CoverageExport(json: exportJSON(version: "2.0.1"))
+            #expect(export.files.isEmpty)
+        }
+
         @Test func rejectsAnExportOfAnotherFormatVersion() {
             #expect(
                 throws: CoverageExportError.unsupportedFormat(
-                    type: "llvm.coverage.json.export", version: "2.0.1")
+                    type: "llvm.coverage.json.export", version: "1.0.0")
             ) {
-                try CoverageExport(json: exportJSON(version: "2.0.1"))
+                try CoverageExport(json: exportJSON(version: "1.0.0"))
             }
         }
 

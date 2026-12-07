@@ -39,7 +39,10 @@ public struct SourcePage: Sendable {
     }
 
     private static func lines(of source: String) -> [Substring] {
-        var lines = source.split(separator: "\n", omittingEmptySubsequences: false)
+        var lines =
+            source
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .split(separator: "\n", omittingEmptySubsequences: false)
         if lines.last?.isEmpty == true {
             lines.removeLast()
         }

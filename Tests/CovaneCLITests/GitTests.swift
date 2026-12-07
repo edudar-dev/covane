@@ -14,8 +14,14 @@ import Testing
         try git.run(["init", "--quiet"])
         let topLevel = try git.run(["rev-parse", "--show-toplevel"])
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        let resolvedPath = URL(fileURLWithPath: topLevel).standardizedFileURL.path
-        #expect(resolvedPath == tempRoot.standardizedFileURL.path)
+        let resolvedPath = URL(fileURLWithPath: topLevel).resolvingSymlinksInPath()
+            .standardizedFileURL.path
+        let expectedPath = tempRoot.resolvingSymlinksInPath().standardizedFileURL.path
+        #if os(Windows)
+            #expect(resolvedPath.lowercased() == expectedPath.lowercased())
+        #else
+            #expect(resolvedPath == expectedPath)
+        #endif
     }
 
     @Test func gitThrowsGitErrorOnNonZeroExit() throws {

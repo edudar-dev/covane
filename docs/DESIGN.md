@@ -23,8 +23,9 @@ look below.
 - No dependencies beyond Foundation; argument parsing is hand-written, and HTML pages
   render through an in-repo Mustache-subset `TemplateRenderer`.
 - The deployment target is macOS 12, the lowest the release toolchain (Swift 6.4) builds
-  for. CI tests on macOS 15 and 27, so on 12 to 14 only the compiler's availability
-  checks vouch for the binary. Releases before 0.4.0 need macOS 15.
+  for. CI tests on macOS 27, Linux (x64, arm64), and Windows (x64) with Swift 6.4, so on
+  macOS 12 to 26 only the compiler's availability checks vouch for the binary. Releases
+  before 0.4.0 need macOS 15.
 - `--help` or `-h` where an option is expected prints that command's usage on stdout and
   exits 0; `covane`'s own help also lists the other commands. In a value's place they are
   the value. Bad arguments, including none, still print the usage on stderr and exit 64.
@@ -34,18 +35,23 @@ look below.
 - Without `--export` the command makes the export for the SwiftPM package in the
   current folder, or in `--package-path <folder>` when given (passing `--package-path` to
   `swift package`, `swift build` and `swift test`; not together with `--export`):
-  `xcrun llvm-cov export -skip-functions` with the `default.profdata` beside
+  `xcrun llvm-cov export -skip-functions` on macOS (or `llvm-cov export -skip-functions`
+  directly on Linux and Windows) with the `default.profdata` beside
   `swift test --show-codecov-path`. The objects, in `swift build --show-bin-path`, are the
-  bundles of the test targets `swift package describe` declares (`<target>.xctest`), or
-  the native build system's one `<package>PackageTests.xctest`. Other bundles are ignored
-  with a note, since removed and renamed targets leave theirs. A missing profile or
-  declared bundle stops the command, as does a failing `swift` or `llvm-cov`, with its
-  message. `--sources` defaults to `<package-path>/Sources` when `--package-path` is
-  given, or `Sources` otherwise. Other projects, and builds with their own
+  bundles of the test targets `swift package describe` declares (`<target>.xctest`),
+  the native build system's one `<package>PackageTests.xctest` (a flat executable on
+  Linux and Windows), or Swift 6.4 Swift Build test targets (`lib<target>.so`,
+  `<target>.so`, `<target>.dll`, `<target>-test-runner`, or
+  `<target>-test-runner.exe`). Other `.xctest` bundles are ignored with a note, since
+  removed and renamed targets leave theirs (on Linux and Windows, unmatched stale
+  `.xctest` bundles do not block falling back to Swift Build libraries). A missing
+  profile or declared bundle stops the command, as does a failing `swift` or `llvm-cov`,
+  with its message. `--sources` defaults to `<package-path>/Sources` when `--package-path`
+  is given, or `Sources` otherwise. Other projects, and builds with their own
   `--scratch-path` or configuration, pass `--export`. Rejected: every bundle in the
   folder, as left-over ones break the report or add old lines to it; SwiftPM's own export,
   which can miss test targets and outlive its run.
-- `llvm-cov export -format=text` (format version 3) gives, per file, `segments`:
+- `llvm-cov export -format=text` (format versions 2 and 3) gives, per file, `segments`:
   `[line, column, count, hasCount, isRegionEntry, isGapRegion]`.
 - Per line, as llvm-cov's `LineCoverageStats` does: the segments starting on the line,
   plus the one still open from the line before, decide whether the line is **not
@@ -345,13 +351,14 @@ look below.
   built report (or the unavailable page if no report was built) is what the commit gets.
   Rejected: `actions/deploy-pages`, which
   replaces the whole site on every run (plan decision 2).
-- The macOS 27 and macOS 15 tests are two jobs, not a matrix: the macOS 27 job exposes
-  its `tests` and `report` step outcomes as job outputs, and with a matrix the leg that
-  finishes last would decide the output. The check names stay `macOS 15` and `macOS 27`.
-  The report folder is uploaded as the `test-report` artifact, which the `publish` job
-  downloads; an absent artifact is tolerated, because `covane publish` doesn't read the
-  site when an outcome says it failed. A separate `test-results` artifact carries JUnit
-  XML and measured elapsed timing even when tests or reporting fail. The publish job passes its folder as `--junit
+- `test-cross-platform` runs one matrix across `macOS 27` (`xcode-27`), `Linux x64`
+  (`ubuntu-24.04`), `Linux arm64` (`ubuntu-24.04-arm`), and `Windows x64` (`windows-2022`),
+  all on Swift 6.4. The `macOS 27` leg runs `swift-format` lint, checks the `x86_64`
+  macOS 12 build, writes the `test-report` and `report-outcomes` artifacts (so `publish`
+  does not depend on matrix job outputs), and uploads `test-results`; an absent artifact
+  is tolerated, because `covane publish` doesn't read the site when an outcome says it
+  failed. A separate `test-results` artifact carries JUnit XML and measured elapsed timing
+  even when tests or reporting fail. The publish job passes its folder as `--junit
   unit=<folder>` (D10) and the Actions run URL as `--run-url`, so no-data runs retain
   available results and link back to CI. The folder holds only test XML, from XCTest and
   Swift Testing alike under the `unit` label; labels describe test sets, not frameworks.
@@ -360,10 +367,9 @@ look below.
   command records the interval for both the `unit` group and the whole test run in
   `build/results/timing.json` (D10), preserving the test command's exit status.
   If tests never start, missing timing leaves the duration absent.
-- The `publish` job runs on `macos-15` (Covane is a macOS binary) and builds `covane`
-  from its own checkout rather than passing the test job's binary on, which would lose
-  the executable bit and tie the jobs together. Its checkout keeps the token, which
-  `covane publish` pushes with.
+- The `publish` job runs on `xcode-27` and builds `covane` from its own checkout rather
+  than passing the test job's binary on, which would lose the executable bit and tie the
+  jobs together. Its checkout keeps the token, which `covane publish` pushes with.
 - Layout of the branch: `tests/<7-character commit>/` per run, `tests/index.html` and
   `tests/report.css` from `covane history` (D7, titled Covane), and a root `index.html`
   that redirects to the newest run with a `<meta http-equiv="refresh">`, no script, and
@@ -398,14 +404,16 @@ look below.
 - The report and `covane publish` both take the commit and subject from the checkout
   (D7). On a pull request they are the merge commit's.
 
-- Repositories install Covane with `uses: edudar/covane/setup@vX.Y.Z`, a composite Action
+- Repositories install Covane with `uses: edudar-dev/covane/setup@vX.Y.Z`, a composite Action
   (`setup/action.yml`, logic in `setup/install.sh`) that installs the release whose
   version is the Action's own tag (`github.action_ref`), so pinning the Action pins the
-  binary and a release's report options always match its Action. It downloads the zip and
-  its `.sha256` (`gh release download` when `gh` and a token are there, else `curl`),
+  binary and a release's report options always match its Action. It downloads the
+  runner's per-target archive (`.tar.gz` on macOS/Linux, `.zip` on Windows) and
+  `SHA256SUMS.txt` (`gh release download` when `gh` and a token are there, else `curl`),
   fails on a checksum mismatch, unpacks into `$RUNNER_TEMP` and appends the bin folder to
   `$GITHUB_PATH`. A `version` input overrides the tag; a branch ref without it is an
-  error. macOS runners only; nothing is cached. The shell has no Swift tests; it was
+  error. Supported on macOS, Linux (x64, arm64), and Windows (x64); nothing is cached.
+  The shell has no Swift tests; it was
   rehearsed against a published release (plan `docs/plans/publish-action.md`). Rejected:
   a pin script each repository vendors (`covane.sh` and a lock file), which every
   adopter would copy and keep current.
@@ -462,11 +470,11 @@ look below.
 
 ## D11: other channels repackage the GitHub release through cli-pack
 
-- A tag's release carries the SwiftPM artifact bundle with its `.sha256` (what the setup
-  Action reads, D9), `covane-X.Y.Z-macos-arm64.tar.gz` and `-macos-x64.tar.gz` (both the
-  same universal binary, with LICENSE and README), `SHA256SUMS.txt` for those two
-  archives, `release-meta.json` (each target's minimum macOS) and `install.sh`. There is
-  no `install.ps1`, since no target is Windows.
+- A tag's release carries the SwiftPM artifact bundle (macOS universal + Linux x64 and
+  arm64) with its `.sha256`, per-target archives (`covane-X.Y.Z-macos-arm64.tar.gz`,
+  `-macos-x64.tar.gz`, `-linux-x64.tar.gz`, `-linux-arm64.tar.gz`, and
+  `-windows-x64.zip`, each with LICENSE and README), `SHA256SUMS.txt` for those archives,
+  `release-meta.json` (each target's minimum macOS), `install.sh`, and `install.ps1`.
 - The installers and publishers come from `edudar/cli-pack`, which the workflows pin at
   `v1.1.0`, configured by `packaging.toml`; this repository holds no packaging code.
   Rejected: our own publishers under `packaging/`, which duplicated what the shared tool
@@ -476,12 +484,12 @@ look below.
   needs a newer macOS fails the smoke test or the release's asset preparation. The wheels
   are tagged for it, the formula and the npm launcher check it, and `install.sh` refuses
   an older system. Changing the deployment target means changing this setting too.
-- Channels: npm `@edudar.dev/covane`, a wrapper over one package per macOS
-  architecture; PyPI `covane`, one wheel per architecture; the formula in the tap
-  `edudar/homebrew-covane`; and `install.sh`, which defaults to the version of the
-  release it is attached to. Publishers and installer check `SHA256SUMS.txt`. Channels
-  start at 0.4.0: earlier releases lack the archives, and the formula's test needs
-  `covane --help` (D1).
+- Channels: npm `@edudar.dev/covane`, a wrapper over one package per target
+  (`macos-arm64`, `macos-x64`, `linux-x64`, `linux-arm64`, `windows-x64`); PyPI `covane`,
+  one wheel per target; the formula in the tap `edudar/homebrew-covane`; and `install.sh` /
+  `install.ps1`, which default to the version of the release they are attached to.
+  Publishers and installers check `SHA256SUMS.txt`. Channels start at 0.4.0: earlier
+  releases lack the archives, and the formula's test needs `covane --help` (D1).
 - CI and the release workflow run cli-pack's smoke test on a stand-in script, not on
   the built binary, so it checks no macOS floor. The release workflow checks the real
   binary's architectures and usage itself, and asset preparation reads its floor.
@@ -492,4 +500,5 @@ look below.
 
 ## Backlog
 
-- Linux x86_64 and arm64 builds in the release's artifact bundle.
+- Static Linux musl SDK release build so Linux binaries do not depend on host `glibc`
+  / `libstdc++` versions.

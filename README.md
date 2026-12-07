@@ -73,9 +73,9 @@ On a phone:
 
 ## Installing
 
-Covane runs on Apple silicon and Intel Macs on macOS 12 or later (releases before 0.4.0
-need macOS 15). Install it from any of the channels below, or build from source (see
-[Building](#building)).
+Covane runs on macOS 12 or later (Apple silicon and Intel; releases before 0.4.0 need
+macOS 15), Linux (`x64` and `arm64`), and Windows (`x64`). Install it from any of the
+channels below, or build from source (see [Building](#building)).
 
 **Homebrew:**
 
@@ -95,7 +95,7 @@ npm install -g @edudar.dev/covane
 uv tool install covane
 ```
 
-**Installer script** (puts `covane` in `~/.local/bin` after checking the macOS version
+**Installer script** (puts `covane` in `~/.local/bin` after checking the OS, architecture,
 and SHA-256):
 
 ```bash
@@ -107,8 +107,10 @@ curl -fsSL https://covane.edudar.dev/install.sh | sh
 `| sh -s --`.
 
 **Release archive:** each release on GitHub includes `covane-X.Y.Z.artifactbundle.zip`
-(with `.sha256`), as well as `covane-X.Y.Z-macos-arm64.tar.gz` and
-`covane-X.Y.Z-macos-x64.tar.gz` (with `SHA256SUMS.txt`):
+(with `.sha256`), as well as `covane-X.Y.Z-macos-arm64.tar.gz`,
+`covane-X.Y.Z-macos-x64.tar.gz`, `covane-X.Y.Z-linux-x64.tar.gz`,
+`covane-X.Y.Z-linux-arm64.tar.gz`, and `covane-X.Y.Z-windows-x64.zip` (with
+`SHA256SUMS.txt`):
 
 ```bash
 shasum -a 256 -c covane-0.6.1.artifactbundle.zip.sha256
@@ -124,10 +126,10 @@ covane-0.6.1.artifactbundle/covane-0.6.1-macos/bin/covane
 
 ## Use in CI
 
-On a macOS runner, three calls put a Swift package's report on the `gh-pages` branch
-(Pages source: that branch). `setup` installs the release with the same tag as the
-Action (`@v0.6.1` installs 0.6.1, checked against its SHA-256; `version:` overrides
-it; a branch name like `@main` fails and says so), so pin both together:
+On a macOS, Linux, or Windows runner, three calls put a Swift package's report on the
+`gh-pages` branch (Pages source: that branch). `setup` installs the release with the same
+tag as the Action (`@v0.6.1` installs 0.6.1, checked against its SHA-256; `version:`
+overrides it; a branch name like `@main` fails and says so), so pin both together:
 
 ```yaml
 name: CI
@@ -142,7 +144,7 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
-      - uses: edudar/covane/setup@v0.6.1
+      - uses: edudar-dev/covane/setup@v0.6.1
       - name: Tests
         run: |
           mkdir -p build/results
@@ -165,7 +167,7 @@ jobs:
       group: gh-pages
     steps:
       - uses: actions/checkout@v7
-      - uses: edudar/covane/setup@v0.6.1
+      - uses: edudar-dev/covane/setup@v0.6.1
       - uses: actions/download-artifact@v8
         with:
           name: site
@@ -339,7 +341,7 @@ covane --export coverage.json --sources src --output build/site
 
 Options:
 
-- `--export <file>`: the `llvm-cov export` JSON (format version 3). Without it, Covane
+- `--export <file>`: the `llvm-cov export` JSON (format version 2 or 3). Without it, Covane
   makes one for the SwiftPM package in the current folder (or `--package-path`) from its
   last `swift test --enable-code-coverage`, ignoring (with a note) bundles of removed or
   renamed test targets; it fails if the profile or a test target's bundle is missing.
@@ -555,11 +557,11 @@ Without a `gh-pages` branch on `origin` the report is built without a change col
 
 ## Releasing
 
-Push a tag `vX.Y.Z` on `main`. The release workflow lints, tests, builds the bundle
-with `scripts/package-release.sh X.Y.Z build/release`, and publishes it with its
-SHA-256, the per-architecture archives, `SHA256SUMS.txt`, `release-meta.json` (the
-minimum macOS) and `install.sh`. The script runs locally too. Running the workflow by
-hand builds all of this and publishes nothing.
+Push a tag `vX.Y.Z` on `main`. The release workflow lints, tests, builds per-target
+binaries with `scripts/build-release-binary.sh`, builds archives and the SwiftPM bundle
+with `scripts/package-archives.sh` and `scripts/package-release.sh`, and publishes them
+with `SHA256SUMS.txt`, `release-meta.json`, `install.sh`, and `install.ps1`. The scripts
+run locally too. Running the workflow by hand builds all of this and publishes nothing.
 
 After the release, publish it to the other channels. One command runs npm, PyPI and
 Homebrew in that order and stops at the first failure; it takes `--only <channel>`,

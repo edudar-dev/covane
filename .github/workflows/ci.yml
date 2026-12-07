@@ -1,9 +1,9 @@
 # Lint on the newest image, so formatting rules come from one swift-format version.
-# Tests on macOS 15, the oldest runner, and the newest. The deployment target is lower
-# (DESIGN.md D1).
+# Tests on macOS 27, Linux (x64, arm64), and Windows (x64) in one matrix (Swift 6.4).
+# The deployment target is lower (DESIGN.md D1).
 # GitHub serves macOS 27 as the `xcode-27` image; there is no `macos-27` label.
-# The two are separate jobs, not a matrix: the macOS 27 job reports its step outcomes as
-# job outputs, and a matrix would let whichever leg finishes last decide them.
+# The macOS 27 leg uploads its step outcomes as an artifact for `publish`, avoiding
+# matrix output races.
 
 name: CI
 
@@ -21,43 +21,45 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test-macos-15:
-    name: macOS 15
-    runs-on: macos-15
-    timeout-minutes: 15
+  test-cross-platform:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS 27
+            runner: xcode-27
+            publish_report: true
+          - name: Linux x64
+            runner: ubuntu-24.04
+            publish_report: false
+          - name: Linux arm64
+            runner: ubuntu-24.04-arm
+            publish_report: false
+          - name: Windows x64
+            runner: windows-2022
+            publish_report: false
     steps:
+      # The checkout's credentials let the macOS 27 leg fetch gh-pages for its baseline.
       - uses: actions/checkout@v7
+
+      - uses: SwiftyLab/setup-swift@v1
+        if: runner.os != 'macOS'
+        with:
+          swift-version: "6.4"
 
       - name: Toolchain
         run: |
-          sw_vers
-          swift --version
-
-      - name: Tests
-        run: swift test
-
-      - name: Build for x86_64
-        run: swift build --build-system native --triple x86_64-apple-macosx12.0
-
-  test-macos-27:
-    name: macOS 27
-    runs-on: xcode-27
-    timeout-minutes: 15
-    outputs:
-      # Step outcomes (success, failure, skipped) tell `covane publish` whether there is
-      # a report to publish.
-      tests: ${{ steps.tests.outcome }}
-      report: ${{ steps.report.outcome }}
-    steps:
-      # The checkout's credentials let the report fetch gh-pages for its baseline.
-      - uses: actions/checkout@v7
-
-      - name: Toolchain
-        run: |
-          sw_vers
+          if [[ "${RUNNER_OS:-}" == "macOS" ]]; then sw_vers; fi
           swift --version
 
       - name: Lint (swift-format)
+        if: matrix.publish_report
         run: swift format lint --strict --recursive Package.swift Plugins Sources Tests
 
       - name: Build Covane
@@ -69,23 +71,43 @@ jobs:
 
       - name: Tests
         id: tests
-        # Measure the prebuilt runner once, including concurrent tests.
         run: |
+          mkdir -p build/results
           .build/release/covane time --output build/results/timing.json --group unit -- \
             swift test --skip-build --enable-code-coverage --xunit-output build/results/tests.xml
 
       - name: Test report
         id: report
         # Covane's own report, made by the Covane built from the commit under test (D9).
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && matrix.publish_report }}
         run: |
           .build/release/covane --output build/site --junit unit=build/results \
             --title "Covane" --pages-branch gh-pages --summary "$GITHUB_STEP_SUMMARY" \
             --test-timing build/results/timing.json
 
+      - name: Smoke report
+        if: ${{ !matrix.publish_report }}
+        run: |
+          .build/release/covane --output build/site --junit unit=build/results --title "Covane"
+
+      - name: Record report outcomes
+        if: ${{ !cancelled() && matrix.publish_report }}
+        run: |
+          mkdir -p build/outcomes
+          printf 'TESTS_OUTCOME=%s\nREPORT_OUTCOME=%s\n' \
+            "${{ steps.tests.outcome }}" "${{ steps.report.outcome }}" > build/outcomes/outcomes.env
+
+      - name: Upload report outcomes
+        if: ${{ !cancelled() && matrix.publish_report }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: report-outcomes
+          path: build/outcomes/outcomes.env
+          if-no-files-found: ignore
+
       - name: Upload test report
         # Also feeds the publish job. Absent when the report never started.
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.publish_report }}
         uses: actions/upload-artifact@v7
         with:
           name: test-report
@@ -93,7 +115,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload test results
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.publish_report }}
         uses: actions/upload-artifact@v7
         with:
           name: test-results
@@ -101,12 +123,13 @@ jobs:
           if-no-files-found: ignore
 
       - name: Build for x86_64
+        if: runner.os == 'macOS'
         run: swift build --build-system native --triple x86_64-apple-macosx12.0
 
   packaging:
     # The installer and publishers, on a stand-in binary; nothing is published.
     name: Packaging
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -135,9 +158,9 @@ jobs:
     # forks, never write. It runs when the tests failed too: that is when the page is
     # needed.
     name: Publish to gh-pages
-    needs: test-macos-27
+    needs: test-cross-platform
     if: ${{ !cancelled() && github.event_name == 'push' }}
-    runs-on: macos-15
+    runs-on: xcode-27
     timeout-minutes: 15
     permissions:
       contents: write
@@ -150,6 +173,13 @@ jobs:
 
       - name: Build Covane
         run: swift build -c release --product covane
+
+      - name: Download report outcomes
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: report-outcomes
+          path: build/outcomes
 
       - name: Download the report
         # Missing when the tests or the report failed before writing one; publish then
@@ -168,10 +198,13 @@ jobs:
           path: build/results
 
       - name: Publish
-        env:
-          TESTS_OUTCOME: ${{ needs.test-macos-27.outputs.tests || 'skipped' }}
-          REPORT_OUTCOME: ${{ needs.test-macos-27.outputs.report || 'skipped' }}
         run: |
+          TESTS_OUTCOME=skipped
+          REPORT_OUTCOME=skipped
+          if [[ -f build/outcomes/outcomes.env ]]; then
+            # shellcheck source=/dev/null
+            source build/outcomes/outcomes.env
+          fi
           .build/release/covane publish --site build/site --pages-branch gh-pages \
             --title "Covane" --tests-outcome "$TESTS_OUTCOME" --report-outcome "$REPORT_OUTCOME" \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \

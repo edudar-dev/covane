@@ -40,10 +40,26 @@ public struct SwiftPMBuild: Sendable, Equatable {
     }
 }
 
+/// How SwiftPM lays out test binaries in `binFolder` for a host OS.
+public enum SwiftPMPlatform: Sendable, Equatable {
+    /// macOS `.xctest` bundles (`<bundle>/Contents/MacOS/<name>`).
+    case macOS
+    /// Flat `.xctest` executables directly inside `binFolder` (Linux and Windows).
+    case flatExecutable
+
+    public static var current: Self {
+        #if os(macOS)
+            .macOS
+        #else
+            .flatExecutable
+        #endif
+    }
+}
+
 /// How to make the `llvm-cov export` of a package's test run (D2).
 public struct SwiftPMExport: Sendable, Equatable {
-    /// The arguments `xcrun` takes to write the export on standard output.
-    public let xcrunArguments: [String]
+    /// The arguments `llvm-cov` takes to write the export on standard output.
+    public let llvmCovArguments: [String]
     /// Bundles in the bin folder that the package's test targets don't build, by name.
     public let ignoredBundles: [String]
 
@@ -51,20 +67,71 @@ public struct SwiftPMExport: Sendable, Equatable {
     /// the one `<package>PackageTests.xctest` that holds them all.
     /// - Throws: `SwiftPMExportError.noTestBundles` when neither is there, or
     ///   `missingTestBundles` when only some declared targets have a bundle.
-    public init(package: SwiftPackage, build: SwiftPMBuild, binFolderEntries: [String]) throws {
+    public init(
+        package: SwiftPackage,
+        build: SwiftPMBuild,
+        binFolderEntries: [String],
+        platform: SwiftPMPlatform = .current
+    ) throws {
         let found = Set(binFolderEntries.filter { $0.hasSuffix(Self.bundleSuffix) })
-        let selected = try Self.bundles(of: package, among: found, in: build.binFolder)
-        let objects = selected.flatMap { bundle in
-            let executable = bundle.dropLast(Self.bundleSuffix.count)
-            return ["-object", "\(build.binFolder)/\(bundle)/Contents/MacOS/\(executable)"]
+        let objectPaths: [String]
+        switch platform {
+        case .macOS:
+            let selected = try Self.bundles(of: package, among: found, in: build.binFolder)
+            objectPaths = selected.map { bundle in
+                let executable = bundle.dropLast(Self.bundleSuffix.count)
+                return "\(build.binFolder)/\(bundle)/Contents/MacOS/\(executable)"
+            }
+            ignoredBundles = found.subtracting(selected).sorted()
+        case .flatExecutable:
+            let selected: [String]?
+            do {
+                selected = try Self.bundles(of: package, among: found, in: build.binFolder)
+            } catch SwiftPMExportError.noTestBundles {
+                selected = nil
+            }
+            if let selected {
+                objectPaths = selected.map { "\(build.binFolder)/\($0)" }
+                ignoredBundles = found.subtracting(selected).sorted()
+            } else if let libraries = try Self.swiftBuildTestLibraries(
+                of: package, among: Set(binFolderEntries), in: build.binFolder)
+            {
+                objectPaths = libraries.map { "\(build.binFolder)/\($0)" }
+                ignoredBundles = found.sorted()
+            } else {
+                throw SwiftPMExportError.noTestBundles(binFolder: build.binFolder)
+            }
         }
-        xcrunArguments =
+        let objects = objectPaths.flatMap { ["-object", $0] }
+        llvmCovArguments =
             ["llvm-cov", "export"] + objects
             + ["-instr-profile=\(build.profilePath)", "-skip-functions"]
-        ignoredBundles = found.subtracting(selected).sorted()
     }
 
     private static let bundleSuffix = ".xctest"
+
+    private static func swiftBuildTestLibraries(
+        of package: SwiftPackage, among entries: Set<String>, in binFolder: String
+    ) throws -> [String]? {
+        guard !package.testTargets.isEmpty else { return nil }
+        for makeName: (String) -> String in [
+            { "lib\($0).so" },
+            { "\($0).so" },
+            { "\($0).dll" },
+            { "\($0)-test-runner" },
+            { "\($0)-test-runner.exe" },
+        ] {
+            let missing = package.testTargets.filter { !entries.contains(makeName($0)) }
+            if missing.count < package.testTargets.count {
+                guard missing.isEmpty else {
+                    throw SwiftPMExportError.missingTestBundles(
+                        targets: missing.sorted(), binFolder: binFolder)
+                }
+                return package.testTargets.map(makeName).sorted()
+            }
+        }
+        return nil
+    }
 
     private static func bundles(
         of package: SwiftPackage, among found: Set<String>, in binFolder: String

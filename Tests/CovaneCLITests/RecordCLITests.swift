@@ -21,8 +21,12 @@ import Testing
                 "--suite", "smoke",
                 "--name", "Passing check",
                 "--",
-                "/bin/sh", "-c", "printf 'hello stdout\\n'; printf 'hello stderr\\n' >&2",
             ]
+                + shellCommand(
+                    posix: "printf 'hello stdout\\n'; printf 'hello stderr\\n' >&2",
+                    windows:
+                        "[Console]::Out.Write(\"hello stdout`n\"); [Console]::Error.Write(\"hello stderr`n\")"
+                )
         )
 
         #expect(result.status == 0)
@@ -54,8 +58,12 @@ import Testing
                 "--suite", "smoke",
                 "--name", "Failing check",
                 "--",
-                "/bin/sh", "-c", "printf 'out line\\n'; printf 'err line\\n' >&2; exit 7",
             ]
+                + shellCommand(
+                    posix: "printf 'out line\\n'; printf 'err line\\n' >&2; exit 7",
+                    windows:
+                        "[Console]::Out.Write(\"out line`n\"); [Console]::Error.Write(\"err line`n\"); exit 7"
+                )
         )
 
         #expect(result.status == 7)

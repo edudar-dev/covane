@@ -1,5 +1,103 @@
 import Foundation
 
+#if canImport(Darwin)
+    import Darwin
+#elseif canImport(Glibc)
+    import Glibc
+#elseif canImport(Musl)
+    import Musl
+#elseif canImport(ucrt)
+    import ucrt
+#endif
+
+func exitProcess(_ status: Int32) -> Never {
+    exit(status)
+}
+
+/// Resolves `nameOrPath` to an executable URL using `PATH` (and `PATHEXT` on Windows)
+/// when `nameOrPath` is a bare command name.
+func resolveExecutable(_ nameOrPath: String) -> URL? {
+    #if os(Windows)
+        return resolveWindowsExecutable(nameOrPath)
+    #else
+        return resolvePOSIXExecutable(nameOrPath)
+    #endif
+}
+
+func resolvePOSIXExecutable(
+    _ nameOrPath: String,
+    pathEnvironment: String? = environmentValue(named: "PATH")
+) -> URL? {
+    if nameOrPath.contains("/") {
+        return URL(fileURLWithPath: nameOrPath)
+    }
+    for folder in pathDirectoryURLs(in: pathEnvironment, separator: ":") {
+        let candidate = folder.appendingPathComponent(nameOrPath)
+        var isDirectory: ObjCBool = false
+        if FileManager.default.fileExists(atPath: candidate.path, isDirectory: &isDirectory),
+            !isDirectory.boolValue,
+            FileManager.default.isExecutableFile(atPath: candidate.path)
+        {
+            return candidate
+        }
+    }
+    return nil
+}
+
+func resolveWindowsExecutable(
+    _ nameOrPath: String,
+    pathEnvironment: String? = environmentValue(named: "PATH"),
+    pathExtensions: String? = environmentValue(named: "PATHEXT")
+) -> URL? {
+    if nameOrPath.contains("/") || nameOrPath.contains("\\") {
+        return URL(fileURLWithPath: nameOrPath)
+    }
+    let rawExtensions = (pathExtensions ?? ".EXE;.CMD;.BAT;.COM")
+        .split(separator: ";")
+        .map { String($0).lowercased() }
+        .filter { !$0.isEmpty }
+    let existingExtension = URL(fileURLWithPath: nameOrPath).pathExtension.lowercased()
+    let hasKnownExtension =
+        !existingExtension.isEmpty && rawExtensions.contains(".\(existingExtension)")
+    let extensions = hasKnownExtension ? [""] : rawExtensions + [""]
+
+    for folder in pathDirectoryURLs(in: pathEnvironment, separator: ";") {
+        for ext in extensions {
+            let candidate = folder.appendingPathComponent(nameOrPath + ext)
+            var isDirectory: ObjCBool = false
+            if FileManager.default.fileExists(atPath: candidate.path, isDirectory: &isDirectory),
+                !isDirectory.boolValue
+            {
+                return candidate
+            }
+        }
+    }
+    return nil
+}
+
+private func pathDirectoryURLs(in pathEnvironment: String?, separator: Character) -> [URL] {
+    guard let pathEnvironment, !pathEnvironment.isEmpty else { return [] }
+    return pathEnvironment.split(separator: separator).compactMap { rawDirectory in
+        let directory = String(rawDirectory)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "\""))
+        return directory.isEmpty ? nil : URL(fileURLWithPath: directory)
+    }
+}
+
+private func environmentValue(named name: String) -> String? {
+    let environment = ProcessInfo.processInfo.environment
+    if let exact = environment[name] { return exact }
+    let target = name.lowercased()
+    return environment.first { $0.key.lowercased() == target }?.value
+}
+
+/// Configures `process` with the executable and arguments of `command`.
+func configureProcess(_ process: Process, command: [String]) {
+    let executable = command[0]
+    process.executableURL = resolveExecutable(executable) ?? URL(fileURLWithPath: executable)
+    process.arguments = Array(command.dropFirst())
+}
+
 struct ProgramError: Error, CustomStringConvertible {
     let program: String
     let message: String
@@ -18,8 +116,7 @@ func runProgram(_ arguments: [String], name: String) throws -> (output: Data, er
     let errors = try FileHandle(forWritingTo: errorFile)
     let output = Pipe()
     let process = Process()
-    process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-    process.arguments = arguments
+    configureProcess(process, command: arguments)
     process.standardOutput = output
     process.standardError = errors
     do {

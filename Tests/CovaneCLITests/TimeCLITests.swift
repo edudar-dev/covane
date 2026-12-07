@@ -4,8 +4,14 @@ import Testing
 
 @testable import CovaneCLI
 
+#if os(Windows)
+    private let timeTestStatuses: [Int32] = [0, 7]
+#else
+    private let timeTestStatuses: [Int32] = [0, 7, 137]
+#endif
+
 @Suite struct TimeCLITests {
-    @Test(arguments: [Int32(0), 7, 143])
+    @Test(arguments: timeTestStatuses)
     func timeWritesMeasurementsAndPreservesCommandStatus(status: Int32) throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("covane-time-\(UUID().uuidString)")
@@ -15,11 +21,16 @@ import Testing
         let executable = try #require(findCovaneExecutable())
         process.executableURL = executable
         let timingURL = root.appendingPathComponent("nested/timing.json")
-        let command = status == 143 ? "kill -TERM $$" : "exit \(status)"
-        process.arguments = [
-            "time", "--output", timingURL.path, "--group", "unit", "--", "/bin/sh", "-c",
-            "printf 'runner output'; printf 'runner error' >&2; " + command,
-        ]
+        let posixCommand = status == 137 ? "kill -KILL $$" : "exit \(status)"
+        process.arguments =
+            [
+                "time", "--output", timingURL.path, "--group", "unit", "--",
+            ]
+            + shellCommand(
+                posix: "printf 'runner output'; printf 'runner error' >&2; " + posixCommand,
+                windows:
+                    "[Console]::Out.Write('runner output'); [Console]::Error.Write('runner error'); exit \(status)"
+            )
         let output = Pipe()
         let errors = Pipe()
         process.standardOutput = output

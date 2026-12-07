@@ -87,7 +87,8 @@ private func junitPath(_ path: String) throws -> JUnitPath {
     guard FileManager.default.fileExists(atPath: path) else { return .nothing }
     guard isFolder(path) else { return .file }
     let names = try FileManager.default.contentsOfDirectory(atPath: path)
-    return .folder(fileNames: names.filter { !isFolder("\(path)/\($0)") })
+    let folder = URL(fileURLWithPath: path)
+    return .folder(fileNames: names.filter { !isFolder(folder.appendingPathComponent($0).path) })
 }
 
 /// Reads each JUnit file once, preserving groups.

@@ -8,7 +8,7 @@ import Foundation
 
 func fail(_ message: String, status: Int32) -> Never {
     FileHandle.standardError.write(Data((message + "\n").utf8))
-    exit(status)
+    exitProcess(status)
 }
 
 /// Our own errors say what went wrong in a sentence; Foundation's carry it in
@@ -42,7 +42,7 @@ func writeHistory(arguments: [String]) -> Never {
         try writeHistoryPage(
             title: options.title, runs: runs, to: URL(fileURLWithPath: options.outputPath))
         print("Wrote the history of \(runs.count) runs to \(options.outputPath)")
-        exit(0)
+        exitProcess(0)
     } catch HistoryPageError.noRuns {
         fail("covane history: no <commit>/totals.json folders in \(options.runsFolder).", status: 1)
     } catch {
@@ -68,7 +68,7 @@ func writeUnavailable(arguments: [String]) -> Never {
             timing: readTestTiming(options.testTimingPath))
         try write(site.files, to: URL(fileURLWithPath: options.outputFolder))
         print("Wrote \(site.files.count) files to \(options.outputFolder)")
-        exit(0)
+        exitProcess(0)
     } catch {
         fail("covane unavailable: \(message(for: error))", status: 1)
     }
@@ -95,7 +95,7 @@ func publish(arguments: [String]) -> Never {
     }
     do {
         print(try Publisher(options: options).publish())
-        exit(0)
+        exitProcess(0)
     } catch {
         fail("covane publish: \(message(for: error))", status: 1)
     }
@@ -107,7 +107,7 @@ struct CovaneCommand {
         let arguments = Array(CommandLine.arguments.dropFirst())
         if let help = CommandHelp.text(for: arguments) {
             print(help)
-            exit(0)
+            exitProcess(0)
         }
 
         if arguments.first == HistoryOptions.commandWord {
@@ -126,7 +126,7 @@ struct CovaneCommand {
                 fail("covane time: \(error)\n\(TimeOptions.usage)", status: 64)
             }
             do {
-                exit(try runTime(options: options))
+                exitProcess(try runTime(options: options))
             } catch {
                 fail("covane time: \(message(for: error))", status: 1)
             }

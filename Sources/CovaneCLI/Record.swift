@@ -1,4 +1,5 @@
 import CovaneCore
+import Dispatch
 import Foundation
 
 /// Runs a wrapped command, streams its stdout and stderr live while buffering them,
@@ -11,47 +12,14 @@ func runRecord(options: RecordOptions) -> Never {
     let drainGroup = DispatchGroup()
 
     let process = Process()
-    let executable = options.command[0]
-    if executable.contains("/") {
-        process.executableURL = URL(fileURLWithPath: executable)
-        process.arguments = Array(options.command.dropFirst())
-    } else {
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-        process.arguments = options.command
-    }
+    configureProcess(process, command: options.command)
     process.standardOutput = stdoutPipe
     process.standardError = stderrPipe
-
-    drainGroup.enter()
-    stdoutPipe.fileHandleForReading.readabilityHandler = { handle in
-        let chunk = handle.availableData
-        if chunk.isEmpty {
-            handle.readabilityHandler = nil
-            drainGroup.leave()
-        } else {
-            FileHandle.standardOutput.write(chunk)
-            stdoutBuffer.append(chunk)
-        }
-    }
-
-    drainGroup.enter()
-    stderrPipe.fileHandleForReading.readabilityHandler = { handle in
-        let chunk = handle.availableData
-        if chunk.isEmpty {
-            handle.readabilityHandler = nil
-            drainGroup.leave()
-        } else {
-            FileHandle.standardError.write(chunk)
-            stderrBuffer.append(chunk)
-        }
-    }
 
     let startNanoseconds = DispatchTime.now().uptimeNanoseconds
     do {
         try process.run()
     } catch {
-        stdoutPipe.fileHandleForReading.readabilityHandler = nil
-        stderrPipe.fileHandleForReading.readabilityHandler = nil
         let seconds = elapsedSeconds(since: startNanoseconds)
         let recorded = JUnitWriter.RecordedCase(
             suite: options.suite,
@@ -64,6 +32,9 @@ func runRecord(options: RecordOptions) -> Never {
         try? writeJUnitXML(JUnitWriter.xml(for: recorded), to: options.outputPath)
         fail("covane record: \(error.localizedDescription)", status: 1)
     }
+
+    streamPipe(stdoutPipe, to: FileHandle.standardOutput, buffer: stdoutBuffer, group: drainGroup)
+    streamPipe(stderrPipe, to: FileHandle.standardError, buffer: stderrBuffer, group: drainGroup)
 
     process.waitUntilExit()
     drainGroup.wait()
@@ -90,7 +61,23 @@ func runRecord(options: RecordOptions) -> Never {
         fail("covane record: \(error.localizedDescription)", status: 1)
     }
 
-    exit(exitStatus)
+    exitProcess(exitStatus)
+}
+
+private func streamPipe(
+    _ pipe: Pipe, to destination: FileHandle, buffer: OutputBuffer, group: DispatchGroup
+) {
+    group.enter()
+    DispatchQueue.global().async {
+        let handle = pipe.fileHandleForReading
+        while true {
+            let chunk = handle.availableData
+            if chunk.isEmpty { break }
+            destination.write(chunk)
+            buffer.append(chunk)
+        }
+        group.leave()
+    }
 }
 
 private func elapsedSeconds(since startNanoseconds: UInt64) -> Double {
