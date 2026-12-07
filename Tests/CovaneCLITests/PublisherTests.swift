@@ -120,4 +120,27 @@ import Testing
         #expect(publishedTotals.unavailable == nil)
         #expect(publishedTotals.tests == TestCounts(total: 3, failed: 1, skipped: 0))
     }
+
+    @Test(arguments: [
+        (["--output", "published-site"], "publish --output is not yet supported"),
+        (
+            ["--pages-branch", "gh-pages", "--output", "published-site"],
+            "publish --output is not yet supported"
+        ),
+        (["--pages-ref", "refs/covane/pages"], "publish --pages-ref requires a branch ref"),
+        (
+            ["--pages-branch", "gh-pages", "--remote", "upstream"],
+            "publish --remote upstream is not yet supported"
+        ),
+    ])
+    func publisherRejectsUnsupportedPublishFlags(
+        extra: [String], expectedMessage: String
+    ) throws {
+        let options = try PublishOptions(
+            arguments: ["--site", "site", "--commit", "1111111", "--subject", "Test"] + extra)
+        let error = #expect(throws: CommandError.self) {
+            try Publisher(options: options).publish()
+        }
+        #expect(error?.message.contains(expectedMessage) == true)
+    }
 }

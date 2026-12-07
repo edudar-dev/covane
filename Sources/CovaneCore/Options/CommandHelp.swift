@@ -26,7 +26,8 @@ public enum CommandHelp {
             word: HistoryOptions.commandWord, summary: "Write the page that lists published runs",
             usage: HistoryOptions.usage),
         Command(
-            word: PublishOptions.commandWord, summary: "Put a report on a Pages branch",
+            word: PublishOptions.commandWord,
+            summary: "Publish a report to a Pages ref or destination",
             usage: PublishOptions.usage),
         Command(
             word: RecordOptions.commandWord, summary: "Run a command and write JUnit XML",

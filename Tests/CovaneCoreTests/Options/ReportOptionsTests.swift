@@ -15,7 +15,9 @@ extension Options {
             #expect(options.title == "Coverage")
             #expect(options.commit == nil)
             #expect(options.baselinePath == nil)
-            #expect(options.pagesBranch == nil)
+            #expect(options.pagesRef == nil)
+            #expect(options.publishedSource == nil)
+            #expect(options.remote == "origin")
             #expect(options.tests == nil)
             #expect(options.junitPaths == [])
         }
@@ -130,7 +132,29 @@ extension Options {
         @Test func readsThePagesBranch() throws {
             let options = try ReportOptions(arguments: required + ["--pages-branch", "gh-pages"])
 
-            #expect(options.pagesBranch == "gh-pages")
+            #expect(options.pagesRef == (try GitRef("gh-pages")))
+        }
+
+        @Test func readsPagesRefAndRemote() throws {
+            let options = try ReportOptions(
+                arguments: required + ["--pages-ref", "refs/covane/pages", "--remote", "upstream"]
+            )
+
+            #expect(options.pagesRef?.fullRef == "refs/covane/pages")
+            #expect(options.remote == "upstream")
+        }
+
+        @Test(arguments: [
+            ("published-site/", PublishDestination.directory("published-site")),
+            (
+                "gs://covane-bucket/runs",
+                PublishDestination.gcs(bucket: "covane-bucket", prefix: "runs")
+            ),
+        ])
+        func readsPublishedSource(input: String, expected: PublishDestination) throws {
+            let options = try ReportOptions(arguments: required + ["--published", input])
+
+            #expect(options.publishedSource == expected)
         }
 
         @Test func rejectsABaselineFileTogetherWithAPagesBranch() {
@@ -139,6 +163,46 @@ extension Options {
                     arguments: required + [
                         "--baseline", "totals.json", "--pages-branch", "gh-pages",
                     ])
+            }
+        }
+
+        @Test func rejectsPagesBranchTogetherWithPagesRef() {
+            #expect(throws: ReportOptionsError.pagesBranchWithPagesRef) {
+                try ReportOptions(
+                    arguments: required + [
+                        "--pages-branch", "gh-pages", "--pages-ref", "refs/covane/pages",
+                    ])
+            }
+        }
+
+        @Test(arguments: [
+            ["--baseline", "totals.json", "--pages-ref", "refs/covane/pages"],
+            ["--baseline", "totals.json", "--published", "published-site"],
+            ["--pages-branch", "gh-pages", "--published", "published-site"],
+            ["--pages-ref", "refs/covane/pages", "--published", "published-site"],
+        ])
+        func rejectsConflictingBaselineSources(extra: [String]) {
+            #expect(throws: ReportOptionsError.conflictingBaselineSources) {
+                try ReportOptions(arguments: required + extra)
+            }
+        }
+
+        @Test(arguments: [
+            ["--remote", "upstream"],
+            ["--published", "published-site", "--remote", "upstream"],
+        ])
+        func rejectsRemoteWithoutPagesRef(extra: [String]) {
+            #expect(throws: ReportOptionsError.remoteWithoutPagesRef) {
+                try ReportOptions(arguments: required + extra)
+            }
+        }
+
+        @Test func rejectsInvalidPagesRefAndInvalidPublishedSource() {
+            #expect(throws: GitRefError.invalid("bad..ref")) {
+                try ReportOptions(arguments: required + ["--pages-ref", "bad..ref"])
+            }
+            #expect(throws: PublishDestinationError.unsupportedScheme("ftp")) {
+                try ReportOptions(arguments: required + ["--published", "ftp://example.com/site"])
             }
         }
 

@@ -20,6 +20,18 @@ struct Publisher {
     /// - Throws: `PublishError`, `CommandError` or `GitError`; the Pages branch is left as
     ///   it was.
     func publish() throws -> String {
+        if options.outputDestination != nil {
+            throw CommandError(message: "publish --output is not yet supported")
+        }
+        guard let targetRef = options.pagesRef, let pagesBranch = targetRef.branchName else {
+            throw CommandError(message: "publish --pages-ref requires a branch ref")
+        }
+        guard options.remote == PublishOptions.defaultRemote else {
+            throw CommandError(
+                message: "publish --remote \(options.remote) is not yet supported; only "
+                    + "\(PublishOptions.defaultRemote) is supported")
+        }
+
         let commit =
             try options.commit
             ?? repository.run(["rev-parse", "HEAD"])
@@ -31,7 +43,7 @@ struct Publisher {
             .trimmingCharacters(in: .whitespacesAndNewlines)
         let message = subject.isEmpty ? "Publish \(runFolder)" : "Publish \(runFolder): \(subject)"
 
-        let worktree = try PagesWorktree.open(branch: options.pagesBranch, repository: repository)
+        let worktree = try PagesWorktree.open(branch: pagesBranch, repository: repository)
         defer { worktree.close() }
 
         func stageAndCommit() throws -> Bool {
@@ -51,14 +63,16 @@ struct Publisher {
                 try worktree.push()
             } catch {
                 throw CommandError(
-                    message: "cannot push to \(options.pagesBranch) on origin, even after "
+                    message: "cannot push to \(pagesBranch) on origin, even after "
                         + "starting again from its tip: \(error)")
             }
         }
-        return "Published \(runFolder) on \(options.pagesBranch)"
+        return "Published \(runFolder) on \(pagesBranch)"
     }
 
-    private var unchanged: String { "Nothing changed on \(options.pagesBranch)" }
+    private var unchanged: String {
+        "Nothing changed on \(options.pagesRef.map { $0.branchName ?? $0.fullRef } ?? "output")"
+    }
 
     private func note(_ text: String) {
         FileHandle.standardError.write(Data("covane: note: \(text)\n".utf8))
