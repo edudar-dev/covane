@@ -8,7 +8,7 @@ public enum SecretRedactor: Sendable {
         guard !text.isEmpty else { return text }
         var result = text
         result = replacing(
-            #"([a-zA-Z][a-zA-Z0-9+.-]*://)([^/\s:@]+):([^/\s@]*)@"#,
+            #"([a-zA-Z][a-zA-Z0-9+.-]*://)([^/\s:]*):([^/\s@]*)@"#,
             in: result, with: "$1***:***@")
         result = replacing(#"([a-zA-Z][a-zA-Z0-9+.-]*://)([^/\s:@]+)@"#, in: result, with: "$1***@")
         result = replacing(
@@ -18,7 +18,7 @@ public enum SecretRedactor: Sendable {
             #"(\bAuthorization:\s*)[^\r\n]+"#,
             options: .caseInsensitive, in: result, with: "$1***")
         result = replacing(
-            #"(\b(?:AccountKey|SharedAccessSignature)=)[^;\s"']+"#,
+            #"(\b(?:AccountKey|SharedAccessSignature)=)(?:"[^"]*"|'[^']*'|[^;\s"']+)"#,
             options: .caseInsensitive, in: result, with: "$1***")
         result = replacing(#"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"#, in: result, with: "***")
         return result
@@ -28,8 +28,11 @@ public enum SecretRedactor: Sendable {
         _ pattern: String, options: NSRegularExpression.Options = [], in text: String,
         with template: String
     ) -> String {
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: options) else {
-            return text
+        let regex: NSRegularExpression
+        do {
+            regex = try NSRegularExpression(pattern: pattern, options: options)
+        } catch {
+            preconditionFailure("Invalid regex pattern: \(error)")
         }
         let range = NSRange(text.startIndex..<text.endIndex, in: text)
         return regex.stringByReplacingMatches(in: text, range: range, withTemplate: template)

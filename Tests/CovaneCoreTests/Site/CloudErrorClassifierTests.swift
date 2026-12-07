@@ -8,6 +8,8 @@ extension Site {
             "curl: (28) Operation timed out after 30001 milliseconds",
             "Request timeout waiting for storage endpoint",
             "connect ETIMEDOUT 10.0.0.1:443",
+            "ErrorCode:OperationTimedOut",
+            "ErrorCode:ServerBusy",
             "HTTP/1.1 429 Too Many Requests",
             "An error occurred (SlowDown) when calling PutObject: Please reduce your request rate.",
             "An error occurred (Throttling): Rate exceeded",
@@ -39,6 +41,9 @@ extension Site {
             "HTTP 404 Not Found",
             "An error occurred (NoSuchBucket): The specified bucket does not exist",
             "An error occurred (NoSuchKey): The specified key does not exist",
+            "An error occurred (NoSuchKey): tests/500/totals.json",
+            "HTTP 404 Not Found: gs://covane-503/index.html",
+            "HTTP 403 Forbidden: bucket.502.json",
         ])
         func classifiesPermanentErrorsAsNonRetryable(message: String) {
             #expect(!CloudErrorClassifier.isTransient(message))

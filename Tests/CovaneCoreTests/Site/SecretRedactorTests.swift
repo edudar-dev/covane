@@ -15,6 +15,21 @@ extension Site {
             #expect(redacted.contains("http://***@host/a"))
         }
 
+        @Test func redactsEmptyUsernameAndEmailUsernameURLCredentials() {
+            let emptyUser = "git clone https://:ghp_secret@github.com/org/repo.git"
+            let emailUser = "fetch https://alice@corp.com:secret@host/repo.git"
+
+            let redactedEmpty = SecretRedactor.redact(emptyUser)
+            #expect(!redactedEmpty.contains("ghp_secret"))
+            #expect(redactedEmpty == "git clone https://***:***@github.com/org/repo.git")
+
+            let redactedEmail = SecretRedactor.redact(emailUser)
+            #expect(!redactedEmail.contains("alice"))
+            #expect(!redactedEmail.contains("corp.com"))
+            #expect(!redactedEmail.contains("secret"))
+            #expect(redactedEmail == "fetch https://***:***@host/repo.git")
+        }
+
         @Test func leavesPlainEmailsAndURLsWithoutCredentialsAlone() {
             let input = "contact dev@example.com or see https://example.com/covane/index.html"
             #expect(SecretRedactor.redact(input) == input)
@@ -57,6 +72,16 @@ extension Site {
             #expect(redacted.contains("AccountName=covane;"))
             #expect(redacted.contains("AccountKey=***;"))
             #expect(redacted.contains("SharedAccessSignature=***"))
+        }
+
+        @Test func redactsQuotedAzureConnectionSecrets() {
+            let input =
+                #"AccountKey="sec;ret" SharedAccessSignature='sv=2022&sp=r'"#
+            let redacted = SecretRedactor.redact(input)
+
+            #expect(!redacted.contains("sec;ret"))
+            #expect(!redacted.contains("sv=2022&sp=r"))
+            #expect(redacted == "AccountKey=*** SharedAccessSignature=***")
         }
 
         @Test func redactsAWSAccessKeyIDs() {
