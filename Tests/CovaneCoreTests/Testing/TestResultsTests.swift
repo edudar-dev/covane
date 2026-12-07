@@ -129,5 +129,40 @@ extension TestingSuites {
             #expect(merged.seconds == 1.5)
         }
 
+        @Test func parsesCommentsCDATAAndEntitiesWithoutFoundationXML() throws {
+            let xml = """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <!-- leading comment -->
+                <testsuite name='Kit'>
+                  <testcase name="a &amp; b" time="0.1">
+                    <failure message='&lt;bad&gt; &apos;x&apos; &#x26; &#33;'><![CDATA[line 1 <raw> & untouched]]></failure>
+                  </testcase>
+                </testsuite>
+                """
+            let parsed = try results(xml)
+
+            #expect(
+                parsed.cases == [
+                    TestResults.TestCase(
+                        suite: "Kit",
+                        name: "a & b",
+                        seconds: 0.1,
+                        outcome: .failed(
+                            message: "<bad> 'x' & !",
+                            details: "line 1 <raw> & untouched"))
+                ])
+        }
+
+        @Test func rejectsUnclosedCDATAAndTrailingContent() {
+            #expect(throws: TestResultsError.self) {
+                try results(
+                    "<testsuite><testcase name=\"a\"><failure><![CDATA[oops</failure></testcase></testsuite>"
+                )
+            }
+            #expect(throws: TestResultsError.self) {
+                try results("<testsuite/>extra")
+            }
+        }
+
     }
 }

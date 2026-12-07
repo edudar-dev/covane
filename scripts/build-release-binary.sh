@@ -1,6 +1,5 @@
 #!/bin/bash
-# Builds and verifies the release binary for one target and copies it (plus any runtime
-# DLLs on Windows) into <output folder>:
+# Builds and verifies the release binary for one target and copies it into <output folder>:
 #
 #   scripts/build-release-binary.sh macos build/dist
 #   scripts/build-release-binary.sh linux-x64 build/dist
@@ -28,8 +27,8 @@ case "$target" in
         binary_name="covane"
         ;;
     windows-x64)
-        swift build -c release --product covane --package-path "$root"
-        bin_path=$(swift build -c release --show-bin-path --package-path "$root")
+        swift build -c release --static-swift-stdlib --product covane --package-path "$root"
+        bin_path=$(swift build -c release --static-swift-stdlib --show-bin-path --package-path "$root")
         binary="$bin_path/covane.exe"
         binary_name="covane.exe"
         ;;
@@ -50,13 +49,17 @@ if [[ "$target" == linux-* ]] && command -v ldd > /dev/null; then
         exit 1
     fi
 elif [[ "$target" == windows-* ]] && command -v llvm-readobj > /dev/null; then
-    llvm-readobj --coff-imports "$binary" | grep -E 'Name:|^\s*$' || true
+    imports=$(llvm-readobj --coff-imports "$binary" | awk '/^\s*Name:/ { print $2 }')
+    echo "$imports"
+    unexpected=$(printf '%s\n' "$imports" | grep -Evi '^(kernel32|advapi32|ws2_32|bcrypt|bcryptprimitives|crypt32|shell32|user32|ole32|rpcrt4|ntdll|dbghelp|iphlpapi|userenv|secur32|synchronization|psapi|shlwapi|winhttp|vcruntime[0-9_]*|msvcp[0-9_]*|ucrtbase|api-ms-win-.*|ext-ms-win-.*)\.dll$' || true)
+    if [[ -n "$unexpected" ]]; then
+        echo "build-release-binary.sh: unexpected non-system DLL imports:" >&2
+        echo "$unexpected" >&2
+        exit 1
+    fi
 fi
 
 mkdir -p "$out"
 cp "$binary" "$out/$binary_name"
-if [[ "$target" == windows-* ]]; then
-    find "$bin_path" -maxdepth 1 -name '*.dll' -exec cp {} "$out/" \;
-fi
 
 echo "Built and verified $out/$binary_name"

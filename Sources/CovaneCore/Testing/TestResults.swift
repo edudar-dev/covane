@@ -1,9 +1,5 @@
 import Foundation
 
-#if canImport(FoundationXML)
-    import FoundationXML
-#endif
-
 /// The test cases of one run, read from JUnit XML such as `swift test --xunit-output`
 /// writes. Values only; reading the files is the command's job.
 public struct TestResults: Sendable, Equatable {
@@ -54,18 +50,12 @@ public struct TestResults: Sendable, Equatable {
     /// - Throws: `TestResultsError` when the data isn't well-formed XML or its root is
     ///   neither `<testsuites>` nor `<testsuite>`.
     public init(junitXML: Data, label: String? = nil) throws {
-        let reader = JUnitReader()
-        let parser = XMLParser(data: junitXML)
-        parser.delegate = reader
-        let isWellFormed = parser.parse()
-        // The reader aborts on a foreign root, which the parser reports as a failure too.
-        if let root = reader.root, !JUnitReader.roots.contains(root) {
-            throw TestResultsError.notJUnit(root: root)
+        guard let xml = String(data: junitXML, encoding: .utf8) else {
+            throw TestResultsError.malformedXML(line: 1, column: 1)
         }
-        guard isWellFormed, !reader.hasParseError else {
-            throw TestResultsError.malformedXML(
-                line: parser.lineNumber, column: parser.columnNumber)
-        }
+        var reader = JUnitReader()
+        var parser = JUnitXMLParser(xml: xml)
+        try parser.parse(into: &reader)
         cases = reader.cases
         groups = [Group(label: label, cases: reader.cases)]
     }
@@ -109,15 +99,14 @@ public enum TestResultsError: Error, Equatable {
     case notJUnit(root: String)
 }
 
-/// Collects cases as `XMLParser` walks the document. A case is passed unless a
+/// Collects cases as `JUnitXMLParser` walks the document. A case is passed unless a
 /// `<failure>`, `<error>` or `<skipped>` inside it says otherwise; other elements, such
 /// as `<system-out>`, are ignored.
-private final class JUnitReader: NSObject, XMLParserDelegate {
+private struct JUnitReader {
     static let roots: Set = ["testsuites", "testsuite"]
 
     private(set) var root: String?
     private(set) var cases: [TestResults.TestCase] = []
-    private(set) var hasParseError = false
 
     private var suiteNames: [String] = []
     private var openCase: (suite: String, name: String, seconds: Double?)?
@@ -125,15 +114,11 @@ private final class JUnitReader: NSObject, XMLParserDelegate {
     /// The `message` of the open `<failure>` or `<error>` and the text read so far.
     private var openFailure: (message: String, text: String)?
 
-    func parser(
-        _ parser: XMLParser, didStartElement element: String, namespaceURI: String?,
-        qualifiedName: String?, attributes: [String: String] = [:]
-    ) {
+    mutating func didStartElement(_ element: String, attributes: [String: String]) throws {
         if root == nil {
             root = element
             guard Self.roots.contains(element) else {
-                parser.abortParsing()
-                return
+                throw TestResultsError.notJUnit(root: element)
             }
         }
         switch element {
@@ -156,18 +141,11 @@ private final class JUnitReader: NSObject, XMLParserDelegate {
         }
     }
 
-    func parser(_ parser: XMLParser, foundCharacters string: String) {
+    mutating func foundCharacters(_ string: String) {
         openFailure?.text += string
     }
 
-    func parser(_ parser: XMLParser, parseErrorOccurred parseError: Error) {
-        hasParseError = true
-    }
-
-    func parser(
-        _ parser: XMLParser, didEndElement element: String, namespaceURI: String?,
-        qualifiedName: String?
-    ) {
+    mutating func didEndElement(_ element: String) {
         switch element {
         case "testsuite":
             suiteNames.removeLast()
@@ -189,5 +167,281 @@ private final class JUnitReader: NSObject, XMLParserDelegate {
         default:
             break
         }
+    }
+}
+
+/// Minimal, zero-dependency XML parser for JUnit XML documents. Tracks 1-based line and
+/// column numbers and validates tag nesting, attributes, comments, CDATA, and entities.
+private struct JUnitXMLParser {
+    private let scalars: String.UnicodeScalarView
+    private var index: String.UnicodeScalarView.Index
+    private var line = 1
+    private var column = 1
+
+    init(xml: String) {
+        self.scalars = xml.unicodeScalars
+        self.index = self.scalars.startIndex
+    }
+
+    mutating func parse(into reader: inout JUnitReader) throws {
+        var elementStack: [String] = []
+        var sawRoot = false
+
+        while let current = peek() {
+            if current == "<" {
+                if starts(with: "<!--") {
+                    try skipSection(opening: "<!--", closing: "-->")
+                } else if starts(with: "<![CDATA[") {
+                    guard !elementStack.isEmpty else { throw malformedError() }
+                    let text = try readCDATA()
+                    reader.foundCharacters(text)
+                } else if starts(with: "<?") {
+                    try skipSection(opening: "<?", closing: "?>")
+                } else if starts(with: "<!") {
+                    guard !sawRoot else { throw malformedError() }
+                    try skipDoctype()
+                } else if starts(with: "</") {
+                    try parseEndTag(stack: &elementStack, into: &reader)
+                } else {
+                    if sawRoot && elementStack.isEmpty {
+                        throw malformedError()
+                    }
+                    sawRoot = true
+                    try parseStartTag(stack: &elementStack, into: &reader)
+                }
+            } else {
+                let text = try readText()
+                if elementStack.isEmpty {
+                    let hasVisibleText = text.unicodeScalars.contains {
+                        !CharacterSet.whitespacesAndNewlines.contains($0)
+                    }
+                    if hasVisibleText {
+                        throw malformedError()
+                    }
+                } else {
+                    reader.foundCharacters(text)
+                }
+            }
+        }
+
+        guard sawRoot, elementStack.isEmpty else {
+            throw malformedError()
+        }
+    }
+
+    private mutating func parseStartTag(
+        stack: inout [String], into reader: inout JUnitReader
+    ) throws {
+        advance()  // '<'
+        let name = try readName()
+        var attributes: [String: String] = [:]
+
+        while true {
+            skipWhitespace()
+            if starts(with: "/>") {
+                advance(by: 2)
+                try reader.didStartElement(name, attributes: attributes)
+                reader.didEndElement(name)
+                return
+            }
+            if peek() == ">" {
+                advance()
+                stack.append(name)
+                try reader.didStartElement(name, attributes: attributes)
+                return
+            }
+            let attrName = try readName()
+            guard attributes[attrName] == nil else { throw malformedError() }
+            skipWhitespace()
+            guard peek() == "=" else { throw malformedError() }
+            advance()
+            skipWhitespace()
+            attributes[attrName] = try readAttributeValue()
+        }
+    }
+
+    private mutating func parseEndTag(
+        stack: inout [String], into reader: inout JUnitReader
+    ) throws {
+        let errorLine = line
+        let errorColumn = column
+        advance(by: 2)  // '</'
+        let name = try readName()
+        skipWhitespace()
+        guard peek() == ">", stack.last == name else {
+            throw TestResultsError.malformedXML(line: errorLine, column: errorColumn)
+        }
+        advance()
+        stack.removeLast()
+        reader.didEndElement(name)
+    }
+
+    private mutating func readName() throws -> String {
+        var result = ""
+        while let scalar = peek(), isNameScalar(scalar, isFirst: result.isEmpty) {
+            result.unicodeScalars.append(scalar)
+            advance()
+        }
+        guard !result.isEmpty else { throw malformedError() }
+        return result
+    }
+
+    private mutating func readAttributeValue() throws -> String {
+        guard let quote = peek(), quote == "\"" || quote == "'" else {
+            throw malformedError()
+        }
+        advance()
+        var result = ""
+        while let scalar = peek() {
+            if scalar == quote {
+                advance()
+                return result
+            }
+            if scalar == "<" {
+                throw malformedError()
+            }
+            if scalar == "&" {
+                result.unicodeScalars.append(try readEntity())
+            } else {
+                result.unicodeScalars.append(scalar)
+                advance()
+            }
+        }
+        throw malformedError()
+    }
+
+    private mutating func readText() throws -> String {
+        var result = ""
+        while let scalar = peek(), scalar != "<" {
+            if scalar == "&" {
+                result.unicodeScalars.append(try readEntity())
+            } else {
+                result.unicodeScalars.append(scalar)
+                advance()
+            }
+        }
+        return result
+    }
+
+    private mutating func readEntity() throws -> UnicodeScalar {
+        advance()  // '&'
+        var entity = ""
+        while let scalar = peek(), scalar != ";" {
+            if scalar == "<" || scalar == "&" || entity.count > 16 {
+                throw malformedError()
+            }
+            entity.unicodeScalars.append(scalar)
+            advance()
+        }
+        guard peek() == ";" else { throw malformedError() }
+        advance()
+
+        switch entity {
+        case "amp": return "&"
+        case "lt": return "<"
+        case "gt": return ">"
+        case "quot": return "\""
+        case "apos": return "'"
+        default:
+            if entity.hasPrefix("#x") {
+                guard let code = UInt32(entity.dropFirst(2), radix: 16),
+                    let scalar = UnicodeScalar(code)
+                else { throw malformedError() }
+                return scalar
+            }
+            if entity.hasPrefix("#") {
+                guard let code = UInt32(entity.dropFirst(1), radix: 10),
+                    let scalar = UnicodeScalar(code)
+                else { throw malformedError() }
+                return scalar
+            }
+            throw malformedError()
+        }
+    }
+
+    private mutating func readCDATA() throws -> String {
+        advance(by: 9)  // '<![CDATA['
+        var result = ""
+        while peek() != nil {
+            if starts(with: "]]>") {
+                advance(by: 3)
+                return result
+            }
+            if let scalar = peek() {
+                result.unicodeScalars.append(scalar)
+                advance()
+            }
+        }
+        throw malformedError()
+    }
+
+    private mutating func skipSection(opening: String, closing: String) throws {
+        advance(by: opening.unicodeScalars.count)
+        while peek() != nil {
+            if starts(with: closing) {
+                advance(by: closing.unicodeScalars.count)
+                return
+            }
+            advance()
+        }
+        throw malformedError()
+    }
+
+    private mutating func skipDoctype() throws {
+        advance(by: 2)  // '<!'
+        var bracketDepth = 0
+        while let scalar = peek() {
+            if scalar == "[" {
+                bracketDepth += 1
+            } else if scalar == "]" {
+                bracketDepth = max(0, bracketDepth - 1)
+            } else if scalar == ">", bracketDepth == 0 {
+                advance()
+                return
+            }
+            advance()
+        }
+        throw malformedError()
+    }
+
+    private mutating func skipWhitespace() {
+        while let scalar = peek(), CharacterSet.whitespacesAndNewlines.contains(scalar) {
+            advance()
+        }
+    }
+
+    private func isNameScalar(_ scalar: UnicodeScalar, isFirst: Bool) -> Bool {
+        let v = scalar.value
+        if (v >= 65 && v <= 90) || (v >= 97 && v <= 122) || v == 95 || v == 58 || v >= 0x80 {
+            return true
+        }
+        if !isFirst && ((v >= 48 && v <= 57) || v == 45 || v == 46) {
+            return true
+        }
+        return false
+    }
+
+    private func peek() -> UnicodeScalar? {
+        index < scalars.endIndex ? scalars[index] : nil
+    }
+
+    private func starts(with prefix: String) -> Bool {
+        scalars[index...].starts(with: prefix.unicodeScalars)
+    }
+
+    private mutating func advance(by count: Int = 1) {
+        for _ in 0..<count where index < scalars.endIndex {
+            if scalars[index] == "\n" {
+                line += 1
+                column = 1
+            } else {
+                column += 1
+            }
+            index = scalars.index(after: index)
+        }
+    }
+
+    private func malformedError() -> TestResultsError {
+        .malformedXML(line: line, column: column)
     }
 }
