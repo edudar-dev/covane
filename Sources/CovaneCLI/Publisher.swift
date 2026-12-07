@@ -31,7 +31,11 @@ struct Publisher {
             .trimmingCharacters(in: .whitespacesAndNewlines)
         let message = subject.isEmpty ? "Publish \(runFolder)" : "Publish \(runFolder): \(subject)"
 
-        let worktree = try PagesWorktree.open(branch: options.pagesBranch, repository: repository)
+        guard let targetRef = options.pagesRef else {
+            throw CommandError(message: "publish --output is not yet supported without --pages-ref")
+        }
+        let pagesBranch = targetRef.branchName ?? targetRef.fullRef
+        let worktree = try PagesWorktree.open(branch: pagesBranch, repository: repository)
         defer { worktree.close() }
 
         func stageAndCommit() throws -> Bool {
@@ -51,14 +55,16 @@ struct Publisher {
                 try worktree.push()
             } catch {
                 throw CommandError(
-                    message: "cannot push to \(options.pagesBranch) on origin, even after "
+                    message: "cannot push to \(pagesBranch) on \(options.remote), even after "
                         + "starting again from its tip: \(error)")
             }
         }
-        return "Published \(runFolder) on \(options.pagesBranch)"
+        return "Published \(runFolder) on \(pagesBranch)"
     }
 
-    private var unchanged: String { "Nothing changed on \(options.pagesBranch)" }
+    private var unchanged: String {
+        "Nothing changed on \(options.pagesRef.map { $0.branchName ?? $0.fullRef } ?? "output")"
+    }
 
     private func note(_ text: String) {
         FileHandle.standardError.write(Data("covane: note: \(text)\n".utf8))

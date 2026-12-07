@@ -52,5 +52,17 @@ extension Options {
             #expect(CommandHelp.text(for: arguments) == nil)
         }
 
+        @Test func helpDocumentsUniversalPublishingAndBaselineFlags() throws {
+            let reportHelp = try #require(CommandHelp.text(for: ["--help"]))
+            #expect(reportHelp.contains("--pages-ref"))
+            #expect(reportHelp.contains("--published"))
+            #expect(reportHelp.contains("--remote"))
+
+            let publishHelp = try #require(CommandHelp.text(for: ["publish", "--help"]))
+            #expect(publishHelp.contains("--pages-ref"))
+            #expect(publishHelp.contains("--output"))
+            #expect(publishHelp.contains("--remote"))
+        }
+
     }
 }

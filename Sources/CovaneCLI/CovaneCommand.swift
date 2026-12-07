@@ -155,7 +155,8 @@ func runReport(options: ReportOptions) {
     do {
         let export = try CoverageExport(json: exportJSON(options))
         let reported = reportedCommit(options)
-        let publishedRuns = options.pagesBranch.map(pagesBranchRuns) ?? []
+        let pagesBranch = options.pagesRef.map { $0.branchName ?? $0.fullRef }
+        let publishedRuns = pagesBranch.map(pagesBranchRuns) ?? []
         let site = try CoverageSite(
             export: export,
             sourceRoots: options.sourceRoots.map {
@@ -166,7 +167,7 @@ func runReport(options: ReportOptions) {
             title: options.title, tests: testRun(options), commit: reported.commit,
             subject: reported.subject, date: Date(),
             baseline: baseline(options, publishedRuns: publishedRuns),
-            historyPath: options.pagesBranch == nil ? nil : "../index.html",
+            historyPath: pagesBranch == nil ? nil : "../index.html",
             publishedRuns: publishedRuns, timing: readTestTiming(options.testTimingPath)
         ) { path in
             try String(contentsOfFile: path, encoding: .utf8)
@@ -213,7 +214,7 @@ func pagesBranchRuns(_ branch: String) -> [RunTotals] {
 /// The earlier run to compare with; stops the command when it can't be used, since a
 /// report silently built without its deltas would mislead.
 func baseline(_ options: ReportOptions, publishedRuns: [RunTotals]) throws -> RunTotals? {
-    if options.pagesBranch != nil {
+    if options.pagesRef != nil {
         return RunTotals.baseline(among: publishedRuns)
     }
     guard let path = options.baselinePath else { return nil }

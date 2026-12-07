@@ -5,7 +5,8 @@ public struct ReportOptions: Sendable, Equatable {
                       [--export <llvm-cov export.json> | --package-path <folder>]
                       [--sources <[label=]folder>]... [--summary <summary.md>]
                       [--title <text>] [--commit <sha>] [--subject <text>]
-                      [--baseline <totals.json> | --pages-branch <name>]
+                      [--baseline <totals.json> | --pages-ref <name|ref> | --pages-branch <name|ref> | --published <folder|url>]
+                      [--remote <name>]
                       [--junit <[label=]file|folder>]... [--test-timing <file.json>]
                       | [--tests <n> --failed <n> --skipped <n>]
         """
@@ -30,8 +31,13 @@ public struct ReportOptions: Sendable, Equatable {
     public let subject: String?
     /// A previous run's `totals.json` to compare with; nil compares with nothing.
     public let baselinePath: String?
-    /// The branch whose newest run with coverage is the baseline (D6); nil reads none.
-    public let pagesBranch: String?
+    /// The Git ref whose newest run with coverage is the baseline (D6); nil reads none.
+    public let pagesRef: GitRef?
+    /// A local folder or cloud object-storage source of published runs for the baseline;
+    /// nil reads none.
+    public let publishedSource: PublishDestination?
+    /// The Git remote to read `pagesRef` from; defaults to `"origin"`.
+    public let remote: String
     public let tests: TestCounts?
     /// JUnit files and folders in argument order, with optional labels removed.
     public var junitPaths: [String] { junitInputs.map(\.path) }
@@ -84,9 +90,22 @@ public struct ReportOptions: Sendable, Equatable {
         commit = values["--commit"]
         subject = values["--subject"]
         baselinePath = values["--baseline"]
-        pagesBranch = values["--pages-branch"]
-        guard baselinePath == nil || pagesBranch == nil else {
+        let pagesBranch = values["--pages-branch"]
+        let pagesRefValue = values["--pages-ref"]
+        guard pagesBranch == nil || pagesRefValue == nil else {
+            throw ReportOptionsError.pagesBranchWithPagesRef
+        }
+        pagesRef = try (pagesRefValue ?? pagesBranch).map(GitRef.init)
+        publishedSource = try values["--published"].map(PublishDestination.init(parsing:))
+        if values["--remote"] != nil, pagesRef == nil {
+            throw ReportOptionsError.remoteWithoutPagesRef
+        }
+        remote = values["--remote"] ?? Self.defaultRemote
+        guard baselinePath == nil || pagesRef == nil else {
             throw ReportOptionsError.baselineWithPagesBranch
+        }
+        guard publishedSource == nil || (baselinePath == nil && pagesRef == nil) else {
+            throw ReportOptionsError.conflictingBaselineSources
         }
         tests = try Self.testCounts(from: values)
         guard junitPaths.isEmpty || tests == nil else {
@@ -98,11 +117,13 @@ public struct ReportOptions: Sendable, Equatable {
 
     public static let defaultTitle = "Coverage"
     public static let defaultSourcesRoot = "Sources"
+    public static let defaultRemote = "origin"
 
     private static let options: Set = [
         "--test-timing",
         "--export", "--package-path", "--sources", "--output", "--summary", "--title", "--commit",
         "--subject", "--tests", "--failed", "--junit", "--skipped", "--baseline", "--pages-branch",
+        "--pages-ref", "--published", "--remote",
     ]
 
     private static func defaultSourcesRoot(forPackagePath packagePath: String?) -> String {
@@ -145,6 +166,15 @@ public enum ReportOptionsError: Error, Equatable {
     case junitWithTestCounts
     /// Two baselines were named; the command won't guess which one is meant.
     case baselineWithPagesBranch
+    /// `--pages-branch` and `--pages-ref` are aliases and cannot both be passed.
+    case pagesBranchWithPagesRef
+    /// More than one baseline source was given (`--baseline`, `--pages-branch`/`--pages-ref`,
+    /// or `--published`).
+    case conflictingBaselineSources
+    /// `--remote` only applies when `--pages-branch` or `--pages-ref` is set.
+    case remoteWithoutPagesRef
+    /// `covane publish` requires `--pages-ref`/`--pages-branch`, `--output`, or both.
+    case missingPublishTarget
     /// `--export` supplies a finished export; `--package-path` asks Covane to make one.
     case exportWithPackagePath
     case notAnOutcome(option: String, value: String)
@@ -168,6 +198,11 @@ extension ReportOptionsError: CustomStringConvertible {
         case .partialTestCounts: "--tests, --failed and --skipped go together."
         case .junitWithTestCounts: "--junit replaces --tests, --failed and --skipped."
         case .baselineWithPagesBranch: "--baseline and --pages-branch both name a baseline."
+        case .pagesBranchWithPagesRef: "--pages-branch and --pages-ref cannot be used together."
+        case .conflictingBaselineSources:
+            "Only one of --baseline, --pages-branch, --pages-ref, or --published can be used."
+        case .remoteWithoutPagesRef: "--remote requires --pages-branch or --pages-ref."
+        case .missingPublishTarget: "--pages-ref, --pages-branch, or --output is required."
         case .exportWithPackagePath: "--export and --package-path cannot be used together."
         case .notAnOutcome(let option, let value):
             "\(option) takes success, failure, skipped or cancelled, not \"\(value)\"."
