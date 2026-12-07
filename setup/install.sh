@@ -12,7 +12,7 @@
 #   GH_TOKEN            with `gh` installed, downloads through `gh release download`
 set -euo pipefail
 
-repository="edudar/covane"
+repository="edudar-dev/covane"
 version_pattern='^[0-9]+\.[0-9]+\.[0-9]+$'
 
 fail() {
@@ -57,7 +57,7 @@ esac
 requested=${COVANE_VERSION:-${COVANE_ACTION_REF:-}}
 version=${requested#v}
 if ! [[ "$version" =~ $version_pattern ]]; then
-    fail "\"$requested\" is not a version like 0.4.0. Use the Action by a release tag (edudar/covane/setup@v0.4.0) or pass the \`version\` input."
+    fail "\"$requested\" is not a version like 0.4.0. Use the Action by a release tag (edudar-dev/covane/setup@v0.4.0) or pass the \`version\` input."
 fi
 
 install_dir=${COVANE_INSTALL_DIR:-${RUNNER_TEMP:-}}

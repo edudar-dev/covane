@@ -144,7 +144,7 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
-      - uses: edudar/covane/setup@v0.6.1
+      - uses: edudar-dev/covane/setup@v0.6.1
       - name: Tests
         run: |
           mkdir -p build/results
@@ -167,7 +167,7 @@ jobs:
       group: gh-pages
     steps:
       - uses: actions/checkout@v7
-      - uses: edudar/covane/setup@v0.6.1
+      - uses: edudar-dev/covane/setup@v0.6.1
       - uses: actions/download-artifact@v8
         with:
           name: site

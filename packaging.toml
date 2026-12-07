@@ -2,9 +2,9 @@ schema = 1
 
 [package]
 name = "covane"
-repo = "edudar/covane"
+repo = "edudar-dev/covane"
 description = "Static HTML coverage reports from llvm-cov exports"
-homepage = "https://github.com/edudar/covane"
+homepage = "https://github.com/edudar-dev/covane"
 license = "Apache-2.0"
 binary = "covane"
 docs = ["LICENSE", "README.md"]

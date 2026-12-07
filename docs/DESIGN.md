@@ -405,7 +405,7 @@ look below.
 - The report and `covane publish` both take the commit and subject from the checkout
   (D7). On a pull request they are the merge commit's.
 
-- Repositories install Covane with `uses: edudar/covane/setup@vX.Y.Z`, a composite Action
+- Repositories install Covane with `uses: edudar-dev/covane/setup@vX.Y.Z`, a composite Action
   (`setup/action.yml`, logic in `setup/install.sh`) that installs the release whose
   version is the Action's own tag (`github.action_ref`), so pinning the Action pins the
   binary and a release's report options always match its Action. It downloads the
