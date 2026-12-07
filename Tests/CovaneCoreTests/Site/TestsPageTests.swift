@@ -337,7 +337,7 @@ extension Site {
                 ))
         }
 
-        @Test func standaloneSuitesRenderDirectlyWithoutAPackageWrapperInFirstSeenOrder() throws {
+        @Test func standaloneSuitesRenderDirectlyWithoutAPackageWrapperAfterPackages() throws {
             let html = page([
                 testCase("smoke", "boots()"),
                 testCase("WorkspaceKitTests.MainWindowTests", "opens()"),
@@ -355,7 +355,7 @@ extension Site {
                         #"<details class="package"><summary>WorkspaceKitTests <span class="count">1</span></summary>"#
                 )
             )
-            #expect(smokeRange.upperBound < packageRange.lowerBound)
+            #expect(packageRange.upperBound < smokeRange.lowerBound)
             #expect(html.components(separatedBy: #"<details class="package""#).count == 2)
         }
 
@@ -417,9 +417,10 @@ extension Site {
                 ))
 
             #expect(top.upperBound <= coverage.lowerBound)
-            #expect(coverage.upperBound <= line.lowerBound)
-            #expect(line.upperBound < branch.lowerBound)
-            #expect(branch.upperBound < site.lowerBound)
+            #expect(coverage.upperBound <= branch.lowerBound)
+            #expect(branch.upperBound < line.lowerBound)
+            #expect(top.upperBound <= site.lowerBound)
+            #expect(coverage.upperBound < site.lowerBound)
             #expect(!html.contains("<summary>Coverage.LineCoverageTests"))
             #expect(html.components(separatedBy: "<!doctype html>").count == 2)
         }
@@ -503,6 +504,70 @@ extension Site {
                 ))
             #expect(top.upperBound <= topCase.lowerBound)
             #expect(topCase.upperBound < nested.lowerBound)
+        }
+
+        @Test func packagesSortBeforeSuitesAndAlphabeticallyAtEveryLevel() throws {
+            let html = page([
+                testCase("ZebraSuite", "z()"),
+                testCase("CovaneCoreTests.TimeOptionsTests", "t()"),
+                testCase("CovaneCoreTests.Site.TemplateRendererTests", "r()"),
+                testCase("CovaneCoreTests.Site.CoverageSiteTests", "c()"),
+                testCase("CovaneCoreTests.AlphaSuite", "a()"),
+                testCase("agburn.cli", "cli()"),
+                testCase("appleSuite", "app()"),
+            ]).withCompactHTMLLayout
+
+            let agburn = try #require(
+                html.range(of: #"<details class="package"><summary>agburn"#))
+            let covane = try #require(
+                html.range(of: #"<details class="package"><summary>CovaneCoreTests"#))
+            let site = try #require(
+                html.range(of: #"<details class="package"><summary>Site"#))
+            let coverageSite = try #require(
+                html.range(of: #"<details class="suite"><summary>CoverageSiteTests"#))
+            let templateRenderer = try #require(
+                html.range(of: #"<details class="suite"><summary>TemplateRendererTests"#))
+            let alpha = try #require(
+                html.range(of: #"<details class="suite"><summary>AlphaSuite"#))
+            let timeOptions = try #require(
+                html.range(of: #"<details class="suite"><summary>TimeOptionsTests"#))
+            let apple = try #require(
+                html.range(of: #"<details class="suite"><summary>appleSuite"#))
+            let zebra = try #require(
+                html.range(of: #"<details class="suite"><summary>ZebraSuite"#))
+
+            // Top level: packages (agburn, CovaneCoreTests) before suites (appleSuite, ZebraSuite).
+            #expect(agburn.upperBound < covane.lowerBound)
+            #expect(covane.upperBound < apple.lowerBound)
+            #expect(apple.upperBound < zebra.lowerBound)
+            // Inside CovaneCoreTests: package (Site) before suites (AlphaSuite, TimeOptionsTests).
+            #expect(site.upperBound < alpha.lowerBound)
+            #expect(alpha.upperBound < timeOptions.lowerBound)
+            // Inside Site: suites sorted alphabetically.
+            #expect(coverageSite.upperBound < templateRenderer.lowerBound)
+        }
+
+        @Test func casesWithinASuiteSortAlphabetically() throws {
+            let html = page([
+                testCase("TemplateRendererTests", "throwsOnInvalidSyntax()"),
+                testCase("TemplateRendererTests", "IgnoresComments()"),
+                testCase("TemplateRendererTests", "embeddedTemplatesParse()"),
+                testCase("TemplateRendererTests", "BooleanSection()"),
+                testCase("TemplateRendererTests", "alpha()"),
+            ]).withCompactHTMLLayout
+
+            let alpha = try #require(html.range(of: #"<li class="passed">alpha() "#))
+            let boolean = try #require(html.range(of: #"<li class="passed">BooleanSection() "#))
+            let embedded = try #require(
+                html.range(of: #"<li class="passed">embeddedTemplatesParse() "#))
+            let ignores = try #require(html.range(of: #"<li class="passed">IgnoresComments() "#))
+            let throwsTest = try #require(
+                html.range(of: #"<li class="passed">throwsOnInvalidSyntax() "#))
+
+            #expect(alpha.upperBound < boolean.lowerBound)
+            #expect(boolean.upperBound < embedded.lowerBound)
+            #expect(embedded.upperBound < ignores.lowerBound)
+            #expect(ignores.upperBound < throwsTest.lowerBound)
         }
 
         #if canImport(JavaScriptCore)
