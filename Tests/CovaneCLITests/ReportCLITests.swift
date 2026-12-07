@@ -5,27 +5,139 @@ import Testing
 @testable import CovaneCLI
 
 @Suite struct ReportCLITests {
-    @Test(arguments: [
-        "s3://my-bucket/covane",
-        "gs://my-bucket/covane",
-        "https://account.blob.core.windows.net/container/covane",
-    ])
-    func reportRejectsUnsupportedCloudPublishedSources(source: String) throws {
+    @Test func reportUsesCloudPublishedSourceWithStubCLIForBaselineSparklineAndHistoryTab()
+        throws
+    {
         let tempRoot = FileManager.default.temporaryDirectory
-            .appendingPathComponent("covane-report-cli-test-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)
+            .appendingPathComponent("covane-report-cloud-pub-\(UUID().uuidString)")
+        let binDir = tempRoot.appendingPathComponent("bin")
+        let sourcesDir = tempRoot.appendingPathComponent("Sources/Demo")
+        try FileManager.default.createDirectory(at: binDir, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: sourcesDir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+        let sourceFile = sourcesDir.appendingPathComponent("Sample.swift")
+        try Data("func demo() {\n    _ = 1\n}\n".utf8).write(to: sourceFile)
+
+        let remoteDir = tempRoot.appendingPathComponent("remote-runs")
+        let olderRun = RunTotals(
+            commit: "1111111", date: Date(timeIntervalSince1970: 1_796_000_000), tests: nil,
+            files: [
+                FileTotals(
+                    relativePath: "Demo/Sample.swift", lines: LineSummary(count: 4, covered: 1))
+            ])
+        let newerRun = RunTotals(
+            commit: "2222222", date: Date(timeIntervalSince1970: 1_796_086_400), tests: nil,
+            files: [
+                FileTotals(
+                    relativePath: "Demo/Sample.swift", lines: LineSummary(count: 4, covered: 2))
+            ])
+        for (sha, totals) in [("1111111", olderRun), ("2222222", newerRun)] {
+            let runDir = remoteDir.appendingPathComponent(sha)
+            try FileManager.default.createDirectory(at: runDir, withIntermediateDirectories: true)
+            try totals.json().write(to: runDir.appendingPathComponent(RunTotals.fileName))
+        }
+
+        // Stub `aws`: `s3 ls` exits 0; `s3 sync ... <localDir>` copies remote-runs into <localDir>.
+        try writeStubExecutable(
+            named: "aws",
+            in: binDir,
+            posix: """
+                if [ "$1" = "s3" ] && [ "$2" = "ls" ]; then exit 0; fi
+                if [ "$1" = "s3" ] && [ "$2" = "sync" ]; then
+                  cp -R "\(remoteDir.path)/." "$4/"
+                  exit 0
+                fi
+                echo "unexpected aws args: $*" >&2
+                exit 1
+                """,
+            windows: """
+                if "%1"=="s3" if "%2"=="ls" exit /b 0
+                if "%1"=="s3" if "%2"=="sync" (
+                  xcopy /E /I /Y "\(remoteDir.path)\\*" "%~4\\" >nul
+                  exit /b 0
+                )
+                echo unexpected aws args 1>&2
+                exit /b 1
+                """
+        )
+
+        let exportURL = tempRoot.appendingPathComponent("export.json")
+        try Data(minimalExportJSON(filePath: sourceFile.path).utf8).write(to: exportURL)
+        let siteDir = tempRoot.appendingPathComponent("site")
 
         let result = try runCovane(
             [
-                "--export", tempRoot.appendingPathComponent("export.json").path,
-                "--output", tempRoot.appendingPathComponent("site").path,
-                "--published", source,
+                "--export", exportURL.path,
+                "--sources", tempRoot.appendingPathComponent("Sources").path,
+                "--output", siteDir.path,
+                "--published", "s3://my-bucket/covane",
+                "--commit", "3333333",
+                "--subject", "Cloud baseline",
             ],
-            in: tempRoot
+            in: tempRoot,
+            environment: environmentWithPrependedPath(binDir)
         )
-        #expect(result.status == 1)
-        #expect(result.stderr.contains("not yet supported"))
+        #expect(result.status == 0)
+        let indexHTML = try String(
+            contentsOf: siteDir.appendingPathComponent("index.html"), encoding: .utf8)
+        #expect(indexHTML.contains(">Change<"))
+        #expect(indexHTML.contains("<polyline"))
+        #expect(indexHTML.contains("href=\"../index.html\""))
+        #expect(!indexHTML.contains("Published baseline could not be loaded."))
+    }
+
+    @Test func reportRedactsStderrAndShowsSafeNoticeOnCloudPublishedError() throws {
+        let tempRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("covane-report-cloud-err-\(UUID().uuidString)")
+        let binDir = tempRoot.appendingPathComponent("bin")
+        let sourcesDir = tempRoot.appendingPathComponent("Sources/Demo")
+        try FileManager.default.createDirectory(at: binDir, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: sourcesDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+        let sourceFile = sourcesDir.appendingPathComponent("Sample.swift")
+        try Data("func demo() {\n    _ = 1\n}\n".utf8).write(to: sourceFile)
+
+        try writeStubExecutable(
+            named: "gcloud",
+            in: binDir,
+            posix: """
+                echo "403 Forbidden https://user:secretpass@storage.googleapis.com?token=tok123" >&2
+                exit 1
+                """,
+            windows: """
+                echo 403 Forbidden https://user:secretpass@storage.googleapis.com?token=tok123 1>&2
+                exit /b 1
+                """
+        )
+
+        let exportURL = tempRoot.appendingPathComponent("export.json")
+        try Data(minimalExportJSON(filePath: sourceFile.path).utf8).write(to: exportURL)
+        let siteDir = tempRoot.appendingPathComponent("site")
+
+        let result = try runCovane(
+            [
+                "--export", exportURL.path,
+                "--sources", tempRoot.appendingPathComponent("Sources").path,
+                "--output", siteDir.path,
+                "--published", "gs://my-bucket/covane",
+                "--commit", "1111111",
+                "--subject", "Test",
+            ],
+            in: tempRoot,
+            environment: environmentWithPrependedPath(binDir)
+        )
+        #expect(result.status == 0)
+        #expect(result.stderr.contains("covane: note:"))
+        #expect(!result.stderr.contains("secretpass"))
+        #expect(!result.stderr.contains("tok123"))
+        #expect(result.stderr.contains("***"))
+        let indexHTML = try String(
+            contentsOf: siteDir.appendingPathComponent("index.html"), encoding: .utf8)
+        #expect(indexHTML.contains("Published baseline could not be loaded."))
+        #expect(!indexHTML.contains("secretpass"))
+        #expect(!indexHTML.contains("tok123"))
     }
 
     @Test func reportUsesLocalPublishedFolderForBaselineSparklineAndHistoryTab() throws {
@@ -193,13 +305,18 @@ import Testing
     }
 
     private func runCovane(
-        _ arguments: [String], in directory: URL
+        _ arguments: [String],
+        in directory: URL,
+        environment: [String: String]? = nil
     ) throws -> (status: Int32, stdout: String, stderr: String) {
         let executable = try #require(findCovaneExecutable())
         let process = Process()
         process.executableURL = executable
         process.currentDirectoryURL = directory
         process.arguments = arguments
+        if let environment {
+            process.environment = environment
+        }
         let output = Pipe()
         let errors = Pipe()
         process.standardOutput = output
