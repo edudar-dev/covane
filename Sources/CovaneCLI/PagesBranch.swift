@@ -1,9 +1,9 @@
 import CovaneCore
 import Foundation
 
-/// The runs published on a branch of the repository the command runs in (DESIGN.md D6,
-/// D9), read with `git` from the branch's `origin` copy. Anything that stops a run from
-/// being read is reported on stderr as a note and the run is left out.
+/// The runs published on a Git ref of the repository the command runs in (DESIGN.md D6,
+/// D9), read with `git` from the configured remote. Anything that stops a run from being
+/// read is reported on stderr as a note and the run is left out.
 struct PagesBranch {
     private static let runsFolder = PublishedLayout.runsFolder
 
@@ -67,10 +67,5 @@ struct PagesBranch {
             note("\(refLabel) has no run with coverage, so no baseline")
         }
         return (runs, nil)
-    }
-
-    /// The runs that could be read; empty when the branch can't be fetched.
-    func runs() -> [RunTotals] {
-        loadRuns().runs
     }
 }

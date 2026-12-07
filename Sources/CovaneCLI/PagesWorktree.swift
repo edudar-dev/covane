@@ -25,7 +25,7 @@ struct PagesWorktree {
         let hasRef =
             try !repository.run(["ls-remote", remote, ref.fullRef])
             .isEmpty
-        let worktree = Git(directory: directory)
+        let worktree = Git(directory: directory, environment: repository.environment)
         if hasRef {
             try repository.run(["fetch", "--quiet", remote, ref.fullRef])
             try repository.run([
@@ -69,10 +69,17 @@ struct PagesWorktree {
         let gitConfigEmail = try? repository.run(["config", "user.email"])
         let author = CommitAuthor.resolve(
             environment: environment, gitConfigName: gitConfigName, gitConfigEmail: gitConfigEmail)
-        try worktree.run([
-            "-c", "user.name=\(author.name)", "-c", "user.email=\(author.email)",
-            "-c", "commit.gpgsign=false", "commit", "--quiet", "--no-verify", "-m", message,
-        ])
+        try worktree.run(
+            [
+                "-c", "user.name=\(author.name)", "-c", "user.email=\(author.email)",
+                "-c", "commit.gpgsign=false", "commit", "--quiet", "--no-verify", "-m", message,
+            ],
+            environment: [
+                "GIT_AUTHOR_NAME": author.name,
+                "GIT_AUTHOR_EMAIL": author.email,
+                "GIT_COMMITTER_NAME": author.name,
+                "GIT_COMMITTER_EMAIL": author.email,
+            ])
         return true
     }
 

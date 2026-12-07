@@ -3,7 +3,7 @@ import Foundation
 /// Runs `git` in one folder: the current one, or the folder given.
 struct Git {
     private let directory: URL?
-    private let environment: [String: String]?
+    let environment: [String: String]?
 
     init(directory: URL? = nil, environment: [String: String]? = nil) {
         self.directory = directory
@@ -13,11 +13,19 @@ struct Git {
     /// Runs `git` and returns its standard output.
     /// - Throws: `GitError` with git's own message when it can't start or exits non-zero.
     @discardableResult
-    func run(_ arguments: [String]) throws -> String {
+    func run(
+        _ arguments: [String], environment extraEnvironment: [String: String] = [:]
+    ) throws -> String {
         let process = Process()
         configureProcess(process, command: ["git"] + arguments)
         process.currentDirectoryURL = directory
-        if let environment {
+        if !extraEnvironment.isEmpty {
+            var merged = self.environment ?? ProcessInfo.processInfo.environment
+            for (key, value) in extraEnvironment {
+                merged[key] = value
+            }
+            process.environment = merged
+        } else if let environment {
             process.environment = environment
         }
         let output = Pipe()

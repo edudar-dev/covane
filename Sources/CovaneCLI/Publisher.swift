@@ -31,9 +31,26 @@ struct Publisher {
     }
 
     private static func normalizedFolderPrefix(_ path: String, relativeTo base: URL?) -> String {
-        let baseURL = base ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-        let resolved = URL(fileURLWithPath: path, relativeTo: baseURL)
-            .standardizedFileURL.resolvingSymlinksInPath().standardizedFileURL.path
+        let baseURL =
+            base
+            ?? URL(
+                fileURLWithPath: FileManager.default.currentDirectoryPath, isDirectory: true)
+        var current = URL(fileURLWithPath: path, relativeTo: baseURL).standardizedFileURL
+        var trailingComponents: [String] = []
+        let fm = FileManager.default
+        while !fm.fileExists(atPath: current.path) {
+            let parent = current.deletingLastPathComponent()
+            if parent.path == current.path {
+                break
+            }
+            trailingComponents.append(current.lastPathComponent)
+            current = parent
+        }
+        var resolvedURL = current.resolvingSymlinksInPath().standardizedFileURL
+        for component in trailingComponents.reversed() {
+            resolvedURL.appendPathComponent(component)
+        }
+        let resolved = resolvedURL.standardizedFileURL.path
         var slashed = resolved.replacingOccurrences(of: "\\", with: "/")
         let chars = Array(slashed)
         if chars.count >= 3, chars[0].isASCII, chars[0].isLetter, chars[1] == ":", chars[2] == "/" {
@@ -169,8 +186,15 @@ struct Publisher {
         let retainedEarlier = Array(
             earlierRuns.sorted { $0.totals.date > $1.totals.date }
                 .prefix(options.runsToKeep - 1))
-        try? FileManager.default.removeItem(at: runURL)
-        try writeRun(to: runURL, commit: runFolder, subject: subject, earlierRuns: retainedEarlier)
+        let fm = FileManager.default
+        let stagingURL = runsFolder.appendingPathComponent(".staging-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: stagingURL) }
+        try writeRun(
+            to: stagingURL, commit: runFolder, subject: subject, earlierRuns: retainedEarlier)
+        if fm.fileExists(atPath: runURL.path) {
+            try fm.removeItem(at: runURL)
+        }
+        try fm.moveItem(at: stagingURL, to: runURL)
 
         let runs = try readRuns(in: runsFolder)
         let pruned = PublishedLayout.foldersToPrune(
@@ -213,7 +237,7 @@ struct Publisher {
             note("publishing an unavailable page: \(reason)")
             return
         }
-        let site = URL(fileURLWithPath: options.siteFolder)
+        let site = resolvedURL(for: options.siteFolder)
         guard
             FileManager.default.fileExists(
                 atPath: site.appendingPathComponent(RunTotals.fileName).path)

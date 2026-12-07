@@ -293,4 +293,66 @@ import Testing
             FileManager.default.fileExists(
                 atPath: outputURL.appendingPathComponent("tests/1111111/index.html").path))
     }
+
+    @Test func publisherPreservesExistingLocalRunWhenRepublishFails() throws {
+        let tempRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("covane-publisher-preserve-\(UUID().uuidString)")
+        let siteURL = tempRoot.appendingPathComponent("site")
+        let outputURL = tempRoot.appendingPathComponent("published")
+        try FileManager.default.createDirectory(at: siteURL, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+        let totals = RunTotals(
+            commit: "1111111", date: Date(timeIntervalSince1970: 1_796_000_000), tests: nil,
+            files: [])
+        let originalMarker = "original-run-html"
+        try Data("<html>\(originalMarker)</html>".utf8)
+            .write(to: siteURL.appendingPathComponent("index.html"))
+        try totals.json().write(to: siteURL.appendingPathComponent(RunTotals.fileName))
+
+        let initialOptions = try PublishOptions(arguments: [
+            "--site", siteURL.path,
+            "--output", outputURL.path,
+            "--title", "Covane",
+            "--commit", "1111111",
+        ])
+        _ = try Publisher(options: initialOptions, directory: tempRoot).publish()
+
+        // Remove totals.json so a re-publish of the same commit fails in writeRun.
+        try FileManager.default.removeItem(at: siteURL.appendingPathComponent(RunTotals.fileName))
+        #expect(throws: CommandError.self) {
+            try Publisher(options: initialOptions, directory: tempRoot).publish()
+        }
+
+        let preservedHTML = try String(
+            contentsOf: outputURL.appendingPathComponent("tests/1111111/index.html"),
+            encoding: .utf8)
+        #expect(preservedHTML.contains(originalMarker))
+        let runsEntries = try FileManager.default.contentsOfDirectory(
+            atPath: outputURL.appendingPathComponent("tests").path)
+        #expect(!runsEntries.contains { $0.hasPrefix(".staging-") })
+    }
+
+    @Test func publisherRejectsSymlinkedSiteWithNonExistentNestedOutput() throws {
+        let tempRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("covane-publisher-symlink-overlap-\(UUID().uuidString)")
+        let realSiteURL = tempRoot.appendingPathComponent("real-site")
+        let symlinkSiteURL = tempRoot.appendingPathComponent("site-link")
+        try FileManager.default.createDirectory(at: realSiteURL, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(
+            at: symlinkSiteURL, withDestinationURL: realSiteURL)
+        defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+        let nestedNonExistentOutput = realSiteURL.appendingPathComponent("nested/published")
+        let options = try PublishOptions(arguments: [
+            "--site", symlinkSiteURL.path,
+            "--output", nestedNonExistentOutput.path,
+            "--commit", "1111111",
+            "--subject", "Test",
+        ])
+        let error = #expect(throws: CommandError.self) {
+            try Publisher(options: options).publish()
+        }
+        #expect(error?.message.contains("overlap") == true)
+    }
 }

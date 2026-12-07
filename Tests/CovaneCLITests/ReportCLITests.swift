@@ -150,6 +150,48 @@ import Testing
         #expect(!cleanHTML.contains("Published baseline could not be loaded."))
     }
 
+    @Test func localPublishedRunsReturnsNoticeWhenFolderIsMissing() throws {
+        let missingDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("covane-missing-published-\(UUID().uuidString)")
+        let result = localPublishedRuns(in: missingDir.path)
+        #expect(result.runs.isEmpty)
+        #expect(result.notice == "Published baseline could not be loaded.")
+    }
+
+    @Test func localPublishedRunsReturnsNoticeWhenAllRunsAreUnreadable() throws {
+        let tempRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("covane-unreadable-pub-\(UUID().uuidString)")
+        let badRunDir = tempRoot.appendingPathComponent("tests/1111111")
+        try FileManager.default.createDirectory(at: badRunDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+        try Data("not-json".utf8).write(to: badRunDir.appendingPathComponent(RunTotals.fileName))
+
+        let result = localPublishedRuns(in: tempRoot.path)
+        #expect(result.runs.isEmpty)
+        #expect(result.notice == "Published baseline runs could not be read.")
+    }
+
+    @Test func localPublishedRunsSkipsUnreadableRunWithoutNoticeWhenValidRunExists() throws {
+        let tempRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("covane-partial-pub-\(UUID().uuidString)")
+        let goodRunDir = tempRoot.appendingPathComponent("tests/1111111")
+        let badRunDir = tempRoot.appendingPathComponent("tests/2222222")
+        try FileManager.default.createDirectory(at: goodRunDir, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: badRunDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+        let validTotals = RunTotals(
+            commit: "1111111", date: Date(timeIntervalSince1970: 1_796_000_000), tests: nil,
+            files: [])
+        try validTotals.json().write(to: goodRunDir.appendingPathComponent(RunTotals.fileName))
+        try Data("not-json".utf8).write(to: badRunDir.appendingPathComponent(RunTotals.fileName))
+
+        let result = localPublishedRuns(in: tempRoot.path)
+        #expect(result.runs.map(\.commit) == ["1111111"])
+        #expect(result.notice == nil)
+    }
+
     private func runCovane(
         _ arguments: [String], in directory: URL
     ) throws -> (status: Int32, stdout: String, stderr: String) {
