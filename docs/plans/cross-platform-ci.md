@@ -1,6 +1,6 @@
 # Plan: Cross-platform CI, releases, and setup Action (macOS, Linux, Windows)
 
-Status: done (implemented and verified on PR #31). Priority P2.
+Status: done. Priority P2.
 
 ## Context
 
@@ -8,8 +8,10 @@ Covane is not a macOS-only tool, yet CI, release builds, `packaging.toml`, and
 `setup/action.yml` currently only support macOS (`macos-arm64`, `macos-x64`). Several
 parts of `CovaneCore`, `CovaneCLI`, and `CovaneCLITests` also assume macOS or POSIX:
 
-1. `Sources/CovaneCore/Testing/TestResults.swift` imports only `Foundation`; on Linux and
-   Windows, `XMLParser` lives in `FoundationXML`.
+1. `Sources/CovaneCore/Testing/TestResults.swift` used `XMLParser` (`FoundationXML` on
+   Linux and Windows), which required `libxml2` (absent as a static library on Windows).
+   Replaced with a zero-dependency pure-Swift JUnit XML parser so `--static-swift-stdlib`
+   produces standalone Linux and Windows binaries without extra DLLs.
 2. `Sources/CovaneCore/Coverage/SourceRoot.swift` only handles `/` separators and exact
    case, whereas `llvm-cov export` on Windows emits backslash paths and drive letters.
 3. `Sources/CovaneCore/Coverage/SwiftPMExport.swift` and
@@ -30,7 +32,7 @@ parts of `CovaneCore`, `CovaneCLI`, and `CovaneCLITests` also assume macOS or PO
      `linux-x64`, `linux-arm64`, and `windows-x64`.
    - CI runners in `ci.yml`: unified `test-cross-platform` matrix across `xcode-27`
      (`macOS 27`), `ubuntu-24.04` (`Linux x64`), `ubuntu-24.04-arm` (`Linux arm64`), and
-     `windows-2022` (`Windows x64`) on every push and PR, with `publish` on `ubuntu-24.04`.
+     `windows-2022` (`Windows x64`) on every push and PR, with `publish` on `xcode-27`.
    - Linux and Windows jobs use Swift `6.4` via `SwiftyLab/setup-swift@v1`.
 2. **CI verification depth on Linux and Windows:**
    - Each Linux and Windows job runs `swift build --product covane`,
@@ -39,7 +41,7 @@ parts of `CovaneCore`, `CovaneCLI`, and `CovaneCLITests` also assume macOS or PO
 3. **Standalone binary linking:**
    - Linux (`ubuntu-24.04`, `ubuntu-24.04-arm`) and Windows (`windows-2022`) release builds
      build natively with `swift build -c release --static-swift-stdlib --product covane`,
-     bundling any remaining required runtime DLLs in the Windows `.zip` if needed.
+     producing standalone binaries with no extra Swift runtime DLLs on Windows.
 4. **Cross-platform `CovaneCore` and `CovaneCLI` behaviour:**
    - `SourceRoot` normalizes `\` to `/` and matches Windows drive-letter prefixes
      case-insensitively so generated site paths are always POSIX `/` URLs.
@@ -86,7 +88,7 @@ macOS build:
    - Unify `macOS 27`, `Linux x64` (`ubuntu-24.04`), `Linux arm64` (`ubuntu-24.04-arm`),
      and `Windows x64` (`windows-2022`) into `test-cross-platform` with Swift `6.4`,
      running `swift build`, `swift test --enable-code-coverage`, and an end-to-end
-     `covane` smoke run on Covane's own coverage, with `publish` on `ubuntu-24.04`.
+     `covane` smoke run on Covane's own coverage, with `publish` on `xcode-27`.
 5. **Cross-platform release workflow, `packaging.toml`, artifact bundle, and `setup/` Action.**
    - Update `packaging.toml` targets to include `linux-x64`, `linux-arm64`, `windows-x64`.
    - Update `scripts/package-release.sh` (or an assemble step) to package macOS + Linux

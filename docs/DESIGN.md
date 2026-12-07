@@ -367,10 +367,9 @@ look below.
   command records the interval for both the `unit` group and the whole test run in
   `build/results/timing.json` (D10), preserving the test command's exit status.
   If tests never start, missing timing leaves the duration absent.
-- The `publish` job runs on `ubuntu-24.04` with Swift 6.4 and builds `covane` from its own
-  checkout rather than passing the test job's binary on, which would lose the executable
-  bit and tie the jobs together. Its checkout keeps the token, which `covane publish`
-  pushes with.
+- The `publish` job runs on `xcode-27` and builds `covane` from its own checkout rather
+  than passing the test job's binary on, which would lose the executable bit and tie the
+  jobs together. Its checkout keeps the token, which `covane publish` pushes with.
 - Layout of the branch: `tests/<7-character commit>/` per run, `tests/index.html` and
   `tests/report.css` from `covane history` (D7, titled Covane), and a root `index.html`
   that redirects to the newest run with a `<meta http-equiv="refresh">`, no script, and
@@ -500,3 +499,6 @@ look below.
   of the workflow builds the assets as 0.0.0 and publishes nothing.
 
 ## Backlog
+
+- Static Linux musl SDK release build so Linux binaries do not depend on host `libicuuc`
+  / `libstdc++` versions.
