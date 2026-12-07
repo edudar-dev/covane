@@ -11,11 +11,17 @@ struct Publisher {
     let options: PublishOptions
     private let repository: Git
     private let directory: URL?
+    private let cloudStorage: CloudStorage
 
-    init(options: PublishOptions, directory: URL? = nil) {
+    init(
+        options: PublishOptions,
+        directory: URL? = nil,
+        cloudStorage: CloudStorage = CloudStorage()
+    ) {
         self.options = options
         self.directory = directory
         self.repository = Git(directory: directory)
+        self.cloudStorage = cloudStorage
     }
 
     /// Returns `true` when `first` and `second` resolve to the same path or one contains
@@ -62,16 +68,20 @@ struct Publisher {
     ///   it was.
     func publish() throws -> String {
         let localOutputPath: String?
+        let cloudTarget: CloudStorageTarget?
         switch options.outputDestination {
         case .directory(let path):
             if Self.pathsOverlap(options.siteFolder, path, relativeTo: directory) {
                 throw CommandError(message: "publish --site and --output must not overlap")
             }
             localOutputPath = path
+            cloudTarget = nil
         case .s3, .gcs, .azureBlob:
-            throw CommandError(message: "publish --output cloud destination is not yet supported")
+            localOutputPath = nil
+            cloudTarget = try options.outputDestination.map(CloudStorageTarget.init)
         case nil:
             localOutputPath = nil
+            cloudTarget = nil
         }
 
         let commit =
@@ -82,12 +92,16 @@ struct Publisher {
         let subject = resolveSubject()
 
         guard let targetRef = options.pagesRef else {
-            guard let localOutputPath else {
-                throw CommandError(message: "publish requires a Git ref or local --output")
+            if let localOutputPath {
+                let outputURL = resolvedURL(for: localOutputPath)
+                try stage(in: outputURL, runFolder: runFolder, subject: subject)
+                return "Published \(runFolder) to \(localOutputPath)"
             }
-            let outputURL = resolvedURL(for: localOutputPath)
-            try stage(in: outputURL, runFolder: runFolder, subject: subject)
-            return "Published \(runFolder) to \(localOutputPath)"
+            if let cloudTarget {
+                try publishToCloud(cloudTarget, runFolder: runFolder, subject: subject)
+                return "Published \(runFolder) to \(cloudTarget.label)"
+            }
+            throw CommandError(message: "publish requires a Git ref or --output")
         }
 
         let refLabel = targetRef.branchName ?? targetRef.fullRef
@@ -104,6 +118,9 @@ struct Publisher {
             if let localOutputPath {
                 try self.exportWorktree(
                     from: worktree.directory, to: self.resolvedURL(for: localOutputPath))
+            }
+            if let cloudTarget {
+                try self.cloudStorage.mirrorDirectory(from: worktree.directory, to: cloudTarget)
             }
         }
         guard try stageAndCommit() else {
@@ -175,8 +192,47 @@ struct Publisher {
         FileHandle.standardError.write(Data("covane: note: \(redacted)\n".utf8))
     }
 
+    private func publishToCloud(
+        _ target: CloudStorageTarget, runFolder: String, subject: String
+    ) throws {
+        let tempRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("covane-cloud-publish-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+        let runsFolder = tempRoot.appendingPathComponent(PublishedLayout.runsFolder)
+        try FileManager.default.createDirectory(at: runsFolder, withIntermediateDirectories: true)
+        try cloudStorage.fetchTotals(from: target, into: runsFolder)
+
+        let pruned = try stage(in: tempRoot, runFolder: runFolder, subject: subject)
+
+        // Upload the new run first, then update entry pages, and prune old runs last so
+        // visitors never see a broken link or lose history if an upload step fails.
+        try cloudStorage.uploadRunFolder(
+            from: runsFolder.appendingPathComponent(runFolder),
+            commitFolder: runFolder,
+            to: target)
+        try cloudStorage.uploadFile(
+            from: runsFolder.appendingPathComponent(Self.redirectFileName),
+            remoteRelativePath: "\(PublishedLayout.runsFolder)/\(Self.redirectFileName)",
+            to: target)
+        try cloudStorage.uploadFile(
+            from: runsFolder.appendingPathComponent(HistoryPage.stylesheetPath),
+            remoteRelativePath: "\(PublishedLayout.runsFolder)/\(HistoryPage.stylesheetPath)",
+            to: target)
+        try cloudStorage.uploadFile(
+            from: tempRoot.appendingPathComponent(Self.redirectFileName),
+            remoteRelativePath: Self.redirectFileName,
+            to: target)
+
+        for folder in pruned {
+            try cloudStorage.deleteRunFolder(folder, from: target)
+        }
+    }
+
     /// Rewrites the worktree's files for this run; commits nothing.
-    private func stage(in root: URL, runFolder: String, subject: String) throws {
+    @discardableResult
+    private func stage(in root: URL, runFolder: String, subject: String) throws -> [String] {
         let runsFolder = root.appendingPathComponent(PublishedLayout.runsFolder)
         let runURL = runsFolder.appendingPathComponent(runFolder)
         let earlierRuns =
@@ -215,6 +271,7 @@ struct Publisher {
         ).write(
             to: root.appendingPathComponent(Self.redirectFileName))
         try Data().write(to: root.appendingPathComponent(Self.disablesJekyllFileName))
+        return pruned
     }
 
     /// The report folder as built, or the unavailable page when the outcomes say there is
