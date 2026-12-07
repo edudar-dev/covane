@@ -193,13 +193,27 @@ extension Site {
             #expect(!html.contains(#"class="minimap""#))
         }
 
-        @Test func thePageTitleIsThePathThenTheSiteTitle() {
+        @Test func thePageTitleIncludesPathTabAndSiteTitle() {
             let page = SourcePage(
                 relativePath: "Kit/File.swift", siteTitle: "Kit & Tools coverage",
                 hasTestsPage: false,
                 source: "", coverage: [])
 
-            #expect(page.html.contains("<title>Kit/File.swift · Kit &amp; Tools coverage</title>"))
+            #expect(
+                page.html.contains(
+                    "<title>Kit/File.swift · Coverage · Kit &amp; Tools coverage</title>"))
+        }
+
+        @Test func thePageTitleIncludesCommitAndMessageWhenSupplied() {
+            let page = SourcePage(
+                relativePath: "Kit/File.swift", siteTitle: "Kit",
+                hasTestsPage: false,
+                source: "", coverage: [],
+                run: ReportHeader(commit: "abcdef123456", subject: "Fix edge case"))
+
+            #expect(
+                page.html.contains(
+                    "<title>Kit/File.swift · Coverage · abcdef1 · Fix edge case · Kit</title>"))
         }
 
         @Test func theHeaderShowsTheProjectNameAndTabsBackToTheSiteRoot() {

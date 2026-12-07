@@ -25,7 +25,7 @@ extension Site {
         @Test func thePageShowsTheProjectTheCommitAndTheSubject() {
             let html = page()
 
-            #expect(html.contains("<title>Kit</title>"))
+            #expect(html.contains("<title>Coverage · abc1234 · Fix sorting · Kit</title>"))
             #expect(html.contains(#"<h1 class="site-title">Kit</h1>"#))
             #expect(html.contains("abc1234"))
             #expect(html.contains("Fix sorting"))
@@ -34,6 +34,7 @@ extension Site {
         @Test func thePageLeavesOutTheCommitAndSubjectWhenNotGiven() {
             let html = page(commit: nil, subject: nil)
 
+            #expect(html.contains("<title>Coverage · Kit</title>"))
             #expect(!html.contains("abc1234"))
             #expect(!html.contains("Fix sorting"))
         }

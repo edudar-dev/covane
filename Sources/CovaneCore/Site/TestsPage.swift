@@ -35,7 +35,7 @@ public struct TestsPage: Sendable {
         return TemplateRenderer.embedded.renderEmbedded(
             "tests",
             with: [
-                "pageTitle": .string("Tests · \(title)"),
+                "pageTitle": .string(header.pageTitle),
                 "stylesheetHref": .string(SiteStylesheet.fileName),
                 "bodyClass": .string("tests-page"),
                 "header": header.templateValue,

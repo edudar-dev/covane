@@ -50,7 +50,7 @@ public struct HistoryPage: Sendable {
         return TemplateRenderer.embedded.renderEmbedded(
             "history",
             with: [
-                "pageTitle": .string("History · \(title)"),
+                "pageTitle": .string(header.pageTitle),
                 "stylesheetHref": .string(Self.stylesheetPath),
                 "bodyClass": .string("history-page"),
                 "header": header.templateValue,

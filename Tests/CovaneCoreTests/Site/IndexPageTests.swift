@@ -157,14 +157,54 @@ extension Site {
                 (list?.upperBound ?? html.endIndex) <= (firstModule?.lowerBound ?? html.startIndex))
         }
 
-        @Test func theTitleNamesThePageAndItsHeading() {
+        @Test func theTitleNamesTheTabAndTheSite() {
             let html = IndexPage(
                 title: "Kit & Tools coverage", files: sampleFiles, tests: nil, commit: nil
             )
             .html.withCompactHTMLLayout
 
-            #expect(html.contains("<title>Kit &amp; Tools coverage</title>"))
+            #expect(html.contains("<title>Coverage · Kit &amp; Tools coverage</title>"))
             #expect(html.contains("Kit &amp; Tools coverage</h1>"))
+        }
+
+        @Test func theTitleIncludesShortCommitAndMessageWhenSupplied() {
+            let html = IndexPage(
+                title: "Kit", files: sampleFiles, tests: nil,
+                commit: "abcdef1234567890", subject: "Fix sorting & filtering"
+            )
+            .html.withCompactHTMLLayout
+
+            #expect(
+                html.contains(
+                    "<title>Coverage · abcdef1 · Fix sorting &amp; filtering · Kit</title>"))
+        }
+
+        @Test func theTitleTruncatesLongCommitMessagesReasonably() {
+            let longSubject =
+                "Refactor coverage aggregation pipeline to handle nested targets cleanly"
+            let html = IndexPage(
+                title: "Kit", files: sampleFiles, tests: nil,
+                commit: "abcdef1234567890", subject: longSubject
+            )
+            .html.withCompactHTMLLayout
+
+            #expect(
+                html.contains(
+                    "<title>Coverage · abcdef1 · Refactor coverage aggregation pipeline to handle… · Kit</title>"
+                ))
+        }
+
+        @Test func theTitleKeepsCommitMessagesAtTheLengthLimit() {
+            let exactLimitSubject = String(repeating: "a", count: SiteHeader.maxTitleSubjectLength)
+            let html = IndexPage(
+                title: "Kit", files: sampleFiles, tests: nil,
+                commit: "abcdef1", subject: exactLimitSubject
+            )
+            .html.withCompactHTMLLayout
+
+            #expect(
+                html.contains(
+                    "<title>Coverage · abcdef1 · \(exactLimitSubject) · Kit</title>"))
         }
 
         @Test func theHeaderShowsTheCoverageTabSelected() {

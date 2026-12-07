@@ -66,7 +66,7 @@ public struct SourcePage: Sendable {
             title: siteTitle, currentTab: .coverage, hasTestsPage: hasTestsPage, rootPath: root,
             run: run)
         var context: [String: TemplateValue] = [
-            "pageTitle": .string("\(relativePath) · \(siteTitle)"),
+            "pageTitle": .string(header.pageTitle(for: relativePath)),
             "stylesheetHref": .string("\(root)\(SiteStylesheet.fileName)"),
             "bodyClass": .string("source-page"),
             "header": header.templateValue,
