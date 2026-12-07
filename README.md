@@ -18,23 +18,26 @@ Covane's own report is published on every push to `main`:
 - **Coverage page.** Line and region coverage are fully supported across all languages.
   They sit side by side, each with baseline changes and a trend line, above missed line
   and region counts and the files.
-- **File table.** One row per module (the first folder under the sources folder), folding
-  out its files. Under one row of headings, **Lines** and **Regions** each open their
-  coverage, missed and change columns. The Overall bar averages the row's coverage
-  percentages (with lines alone it is line coverage). Sorting by **File** keeps folders
-  before files at each level, sorting each group by name in either direction. A filter
-  finds files by path, and a **Compact** checkbox gives each metric one column, which is
-  also the phone layout.
+- **File table.** A collapsible tree starting at each module (the first folder under the
+  sources folder), folding out nested subfolders and files with `+` / `-` toggles (top-level
+  files render as plain rows). Under one row of headings, **Lines** and **Regions** each
+  open their coverage, missed and change columns. The Overall bar averages the row's
+  coverage percentages (with lines alone it is line coverage). Sorting by **File** keeps
+  folders before files at each level, sorting each group by name in either direction. A
+  filter finds files by path, and a **Compact** checkbox gives each metric one column, which
+  is also the phone layout.
 - **Branches and Conditions** (MC/DC) have partial support: columns and cards show
   covered of total with a percentage when the export has that data. Phones leave the
   columns out.
 - **Source pages.** Line and region totals with missed counts, a gutter stripe per code
   line (covered, partly covered, missed), hit counts, never-run regions highlighted, a
   minimap of misses, and `n` / `p` to jump between them.
-- **Tests page** from labelled JUnit XML: cards and filters for each group, search,
-  failures first with their messages, then each group's suites folding out their cases.
+- **Tests page** from labelled JUnit XML: cards (with **Elapsed test time** and baseline
+  changes when measured via `covane time` or `--test-timing`) and filters for each group,
+  search, failures first with their messages, then each group's suites nested by
+  sub-module or suite segment and folding out their cases.
 - **History page** with a coverage chart and per-run changes, including runs without
-  data.
+  data and links to each run's test results.
 - Every page heads with the project and commit and links the others. Standalone reports
   have no History tab, and the Tests tab appears when there is a results page.
 - Light and dark themes, usable at phone width, readable with scripts off.
@@ -113,22 +116,22 @@ curl -fsSL https://covane.edudar.dev/install.sh | sh
 `SHA256SUMS.txt`):
 
 ```bash
-shasum -a 256 -c covane-0.6.1.artifactbundle.zip.sha256
+shasum -a 256 -c covane-0.8.0.artifactbundle.zip.sha256
 ```
 
 ```bash
-unzip covane-0.6.1.artifactbundle.zip
+unzip covane-0.8.0.artifactbundle.zip
 ```
 
 ```bash
-covane-0.6.1.artifactbundle/covane-0.6.1-macos/bin/covane
+covane-0.8.0.artifactbundle/covane-0.8.0-macos/bin/covane
 ```
 
 ## Use in CI
 
 On a macOS, Linux, or Windows runner, three calls put a Swift package's report on the
 `gh-pages` branch (Pages source: that branch). `setup` installs the release with the same
-tag as the Action (`@v0.6.1` installs 0.6.1, checked against its SHA-256; `version:`
+tag as the Action (`@v0.8.0` installs 0.8.0, checked against its SHA-256; `version:`
 overrides it; a branch name like `@main` fails and says so), so pin both together:
 
 ```yaml
@@ -144,7 +147,7 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
-      - uses: edudar-dev/covane/setup@v0.6.1
+      - uses: edudar-dev/covane/setup@v0.8.0
       - name: Tests
         run: |
           mkdir -p build/results
@@ -167,7 +170,7 @@ jobs:
       group: gh-pages
     steps:
       - uses: actions/checkout@v7
-      - uses: edudar-dev/covane/setup@v0.6.1
+      - uses: edudar-dev/covane/setup@v0.8.0
       - uses: actions/download-artifact@v8
         with:
           name: site
