@@ -110,4 +110,34 @@ import Testing
         #expect(resolveWindowsExecutable(#"C:\Tools\covane.exe"#) != nil)
     }
 
+    @Test func processInvocationWrapsBatchWrappersInCmdExeAndEscapesMetacharacters() {
+        let cmdURL = URL(fileURLWithPath: #"C:\Program Files\Google\Cloud SDK\gcloud.CMD"#)
+        let batURL = URL(fileURLWithPath: #"C:\Tools\az.bat"#)
+        let exeURL = URL(fileURLWithPath: #"C:\Tools\aws.exe"#)
+
+        #expect(isWindowsBatchFile(cmdURL))
+        #expect(isWindowsBatchFile(batURL))
+        #expect(!isWindowsBatchFile(exeURL))
+
+        let cmdInvocation = processInvocation(
+            for: cmdURL,
+            arguments: ["storage", "ls", "gs://bucket/a&b", "path with spaces&more"],
+            comspec: #"C:\Windows\System32\cmd.exe"#
+        )
+        #expect(
+            cmdInvocation.executableURL == URL(fileURLWithPath: #"C:\Windows\System32\cmd.exe"#))
+        #expect(
+            cmdInvocation.arguments == [
+                "/d", "/c", "call", cmdURL.path,
+                "storage", "ls", "gs://bucket/a^&b", "path with spaces&more",
+            ])
+
+        let exeInvocation = processInvocation(
+            for: exeURL,
+            arguments: ["s3", "ls", "s3://bucket/a&b"],
+            comspec: #"C:\Windows\System32\cmd.exe"#
+        )
+        #expect(exeInvocation.executableURL == exeURL)
+        #expect(exeInvocation.arguments == ["s3", "ls", "s3://bucket/a&b"])
+    }
 }

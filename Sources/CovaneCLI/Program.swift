@@ -91,11 +91,63 @@ private func environmentValue(named name: String) -> String? {
     return environment.first { $0.key.lowercased() == target }?.value
 }
 
+/// Returns `true` when `url` is a Windows batch wrapper (`.cmd` or `.bat`, case-insensitive).
+func isWindowsBatchFile(_ url: URL) -> Bool {
+    let ext = url.pathExtension.lowercased()
+    return ext == "cmd" || ext == "bat"
+}
+
+/// Escapes `cmd.exe` metacharacters for arguments that `Process` passes unquoted.
+func escapeCmdArgument(_ argument: String) -> String {
+    guard !argument.isEmpty else { return argument }
+    if argument.contains(where: { $0 == " " || $0 == "\t" || $0 == "\"" }) {
+        return argument
+    }
+    var escaped = ""
+    escaped.reserveCapacity(argument.count)
+    for character in argument {
+        switch character {
+        case "&", "|", "<", ">", "(", ")", "^":
+            escaped.append("^")
+            escaped.append(character)
+        default:
+            escaped.append(character)
+        }
+    }
+    return escaped
+}
+
+/// Builds the `(executableURL, arguments)` pair for `Process`, wrapping `.cmd`/`.bat`
+/// executables in `cmd.exe /d /c call ...` so they run reliably on Windows.
+func processInvocation(
+    for resolvedExecutable: URL,
+    arguments: [String],
+    comspec: String? = environmentValue(named: "COMSPEC"),
+    cmdExecutable: URL? = nil
+) -> (executableURL: URL, arguments: [String]) {
+    guard isWindowsBatchFile(resolvedExecutable) else {
+        return (resolvedExecutable, arguments)
+    }
+    let shellURL =
+        cmdExecutable
+        ?? comspec.flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0) }
+        ?? URL(fileURLWithPath: #"C:\Windows\System32\cmd.exe"#)
+    let escapedArgs = arguments.map(escapeCmdArgument)
+    return (shellURL, ["/d", "/c", "call", resolvedExecutable.path] + escapedArgs)
+}
+
 /// Configures `process` with the executable and arguments of `command`.
 func configureProcess(_ process: Process, command: [String]) {
     let executable = command[0]
-    process.executableURL = resolveExecutable(executable) ?? URL(fileURLWithPath: executable)
-    process.arguments = Array(command.dropFirst())
+    let resolved = resolveExecutable(executable) ?? URL(fileURLWithPath: executable)
+    #if os(Windows)
+        let invocation = processInvocation(for: resolved, arguments: Array(command.dropFirst()))
+        process.executableURL = invocation.executableURL
+        process.arguments = invocation.arguments
+    #else
+        process.executableURL = resolved
+        process.arguments = Array(command.dropFirst())
+    #endif
 }
 
 struct ProgramError: Error, CustomStringConvertible {
