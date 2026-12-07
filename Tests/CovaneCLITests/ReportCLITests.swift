@@ -3,11 +3,17 @@ import Testing
 
 @Suite struct ReportCLITests {
     @Test(arguments: [
-        ["--published", "published-site"],
-        ["--pages-ref", "refs/covane/pages"],
-        ["--pages-branch", "gh-pages", "--remote", "upstream"],
+        (["--published", "published-site"], "--published is not yet supported"),
+        (
+            ["--pages-ref", "refs/covane/pages"],
+            "--pages-ref refs/covane/pages is not yet supported"
+        ),
+        (
+            ["--pages-branch", "gh-pages", "--remote", "upstream"],
+            "--remote upstream is not yet supported"
+        ),
     ])
-    func reportRejectsUnsupportedBaselineFlags(extra: [String]) throws {
+    func reportRejectsUnsupportedBaselineFlags(extra: [String], expectedMessage: String) throws {
         let tempRoot = FileManager.default.temporaryDirectory
             .appendingPathComponent("covane-report-cli-test-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)
@@ -30,6 +36,6 @@ import Testing
         let stderr = errors.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
         #expect(process.terminationStatus == 1)
-        #expect(!stderr.isEmpty)
+        #expect(String(decoding: stderr, as: UTF8.self).contains(expectedMessage))
     }
 }
