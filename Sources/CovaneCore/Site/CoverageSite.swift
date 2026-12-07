@@ -25,6 +25,7 @@ public struct CoverageSite: Sendable {
     ///   - historyPath: the History destination relative to the report root, if available.
     ///   - date: when the report was built; recorded in `totals.json`.
     ///   - baseline: an earlier run's totals; the index and the job summary then show each change.
+    ///   - baselineNotice: an optional warning shown when loading the baseline failed.
     ///   - publishedRuns: earlier published runs for the trend; a named baseline is used
     ///     when no published runs are supplied. The current commit replaces its earlier point.
     ///   - readSource: the text of the source file at an absolute path, as it was when
@@ -35,7 +36,8 @@ public struct CoverageSite: Sendable {
     public init(
         export: CoverageExport, sourceRoots: [SourceRoot], title: String, tests: TestRun?,
         commit: String?, subject: String? = nil, date: Date, baseline: RunTotals? = nil,
-        historyPath: String? = nil, publishedRuns: [RunTotals] = [], timing: TestTiming? = nil,
+        baselineNotice: String? = nil, historyPath: String? = nil,
+        publishedRuns: [RunTotals] = [], timing: TestTiming? = nil,
         readSource: (String) throws -> String
     ) throws {
         let results: TestResults? =
@@ -105,7 +107,8 @@ public struct CoverageSite: Sendable {
                 path: IndexPage.sitePath,
                 contents: IndexPage(
                     title: title, files: totals, tests: tests, commit: commit, baseline: baseline,
-                    subject: subject, historyPath: historyPath, trend: trend
+                    baselineNotice: baselineNotice, subject: subject, historyPath: historyPath,
+                    trend: trend
                 ).html)
         )
         files.append(
@@ -126,7 +129,7 @@ public struct CoverageSite: Sendable {
         self.jobSummary =
             JobSummary(
                 files: totals, tests: tests?.counts, commit: commit, baseline: baseline,
-                testGroups: testGroups ?? []
+                baselineNotice: baselineNotice, testGroups: testGroups ?? []
             ).markdown
     }
 

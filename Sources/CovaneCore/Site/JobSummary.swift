@@ -8,14 +8,18 @@ public struct JobSummary: Sendable {
     private let testGroups: [RunTotals.TestGroup]
     private let commit: String?
     private let comparison: BaselineComparison?
+    private let baselineNotice: String?
 
-    /// - Parameter baseline: an earlier run to compare with; with it, the total line and
-    ///   the module table show the change since then.
+    /// - Parameters:
+    ///   - baseline: an earlier run to compare with; with it, the total line and
+    ///     the module table show the change since then.
+    ///   - baselineNotice: an optional one-line note shown when loading the baseline failed.
     public init(
         files: [FileTotals], tests: TestCounts?, commit: String?, baseline: RunTotals? = nil,
-        testGroups: [RunTotals.TestGroup] = []
+        baselineNotice: String? = nil, testGroups: [RunTotals.TestGroup] = []
     ) {
         self.comparison = baseline.map(BaselineComparison.init)
+        self.baselineNotice = baselineNotice
         self.modules = ModuleTotals.grouping(files)
         self.tests = tests
         self.testGroups = testGroups
@@ -25,6 +29,9 @@ public struct JobSummary: Sendable {
     public var markdown: String {
         let total = LineSummary(adding: modules.map(\.lines))
         var lines = [commit.map { "### Coverage at \($0)" } ?? "### Coverage", ""]
+        if let baselineNotice, !baselineNotice.isEmpty {
+            lines += ["Note: \(baselineNotice.replacingOccurrences(of: "\n", with: " "))", ""]
+        }
         if let tests {
             lines.append(
                 "**\(tests.totalText)**: \(groupingDigits(tests.passed)) passed, "

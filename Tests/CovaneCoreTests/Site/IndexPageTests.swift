@@ -578,6 +578,34 @@ extension Site {
             #expect(modulesSection.contains(#"--depth: 3"#))
         }
 
+        @Test func baselineNoticeRendersEscapedBannerAboveCardsAndInJobSummary() {
+            let notice = "Baseline unavailable: <timeout & retry>"
+            let html = IndexPage(
+                title: "Coverage", files: sampleFiles, tests: nil, commit: nil,
+                baselineNotice: notice
+            ).html.withCompactHTMLLayout
+
+            let expectedBanner =
+                #"<p class="baseline-notice" role="status">Baseline unavailable: &lt;timeout &amp; retry&gt;</p>"#
+            let bannerRange = html.range(of: expectedBanner)
+            let cardsRange = html.range(of: #"<section class="cards""#)
+            #expect(bannerRange != nil)
+            #expect(cardsRange != nil)
+            if let bannerRange, let cardsRange {
+                #expect(bannerRange.lowerBound < cardsRange.lowerBound)
+            }
+
+            let withoutNotice = IndexPage(
+                title: "Coverage", files: sampleFiles, tests: nil, commit: nil
+            ).html
+            #expect(!withoutNotice.contains("baseline-notice"))
+
+            let markdown = JobSummary(
+                files: sampleFiles, tests: nil, commit: "abc1234", baselineNotice: notice
+            ).markdown
+            #expect(markdown.contains("Note: Baseline unavailable: <timeout & retry>\n"))
+        }
+
         #if canImport(JavaScriptCore)
             @Test(arguments: [true, false])
             func indexSortFilterKeepsFoldersFirstInEitherNameDirection(ascending: Bool) throws {
