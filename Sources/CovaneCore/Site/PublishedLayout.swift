@@ -11,16 +11,30 @@ public enum PublishedLayout {
     /// How many runs `covane publish` keeps unless told otherwise.
     public static let defaultRunsToKeep = 100
 
-    /// The folder name of a commit's run.
-    /// - Throws: `PublishError.notACommit` unless the text starts with at least
-    ///   `shortCommitLength` hexadecimal digits, so a name can never point outside the
-    ///   runs folder.
+    private static let sha1CommitLength = 40
+    private static let sha256CommitLength = 64
+
+    /// The folder name of a run.
+    ///
+    /// Full-length hexadecimal SHAs (40 or 64 hex digits) are shortened to
+    /// `shortCommitLength` characters; any other safe single path segment
+    /// (`[A-Za-z0-9._-]`, non-empty, not starting with `.`) is kept as-is.
+    /// - Throws: `PublishError.notACommit` when the identifier is empty, starts with `.`,
+    ///   or contains unsafe path characters.
     public static func runFolder(forCommit commit: String) throws -> String {
-        let name = commit.prefix(shortCommitLength)
-        guard name.count == shortCommitLength, name.allSatisfy(\.isHexDigit) else {
+        guard !commit.isEmpty, !commit.hasPrefix("."),
+            commit.allSatisfy({
+                $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "." || $0 == "_" || $0 == "-")
+            })
+        else {
             throw PublishError.notACommit(commit)
         }
-        return String(name)
+        if (commit.count == sha1CommitLength || commit.count == sha256CommitLength),
+            commit.allSatisfy(\.isHexDigit)
+        {
+            return String(commit.prefix(shortCommitLength))
+        }
+        return commit
     }
 
     /// The run folders to remove so that `limit` runs stay: the one just published, whatever
@@ -45,8 +59,8 @@ extension PublishError: CustomStringConvertible {
     public var description: String {
         switch self {
         case .notACommit(let text):
-            "\"\(text)\" is not a commit: it must start with at least "
-                + "\(PublishedLayout.shortCommitLength) hexadecimal digits."
+            "\"\(text)\" is not a valid run ID: it must be non-empty, not start with \".\", "
+                + "and contain only ASCII letters, digits, \".\", \"_\", or \"-\"."
         }
     }
 }

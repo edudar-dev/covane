@@ -10,8 +10,6 @@ extension Site {
         /// 2026-12-01T08:30:00Z
         private let newestDate = Date(timeIntervalSince1970: 1_796_113_800)
 
-        private let fullCommit = "0123456789abcdef0123456789abcdef01234567"
-
         private func run(folder: String, daysAgo: Int) -> HistoryRun {
             HistoryRun(
                 folder: folder,
@@ -20,16 +18,24 @@ extension Site {
                     date: newestDate - Double(daysAgo) * oneDay))
         }
 
-        @Test func runFolderIsTheFirstSevenCharactersOfTheCommit() throws {
-            #expect(try PublishedLayout.runFolder(forCommit: fullCommit) == "0123456")
+        @Test(arguments: [
+            ("0123456789abcdef0123456789abcdef01234567", "0123456"),
+            (
+                "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "0123456"
+            ),
+            ("abc1234", "abc1234"),
+            ("r12345", "r12345"),
+            ("build-42.1_rc", "build-42.1_rc"),
+        ])
+        func runFolderShortensFullHexSHAsAndKeepsSafeRunIDs(
+            commit: String, expected: String
+        ) throws {
+            #expect(try PublishedLayout.runFolder(forCommit: commit) == expected)
         }
 
-        @Test func runFolderKeepsAShortCommitAsGiven() throws {
-            #expect(try PublishedLayout.runFolder(forCommit: "abc1234") == "abc1234")
-        }
-
-        @Test(arguments: ["", "abc12", "../../x", "zzzzzzz"])
-        func runFolderRejectsWhatIsNotACommit(commit: String) {
+        @Test(arguments: ["", ".", "..", ".hidden", "../../x", "a/b", "a b", "v1:0"])
+        func runFolderRejectsUnsafeRunIDs(commit: String) {
             #expect(throws: PublishError.notACommit(commit)) {
                 try PublishedLayout.runFolder(forCommit: commit)
             }
