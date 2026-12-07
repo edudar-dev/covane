@@ -218,4 +218,115 @@ import Testing
         #expect(result.notice == nil)
         #expect(notes.contains { $0.contains("no runs under tests/") })
     }
+
+    @Test(arguments: [
+        (prefix: String?(nil), runFolder: "tests"),
+        (prefix: String?("covane"), runFolder: "covane"),
+    ])
+    func azureFetchTotalsPreservesRunFolderMatchingTestsOrFirstPrefixSegment(
+        prefix: String?, runFolder: String
+    ) throws {
+        let tempRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("covane-az-collide-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+        let totals = RunTotals(
+            commit: runFolder, date: Date(timeIntervalSince1970: 1_796_000_000), tests: nil,
+            files: [])
+        let totalsData = try totals.json()
+
+        var downloadDestination: String?
+        let storage = CloudStorage(
+            runner: { arguments, _ in
+                if arguments.starts(with: ["az", "storage", "container", "exists"]) {
+                    return (Data(#"{"exists": true}"#.utf8), Data())
+                }
+                if arguments.starts(with: ["az", "storage", "blob", "download-batch"]),
+                    let destIndex = arguments.firstIndex(of: "--destination"),
+                    destIndex + 1 < arguments.count
+                {
+                    downloadDestination = arguments[destIndex + 1]
+                    let dest = URL(fileURLWithPath: arguments[destIndex + 1])
+                    let prefixParts = (prefix ?? "").split(separator: "/").map(String.init)
+                    var nested = dest
+                    for part in prefixParts + ["tests", runFolder] {
+                        nested.appendPathComponent(part)
+                    }
+                    try FileManager.default.createDirectory(
+                        at: nested, withIntermediateDirectories: true)
+                    try totalsData.write(to: nested.appendingPathComponent(RunTotals.fileName))
+                    return (Data(), Data())
+                }
+                throw ProgramError(program: "az", message: "unexpected command: \(arguments)")
+            },
+            sleep: { _ in }
+        )
+
+        let target = CloudStorageTarget.azureBlob(
+            account: "acct", container: "cov", prefix: prefix,
+            endpointSuffix: "blob.core.windows.net")
+        try storage.fetchTotals(from: target, into: tempRoot)
+        #expect(
+            FileManager.default.fileExists(
+                atPath: tempRoot.appendingPathComponent("\(runFolder)/totals.json").path))
+        if let downloadDestination {
+            #expect(downloadDestination != tempRoot.path)
+            #expect(!FileManager.default.fileExists(atPath: downloadDestination))
+        }
+    }
+
+    @Test func runFolderFromListedTotalsURLRejectsUnsafeSegmentsAndKeepsValidSegment() {
+        #expect(
+            CloudStorage.runFolder(fromListedTotalsURL: "gs://bucket/tests/1111111/totals.json")
+                == "1111111")
+        let fullSHA = String(repeating: "a", count: 40)
+        #expect(
+            CloudStorage.runFolder(fromListedTotalsURL: "gs://bucket/tests/\(fullSHA)/totals.json")
+                == fullSHA)
+        #expect(
+            CloudStorage.runFolder(fromListedTotalsURL: "gs://bucket/tests/../totals.json") == nil)
+        #expect(
+            CloudStorage.runFolder(fromListedTotalsURL: "gs://bucket/tests/./totals.json") == nil)
+        #expect(
+            CloudStorage.runFolder(fromListedTotalsURL: "gs://bucket/tests/.hidden/totals.json")
+                == nil)
+        #expect(
+            CloudStorage.runFolder(
+                fromListedTotalsURL: #"gs://bucket/tests/..\escape/totals.json"#) == nil)
+    }
+
+    @Test(arguments: [
+        "ERROR: (gcloud.storage.ls) HTTPError 403: Access denied.",
+        "ERROR: (gcloud.storage.ls) HTTPError 404: The specified bucket does not exist.",
+    ])
+    func gcpFetchTotalsFailsOnBucketReachabilityErrorAndDoesNotTreatItAsEmpty(
+        errorMessage: String
+    ) throws {
+        let tempRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("covane-gcs-reach-fail-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+        let storage = CloudStorage(
+            runner: { _, name in
+                throw ProgramError(program: name, message: errorMessage)
+            },
+            sleep: { _ in }
+        )
+        let target = CloudStorageTarget.gcs(bucket: "missing-or-denied", prefix: "covane")
+        #expect(throws: ProgramError.self) {
+            try storage.fetchTotals(from: target, into: tempRoot)
+        }
+
+        var notes: [String] = []
+        let published = cloudPublishedRuns(
+            target: target,
+            cloudStorage: storage,
+            note: { notes.append($0) }
+        )
+        #expect(published.runs.isEmpty)
+        #expect(published.notice != nil)
+        #expect(!notes.contains { $0.contains("no runs under tests/") })
+    }
 }

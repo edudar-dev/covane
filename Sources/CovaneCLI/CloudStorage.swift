@@ -28,13 +28,27 @@ struct CloudStorage {
         try FileManager.default.createDirectory(
             at: localRunsDir, withIntermediateDirectories: true)
 
+        if case .azureBlob(_, _, let prefix, _) = target {
+            let stagingDir = FileManager.default.temporaryDirectory
+                .appendingPathComponent("covane-az-staging-\(UUID().uuidString)")
+            try FileManager.default.createDirectory(
+                at: stagingDir, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: stagingDir) }
+
+            if let batchCommand = CloudStorageCommand.fetchTotalsBatch(
+                from: target, into: stagingDir.path)
+            {
+                _ = try runWithRetry(batchCommand)
+                try normalizeAzureBatchDownload(
+                    from: stagingDir, into: localRunsDir, prefix: prefix)
+            }
+            return
+        }
+
         if let batchCommand = CloudStorageCommand.fetchTotalsBatch(
             from: target, into: localRunsDir.path)
         {
             _ = try runWithRetry(batchCommand)
-            if case .azureBlob(_, _, let prefix, _) = target {
-                try normalizeAzureBatchDownload(into: localRunsDir, prefix: prefix)
-            }
             return
         }
 
@@ -125,13 +139,15 @@ struct CloudStorage {
         preconditionFailure("Retry loop exited unexpectedly")
     }
 
-    private func normalizeAzureBatchDownload(into localRunsDir: URL, prefix: String?) throws {
+    private func normalizeAzureBatchDownload(
+        from stagingDir: URL, into localRunsDir: URL, prefix: String?
+    ) throws {
         let fm = FileManager.default
         let prefixParts = (prefix ?? "")
             .split(separator: "/")
             .map(String.init)
             .filter { !$0.isEmpty }
-        var nestedRunsDir = localRunsDir
+        var nestedRunsDir = stagingDir
         for part in prefixParts + [PublishedLayout.runsFolder] {
             nestedRunsDir.appendPathComponent(part)
         }
@@ -149,8 +165,6 @@ struct CloudStorage {
             }
             try fm.moveItem(at: child, to: destination)
         }
-        let topCleanupComponent = prefixParts.first ?? PublishedLayout.runsFolder
-        try? fm.removeItem(at: localRunsDir.appendingPathComponent(topCleanupComponent))
     }
 
     private static func azureContainerMissing(in output: Data) -> Bool {
@@ -183,13 +197,15 @@ struct CloudStorage {
             || lowered.contains("not found")
     }
 
-    private static func runFolder(fromListedTotalsURL rawURL: String) -> String? {
+    static func runFolder(fromListedTotalsURL rawURL: String) -> String? {
         let parts = rawURL.split(separator: "/").map(String.init)
         guard parts.count >= 3,
             parts[parts.count - 1] == RunTotals.fileName,
             parts[parts.count - 3] == PublishedLayout.runsFolder
         else { return nil }
-        return parts[parts.count - 2]
+        let folder = parts[parts.count - 2]
+        guard (try? PublishedLayout.runFolder(forCommit: folder)) != nil else { return nil }
+        return folder
     }
 }
 
