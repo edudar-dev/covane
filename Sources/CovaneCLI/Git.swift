@@ -3,9 +3,11 @@ import Foundation
 /// Runs `git` in one folder: the current one, or the folder given.
 struct Git {
     private let directory: URL?
+    private let environment: [String: String]?
 
-    init(directory: URL? = nil) {
+    init(directory: URL? = nil, environment: [String: String]? = nil) {
         self.directory = directory
+        self.environment = environment
     }
 
     /// Runs `git` and returns its standard output.
@@ -15,6 +17,9 @@ struct Git {
         let process = Process()
         configureProcess(process, command: ["git"] + arguments)
         process.currentDirectoryURL = directory
+        if let environment {
+            process.environment = environment
+        }
         let output = Pipe()
         let errors = Pipe()
         process.standardOutput = output
