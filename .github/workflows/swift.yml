@@ -1,0 +1,330 @@
+# Turnkey reusable workflow for standard SwiftPM packages (DESIGN.md D9).
+name: Swift CI
+
+on:
+  workflow_call:
+    inputs:
+      runs-on:
+        description: Runner label for the test job.
+        required: false
+        type: string
+        default: "macos-15"
+      swift-version:
+        description: Swift version to install with SwiftyLab/setup-swift.
+        required: false
+        type: string
+        default: ""
+      package-path:
+        description: SwiftPM package folder when not at the repository root.
+        required: false
+        type: string
+        default: ""
+      title:
+        description: Report title. Defaults to the repository name.
+        required: false
+        type: string
+        default: ""
+      test-args:
+        description: Extra arguments appended to `swift test`.
+        required: false
+        type: string
+        default: ""
+      pages-ref:
+        description: Git branch or ref storing published runs.
+        required: false
+        type: string
+        default: "covane-data"
+      publish-on-failure:
+        description: Whether to publish when the test job fails.
+        required: false
+        type: boolean
+        default: true
+      version:
+        description: Covane version to install (defaults to the workflow ref tag).
+        required: false
+        type: string
+        default: ""
+
+jobs:
+  test:
+    name: Test
+    runs-on: ${{ inputs.runs-on }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: SwiftyLab/setup-swift@v1
+        if: ${{ inputs.swift-version != '' }}
+        with:
+          swift-version: ${{ inputs.swift-version }}
+
+      - name: Install Covane
+        shell: bash
+        env:
+          COVANE_VERSION: ${{ inputs.version }}
+          COVANE_WORKFLOW_REF: ${{ job.workflow_ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if command -v covane > /dev/null 2>&1; then exit 0; fi
+          fail() { echo "covane swift: $1" >&2; exit 1; }
+          case "$(uname -s)/$(uname -m)" in
+            Darwin/arm64) target="macos-arm64" ;;
+            Darwin/x86_64) target="macos-x64" ;;
+            Linux/x86_64|Linux/amd64) target="linux-x64" ;;
+            Linux/aarch64|Linux/arm64) target="linux-arm64" ;;
+            *) fail "unsupported platform: $(uname -s)/$(uname -m)." ;;
+          esac
+          requested=${COVANE_VERSION:-}
+          if [[ -z "$requested" && "${COVANE_WORKFLOW_REF:-}" == *@* ]]; then
+            ref=${COVANE_WORKFLOW_REF##*@}
+            requested=${ref#refs/tags/}
+          fi
+          version=${requested#v}
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "\"$requested\" is not a version like 0.9.0. Reference swift.yml by a release tag or pass \`version\`."
+          install_dir=${RUNNER_TEMP:-}; [[ -n "$install_dir" ]] || fail "RUNNER_TEMP is not set."
+          archive="covane-$version-$target.tar.gz"
+          downloads=$(mktemp -d "$install_dir/covane-download.XXXXXX")
+          trap 'rm -rf "$downloads"' EXIT
+          for asset in "$archive" SHA256SUMS.txt; do
+            if [[ -n "${GH_TOKEN:-}" ]] && command -v gh > /dev/null; then
+              gh release download "v$version" --repo edudar-dev/covane --pattern "$asset" --dir "$downloads" || fail "could not download $asset of v$version."
+            else
+              curl -fsSL "https://github.com/edudar-dev/covane/releases/download/v$version/$asset" -o "$downloads/$asset" || fail "could not download $asset of v$version."
+            fi
+          done
+          expected_line=$(tr -d '\r' < "$downloads/SHA256SUMS.txt" | awk -v name="$archive" 'NF >= 2 { f = $2; sub(/^\*/, "", f); sub(/^\.\//, "", f); if (f == name) { print $1 "  " name; exit } }')
+          [[ -n "$expected_line" ]] || fail "SHA256SUMS.txt does not list $archive."
+          printf '%s\n' "$expected_line" > "$downloads/target.sha256"
+          if command -v shasum > /dev/null; then
+            (cd "$downloads" && shasum -a 256 -c target.sha256) || fail "checksum mismatch for $archive."
+          elif command -v sha256sum > /dev/null; then
+            (cd "$downloads" && sha256sum -c target.sha256) || fail "checksum mismatch for $archive."
+          else
+            fail "neither shasum nor sha256sum is available."
+          fi
+          bin_dir="$install_dir/covane-$version-$target"
+          rm -rf "$bin_dir" && mkdir -p "$bin_dir"
+          tar -xzf "$downloads/$archive" -C "$bin_dir"
+          [[ -e "$bin_dir/covane" ]] || fail "$archive does not hold covane."
+          chmod +x "$bin_dir/covane"
+          echo "$bin_dir" >> "$GITHUB_PATH"
+
+      - name: Build tests
+        shell: bash
+        env:
+          COVANE_PACKAGE_PATH: ${{ inputs.package-path }}
+        run: |
+          set -euo pipefail
+          args=(build --build-tests --enable-code-coverage)
+          [[ -z "$COVANE_PACKAGE_PATH" ]] || args+=(--package-path "$COVANE_PACKAGE_PATH")
+          swift "${args[@]}"
+
+      - name: Tests
+        id: tests
+        shell: bash
+        env:
+          COVANE_PACKAGE_PATH: ${{ inputs.package-path }}
+          COVANE_TEST_ARGS: ${{ inputs.test-args }}
+          COVANE_RESULTS_DIR: ${{ runner.temp }}/covane-results
+        run: |
+          set -euo pipefail
+          mkdir -p "$COVANE_RESULTS_DIR"
+          swift_args=(test --skip-build --enable-code-coverage --xunit-output "$COVANE_RESULTS_DIR/tests.xml")
+          [[ -z "$COVANE_PACKAGE_PATH" ]] || swift_args+=(--package-path "$COVANE_PACKAGE_PATH")
+          if [[ -n "$COVANE_TEST_ARGS" ]]; then
+            read -ra extra_args <<< "$COVANE_TEST_ARGS"
+            swift_args+=("${extra_args[@]+"${extra_args[@]}"}")
+          fi
+          covane time --output "$COVANE_RESULTS_DIR/timing.json" --group unit -- swift "${swift_args[@]}"
+
+      - name: Generate report
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          COVANE_BUNDLE_DIR: ${{ runner.temp }}/covane
+          COVANE_RESULTS_DIR: ${{ runner.temp }}/covane-results
+          COVANE_PACKAGE_PATH: ${{ inputs.package-path }}
+          COVANE_TITLE: ${{ inputs.title || github.event.repository.name }}
+          COVANE_PAGES_REF: ${{ inputs.pages-ref }}
+          COVANE_TESTS_OUTCOME: ${{ steps.tests.outcome }}
+        run: |
+          set -euo pipefail
+          bundle_dir="$COVANE_BUNDLE_DIR"
+          results_dir="$COVANE_RESULTS_DIR"
+          rm -rf "$bundle_dir" && mkdir -p "$bundle_dir"
+          title=${COVANE_TITLE:-}
+          if [[ -z "$title" && -n "${GITHUB_REPOSITORY:-}" ]]; then title=${GITHUB_REPOSITORY#*/}; fi
+          covane_args=(--output "$bundle_dir/site")
+          [[ -z "$COVANE_PACKAGE_PATH" ]] || covane_args+=(--package-path "$COVANE_PACKAGE_PATH")
+          [[ -z "$title" ]] || covane_args+=(--title "$title")
+          [[ -z "$COVANE_PAGES_REF" ]] || covane_args+=(--pages-ref "$COVANE_PAGES_REF")
+          [[ -z "${GITHUB_STEP_SUMMARY:-}" ]] || covane_args+=(--summary "$GITHUB_STEP_SUMMARY")
+          junit_json="[]"
+          if [[ -f "$results_dir/tests.xml" ]]; then
+            mkdir -p "$bundle_dir/junit/0"
+            cp "$results_dir/tests.xml" "$bundle_dir/junit/0/tests.xml"
+            covane_args+=(--junit "unit=$results_dir/tests.xml")
+            junit_json='[{"label":"unit","path":"junit/0/tests.xml"}]'
+          fi
+          timing_rel=""
+          if [[ -f "$results_dir/timing.json" ]]; then
+            cp "$results_dir/timing.json" "$bundle_dir/timing.json"
+            covane_args+=(--test-timing "$results_dir/timing.json")
+            timing_rel="timing.json"
+          fi
+          report_outcome="skipped"
+          if [[ "$COVANE_TESTS_OUTCOME" == "success" || "$COVANE_TESTS_OUTCOME" == "failure" ]]; then
+            if covane "${covane_args[@]}"; then report_outcome="success"; else report_outcome="failure"; fi
+          fi
+          jq -n \
+            --arg title "$title" \
+            --arg pagesRef "$COVANE_PAGES_REF" \
+            --arg testsOutcome "$COVANE_TESTS_OUTCOME" \
+            --arg reportOutcome "$report_outcome" \
+            --argjson junit "$junit_json" \
+            --arg timing "$timing_rel" \
+            '{title: (if $title == "" then null else $title end), pagesRef: (if $pagesRef == "" then null else $pagesRef end), published: null, remote: null, testsOutcome: $testsOutcome, reportOutcome: $reportOutcome, junit: $junit, timing: (if $timing == "" then null else $timing end)}' \
+            > "$bundle_dir/meta.json"
+          if [[ "$COVANE_TESTS_OUTCOME" == "success" && "$report_outcome" != "success" ]]; then exit 1; fi
+
+      - name: Upload report artifact
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: covane-report
+          path: ${{ runner.temp }}/covane
+          if-no-files-found: ignore
+
+  publish:
+    name: Publish report
+    needs: test
+    if: ${{ github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (inputs.publish-on-failure && !cancelled() || needs.test.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    concurrency:
+      group: covane-data
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download report bundle
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: covane-report
+          path: ${{ runner.temp }}/covane-report
+
+      - name: Install Covane
+        shell: bash
+        env:
+          COVANE_VERSION: ${{ inputs.version }}
+          COVANE_WORKFLOW_REF: ${{ job.workflow_ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if command -v covane > /dev/null 2>&1; then exit 0; fi
+          fail() { echo "covane swift: $1" >&2; exit 1; }
+          case "$(uname -m)" in
+            x86_64|amd64) target="linux-x64" ;;
+            aarch64|arm64) target="linux-arm64" ;;
+            *) fail "unsupported Linux architecture: $(uname -m)." ;;
+          esac
+          requested=${COVANE_VERSION:-}
+          if [[ -z "$requested" && "${COVANE_WORKFLOW_REF:-}" == *@* ]]; then
+            ref=${COVANE_WORKFLOW_REF##*@}
+            requested=${ref#refs/tags/}
+          fi
+          version=${requested#v}
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "\"$requested\" is not a version like 0.9.0. Reference swift.yml by a release tag or pass \`version\`."
+          install_dir=${RUNNER_TEMP:-}; [[ -n "$install_dir" ]] || fail "RUNNER_TEMP is not set."
+          archive="covane-$version-$target.tar.gz"
+          downloads=$(mktemp -d "$install_dir/covane-download.XXXXXX")
+          trap 'rm -rf "$downloads"' EXIT
+          for asset in "$archive" SHA256SUMS.txt; do
+            if [[ -n "${GH_TOKEN:-}" ]] && command -v gh > /dev/null; then
+              gh release download "v$version" --repo edudar-dev/covane --pattern "$asset" --dir "$downloads" || fail "could not download $asset of v$version."
+            else
+              curl -fsSL "https://github.com/edudar-dev/covane/releases/download/v$version/$asset" -o "$downloads/$asset" || fail "could not download $asset of v$version."
+            fi
+          done
+          expected_line=$(tr -d '\r' < "$downloads/SHA256SUMS.txt" | awk -v name="$archive" 'NF >= 2 { f = $2; sub(/^\*/, "", f); sub(/^\.\//, "", f); if (f == name) { print $1 "  " name; exit } }')
+          [[ -n "$expected_line" ]] || fail "SHA256SUMS.txt does not list $archive."
+          printf '%s\n' "$expected_line" > "$downloads/target.sha256"
+          if command -v sha256sum > /dev/null; then
+            (cd "$downloads" && sha256sum -c target.sha256) || fail "checksum mismatch for $archive."
+          elif command -v shasum > /dev/null; then
+            (cd "$downloads" && shasum -a 256 -c target.sha256) || fail "checksum mismatch for $archive."
+          else
+            fail "neither sha256sum nor shasum is available."
+          fi
+          bin_dir="$install_dir/covane-$version-$target"
+          rm -rf "$bin_dir" && mkdir -p "$bin_dir"
+          tar -xzf "$downloads/$archive" -C "$bin_dir"
+          [[ -e "$bin_dir/covane" ]] || fail "$archive does not hold covane."
+          chmod +x "$bin_dir/covane"
+          echo "$bin_dir" >> "$GITHUB_PATH"
+
+      - name: Publish
+        shell: bash
+        env:
+          COVANE_BUNDLE_DIR: ${{ runner.temp }}/covane-report
+          COVANE_PAGES_DIR: ${{ runner.temp }}/covane-pages
+          COVANE_PAGES_REF: ${{ inputs.pages-ref }}
+          COVANE_TITLE: ${{ inputs.title }}
+        run: |
+          set -euo pipefail
+          bundle_dir="$COVANE_BUNDLE_DIR"
+          meta_file="$bundle_dir/meta.json"
+          meta_title=""; meta_pages_ref=""; tests_outcome="skipped"; report_outcome="skipped"; timing_rel=""
+          if [[ -f "$meta_file" ]]; then
+            meta_title=$(jq -r '.title // ""' "$meta_file")
+            meta_pages_ref=$(jq -r '.pagesRef // ""' "$meta_file")
+            tests_outcome=$(jq -r '.testsOutcome // "skipped"' "$meta_file")
+            report_outcome=$(jq -r '.reportOutcome // "skipped"' "$meta_file")
+            timing_rel=$(jq -r '.timing // ""' "$meta_file")
+          fi
+          effective_title=${COVANE_TITLE:-$meta_title}
+          if [[ -z "$effective_title" && -n "${GITHUB_REPOSITORY:-}" ]]; then effective_title=${GITHUB_REPOSITORY#*/}; fi
+          effective_pages_ref=${COVANE_PAGES_REF:-${meta_pages_ref:-covane-data}}
+          publish_args=(publish --site "$bundle_dir/site" --pages-ref "$effective_pages_ref" --tests-outcome "$tests_outcome" --report-outcome "$report_outcome" --output "$COVANE_PAGES_DIR")
+          [[ -z "$effective_title" ]] || publish_args+=(--title "$effective_title")
+          if [[ -f "$meta_file" ]]; then
+            while IFS= read -r label && IFS= read -r rel_path; do
+              [[ -n "$rel_path" ]] || continue
+              full_path="$bundle_dir/$rel_path"
+              [[ -e "$full_path" ]] || continue
+              if [[ -n "$label" ]]; then publish_args+=(--junit "$label=$full_path"); else publish_args+=(--junit "$full_path"); fi
+            done < <(jq -r '.junit[]? | (.label // ""), .path' "$meta_file")
+          fi
+          if [[ -n "$timing_rel" && -f "$bundle_dir/$timing_rel" ]]; then publish_args+=(--test-timing "$bundle_dir/$timing_rel"); fi
+          covane "${publish_args[@]}"
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/covane-pages
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: publish
+    if: ${{ github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
