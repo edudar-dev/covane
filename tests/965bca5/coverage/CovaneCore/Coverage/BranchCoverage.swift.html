@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CovaneCore/Coverage/BranchCoverage.swift · Covane</title>
+<link rel="stylesheet" href="../../../report.css">
+</head>
+<body class="source-page">
+<header class="page-header">
+<div class="site-heading"><h1 class="site-title">Covane</h1><span class="run">965bca5 · Misc gemini config</span></div>
+<nav class="tabs" aria-label="Report"><a href="../../../index.html" aria-current="page">Coverage</a><a href="../../../tests.html">Tests</a><a href="../../../../index.html">History</a></nav>
+<p class="path">CovaneCore/Coverage/BranchCoverage.swift</p>
+<p class="totals"><span class="percent high">100.0%</span> 52 of 52 lines · 0 missed · 1 partly covered · <span class="percent high">97.5%</span> 39 of 40 regions · 1 missed</p>
+</header>
+<main>
+<table class="source">
+<tbody>
+<tr id="L1" class="plain"><td class="number"><a href="#L1">1</a></td><td class="count"></td><td class="code"><code>import Foundation</code></td></tr>
+<tr id="L2" class="plain"><td class="number"><a href="#L2">2</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L3" class="plain"><td class="number"><a href="#L3">3</a></td><td class="count"></td><td class="code"><code>/// How many branch outcomes or MC/DC conditions a file, module or run has and how many</code></td></tr>
+<tr id="L4" class="plain"><td class="number"><a href="#L4">4</a></td><td class="count"></td><td class="code"><code>/// were covered (DESIGN.md D4).</code></td></tr>
+<tr id="L5" class="plain"><td class="number"><a href="#L5">5</a></td><td class="count"></td><td class="code"><code>public struct CoverageCount: Sendable, Equatable {</code></td></tr>
+<tr id="L6" class="plain"><td class="number"><a href="#L6">6</a></td><td class="count"></td><td class="code"><code>    public let total: Int</code></td></tr>
+<tr id="L7" class="plain"><td class="number"><a href="#L7">7</a></td><td class="count"></td><td class="code"><code>    public let covered: Int</code></td></tr>
+<tr id="L8" class="plain"><td class="number"><a href="#L8">8</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L9" class="covered"><td class="number"><a href="#L9">9</a></td><td class="count">285</td><td class="code"><code>    public init(total: Int, covered: Int) {</code></td></tr>
+<tr id="L10" class="covered"><td class="number"><a href="#L10">10</a></td><td class="count">285</td><td class="code"><code>        self.total = total</code></td></tr>
+<tr id="L11" class="covered"><td class="number"><a href="#L11">11</a></td><td class="count">285</td><td class="code"><code>        self.covered = covered</code></td></tr>
+<tr id="L12" class="covered"><td class="number"><a href="#L12">12</a></td><td class="count">285</td><td class="code"><code>    }</code></td></tr>
+<tr id="L13" class="plain"><td class="number"><a href="#L13">13</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L14" class="plain"><td class="number"><a href="#L14">14</a></td><td class="count"></td><td class="code"><code>    /// Sums of several counts, such as a module's files.</code></td></tr>
+<tr id="L15" class="covered"><td class="number"><a href="#L15">15</a></td><td class="count">200</td><td class="code"><code>    init(adding counts: some Sequence&lt;CoverageCount&gt;) {</code></td></tr>
+<tr id="L16" class="covered"><td class="number"><a href="#L16">16</a></td><td class="count">200</td><td class="code"><code>        var total = 0</code></td></tr>
+<tr id="L17" class="covered"><td class="number"><a href="#L17">17</a></td><td class="count">200</td><td class="code"><code>        var covered = 0</code></td></tr>
+<tr id="L18" class="covered"><td class="number"><a href="#L18">18</a></td><td class="count">229</td><td class="code"><code>        for count in counts {</code></td></tr>
+<tr id="L19" class="covered"><td class="number"><a href="#L19">19</a></td><td class="count">229</td><td class="code"><code>            total += count.total</code></td></tr>
+<tr id="L20" class="covered"><td class="number"><a href="#L20">20</a></td><td class="count">229</td><td class="code"><code>            covered += count.covered</code></td></tr>
+<tr id="L21" class="covered"><td class="number"><a href="#L21">21</a></td><td class="count">229</td><td class="code"><code>        }</code></td></tr>
+<tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">200</td><td class="code"><code>        self.init(total: total, covered: covered)</code></td></tr>
+<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">200</td><td class="code"><code>    }</code></td></tr>
+<tr id="L24" class="plain"><td class="number"><a href="#L24">24</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L25" class="plain"><td class="number"><a href="#L25">25</a></td><td class="count"></td><td class="code"><code>    /// The covered share, such as `62.5%`; a count of nothing shows 100%, matching its</code></td></tr>
+<tr id="L26" class="plain"><td class="number"><a href="#L26">26</a></td><td class="count"></td><td class="code"><code>    /// tier.</code></td></tr>
+<tr id="L27" class="covered"><td class="number"><a href="#L27">27</a></td><td class="count">168</td><td class="code"><code>    var percentText: String {</code></td></tr>
+<tr id="L28" class="partly"><td class="number"><a href="#L28">28</a></td><td class="count">168</td><td class="code"><code>        String(format: &quot;%.1f%%&quot;, total == 0 ? <span class="unrun">100</span> : Double(covered) * 100 / Double(total))</code></td></tr>
+<tr id="L29" class="covered"><td class="number"><a href="#L29">29</a></td><td class="count">168</td><td class="code"><code>    }</code></td></tr>
+<tr id="L30" class="plain"><td class="number"><a href="#L30">30</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L31" class="covered"><td class="number"><a href="#L31">31</a></td><td class="count">105</td><td class="code"><code>    var tier: CoverageTier { CoverageTier(covered: covered, total: total) }</code></td></tr>
+<tr id="L32" class="plain"><td class="number"><a href="#L32">32</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
+<tr id="L33" class="plain"><td class="number"><a href="#L33">33</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L34" class="plain"><td class="number"><a href="#L34">34</a></td><td class="count"></td><td class="code"><code>/// One branch from `branches` in the export: a decision with two outcomes.</code></td></tr>
+<tr id="L35" class="plain"><td class="number"><a href="#L35">35</a></td><td class="count"></td><td class="code"><code>public struct BranchRegion: Sendable, Equatable, Decodable {</code></td></tr>
+<tr id="L36" class="plain"><td class="number"><a href="#L36">36</a></td><td class="count"></td><td class="code"><code>    /// Times the true outcome ran.</code></td></tr>
+<tr id="L37" class="plain"><td class="number"><a href="#L37">37</a></td><td class="count"></td><td class="code"><code>    public let trueCount: UInt64</code></td></tr>
+<tr id="L38" class="plain"><td class="number"><a href="#L38">38</a></td><td class="count"></td><td class="code"><code>    public let falseCount: UInt64</code></td></tr>
+<tr id="L39" class="plain"><td class="number"><a href="#L39">39</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L40" class="covered"><td class="number"><a href="#L40">40</a></td><td class="count">26</td><td class="code"><code>    public init(trueCount: UInt64, falseCount: UInt64) {</code></td></tr>
+<tr id="L41" class="covered"><td class="number"><a href="#L41">41</a></td><td class="count">26</td><td class="code"><code>        self.trueCount = trueCount</code></td></tr>
+<tr id="L42" class="covered"><td class="number"><a href="#L42">42</a></td><td class="count">26</td><td class="code"><code>        self.falseCount = falseCount</code></td></tr>
+<tr id="L43" class="covered"><td class="number"><a href="#L43">43</a></td><td class="count">26</td><td class="code"><code>    }</code></td></tr>
+<tr id="L44" class="plain"><td class="number"><a href="#L44">44</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L45" class="plain"><td class="number"><a href="#L45">45</a></td><td class="count"></td><td class="code"><code>    /// llvm-cov encodes a branch as `[lineStart, columnStart, lineEnd, columnEnd,</code></td></tr>
+<tr id="L46" class="plain"><td class="number"><a href="#L46">46</a></td><td class="count"></td><td class="code"><code>    /// executionCount, falseExecutionCount, fileId, expandedFileId, kind]`.</code></td></tr>
+<tr id="L47" class="covered"><td class="number"><a href="#L47">47</a></td><td class="count">24</td><td class="code"><code>    public init(from decoder: any Decoder) throws {</code></td></tr>
+<tr id="L48" class="covered"><td class="number"><a href="#L48">48</a></td><td class="count">24</td><td class="code"><code>        var fields = try decoder.unkeyedContainer()</code></td></tr>
+<tr id="L49" class="covered"><td class="number"><a href="#L49">49</a></td><td class="count">96</td><td class="code"><code>        for _ in 0..&lt;Self.regionPositionFieldCount { _ = try fields.decode(Int.self) }</code></td></tr>
+<tr id="L50" class="covered"><td class="number"><a href="#L50">50</a></td><td class="count">24</td><td class="code"><code>        self.init(</code></td></tr>
+<tr id="L51" class="covered"><td class="number"><a href="#L51">51</a></td><td class="count">24</td><td class="code"><code>            trueCount: try fields.decode(UInt64.self), falseCount: try fields.decode(UInt64.self))</code></td></tr>
+<tr id="L52" class="covered"><td class="number"><a href="#L52">52</a></td><td class="count">24</td><td class="code"><code>    }</code></td></tr>
+<tr id="L53" class="plain"><td class="number"><a href="#L53">53</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L54" class="plain"><td class="number"><a href="#L54">54</a></td><td class="count"></td><td class="code"><code>    /// The four line and column fields that open the array.</code></td></tr>
+<tr id="L55" class="plain"><td class="number"><a href="#L55">55</a></td><td class="count"></td><td class="code"><code>    private static let regionPositionFieldCount = 4</code></td></tr>
+<tr id="L56" class="plain"><td class="number"><a href="#L56">56</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
+<tr id="L57" class="plain"><td class="number"><a href="#L57">57</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L58" class="plain"><td class="number"><a href="#L58">58</a></td><td class="count"></td><td class="code"><code>/// One MC/DC decision from `mcdc_records` in the export, with one flag per condition.</code></td></tr>
+<tr id="L59" class="plain"><td class="number"><a href="#L59">59</a></td><td class="count"></td><td class="code"><code>public struct ConditionRecord: Sendable, Equatable, Decodable {</code></td></tr>
+<tr id="L60" class="plain"><td class="number"><a href="#L60">60</a></td><td class="count"></td><td class="code"><code>    /// True for each condition that has shown it independently changes the decision.</code></td></tr>
+<tr id="L61" class="plain"><td class="number"><a href="#L61">61</a></td><td class="count"></td><td class="code"><code>    public let conditionsCovered: [Bool]</code></td></tr>
+<tr id="L62" class="plain"><td class="number"><a href="#L62">62</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L63" class="covered"><td class="number"><a href="#L63">63</a></td><td class="count">14</td><td class="code"><code>    public init(conditionsCovered: [Bool]) {</code></td></tr>
+<tr id="L64" class="covered"><td class="number"><a href="#L64">64</a></td><td class="count">14</td><td class="code"><code>        self.conditionsCovered = conditionsCovered</code></td></tr>
+<tr id="L65" class="covered"><td class="number"><a href="#L65">65</a></td><td class="count">14</td><td class="code"><code>    }</code></td></tr>
+<tr id="L66" class="plain"><td class="number"><a href="#L66">66</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L67" class="plain"><td class="number"><a href="#L67">67</a></td><td class="count"></td><td class="code"><code>    /// llvm-cov encodes a record as nine numbers (the decision's line and column range,</code></td></tr>
+<tr id="L68" class="plain"><td class="number"><a href="#L68">68</a></td><td class="count"></td><td class="code"><code>    /// its execution counts, file ids and kind) followed by the array of condition flags.</code></td></tr>
+<tr id="L69" class="covered"><td class="number"><a href="#L69">69</a></td><td class="count">12</td><td class="code"><code>    public init(from decoder: any Decoder) throws {</code></td></tr>
+<tr id="L70" class="covered"><td class="number"><a href="#L70">70</a></td><td class="count">12</td><td class="code"><code>        var fields = try decoder.unkeyedContainer()</code></td></tr>
+<tr id="L71" class="covered"><td class="number"><a href="#L71">71</a></td><td class="count">108</td><td class="code"><code>        for _ in 0..&lt;Self.leadingFieldCount { _ = try fields.decode(UInt64.self) }</code></td></tr>
+<tr id="L72" class="covered"><td class="number"><a href="#L72">72</a></td><td class="count">12</td><td class="code"><code>        self.init(conditionsCovered: try fields.decode([Bool].self))</code></td></tr>
+<tr id="L73" class="covered"><td class="number"><a href="#L73">73</a></td><td class="count">12</td><td class="code"><code>    }</code></td></tr>
+<tr id="L74" class="plain"><td class="number"><a href="#L74">74</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L75" class="plain"><td class="number"><a href="#L75">75</a></td><td class="count"></td><td class="code"><code>    private static let leadingFieldCount = 9</code></td></tr>
+<tr id="L76" class="plain"><td class="number"><a href="#L76">76</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
+<tr id="L77" class="plain"><td class="number"><a href="#L77">77</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L78" class="plain"><td class="number"><a href="#L78">78</a></td><td class="count"></td><td class="code"><code>extension CoverageCount {</code></td></tr>
+<tr id="L79" class="plain"><td class="number"><a href="#L79">79</a></td><td class="count"></td><td class="code"><code>    /// The sum of the counts that exist; nil when none do, so a module of files without</code></td></tr>
+<tr id="L80" class="plain"><td class="number"><a href="#L80">80</a></td><td class="count"></td><td class="code"><code>    /// data has none either.</code></td></tr>
+<tr id="L81" class="covered"><td class="number"><a href="#L81">81</a></td><td class="count">2887</td><td class="code"><code>    init?(addingPresent counts: some Sequence&lt;CoverageCount?&gt;) {</code></td></tr>
+<tr id="L82" class="covered"><td class="number"><a href="#L82">82</a></td><td class="count">3576</td><td class="code"><code>        let present = counts.compactMap { $0 }</code></td></tr>
+<tr id="L83" class="covered"><td class="number"><a href="#L83">83</a></td><td class="count">2887</td><td class="code"><code>        guard !present.isEmpty else { return nil }</code></td></tr>
+<tr id="L84" class="covered"><td class="number"><a href="#L84">84</a></td><td class="count">199</td><td class="code"><code>        self.init(adding: present)</code></td></tr>
+<tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">199</td><td class="code"><code>    }</code></td></tr>
+<tr id="L86" class="plain"><td class="number"><a href="#L86">86</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
+<tr id="L87" class="plain"><td class="number"><a href="#L87">87</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L88" class="plain"><td class="number"><a href="#L88">88</a></td><td class="count"></td><td class="code"><code>extension FileCoverage {</code></td></tr>
+<tr id="L89" class="plain"><td class="number"><a href="#L89">89</a></td><td class="count"></td><td class="code"><code>    /// Covered of all branch outcomes (each branch has a true and a false one); nil when</code></td></tr>
+<tr id="L90" class="plain"><td class="number"><a href="#L90">90</a></td><td class="count"></td><td class="code"><code>    /// the export holds no branches, as for Swift.</code></td></tr>
+<tr id="L91" class="covered"><td class="number"><a href="#L91">91</a></td><td class="count">64</td><td class="code"><code>    public var branchCount: CoverageCount? {</code></td></tr>
+<tr id="L92" class="covered"><td class="number"><a href="#L92">92</a></td><td class="count">64</td><td class="code"><code>        guard !branches.isEmpty else { return nil }</code></td></tr>
+<tr id="L93" class="covered"><td class="number"><a href="#L93">93</a></td><td class="count">12</td><td class="code"><code>        let covered = branches.reduce(0) { sum, branch in</code></td></tr>
+<tr id="L94" class="covered"><td class="number"><a href="#L94">94</a></td><td class="count">12</td><td class="code"><code>            sum + (branch.trueCount &gt; 0 ? 1 : 0) + (branch.falseCount &gt; 0 ? 1 : 0)</code></td></tr>
+<tr id="L95" class="covered"><td class="number"><a href="#L95">95</a></td><td class="count">12</td><td class="code"><code>        }</code></td></tr>
+<tr id="L96" class="covered"><td class="number"><a href="#L96">96</a></td><td class="count">3</td><td class="code"><code>        return CoverageCount(total: branches.count * Self.outcomesPerBranch, covered: covered)</code></td></tr>
+<tr id="L97" class="covered"><td class="number"><a href="#L97">97</a></td><td class="count">64</td><td class="code"><code>    }</code></td></tr>
+<tr id="L98" class="plain"><td class="number"><a href="#L98">98</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L99" class="plain"><td class="number"><a href="#L99">99</a></td><td class="count"></td><td class="code"><code>    /// Covered of all MC/DC conditions; nil when the export holds no MC/DC records.</code></td></tr>
+<tr id="L100" class="covered"><td class="number"><a href="#L100">100</a></td><td class="count">64</td><td class="code"><code>    public var conditionCount: CoverageCount? {</code></td></tr>
+<tr id="L101" class="covered"><td class="number"><a href="#L101">101</a></td><td class="count">64</td><td class="code"><code>        guard !conditionRecords.isEmpty else { return nil }</code></td></tr>
+<tr id="L102" class="covered"><td class="number"><a href="#L102">102</a></td><td class="count">6</td><td class="code"><code>        let flags = conditionRecords.flatMap(\.conditionsCovered)</code></td></tr>
+<tr id="L103" class="covered"><td class="number"><a href="#L103">103</a></td><td class="count">12</td><td class="code"><code>        return CoverageCount(total: flags.count, covered: flags.count { $0 })</code></td></tr>
+<tr id="L104" class="covered"><td class="number"><a href="#L104">104</a></td><td class="count">64</td><td class="code"><code>    }</code></td></tr>
+<tr id="L105" class="plain"><td class="number"><a href="#L105">105</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L106" class="plain"><td class="number"><a href="#L106">106</a></td><td class="count"></td><td class="code"><code>    private static let outcomesPerBranch = 2</code></td></tr>
+<tr id="L107" class="plain"><td class="number"><a href="#L107">107</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
+</tbody>
+</table>
+</main>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<link rel="stylesheet" href="">
+</head>
+<body class="">
+<header class="page-header">
+
+</header>
+<main>
+<nav class="minimap" aria-label="Missed lines"><a class="mark partly" href="#L28" style="top: 25.23%; height: 0.93%"></a></nav>
+</main>
+</body>
+</html>
+
+<script>(() => {
+  const header = document.querySelector(".page-header");
+  const measureHeader = () =>
+    document.documentElement.style.setProperty("--header-height", header.offsetHeight + "px");
+  measureHeader();
+  addEventListener("resize", measureHeader);
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  const isMiss = row => row && (row.classList.contains("missed") || row.classList.contains("partly"));
+  const runs = [...document.querySelectorAll("tr.missed, tr.partly")]
+    .filter(row => !isMiss(row.previousElementSibling));
+  document.addEventListener("keydown", event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || (event.key !== "n" && event.key !== "p")) return;
+    // Rows land a little below the sticky header, and "next" means below that spot,
+    // so pressing n again moves on instead of finding the same row.
+    const spot = header.getBoundingClientRect().bottom + 24;
+    const target = event.key === "n"
+      ? runs.find(row => row.getBoundingClientRect().top > spot + 2)
+      : runs.findLast(row => row.getBoundingClientRect().top < spot - 2);
+    if (!target) return;
+    event.preventDefault();
+    window.scrollBy(0, target.getBoundingClientRect().top - spot);
+    history.replaceState(null, "", "#" + target.id);
+  });
+})();</script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CovaneCore/TestsPage.swift · Covane</title>
+<link rel="stylesheet" href="../../report.css">
+</head>
+<body class="source-page">
+<header class="page-header">
+<h1 class="site-title">Covane</h1>
+<nav class="tabs" aria-label="Report"><a href="../../index.html" aria-current="page">Coverage</a><a href="../../tests.html">Tests</a></nav>
+<p class="path">CovaneCore/TestsPage.swift</p>
+<p class="totals"><span class="percent high">100.0%</span> 88 of 88 lines · 0 missed · 2 partly covered</p>
+</header>
+<main>
+<table class="source">
+<tbody>
+<tr id="L1" class="plain"><td class="number"><a href="#L1">1</a></td><td class="count"></td><td class="code"><code>import Foundation</code></td></tr>
+<tr id="L2" class="plain"><td class="number"><a href="#L2">2</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L3" class="plain"><td class="number"><a href="#L3">3</a></td><td class="count"></td><td class="code"><code>/// The run's test results: failures first, open, with their messages, then every</code></td></tr>
+<tr id="L4" class="plain"><td class="number"><a href="#L4">4</a></td><td class="count"></td><td class="code"><code>/// suite folded, listing its cases. Readable with scripts off; it has none.</code></td></tr>
+<tr id="L5" class="plain"><td class="number"><a href="#L5">5</a></td><td class="count"></td><td class="code"><code>public struct TestsPage: Sendable {</code></td></tr>
+<tr id="L6" class="plain"><td class="number"><a href="#L6">6</a></td><td class="count"></td><td class="code"><code>    /// Beside the index, which links it from its headline.</code></td></tr>
+<tr id="L7" class="plain"><td class="number"><a href="#L7">7</a></td><td class="count"></td><td class="code"><code>    public static let sitePath = &quot;tests.html&quot;</code></td></tr>
+<tr id="L8" class="plain"><td class="number"><a href="#L8">8</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L9" class="plain"><td class="number"><a href="#L9">9</a></td><td class="count"></td><td class="code"><code>    private let title: String</code></td></tr>
+<tr id="L10" class="plain"><td class="number"><a href="#L10">10</a></td><td class="count"></td><td class="code"><code>    private let results: TestResults</code></td></tr>
+<tr id="L11" class="plain"><td class="number"><a href="#L11">11</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L12" class="plain"><td class="number"><a href="#L12">12</a></td><td class="count"></td><td class="code"><code>    /// - Parameter title: the site's name, shown as given in the page's title.</code></td></tr>
+<tr id="L13" class="covered"><td class="number"><a href="#L13">13</a></td><td class="count">12</td><td class="code"><code>    public init(title: String, results: TestResults) {</code></td></tr>
+<tr id="L14" class="covered"><td class="number"><a href="#L14">14</a></td><td class="count">12</td><td class="code"><code>        self.title = title</code></td></tr>
+<tr id="L15" class="covered"><td class="number"><a href="#L15">15</a></td><td class="count">12</td><td class="code"><code>        self.results = results</code></td></tr>
+<tr id="L16" class="covered"><td class="number"><a href="#L16">16</a></td><td class="count">12</td><td class="code"><code>    }</code></td></tr>
+<tr id="L17" class="plain"><td class="number"><a href="#L17">17</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L18" class="covered"><td class="number"><a href="#L18">18</a></td><td class="count">12</td><td class="code"><code>    public var html: String {</code></td></tr>
+<tr id="L19" class="covered"><td class="number"><a href="#L19">19</a></td><td class="count">12</td><td class="code"><code>        &quot;&quot;&quot;</code></td></tr>
+<tr id="L20" class="covered"><td class="number"><a href="#L20">20</a></td><td class="count">12</td><td class="code"><code>        &lt;!doctype html&gt;</code></td></tr>
+<tr id="L21" class="covered"><td class="number"><a href="#L21">21</a></td><td class="count">12</td><td class="code"><code>        &lt;html lang=&quot;en&quot;&gt;</code></td></tr>
+<tr id="L22" class="covered"><td class="number"><a href="#L22">22</a></td><td class="count">12</td><td class="code"><code>        &lt;head&gt;</code></td></tr>
+<tr id="L23" class="covered"><td class="number"><a href="#L23">23</a></td><td class="count">12</td><td class="code"><code>        &lt;meta charset=&quot;utf-8&quot;&gt;</code></td></tr>
+<tr id="L24" class="covered"><td class="number"><a href="#L24">24</a></td><td class="count">12</td><td class="code"><code>        &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;</code></td></tr>
+<tr id="L25" class="covered"><td class="number"><a href="#L25">25</a></td><td class="count">12</td><td class="code"><code>        &lt;title&gt;Tests · \(escapingHTML(title))&lt;/title&gt;</code></td></tr>
+<tr id="L26" class="covered"><td class="number"><a href="#L26">26</a></td><td class="count">12</td><td class="code"><code>        &lt;link rel=&quot;stylesheet&quot; href=&quot;\(SiteStylesheet.fileName)&quot;&gt;</code></td></tr>
+<tr id="L27" class="covered"><td class="number"><a href="#L27">27</a></td><td class="count">12</td><td class="code"><code>        &lt;/head&gt;</code></td></tr>
+<tr id="L28" class="covered"><td class="number"><a href="#L28">28</a></td><td class="count">12</td><td class="code"><code>        &lt;body class=&quot;tests-page&quot;&gt;</code></td></tr>
+<tr id="L29" class="covered"><td class="number"><a href="#L29">29</a></td><td class="count">12</td><td class="code"><code>        &lt;header class=&quot;page-header&quot;&gt;</code></td></tr>
+<tr id="L30" class="covered"><td class="number"><a href="#L30">30</a></td><td class="count">12</td><td class="code"><code>        \(SiteHeader(title: title, currentTab: .tests, hasTestsPage: true, rootPath: &quot;&quot;).html)</code></td></tr>
+<tr id="L31" class="covered"><td class="number"><a href="#L31">31</a></td><td class="count">12</td><td class="code"><code>        \(headlineMarkup)</code></td></tr>
+<tr id="L32" class="covered"><td class="number"><a href="#L32">32</a></td><td class="count">12</td><td class="code"><code>        &lt;/header&gt;</code></td></tr>
+<tr id="L33" class="covered"><td class="number"><a href="#L33">33</a></td><td class="count">12</td><td class="code"><code>        &lt;main&gt;</code></td></tr>
+<tr id="L34" class="covered"><td class="number"><a href="#L34">34</a></td><td class="count">12</td><td class="code"><code>        \(failuresMarkup)\(suitesMarkup)</code></td></tr>
+<tr id="L35" class="covered"><td class="number"><a href="#L35">35</a></td><td class="count">12</td><td class="code"><code>        &lt;/main&gt;</code></td></tr>
+<tr id="L36" class="covered"><td class="number"><a href="#L36">36</a></td><td class="count">12</td><td class="code"><code>        &lt;/body&gt;</code></td></tr>
+<tr id="L37" class="covered"><td class="number"><a href="#L37">37</a></td><td class="count">12</td><td class="code"><code>        &lt;/html&gt;</code></td></tr>
+<tr id="L38" class="covered"><td class="number"><a href="#L38">38</a></td><td class="count">12</td><td class="code"><code></code></td></tr>
+<tr id="L39" class="covered"><td class="number"><a href="#L39">39</a></td><td class="count">12</td><td class="code"><code>        &quot;&quot;&quot;</code></td></tr>
+<tr id="L40" class="covered"><td class="number"><a href="#L40">40</a></td><td class="count">12</td><td class="code"><code>    }</code></td></tr>
+<tr id="L41" class="plain"><td class="number"><a href="#L41">41</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L42" class="covered"><td class="number"><a href="#L42">42</a></td><td class="count">12</td><td class="code"><code>    private var headlineMarkup: String {</code></td></tr>
+<tr id="L43" class="covered"><td class="number"><a href="#L43">43</a></td><td class="count">12</td><td class="code"><code>        let counts = results.counts</code></td></tr>
+<tr id="L44" class="covered"><td class="number"><a href="#L44">44</a></td><td class="count">12</td><td class="code"><code>        return #&quot;&lt;p class=&quot;totals&quot;&gt;&quot;#</code></td></tr>
+<tr id="L45" class="covered"><td class="number"><a href="#L45">45</a></td><td class="count">12</td><td class="code"><code>            + &quot;\(counts.totalText): \(groupingDigits(counts.passed)) passed, &quot;</code></td></tr>
+<tr id="L46" class="covered"><td class="number"><a href="#L46">46</a></td><td class="count">12</td><td class="code"><code>            + &quot;\(groupingDigits(counts.failed)) failed, \(groupingDigits(counts.skipped)) skipped&lt;/p&gt;&quot;</code></td></tr>
+<tr id="L47" class="covered"><td class="number"><a href="#L47">47</a></td><td class="count">12</td><td class="code"><code>    }</code></td></tr>
+<tr id="L48" class="plain"><td class="number"><a href="#L48">48</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L49" class="plain"><td class="number"><a href="#L49">49</a></td><td class="count"></td><td class="code"><code>    /// Empty when nothing failed.</code></td></tr>
+<tr id="L50" class="covered"><td class="number"><a href="#L50">50</a></td><td class="count">12</td><td class="code"><code>    private var failuresMarkup: String {</code></td></tr>
+<tr id="L51" class="covered"><td class="number"><a href="#L51">51</a></td><td class="count">16</td><td class="code"><code>        let failures = results.cases.enumerated().compactMap { index, testCase -&gt; String? in</code></td></tr>
+<tr id="L52" class="covered"><td class="number"><a href="#L52">52</a></td><td class="count">16</td><td class="code"><code>            guard case .failed(let message, let details) = testCase.outcome else { return nil }</code></td></tr>
+<tr id="L53" class="partly"><td class="number"><a href="#L53">53</a></td><td class="count">4</td><td class="code"><code>            let detailsMarkup = details.isEmpty ? <span class="unrun">&quot;&quot;</span> : &quot;&lt;pre&gt;\(escapingHTML(details))&lt;/pre&gt;&quot;</code></td></tr>
+<tr id="L54" class="covered"><td class="number"><a href="#L54">54</a></td><td class="count">4</td><td class="code"><code>            return #&quot;&lt;article class=&quot;failure&quot; id=&quot;\#(Self.failureID(at: index))&quot;&gt;&lt;h3&gt;&quot;#</code></td></tr>
+<tr id="L55" class="covered"><td class="number"><a href="#L55">55</a></td><td class="count">4</td><td class="code"><code>                + &quot;\(escapingHTML(testCase.suite)) · \(escapingHTML(testCase.name))&lt;/h3&gt;&quot;</code></td></tr>
+<tr id="L56" class="covered"><td class="number"><a href="#L56">56</a></td><td class="count">4</td><td class="code"><code>                + &quot;&lt;p&gt;\(escapingHTML(message))&lt;/p&gt;\(detailsMarkup)&lt;/article&gt;&quot;</code></td></tr>
+<tr id="L57" class="covered"><td class="number"><a href="#L57">57</a></td><td class="count">16</td><td class="code"><code>        }</code></td></tr>
+<tr id="L58" class="covered"><td class="number"><a href="#L58">58</a></td><td class="count">12</td><td class="code"><code>        guard !failures.isEmpty else { return &quot;&quot; }</code></td></tr>
+<tr id="L59" class="covered"><td class="number"><a href="#L59">59</a></td><td class="count">4</td><td class="code"><code>        return #&quot;&lt;section class=&quot;failures&quot;&gt;&lt;h2&gt;Failures&lt;/h2&gt;&quot;# + failures.joined() + &quot;&lt;/section&gt;\n&quot;</code></td></tr>
+<tr id="L60" class="covered"><td class="number"><a href="#L60">60</a></td><td class="count">12</td><td class="code"><code>    }</code></td></tr>
+<tr id="L61" class="plain"><td class="number"><a href="#L61">61</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L62" class="plain"><td class="number"><a href="#L62">62</a></td><td class="count"></td><td class="code"><code>    /// One folded block per suite, in the order suites first appear; a suite with a</code></td></tr>
+<tr id="L63" class="plain"><td class="number"><a href="#L63">63</a></td><td class="count"></td><td class="code"><code>    /// failure starts open.</code></td></tr>
+<tr id="L64" class="covered"><td class="number"><a href="#L64">64</a></td><td class="count">12</td><td class="code"><code>    private var suitesMarkup: String {</code></td></tr>
+<tr id="L65" class="covered"><td class="number"><a href="#L65">65</a></td><td class="count">12</td><td class="code"><code>        var order: [String] = []</code></td></tr>
+<tr id="L66" class="covered"><td class="number"><a href="#L66">66</a></td><td class="count">12</td><td class="code"><code>        var casesBySuite: [String: [(index: Int, testCase: TestResults.TestCase)]] = [:]</code></td></tr>
+<tr id="L67" class="covered"><td class="number"><a href="#L67">67</a></td><td class="count">16</td><td class="code"><code>        for (index, testCase) in results.cases.enumerated() {</code></td></tr>
+<tr id="L68" class="covered"><td class="number"><a href="#L68">68</a></td><td class="count">16</td><td class="code"><code>            if casesBySuite[testCase.suite] == nil {</code></td></tr>
+<tr id="L69" class="covered"><td class="number"><a href="#L69">69</a></td><td class="count">12</td><td class="code"><code>                order.append(testCase.suite)</code></td></tr>
+<tr id="L70" class="covered"><td class="number"><a href="#L70">70</a></td><td class="count">12</td><td class="code"><code>            }</code></td></tr>
+<tr id="L71" class="covered"><td class="number"><a href="#L71">71</a></td><td class="count">16</td><td class="code"><code>            casesBySuite[testCase.suite, default: []].append((index, testCase))</code></td></tr>
+<tr id="L72" class="covered"><td class="number"><a href="#L72">72</a></td><td class="count">16</td><td class="code"><code>        }</code></td></tr>
+<tr id="L73" class="covered"><td class="number"><a href="#L73">73</a></td><td class="count">12</td><td class="code"><code>        return order.map { suite in</code></td></tr>
+<tr id="L74" class="partly"><td class="number"><a href="#L74">74</a></td><td class="count">12</td><td class="code"><code>            let cases = casesBySuite[suite] ?? <span class="unrun">[]</span></code></td></tr>
+<tr id="L75" class="covered"><td class="number"><a href="#L75">75</a></td><td class="count">16</td><td class="code"><code>            let hasFailure = cases.contains {</code></td></tr>
+<tr id="L76" class="covered"><td class="number"><a href="#L76">76</a></td><td class="count">16</td><td class="code"><code>                if case .failed = $0.testCase.outcome { true } else { false }</code></td></tr>
+<tr id="L77" class="covered"><td class="number"><a href="#L77">77</a></td><td class="count">16</td><td class="code"><code>            }</code></td></tr>
+<tr id="L78" class="covered"><td class="number"><a href="#L78">78</a></td><td class="count">12</td><td class="code"><code>            return #&quot;&lt;details class=&quot;suite&quot;&quot;# + (hasFailure ? &quot; open&quot; : &quot;&quot;)</code></td></tr>
+<tr id="L79" class="covered"><td class="number"><a href="#L79">79</a></td><td class="count">12</td><td class="code"><code>                + &quot;&gt;&lt;summary&gt;\(escapingHTML(suite)) &lt;span class=\&quot;count\&quot;&gt;\(cases.count)&lt;/span&gt;&quot;</code></td></tr>
+<tr id="L80" class="covered"><td class="number"><a href="#L80">80</a></td><td class="count">16</td><td class="code"><code>                + &quot;&lt;/summary&gt;&lt;ul&gt;&quot; + cases.map(Self.caseMarkup).joined() + &quot;&lt;/ul&gt;&lt;/details&gt;&quot;</code></td></tr>
+<tr id="L81" class="covered"><td class="number"><a href="#L81">81</a></td><td class="count">12</td><td class="code"><code>        }.joined(separator: &quot;\n&quot;)</code></td></tr>
+<tr id="L82" class="covered"><td class="number"><a href="#L82">82</a></td><td class="count">12</td><td class="code"><code>    }</code></td></tr>
+<tr id="L83" class="plain"><td class="number"><a href="#L83">83</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L84" class="plain"><td class="number"><a href="#L84">84</a></td><td class="count"></td><td class="code"><code>    /// Names a failure by its position among all cases, so the list entry can link to it.</code></td></tr>
+<tr id="L85" class="covered"><td class="number"><a href="#L85">85</a></td><td class="count">8</td><td class="code"><code>    private static func failureID(at index: Int) -&gt; String {</code></td></tr>
+<tr id="L86" class="covered"><td class="number"><a href="#L86">86</a></td><td class="count">8</td><td class="code"><code>        &quot;failure-\(index)&quot;</code></td></tr>
+<tr id="L87" class="covered"><td class="number"><a href="#L87">87</a></td><td class="count">8</td><td class="code"><code>    }</code></td></tr>
+<tr id="L88" class="plain"><td class="number"><a href="#L88">88</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L89" class="covered"><td class="number"><a href="#L89">89</a></td><td class="count">16</td><td class="code"><code>    private static func caseMarkup(index: Int, testCase: TestResults.TestCase) -&gt; String {</code></td></tr>
+<tr id="L90" class="covered"><td class="number"><a href="#L90">90</a></td><td class="count">16</td><td class="code"><code>        let name = escapingHTML(testCase.name)</code></td></tr>
+<tr id="L91" class="covered"><td class="number"><a href="#L91">91</a></td><td class="count">16</td><td class="code"><code>        switch testCase.outcome {</code></td></tr>
+<tr id="L92" class="covered"><td class="number"><a href="#L92">92</a></td><td class="count">16</td><td class="code"><code>        case .passed:</code></td></tr>
+<tr id="L93" class="covered"><td class="number"><a href="#L93">93</a></td><td class="count">10</td><td class="code"><code>            return #&quot;&lt;li class=&quot;passed&quot;&gt;\#(name)\#(timeMarkup(testCase.seconds))&lt;/li&gt;&quot;#</code></td></tr>
+<tr id="L94" class="covered"><td class="number"><a href="#L94">94</a></td><td class="count">16</td><td class="code"><code>        case .failed:</code></td></tr>
+<tr id="L95" class="covered"><td class="number"><a href="#L95">95</a></td><td class="count">4</td><td class="code"><code>            let link = ##&quot;&lt;a href=&quot;#\##(failureID(at: index))&quot;&gt;\##(name)&lt;/a&gt;&quot;##</code></td></tr>
+<tr id="L96" class="covered"><td class="number"><a href="#L96">96</a></td><td class="count">4</td><td class="code"><code>            return #&quot;&lt;li class=&quot;failed&quot;&gt;\#(link)\#(timeMarkup(testCase.seconds))&lt;/li&gt;&quot;#</code></td></tr>
+<tr id="L97" class="covered"><td class="number"><a href="#L97">97</a></td><td class="count">16</td><td class="code"><code>        case .skipped(let message):</code></td></tr>
+<tr id="L98" class="covered"><td class="number"><a href="#L98">98</a></td><td class="count">2</td><td class="code"><code>            let reason =</code></td></tr>
+<tr id="L99" class="covered"><td class="number"><a href="#L99">99</a></td><td class="count">2</td><td class="code"><code>                message.isEmpty ? &quot;&quot; : #&quot; &lt;span class=&quot;reason&quot;&gt;\#(escapingHTML(message))&lt;/span&gt;&quot;#</code></td></tr>
+<tr id="L100" class="covered"><td class="number"><a href="#L100">100</a></td><td class="count">2</td><td class="code"><code>            return #&quot;&lt;li class=&quot;skipped&quot;&gt;\#(name)\#(reason)&lt;/li&gt;&quot;#</code></td></tr>
+<tr id="L101" class="covered"><td class="number"><a href="#L101">101</a></td><td class="count">16</td><td class="code"><code>        }</code></td></tr>
+<tr id="L102" class="covered"><td class="number"><a href="#L102">102</a></td><td class="count">16</td><td class="code"><code>    }</code></td></tr>
+<tr id="L103" class="plain"><td class="number"><a href="#L103">103</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L104" class="plain"><td class="number"><a href="#L104">104</a></td><td class="count"></td><td class="code"><code>    /// Under a second in whole milliseconds, longer in seconds with two decimals.</code></td></tr>
+<tr id="L105" class="covered"><td class="number"><a href="#L105">105</a></td><td class="count">14</td><td class="code"><code>    private static func timeMarkup(_ seconds: Double?) -&gt; String {</code></td></tr>
+<tr id="L106" class="covered"><td class="number"><a href="#L106">106</a></td><td class="count">14</td><td class="code"><code>        guard let seconds else { return &quot;&quot; }</code></td></tr>
+<tr id="L107" class="covered"><td class="number"><a href="#L107">107</a></td><td class="count">11</td><td class="code"><code>        let text =</code></td></tr>
+<tr id="L108" class="covered"><td class="number"><a href="#L108">108</a></td><td class="count">11</td><td class="code"><code>            seconds &lt; 1</code></td></tr>
+<tr id="L109" class="covered"><td class="number"><a href="#L109">109</a></td><td class="count">11</td><td class="code"><code>            ? &quot;\(Int((seconds * millisecondsPerSecond).rounded())) ms&quot;</code></td></tr>
+<tr id="L110" class="covered"><td class="number"><a href="#L110">110</a></td><td class="count">11</td><td class="code"><code>            : String(format: &quot;%.2f s&quot;, seconds)</code></td></tr>
+<tr id="L111" class="covered"><td class="number"><a href="#L111">111</a></td><td class="count">11</td><td class="code"><code>        return #&quot; &lt;span class=&quot;time&quot;&gt;\#(text)&lt;/span&gt;&quot;#</code></td></tr>
+<tr id="L112" class="covered"><td class="number"><a href="#L112">112</a></td><td class="count">14</td><td class="code"><code>    }</code></td></tr>
+<tr id="L113" class="plain"><td class="number"><a href="#L113">113</a></td><td class="count"></td><td class="code"><code></code></td></tr>
+<tr id="L114" class="plain"><td class="number"><a href="#L114">114</a></td><td class="count"></td><td class="code"><code>    private static let millisecondsPerSecond = 1000.0</code></td></tr>
+<tr id="L115" class="plain"><td class="number"><a href="#L115">115</a></td><td class="count"></td><td class="code"><code>}</code></td></tr>
+</tbody>
+</table>
+</main>
+<nav class="minimap" aria-label="Missed lines"><a class="mark partly" href="#L53" style="top: 45.22%; height: 0.87%"></a><a class="mark partly" href="#L74" style="top: 63.48%; height: 0.87%"></a></nav>
+<script>(() => {
+  const header = document.querySelector(".page-header");
+  const measureHeader = () =>
+    document.documentElement.style.setProperty("--header-height", header.offsetHeight + "px");
+  measureHeader();
+  addEventListener("resize", measureHeader);
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  const isMiss = row => row && (row.classList.contains("missed") || row.classList.contains("partly"));
+  const runs = [...document.querySelectorAll("tr.missed, tr.partly")]
+    .filter(row => !isMiss(row.previousElementSibling));
+  document.addEventListener("keydown", event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || (event.key !== "n" && event.key !== "p")) return;
+    // Rows land a little below the sticky header, and "next" means below that spot,
+    // so pressing n again moves on instead of finding the same row.
+    const spot = header.getBoundingClientRect().bottom + 24;
+    const target = event.key === "n"
+      ? runs.find(row => row.getBoundingClientRect().top > spot + 2)
+      : runs.findLast(row => row.getBoundingClientRect().top < spot - 2);
+    if (!target) return;
+    event.preventDefault();
+    window.scrollBy(0, target.getBoundingClientRect().top - spot);
+    history.replaceState(null, "", "#" + target.id);
+  });
+})();</script>
+</body>
+</html>

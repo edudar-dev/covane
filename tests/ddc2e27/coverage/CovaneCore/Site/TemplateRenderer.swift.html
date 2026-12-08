@@ -1,0 +1,2152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CovaneCore/Site/TemplateRenderer.swift · Coverage · ddc2e27 · Add secret redaction, transient cloud-error class… · Covane</title>
+    <link rel="stylesheet" href="../../../report.css">
+  </head>
+  <body class="source-page">
+    <header class="page-header">
+      
+        <div class="site-heading">
+  <h1 class="site-title">Covane</h1>
+  
+    <span class="run">ddc2e27 · Add secret redaction, transient cloud-error classification, and baseline notice UI (#39) (#46)</span>
+  
+</div>
+<nav class="tabs" aria-label="Report">
+  <a href="../../../index.html" aria-current="page">Coverage</a><a href="../../../tests.html">Tests</a><a href="../../../../index.html">History</a>
+</nav>
+      
+      
+        <p class="path">CovaneCore/Site/TemplateRenderer.swift</p>
+<p class="totals">
+  <span class="percent high">96.5%</span> 246 of 255 lines · 9 missed · 10 partly covered · <span class="percent medium">89.3%</span> 133 of 149 regions · 16 missed</p>
+      
+    </header>
+    <main>
+      <table class="source">
+  <tbody>
+    
+      <tr id="L1" class="plain">
+        <td class="number"><a href="#L1">1</a></td>
+        <td class="count"></td>
+        <td class="code"><code>import Foundation</code></td>
+      </tr>
+    
+      <tr id="L2" class="plain">
+        <td class="number"><a href="#L2">2</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L3" class="plain">
+        <td class="number"><a href="#L3">3</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// A typed view-model value passed into `TemplateRenderer`.</code></td>
+      </tr>
+    
+      <tr id="L4" class="plain">
+        <td class="number"><a href="#L4">4</a></td>
+        <td class="count"></td>
+        <td class="code"><code>enum TemplateValue: Sendable, Equatable {</code></td>
+      </tr>
+    
+      <tr id="L5" class="plain">
+        <td class="number"><a href="#L5">5</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case string(String)</code></td>
+      </tr>
+    
+      <tr id="L6" class="plain">
+        <td class="number"><a href="#L6">6</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case bool(Bool)</code></td>
+      </tr>
+    
+      <tr id="L7" class="plain">
+        <td class="number"><a href="#L7">7</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case array([TemplateValue])</code></td>
+      </tr>
+    
+      <tr id="L8" class="plain">
+        <td class="number"><a href="#L8">8</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case object([String: TemplateValue])</code></td>
+      </tr>
+    
+      <tr id="L9" class="plain">
+        <td class="number"><a href="#L9">9</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L10" class="plain">
+        <td class="number"><a href="#L10">10</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L11" class="plain">
+        <td class="number"><a href="#L11">11</a></td>
+        <td class="count"></td>
+        <td class="code"><code>extension TemplateValue: ExpressibleByStringLiteral {</code></td>
+      </tr>
+    
+      <tr id="L12" class="covered">
+        <td class="number"><a href="#L12">12</a></td>
+        <td class="count">98</td>
+        <td class="code"><code>    init(stringLiteral value: String) {</code></td>
+      </tr>
+    
+      <tr id="L13" class="covered">
+        <td class="number"><a href="#L13">13</a></td>
+        <td class="count">98</td>
+        <td class="code"><code>        self = .string(value)</code></td>
+      </tr>
+    
+      <tr id="L14" class="covered">
+        <td class="number"><a href="#L14">14</a></td>
+        <td class="count">98</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L15" class="plain">
+        <td class="number"><a href="#L15">15</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L16" class="plain">
+        <td class="number"><a href="#L16">16</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L17" class="plain">
+        <td class="number"><a href="#L17">17</a></td>
+        <td class="count"></td>
+        <td class="code"><code>extension TemplateValue: ExpressibleByBooleanLiteral {</code></td>
+      </tr>
+    
+      <tr id="L18" class="covered">
+        <td class="number"><a href="#L18">18</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    init(booleanLiteral value: Bool) {</code></td>
+      </tr>
+    
+      <tr id="L19" class="covered">
+        <td class="number"><a href="#L19">19</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>        self = .bool(value)</code></td>
+      </tr>
+    
+      <tr id="L20" class="covered">
+        <td class="number"><a href="#L20">20</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L21" class="plain">
+        <td class="number"><a href="#L21">21</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L22" class="plain">
+        <td class="number"><a href="#L22">22</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L23" class="plain">
+        <td class="number"><a href="#L23">23</a></td>
+        <td class="count"></td>
+        <td class="code"><code>extension TemplateValue: ExpressibleByArrayLiteral {</code></td>
+      </tr>
+    
+      <tr id="L24" class="covered">
+        <td class="number"><a href="#L24">24</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    init(arrayLiteral elements: TemplateValue...) {</code></td>
+      </tr>
+    
+      <tr id="L25" class="covered">
+        <td class="number"><a href="#L25">25</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        self = .array(elements)</code></td>
+      </tr>
+    
+      <tr id="L26" class="covered">
+        <td class="number"><a href="#L26">26</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L27" class="plain">
+        <td class="number"><a href="#L27">27</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L28" class="plain">
+        <td class="number"><a href="#L28">28</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L29" class="plain">
+        <td class="number"><a href="#L29">29</a></td>
+        <td class="count"></td>
+        <td class="code"><code>extension TemplateValue: ExpressibleByDictionaryLiteral {</code></td>
+      </tr>
+    
+      <tr id="L30" class="covered">
+        <td class="number"><a href="#L30">30</a></td>
+        <td class="count">217</td>
+        <td class="code"><code>    init(dictionaryLiteral elements: (String, TemplateValue)...) {</code></td>
+      </tr>
+    
+      <tr id="L31" class="covered">
+        <td class="number"><a href="#L31">31</a></td>
+        <td class="count">217</td>
+        <td class="code"><code>        self = .object(Dictionary(uniqueKeysWithValues: elements))</code></td>
+      </tr>
+    
+      <tr id="L32" class="covered">
+        <td class="number"><a href="#L32">32</a></td>
+        <td class="count">217</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L33" class="plain">
+        <td class="number"><a href="#L33">33</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L34" class="plain">
+        <td class="number"><a href="#L34">34</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L35" class="plain">
+        <td class="number"><a href="#L35">35</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Errors reported while parsing or rendering Mustache templates.</code></td>
+      </tr>
+    
+      <tr id="L36" class="plain">
+        <td class="number"><a href="#L36">36</a></td>
+        <td class="count"></td>
+        <td class="code"><code>enum TemplateError: Error, Equatable, CustomStringConvertible {</code></td>
+      </tr>
+    
+      <tr id="L37" class="plain">
+        <td class="number"><a href="#L37">37</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case missingTemplate(String)</code></td>
+      </tr>
+    
+      <tr id="L38" class="plain">
+        <td class="number"><a href="#L38">38</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case missingPartial(String, inTemplate: String)</code></td>
+      </tr>
+    
+      <tr id="L39" class="plain">
+        <td class="number"><a href="#L39">39</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case unclosedTag(inTemplate: String)</code></td>
+      </tr>
+    
+      <tr id="L40" class="plain">
+        <td class="number"><a href="#L40">40</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case unclosedSection(String, inTemplate: String)</code></td>
+      </tr>
+    
+      <tr id="L41" class="plain">
+        <td class="number"><a href="#L41">41</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case unexpectedClosingSection(String, inTemplate: String)</code></td>
+      </tr>
+    
+      <tr id="L42" class="plain">
+        <td class="number"><a href="#L42">42</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case mismatchedSection(expected: String, found: String, inTemplate: String)</code></td>
+      </tr>
+    
+      <tr id="L43" class="plain">
+        <td class="number"><a href="#L43">43</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case emptyTag(inTemplate: String)</code></td>
+      </tr>
+    
+      <tr id="L44" class="plain">
+        <td class="number"><a href="#L44">44</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case cyclicPartial(String)</code></td>
+      </tr>
+    
+      <tr id="L45" class="plain">
+        <td class="number"><a href="#L45">45</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L46" class="covered">
+        <td class="number"><a href="#L46">46</a></td>
+        <td class="count">24</td>
+        <td class="code"><code>    var description: String {</code></td>
+      </tr>
+    
+      <tr id="L47" class="covered">
+        <td class="number"><a href="#L47">47</a></td>
+        <td class="count">24</td>
+        <td class="code"><code>        switch self {</code></td>
+      </tr>
+    
+      <tr id="L48" class="covered">
+        <td class="number"><a href="#L48">48</a></td>
+        <td class="count">24</td>
+        <td class="code"><code>        case .missingTemplate(let name):</code></td>
+      </tr>
+    
+      <tr id="L49" class="covered">
+        <td class="number"><a href="#L49">49</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            &quot;Missing template '\(name)'&quot;</code></td>
+      </tr>
+    
+      <tr id="L50" class="covered">
+        <td class="number"><a href="#L50">50</a></td>
+        <td class="count">24</td>
+        <td class="code"><code>        case .missingPartial(let partial, let template):</code></td>
+      </tr>
+    
+      <tr id="L51" class="covered">
+        <td class="number"><a href="#L51">51</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            &quot;Missing partial '\(partial)' referenced in '\(template)'&quot;</code></td>
+      </tr>
+    
+      <tr id="L52" class="covered">
+        <td class="number"><a href="#L52">52</a></td>
+        <td class="count">24</td>
+        <td class="code"><code>        case .unclosedTag(let template):</code></td>
+      </tr>
+    
+      <tr id="L53" class="covered">
+        <td class="number"><a href="#L53">53</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            &quot;Unclosed Mustache tag in '\(template)'&quot;</code></td>
+      </tr>
+    
+      <tr id="L54" class="covered">
+        <td class="number"><a href="#L54">54</a></td>
+        <td class="count">24</td>
+        <td class="code"><code>        case .unclosedSection(let section, let template):</code></td>
+      </tr>
+    
+      <tr id="L55" class="covered">
+        <td class="number"><a href="#L55">55</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            &quot;Unclosed section '{{#\(section)}}' in '\(template)'&quot;</code></td>
+      </tr>
+    
+      <tr id="L56" class="covered">
+        <td class="number"><a href="#L56">56</a></td>
+        <td class="count">24</td>
+        <td class="code"><code>        case .unexpectedClosingSection(let section, let template):</code></td>
+      </tr>
+    
+      <tr id="L57" class="covered">
+        <td class="number"><a href="#L57">57</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            &quot;Unexpected closing section '{{/\(section)}}' in '\(template)'&quot;</code></td>
+      </tr>
+    
+      <tr id="L58" class="covered">
+        <td class="number"><a href="#L58">58</a></td>
+        <td class="count">24</td>
+        <td class="code"><code>        case .mismatchedSection(let expected, let found, let template):</code></td>
+      </tr>
+    
+      <tr id="L59" class="covered">
+        <td class="number"><a href="#L59">59</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            &quot;Mismatched section in '\(template)': expected '{{/\(expected)}}', found '{{/\(found)}}'&quot;</code></td>
+      </tr>
+    
+      <tr id="L60" class="covered">
+        <td class="number"><a href="#L60">60</a></td>
+        <td class="count">24</td>
+        <td class="code"><code>        case .emptyTag(let template):</code></td>
+      </tr>
+    
+      <tr id="L61" class="covered">
+        <td class="number"><a href="#L61">61</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            &quot;Empty Mustache tag in '\(template)'&quot;</code></td>
+      </tr>
+    
+      <tr id="L62" class="covered">
+        <td class="number"><a href="#L62">62</a></td>
+        <td class="count">24</td>
+        <td class="code"><code>        case .cyclicPartial(let name):</code></td>
+      </tr>
+    
+      <tr id="L63" class="covered">
+        <td class="number"><a href="#L63">63</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            &quot;Cyclic partial inclusion involving '\(name)'&quot;</code></td>
+      </tr>
+    
+      <tr id="L64" class="covered">
+        <td class="number"><a href="#L64">64</a></td>
+        <td class="count">24</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L65" class="covered">
+        <td class="number"><a href="#L65">65</a></td>
+        <td class="count">24</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L66" class="plain">
+        <td class="number"><a href="#L66">66</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L67" class="plain">
+        <td class="number"><a href="#L67">67</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L68" class="plain">
+        <td class="number"><a href="#L68">68</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Synchronous, I/O-free Mustache-subset renderer.</code></td>
+      </tr>
+    
+      <tr id="L69" class="plain">
+        <td class="number"><a href="#L69">69</a></td>
+        <td class="count"></td>
+        <td class="code"><code>///</code></td>
+      </tr>
+    
+      <tr id="L70" class="plain">
+        <td class="number"><a href="#L70">70</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Supports `{{var}}` (HTML-escaped via `escapingHTML`), `{{{raw}}}`, `{{#section}}`,</code></td>
+      </tr>
+    
+      <tr id="L71" class="plain">
+        <td class="number"><a href="#L71">71</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// `{{^inverted}}`, `{{&gt;partial}}`, `{{!comment}}` and `{{.}}` for the current context.</code></td>
+      </tr>
+    
+      <tr id="L72" class="plain">
+        <td class="number"><a href="#L72">72</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Empty strings, `false`, empty arrays and missing keys are falsy in sections.</code></td>
+      </tr>
+    
+      <tr id="L73" class="plain">
+        <td class="number"><a href="#L73">73</a></td>
+        <td class="count"></td>
+        <td class="code"><code>struct TemplateRenderer: Sendable {</code></td>
+      </tr>
+    
+      <tr id="L74" class="plain">
+        <td class="number"><a href="#L74">74</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private enum Token: Sendable {</code></td>
+      </tr>
+    
+      <tr id="L75" class="plain">
+        <td class="number"><a href="#L75">75</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        case text(String)</code></td>
+      </tr>
+    
+      <tr id="L76" class="plain">
+        <td class="number"><a href="#L76">76</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        case variable(String, escaped: Bool)</code></td>
+      </tr>
+    
+      <tr id="L77" class="plain">
+        <td class="number"><a href="#L77">77</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        case section(String, [Token])</code></td>
+      </tr>
+    
+      <tr id="L78" class="plain">
+        <td class="number"><a href="#L78">78</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        case invertedSection(String, [Token])</code></td>
+      </tr>
+    
+      <tr id="L79" class="plain">
+        <td class="number"><a href="#L79">79</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        case partial(String)</code></td>
+      </tr>
+    
+      <tr id="L80" class="plain">
+        <td class="number"><a href="#L80">80</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L81" class="plain">
+        <td class="number"><a href="#L81">81</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L82" class="plain">
+        <td class="number"><a href="#L82">82</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private struct SectionFrame {</code></td>
+      </tr>
+    
+      <tr id="L83" class="plain">
+        <td class="number"><a href="#L83">83</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        let key: String</code></td>
+      </tr>
+    
+      <tr id="L84" class="plain">
+        <td class="number"><a href="#L84">84</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        let inverted: Bool</code></td>
+      </tr>
+    
+      <tr id="L85" class="covered">
+        <td class="number"><a href="#L85">85</a></td>
+        <td class="count">1003</td>
+        <td class="code"><code>        var tokens: [Token] = []</code></td>
+      </tr>
+    
+      <tr id="L86" class="plain">
+        <td class="number"><a href="#L86">86</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L87" class="plain">
+        <td class="number"><a href="#L87">87</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L88" class="covered">
+        <td class="number"><a href="#L88">88</a></td>
+        <td class="count">8</td>
+        <td class="code"><code>    static let embedded: TemplateRenderer = {</code></td>
+      </tr>
+    
+      <tr id="L89" class="covered">
+        <td class="number"><a href="#L89">89</a></td>
+        <td class="count">8</td>
+        <td class="code"><code>        do {</code></td>
+      </tr>
+    
+      <tr id="L90" class="covered">
+        <td class="number"><a href="#L90">90</a></td>
+        <td class="count">8</td>
+        <td class="code"><code>            return try TemplateRenderer(templates: EmbeddedWebAssets.templates)</code></td>
+      </tr>
+    
+      <tr id="L91" class="partly">
+        <td class="number"><a href="#L91">91</a></td>
+        <td class="count">8</td>
+        <td class="code"><code>        } catch <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L92" class="missed">
+        <td class="number"><a href="#L92">92</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            preconditionFailure(&quot;Embedded web templates failed to parse: \(error)&quot;)</code></td>
+      </tr>
+    
+      <tr id="L93" class="missed">
+        <td class="number"><a href="#L93">93</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L94" class="missed">
+        <td class="number"><a href="#L94">94</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    }()</code></td>
+      </tr>
+    
+      <tr id="L95" class="plain">
+        <td class="number"><a href="#L95">95</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L96" class="plain">
+        <td class="number"><a href="#L96">96</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private let parsedTemplates: [String: [Token]]</code></td>
+      </tr>
+    
+      <tr id="L97" class="plain">
+        <td class="number"><a href="#L97">97</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L98" class="plain">
+        <td class="number"><a href="#L98">98</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// Parses all templates upfront into an immutable store.</code></td>
+      </tr>
+    
+      <tr id="L99" class="plain">
+        <td class="number"><a href="#L99">99</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// - Throws: `TemplateError` on invalid Mustache syntax.</code></td>
+      </tr>
+    
+      <tr id="L100" class="covered">
+        <td class="number"><a href="#L100">100</a></td>
+        <td class="count">27</td>
+        <td class="code"><code>    init(templates: [String: String]) throws {</code></td>
+      </tr>
+    
+      <tr id="L101" class="covered">
+        <td class="number"><a href="#L101">101</a></td>
+        <td class="count">27</td>
+        <td class="code"><code>        var parsed: [String: [Token]] = [:]</code></td>
+      </tr>
+    
+      <tr id="L102" class="covered">
+        <td class="number"><a href="#L102">102</a></td>
+        <td class="count">27</td>
+        <td class="code"><code>        parsed.reserveCapacity(templates.count)</code></td>
+      </tr>
+    
+      <tr id="L103" class="covered">
+        <td class="number"><a href="#L103">103</a></td>
+        <td class="count">176</td>
+        <td class="code"><code>        for (name, source) in templates {</code></td>
+      </tr>
+    
+      <tr id="L104" class="covered">
+        <td class="number"><a href="#L104">104</a></td>
+        <td class="count">176</td>
+        <td class="code"><code>            parsed[name] = try Self.parse(source, templateName: name)</code></td>
+      </tr>
+    
+      <tr id="L105" class="covered">
+        <td class="number"><a href="#L105">105</a></td>
+        <td class="count">171</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L106" class="covered">
+        <td class="number"><a href="#L106">106</a></td>
+        <td class="count">22</td>
+        <td class="code"><code>        self.parsedTemplates = parsed</code></td>
+      </tr>
+    
+      <tr id="L107" class="covered">
+        <td class="number"><a href="#L107">107</a></td>
+        <td class="count">22</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L108" class="plain">
+        <td class="number"><a href="#L108">108</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L109" class="plain">
+        <td class="number"><a href="#L109">109</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// Renders `name` using `context`.</code></td>
+      </tr>
+    
+      <tr id="L110" class="plain">
+        <td class="number"><a href="#L110">110</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// - Throws: `TemplateError.missingTemplate`, `.missingPartial`, or `.cyclicPartial`.</code></td>
+      </tr>
+    
+      <tr id="L111" class="covered">
+        <td class="number"><a href="#L111">111</a></td>
+        <td class="count">1325</td>
+        <td class="code"><code>    func render(_ name: String, with context: TemplateValue) throws -&gt; String {</code></td>
+      </tr>
+    
+      <tr id="L112" class="covered">
+        <td class="number"><a href="#L112">112</a></td>
+        <td class="count">1325</td>
+        <td class="code"><code>        guard let tokens = parsedTemplates[name] else {</code></td>
+      </tr>
+    
+      <tr id="L113" class="covered">
+        <td class="number"><a href="#L113">113</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>            throw TemplateError.missingTemplate(name)</code></td>
+      </tr>
+    
+      <tr id="L114" class="covered">
+        <td class="number"><a href="#L114">114</a></td>
+        <td class="count">1324</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L115" class="covered">
+        <td class="number"><a href="#L115">115</a></td>
+        <td class="count">1324</td>
+        <td class="code"><code>        var output = &quot;&quot;</code></td>
+      </tr>
+    
+      <tr id="L116" class="covered">
+        <td class="number"><a href="#L116">116</a></td>
+        <td class="count">1324</td>
+        <td class="code"><code>        try renderTokens(</code></td>
+      </tr>
+    
+      <tr id="L117" class="covered">
+        <td class="number"><a href="#L117">117</a></td>
+        <td class="count">1324</td>
+        <td class="code"><code>            tokens, templateName: name, stack: [context], activePartials: [name], into: &amp;output)</code></td>
+      </tr>
+    
+      <tr id="L118" class="covered">
+        <td class="number"><a href="#L118">118</a></td>
+        <td class="count">1322</td>
+        <td class="code"><code>        return output</code></td>
+      </tr>
+    
+      <tr id="L119" class="covered">
+        <td class="number"><a href="#L119">119</a></td>
+        <td class="count">1325</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L120" class="plain">
+        <td class="number"><a href="#L120">120</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L121" class="plain">
+        <td class="number"><a href="#L121">121</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// Renders `name` using `context`, then wraps its output as `content` inside `layoutName`.</code></td>
+      </tr>
+    
+      <tr id="L122" class="plain">
+        <td class="number"><a href="#L122">122</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    func render(</code></td>
+      </tr>
+    
+      <tr id="L123" class="plain">
+        <td class="number"><a href="#L123">123</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        _ name: String, inLayout layoutName: String, with context: [String: TemplateValue]</code></td>
+      </tr>
+    
+      <tr id="L124" class="covered">
+        <td class="number"><a href="#L124">124</a></td>
+        <td class="count">342</td>
+        <td class="code"><code>    ) throws -&gt; String {</code></td>
+      </tr>
+    
+      <tr id="L125" class="covered">
+        <td class="number"><a href="#L125">125</a></td>
+        <td class="count">342</td>
+        <td class="code"><code>        let body = try render(name, with: .object(context))</code></td>
+      </tr>
+    
+      <tr id="L126" class="covered">
+        <td class="number"><a href="#L126">126</a></td>
+        <td class="count">342</td>
+        <td class="code"><code>        var layoutContext = context</code></td>
+      </tr>
+    
+      <tr id="L127" class="covered">
+        <td class="number"><a href="#L127">127</a></td>
+        <td class="count">342</td>
+        <td class="code"><code>        layoutContext[&quot;content&quot;] = .string(body)</code></td>
+      </tr>
+    
+      <tr id="L128" class="covered">
+        <td class="number"><a href="#L128">128</a></td>
+        <td class="count">342</td>
+        <td class="code"><code>        return try render(layoutName, with: .object(layoutContext))</code></td>
+      </tr>
+    
+      <tr id="L129" class="covered">
+        <td class="number"><a href="#L129">129</a></td>
+        <td class="count">342</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L130" class="plain">
+        <td class="number"><a href="#L130">130</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L131" class="plain">
+        <td class="number"><a href="#L131">131</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// Renders an embedded template, failing fast if a template or partial name is invalid.</code></td>
+      </tr>
+    
+      <tr id="L132" class="covered">
+        <td class="number"><a href="#L132">132</a></td>
+        <td class="count">623</td>
+        <td class="code"><code>    func renderEmbedded(_ name: String, with context: TemplateValue) -&gt; String {</code></td>
+      </tr>
+    
+      <tr id="L133" class="covered">
+        <td class="number"><a href="#L133">133</a></td>
+        <td class="count">623</td>
+        <td class="code"><code>        do {</code></td>
+      </tr>
+    
+      <tr id="L134" class="covered">
+        <td class="number"><a href="#L134">134</a></td>
+        <td class="count">623</td>
+        <td class="code"><code>            return try render(name, with: context)</code></td>
+      </tr>
+    
+      <tr id="L135" class="partly">
+        <td class="number"><a href="#L135">135</a></td>
+        <td class="count">623</td>
+        <td class="code"><code>        } catch <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L136" class="missed">
+        <td class="number"><a href="#L136">136</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            preconditionFailure(&quot;Failed to render embedded template '\(name)': \(error)&quot;)</code></td>
+      </tr>
+    
+      <tr id="L137" class="missed">
+        <td class="number"><a href="#L137">137</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L138" class="missed">
+        <td class="number"><a href="#L138">138</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L139" class="plain">
+        <td class="number"><a href="#L139">139</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L140" class="plain">
+        <td class="number"><a href="#L140">140</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// Renders an embedded template inside `layoutName`, failing fast on template errors.</code></td>
+      </tr>
+    
+      <tr id="L141" class="plain">
+        <td class="number"><a href="#L141">141</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    func renderEmbedded(</code></td>
+      </tr>
+    
+      <tr id="L142" class="plain">
+        <td class="number"><a href="#L142">142</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        _ name: String, inLayout layoutName: String = &quot;layout&quot;,</code></td>
+      </tr>
+    
+      <tr id="L143" class="plain">
+        <td class="number"><a href="#L143">143</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        with context: [String: TemplateValue]</code></td>
+      </tr>
+    
+      <tr id="L144" class="covered">
+        <td class="number"><a href="#L144">144</a></td>
+        <td class="count">341</td>
+        <td class="code"><code>    ) -&gt; String {</code></td>
+      </tr>
+    
+      <tr id="L145" class="covered">
+        <td class="number"><a href="#L145">145</a></td>
+        <td class="count">341</td>
+        <td class="code"><code>        do {</code></td>
+      </tr>
+    
+      <tr id="L146" class="covered">
+        <td class="number"><a href="#L146">146</a></td>
+        <td class="count">341</td>
+        <td class="code"><code>            return try render(name, inLayout: layoutName, with: context)</code></td>
+      </tr>
+    
+      <tr id="L147" class="partly">
+        <td class="number"><a href="#L147">147</a></td>
+        <td class="count">341</td>
+        <td class="code"><code>        } catch <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L148" class="missed">
+        <td class="number"><a href="#L148">148</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            preconditionFailure(&quot;Failed to render embedded template '\(name)': \(error)&quot;)</code></td>
+      </tr>
+    
+      <tr id="L149" class="missed">
+        <td class="number"><a href="#L149">149</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L150" class="missed">
+        <td class="number"><a href="#L150">150</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L151" class="plain">
+        <td class="number"><a href="#L151">151</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L152" class="covered">
+        <td class="number"><a href="#L152">152</a></td>
+        <td class="count">176</td>
+        <td class="code"><code>    private static func parse(_ source: String, templateName: String) throws -&gt; [Token] {</code></td>
+      </tr>
+    
+      <tr id="L153" class="covered">
+        <td class="number"><a href="#L153">153</a></td>
+        <td class="count">176</td>
+        <td class="code"><code>        var rootTokens: [Token] = []</code></td>
+      </tr>
+    
+      <tr id="L154" class="covered">
+        <td class="number"><a href="#L154">154</a></td>
+        <td class="count">176</td>
+        <td class="code"><code>        var sectionStack: [SectionFrame] = []</code></td>
+      </tr>
+    
+      <tr id="L155" class="covered">
+        <td class="number"><a href="#L155">155</a></td>
+        <td class="count">176</td>
+        <td class="code"><code>        var cursor = source.startIndex</code></td>
+      </tr>
+    
+      <tr id="L156" class="covered">
+        <td class="number"><a href="#L156">156</a></td>
+        <td class="count">176</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L157" class="covered">
+        <td class="number"><a href="#L157">157</a></td>
+        <td class="count">6122</td>
+        <td class="code"><code>        func append(_ token: Token) {</code></td>
+      </tr>
+    
+      <tr id="L158" class="covered">
+        <td class="number"><a href="#L158">158</a></td>
+        <td class="count">6122</td>
+        <td class="code"><code>            if sectionStack.isEmpty {</code></td>
+      </tr>
+    
+      <tr id="L159" class="covered">
+        <td class="number"><a href="#L159">159</a></td>
+        <td class="count">1725</td>
+        <td class="code"><code>                rootTokens.append(token)</code></td>
+      </tr>
+    
+      <tr id="L160" class="covered">
+        <td class="number"><a href="#L160">160</a></td>
+        <td class="count">4397</td>
+        <td class="code"><code>            } else {</code></td>
+      </tr>
+    
+      <tr id="L161" class="covered">
+        <td class="number"><a href="#L161">161</a></td>
+        <td class="count">4397</td>
+        <td class="code"><code>                sectionStack[sectionStack.count - 1].tokens.append(token)</code></td>
+      </tr>
+    
+      <tr id="L162" class="covered">
+        <td class="number"><a href="#L162">162</a></td>
+        <td class="count">4397</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L163" class="covered">
+        <td class="number"><a href="#L163">163</a></td>
+        <td class="count">6122</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L164" class="covered">
+        <td class="number"><a href="#L164">164</a></td>
+        <td class="count">176</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L165" class="covered">
+        <td class="number"><a href="#L165">165</a></td>
+        <td class="count">3741</td>
+        <td class="code"><code>        while let openRange = source.range(of: &quot;{{&quot;, range: cursor..&lt;source.endIndex) {</code></td>
+      </tr>
+    
+      <tr id="L166" class="covered">
+        <td class="number"><a href="#L166">166</a></td>
+        <td class="count">3741</td>
+        <td class="code"><code>            if cursor &lt; openRange.lowerBound {</code></td>
+      </tr>
+    
+      <tr id="L167" class="covered">
+        <td class="number"><a href="#L167">167</a></td>
+        <td class="count">3283</td>
+        <td class="code"><code>                append(.text(String(source[cursor..&lt;openRange.lowerBound])))</code></td>
+      </tr>
+    
+      <tr id="L168" class="covered">
+        <td class="number"><a href="#L168">168</a></td>
+        <td class="count">3283</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L169" class="covered">
+        <td class="number"><a href="#L169">169</a></td>
+        <td class="count">3741</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L170" class="covered">
+        <td class="number"><a href="#L170">170</a></td>
+        <td class="count">3741</td>
+        <td class="code"><code>            let isTriple = source[openRange.upperBound...].hasPrefix(&quot;{&quot;)</code></td>
+      </tr>
+    
+      <tr id="L171" class="covered">
+        <td class="number"><a href="#L171">171</a></td>
+        <td class="count">3741</td>
+        <td class="code"><code>            let contentStart =</code></td>
+      </tr>
+    
+      <tr id="L172" class="covered">
+        <td class="number"><a href="#L172">172</a></td>
+        <td class="count">3741</td>
+        <td class="code"><code>                isTriple ? source.index(after: openRange.upperBound) : openRange.upperBound</code></td>
+      </tr>
+    
+      <tr id="L173" class="covered">
+        <td class="number"><a href="#L173">173</a></td>
+        <td class="count">3741</td>
+        <td class="code"><code>            let closeDelimiter = isTriple ? &quot;}}}&quot; : &quot;}}&quot;</code></td>
+      </tr>
+    
+      <tr id="L174" class="covered">
+        <td class="number"><a href="#L174">174</a></td>
+        <td class="count">3741</td>
+        <td class="code"><code>            let searchRange = contentStart..&lt;source.endIndex</code></td>
+      </tr>
+    
+      <tr id="L175" class="covered">
+        <td class="number"><a href="#L175">175</a></td>
+        <td class="count">3741</td>
+        <td class="code"><code>            guard let closeRange = source.range(of: closeDelimiter, range: searchRange) else {</code></td>
+      </tr>
+    
+      <tr id="L176" class="covered">
+        <td class="number"><a href="#L176">176</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                throw TemplateError.unclosedTag(inTemplate: templateName)</code></td>
+      </tr>
+    
+      <tr id="L177" class="covered">
+        <td class="number"><a href="#L177">177</a></td>
+        <td class="count">3740</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L178" class="covered">
+        <td class="number"><a href="#L178">178</a></td>
+        <td class="count">3740</td>
+        <td class="code"><code>            cursor = closeRange.upperBound</code></td>
+      </tr>
+    
+      <tr id="L179" class="covered">
+        <td class="number"><a href="#L179">179</a></td>
+        <td class="count">3740</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L180" class="covered">
+        <td class="number"><a href="#L180">180</a></td>
+        <td class="count">3740</td>
+        <td class="code"><code>            let tag = String(source[contentStart..&lt;closeRange.lowerBound])</code></td>
+      </tr>
+    
+      <tr id="L181" class="covered">
+        <td class="number"><a href="#L181">181</a></td>
+        <td class="count">3740</td>
+        <td class="code"><code>                .trimmingCharacters(in: .whitespacesAndNewlines)</code></td>
+      </tr>
+    
+      <tr id="L182" class="covered">
+        <td class="number"><a href="#L182">182</a></td>
+        <td class="count">3740</td>
+        <td class="code"><code>            guard !tag.isEmpty else {</code></td>
+      </tr>
+    
+      <tr id="L183" class="covered">
+        <td class="number"><a href="#L183">183</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                throw TemplateError.emptyTag(inTemplate: templateName)</code></td>
+      </tr>
+    
+      <tr id="L184" class="covered">
+        <td class="number"><a href="#L184">184</a></td>
+        <td class="count">3739</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L185" class="covered">
+        <td class="number"><a href="#L185">185</a></td>
+        <td class="count">3739</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L186" class="covered">
+        <td class="number"><a href="#L186">186</a></td>
+        <td class="count">3739</td>
+        <td class="code"><code>            if isTriple {</code></td>
+      </tr>
+    
+      <tr id="L187" class="covered">
+        <td class="number"><a href="#L187">187</a></td>
+        <td class="count">110</td>
+        <td class="code"><code>                append(.variable(tag, escaped: false))</code></td>
+      </tr>
+    
+      <tr id="L188" class="covered">
+        <td class="number"><a href="#L188">188</a></td>
+        <td class="count">110</td>
+        <td class="code"><code>                continue</code></td>
+      </tr>
+    
+      <tr id="L189" class="covered">
+        <td class="number"><a href="#L189">189</a></td>
+        <td class="count">3629</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L190" class="covered">
+        <td class="number"><a href="#L190">190</a></td>
+        <td class="count">3629</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L191" class="covered">
+        <td class="number"><a href="#L191">191</a></td>
+        <td class="count">3629</td>
+        <td class="code"><code>            let prefix = tag.first</code></td>
+      </tr>
+    
+      <tr id="L192" class="covered">
+        <td class="number"><a href="#L192">192</a></td>
+        <td class="count">3629</td>
+        <td class="code"><code>            let key = String(tag.dropFirst()).trimmingCharacters(in: .whitespacesAndNewlines)</code></td>
+      </tr>
+    
+      <tr id="L193" class="covered">
+        <td class="number"><a href="#L193">193</a></td>
+        <td class="count">3629</td>
+        <td class="code"><code>            switch prefix {</code></td>
+      </tr>
+    
+      <tr id="L194" class="covered">
+        <td class="number"><a href="#L194">194</a></td>
+        <td class="count">3629</td>
+        <td class="code"><code>            case &quot;!&quot;:</code></td>
+      </tr>
+    
+      <tr id="L195" class="covered">
+        <td class="number"><a href="#L195">195</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                continue</code></td>
+      </tr>
+    
+      <tr id="L196" class="covered">
+        <td class="number"><a href="#L196">196</a></td>
+        <td class="count">3629</td>
+        <td class="code"><code>            case &quot;#&quot;:</code></td>
+      </tr>
+    
+      <tr id="L197" class="partly">
+        <td class="number"><a href="#L197">197</a></td>
+        <td class="count">864</td>
+        <td class="code"><code>                guard !key.isEmpty else <span class="unrun">{ throw TemplateError.emptyTag(inTemplate: templateName) }</span></code></td>
+      </tr>
+    
+      <tr id="L198" class="covered">
+        <td class="number"><a href="#L198">198</a></td>
+        <td class="count">864</td>
+        <td class="code"><code>                sectionStack.append(SectionFrame(key: key, inverted: false))</code></td>
+      </tr>
+    
+      <tr id="L199" class="covered">
+        <td class="number"><a href="#L199">199</a></td>
+        <td class="count">3629</td>
+        <td class="code"><code>            case &quot;^&quot;:</code></td>
+      </tr>
+    
+      <tr id="L200" class="partly">
+        <td class="number"><a href="#L200">200</a></td>
+        <td class="count">139</td>
+        <td class="code"><code>                guard !key.isEmpty else <span class="unrun">{ throw TemplateError.emptyTag(inTemplate: templateName) }</span></code></td>
+      </tr>
+    
+      <tr id="L201" class="covered">
+        <td class="number"><a href="#L201">201</a></td>
+        <td class="count">139</td>
+        <td class="code"><code>                sectionStack.append(SectionFrame(key: key, inverted: true))</code></td>
+      </tr>
+    
+      <tr id="L202" class="covered">
+        <td class="number"><a href="#L202">202</a></td>
+        <td class="count">3629</td>
+        <td class="code"><code>            case &quot;/&quot;:</code></td>
+      </tr>
+    
+      <tr id="L203" class="partly">
+        <td class="number"><a href="#L203">203</a></td>
+        <td class="count">1003</td>
+        <td class="code"><code>                guard !key.isEmpty else <span class="unrun">{ throw TemplateError.emptyTag(inTemplate: templateName) }</span></code></td>
+      </tr>
+    
+      <tr id="L204" class="covered">
+        <td class="number"><a href="#L204">204</a></td>
+        <td class="count">1003</td>
+        <td class="code"><code>                guard let frame = sectionStack.popLast() else {</code></td>
+      </tr>
+    
+      <tr id="L205" class="covered">
+        <td class="number"><a href="#L205">205</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                    throw TemplateError.unexpectedClosingSection(key, inTemplate: templateName)</code></td>
+      </tr>
+    
+      <tr id="L206" class="covered">
+        <td class="number"><a href="#L206">206</a></td>
+        <td class="count">1002</td>
+        <td class="code"><code>                }</code></td>
+      </tr>
+    
+      <tr id="L207" class="covered">
+        <td class="number"><a href="#L207">207</a></td>
+        <td class="count">1002</td>
+        <td class="code"><code>                guard frame.key == key else {</code></td>
+      </tr>
+    
+      <tr id="L208" class="covered">
+        <td class="number"><a href="#L208">208</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                    throw TemplateError.mismatchedSection(</code></td>
+      </tr>
+    
+      <tr id="L209" class="covered">
+        <td class="number"><a href="#L209">209</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                        expected: frame.key, found: key, inTemplate: templateName)</code></td>
+      </tr>
+    
+      <tr id="L210" class="covered">
+        <td class="number"><a href="#L210">210</a></td>
+        <td class="count">1001</td>
+        <td class="code"><code>                }</code></td>
+      </tr>
+    
+      <tr id="L211" class="covered">
+        <td class="number"><a href="#L211">211</a></td>
+        <td class="count">1001</td>
+        <td class="code"><code>                append(</code></td>
+      </tr>
+    
+      <tr id="L212" class="covered">
+        <td class="number"><a href="#L212">212</a></td>
+        <td class="count">1001</td>
+        <td class="code"><code>                    frame.inverted</code></td>
+      </tr>
+    
+      <tr id="L213" class="covered">
+        <td class="number"><a href="#L213">213</a></td>
+        <td class="count">1001</td>
+        <td class="code"><code>                        ? .invertedSection(frame.key, frame.tokens)</code></td>
+      </tr>
+    
+      <tr id="L214" class="covered">
+        <td class="number"><a href="#L214">214</a></td>
+        <td class="count">1001</td>
+        <td class="code"><code>                        : .section(frame.key, frame.tokens))</code></td>
+      </tr>
+    
+      <tr id="L215" class="covered">
+        <td class="number"><a href="#L215">215</a></td>
+        <td class="count">3629</td>
+        <td class="code"><code>            case &quot;&gt;&quot;:</code></td>
+      </tr>
+    
+      <tr id="L216" class="partly">
+        <td class="number"><a href="#L216">216</a></td>
+        <td class="count">58</td>
+        <td class="code"><code>                guard !key.isEmpty else <span class="unrun">{ throw TemplateError.emptyTag(inTemplate: templateName) }</span></code></td>
+      </tr>
+    
+      <tr id="L217" class="covered">
+        <td class="number"><a href="#L217">217</a></td>
+        <td class="count">58</td>
+        <td class="code"><code>                append(.partial(key))</code></td>
+      </tr>
+    
+      <tr id="L218" class="covered">
+        <td class="number"><a href="#L218">218</a></td>
+        <td class="count">3629</td>
+        <td class="code"><code>            default:</code></td>
+      </tr>
+    
+      <tr id="L219" class="covered">
+        <td class="number"><a href="#L219">219</a></td>
+        <td class="count">1564</td>
+        <td class="code"><code>                append(.variable(tag, escaped: true))</code></td>
+      </tr>
+    
+      <tr id="L220" class="covered">
+        <td class="number"><a href="#L220">220</a></td>
+        <td class="count">3629</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L221" class="covered">
+        <td class="number"><a href="#L221">221</a></td>
+        <td class="count">3626</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L222" class="covered">
+        <td class="number"><a href="#L222">222</a></td>
+        <td class="count">172</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L223" class="covered">
+        <td class="number"><a href="#L223">223</a></td>
+        <td class="count">172</td>
+        <td class="code"><code>        if cursor &lt; source.endIndex {</code></td>
+      </tr>
+    
+      <tr id="L224" class="covered">
+        <td class="number"><a href="#L224">224</a></td>
+        <td class="count">107</td>
+        <td class="code"><code>            append(.text(String(source[cursor..&lt;source.endIndex])))</code></td>
+      </tr>
+    
+      <tr id="L225" class="covered">
+        <td class="number"><a href="#L225">225</a></td>
+        <td class="count">107</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L226" class="covered">
+        <td class="number"><a href="#L226">226</a></td>
+        <td class="count">172</td>
+        <td class="code"><code>        if let unclosed = sectionStack.last {</code></td>
+      </tr>
+    
+      <tr id="L227" class="covered">
+        <td class="number"><a href="#L227">227</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>            throw TemplateError.unclosedSection(unclosed.key, inTemplate: templateName)</code></td>
+      </tr>
+    
+      <tr id="L228" class="covered">
+        <td class="number"><a href="#L228">228</a></td>
+        <td class="count">171</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L229" class="covered">
+        <td class="number"><a href="#L229">229</a></td>
+        <td class="count">171</td>
+        <td class="code"><code>        return rootTokens</code></td>
+      </tr>
+    
+      <tr id="L230" class="covered">
+        <td class="number"><a href="#L230">230</a></td>
+        <td class="count">176</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L231" class="plain">
+        <td class="number"><a href="#L231">231</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L232" class="plain">
+        <td class="number"><a href="#L232">232</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private func renderTokens(</code></td>
+      </tr>
+    
+      <tr id="L233" class="plain">
+        <td class="number"><a href="#L233">233</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        _ tokens: [Token], templateName: String, stack: [TemplateValue],</code></td>
+      </tr>
+    
+      <tr id="L234" class="plain">
+        <td class="number"><a href="#L234">234</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        activePartials: Set&lt;String&gt;, into output: inout String</code></td>
+      </tr>
+    
+      <tr id="L235" class="covered">
+        <td class="number"><a href="#L235">235</a></td>
+        <td class="count">20.9k</td>
+        <td class="code"><code>    ) throws {</code></td>
+      </tr>
+    
+      <tr id="L236" class="covered">
+        <td class="number"><a href="#L236">236</a></td>
+        <td class="count">131k</td>
+        <td class="code"><code>        for token in tokens {</code></td>
+      </tr>
+    
+      <tr id="L237" class="covered">
+        <td class="number"><a href="#L237">237</a></td>
+        <td class="count">131k</td>
+        <td class="code"><code>            switch token {</code></td>
+      </tr>
+    
+      <tr id="L238" class="covered">
+        <td class="number"><a href="#L238">238</a></td>
+        <td class="count">131k</td>
+        <td class="code"><code>            case .text(let literal):</code></td>
+      </tr>
+    
+      <tr id="L239" class="covered">
+        <td class="number"><a href="#L239">239</a></td>
+        <td class="count">64.5k</td>
+        <td class="code"><code>                output += literal</code></td>
+      </tr>
+    
+      <tr id="L240" class="covered">
+        <td class="number"><a href="#L240">240</a></td>
+        <td class="count">131k</td>
+        <td class="code"><code>            case .variable(let key, let escaped):</code></td>
+      </tr>
+    
+      <tr id="L241" class="covered">
+        <td class="number"><a href="#L241">241</a></td>
+        <td class="count">35.2k</td>
+        <td class="code"><code>                let raw = stringValue(resolve(key, in: stack))</code></td>
+      </tr>
+    
+      <tr id="L242" class="covered">
+        <td class="number"><a href="#L242">242</a></td>
+        <td class="count">35.2k</td>
+        <td class="code"><code>                output += escaped ? escapingHTML(raw) : raw</code></td>
+      </tr>
+    
+      <tr id="L243" class="covered">
+        <td class="number"><a href="#L243">243</a></td>
+        <td class="count">131k</td>
+        <td class="code"><code>            case .section(let key, let body):</code></td>
+      </tr>
+    
+      <tr id="L244" class="covered">
+        <td class="number"><a href="#L244">244</a></td>
+        <td class="count">24.9k</td>
+        <td class="code"><code>                try renderSection(</code></td>
+      </tr>
+    
+      <tr id="L245" class="covered">
+        <td class="number"><a href="#L245">245</a></td>
+        <td class="count">24.9k</td>
+        <td class="code"><code>                    value: resolve(key, in: stack), body: body, templateName: templateName,</code></td>
+      </tr>
+    
+      <tr id="L246" class="covered">
+        <td class="number"><a href="#L246">246</a></td>
+        <td class="count">24.9k</td>
+        <td class="code"><code>                    stack: stack, activePartials: activePartials, into: &amp;output)</code></td>
+      </tr>
+    
+      <tr id="L247" class="covered">
+        <td class="number"><a href="#L247">247</a></td>
+        <td class="count">131k</td>
+        <td class="code"><code>            case .invertedSection(let key, let body):</code></td>
+      </tr>
+    
+      <tr id="L248" class="covered">
+        <td class="number"><a href="#L248">248</a></td>
+        <td class="count">4979</td>
+        <td class="code"><code>                if !isTruthy(resolve(key, in: stack)) {</code></td>
+      </tr>
+    
+      <tr id="L249" class="covered">
+        <td class="number"><a href="#L249">249</a></td>
+        <td class="count">3491</td>
+        <td class="code"><code>                    try renderTokens(</code></td>
+      </tr>
+    
+      <tr id="L250" class="covered">
+        <td class="number"><a href="#L250">250</a></td>
+        <td class="count">3491</td>
+        <td class="code"><code>                        body, templateName: templateName, stack: stack,</code></td>
+      </tr>
+    
+      <tr id="L251" class="covered">
+        <td class="number"><a href="#L251">251</a></td>
+        <td class="count">3491</td>
+        <td class="code"><code>                        activePartials: activePartials, into: &amp;output)</code></td>
+      </tr>
+    
+      <tr id="L252" class="covered">
+        <td class="number"><a href="#L252">252</a></td>
+        <td class="count">3491</td>
+        <td class="code"><code>                }</code></td>
+      </tr>
+    
+      <tr id="L253" class="covered">
+        <td class="number"><a href="#L253">253</a></td>
+        <td class="count">131k</td>
+        <td class="code"><code>            case .partial(let partialName):</code></td>
+      </tr>
+    
+      <tr id="L254" class="covered">
+        <td class="number"><a href="#L254">254</a></td>
+        <td class="count">1572</td>
+        <td class="code"><code>                guard !activePartials.contains(partialName) else {</code></td>
+      </tr>
+    
+      <tr id="L255" class="covered">
+        <td class="number"><a href="#L255">255</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                    throw TemplateError.cyclicPartial(partialName)</code></td>
+      </tr>
+    
+      <tr id="L256" class="covered">
+        <td class="number"><a href="#L256">256</a></td>
+        <td class="count">1571</td>
+        <td class="code"><code>                }</code></td>
+      </tr>
+    
+      <tr id="L257" class="covered">
+        <td class="number"><a href="#L257">257</a></td>
+        <td class="count">1571</td>
+        <td class="code"><code>                guard let partialTokens = parsedTemplates[partialName] else {</code></td>
+      </tr>
+    
+      <tr id="L258" class="covered">
+        <td class="number"><a href="#L258">258</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                    throw TemplateError.missingPartial(partialName, inTemplate: templateName)</code></td>
+      </tr>
+    
+      <tr id="L259" class="covered">
+        <td class="number"><a href="#L259">259</a></td>
+        <td class="count">1570</td>
+        <td class="code"><code>                }</code></td>
+      </tr>
+    
+      <tr id="L260" class="covered">
+        <td class="number"><a href="#L260">260</a></td>
+        <td class="count">1570</td>
+        <td class="code"><code>                var nestedPartials = activePartials</code></td>
+      </tr>
+    
+      <tr id="L261" class="covered">
+        <td class="number"><a href="#L261">261</a></td>
+        <td class="count">1570</td>
+        <td class="code"><code>                nestedPartials.insert(partialName)</code></td>
+      </tr>
+    
+      <tr id="L262" class="covered">
+        <td class="number"><a href="#L262">262</a></td>
+        <td class="count">1570</td>
+        <td class="code"><code>                try renderTokens(</code></td>
+      </tr>
+    
+      <tr id="L263" class="covered">
+        <td class="number"><a href="#L263">263</a></td>
+        <td class="count">1570</td>
+        <td class="code"><code>                    partialTokens, templateName: partialName, stack: stack,</code></td>
+      </tr>
+    
+      <tr id="L264" class="covered">
+        <td class="number"><a href="#L264">264</a></td>
+        <td class="count">1570</td>
+        <td class="code"><code>                    activePartials: nestedPartials, into: &amp;output)</code></td>
+      </tr>
+    
+      <tr id="L265" class="covered">
+        <td class="number"><a href="#L265">265</a></td>
+        <td class="count">131k</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L266" class="covered">
+        <td class="number"><a href="#L266">266</a></td>
+        <td class="count">131k</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L267" class="covered">
+        <td class="number"><a href="#L267">267</a></td>
+        <td class="count">21.1k</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L268" class="plain">
+        <td class="number"><a href="#L268">268</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L269" class="plain">
+        <td class="number"><a href="#L269">269</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private func renderSection(</code></td>
+      </tr>
+    
+      <tr id="L270" class="plain">
+        <td class="number"><a href="#L270">270</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        value: TemplateValue?, body: [Token], templateName: String, stack: [TemplateValue],</code></td>
+      </tr>
+    
+      <tr id="L271" class="plain">
+        <td class="number"><a href="#L271">271</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        activePartials: Set&lt;String&gt;, into output: inout String</code></td>
+      </tr>
+    
+      <tr id="L272" class="covered">
+        <td class="number"><a href="#L272">272</a></td>
+        <td class="count">24.9k</td>
+        <td class="code"><code>    ) throws {</code></td>
+      </tr>
+    
+      <tr id="L273" class="covered">
+        <td class="number"><a href="#L273">273</a></td>
+        <td class="count">24.9k</td>
+        <td class="code"><code>        switch value {</code></td>
+      </tr>
+    
+      <tr id="L274" class="covered">
+        <td class="number"><a href="#L274">274</a></td>
+        <td class="count">24.9k</td>
+        <td class="code"><code>        case nil, .bool(false), .string(&quot;&quot;):</code></td>
+      </tr>
+    
+      <tr id="L275" class="covered">
+        <td class="number"><a href="#L275">275</a></td>
+        <td class="count">16.1k</td>
+        <td class="code"><code>            return</code></td>
+      </tr>
+    
+      <tr id="L276" class="covered">
+        <td class="number"><a href="#L276">276</a></td>
+        <td class="count">24.9k</td>
+        <td class="code"><code>        case .bool(true):</code></td>
+      </tr>
+    
+      <tr id="L277" class="covered">
+        <td class="number"><a href="#L277">277</a></td>
+        <td class="count">880</td>
+        <td class="code"><code>            try renderTokens(</code></td>
+      </tr>
+    
+      <tr id="L278" class="covered">
+        <td class="number"><a href="#L278">278</a></td>
+        <td class="count">880</td>
+        <td class="code"><code>                body, templateName: templateName, stack: stack,</code></td>
+      </tr>
+    
+      <tr id="L279" class="covered">
+        <td class="number"><a href="#L279">279</a></td>
+        <td class="count">880</td>
+        <td class="code"><code>                activePartials: activePartials, into: &amp;output)</code></td>
+      </tr>
+    
+      <tr id="L280" class="covered">
+        <td class="number"><a href="#L280">280</a></td>
+        <td class="count">24.9k</td>
+        <td class="code"><code>        case .string:</code></td>
+      </tr>
+    
+      <tr id="L281" class="partly">
+        <td class="number"><a href="#L281">281</a></td>
+        <td class="count">4620</td>
+        <td class="code"><code>            guard let value else <span class="unrun">{ return }</span></code></td>
+      </tr>
+    
+      <tr id="L282" class="covered">
+        <td class="number"><a href="#L282">282</a></td>
+        <td class="count">4620</td>
+        <td class="code"><code>            try renderTokens(</code></td>
+      </tr>
+    
+      <tr id="L283" class="covered">
+        <td class="number"><a href="#L283">283</a></td>
+        <td class="count">4620</td>
+        <td class="code"><code>                body, templateName: templateName, stack: stack + [value],</code></td>
+      </tr>
+    
+      <tr id="L284" class="covered">
+        <td class="number"><a href="#L284">284</a></td>
+        <td class="count">4620</td>
+        <td class="code"><code>                activePartials: activePartials, into: &amp;output)</code></td>
+      </tr>
+    
+      <tr id="L285" class="covered">
+        <td class="number"><a href="#L285">285</a></td>
+        <td class="count">24.9k</td>
+        <td class="code"><code>        case .array(let items):</code></td>
+      </tr>
+    
+      <tr id="L286" class="covered">
+        <td class="number"><a href="#L286">286</a></td>
+        <td class="count">8284</td>
+        <td class="code"><code>            for item in items {</code></td>
+      </tr>
+    
+      <tr id="L287" class="covered">
+        <td class="number"><a href="#L287">287</a></td>
+        <td class="count">8284</td>
+        <td class="code"><code>                try renderTokens(</code></td>
+      </tr>
+    
+      <tr id="L288" class="covered">
+        <td class="number"><a href="#L288">288</a></td>
+        <td class="count">8284</td>
+        <td class="code"><code>                    body, templateName: templateName, stack: stack + [item],</code></td>
+      </tr>
+    
+      <tr id="L289" class="covered">
+        <td class="number"><a href="#L289">289</a></td>
+        <td class="count">8284</td>
+        <td class="code"><code>                    activePartials: activePartials, into: &amp;output)</code></td>
+      </tr>
+    
+      <tr id="L290" class="covered">
+        <td class="number"><a href="#L290">290</a></td>
+        <td class="count">8284</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L291" class="covered">
+        <td class="number"><a href="#L291">291</a></td>
+        <td class="count">24.9k</td>
+        <td class="code"><code>        case .object:</code></td>
+      </tr>
+    
+      <tr id="L292" class="partly">
+        <td class="number"><a href="#L292">292</a></td>
+        <td class="count">750</td>
+        <td class="code"><code>            guard let value else <span class="unrun">{ return }</span></code></td>
+      </tr>
+    
+      <tr id="L293" class="covered">
+        <td class="number"><a href="#L293">293</a></td>
+        <td class="count">750</td>
+        <td class="code"><code>            try renderTokens(</code></td>
+      </tr>
+    
+      <tr id="L294" class="covered">
+        <td class="number"><a href="#L294">294</a></td>
+        <td class="count">750</td>
+        <td class="code"><code>                body, templateName: templateName, stack: stack + [value],</code></td>
+      </tr>
+    
+      <tr id="L295" class="covered">
+        <td class="number"><a href="#L295">295</a></td>
+        <td class="count">750</td>
+        <td class="code"><code>                activePartials: activePartials, into: &amp;output)</code></td>
+      </tr>
+    
+      <tr id="L296" class="covered">
+        <td class="number"><a href="#L296">296</a></td>
+        <td class="count">24.9k</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L297" class="covered">
+        <td class="number"><a href="#L297">297</a></td>
+        <td class="count">8807</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L298" class="plain">
+        <td class="number"><a href="#L298">298</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L299" class="covered">
+        <td class="number"><a href="#L299">299</a></td>
+        <td class="count">65.0k</td>
+        <td class="code"><code>    private func resolve(_ key: String, in stack: [TemplateValue]) -&gt; TemplateValue? {</code></td>
+      </tr>
+    
+      <tr id="L300" class="covered">
+        <td class="number"><a href="#L300">300</a></td>
+        <td class="count">65.0k</td>
+        <td class="code"><code>        if key == &quot;.&quot; {</code></td>
+      </tr>
+    
+      <tr id="L301" class="covered">
+        <td class="number"><a href="#L301">301</a></td>
+        <td class="count">5057</td>
+        <td class="code"><code>            return stack.last</code></td>
+      </tr>
+    
+      <tr id="L302" class="covered">
+        <td class="number"><a href="#L302">302</a></td>
+        <td class="count">59.9k</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L303" class="covered">
+        <td class="number"><a href="#L303">303</a></td>
+        <td class="count">60.0k</td>
+        <td class="code"><code>        let parts = key.split(separator: &quot;.&quot;, omittingEmptySubsequences: false).map(String.init)</code></td>
+      </tr>
+    
+      <tr id="L304" class="partly">
+        <td class="number"><a href="#L304">304</a></td>
+        <td class="count">59.9k</td>
+        <td class="code"><code>        guard let first = parts.first else <span class="unrun">{ return nil }</span></code></td>
+      </tr>
+    
+      <tr id="L305" class="covered">
+        <td class="number"><a href="#L305">305</a></td>
+        <td class="count">66.3k</td>
+        <td class="code"><code>        for frame in stack.reversed() {</code></td>
+      </tr>
+    
+      <tr id="L306" class="covered">
+        <td class="number"><a href="#L306">306</a></td>
+        <td class="count">66.3k</td>
+        <td class="code"><code>            guard case .object(let dict) = frame, let start = dict[first] else { continue }</code></td>
+      </tr>
+    
+      <tr id="L307" class="covered">
+        <td class="number"><a href="#L307">307</a></td>
+        <td class="count">57.2k</td>
+        <td class="code"><code>            var current: TemplateValue? = start</code></td>
+      </tr>
+    
+      <tr id="L308" class="covered">
+        <td class="number"><a href="#L308">308</a></td>
+        <td class="count">57.2k</td>
+        <td class="code"><code>            for part in parts.dropFirst() {</code></td>
+      </tr>
+    
+      <tr id="L309" class="covered">
+        <td class="number"><a href="#L309">309</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>                guard case .object(let nested) = current else {</code></td>
+      </tr>
+    
+      <tr id="L310" class="covered">
+        <td class="number"><a href="#L310">310</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                    current = nil</code></td>
+      </tr>
+    
+      <tr id="L311" class="covered">
+        <td class="number"><a href="#L311">311</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                    break</code></td>
+      </tr>
+    
+      <tr id="L312" class="covered">
+        <td class="number"><a href="#L312">312</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>                }</code></td>
+      </tr>
+    
+      <tr id="L313" class="covered">
+        <td class="number"><a href="#L313">313</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>                current = nested[part]</code></td>
+      </tr>
+    
+      <tr id="L314" class="covered">
+        <td class="number"><a href="#L314">314</a></td>
+        <td class="count">57.2k</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L315" class="covered">
+        <td class="number"><a href="#L315">315</a></td>
+        <td class="count">57.2k</td>
+        <td class="code"><code>            return current</code></td>
+      </tr>
+    
+      <tr id="L316" class="covered">
+        <td class="number"><a href="#L316">316</a></td>
+        <td class="count">66.3k</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L317" class="covered">
+        <td class="number"><a href="#L317">317</a></td>
+        <td class="count">2764</td>
+        <td class="code"><code>        return nil</code></td>
+      </tr>
+    
+      <tr id="L318" class="covered">
+        <td class="number"><a href="#L318">318</a></td>
+        <td class="count">65.0k</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L319" class="plain">
+        <td class="number"><a href="#L319">319</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L320" class="covered">
+        <td class="number"><a href="#L320">320</a></td>
+        <td class="count">4980</td>
+        <td class="code"><code>    private func isTruthy(_ value: TemplateValue?) -&gt; Bool {</code></td>
+      </tr>
+    
+      <tr id="L321" class="covered">
+        <td class="number"><a href="#L321">321</a></td>
+        <td class="count">4980</td>
+        <td class="code"><code>        switch value {</code></td>
+      </tr>
+    
+      <tr id="L322" class="covered">
+        <td class="number"><a href="#L322">322</a></td>
+        <td class="count">4980</td>
+        <td class="code"><code>        case nil, .bool(false), .string(&quot;&quot;):</code></td>
+      </tr>
+    
+      <tr id="L323" class="covered">
+        <td class="number"><a href="#L323">323</a></td>
+        <td class="count">3490</td>
+        <td class="code"><code>            false</code></td>
+      </tr>
+    
+      <tr id="L324" class="covered">
+        <td class="number"><a href="#L324">324</a></td>
+        <td class="count">4980</td>
+        <td class="code"><code>        case .array(let items):</code></td>
+      </tr>
+    
+      <tr id="L325" class="covered">
+        <td class="number"><a href="#L325">325</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>            !items.isEmpty</code></td>
+      </tr>
+    
+      <tr id="L326" class="covered">
+        <td class="number"><a href="#L326">326</a></td>
+        <td class="count">4980</td>
+        <td class="code"><code>        case .bool(true), .string, .object:</code></td>
+      </tr>
+    
+      <tr id="L327" class="covered">
+        <td class="number"><a href="#L327">327</a></td>
+        <td class="count">1488</td>
+        <td class="code"><code>            true</code></td>
+      </tr>
+    
+      <tr id="L328" class="covered">
+        <td class="number"><a href="#L328">328</a></td>
+        <td class="count">4980</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L329" class="covered">
+        <td class="number"><a href="#L329">329</a></td>
+        <td class="count">4980</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L330" class="plain">
+        <td class="number"><a href="#L330">330</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L331" class="covered">
+        <td class="number"><a href="#L331">331</a></td>
+        <td class="count">35.2k</td>
+        <td class="code"><code>    private func stringValue(_ value: TemplateValue?) -&gt; String {</code></td>
+      </tr>
+    
+      <tr id="L332" class="covered">
+        <td class="number"><a href="#L332">332</a></td>
+        <td class="count">35.2k</td>
+        <td class="code"><code>        switch value {</code></td>
+      </tr>
+    
+      <tr id="L333" class="covered">
+        <td class="number"><a href="#L333">333</a></td>
+        <td class="count">35.2k</td>
+        <td class="code"><code>        case .string(let text):</code></td>
+      </tr>
+    
+      <tr id="L334" class="covered">
+        <td class="number"><a href="#L334">334</a></td>
+        <td class="count">34.2k</td>
+        <td class="code"><code>            text</code></td>
+      </tr>
+    
+      <tr id="L335" class="covered">
+        <td class="number"><a href="#L335">335</a></td>
+        <td class="count">35.2k</td>
+        <td class="code"><code>        case .bool(let flag):</code></td>
+      </tr>
+    
+      <tr id="L336" class="covered">
+        <td class="number"><a href="#L336">336</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>            flag ? &quot;true&quot; : &quot;false&quot;</code></td>
+      </tr>
+    
+      <tr id="L337" class="covered">
+        <td class="number"><a href="#L337">337</a></td>
+        <td class="count">35.2k</td>
+        <td class="code"><code>        case nil, .array, .object:</code></td>
+      </tr>
+    
+      <tr id="L338" class="covered">
+        <td class="number"><a href="#L338">338</a></td>
+        <td class="count">980</td>
+        <td class="code"><code>            &quot;&quot;</code></td>
+      </tr>
+    
+      <tr id="L339" class="covered">
+        <td class="number"><a href="#L339">339</a></td>
+        <td class="count">35.2k</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L340" class="covered">
+        <td class="number"><a href="#L340">340</a></td>
+        <td class="count">35.2k</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L341" class="plain">
+        <td class="number"><a href="#L341">341</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+  </tbody>
+</table>
+    </main>
+    
+      <!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+    <link rel="stylesheet" href="">
+  </head>
+  <body class="">
+    <header class="page-header">
+      
+      
+    </header>
+    <main>
+      <nav class="minimap" aria-label="Missed lines">
+  
+    <a class="mark missed" href="#L91" style="top: 26.39%; height: 1.17%"></a>
+  
+    <a class="mark missed" href="#L135" style="top: 39.30%; height: 1.17%"></a>
+  
+    <a class="mark missed" href="#L147" style="top: 42.82%; height: 1.17%"></a>
+  
+    <a class="mark partly" href="#L197" style="top: 57.48%; height: 0.29%"></a>
+  
+    <a class="mark partly" href="#L200" style="top: 58.36%; height: 0.29%"></a>
+  
+    <a class="mark partly" href="#L203" style="top: 59.24%; height: 0.29%"></a>
+  
+    <a class="mark partly" href="#L216" style="top: 63.05%; height: 0.29%"></a>
+  
+    <a class="mark partly" href="#L281" style="top: 82.11%; height: 0.29%"></a>
+  
+    <a class="mark partly" href="#L292" style="top: 85.34%; height: 0.29%"></a>
+  
+    <a class="mark partly" href="#L304" style="top: 88.86%; height: 0.29%"></a>
+  
+</nav>
+    </main>
+    
+    
+  </body>
+</html>
+    
+    
+      <script>(() => {
+  const header = document.querySelector(".page-header");
+  const measureHeader = () =>
+    document.documentElement.style.setProperty("--header-height", header.offsetHeight + "px");
+  measureHeader();
+  addEventListener("resize", measureHeader);
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  const isMiss = row => row && (row.classList.contains("missed") || row.classList.contains("partly"));
+  const runs = [...document.querySelectorAll("tr.missed, tr.partly")]
+    .filter(row => !isMiss(row.previousElementSibling));
+  document.addEventListener("keydown", event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || (event.key !== "n" && event.key !== "p")) return;
+    // Rows land a little below the sticky header, and "next" means below that spot,
+    // so pressing n again moves on instead of finding the same row.
+    const spot = header.getBoundingClientRect().bottom + 24;
+    const target = event.key === "n"
+      ? runs.find(row => row.getBoundingClientRect().top > spot + 2)
+      : runs.findLast(row => row.getBoundingClientRect().top < spot - 2);
+    if (!target) return;
+    event.preventDefault();
+    window.scrollBy(0, target.getBoundingClientRect().top - spot);
+    history.replaceState(null, "", "#" + target.id);
+  });
+})();</script>
+    
+  </body>
+</html>

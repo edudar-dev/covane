@@ -1,0 +1,1300 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CovaneCore/Coverage/SwiftPMExport.swift · Coverage · 3ae0ee5 · Implement local --output, local --published, non-… · Covane</title>
+    <link rel="stylesheet" href="../../../report.css">
+  </head>
+  <body class="source-page">
+    <header class="page-header">
+      
+        <div class="site-heading">
+  <h1 class="site-title">Covane</h1>
+  
+    <span class="run">3ae0ee5 · Implement local --output, local --published, non-branch Git refs, --remote, author fallback, and UI notice (#40) (#47)</span>
+  
+</div>
+<nav class="tabs" aria-label="Report">
+  <a href="../../../index.html" aria-current="page">Coverage</a><a href="../../../tests.html">Tests</a><a href="../../../../index.html">History</a>
+</nav>
+      
+      
+        <p class="path">CovaneCore/Coverage/SwiftPMExport.swift</p>
+<p class="totals">
+  <span class="percent high">97.4%</span> 111 of 114 lines · 3 missed · 1 partly covered · <span class="percent high">97.0%</span> 64 of 66 regions · 2 missed</p>
+      
+    </header>
+    <main>
+      <table class="source">
+  <tbody>
+    
+      <tr id="L1" class="plain">
+        <td class="number"><a href="#L1">1</a></td>
+        <td class="count"></td>
+        <td class="code"><code>import Foundation</code></td>
+      </tr>
+    
+      <tr id="L2" class="plain">
+        <td class="number"><a href="#L2">2</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L3" class="plain">
+        <td class="number"><a href="#L3">3</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// A SwiftPM package, as far as exporting its coverage needs to know it.</code></td>
+      </tr>
+    
+      <tr id="L4" class="plain">
+        <td class="number"><a href="#L4">4</a></td>
+        <td class="count"></td>
+        <td class="code"><code>public struct SwiftPackage: Sendable, Equatable {</code></td>
+      </tr>
+    
+      <tr id="L5" class="plain">
+        <td class="number"><a href="#L5">5</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    public let name: String</code></td>
+      </tr>
+    
+      <tr id="L6" class="plain">
+        <td class="number"><a href="#L6">6</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    public let testTargets: [String]</code></td>
+      </tr>
+    
+      <tr id="L7" class="plain">
+        <td class="number"><a href="#L7">7</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L8" class="plain">
+        <td class="number"><a href="#L8">8</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// - Throws: `SwiftPMExportError.unreadableDescription` unless given the output of</code></td>
+      </tr>
+    
+      <tr id="L9" class="plain">
+        <td class="number"><a href="#L9">9</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    ///   `swift package describe --type json`.</code></td>
+      </tr>
+    
+      <tr id="L10" class="covered">
+        <td class="number"><a href="#L10">10</a></td>
+        <td class="count">6</td>
+        <td class="code"><code>    public init(describeJSON: Data) throws {</code></td>
+      </tr>
+    
+      <tr id="L11" class="covered">
+        <td class="number"><a href="#L11">11</a></td>
+        <td class="count">6</td>
+        <td class="code"><code>        guard let described = try? JSONDecoder().decode(Description.self, from: describeJSON)</code></td>
+      </tr>
+    
+      <tr id="L12" class="covered">
+        <td class="number"><a href="#L12">12</a></td>
+        <td class="count">6</td>
+        <td class="code"><code>        else { throw SwiftPMExportError.unreadableDescription }</code></td>
+      </tr>
+    
+      <tr id="L13" class="covered">
+        <td class="number"><a href="#L13">13</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>        name = described.name</code></td>
+      </tr>
+    
+      <tr id="L14" class="covered">
+        <td class="number"><a href="#L14">14</a></td>
+        <td class="count">11</td>
+        <td class="code"><code>        testTargets = described.targets.filter { $0.type == &quot;test&quot; }.map(\.name)</code></td>
+      </tr>
+    
+      <tr id="L15" class="covered">
+        <td class="number"><a href="#L15">15</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L16" class="plain">
+        <td class="number"><a href="#L16">16</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L17" class="plain">
+        <td class="number"><a href="#L17">17</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private struct Description: Decodable {</code></td>
+      </tr>
+    
+      <tr id="L18" class="plain">
+        <td class="number"><a href="#L18">18</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        struct Target: Decodable {</code></td>
+      </tr>
+    
+      <tr id="L19" class="plain">
+        <td class="number"><a href="#L19">19</a></td>
+        <td class="count"></td>
+        <td class="code"><code>            let name: String</code></td>
+      </tr>
+    
+      <tr id="L20" class="plain">
+        <td class="number"><a href="#L20">20</a></td>
+        <td class="count"></td>
+        <td class="code"><code>            let type: String</code></td>
+      </tr>
+    
+      <tr id="L21" class="plain">
+        <td class="number"><a href="#L21">21</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L22" class="plain">
+        <td class="number"><a href="#L22">22</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        let name: String</code></td>
+      </tr>
+    
+      <tr id="L23" class="plain">
+        <td class="number"><a href="#L23">23</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        let targets: [Target]</code></td>
+      </tr>
+    
+      <tr id="L24" class="plain">
+        <td class="number"><a href="#L24">24</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L25" class="plain">
+        <td class="number"><a href="#L25">25</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L26" class="plain">
+        <td class="number"><a href="#L26">26</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L27" class="plain">
+        <td class="number"><a href="#L27">27</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Where SwiftPM puts what a test run with coverage leaves.</code></td>
+      </tr>
+    
+      <tr id="L28" class="plain">
+        <td class="number"><a href="#L28">28</a></td>
+        <td class="count"></td>
+        <td class="code"><code>public struct SwiftPMBuild: Sendable, Equatable {</code></td>
+      </tr>
+    
+      <tr id="L29" class="plain">
+        <td class="number"><a href="#L29">29</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    public let binFolder: String</code></td>
+      </tr>
+    
+      <tr id="L30" class="plain">
+        <td class="number"><a href="#L30">30</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    public let profilePath: String</code></td>
+      </tr>
+    
+      <tr id="L31" class="plain">
+        <td class="number"><a href="#L31">31</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L32" class="plain">
+        <td class="number"><a href="#L32">32</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// Takes what `swift build --show-bin-path` and `swift test --show-codecov-path`</code></td>
+      </tr>
+    
+      <tr id="L33" class="plain">
+        <td class="number"><a href="#L33">33</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// print.</code></td>
+      </tr>
+    
+      <tr id="L34" class="covered">
+        <td class="number"><a href="#L34">34</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>    public init(binPathOutput: String, codecovPathOutput: String) {</code></td>
+      </tr>
+    
+      <tr id="L35" class="covered">
+        <td class="number"><a href="#L35">35</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>        binFolder = binPathOutput.trimmingCharacters(in: .whitespacesAndNewlines)</code></td>
+      </tr>
+    
+      <tr id="L36" class="covered">
+        <td class="number"><a href="#L36">36</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>        let codecovPath = codecovPathOutput.trimmingCharacters(in: .whitespacesAndNewlines)</code></td>
+      </tr>
+    
+      <tr id="L37" class="covered">
+        <td class="number"><a href="#L37">37</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>        profilePath =</code></td>
+      </tr>
+    
+      <tr id="L38" class="covered">
+        <td class="number"><a href="#L38">38</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>            URL(fileURLWithPath: codecovPath).deletingLastPathComponent()</code></td>
+      </tr>
+    
+      <tr id="L39" class="covered">
+        <td class="number"><a href="#L39">39</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>            .appendingPathComponent(&quot;default.profdata&quot;).path</code></td>
+      </tr>
+    
+      <tr id="L40" class="covered">
+        <td class="number"><a href="#L40">40</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L41" class="plain">
+        <td class="number"><a href="#L41">41</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L42" class="plain">
+        <td class="number"><a href="#L42">42</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L43" class="plain">
+        <td class="number"><a href="#L43">43</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// How SwiftPM lays out test binaries in `binFolder` for a host OS.</code></td>
+      </tr>
+    
+      <tr id="L44" class="plain">
+        <td class="number"><a href="#L44">44</a></td>
+        <td class="count"></td>
+        <td class="code"><code>public enum SwiftPMPlatform: Sendable, Equatable {</code></td>
+      </tr>
+    
+      <tr id="L45" class="plain">
+        <td class="number"><a href="#L45">45</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// macOS `.xctest` bundles (`&lt;bundle&gt;/Contents/MacOS/&lt;name&gt;`).</code></td>
+      </tr>
+    
+      <tr id="L46" class="plain">
+        <td class="number"><a href="#L46">46</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case macOS</code></td>
+      </tr>
+    
+      <tr id="L47" class="plain">
+        <td class="number"><a href="#L47">47</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// Flat `.xctest` executables directly inside `binFolder` (Linux and Windows).</code></td>
+      </tr>
+    
+      <tr id="L48" class="plain">
+        <td class="number"><a href="#L48">48</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case flatExecutable</code></td>
+      </tr>
+    
+      <tr id="L49" class="plain">
+        <td class="number"><a href="#L49">49</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L50" class="missed">
+        <td class="number"><a href="#L50">50</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    public static var current: Self {</code></td>
+      </tr>
+    
+      <tr id="L51" class="plain">
+        <td class="number"><a href="#L51">51</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        #if os(macOS)</code></td>
+      </tr>
+    
+      <tr id="L52" class="missed">
+        <td class="number"><a href="#L52">52</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            .macOS</code></td>
+      </tr>
+    
+      <tr id="L53" class="plain">
+        <td class="number"><a href="#L53">53</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        #else</code></td>
+      </tr>
+    
+      <tr id="L54" class="plain">
+        <td class="number"><a href="#L54">54</a></td>
+        <td class="count"></td>
+        <td class="code"><code>            .flatExecutable</code></td>
+      </tr>
+    
+      <tr id="L55" class="plain">
+        <td class="number"><a href="#L55">55</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        #endif</code></td>
+      </tr>
+    
+      <tr id="L56" class="missed">
+        <td class="number"><a href="#L56">56</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L57" class="plain">
+        <td class="number"><a href="#L57">57</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L58" class="plain">
+        <td class="number"><a href="#L58">58</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L59" class="plain">
+        <td class="number"><a href="#L59">59</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// How to make the `llvm-cov export` of a package's test run (D2).</code></td>
+      </tr>
+    
+      <tr id="L60" class="plain">
+        <td class="number"><a href="#L60">60</a></td>
+        <td class="count"></td>
+        <td class="code"><code>public struct SwiftPMExport: Sendable, Equatable {</code></td>
+      </tr>
+    
+      <tr id="L61" class="plain">
+        <td class="number"><a href="#L61">61</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// The arguments `llvm-cov` takes to write the export on standard output.</code></td>
+      </tr>
+    
+      <tr id="L62" class="plain">
+        <td class="number"><a href="#L62">62</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    public let llvmCovArguments: [String]</code></td>
+      </tr>
+    
+      <tr id="L63" class="plain">
+        <td class="number"><a href="#L63">63</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// Bundles in the bin folder that the package's test targets don't build, by name.</code></td>
+      </tr>
+    
+      <tr id="L64" class="plain">
+        <td class="number"><a href="#L64">64</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    public let ignoredBundles: [String]</code></td>
+      </tr>
+    
+      <tr id="L65" class="plain">
+        <td class="number"><a href="#L65">65</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L66" class="plain">
+        <td class="number"><a href="#L66">66</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// Takes the declared test targets' bundles, or under SwiftPM's native build system</code></td>
+      </tr>
+    
+      <tr id="L67" class="plain">
+        <td class="number"><a href="#L67">67</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// the one `&lt;package&gt;PackageTests.xctest` that holds them all.</code></td>
+      </tr>
+    
+      <tr id="L68" class="plain">
+        <td class="number"><a href="#L68">68</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// - Throws: `SwiftPMExportError.noTestBundles` when neither is there, or</code></td>
+      </tr>
+    
+      <tr id="L69" class="plain">
+        <td class="number"><a href="#L69">69</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    ///   `missingTestBundles` when only some declared targets have a bundle.</code></td>
+      </tr>
+    
+      <tr id="L70" class="plain">
+        <td class="number"><a href="#L70">70</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    public init(</code></td>
+      </tr>
+    
+      <tr id="L71" class="plain">
+        <td class="number"><a href="#L71">71</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        package: SwiftPackage,</code></td>
+      </tr>
+    
+      <tr id="L72" class="plain">
+        <td class="number"><a href="#L72">72</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        build: SwiftPMBuild,</code></td>
+      </tr>
+    
+      <tr id="L73" class="plain">
+        <td class="number"><a href="#L73">73</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        binFolderEntries: [String],</code></td>
+      </tr>
+    
+      <tr id="L74" class="plain">
+        <td class="number"><a href="#L74">74</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        platform: SwiftPMPlatform = .current</code></td>
+      </tr>
+    
+      <tr id="L75" class="covered">
+        <td class="number"><a href="#L75">75</a></td>
+        <td class="count">17</td>
+        <td class="code"><code>    ) throws {</code></td>
+      </tr>
+    
+      <tr id="L76" class="covered">
+        <td class="number"><a href="#L76">76</a></td>
+        <td class="count">35</td>
+        <td class="code"><code>        let found = Set(binFolderEntries.filter { $0.hasSuffix(Self.bundleSuffix) })</code></td>
+      </tr>
+    
+      <tr id="L77" class="covered">
+        <td class="number"><a href="#L77">77</a></td>
+        <td class="count">17</td>
+        <td class="code"><code>        let objectPaths: [String]</code></td>
+      </tr>
+    
+      <tr id="L78" class="covered">
+        <td class="number"><a href="#L78">78</a></td>
+        <td class="count">17</td>
+        <td class="code"><code>        switch platform {</code></td>
+      </tr>
+    
+      <tr id="L79" class="covered">
+        <td class="number"><a href="#L79">79</a></td>
+        <td class="count">17</td>
+        <td class="code"><code>        case .macOS:</code></td>
+      </tr>
+    
+      <tr id="L80" class="covered">
+        <td class="number"><a href="#L80">80</a></td>
+        <td class="count">8</td>
+        <td class="code"><code>            let selected = try Self.bundles(of: package, among: found, in: build.binFolder)</code></td>
+      </tr>
+    
+      <tr id="L81" class="covered">
+        <td class="number"><a href="#L81">81</a></td>
+        <td class="count">7</td>
+        <td class="code"><code>            objectPaths = selected.map { bundle in</code></td>
+      </tr>
+    
+      <tr id="L82" class="covered">
+        <td class="number"><a href="#L82">82</a></td>
+        <td class="count">7</td>
+        <td class="code"><code>                let executable = bundle.dropLast(Self.bundleSuffix.count)</code></td>
+      </tr>
+    
+      <tr id="L83" class="covered">
+        <td class="number"><a href="#L83">83</a></td>
+        <td class="count">7</td>
+        <td class="code"><code>                return &quot;\(build.binFolder)/\(bundle)/Contents/MacOS/\(executable)&quot;</code></td>
+      </tr>
+    
+      <tr id="L84" class="covered">
+        <td class="number"><a href="#L84">84</a></td>
+        <td class="count">7</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L85" class="covered">
+        <td class="number"><a href="#L85">85</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>            ignoredBundles = found.subtracting(selected).sorted()</code></td>
+      </tr>
+    
+      <tr id="L86" class="covered">
+        <td class="number"><a href="#L86">86</a></td>
+        <td class="count">17</td>
+        <td class="code"><code>        case .flatExecutable:</code></td>
+      </tr>
+    
+      <tr id="L87" class="covered">
+        <td class="number"><a href="#L87">87</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            let selected: [String]?</code></td>
+      </tr>
+    
+      <tr id="L88" class="covered">
+        <td class="number"><a href="#L88">88</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            do {</code></td>
+      </tr>
+    
+      <tr id="L89" class="covered">
+        <td class="number"><a href="#L89">89</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>                selected = try Self.bundles(of: package, among: found, in: build.binFolder)</code></td>
+      </tr>
+    
+      <tr id="L90" class="covered">
+        <td class="number"><a href="#L90">90</a></td>
+        <td class="count">8</td>
+        <td class="code"><code>            } catch SwiftPMExportError.noTestBundles {</code></td>
+      </tr>
+    
+      <tr id="L91" class="covered">
+        <td class="number"><a href="#L91">91</a></td>
+        <td class="count">8</td>
+        <td class="code"><code>                selected = nil</code></td>
+      </tr>
+    
+      <tr id="L92" class="covered">
+        <td class="number"><a href="#L92">92</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L93" class="covered">
+        <td class="number"><a href="#L93">93</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            if let selected {</code></td>
+      </tr>
+    
+      <tr id="L94" class="covered">
+        <td class="number"><a href="#L94">94</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                objectPaths = selected.map { &quot;\(build.binFolder)/\($0)&quot; }</code></td>
+      </tr>
+    
+      <tr id="L95" class="covered">
+        <td class="number"><a href="#L95">95</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                ignoredBundles = found.subtracting(selected).sorted()</code></td>
+      </tr>
+    
+      <tr id="L96" class="covered">
+        <td class="number"><a href="#L96">96</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>            } else if let libraries = try Self.swiftBuildTestLibraries(</code></td>
+      </tr>
+    
+      <tr id="L97" class="covered">
+        <td class="number"><a href="#L97">97</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>                of: package, among: Set(binFolderEntries), in: build.binFolder)</code></td>
+      </tr>
+    
+      <tr id="L98" class="covered">
+        <td class="number"><a href="#L98">98</a></td>
+        <td class="count">7</td>
+        <td class="code"><code>            {</code></td>
+      </tr>
+    
+      <tr id="L99" class="covered">
+        <td class="number"><a href="#L99">99</a></td>
+        <td class="count">12</td>
+        <td class="code"><code>                objectPaths = libraries.map { &quot;\(build.binFolder)/\($0)&quot; }</code></td>
+      </tr>
+    
+      <tr id="L100" class="covered">
+        <td class="number"><a href="#L100">100</a></td>
+        <td class="count">6</td>
+        <td class="code"><code>                ignoredBundles = found.sorted()</code></td>
+      </tr>
+    
+      <tr id="L101" class="covered">
+        <td class="number"><a href="#L101">101</a></td>
+        <td class="count">6</td>
+        <td class="code"><code>            } else {</code></td>
+      </tr>
+    
+      <tr id="L102" class="covered">
+        <td class="number"><a href="#L102">102</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                throw SwiftPMExportError.noTestBundles(binFolder: build.binFolder)</code></td>
+      </tr>
+    
+      <tr id="L103" class="covered">
+        <td class="number"><a href="#L103">103</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L104" class="covered">
+        <td class="number"><a href="#L104">104</a></td>
+        <td class="count">17</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L105" class="covered">
+        <td class="number"><a href="#L105">105</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>        let objects = objectPaths.flatMap { [&quot;-object&quot;, $0] }</code></td>
+      </tr>
+    
+      <tr id="L106" class="covered">
+        <td class="number"><a href="#L106">106</a></td>
+        <td class="count">11</td>
+        <td class="code"><code>        llvmCovArguments =</code></td>
+      </tr>
+    
+      <tr id="L107" class="covered">
+        <td class="number"><a href="#L107">107</a></td>
+        <td class="count">11</td>
+        <td class="code"><code>            [&quot;llvm-cov&quot;, &quot;export&quot;] + objects</code></td>
+      </tr>
+    
+      <tr id="L108" class="covered">
+        <td class="number"><a href="#L108">108</a></td>
+        <td class="count">11</td>
+        <td class="code"><code>            + [&quot;-instr-profile=\(build.profilePath)&quot;, &quot;-skip-functions&quot;]</code></td>
+      </tr>
+    
+      <tr id="L109" class="covered">
+        <td class="number"><a href="#L109">109</a></td>
+        <td class="count">11</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L110" class="plain">
+        <td class="number"><a href="#L110">110</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L111" class="plain">
+        <td class="number"><a href="#L111">111</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private static let bundleSuffix = &quot;.xctest&quot;</code></td>
+      </tr>
+    
+      <tr id="L112" class="plain">
+        <td class="number"><a href="#L112">112</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L113" class="plain">
+        <td class="number"><a href="#L113">113</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private static func swiftBuildTestLibraries(</code></td>
+      </tr>
+    
+      <tr id="L114" class="plain">
+        <td class="number"><a href="#L114">114</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        of package: SwiftPackage, among entries: Set&lt;String&gt;, in binFolder: String</code></td>
+      </tr>
+    
+      <tr id="L115" class="covered">
+        <td class="number"><a href="#L115">115</a></td>
+        <td class="count">8</td>
+        <td class="code"><code>    ) throws -&gt; [String]? {</code></td>
+      </tr>
+    
+      <tr id="L116" class="partly">
+        <td class="number"><a href="#L116">116</a></td>
+        <td class="count">8</td>
+        <td class="code"><code>        guard !package.testTargets.isEmpty else <span class="unrun">{ return nil }</span></code></td>
+      </tr>
+    
+      <tr id="L117" class="covered">
+        <td class="number"><a href="#L117">117</a></td>
+        <td class="count">8</td>
+        <td class="code"><code>        for makeName: (String) -&gt; String in [</code></td>
+      </tr>
+    
+      <tr id="L118" class="covered">
+        <td class="number"><a href="#L118">118</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>            { &quot;lib\($0).so&quot; },</code></td>
+      </tr>
+    
+      <tr id="L119" class="covered">
+        <td class="number"><a href="#L119">119</a></td>
+        <td class="count">12</td>
+        <td class="code"><code>            { &quot;\($0).so&quot; },</code></td>
+      </tr>
+    
+      <tr id="L120" class="covered">
+        <td class="number"><a href="#L120">120</a></td>
+        <td class="count">10</td>
+        <td class="code"><code>            { &quot;\($0).dll&quot; },</code></td>
+      </tr>
+    
+      <tr id="L121" class="covered">
+        <td class="number"><a href="#L121">121</a></td>
+        <td class="count">8</td>
+        <td class="code"><code>            { &quot;\($0)-test-runner&quot; },</code></td>
+      </tr>
+    
+      <tr id="L122" class="covered">
+        <td class="number"><a href="#L122">122</a></td>
+        <td class="count">8</td>
+        <td class="code"><code>            { &quot;\($0)-test-runner.exe&quot; },</code></td>
+      </tr>
+    
+      <tr id="L123" class="covered">
+        <td class="number"><a href="#L123">123</a></td>
+        <td class="count">22</td>
+        <td class="code"><code>        ] {</code></td>
+      </tr>
+    
+      <tr id="L124" class="covered">
+        <td class="number"><a href="#L124">124</a></td>
+        <td class="count">44</td>
+        <td class="code"><code>            let missing = package.testTargets.filter { !entries.contains(makeName($0)) }</code></td>
+      </tr>
+    
+      <tr id="L125" class="covered">
+        <td class="number"><a href="#L125">125</a></td>
+        <td class="count">22</td>
+        <td class="code"><code>            if missing.count &lt; package.testTargets.count {</code></td>
+      </tr>
+    
+      <tr id="L126" class="covered">
+        <td class="number"><a href="#L126">126</a></td>
+        <td class="count">7</td>
+        <td class="code"><code>                guard missing.isEmpty else {</code></td>
+      </tr>
+    
+      <tr id="L127" class="covered">
+        <td class="number"><a href="#L127">127</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                    throw SwiftPMExportError.missingTestBundles(</code></td>
+      </tr>
+    
+      <tr id="L128" class="covered">
+        <td class="number"><a href="#L128">128</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                        targets: missing.sorted(), binFolder: binFolder)</code></td>
+      </tr>
+    
+      <tr id="L129" class="covered">
+        <td class="number"><a href="#L129">129</a></td>
+        <td class="count">6</td>
+        <td class="code"><code>                }</code></td>
+      </tr>
+    
+      <tr id="L130" class="covered">
+        <td class="number"><a href="#L130">130</a></td>
+        <td class="count">6</td>
+        <td class="code"><code>                return package.testTargets.map(makeName).sorted()</code></td>
+      </tr>
+    
+      <tr id="L131" class="covered">
+        <td class="number"><a href="#L131">131</a></td>
+        <td class="count">15</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L132" class="covered">
+        <td class="number"><a href="#L132">132</a></td>
+        <td class="count">15</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L133" class="covered">
+        <td class="number"><a href="#L133">133</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        return nil</code></td>
+      </tr>
+    
+      <tr id="L134" class="covered">
+        <td class="number"><a href="#L134">134</a></td>
+        <td class="count">8</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L135" class="plain">
+        <td class="number"><a href="#L135">135</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L136" class="plain">
+        <td class="number"><a href="#L136">136</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private static func bundles(</code></td>
+      </tr>
+    
+      <tr id="L137" class="plain">
+        <td class="number"><a href="#L137">137</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        of package: SwiftPackage, among found: Set&lt;String&gt;, in binFolder: String</code></td>
+      </tr>
+    
+      <tr id="L138" class="covered">
+        <td class="number"><a href="#L138">138</a></td>
+        <td class="count">17</td>
+        <td class="code"><code>    ) throws -&gt; [String] {</code></td>
+      </tr>
+    
+      <tr id="L139" class="covered">
+        <td class="number"><a href="#L139">139</a></td>
+        <td class="count">17</td>
+        <td class="code"><code>        let nativeName = package.name + &quot;PackageTests&quot;</code></td>
+      </tr>
+    
+      <tr id="L140" class="covered">
+        <td class="number"><a href="#L140">140</a></td>
+        <td class="count">17</td>
+        <td class="code"><code>        // A test target may carry that name itself; its bundle then holds only its tests.</code></td>
+      </tr>
+    
+      <tr id="L141" class="covered">
+        <td class="number"><a href="#L141">141</a></td>
+        <td class="count">17</td>
+        <td class="code"><code>        if found.contains(nativeName + bundleSuffix) &amp;&amp; !package.testTargets.contains(nativeName) {</code></td>
+      </tr>
+    
+      <tr id="L142" class="covered">
+        <td class="number"><a href="#L142">142</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>            return [nativeName + bundleSuffix]</code></td>
+      </tr>
+    
+      <tr id="L143" class="covered">
+        <td class="number"><a href="#L143">143</a></td>
+        <td class="count">15</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L144" class="covered">
+        <td class="number"><a href="#L144">144</a></td>
+        <td class="count">28</td>
+        <td class="code"><code>        let missing = package.testTargets.filter { !found.contains($0 + bundleSuffix) }</code></td>
+      </tr>
+    
+      <tr id="L145" class="covered">
+        <td class="number"><a href="#L145">145</a></td>
+        <td class="count">15</td>
+        <td class="code"><code>        if missing.count == package.testTargets.count {</code></td>
+      </tr>
+    
+      <tr id="L146" class="covered">
+        <td class="number"><a href="#L146">146</a></td>
+        <td class="count">10</td>
+        <td class="code"><code>            throw SwiftPMExportError.noTestBundles(binFolder: binFolder)</code></td>
+      </tr>
+    
+      <tr id="L147" class="covered">
+        <td class="number"><a href="#L147">147</a></td>
+        <td class="count">10</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L148" class="covered">
+        <td class="number"><a href="#L148">148</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>        guard missing.isEmpty else {</code></td>
+      </tr>
+    
+      <tr id="L149" class="covered">
+        <td class="number"><a href="#L149">149</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>            throw SwiftPMExportError.missingTestBundles(</code></td>
+      </tr>
+    
+      <tr id="L150" class="covered">
+        <td class="number"><a href="#L150">150</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>                targets: missing.sorted(), binFolder: binFolder)</code></td>
+      </tr>
+    
+      <tr id="L151" class="covered">
+        <td class="number"><a href="#L151">151</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L152" class="covered">
+        <td class="number"><a href="#L152">152</a></td>
+        <td class="count">6</td>
+        <td class="code"><code>        return package.testTargets.map { $0 + bundleSuffix }.sorted()</code></td>
+      </tr>
+    
+      <tr id="L153" class="covered">
+        <td class="number"><a href="#L153">153</a></td>
+        <td class="count">17</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L154" class="plain">
+        <td class="number"><a href="#L154">154</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L155" class="plain">
+        <td class="number"><a href="#L155">155</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L156" class="plain">
+        <td class="number"><a href="#L156">156</a></td>
+        <td class="count"></td>
+        <td class="code"><code>public enum SwiftPMExportError: Error, Equatable {</code></td>
+      </tr>
+    
+      <tr id="L157" class="plain">
+        <td class="number"><a href="#L157">157</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case unreadableDescription</code></td>
+      </tr>
+    
+      <tr id="L158" class="plain">
+        <td class="number"><a href="#L158">158</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case noProfile(path: String)</code></td>
+      </tr>
+    
+      <tr id="L159" class="plain">
+        <td class="number"><a href="#L159">159</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case noTestBundles(binFolder: String)</code></td>
+      </tr>
+    
+      <tr id="L160" class="plain">
+        <td class="number"><a href="#L160">160</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case missingTestBundles(targets: [String], binFolder: String)</code></td>
+      </tr>
+    
+      <tr id="L161" class="plain">
+        <td class="number"><a href="#L161">161</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L162" class="plain">
+        <td class="number"><a href="#L162">162</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L163" class="plain">
+        <td class="number"><a href="#L163">163</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Arguments for the `swift` commands that inspect a SwiftPM package's coverage build (D2).</code></td>
+      </tr>
+    
+      <tr id="L164" class="plain">
+        <td class="number"><a href="#L164">164</a></td>
+        <td class="count"></td>
+        <td class="code"><code>public enum SwiftPMCommand {</code></td>
+      </tr>
+    
+      <tr id="L165" class="plain">
+        <td class="number"><a href="#L165">165</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// Arguments for `swift` to describe the package as JSON.</code></td>
+      </tr>
+    
+      <tr id="L166" class="covered">
+        <td class="number"><a href="#L166">166</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    public static func describeArguments(packagePath: String? = nil) -&gt; [String] {</code></td>
+      </tr>
+    
+      <tr id="L167" class="covered">
+        <td class="number"><a href="#L167">167</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        [&quot;package&quot;] + packagePathArguments(packagePath) + [&quot;describe&quot;, &quot;--type&quot;, &quot;json&quot;]</code></td>
+      </tr>
+    
+      <tr id="L168" class="covered">
+        <td class="number"><a href="#L168">168</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L169" class="plain">
+        <td class="number"><a href="#L169">169</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L170" class="plain">
+        <td class="number"><a href="#L170">170</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// Arguments for `swift` to print the coverage build's binary folder.</code></td>
+      </tr>
+    
+      <tr id="L171" class="covered">
+        <td class="number"><a href="#L171">171</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    public static func binPathArguments(packagePath: String? = nil) -&gt; [String] {</code></td>
+      </tr>
+    
+      <tr id="L172" class="covered">
+        <td class="number"><a href="#L172">172</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        [&quot;build&quot;] + packagePathArguments(packagePath) + [</code></td>
+      </tr>
+    
+      <tr id="L173" class="covered">
+        <td class="number"><a href="#L173">173</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            &quot;--enable-code-coverage&quot;, &quot;--show-bin-path&quot;,</code></td>
+      </tr>
+    
+      <tr id="L174" class="covered">
+        <td class="number"><a href="#L174">174</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        ]</code></td>
+      </tr>
+    
+      <tr id="L175" class="covered">
+        <td class="number"><a href="#L175">175</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L176" class="plain">
+        <td class="number"><a href="#L176">176</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L177" class="plain">
+        <td class="number"><a href="#L177">177</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// Arguments for `swift` to print the coverage JSON path beside `default.profdata`.</code></td>
+      </tr>
+    
+      <tr id="L178" class="covered">
+        <td class="number"><a href="#L178">178</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    public static func codecovPathArguments(packagePath: String? = nil) -&gt; [String] {</code></td>
+      </tr>
+    
+      <tr id="L179" class="covered">
+        <td class="number"><a href="#L179">179</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        [&quot;test&quot;] + packagePathArguments(packagePath) + [&quot;--show-codecov-path&quot;]</code></td>
+      </tr>
+    
+      <tr id="L180" class="covered">
+        <td class="number"><a href="#L180">180</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L181" class="plain">
+        <td class="number"><a href="#L181">181</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L182" class="covered">
+        <td class="number"><a href="#L182">182</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>    private static func packagePathArguments(_ packagePath: String?) -&gt; [String] {</code></td>
+      </tr>
+    
+      <tr id="L183" class="covered">
+        <td class="number"><a href="#L183">183</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>        guard let packagePath else { return [] }</code></td>
+      </tr>
+    
+      <tr id="L184" class="covered">
+        <td class="number"><a href="#L184">184</a></td>
+        <td class="count">6</td>
+        <td class="code"><code>        return [&quot;--package-path&quot;, packagePath]</code></td>
+      </tr>
+    
+      <tr id="L185" class="covered">
+        <td class="number"><a href="#L185">185</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L186" class="plain">
+        <td class="number"><a href="#L186">186</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L187" class="plain">
+        <td class="number"><a href="#L187">187</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L188" class="plain">
+        <td class="number"><a href="#L188">188</a></td>
+        <td class="count"></td>
+        <td class="code"><code>extension SwiftPMExportError: CustomStringConvertible {</code></td>
+      </tr>
+    
+      <tr id="L189" class="covered">
+        <td class="number"><a href="#L189">189</a></td>
+        <td class="count">26</td>
+        <td class="code"><code>    public var description: String {</code></td>
+      </tr>
+    
+      <tr id="L190" class="covered">
+        <td class="number"><a href="#L190">190</a></td>
+        <td class="count">26</td>
+        <td class="code"><code>        let remedy = &quot;Run the tests with --enable-code-coverage.&quot;</code></td>
+      </tr>
+    
+      <tr id="L191" class="covered">
+        <td class="number"><a href="#L191">191</a></td>
+        <td class="count">26</td>
+        <td class="code"><code>        return switch self {</code></td>
+      </tr>
+    
+      <tr id="L192" class="covered">
+        <td class="number"><a href="#L192">192</a></td>
+        <td class="count">26</td>
+        <td class="code"><code>        case .unreadableDescription:</code></td>
+      </tr>
+    
+      <tr id="L193" class="covered">
+        <td class="number"><a href="#L193">193</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>            &quot;Cannot read the output of `swift package describe --type json`.&quot;</code></td>
+      </tr>
+    
+      <tr id="L194" class="covered">
+        <td class="number"><a href="#L194">194</a></td>
+        <td class="count">26</td>
+        <td class="code"><code>        case .noProfile(let path): &quot;There is no coverage profile at \(path). \(remedy)&quot;</code></td>
+      </tr>
+    
+      <tr id="L195" class="covered">
+        <td class="number"><a href="#L195">195</a></td>
+        <td class="count">26</td>
+        <td class="code"><code>        case .noTestBundles(let binFolder):</code></td>
+      </tr>
+    
+      <tr id="L196" class="covered">
+        <td class="number"><a href="#L196">196</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            &quot;No test bundle of this package is in \(binFolder). \(remedy)&quot;</code></td>
+      </tr>
+    
+      <tr id="L197" class="covered">
+        <td class="number"><a href="#L197">197</a></td>
+        <td class="count">26</td>
+        <td class="code"><code>        case .missingTestBundles(let targets, let binFolder):</code></td>
+      </tr>
+    
+      <tr id="L198" class="covered">
+        <td class="number"><a href="#L198">198</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            &quot;No test bundle for \(targets.joined(separator: &quot;, &quot;)) is in \(binFolder). \(remedy)&quot;</code></td>
+      </tr>
+    
+      <tr id="L199" class="covered">
+        <td class="number"><a href="#L199">199</a></td>
+        <td class="count">26</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L200" class="covered">
+        <td class="number"><a href="#L200">200</a></td>
+        <td class="count">26</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L201" class="plain">
+        <td class="number"><a href="#L201">201</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+  </tbody>
+</table>
+    </main>
+    
+      <!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+    <link rel="stylesheet" href="">
+  </head>
+  <body class="">
+    <header class="page-header">
+      
+      
+    </header>
+    <main>
+      <nav class="minimap" aria-label="Missed lines">
+  
+    <a class="mark missed" href="#L50" style="top: 24.38%; height: 0.50%"></a>
+  
+    <a class="mark missed" href="#L52" style="top: 25.37%; height: 0.50%"></a>
+  
+    <a class="mark missed" href="#L56" style="top: 27.36%; height: 0.50%"></a>
+  
+    <a class="mark partly" href="#L116" style="top: 57.21%; height: 0.50%"></a>
+  
+</nav>
+    </main>
+    
+    
+  </body>
+</html>
+    
+    
+      <script>(() => {
+  const header = document.querySelector(".page-header");
+  const measureHeader = () =>
+    document.documentElement.style.setProperty("--header-height", header.offsetHeight + "px");
+  measureHeader();
+  addEventListener("resize", measureHeader);
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  const isMiss = row => row && (row.classList.contains("missed") || row.classList.contains("partly"));
+  const runs = [...document.querySelectorAll("tr.missed, tr.partly")]
+    .filter(row => !isMiss(row.previousElementSibling));
+  document.addEventListener("keydown", event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || (event.key !== "n" && event.key !== "p")) return;
+    // Rows land a little below the sticky header, and "next" means below that spot,
+    // so pressing n again moves on instead of finding the same row.
+    const spot = header.getBoundingClientRect().bottom + 24;
+    const target = event.key === "n"
+      ? runs.find(row => row.getBoundingClientRect().top > spot + 2)
+      : runs.findLast(row => row.getBoundingClientRect().top < spot - 2);
+    if (!target) return;
+    event.preventDefault();
+    window.scrollBy(0, target.getBoundingClientRect().top - spot);
+    history.replaceState(null, "", "#" + target.id);
+  });
+})();</script>
+    
+  </body>
+</html>
