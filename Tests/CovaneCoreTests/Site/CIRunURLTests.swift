@@ -75,6 +75,7 @@ extension Site {
             "javascript:alert(1)",
             "file:///tmp/run",
             "not-a-url",
+            "https://:80/foo",
             "   ",
             "",
         ])
@@ -87,11 +88,22 @@ extension Site {
             "file:///tmp",
             "not-a-url",
             "https://",
+            "/https://github.com/",
+            "https://:80/foo",
         ])
         func ignoresInvalidGitHubServerURL(serverURL: String) {
             let url = CIRunURL.resolve(environment: [
                 "GITHUB_SERVER_URL": serverURL,
                 "GITHUB_REPOSITORY": "edudar/covane",
+                "GITHUB_RUN_ID": "123",
+            ])
+            #expect(url == nil)
+        }
+
+        @Test func ignoresEmptyHostServerURLWhenRepositoryStartsWithSlash() {
+            let url = CIRunURL.resolve(environment: [
+                "GITHUB_SERVER_URL": "https://",
+                "GITHUB_REPOSITORY": "/evil.com/repo",
                 "GITHUB_RUN_ID": "123",
             ])
             #expect(url == nil)

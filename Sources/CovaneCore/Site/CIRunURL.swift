@@ -25,18 +25,21 @@ public enum CIRunURL {
         guard let url = URL(string: value),
             let scheme = url.scheme?.lowercased(),
             scheme == "https" || scheme == "http",
-            url.host != nil
+            let host = url.host,
+            !host.isEmpty
         else { return nil }
         return value
     }
 
     private static func gitHubActionsURL(from environment: [String: String]) -> String? {
         guard let rawServer = nonEmpty(environment["GITHUB_SERVER_URL"]),
+            var serverURL = validatedWebURL(rawServer),
             let repository = nonEmpty(environment["GITHUB_REPOSITORY"]),
             let runID = nonEmpty(environment["GITHUB_RUN_ID"])
         else { return nil }
-        let serverURL = rawServer.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        guard !serverURL.isEmpty else { return nil }
+        while serverURL.hasSuffix("/") {
+            serverURL.removeLast()
+        }
         let candidate = "\(serverURL)/\(repository)/actions/runs/\(runID)"
         return validatedWebURL(candidate)
     }
