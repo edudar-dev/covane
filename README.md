@@ -415,19 +415,23 @@ Options:
   Git ref of the repository you run in. `--pages-ref` and `--pages-branch` are aliases:
   bare names (such as `covane-data` or `gh-pages`) resolve to `refs/heads/<name>`, while
   full `refs/...` names (such as `refs/covane/pages`) are used as given. Covane fetches
-  the ref from `--remote` (default `origin`) with `git`. If the ref, the remote, or a
-  usable run is missing, or a run's file can't be read, a note on stderr says so, the
-  Coverage page shows a notice banner, the Markdown summary includes a note, and the
-  report is built without deltas. Not together with `--baseline` or `--published`. These
+  the ref from `--remote` (default `origin`) with `git`. If fetching or listing the ref
+  fails, or if discovered runs exist but none can be read, a redacted note on stderr says
+  so, the Coverage page shows a generic notice banner, the Markdown summary includes a
+  generic `Note:`, and the report is built without deltas. If the ref has no runs yet or
+  no run with coverage, or if individual runs are skipped while others decode, Covane
+  prints a stderr note without showing the notice banner (and still computes deltas from
+  any remaining valid runs). Not together with `--baseline` or `--published`. These
   reports include a History tab pointing to the published runs folder; standalone reports
   omit it.
 - `--remote <name>`: Git remote to fetch from (and push to in `covane publish`),
   defaulting to `origin`. Only valid when `--pages-ref` or `--pages-branch` is set.
 - `--published <folder|url>`: instead of a Git ref or `--baseline`, discover the newest
   run with coverage from a local directory or a cloud object-storage prefix (using the same
-  path and URL formats as `covane publish --output`). Failures show the same notice
-  banner and summary note and build without deltas. Not together with `--baseline`,
-  `--pages-ref`, or `--pages-branch`.
+  path and URL formats as `covane publish --output`). Failures follow the same stderr
+  note, notice banner, and summary note behaviour and build without deltas; these reports
+  also include the History tab. Not together with `--baseline`, `--pages-ref`, or
+  `--pages-branch`.
 - `--test-timing <file.json>`: runner-measured elapsed seconds for the run and its groups,
   as shown above. Also accepted by `unavailable` and `publish` for no-data reports.
 - `--junit <[label=]file|folder>`: JUnit XML test results, as files or folders of them. A
@@ -559,8 +563,9 @@ covane publish --site build/site --pages-ref covane-data --output build/pages \
   local directory (such as `build/pages` for `actions/upload-pages-artifact`) or syncs it
   to cloud object storage using `aws`, `gcloud`, or `az` on `PATH` (with retries on
   transient errors and secret redaction in diagnostics):
-  - **AWS S3:** `s3://<bucket>[/prefix]`, virtual-hosted `https://<bucket>.s3[.<region>].amazonaws.com[/prefix]`,
-    or path-style `https://s3[.<region>].amazonaws.com/<bucket>[/prefix]` (`aws s3`).
+  - **AWS S3:** `s3://<bucket>[/prefix]`, virtual-hosted
+    `https://<bucket>.s3[.<region>].amazonaws.com[/prefix]`, or path-style
+    `https://s3[.<region>].amazonaws.com/<bucket>[/prefix]` (`aws s3`).
   - **Cloudflare R2:** `https://<account>.r2.cloudflarestorage.com/<bucket>[/prefix]` (`aws s3`
     with `--endpoint-url`).
   - **GCP Cloud Storage:** `gs://<bucket>[/prefix]` or

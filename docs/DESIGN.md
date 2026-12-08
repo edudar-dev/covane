@@ -245,12 +245,15 @@ look below.
   `--baseline`, `--pages-branch`, `--pages-ref`, or `--published`, or passing `--remote`
   without `--pages-branch`/`--pages-ref`, is a usage error (status 64).
 - Unlike a named file, a discovered baseline (`--pages-ref`, `--pages-branch`, or
-  `--published`) is optional: a missing remote or ref, an unreachable cloud target, a
-  folder without a readable `totals.json`, another `formatVersion`, or no run with
-  coverage each print a `covane: note:` line on stderr, pass a credential-redacted
-  `baselineNotice` string to `CoverageSite` (rendered on `index.html` and in the Markdown
-  summary, D4), and build the report without those runs (without deltas if none is left).
-  The exit status is unaffected.
+  `--published`) is optional, and the exit status is unaffected. Any problem reading the
+  source or a run prints a `covane: note:` line on stderr (scrubbed with
+  `SecretRedactor.redact`). Partial skipped runs (unreadable `totals.json` or another
+  `formatVersion`) are left out while remaining valid runs still provide deltas. An empty
+  source, a source with no run that has coverage, or partial skips when other runs decode
+  emit only the stderr note and pass `nil` for `baselineNotice`. Only when fetching or
+  listing the source fails, or when discovered runs exist but none can be read, does
+  `covane` pass a fixed, generic `baselineNotice` string to `CoverageSite` (rendered on
+  `index.html` and as `Note:` in the Markdown summary, D4) and build without deltas.
 - The region card shows its change the same way, `new` when the baseline recorded no
   regions. Table rows show changes for lines and regions, `new` for a row whose baseline
   recorded no regions.
@@ -392,10 +395,12 @@ look below.
 - The `publish` job builds `covane` from its own checkout rather than passing the test
   job's binary on, which would lose the executable bit and tie the jobs together. Its
   checkout keeps the token, which `covane publish` pushes with.
-- Layout of the published site (and `covane-data` / `--output`): `tests/<7-character
-  commit>/` per run, `tests/index.html` and `tests/report.css` from `covane history` (D7,
-  titled Covane), and a root `index.html` that redirects to the newest run with a `<meta
-  http-equiv="refresh">`, no script, and `.nojekyll`.
+- Layout of the published site (and `covane-data` / `--output`): `tests/<run>/` per run
+  (40- or 64-character hex SHAs shortened to 7 characters; other valid IDs kept as-is),
+  `tests/index.html` and `tests/report.css` from `covane history` (D7, titled Covane),
+  and a root `index.html` that redirects to the newest run with a `<meta
+  http-equiv="refresh">` and no script. `.nojekyll` is written for Git refs and local
+  `--output` directories and omitted on cloud object-storage uploads.
 - `covane publish` targets `--pages-ref`/`--pages-branch` (with `--remote`, default
   `origin`), `--output <folder|url>`, or both (at least one is required). When `--output`
   is a local directory, it writes the assembled site there for `upload-pages-artifact` or
@@ -430,8 +435,10 @@ look below.
   credentials already configured for `--remote` are used and the user's working tree and
   branch are untouched. A missing ref starts as an orphan. The commit is `Publish
   <sha>: <subject>`, made with `GIT_AUTHOR_NAME`/`GIT_AUTHOR_EMAIL` and without hooks or
-  signing. A `--commit` that doesn't start with seven hexadecimal digits is refused, so a
-  folder name can't leave `tests/`.
+  signing. `--commit` must be a non-empty ASCII `[A-Za-z0-9._-]` identifier not starting
+  with `.` (`PublishedLayout.runFolder(forCommit:)`: 40- or 64-character hex SHAs are
+  shortened to 7 characters; other valid IDs are kept as-is), so a folder name can't
+  leave `tests/`.
 - `CommitAuthor` resolves the Git commit author from `GIT_AUTHOR_NAME` and
   `GIT_AUTHOR_EMAIL` (when both are non-empty), then CI provider defaults (`GITHUB_ACTIONS`
   uses `github-actions[bot]`; `GITLAB_CI` uses `GITLAB_USER_NAME`/`GITLAB_USER_EMAIL` or
