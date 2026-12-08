@@ -17,6 +17,10 @@ if [[ -z "$bundle_dir" ]]; then
     exit 1
 fi
 
+jq_raw() {
+    jq -r "$@" | tr -d '\r'
+}
+
 meta_file="$bundle_dir/meta.json"
 meta_title=""
 meta_pages_ref=""
@@ -27,13 +31,13 @@ report_outcome="skipped"
 timing_rel=""
 
 if [[ -f "$meta_file" ]]; then
-    meta_title=$(jq -r '.title // ""' "$meta_file")
-    meta_pages_ref=$(jq -r '.pagesRef // ""' "$meta_file")
-    meta_published=$(jq -r '.published // ""' "$meta_file")
-    meta_remote=$(jq -r '.remote // ""' "$meta_file")
-    tests_outcome=$(jq -r '.testsOutcome // "skipped"' "$meta_file")
-    report_outcome=$(jq -r '.reportOutcome // "skipped"' "$meta_file")
-    timing_rel=$(jq -r '.timing // ""' "$meta_file")
+    meta_title=$(jq_raw '.title // ""' "$meta_file")
+    meta_pages_ref=$(jq_raw '.pagesRef // ""' "$meta_file")
+    meta_published=$(jq_raw '.published // ""' "$meta_file")
+    meta_remote=$(jq_raw '.remote // ""' "$meta_file")
+    tests_outcome=$(jq_raw '.testsOutcome // "skipped"' "$meta_file")
+    report_outcome=$(jq_raw '.reportOutcome // "skipped"' "$meta_file")
+    timing_rel=$(jq_raw '.timing // ""' "$meta_file")
 fi
 
 effective_title=${COVANE_TITLE:-$meta_title}
@@ -41,10 +45,15 @@ if [[ -z "$effective_title" && -n "${GITHUB_REPOSITORY:-}" ]]; then
     effective_title=${GITHUB_REPOSITORY#*/}
 fi
 
-effective_pages_ref=${COVANE_PAGES_REF:-$meta_pages_ref}
-effective_output=${COVANE_OUTPUT:-$meta_published}
-if [[ -z "$effective_pages_ref" && -z "$effective_output" ]]; then
-    effective_pages_ref="covane-data"
+if [[ -n "${COVANE_PAGES_REF:-}" || -n "${COVANE_OUTPUT:-}" ]]; then
+    effective_pages_ref=${COVANE_PAGES_REF:-}
+    effective_output=${COVANE_OUTPUT:-}
+else
+    effective_pages_ref=$meta_pages_ref
+    effective_output=$meta_published
+    if [[ -z "$effective_pages_ref" && -z "$effective_output" ]]; then
+        effective_pages_ref="covane-data"
+    fi
 fi
 effective_remote=${COVANE_REMOTE:-$meta_remote}
 
@@ -80,7 +89,7 @@ if [[ -f "$meta_file" ]]; then
         else
             publish_args+=(--junit "$full_path")
         fi
-    done < <(jq -r '.junit[]? | (.label // ""), .path' "$meta_file")
+    done < <(jq_raw '.junit[]? | (.label // ""), .path' "$meta_file")
 fi
 
 if [[ -n "$timing_rel" && -f "$bundle_dir/$timing_rel" ]]; then

@@ -68,7 +68,7 @@ jobs:
         shell: bash
         env:
           COVANE_VERSION: ${{ inputs.version }}
-          COVANE_WORKFLOW_REF: ${{ github.workflow_ref }}
+          COVANE_WORKFLOW_REF: ${{ job.workflow_ref }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -163,6 +163,7 @@ jobs:
         shell: bash
         env:
           COVANE_BUNDLE_DIR: ${{ runner.temp }}/covane-report
+          COVANE_PAGES_DIR: ${{ runner.temp }}/covane-pages
           COVANE_PAGES_REF: ${{ inputs.pages-ref }}
           COVANE_REMOTE: ${{ inputs.remote }}
           COVANE_TITLE: ${{ inputs.title }}
@@ -205,7 +206,7 @@ jobs:
           )
 
           if [[ "$COVANE_DEPLOY" == "true" ]]; then
-            publish_args+=(--output build/pages)
+            publish_args+=(--output "$COVANE_PAGES_DIR")
           fi
           if [[ -n "$effective_remote" ]]; then
             publish_args+=(--remote "$effective_remote")
@@ -237,7 +238,7 @@ jobs:
         if: ${{ inputs.deploy }}
         uses: actions/upload-pages-artifact@v3
         with:
-          path: build/pages
+          path: ${{ runner.temp }}/covane-pages
 
   deploy:
     name: Deploy to GitHub Pages

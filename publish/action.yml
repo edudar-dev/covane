@@ -11,14 +11,16 @@ inputs:
     default: "covane-report"
   pages-ref:
     description: >
-      Git branch or ref storing published runs. Defaults to `pagesRef` in meta.json (or
-      `covane-data` when no `output` target is set).
+      Git branch or ref storing published runs. When neither `pages-ref` nor `output` is
+      set, defaults to `pagesRef` in meta.json (or `covane-data` if `published` is also
+      unset).
     required: false
     default: ""
   output:
     description: >
       Local folder or cloud object-storage URL (`s3://`, `gs://`, `wasbs://`) to publish
-      to. Defaults to `published` in meta.json if set.
+      to. When neither `pages-ref` nor `output` is set, defaults to `published` in
+      meta.json.
     required: false
     default: ""
   remote:
