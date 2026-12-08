@@ -14,6 +14,7 @@
 #   COVANE_PUBLISHED      optional --published folder/url (takes precedence over pages-ref)
 #   COVANE_REMOTE         optional --remote name (passed only with --pages-ref)
 #   COVANE_TESTS_OUTCOME  test step outcome: success, failure, skipped, or cancelled
+#   GITHUB_REPOSITORY     optional owner/repo fallback for --title
 #   GITHUB_STEP_SUMMARY   optional --summary path
 #   GITHUB_OUTPUT         optional GitHub Actions output file
 set -euo pipefail
@@ -56,16 +57,24 @@ if [[ -n "${COVANE_SOURCES:-}" ]]; then
     done < <(printf '%s\n' "$COVANE_SOURCES" | tr -d '\r' | tr ',' '\n')
 fi
 
-if [[ -n "${COVANE_TITLE:-}" ]]; then
-    covane_args+=(--title "$COVANE_TITLE")
+effective_title=${COVANE_TITLE:-}
+if [[ -z "$effective_title" && -n "${GITHUB_REPOSITORY:-}" ]]; then
+    effective_title=${GITHUB_REPOSITORY#*/}
+fi
+if [[ -n "$effective_title" ]]; then
+    covane_args+=(--title "$effective_title")
 fi
 
+meta_pages_ref=""
+meta_remote=""
 if [[ -n "${COVANE_PUBLISHED:-}" ]]; then
     covane_args+=(--published "$COVANE_PUBLISHED")
 elif [[ -n "${COVANE_PAGES_REF:-}" ]]; then
     covane_args+=(--pages-ref "$COVANE_PAGES_REF")
+    meta_pages_ref="$COVANE_PAGES_REF"
     if [[ -n "${COVANE_REMOTE:-}" ]]; then
         covane_args+=(--remote "$COVANE_REMOTE")
+        meta_remote="$COVANE_REMOTE"
     fi
 fi
 
@@ -122,7 +131,7 @@ for entry in "${junit_inputs[@]+"${junit_inputs[@]}"}"; do
     elif [[ -d "$src_path" ]]; then
         mkdir -p "$bundle_dir/junit"
         dest_dir="$bundle_dir/junit/$junit_index"
-        cp -R "$src_path" "$dest_dir"
+        cp -RL "$src_path" "$dest_dir"
         rel_path="junit/$junit_index"
         jq -cn --arg label "$label" --arg path "$rel_path" \
             '{label: (if $label == "" then null else $label end), path: $path}' >> "$junit_entries_file"
@@ -144,10 +153,10 @@ fi
 
 junit_json=$(jq -s '.' "$junit_entries_file")
 jq -n \
-    --arg title "${COVANE_TITLE:-}" \
-    --arg pagesRef "${COVANE_PAGES_REF:-}" \
+    --arg title "$effective_title" \
+    --arg pagesRef "$meta_pages_ref" \
     --arg published "${COVANE_PUBLISHED:-}" \
-    --arg remote "${COVANE_REMOTE:-}" \
+    --arg remote "$meta_remote" \
     --arg testsOutcome "$tests_outcome" \
     --arg reportOutcome "$report_outcome" \
     --argjson junit "$junit_json" \
@@ -167,5 +176,6 @@ if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
     {
         echo "site-path=$site_dir"
         echo "report-outcome=$report_outcome"
+        echo "tests-outcome=$tests_outcome"
     } >> "$GITHUB_OUTPUT"
 fi
