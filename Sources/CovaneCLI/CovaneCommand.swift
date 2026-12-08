@@ -60,10 +60,12 @@ func writeUnavailable(arguments: [String]) -> Never {
         fail("covane unavailable: \(error)\n\(UnavailableOptions.usage)", status: 64)
     }
     do {
+        let runURL = CIRunURL.resolve(
+            explicit: options.runURL, environment: ProcessInfo.processInfo.environment)
         let site = try UnavailableSite(
             title: options.title, reason: options.reason, commit: options.commit,
             subject: options.subject, date: Date(),
-            links: UnavailableLinks(runURL: options.runURL),
+            links: UnavailableLinks(runURL: runURL),
             results: readTestResults(availableJUnitFiles(options.junitInputs, note: note)),
             timing: readTestTiming(options.testTimingPath))
         try write(site.files, to: URL(fileURLWithPath: options.outputFolder))

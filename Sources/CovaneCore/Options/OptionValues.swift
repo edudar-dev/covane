@@ -32,9 +32,9 @@ struct OptionValues {
     /// Accepts only web destinations, never executable URL schemes.
     func runURL() throws -> String? {
         guard let value = self["--run-url"] else { return nil }
-        guard let url = URL(string: value), ["https", "http"].contains(url.scheme?.lowercased()),
-            url.host != nil
-        else { throw ReportOptionsError.invalidRunURL(value) }
-        return value
+        guard let validated = CIRunURL.validatedWebURL(value) else {
+            throw ReportOptionsError.invalidRunURL(value)
+        }
+        return validated
     }
 }
