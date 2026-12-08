@@ -1,0 +1,261 @@
+# Reusable workflow that publishes a Covane report bundle to the data branch and
+# deploys the assembled site to GitHub Pages (DESIGN.md D9).
+name: Publish Covane Report
+
+on:
+  workflow_call:
+    inputs:
+      artifact-name:
+        description: Name of the uploaded report bundle artifact.
+        required: false
+        type: string
+        default: "covane-report"
+      pages-ref:
+        description: >
+          Git branch or ref storing published runs. Defaults to `pagesRef` in meta.json,
+          or `covane-data`.
+        required: false
+        type: string
+        default: ""
+      remote:
+        description: >
+          Git remote to push `pages-ref` to. Defaults to `remote` in meta.json, or
+          `origin` in Covane.
+        required: false
+        type: string
+        default: ""
+      title:
+        description: >
+          Report title. Defaults to `title` in meta.json, or the repository name.
+        required: false
+        type: string
+        default: ""
+      version:
+        description: >
+          Covane version to install (such as `0.9.0` or `v0.9.0`). Defaults to the tag
+          the reusable workflow is called with.
+        required: false
+        type: string
+        default: ""
+      deploy:
+        description: Whether to deploy the assembled site to GitHub Pages.
+        required: false
+        type: boolean
+        default: true
+
+jobs:
+  publish:
+    name: Publish report
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    concurrency:
+      group: covane-data
+      cancel-in-progress: false
+    steps:
+      # Credentials stay configured: covane publish pushes with them.
+      - uses: actions/checkout@v7
+
+      - name: Download report bundle
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ${{ runner.temp }}/covane-report
+
+      - name: Install Covane
+        shell: bash
+        env:
+          COVANE_VERSION: ${{ inputs.version }}
+          COVANE_WORKFLOW_REF: ${{ job.workflow_ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if command -v covane > /dev/null 2>&1; then
+            exit 0
+          fi
+
+          repository="edudar-dev/covane"
+          version_pattern='^[0-9]+\.[0-9]+\.[0-9]+$'
+
+          fail() {
+            echo "covane publish: $1" >&2
+            exit 1
+          }
+
+          arch=$(uname -m)
+          case "$arch" in
+            x86_64|amd64) target="linux-x64" ;;
+            aarch64|arm64) target="linux-arm64" ;;
+            *) fail "unsupported Linux architecture: $arch." ;;
+          esac
+
+          requested=${COVANE_VERSION:-}
+          if [[ -z "$requested" ]]; then
+            workflow_ref=${COVANE_WORKFLOW_REF:-}
+            if [[ "$workflow_ref" == *@* ]]; then
+              ref=${workflow_ref##*@}
+              ref=${ref#refs/tags/}
+              requested=$ref
+            fi
+          fi
+
+          version=${requested#v}
+          if ! [[ "$version" =~ $version_pattern ]]; then
+            fail "\"$requested\" is not a version like 0.9.0. Reference publish.yml by a release tag (edudar-dev/covane/.github/workflows/publish.yml@v0.9.0) or pass the \`version\` input."
+          fi
+
+          install_dir=${RUNNER_TEMP:-}
+          [[ -n "$install_dir" ]] || fail "RUNNER_TEMP is not set."
+          mkdir -p "$install_dir"
+
+          archive="covane-$version-$target.tar.gz"
+          checksums="SHA256SUMS.txt"
+          downloads=$(mktemp -d "$install_dir/covane-download.XXXXXX")
+          trap 'rm -rf "$downloads"' EXIT
+
+          download() {
+            local asset=$1
+            if [[ -n "${GH_TOKEN:-}" ]] && command -v gh > /dev/null; then
+              gh release download "v$version" --repo "$repository" --pattern "$asset" --dir "$downloads"
+            else
+              curl -fsSL "https://github.com/$repository/releases/download/v$version/$asset" \
+                -o "$downloads/$asset"
+            fi
+          }
+
+          for asset in "$archive" "$checksums"; do
+            download "$asset" || fail "could not download $asset of release v$version."
+          done
+
+          expected_line=$(tr -d '\r' < "$downloads/$checksums" | awk -v name="$archive" '
+            NF >= 2 {
+              file = $2
+              sub(/^\*/, "", file)
+              sub(/^\.\//, "", file)
+              if (file == name) { print $1 "  " name; exit }
+            }
+          ')
+          [[ -n "$expected_line" ]] || fail "$checksums does not list $archive."
+          printf '%s\n' "$expected_line" > "$downloads/target.sha256"
+
+          if command -v sha256sum > /dev/null; then
+            (cd "$downloads" && sha256sum -c target.sha256) \
+              || fail "the checksum of $archive does not match; nothing was installed."
+          elif command -v shasum > /dev/null; then
+            (cd "$downloads" && shasum -a 256 -c target.sha256) \
+              || fail "the checksum of $archive does not match; nothing was installed."
+          else
+            fail "neither sha256sum nor shasum is available."
+          fi
+
+          bin_dir="$install_dir/covane-$version-$target"
+          rm -rf "$bin_dir"
+          mkdir -p "$bin_dir"
+          tar -xzf "$downloads/$archive" -C "$bin_dir"
+          [[ -e "$bin_dir/covane" ]] || fail "$archive does not hold covane."
+          chmod +x "$bin_dir/covane"
+          echo "$bin_dir" >> "$GITHUB_PATH"
+          echo "Installed Covane $version in $bin_dir"
+
+      - name: Publish
+        shell: bash
+        env:
+          COVANE_BUNDLE_DIR: ${{ runner.temp }}/covane-report
+          COVANE_PAGES_DIR: ${{ runner.temp }}/covane-pages
+          COVANE_PAGES_REF: ${{ inputs.pages-ref }}
+          COVANE_REMOTE: ${{ inputs.remote }}
+          COVANE_TITLE: ${{ inputs.title }}
+          COVANE_DEPLOY: ${{ inputs.deploy }}
+        run: |
+          set -euo pipefail
+          bundle_dir="$COVANE_BUNDLE_DIR"
+          meta_file="$bundle_dir/meta.json"
+
+          meta_title=""
+          meta_pages_ref=""
+          meta_remote=""
+          tests_outcome="skipped"
+          report_outcome="skipped"
+          timing_rel=""
+
+          if [[ -f "$meta_file" ]]; then
+            meta_title=$(jq -r '.title // ""' "$meta_file")
+            meta_pages_ref=$(jq -r '.pagesRef // ""' "$meta_file")
+            meta_remote=$(jq -r '.remote // ""' "$meta_file")
+            tests_outcome=$(jq -r '.testsOutcome // "skipped"' "$meta_file")
+            report_outcome=$(jq -r '.reportOutcome // "skipped"' "$meta_file")
+            timing_rel=$(jq -r '.timing // ""' "$meta_file")
+          fi
+
+          effective_title=${COVANE_TITLE:-$meta_title}
+          if [[ -z "$effective_title" && -n "${GITHUB_REPOSITORY:-}" ]]; then
+            effective_title=${GITHUB_REPOSITORY#*/}
+          fi
+
+          effective_pages_ref=${COVANE_PAGES_REF:-${meta_pages_ref:-covane-data}}
+          effective_remote=${COVANE_REMOTE:-$meta_remote}
+
+          publish_args=(
+            publish
+            --site "$bundle_dir/site"
+            --pages-ref "$effective_pages_ref"
+            --tests-outcome "$tests_outcome"
+            --report-outcome "$report_outcome"
+          )
+
+          if [[ "$COVANE_DEPLOY" == "true" ]]; then
+            publish_args+=(--output "$COVANE_PAGES_DIR")
+          fi
+          if [[ -n "$effective_remote" ]]; then
+            publish_args+=(--remote "$effective_remote")
+          fi
+          if [[ -n "$effective_title" ]]; then
+            publish_args+=(--title "$effective_title")
+          fi
+
+          if [[ -f "$meta_file" ]]; then
+            while IFS= read -r label && IFS= read -r rel_path; do
+              [[ -n "$rel_path" ]] || continue
+              full_path="$bundle_dir/$rel_path"
+              [[ -e "$full_path" ]] || continue
+              if [[ -n "$label" ]]; then
+                publish_args+=(--junit "$label=$full_path")
+              else
+                publish_args+=(--junit "$full_path")
+              fi
+            done < <(jq -r '.junit[]? | (.label // ""), .path' "$meta_file")
+          fi
+
+          if [[ -n "$timing_rel" && -f "$bundle_dir/$timing_rel" ]]; then
+            publish_args+=(--test-timing "$bundle_dir/$timing_rel")
+          fi
+
+          covane "${publish_args[@]}"
+
+      - name: Upload Pages artifact
+        if: ${{ inputs.deploy }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/covane-pages
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: publish
+    if: ${{ inputs.deploy }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,75 @@
+name: Publish Covane Report
+description: >
+  Downloads a Covane report bundle artifact and publishes it to a Git branch (such as
+  `gh-pages` or `covane-data`), a local folder, or cloud object storage (`s3://`,
+  `gs://`, `wasbs://`).
+
+inputs:
+  artifact-name:
+    description: Name of the uploaded report bundle artifact.
+    required: false
+    default: "covane-report"
+  pages-ref:
+    description: >
+      Git branch or ref storing published runs. When neither `pages-ref` nor `output` is
+      set, defaults to `pagesRef` in meta.json (or `covane-data` if `published` is also
+      unset).
+    required: false
+    default: ""
+  output:
+    description: >
+      Local folder or cloud object-storage URL (`s3://`, `gs://`, `wasbs://`) to publish
+      to. When neither `pages-ref` nor `output` is set, defaults to `published` in
+      meta.json.
+    required: false
+    default: ""
+  remote:
+    description: >
+      Git remote to push `pages-ref` to. Defaults to `remote` in meta.json, or `origin`
+      in Covane.
+    required: false
+    default: ""
+  title:
+    description: >
+      Report title. Defaults to `title` in meta.json, or the repository name.
+    required: false
+    default: ""
+  version:
+    description: >
+      Covane version to install when `covane` is not already on PATH. Defaults to the tag
+      the Action is used by.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Download report bundle
+      continue-on-error: true
+      uses: actions/download-artifact@v8
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ runner.temp }}/covane-report
+
+    - name: Install Covane
+      shell: bash
+      env:
+        COVANE_ACTION_PATH: ${{ github.action_path }}
+        COVANE_VERSION: ${{ inputs.version }}
+        COVANE_ACTION_REF: ${{ github.action_ref }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        if ! command -v covane > /dev/null 2>&1; then
+          "$COVANE_ACTION_PATH/../setup/install.sh"
+        fi
+
+    - name: Publish
+      shell: bash
+      env:
+        COVANE_ACTION_PATH: ${{ github.action_path }}
+        COVANE_BUNDLE_DIR: ${{ runner.temp }}/covane-report
+        COVANE_PAGES_REF: ${{ inputs.pages-ref }}
+        COVANE_OUTPUT: ${{ inputs.output }}
+        COVANE_REMOTE: ${{ inputs.remote }}
+        COVANE_TITLE: ${{ inputs.title }}
+      run: '"$COVANE_ACTION_PATH/publish.sh"'
