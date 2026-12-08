@@ -133,25 +133,25 @@
     
       <tr id="L18" class="covered">
         <td class="number"><a href="#L18">18</a></td>
-        <td class="count">320</td>
+        <td class="count">321</td>
         <td class="code"><code>    ) throws -&gt; String {</code></td>
       </tr>
     
       <tr id="L19" class="covered">
         <td class="number"><a href="#L19">19</a></td>
-        <td class="count">320</td>
+        <td class="count">321</td>
         <td class="code"><code>        let process = Process()</code></td>
       </tr>
     
       <tr id="L20" class="covered">
         <td class="number"><a href="#L20">20</a></td>
-        <td class="count">320</td>
+        <td class="count">321</td>
         <td class="code"><code>        process.currentDirectoryURL = directory</code></td>
       </tr>
     
       <tr id="L21" class="covered">
         <td class="number"><a href="#L21">21</a></td>
-        <td class="count">320</td>
+        <td class="count">321</td>
         <td class="code"><code>        if !extraEnvironment.isEmpty {</code></td>
       </tr>
     
@@ -205,49 +205,49 @@
     
       <tr id="L30" class="covered">
         <td class="number"><a href="#L30">30</a></td>
-        <td class="count">320</td>
+        <td class="count">321</td>
         <td class="code"><code>        try configureProcess(process, command: [&quot;git&quot;] + arguments)</code></td>
       </tr>
     
       <tr id="L31" class="covered">
         <td class="number"><a href="#L31">31</a></td>
-        <td class="count">320</td>
+        <td class="count">321</td>
         <td class="code"><code>        let output = Pipe()</code></td>
       </tr>
     
       <tr id="L32" class="covered">
         <td class="number"><a href="#L32">32</a></td>
-        <td class="count">320</td>
+        <td class="count">321</td>
         <td class="code"><code>        let errors = Pipe()</code></td>
       </tr>
     
       <tr id="L33" class="covered">
         <td class="number"><a href="#L33">33</a></td>
-        <td class="count">320</td>
+        <td class="count">321</td>
         <td class="code"><code>        process.standardOutput = output</code></td>
       </tr>
     
       <tr id="L34" class="covered">
         <td class="number"><a href="#L34">34</a></td>
-        <td class="count">320</td>
+        <td class="count">321</td>
         <td class="code"><code>        process.standardError = errors</code></td>
       </tr>
     
       <tr id="L35" class="covered">
         <td class="number"><a href="#L35">35</a></td>
-        <td class="count">320</td>
+        <td class="count">321</td>
         <td class="code"><code>        do {</code></td>
       </tr>
     
       <tr id="L36" class="covered">
         <td class="number"><a href="#L36">36</a></td>
-        <td class="count">320</td>
+        <td class="count">321</td>
         <td class="code"><code>            try process.run()</code></td>
       </tr>
     
       <tr id="L37" class="partly">
         <td class="number"><a href="#L37">37</a></td>
-        <td class="count">320</td>
+        <td class="count">321</td>
         <td class="code"><code>        } catch <span class="unrun">{</span></code></td>
       </tr>
     
@@ -259,31 +259,31 @@
     
       <tr id="L39" class="partly">
         <td class="number"><a href="#L39">39</a></td>
-        <td class="count">320</td>
+        <td class="count">321</td>
         <td class="code"><code><span class="unrun">        }</span></code></td>
       </tr>
     
       <tr id="L40" class="covered">
         <td class="number"><a href="#L40">40</a></td>
-        <td class="count">320</td>
+        <td class="count">321</td>
         <td class="code"><code>        let data = output.fileHandleForReading.readDataToEndOfFile()</code></td>
       </tr>
     
       <tr id="L41" class="covered">
         <td class="number"><a href="#L41">41</a></td>
-        <td class="count">320</td>
+        <td class="count">321</td>
         <td class="code"><code>        let errorData = errors.fileHandleForReading.readDataToEndOfFile()</code></td>
       </tr>
     
       <tr id="L42" class="covered">
         <td class="number"><a href="#L42">42</a></td>
-        <td class="count">320</td>
+        <td class="count">321</td>
         <td class="code"><code>        process.waitUntilExit()</code></td>
       </tr>
     
       <tr id="L43" class="covered">
         <td class="number"><a href="#L43">43</a></td>
-        <td class="count">320</td>
+        <td class="count">321</td>
         <td class="code"><code>        guard process.terminationStatus == 0 else {</code></td>
       </tr>
     
@@ -313,19 +313,19 @@
     
       <tr id="L48" class="covered">
         <td class="number"><a href="#L48">48</a></td>
-        <td class="count">308</td>
+        <td class="count">309</td>
         <td class="code"><code>        }</code></td>
       </tr>
     
       <tr id="L49" class="covered">
         <td class="number"><a href="#L49">49</a></td>
-        <td class="count">308</td>
+        <td class="count">309</td>
         <td class="code"><code>        return String(decoding: data, as: UTF8.self)</code></td>
       </tr>
     
       <tr id="L50" class="covered">
         <td class="number"><a href="#L50">50</a></td>
-        <td class="count">320</td>
+        <td class="count">321</td>
         <td class="code"><code>    }</code></td>
       </tr>
     

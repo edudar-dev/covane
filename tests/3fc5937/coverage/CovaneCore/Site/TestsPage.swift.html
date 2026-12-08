@@ -349,55 +349,55 @@
     
       <tr id="L54" class="covered">
         <td class="number"><a href="#L54">54</a></td>
-        <td class="count">60</td>
+        <td class="count">61</td>
         <td class="code"><code>        let groupCards = results.groups.map { group in</code></td>
       </tr>
     
       <tr id="L55" class="covered">
         <td class="number"><a href="#L55">55</a></td>
-        <td class="count">60</td>
+        <td class="count">61</td>
         <td class="code"><code>            let baselineGroup = baseline?.testGroups?.first { $0.label == group.label }</code></td>
       </tr>
     
       <tr id="L56" class="covered">
         <td class="number"><a href="#L56">56</a></td>
-        <td class="count">60</td>
+        <td class="count">61</td>
         <td class="code"><code>            return Self.cardValue(</code></td>
       </tr>
     
       <tr id="L57" class="covered">
         <td class="number"><a href="#L57">57</a></td>
-        <td class="count">60</td>
+        <td class="count">61</td>
         <td class="code"><code>                label: group.label ?? &quot;Tests&quot;, counts: group.counts,</code></td>
       </tr>
     
       <tr id="L58" class="covered">
         <td class="number"><a href="#L58">58</a></td>
-        <td class="count">60</td>
+        <td class="count">61</td>
         <td class="code"><code>                seconds: timing?.elapsedSeconds(for: group.label),</code></td>
       </tr>
     
       <tr id="L59" class="covered">
         <td class="number"><a href="#L59">59</a></td>
-        <td class="count">60</td>
+        <td class="count">61</td>
         <td class="code"><code>                hasBaseline: baseline != nil,</code></td>
       </tr>
     
       <tr id="L60" class="covered">
         <td class="number"><a href="#L60">60</a></td>
-        <td class="count">60</td>
+        <td class="count">61</td>
         <td class="code"><code>                baselineCount: baselineGroup?.counts.total,</code></td>
       </tr>
     
       <tr id="L61" class="covered">
         <td class="number"><a href="#L61">61</a></td>
-        <td class="count">60</td>
+        <td class="count">61</td>
         <td class="code"><code>                baselineSeconds: baselineGroup?.elapsedSeconds)</code></td>
       </tr>
     
       <tr id="L62" class="covered">
         <td class="number"><a href="#L62">62</a></td>
-        <td class="count">60</td>
+        <td class="count">61</td>
         <td class="code"><code>        }</code></td>
       </tr>
     
@@ -1027,7 +1027,7 @@
     
       <tr id="L167" class="covered">
         <td class="number"><a href="#L167">167</a></td>
-        <td class="count">57</td>
+        <td class="count">56</td>
         <td class="code"><code>    ) -&gt; [TemplateValue] {</code></td>
       </tr>
     
@@ -1093,7 +1093,7 @@
     
       <tr id="L178" class="covered">
         <td class="number"><a href="#L178">178</a></td>
-        <td class="count">57</td>
+        <td class="count">56</td>
         <td class="code"><code>    }</code></td>
       </tr>
     
@@ -1261,7 +1261,7 @@
     
       <tr id="L206" class="covered">
         <td class="number"><a href="#L206">206</a></td>
-        <td class="count">135</td>
+        <td class="count">141</td>
         <td class="code"><code>        var isPackage: Bool { !children.isEmpty }</code></td>
       </tr>
     
@@ -1297,19 +1297,19 @@
     
       <tr id="L212" class="covered">
         <td class="number"><a href="#L212">212</a></td>
-        <td class="count">128</td>
+        <td class="count">127</td>
         <td class="code"><code>        var hasFailure: Bool {</code></td>
       </tr>
     
       <tr id="L213" class="covered">
         <td class="number"><a href="#L213">213</a></td>
-        <td class="count">128</td>
+        <td class="count">127</td>
         <td class="code"><code>            TestsPage.hasAnyFailure(cases) || children.values.contains { $0.hasFailure }</code></td>
       </tr>
     
       <tr id="L214" class="covered">
         <td class="number"><a href="#L214">214</a></td>
-        <td class="count">128</td>
+        <td class="count">127</td>
         <td class="code"><code>        }</code></td>
       </tr>
     
@@ -1333,13 +1333,13 @@
     
       <tr id="L218" class="covered">
         <td class="number"><a href="#L218">218</a></td>
-        <td class="count">20</td>
+        <td class="count">22</td>
         <td class="code"><code>                if $0.isPackage != $1.isPackage {</code></td>
       </tr>
     
       <tr id="L219" class="covered">
         <td class="number"><a href="#L219">219</a></td>
-        <td class="count">5</td>
+        <td class="count">7</td>
         <td class="code"><code>                    return $0.isPackage</code></td>
       </tr>
     
@@ -1357,7 +1357,7 @@
     
       <tr id="L222" class="covered">
         <td class="number"><a href="#L222">222</a></td>
-        <td class="count">20</td>
+        <td class="count">22</td>
         <td class="code"><code>            }</code></td>
       </tr>
     
@@ -1639,31 +1639,31 @@
     
       <tr id="L269" class="covered">
         <td class="number"><a href="#L269">269</a></td>
-        <td class="count">128</td>
+        <td class="count">126</td>
         <td class="code"><code>    private static func hasAnyFailure(_ cases: [IndexedCase]) -&gt; Bool {</code></td>
       </tr>
     
       <tr id="L270" class="covered">
         <td class="number"><a href="#L270">270</a></td>
-        <td class="count">1824</td>
+        <td class="count">1823</td>
         <td class="code"><code>        cases.contains {</code></td>
       </tr>
     
       <tr id="L271" class="covered">
         <td class="number"><a href="#L271">271</a></td>
-        <td class="count">1824</td>
+        <td class="count">1823</td>
         <td class="code"><code>            if case .failed = $0.testCase.outcome { true } else { false }</code></td>
       </tr>
     
       <tr id="L272" class="covered">
         <td class="number"><a href="#L272">272</a></td>
-        <td class="count">1824</td>
+        <td class="count">1823</td>
         <td class="code"><code>        }</code></td>
       </tr>
     
       <tr id="L273" class="covered">
         <td class="number"><a href="#L273">273</a></td>
-        <td class="count">128</td>
+        <td class="count">126</td>
         <td class="code"><code>    }</code></td>
       </tr>
     

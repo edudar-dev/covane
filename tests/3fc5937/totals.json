@@ -1,7 +1,7 @@
 {
   "commit" : "3fc5937",
-  "date" : "2026-12-08T02:33:13Z",
-  "elapsedTestSeconds" : 16.149926084,
+  "date" : "2026-12-08T03:33:02Z",
+  "elapsedTestSeconds" : 14.991475834,
   "formatVersion" : 1,
   "hasTestsPage" : true,
   "lines" : {
@@ -664,7 +664,7 @@
         "skipped" : 0,
         "total" : 608
       },
-      "elapsedSeconds" : 16.149926084,
+      "elapsedSeconds" : 14.991475834,
       "label" : "unit"
     }
   ],

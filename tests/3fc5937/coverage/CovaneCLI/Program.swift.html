@@ -505,31 +505,31 @@
     
       <tr id="L80" class="covered">
         <td class="number"><a href="#L80">80</a></td>
-        <td class="count">7262</td>
+        <td class="count">7263</td>
         <td class="code"><code>    return pathEnvironment.split(separator: separator).compactMap { rawDirectory in</code></td>
       </tr>
     
       <tr id="L81" class="covered">
         <td class="number"><a href="#L81">81</a></td>
-        <td class="count">7262</td>
+        <td class="count">7263</td>
         <td class="code"><code>        let directory = String(rawDirectory)</code></td>
       </tr>
     
       <tr id="L82" class="covered">
         <td class="number"><a href="#L82">82</a></td>
-        <td class="count">7262</td>
+        <td class="count">7263</td>
         <td class="code"><code>            .trimmingCharacters(in: CharacterSet(charactersIn: &quot;\&quot;&quot;))</code></td>
       </tr>
     
       <tr id="L83" class="partly">
         <td class="number"><a href="#L83">83</a></td>
-        <td class="count">7262</td>
+        <td class="count">7263</td>
         <td class="code"><code>        return directory.isEmpty ? <span class="unrun">nil</span> : URL(fileURLWithPath: directory)</code></td>
       </tr>
     
       <tr id="L84" class="covered">
         <td class="number"><a href="#L84">84</a></td>
-        <td class="count">7262</td>
+        <td class="count">7263</td>
         <td class="code"><code>    }</code></td>
       </tr>
     
@@ -1099,19 +1099,19 @@
     
       <tr id="L179" class="covered">
         <td class="number"><a href="#L179">179</a></td>
-        <td class="count">360</td>
+        <td class="count">361</td>
         <td class="code"><code>func configureProcess(_ process: Process, command: [String]) throws {</code></td>
       </tr>
     
       <tr id="L180" class="covered">
         <td class="number"><a href="#L180">180</a></td>
-        <td class="count">360</td>
+        <td class="count">361</td>
         <td class="code"><code>    let executable = command[0]</code></td>
       </tr>
     
       <tr id="L181" class="partly">
         <td class="number"><a href="#L181">181</a></td>
-        <td class="count">360</td>
+        <td class="count">361</td>
         <td class="code"><code>    let resolved = resolveExecutable(executable) ?? <span class="unrun">URL(fileURLWithPath: executable)</span></code></td>
       </tr>
     
@@ -1195,13 +1195,13 @@
     
       <tr id="L195" class="covered">
         <td class="number"><a href="#L195">195</a></td>
-        <td class="count">360</td>
+        <td class="count">361</td>
         <td class="code"><code>        process.executableURL = resolved</code></td>
       </tr>
     
       <tr id="L196" class="covered">
         <td class="number"><a href="#L196">196</a></td>
-        <td class="count">360</td>
+        <td class="count">361</td>
         <td class="code"><code>        process.arguments = Array(command.dropFirst())</code></td>
       </tr>
     
@@ -1213,7 +1213,7 @@
     
       <tr id="L198" class="covered">
         <td class="number"><a href="#L198">198</a></td>
-        <td class="count">360</td>
+        <td class="count">361</td>
         <td class="code"><code>}</code></td>
       </tr>
     
