@@ -1,0 +1,129 @@
+name: Covane Report
+description: >
+  Generates a Covane coverage report (installing Covane if not already on PATH), writes
+  the job summary, and uploads the report bundle artifact for publishing.
+
+inputs:
+  export:
+    description: >
+      Path to an llvm-cov export JSON file. When omitted, Covane exports coverage for the
+      SwiftPM package at `package-path` (or the working directory).
+    required: false
+    default: ""
+  package-path:
+    description: >
+      SwiftPM package folder to inspect when `export` is omitted.
+    required: false
+    default: ""
+  sources:
+    description: >
+      Source folders (`[label=]folder`), single, comma-separated, or one per line.
+    required: false
+    default: ""
+  junit:
+    description: >
+      JUnit XML files or folders (`[label=]file|folder`), single or one per line.
+    required: false
+    default: ""
+  test-timing:
+    description: >
+      Path to a runner-measured test timing JSON file (from `covane time`).
+    required: false
+    default: ""
+  title:
+    description: >
+      Report title. Defaults to the repository name.
+    required: false
+    default: ""
+  pages-ref:
+    description: >
+      Git branch or ref storing published runs for baseline comparison.
+    required: false
+    default: "covane-data"
+  published:
+    description: >
+      Local folder or cloud object-storage URL of published runs for baseline comparison.
+      When set, overrides `pages-ref` for baseline lookup.
+    required: false
+    default: ""
+  remote:
+    description: >
+      Git remote to read `pages-ref` from. Defaults to `origin` in Covane.
+    required: false
+    default: ""
+  tests-outcome:
+    description: >
+      Outcome of the test step (`success`, `failure`, `skipped`, or `cancelled`).
+    required: false
+    default: "success"
+  artifact-name:
+    description: >
+      Name of the uploaded report bundle artifact.
+    required: false
+    default: "covane-report"
+  upload-artifact:
+    description: >
+      Whether to upload the report bundle artifact (`true` or `false`).
+    required: false
+    default: "true"
+  version:
+    description: >
+      Covane version to install when `covane` is not already on PATH. Defaults to the tag
+      the Action is used by.
+    required: false
+    default: ""
+
+outputs:
+  site-path:
+    description: Path to the generated report site directory.
+    value: ${{ steps.report.outputs.site-path }}
+  report-outcome:
+    description: Outcome of generating the coverage report (`success`, `failure`, or `skipped`).
+    value: ${{ steps.report.outputs.report-outcome }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install Covane
+      if: ${{ inputs.tests-outcome == 'success' || inputs.tests-outcome == 'failure' || inputs.tests-outcome == '' }}
+      shell: bash
+      env:
+        COVANE_ACTION_PATH: ${{ github.action_path }}
+        COVANE_VERSION: ${{ inputs.version }}
+        COVANE_ACTION_REF: ${{ github.action_ref }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        if ! command -v covane > /dev/null 2>&1; then
+          "$COVANE_ACTION_PATH/setup/install.sh"
+        fi
+
+    - name: Generate report and bundle
+      id: report
+      shell: bash
+      env:
+        COVANE_ACTION_PATH: ${{ github.action_path }}
+        COVANE_BUNDLE_DIR: ${{ runner.temp }}/covane
+        COVANE_EXPORT: ${{ inputs.export }}
+        COVANE_PACKAGE_PATH: ${{ inputs.package-path }}
+        COVANE_SOURCES: ${{ inputs.sources }}
+        COVANE_JUNIT: ${{ inputs.junit }}
+        COVANE_TEST_TIMING: ${{ inputs.test-timing }}
+        COVANE_TITLE: ${{ inputs.title || github.event.repository.name }}
+        COVANE_PAGES_REF: ${{ inputs.pages-ref }}
+        COVANE_PUBLISHED: ${{ inputs.published }}
+        COVANE_REMOTE: ${{ inputs.remote }}
+        COVANE_TESTS_OUTCOME: ${{ inputs.tests-outcome }}
+      run: '"$COVANE_ACTION_PATH/setup/report.sh"'
+
+    - name: Upload report artifact
+      if: ${{ success() && inputs.upload-artifact == 'true' }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ runner.temp }}/covane
+        if-no-files-found: error
+
+    - name: Check report outcome
+      if: ${{ steps.report.outputs.tests-outcome == 'success' && steps.report.outputs.report-outcome != 'success' }}
+      shell: bash
+      run: exit 1
