@@ -1,0 +1,2892 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CovaneCore/Testing/TestResults.swift · Coverage · 3fc5937 · Update CI, README, and DESIGN.md for GitHub Actio… · Covane</title>
+    <link rel="stylesheet" href="../../../report.css">
+  </head>
+  <body class="source-page">
+    <header class="page-header">
+      
+        <div class="site-heading">
+  <h1 class="site-title">Covane</h1>
+  
+    <span class="run">3fc5937 · Update CI, README, and DESIGN.md for GitHub Actions Pages and universal publishing (#51)</span>
+  
+</div>
+<nav class="tabs" aria-label="Report">
+  <a href="../../../index.html" aria-current="page">Coverage</a><a href="../../../tests.html">Tests</a><a href="../../../../index.html">History</a>
+</nav>
+      
+      
+        <p class="path">CovaneCore/Testing/TestResults.swift</p>
+<p class="totals">
+  <span class="percent high">92.2%</span> 333 of 361 lines · 28 missed · 30 partly covered · <span class="percent medium">84.9%</span> 203 of 239 regions · 36 missed</p>
+      
+    </header>
+    <main>
+      <table class="source">
+  <tbody>
+    
+      <tr id="L1" class="plain">
+        <td class="number"><a href="#L1">1</a></td>
+        <td class="count"></td>
+        <td class="code"><code>import Foundation</code></td>
+      </tr>
+    
+      <tr id="L2" class="plain">
+        <td class="number"><a href="#L2">2</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L3" class="plain">
+        <td class="number"><a href="#L3">3</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// The test cases of one run, read from JUnit XML such as `swift test --xunit-output`</code></td>
+      </tr>
+    
+      <tr id="L4" class="plain">
+        <td class="number"><a href="#L4">4</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// writes. Values only; reading the files is the command's job.</code></td>
+      </tr>
+    
+      <tr id="L5" class="plain">
+        <td class="number"><a href="#L5">5</a></td>
+        <td class="count"></td>
+        <td class="code"><code>public struct TestResults: Sendable, Equatable {</code></td>
+      </tr>
+    
+      <tr id="L6" class="plain">
+        <td class="number"><a href="#L6">6</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    public struct Group: Sendable, Equatable {</code></td>
+      </tr>
+    
+      <tr id="L7" class="plain">
+        <td class="number"><a href="#L7">7</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        public let label: String?</code></td>
+      </tr>
+    
+      <tr id="L8" class="plain">
+        <td class="number"><a href="#L8">8</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        public let cases: [TestCase]</code></td>
+      </tr>
+    
+      <tr id="L9" class="covered">
+        <td class="number"><a href="#L9">9</a></td>
+        <td class="count">81</td>
+        <td class="code"><code>        public var counts: TestCounts { TestResults(cases: cases).counts }</code></td>
+      </tr>
+    
+      <tr id="L10" class="plain">
+        <td class="number"><a href="#L10">10</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        /// Sum of case durations when any case in the group recorded `time`; nil otherwise.</code></td>
+      </tr>
+    
+      <tr id="L11" class="covered">
+        <td class="number"><a href="#L11">11</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>        public var seconds: Double? { TestResults.totalSeconds(of: cases) }</code></td>
+      </tr>
+    
+      <tr id="L12" class="plain">
+        <td class="number"><a href="#L12">12</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L13" class="plain">
+        <td class="number"><a href="#L13">13</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L14" class="plain">
+        <td class="number"><a href="#L14">14</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// Groups in first-seen order; unlabelled files share the nil-labelled group.</code></td>
+      </tr>
+    
+      <tr id="L15" class="plain">
+        <td class="number"><a href="#L15">15</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    public let groups: [Group]</code></td>
+      </tr>
+    
+      <tr id="L16" class="plain">
+        <td class="number"><a href="#L16">16</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L17" class="plain">
+        <td class="number"><a href="#L17">17</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    public struct TestCase: Sendable, Equatable {</code></td>
+      </tr>
+    
+      <tr id="L18" class="plain">
+        <td class="number"><a href="#L18">18</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        /// The case's `classname`, or its suite's name when it has none.</code></td>
+      </tr>
+    
+      <tr id="L19" class="plain">
+        <td class="number"><a href="#L19">19</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        public let suite: String</code></td>
+      </tr>
+    
+      <tr id="L20" class="plain">
+        <td class="number"><a href="#L20">20</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        public let name: String</code></td>
+      </tr>
+    
+      <tr id="L21" class="plain">
+        <td class="number"><a href="#L21">21</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        /// Nil when the XML gives no time.</code></td>
+      </tr>
+    
+      <tr id="L22" class="plain">
+        <td class="number"><a href="#L22">22</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        public let seconds: Double?</code></td>
+      </tr>
+    
+      <tr id="L23" class="plain">
+        <td class="number"><a href="#L23">23</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        public let outcome: Outcome</code></td>
+      </tr>
+    
+      <tr id="L24" class="plain">
+        <td class="number"><a href="#L24">24</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L25" class="covered">
+        <td class="number"><a href="#L25">25</a></td>
+        <td class="count">168</td>
+        <td class="code"><code>        public init(suite: String, name: String, seconds: Double?, outcome: Outcome) {</code></td>
+      </tr>
+    
+      <tr id="L26" class="covered">
+        <td class="number"><a href="#L26">26</a></td>
+        <td class="count">168</td>
+        <td class="code"><code>            self.suite = suite</code></td>
+      </tr>
+    
+      <tr id="L27" class="covered">
+        <td class="number"><a href="#L27">27</a></td>
+        <td class="count">168</td>
+        <td class="code"><code>            self.name = name</code></td>
+      </tr>
+    
+      <tr id="L28" class="covered">
+        <td class="number"><a href="#L28">28</a></td>
+        <td class="count">168</td>
+        <td class="code"><code>            self.seconds = seconds</code></td>
+      </tr>
+    
+      <tr id="L29" class="covered">
+        <td class="number"><a href="#L29">29</a></td>
+        <td class="count">168</td>
+        <td class="code"><code>            self.outcome = outcome</code></td>
+      </tr>
+    
+      <tr id="L30" class="covered">
+        <td class="number"><a href="#L30">30</a></td>
+        <td class="count">168</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L31" class="plain">
+        <td class="number"><a href="#L31">31</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L32" class="plain">
+        <td class="number"><a href="#L32">32</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L33" class="plain">
+        <td class="number"><a href="#L33">33</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    public enum Outcome: Sendable, Equatable {</code></td>
+      </tr>
+    
+      <tr id="L34" class="plain">
+        <td class="number"><a href="#L34">34</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        case passed</code></td>
+      </tr>
+    
+      <tr id="L35" class="plain">
+        <td class="number"><a href="#L35">35</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        /// A `&lt;failure&gt;` or an `&lt;error&gt;`: its `message` attribute and its text.</code></td>
+      </tr>
+    
+      <tr id="L36" class="plain">
+        <td class="number"><a href="#L36">36</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        case failed(message: String, details: String)</code></td>
+      </tr>
+    
+      <tr id="L37" class="plain">
+        <td class="number"><a href="#L37">37</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        case skipped(message: String)</code></td>
+      </tr>
+    
+      <tr id="L38" class="plain">
+        <td class="number"><a href="#L38">38</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L39" class="plain">
+        <td class="number"><a href="#L39">39</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L40" class="plain">
+        <td class="number"><a href="#L40">40</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// In document order.</code></td>
+      </tr>
+    
+      <tr id="L41" class="plain">
+        <td class="number"><a href="#L41">41</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    public let cases: [TestCase]</code></td>
+      </tr>
+    
+      <tr id="L42" class="plain">
+        <td class="number"><a href="#L42">42</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// Sum of case durations when any case recorded `time`; nil otherwise.</code></td>
+      </tr>
+    
+      <tr id="L43" class="covered">
+        <td class="number"><a href="#L43">43</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    public var seconds: Double? { Self.totalSeconds(of: cases) }</code></td>
+      </tr>
+    
+      <tr id="L44" class="plain">
+        <td class="number"><a href="#L44">44</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L45" class="covered">
+        <td class="number"><a href="#L45">45</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    private static func totalSeconds(of cases: [TestCase]) -&gt; Double? {</code></td>
+      </tr>
+    
+      <tr id="L46" class="covered">
+        <td class="number"><a href="#L46">46</a></td>
+        <td class="count">6</td>
+        <td class="code"><code>        let durations = cases.compactMap(\.seconds)</code></td>
+      </tr>
+    
+      <tr id="L47" class="covered">
+        <td class="number"><a href="#L47">47</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>        return durations.isEmpty ? nil : durations.reduce(0, +)</code></td>
+      </tr>
+    
+      <tr id="L48" class="covered">
+        <td class="number"><a href="#L48">48</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L49" class="plain">
+        <td class="number"><a href="#L49">49</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L50" class="plain">
+        <td class="number"><a href="#L50">50</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// - Throws: `TestResultsError` when the data isn't well-formed XML or its root is</code></td>
+      </tr>
+    
+      <tr id="L51" class="plain">
+        <td class="number"><a href="#L51">51</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    ///   neither `&lt;testsuites&gt;` nor `&lt;testsuite&gt;`.</code></td>
+      </tr>
+    
+      <tr id="L52" class="covered">
+        <td class="number"><a href="#L52">52</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>    public init(junitXML: Data, label: String? = nil) throws {</code></td>
+      </tr>
+    
+      <tr id="L53" class="partly">
+        <td class="number"><a href="#L53">53</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>        guard let xml = String(data: junitXML, encoding: .utf8) else <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L54" class="missed">
+        <td class="number"><a href="#L54">54</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            throw TestResultsError.malformedXML(line: 1, column: 1)</code></td>
+      </tr>
+    
+      <tr id="L55" class="partly">
+        <td class="number"><a href="#L55">55</a></td>
+        <td class="count">64</td>
+        <td class="code"><code><span class="unrun">        }</span></code></td>
+      </tr>
+    
+      <tr id="L56" class="covered">
+        <td class="number"><a href="#L56">56</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>        var reader = JUnitReader()</code></td>
+      </tr>
+    
+      <tr id="L57" class="covered">
+        <td class="number"><a href="#L57">57</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>        var parser = JUnitXMLParser(xml: xml)</code></td>
+      </tr>
+    
+      <tr id="L58" class="covered">
+        <td class="number"><a href="#L58">58</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>        try parser.parse(into: &amp;reader)</code></td>
+      </tr>
+    
+      <tr id="L59" class="covered">
+        <td class="number"><a href="#L59">59</a></td>
+        <td class="count">60</td>
+        <td class="code"><code>        cases = reader.cases</code></td>
+      </tr>
+    
+      <tr id="L60" class="covered">
+        <td class="number"><a href="#L60">60</a></td>
+        <td class="count">60</td>
+        <td class="code"><code>        groups = [Group(label: label, cases: reader.cases)]</code></td>
+      </tr>
+    
+      <tr id="L61" class="covered">
+        <td class="number"><a href="#L61">61</a></td>
+        <td class="count">60</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L62" class="plain">
+        <td class="number"><a href="#L62">62</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L63" class="covered">
+        <td class="number"><a href="#L63">63</a></td>
+        <td class="count">113</td>
+        <td class="code"><code>    public init(cases: [TestCase]) {</code></td>
+      </tr>
+    
+      <tr id="L64" class="covered">
+        <td class="number"><a href="#L64">64</a></td>
+        <td class="count">113</td>
+        <td class="code"><code>        self.cases = cases</code></td>
+      </tr>
+    
+      <tr id="L65" class="covered">
+        <td class="number"><a href="#L65">65</a></td>
+        <td class="count">113</td>
+        <td class="code"><code>        groups = [Group(label: nil, cases: cases)]</code></td>
+      </tr>
+    
+      <tr id="L66" class="covered">
+        <td class="number"><a href="#L66">66</a></td>
+        <td class="count">113</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L67" class="plain">
+        <td class="number"><a href="#L67">67</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L68" class="plain">
+        <td class="number"><a href="#L68">68</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// The cases of several runs, such as the XCTest and Swift Testing files of one</code></td>
+      </tr>
+    
+      <tr id="L69" class="plain">
+        <td class="number"><a href="#L69">69</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// `swift test`, in the order given.</code></td>
+      </tr>
+    
+      <tr id="L70" class="covered">
+        <td class="number"><a href="#L70">70</a></td>
+        <td class="count">26</td>
+        <td class="code"><code>    public init(merging results: [TestResults]) {</code></td>
+      </tr>
+    
+      <tr id="L71" class="covered">
+        <td class="number"><a href="#L71">71</a></td>
+        <td class="count">38</td>
+        <td class="code"><code>        cases = results.flatMap(\.cases)</code></td>
+      </tr>
+    
+      <tr id="L72" class="covered">
+        <td class="number"><a href="#L72">72</a></td>
+        <td class="count">26</td>
+        <td class="code"><code>        var merged: [Group] = []</code></td>
+      </tr>
+    
+      <tr id="L73" class="covered">
+        <td class="number"><a href="#L73">73</a></td>
+        <td class="count">38</td>
+        <td class="code"><code>        for group in results.flatMap(\.groups) {</code></td>
+      </tr>
+    
+      <tr id="L74" class="covered">
+        <td class="number"><a href="#L74">74</a></td>
+        <td class="count">38</td>
+        <td class="code"><code>            if let index = merged.firstIndex(where: { $0.label == group.label }) {</code></td>
+      </tr>
+    
+      <tr id="L75" class="covered">
+        <td class="number"><a href="#L75">75</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>                merged[index] = Group(label: group.label, cases: merged[index].cases + group.cases)</code></td>
+      </tr>
+    
+      <tr id="L76" class="covered">
+        <td class="number"><a href="#L76">76</a></td>
+        <td class="count">33</td>
+        <td class="code"><code>            } else {</code></td>
+      </tr>
+    
+      <tr id="L77" class="covered">
+        <td class="number"><a href="#L77">77</a></td>
+        <td class="count">33</td>
+        <td class="code"><code>                merged.append(group)</code></td>
+      </tr>
+    
+      <tr id="L78" class="covered">
+        <td class="number"><a href="#L78">78</a></td>
+        <td class="count">33</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L79" class="covered">
+        <td class="number"><a href="#L79">79</a></td>
+        <td class="count">38</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L80" class="covered">
+        <td class="number"><a href="#L80">80</a></td>
+        <td class="count">26</td>
+        <td class="code"><code>        groups = merged</code></td>
+      </tr>
+    
+      <tr id="L81" class="covered">
+        <td class="number"><a href="#L81">81</a></td>
+        <td class="count">26</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L82" class="plain">
+        <td class="number"><a href="#L82">82</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L83" class="covered">
+        <td class="number"><a href="#L83">83</a></td>
+        <td class="count">176</td>
+        <td class="code"><code>    public var counts: TestCounts {</code></td>
+      </tr>
+    
+      <tr id="L84" class="covered">
+        <td class="number"><a href="#L84">84</a></td>
+        <td class="count">176</td>
+        <td class="code"><code>        var failed = 0</code></td>
+      </tr>
+    
+      <tr id="L85" class="covered">
+        <td class="number"><a href="#L85">85</a></td>
+        <td class="count">176</td>
+        <td class="code"><code>        var skipped = 0</code></td>
+      </tr>
+    
+      <tr id="L86" class="covered">
+        <td class="number"><a href="#L86">86</a></td>
+        <td class="count">8124</td>
+        <td class="code"><code>        for testCase in cases {</code></td>
+      </tr>
+    
+      <tr id="L87" class="covered">
+        <td class="number"><a href="#L87">87</a></td>
+        <td class="count">8124</td>
+        <td class="code"><code>            switch testCase.outcome {</code></td>
+      </tr>
+    
+      <tr id="L88" class="covered">
+        <td class="number"><a href="#L88">88</a></td>
+        <td class="count">8124</td>
+        <td class="code"><code>            case .passed: break</code></td>
+      </tr>
+    
+      <tr id="L89" class="covered">
+        <td class="number"><a href="#L89">89</a></td>
+        <td class="count">8124</td>
+        <td class="code"><code>            case .failed: failed += 1</code></td>
+      </tr>
+    
+      <tr id="L90" class="covered">
+        <td class="number"><a href="#L90">90</a></td>
+        <td class="count">8124</td>
+        <td class="code"><code>            case .skipped: skipped += 1</code></td>
+      </tr>
+    
+      <tr id="L91" class="covered">
+        <td class="number"><a href="#L91">91</a></td>
+        <td class="count">8124</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L92" class="covered">
+        <td class="number"><a href="#L92">92</a></td>
+        <td class="count">8124</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L93" class="covered">
+        <td class="number"><a href="#L93">93</a></td>
+        <td class="count">176</td>
+        <td class="code"><code>        return TestCounts(total: cases.count, failed: failed, skipped: skipped)</code></td>
+      </tr>
+    
+      <tr id="L94" class="covered">
+        <td class="number"><a href="#L94">94</a></td>
+        <td class="count">176</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L95" class="plain">
+        <td class="number"><a href="#L95">95</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L96" class="plain">
+        <td class="number"><a href="#L96">96</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L97" class="plain">
+        <td class="number"><a href="#L97">97</a></td>
+        <td class="count"></td>
+        <td class="code"><code>public enum TestResultsError: Error, Equatable {</code></td>
+      </tr>
+    
+      <tr id="L98" class="plain">
+        <td class="number"><a href="#L98">98</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case malformedXML(line: Int, column: Int)</code></td>
+      </tr>
+    
+      <tr id="L99" class="plain">
+        <td class="number"><a href="#L99">99</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case notJUnit(root: String)</code></td>
+      </tr>
+    
+      <tr id="L100" class="plain">
+        <td class="number"><a href="#L100">100</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L101" class="plain">
+        <td class="number"><a href="#L101">101</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L102" class="plain">
+        <td class="number"><a href="#L102">102</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Collects cases as `JUnitXMLParser` walks the document. A case is passed unless a</code></td>
+      </tr>
+    
+      <tr id="L103" class="plain">
+        <td class="number"><a href="#L103">103</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// `&lt;failure&gt;`, `&lt;error&gt;` or `&lt;skipped&gt;` inside it says otherwise; other elements, such</code></td>
+      </tr>
+    
+      <tr id="L104" class="plain">
+        <td class="number"><a href="#L104">104</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// as `&lt;system-out&gt;`, are ignored.</code></td>
+      </tr>
+    
+      <tr id="L105" class="plain">
+        <td class="number"><a href="#L105">105</a></td>
+        <td class="count"></td>
+        <td class="code"><code>private struct JUnitReader {</code></td>
+      </tr>
+    
+      <tr id="L106" class="plain">
+        <td class="number"><a href="#L106">106</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    static let roots: Set = [&quot;testsuites&quot;, &quot;testsuite&quot;]</code></td>
+      </tr>
+    
+      <tr id="L107" class="plain">
+        <td class="number"><a href="#L107">107</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L108" class="plain">
+        <td class="number"><a href="#L108">108</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private(set) var root: String?</code></td>
+      </tr>
+    
+      <tr id="L109" class="covered">
+        <td class="number"><a href="#L109">109</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>    private(set) var cases: [TestResults.TestCase] = []</code></td>
+      </tr>
+    
+      <tr id="L110" class="plain">
+        <td class="number"><a href="#L110">110</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L111" class="covered">
+        <td class="number"><a href="#L111">111</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>    private var suiteNames: [String] = []</code></td>
+      </tr>
+    
+      <tr id="L112" class="plain">
+        <td class="number"><a href="#L112">112</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private var openCase: (suite: String, name: String, seconds: Double?)?</code></td>
+      </tr>
+    
+      <tr id="L113" class="covered">
+        <td class="number"><a href="#L113">113</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>    private var outcome = TestResults.Outcome.passed</code></td>
+      </tr>
+    
+      <tr id="L114" class="plain">
+        <td class="number"><a href="#L114">114</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// The `message` of the open `&lt;failure&gt;` or `&lt;error&gt;` and the text read so far.</code></td>
+      </tr>
+    
+      <tr id="L115" class="plain">
+        <td class="number"><a href="#L115">115</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private var openFailure: (message: String, text: String)?</code></td>
+      </tr>
+    
+      <tr id="L116" class="plain">
+        <td class="number"><a href="#L116">116</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L117" class="covered">
+        <td class="number"><a href="#L117">117</a></td>
+        <td class="count">243</td>
+        <td class="code"><code>    mutating func didStartElement(_ element: String, attributes: [String: String]) throws {</code></td>
+      </tr>
+    
+      <tr id="L118" class="covered">
+        <td class="number"><a href="#L118">118</a></td>
+        <td class="count">243</td>
+        <td class="code"><code>        if root == nil {</code></td>
+      </tr>
+    
+      <tr id="L119" class="covered">
+        <td class="number"><a href="#L119">119</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>            root = element</code></td>
+      </tr>
+    
+      <tr id="L120" class="covered">
+        <td class="number"><a href="#L120">120</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>            guard Self.roots.contains(element) else {</code></td>
+      </tr>
+    
+      <tr id="L121" class="covered">
+        <td class="number"><a href="#L121">121</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                throw TestResultsError.notJUnit(root: element)</code></td>
+      </tr>
+    
+      <tr id="L122" class="covered">
+        <td class="number"><a href="#L122">122</a></td>
+        <td class="count">63</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L123" class="covered">
+        <td class="number"><a href="#L123">123</a></td>
+        <td class="count">242</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L124" class="covered">
+        <td class="number"><a href="#L124">124</a></td>
+        <td class="count">242</td>
+        <td class="code"><code>        switch element {</code></td>
+      </tr>
+    
+      <tr id="L125" class="covered">
+        <td class="number"><a href="#L125">125</a></td>
+        <td class="count">242</td>
+        <td class="code"><code>        case &quot;testsuite&quot;:</code></td>
+      </tr>
+    
+      <tr id="L126" class="covered">
+        <td class="number"><a href="#L126">126</a></td>
+        <td class="count">63</td>
+        <td class="code"><code>            suiteNames.append(attributes[&quot;name&quot;] ?? &quot;&quot;)</code></td>
+      </tr>
+    
+      <tr id="L127" class="covered">
+        <td class="number"><a href="#L127">127</a></td>
+        <td class="count">242</td>
+        <td class="code"><code>        case &quot;testcase&quot;:</code></td>
+      </tr>
+    
+      <tr id="L128" class="covered">
+        <td class="number"><a href="#L128">128</a></td>
+        <td class="count">106</td>
+        <td class="code"><code>            openCase = (</code></td>
+      </tr>
+    
+      <tr id="L129" class="partly">
+        <td class="number"><a href="#L129">129</a></td>
+        <td class="count">106</td>
+        <td class="code"><code>                suite: attributes[&quot;classname&quot;] ?? suiteNames.last ?? <span class="unrun">&quot;&quot;</span>,</code></td>
+      </tr>
+    
+      <tr id="L130" class="partly">
+        <td class="number"><a href="#L130">130</a></td>
+        <td class="count">106</td>
+        <td class="code"><code>                name: attributes[&quot;name&quot;] ?? <span class="unrun">&quot;&quot;</span>,</code></td>
+      </tr>
+    
+      <tr id="L131" class="covered">
+        <td class="number"><a href="#L131">131</a></td>
+        <td class="count">106</td>
+        <td class="code"><code>                seconds: attributes[&quot;time&quot;].flatMap(Double.init)</code></td>
+      </tr>
+    
+      <tr id="L132" class="covered">
+        <td class="number"><a href="#L132">132</a></td>
+        <td class="count">106</td>
+        <td class="code"><code>            )</code></td>
+      </tr>
+    
+      <tr id="L133" class="covered">
+        <td class="number"><a href="#L133">133</a></td>
+        <td class="count">106</td>
+        <td class="code"><code>            outcome = .passed</code></td>
+      </tr>
+    
+      <tr id="L134" class="covered">
+        <td class="number"><a href="#L134">134</a></td>
+        <td class="count">242</td>
+        <td class="code"><code>        case &quot;failure&quot;,</code></td>
+      </tr>
+    
+      <tr id="L135" class="covered">
+        <td class="number"><a href="#L135">135</a></td>
+        <td class="count">35</td>
+        <td class="code"><code>            &quot;error&quot; where openCase != nil:</code></td>
+      </tr>
+    
+      <tr id="L136" class="covered">
+        <td class="number"><a href="#L136">136</a></td>
+        <td class="count">35</td>
+        <td class="code"><code>            openFailure = (message: attributes[&quot;message&quot;] ?? &quot;&quot;, text: &quot;&quot;)</code></td>
+      </tr>
+    
+      <tr id="L137" class="covered">
+        <td class="number"><a href="#L137">137</a></td>
+        <td class="count">242</td>
+        <td class="code"><code>        case &quot;skipped&quot; where openCase != nil:</code></td>
+      </tr>
+    
+      <tr id="L138" class="partly">
+        <td class="number"><a href="#L138">138</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            outcome = .skipped(message: attributes[&quot;message&quot;] ?? <span class="unrun">&quot;&quot;</span>)</code></td>
+      </tr>
+    
+      <tr id="L139" class="covered">
+        <td class="number"><a href="#L139">139</a></td>
+        <td class="count">242</td>
+        <td class="code"><code>        default:</code></td>
+      </tr>
+    
+      <tr id="L140" class="covered">
+        <td class="number"><a href="#L140">140</a></td>
+        <td class="count">29</td>
+        <td class="code"><code>            break</code></td>
+      </tr>
+    
+      <tr id="L141" class="covered">
+        <td class="number"><a href="#L141">141</a></td>
+        <td class="count">242</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L142" class="covered">
+        <td class="number"><a href="#L142">142</a></td>
+        <td class="count">242</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L143" class="plain">
+        <td class="number"><a href="#L143">143</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L144" class="covered">
+        <td class="number"><a href="#L144">144</a></td>
+        <td class="count">213</td>
+        <td class="code"><code>    mutating func foundCharacters(_ string: String) {</code></td>
+      </tr>
+    
+      <tr id="L145" class="covered">
+        <td class="number"><a href="#L145">145</a></td>
+        <td class="count">213</td>
+        <td class="code"><code>        openFailure?.text += string</code></td>
+      </tr>
+    
+      <tr id="L146" class="covered">
+        <td class="number"><a href="#L146">146</a></td>
+        <td class="count">213</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L147" class="plain">
+        <td class="number"><a href="#L147">147</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L148" class="covered">
+        <td class="number"><a href="#L148">148</a></td>
+        <td class="count">237</td>
+        <td class="code"><code>    mutating func didEndElement(_ element: String) {</code></td>
+      </tr>
+    
+      <tr id="L149" class="covered">
+        <td class="number"><a href="#L149">149</a></td>
+        <td class="count">237</td>
+        <td class="code"><code>        switch element {</code></td>
+      </tr>
+    
+      <tr id="L150" class="covered">
+        <td class="number"><a href="#L150">150</a></td>
+        <td class="count">237</td>
+        <td class="code"><code>        case &quot;testsuite&quot;:</code></td>
+      </tr>
+    
+      <tr id="L151" class="covered">
+        <td class="number"><a href="#L151">151</a></td>
+        <td class="count">61</td>
+        <td class="code"><code>            suiteNames.removeLast()</code></td>
+      </tr>
+    
+      <tr id="L152" class="covered">
+        <td class="number"><a href="#L152">152</a></td>
+        <td class="count">237</td>
+        <td class="code"><code>        case &quot;failure&quot;, &quot;error&quot;:</code></td>
+      </tr>
+    
+      <tr id="L153" class="covered">
+        <td class="number"><a href="#L153">153</a></td>
+        <td class="count">34</td>
+        <td class="code"><code>            if let failure = openFailure {</code></td>
+      </tr>
+    
+      <tr id="L154" class="covered">
+        <td class="number"><a href="#L154">154</a></td>
+        <td class="count">34</td>
+        <td class="code"><code>                outcome = .failed(</code></td>
+      </tr>
+    
+      <tr id="L155" class="covered">
+        <td class="number"><a href="#L155">155</a></td>
+        <td class="count">34</td>
+        <td class="code"><code>                    message: failure.message,</code></td>
+      </tr>
+    
+      <tr id="L156" class="covered">
+        <td class="number"><a href="#L156">156</a></td>
+        <td class="count">34</td>
+        <td class="code"><code>                    details: failure.text.trimmingCharacters(in: .whitespacesAndNewlines))</code></td>
+      </tr>
+    
+      <tr id="L157" class="covered">
+        <td class="number"><a href="#L157">157</a></td>
+        <td class="count">34</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L158" class="covered">
+        <td class="number"><a href="#L158">158</a></td>
+        <td class="count">34</td>
+        <td class="code"><code>            openFailure = nil</code></td>
+      </tr>
+    
+      <tr id="L159" class="covered">
+        <td class="number"><a href="#L159">159</a></td>
+        <td class="count">237</td>
+        <td class="code"><code>        case &quot;testcase&quot;:</code></td>
+      </tr>
+    
+      <tr id="L160" class="covered">
+        <td class="number"><a href="#L160">160</a></td>
+        <td class="count">105</td>
+        <td class="code"><code>            if let testCase = openCase {</code></td>
+      </tr>
+    
+      <tr id="L161" class="covered">
+        <td class="number"><a href="#L161">161</a></td>
+        <td class="count">105</td>
+        <td class="code"><code>                cases.append(</code></td>
+      </tr>
+    
+      <tr id="L162" class="covered">
+        <td class="number"><a href="#L162">162</a></td>
+        <td class="count">105</td>
+        <td class="code"><code>                    TestResults.TestCase(</code></td>
+      </tr>
+    
+      <tr id="L163" class="covered">
+        <td class="number"><a href="#L163">163</a></td>
+        <td class="count">105</td>
+        <td class="code"><code>                        suite: testCase.suite, name: testCase.name, seconds: testCase.seconds,</code></td>
+      </tr>
+    
+      <tr id="L164" class="covered">
+        <td class="number"><a href="#L164">164</a></td>
+        <td class="count">105</td>
+        <td class="code"><code>                        outcome: outcome))</code></td>
+      </tr>
+    
+      <tr id="L165" class="covered">
+        <td class="number"><a href="#L165">165</a></td>
+        <td class="count">105</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L166" class="covered">
+        <td class="number"><a href="#L166">166</a></td>
+        <td class="count">104</td>
+        <td class="code"><code>            openCase = nil</code></td>
+      </tr>
+    
+      <tr id="L167" class="covered">
+        <td class="number"><a href="#L167">167</a></td>
+        <td class="count">237</td>
+        <td class="code"><code>        default:</code></td>
+      </tr>
+    
+      <tr id="L168" class="covered">
+        <td class="number"><a href="#L168">168</a></td>
+        <td class="count">37</td>
+        <td class="code"><code>            break</code></td>
+      </tr>
+    
+      <tr id="L169" class="covered">
+        <td class="number"><a href="#L169">169</a></td>
+        <td class="count">237</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L170" class="covered">
+        <td class="number"><a href="#L170">170</a></td>
+        <td class="count">236</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L171" class="plain">
+        <td class="number"><a href="#L171">171</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L172" class="plain">
+        <td class="number"><a href="#L172">172</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L173" class="plain">
+        <td class="number"><a href="#L173">173</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Minimal, zero-dependency XML parser for JUnit XML documents. Tracks 1-based line and</code></td>
+      </tr>
+    
+      <tr id="L174" class="plain">
+        <td class="number"><a href="#L174">174</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// column numbers and validates tag nesting, attributes, comments, CDATA, and entities.</code></td>
+      </tr>
+    
+      <tr id="L175" class="plain">
+        <td class="number"><a href="#L175">175</a></td>
+        <td class="count"></td>
+        <td class="code"><code>private struct JUnitXMLParser {</code></td>
+      </tr>
+    
+      <tr id="L176" class="plain">
+        <td class="number"><a href="#L176">176</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private static let utf8BOM = &quot;\u{FEFF}&quot;</code></td>
+      </tr>
+    
+      <tr id="L177" class="plain">
+        <td class="number"><a href="#L177">177</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private static let cdataStart = &quot;&lt;![CDATA[&quot;</code></td>
+      </tr>
+    
+      <tr id="L178" class="plain">
+        <td class="number"><a href="#L178">178</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private static let cdataEnd = &quot;]]&gt;&quot;</code></td>
+      </tr>
+    
+      <tr id="L179" class="plain">
+        <td class="number"><a href="#L179">179</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private static let maxEntityLength = 16</code></td>
+      </tr>
+    
+      <tr id="L180" class="plain">
+        <td class="number"><a href="#L180">180</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L181" class="plain">
+        <td class="number"><a href="#L181">181</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private let scalars: String.UnicodeScalarView</code></td>
+      </tr>
+    
+      <tr id="L182" class="plain">
+        <td class="number"><a href="#L182">182</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private var index: String.UnicodeScalarView.Index</code></td>
+      </tr>
+    
+      <tr id="L183" class="covered">
+        <td class="number"><a href="#L183">183</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>    private var line = 1</code></td>
+      </tr>
+    
+      <tr id="L184" class="covered">
+        <td class="number"><a href="#L184">184</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>    private var column = 1</code></td>
+      </tr>
+    
+      <tr id="L185" class="plain">
+        <td class="number"><a href="#L185">185</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L186" class="covered">
+        <td class="number"><a href="#L186">186</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>    init(xml: String) {</code></td>
+      </tr>
+    
+      <tr id="L187" class="partly">
+        <td class="number"><a href="#L187">187</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>        let content = xml.hasPrefix(Self.utf8BOM) ? <span class="unrun">String(xml.dropFirst())</span> : xml</code></td>
+      </tr>
+    
+      <tr id="L188" class="covered">
+        <td class="number"><a href="#L188">188</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>        self.scalars = content.unicodeScalars</code></td>
+      </tr>
+    
+      <tr id="L189" class="covered">
+        <td class="number"><a href="#L189">189</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>        self.index = self.scalars.startIndex</code></td>
+      </tr>
+    
+      <tr id="L190" class="covered">
+        <td class="number"><a href="#L190">190</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L191" class="plain">
+        <td class="number"><a href="#L191">191</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L192" class="covered">
+        <td class="number"><a href="#L192">192</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>    mutating func parse(into reader: inout JUnitReader) throws {</code></td>
+      </tr>
+    
+      <tr id="L193" class="covered">
+        <td class="number"><a href="#L193">193</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>        var elementStack: [String] = []</code></td>
+      </tr>
+    
+      <tr id="L194" class="covered">
+        <td class="number"><a href="#L194">194</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>        var sawRoot = false</code></td>
+      </tr>
+    
+      <tr id="L195" class="covered">
+        <td class="number"><a href="#L195">195</a></td>
+        <td class="count">64</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L196" class="covered">
+        <td class="number"><a href="#L196">196</a></td>
+        <td class="count">663</td>
+        <td class="code"><code>        while let current = peek() {</code></td>
+      </tr>
+    
+      <tr id="L197" class="covered">
+        <td class="number"><a href="#L197">197</a></td>
+        <td class="count">663</td>
+        <td class="code"><code>            if current == &quot;&lt;&quot; {</code></td>
+      </tr>
+    
+      <tr id="L198" class="covered">
+        <td class="number"><a href="#L198">198</a></td>
+        <td class="count">414</td>
+        <td class="code"><code>                if starts(with: &quot;&lt;!--&quot;) {</code></td>
+      </tr>
+    
+      <tr id="L199" class="covered">
+        <td class="number"><a href="#L199">199</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                    try skipSection(opening: &quot;&lt;!--&quot;, closing: &quot;--&gt;&quot;)</code></td>
+      </tr>
+    
+      <tr id="L200" class="covered">
+        <td class="number"><a href="#L200">200</a></td>
+        <td class="count">413</td>
+        <td class="code"><code>                } else if starts(with: Self.cdataStart) {</code></td>
+      </tr>
+    
+      <tr id="L201" class="partly">
+        <td class="number"><a href="#L201">201</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>                    guard !elementStack.isEmpty else <span class="unrun">{ throw malformedError() }</span></code></td>
+      </tr>
+    
+      <tr id="L202" class="covered">
+        <td class="number"><a href="#L202">202</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>                    let text = try readCDATA()</code></td>
+      </tr>
+    
+      <tr id="L203" class="covered">
+        <td class="number"><a href="#L203">203</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                    reader.foundCharacters(text)</code></td>
+      </tr>
+    
+      <tr id="L204" class="covered">
+        <td class="number"><a href="#L204">204</a></td>
+        <td class="count">411</td>
+        <td class="code"><code>                } else if starts(with: &quot;&lt;?&quot;) {</code></td>
+      </tr>
+    
+      <tr id="L205" class="covered">
+        <td class="number"><a href="#L205">205</a></td>
+        <td class="count">19</td>
+        <td class="code"><code>                    try skipSection(opening: &quot;&lt;?&quot;, closing: &quot;?&gt;&quot;)</code></td>
+      </tr>
+    
+      <tr id="L206" class="partly">
+        <td class="number"><a href="#L206">206</a></td>
+        <td class="count">392</td>
+        <td class="code"><code>                } else if starts(with: &quot;&lt;!DOCTYPE&quot;) <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L207" class="missed">
+        <td class="number"><a href="#L207">207</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>                    guard !sawRoot else { throw malformedError() }</code></td>
+      </tr>
+    
+      <tr id="L208" class="missed">
+        <td class="number"><a href="#L208">208</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>                    try skipDoctype()</code></td>
+      </tr>
+    
+      <tr id="L209" class="partly">
+        <td class="number"><a href="#L209">209</a></td>
+        <td class="count">392</td>
+        <td class="code"><code><span class="unrun">                }</span> else if starts(with: &quot;&lt;/&quot;) {</code></td>
+      </tr>
+    
+      <tr id="L210" class="covered">
+        <td class="number"><a href="#L210">210</a></td>
+        <td class="count">149</td>
+        <td class="code"><code>                    try parseEndTag(stack: &amp;elementStack, into: &amp;reader)</code></td>
+      </tr>
+    
+      <tr id="L211" class="covered">
+        <td class="number"><a href="#L211">211</a></td>
+        <td class="count">243</td>
+        <td class="code"><code>                } else {</code></td>
+      </tr>
+    
+      <tr id="L212" class="partly">
+        <td class="number"><a href="#L212">212</a></td>
+        <td class="count">243</td>
+        <td class="code"><code>                    if sawRoot &amp;&amp; elementStack.isEmpty <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L213" class="missed">
+        <td class="number"><a href="#L213">213</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>                        throw malformedError()</code></td>
+      </tr>
+    
+      <tr id="L214" class="partly">
+        <td class="number"><a href="#L214">214</a></td>
+        <td class="count">243</td>
+        <td class="code"><code><span class="unrun">                    }</span></code></td>
+      </tr>
+    
+      <tr id="L215" class="covered">
+        <td class="number"><a href="#L215">215</a></td>
+        <td class="count">243</td>
+        <td class="code"><code>                    sawRoot = true</code></td>
+      </tr>
+    
+      <tr id="L216" class="covered">
+        <td class="number"><a href="#L216">216</a></td>
+        <td class="count">243</td>
+        <td class="code"><code>                    try parseStartTag(stack: &amp;elementStack, into: &amp;reader)</code></td>
+      </tr>
+    
+      <tr id="L217" class="covered">
+        <td class="number"><a href="#L217">217</a></td>
+        <td class="count">411</td>
+        <td class="code"><code>                }</code></td>
+      </tr>
+    
+      <tr id="L218" class="covered">
+        <td class="number"><a href="#L218">218</a></td>
+        <td class="count">411</td>
+        <td class="code"><code>            } else {</code></td>
+      </tr>
+    
+      <tr id="L219" class="covered">
+        <td class="number"><a href="#L219">219</a></td>
+        <td class="count">249</td>
+        <td class="code"><code>                let text = try readText()</code></td>
+      </tr>
+    
+      <tr id="L220" class="covered">
+        <td class="number"><a href="#L220">220</a></td>
+        <td class="count">249</td>
+        <td class="code"><code>                if elementStack.isEmpty {</code></td>
+      </tr>
+    
+      <tr id="L221" class="covered">
+        <td class="number"><a href="#L221">221</a></td>
+        <td class="count">37</td>
+        <td class="code"><code>                    let hasVisibleText = text.unicodeScalars.contains {</code></td>
+      </tr>
+    
+      <tr id="L222" class="covered">
+        <td class="number"><a href="#L222">222</a></td>
+        <td class="count">37</td>
+        <td class="code"><code>                        !CharacterSet.whitespacesAndNewlines.contains($0)</code></td>
+      </tr>
+    
+      <tr id="L223" class="covered">
+        <td class="number"><a href="#L223">223</a></td>
+        <td class="count">37</td>
+        <td class="code"><code>                    }</code></td>
+      </tr>
+    
+      <tr id="L224" class="covered">
+        <td class="number"><a href="#L224">224</a></td>
+        <td class="count">37</td>
+        <td class="code"><code>                    if hasVisibleText {</code></td>
+      </tr>
+    
+      <tr id="L225" class="covered">
+        <td class="number"><a href="#L225">225</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                        throw malformedError()</code></td>
+      </tr>
+    
+      <tr id="L226" class="covered">
+        <td class="number"><a href="#L226">226</a></td>
+        <td class="count">36</td>
+        <td class="code"><code>                    }</code></td>
+      </tr>
+    
+      <tr id="L227" class="covered">
+        <td class="number"><a href="#L227">227</a></td>
+        <td class="count">212</td>
+        <td class="code"><code>                } else {</code></td>
+      </tr>
+    
+      <tr id="L228" class="covered">
+        <td class="number"><a href="#L228">228</a></td>
+        <td class="count">212</td>
+        <td class="code"><code>                    reader.foundCharacters(text)</code></td>
+      </tr>
+    
+      <tr id="L229" class="covered">
+        <td class="number"><a href="#L229">229</a></td>
+        <td class="count">248</td>
+        <td class="code"><code>                }</code></td>
+      </tr>
+    
+      <tr id="L230" class="covered">
+        <td class="number"><a href="#L230">230</a></td>
+        <td class="count">659</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L231" class="covered">
+        <td class="number"><a href="#L231">231</a></td>
+        <td class="count">659</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L232" class="covered">
+        <td class="number"><a href="#L232">232</a></td>
+        <td class="count">60</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L233" class="partly">
+        <td class="number"><a href="#L233">233</a></td>
+        <td class="count">60</td>
+        <td class="code"><code>        guard sawRoot, elementStack.isEmpty else <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L234" class="missed">
+        <td class="number"><a href="#L234">234</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            throw malformedError()</code></td>
+      </tr>
+    
+      <tr id="L235" class="partly">
+        <td class="number"><a href="#L235">235</a></td>
+        <td class="count">60</td>
+        <td class="code"><code><span class="unrun">        }</span></code></td>
+      </tr>
+    
+      <tr id="L236" class="covered">
+        <td class="number"><a href="#L236">236</a></td>
+        <td class="count">60</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L237" class="plain">
+        <td class="number"><a href="#L237">237</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L238" class="plain">
+        <td class="number"><a href="#L238">238</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private mutating func parseStartTag(</code></td>
+      </tr>
+    
+      <tr id="L239" class="plain">
+        <td class="number"><a href="#L239">239</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        stack: inout [String], into reader: inout JUnitReader</code></td>
+      </tr>
+    
+      <tr id="L240" class="covered">
+        <td class="number"><a href="#L240">240</a></td>
+        <td class="count">242</td>
+        <td class="code"><code>    ) throws {</code></td>
+      </tr>
+    
+      <tr id="L241" class="covered">
+        <td class="number"><a href="#L241">241</a></td>
+        <td class="count">242</td>
+        <td class="code"><code>        advance()  // '&lt;'</code></td>
+      </tr>
+    
+      <tr id="L242" class="covered">
+        <td class="number"><a href="#L242">242</a></td>
+        <td class="count">242</td>
+        <td class="code"><code>        let name = try readName()</code></td>
+      </tr>
+    
+      <tr id="L243" class="covered">
+        <td class="number"><a href="#L243">243</a></td>
+        <td class="count">242</td>
+        <td class="code"><code>        var attributes: [String: String] = [:]</code></td>
+      </tr>
+    
+      <tr id="L244" class="covered">
+        <td class="number"><a href="#L244">244</a></td>
+        <td class="count">242</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L245" class="covered">
+        <td class="number"><a href="#L245">245</a></td>
+        <td class="count">670</td>
+        <td class="code"><code>        while true {</code></td>
+      </tr>
+    
+      <tr id="L246" class="covered">
+        <td class="number"><a href="#L246">246</a></td>
+        <td class="count">670</td>
+        <td class="code"><code>            let hadWhitespace = skipWhitespace()</code></td>
+      </tr>
+    
+      <tr id="L247" class="covered">
+        <td class="number"><a href="#L247">247</a></td>
+        <td class="count">670</td>
+        <td class="code"><code>            if starts(with: &quot;/&gt;&quot;) {</code></td>
+      </tr>
+    
+      <tr id="L248" class="covered">
+        <td class="number"><a href="#L248">248</a></td>
+        <td class="count">89</td>
+        <td class="code"><code>                advance(by: 2)</code></td>
+      </tr>
+    
+      <tr id="L249" class="covered">
+        <td class="number"><a href="#L249">249</a></td>
+        <td class="count">89</td>
+        <td class="code"><code>                try reader.didStartElement(name, attributes: attributes)</code></td>
+      </tr>
+    
+      <tr id="L250" class="covered">
+        <td class="number"><a href="#L250">250</a></td>
+        <td class="count">89</td>
+        <td class="code"><code>                reader.didEndElement(name)</code></td>
+      </tr>
+    
+      <tr id="L251" class="covered">
+        <td class="number"><a href="#L251">251</a></td>
+        <td class="count">89</td>
+        <td class="code"><code>                return</code></td>
+      </tr>
+    
+      <tr id="L252" class="covered">
+        <td class="number"><a href="#L252">252</a></td>
+        <td class="count">581</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L253" class="covered">
+        <td class="number"><a href="#L253">253</a></td>
+        <td class="count">581</td>
+        <td class="code"><code>            if peek() == &quot;&gt;&quot; {</code></td>
+      </tr>
+    
+      <tr id="L254" class="covered">
+        <td class="number"><a href="#L254">254</a></td>
+        <td class="count">154</td>
+        <td class="code"><code>                advance()</code></td>
+      </tr>
+    
+      <tr id="L255" class="covered">
+        <td class="number"><a href="#L255">255</a></td>
+        <td class="count">154</td>
+        <td class="code"><code>                stack.append(name)</code></td>
+      </tr>
+    
+      <tr id="L256" class="covered">
+        <td class="number"><a href="#L256">256</a></td>
+        <td class="count">154</td>
+        <td class="code"><code>                try reader.didStartElement(name, attributes: attributes)</code></td>
+      </tr>
+    
+      <tr id="L257" class="covered">
+        <td class="number"><a href="#L257">257</a></td>
+        <td class="count">153</td>
+        <td class="code"><code>                return</code></td>
+      </tr>
+    
+      <tr id="L258" class="covered">
+        <td class="number"><a href="#L258">258</a></td>
+        <td class="count">427</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L259" class="partly">
+        <td class="number"><a href="#L259">259</a></td>
+        <td class="count">427</td>
+        <td class="code"><code>            guard hadWhitespace else <span class="unrun">{ throw malformedError() }</span></code></td>
+      </tr>
+    
+      <tr id="L260" class="covered">
+        <td class="number"><a href="#L260">260</a></td>
+        <td class="count">427</td>
+        <td class="code"><code>            let attrName = try readName()</code></td>
+      </tr>
+    
+      <tr id="L261" class="partly">
+        <td class="number"><a href="#L261">261</a></td>
+        <td class="count">427</td>
+        <td class="code"><code>            guard attributes[attrName] == nil else <span class="unrun">{ throw malformedError() }</span></code></td>
+      </tr>
+    
+      <tr id="L262" class="covered">
+        <td class="number"><a href="#L262">262</a></td>
+        <td class="count">427</td>
+        <td class="code"><code>            skipWhitespace()</code></td>
+      </tr>
+    
+      <tr id="L263" class="partly">
+        <td class="number"><a href="#L263">263</a></td>
+        <td class="count">427</td>
+        <td class="code"><code>            guard peek() == &quot;=&quot; else <span class="unrun">{ throw malformedError() }</span></code></td>
+      </tr>
+    
+      <tr id="L264" class="covered">
+        <td class="number"><a href="#L264">264</a></td>
+        <td class="count">427</td>
+        <td class="code"><code>            advance()</code></td>
+      </tr>
+    
+      <tr id="L265" class="covered">
+        <td class="number"><a href="#L265">265</a></td>
+        <td class="count">427</td>
+        <td class="code"><code>            skipWhitespace()</code></td>
+      </tr>
+    
+      <tr id="L266" class="covered">
+        <td class="number"><a href="#L266">266</a></td>
+        <td class="count">427</td>
+        <td class="code"><code>            attributes[attrName] = try readAttributeValue()</code></td>
+      </tr>
+    
+      <tr id="L267" class="covered">
+        <td class="number"><a href="#L267">267</a></td>
+        <td class="count" title="The counter overflowed"></td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L268" class="covered">
+        <td class="number"><a href="#L268">268</a></td>
+        <td class="count" title="The counter overflowed"></td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L269" class="plain">
+        <td class="number"><a href="#L269">269</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L270" class="plain">
+        <td class="number"><a href="#L270">270</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private mutating func parseEndTag(</code></td>
+      </tr>
+    
+      <tr id="L271" class="plain">
+        <td class="number"><a href="#L271">271</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        stack: inout [String], into reader: inout JUnitReader</code></td>
+      </tr>
+    
+      <tr id="L272" class="covered">
+        <td class="number"><a href="#L272">272</a></td>
+        <td class="count">149</td>
+        <td class="code"><code>    ) throws {</code></td>
+      </tr>
+    
+      <tr id="L273" class="covered">
+        <td class="number"><a href="#L273">273</a></td>
+        <td class="count">149</td>
+        <td class="code"><code>        let errorLine = line</code></td>
+      </tr>
+    
+      <tr id="L274" class="covered">
+        <td class="number"><a href="#L274">274</a></td>
+        <td class="count">149</td>
+        <td class="code"><code>        let errorColumn = column</code></td>
+      </tr>
+    
+      <tr id="L275" class="covered">
+        <td class="number"><a href="#L275">275</a></td>
+        <td class="count">149</td>
+        <td class="code"><code>        advance(by: 2)  // '&lt;/'</code></td>
+      </tr>
+    
+      <tr id="L276" class="covered">
+        <td class="number"><a href="#L276">276</a></td>
+        <td class="count">149</td>
+        <td class="code"><code>        let name = try readName()</code></td>
+      </tr>
+    
+      <tr id="L277" class="covered">
+        <td class="number"><a href="#L277">277</a></td>
+        <td class="count">149</td>
+        <td class="code"><code>        skipWhitespace()</code></td>
+      </tr>
+    
+      <tr id="L278" class="covered">
+        <td class="number"><a href="#L278">278</a></td>
+        <td class="count">149</td>
+        <td class="code"><code>        guard peek() == &quot;&gt;&quot;, stack.last == name else {</code></td>
+      </tr>
+    
+      <tr id="L279" class="covered">
+        <td class="number"><a href="#L279">279</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>            throw TestResultsError.malformedXML(line: errorLine, column: errorColumn)</code></td>
+      </tr>
+    
+      <tr id="L280" class="covered">
+        <td class="number"><a href="#L280">280</a></td>
+        <td class="count">148</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L281" class="covered">
+        <td class="number"><a href="#L281">281</a></td>
+        <td class="count">148</td>
+        <td class="code"><code>        advance()</code></td>
+      </tr>
+    
+      <tr id="L282" class="covered">
+        <td class="number"><a href="#L282">282</a></td>
+        <td class="count">148</td>
+        <td class="code"><code>        stack.removeLast()</code></td>
+      </tr>
+    
+      <tr id="L283" class="covered">
+        <td class="number"><a href="#L283">283</a></td>
+        <td class="count">148</td>
+        <td class="code"><code>        reader.didEndElement(name)</code></td>
+      </tr>
+    
+      <tr id="L284" class="covered">
+        <td class="number"><a href="#L284">284</a></td>
+        <td class="count">148</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L285" class="plain">
+        <td class="number"><a href="#L285">285</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L286" class="covered">
+        <td class="number"><a href="#L286">286</a></td>
+        <td class="count">819</td>
+        <td class="code"><code>    private mutating func readName() throws -&gt; String {</code></td>
+      </tr>
+    
+      <tr id="L287" class="covered">
+        <td class="number"><a href="#L287">287</a></td>
+        <td class="count">819</td>
+        <td class="code"><code>        var result = &quot;&quot;</code></td>
+      </tr>
+    
+      <tr id="L288" class="covered">
+        <td class="number"><a href="#L288">288</a></td>
+        <td class="count">5624</td>
+        <td class="code"><code>        while let scalar = peek(), isNameScalar(scalar, isFirst: result.isEmpty) {</code></td>
+      </tr>
+    
+      <tr id="L289" class="covered">
+        <td class="number"><a href="#L289">289</a></td>
+        <td class="count">5624</td>
+        <td class="code"><code>            result.unicodeScalars.append(scalar)</code></td>
+      </tr>
+    
+      <tr id="L290" class="covered">
+        <td class="number"><a href="#L290">290</a></td>
+        <td class="count">5624</td>
+        <td class="code"><code>            advance()</code></td>
+      </tr>
+    
+      <tr id="L291" class="covered">
+        <td class="number"><a href="#L291">291</a></td>
+        <td class="count">5624</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L292" class="partly">
+        <td class="number"><a href="#L292">292</a></td>
+        <td class="count">819</td>
+        <td class="code"><code>        guard !result.isEmpty else <span class="unrun">{ throw malformedError() }</span></code></td>
+      </tr>
+    
+      <tr id="L293" class="covered">
+        <td class="number"><a href="#L293">293</a></td>
+        <td class="count">819</td>
+        <td class="code"><code>        return result</code></td>
+      </tr>
+    
+      <tr id="L294" class="covered">
+        <td class="number"><a href="#L294">294</a></td>
+        <td class="count">819</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L295" class="plain">
+        <td class="number"><a href="#L295">295</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L296" class="covered">
+        <td class="number"><a href="#L296">296</a></td>
+        <td class="count">427</td>
+        <td class="code"><code>    private mutating func readAttributeValue() throws -&gt; String {</code></td>
+      </tr>
+    
+      <tr id="L297" class="partly">
+        <td class="number"><a href="#L297">297</a></td>
+        <td class="count">427</td>
+        <td class="code"><code>        guard let quote = peek(), quote == &quot;\&quot;&quot; || quote == &quot;'&quot; else <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L298" class="missed">
+        <td class="number"><a href="#L298">298</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            throw malformedError()</code></td>
+      </tr>
+    
+      <tr id="L299" class="partly">
+        <td class="number"><a href="#L299">299</a></td>
+        <td class="count">427</td>
+        <td class="code"><code><span class="unrun">        }</span></code></td>
+      </tr>
+    
+      <tr id="L300" class="covered">
+        <td class="number"><a href="#L300">300</a></td>
+        <td class="count">427</td>
+        <td class="code"><code>        advance()</code></td>
+      </tr>
+    
+      <tr id="L301" class="covered">
+        <td class="number"><a href="#L301">301</a></td>
+        <td class="count">427</td>
+        <td class="code"><code>        var result = &quot;&quot;</code></td>
+      </tr>
+    
+      <tr id="L302" class="covered">
+        <td class="number"><a href="#L302">302</a></td>
+        <td class="count">3657</td>
+        <td class="code"><code>        while let scalar = peek() {</code></td>
+      </tr>
+    
+      <tr id="L303" class="covered">
+        <td class="number"><a href="#L303">303</a></td>
+        <td class="count">3657</td>
+        <td class="code"><code>            if scalar == quote {</code></td>
+      </tr>
+    
+      <tr id="L304" class="covered">
+        <td class="number"><a href="#L304">304</a></td>
+        <td class="count">427</td>
+        <td class="code"><code>                advance()</code></td>
+      </tr>
+    
+      <tr id="L305" class="covered">
+        <td class="number"><a href="#L305">305</a></td>
+        <td class="count">427</td>
+        <td class="code"><code>                return result</code></td>
+      </tr>
+    
+      <tr id="L306" class="covered">
+        <td class="number"><a href="#L306">306</a></td>
+        <td class="count">3230</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L307" class="partly">
+        <td class="number"><a href="#L307">307</a></td>
+        <td class="count">3230</td>
+        <td class="code"><code>            if scalar == &quot;&lt;&quot; <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L308" class="missed">
+        <td class="number"><a href="#L308">308</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>                throw malformedError()</code></td>
+      </tr>
+    
+      <tr id="L309" class="partly">
+        <td class="number"><a href="#L309">309</a></td>
+        <td class="count">3230</td>
+        <td class="code"><code><span class="unrun">            }</span></code></td>
+      </tr>
+    
+      <tr id="L310" class="covered">
+        <td class="number"><a href="#L310">310</a></td>
+        <td class="count">3230</td>
+        <td class="code"><code>            if scalar == &quot;&amp;&quot; {</code></td>
+      </tr>
+    
+      <tr id="L311" class="covered">
+        <td class="number"><a href="#L311">311</a></td>
+        <td class="count">55</td>
+        <td class="code"><code>                result.unicodeScalars.append(try readEntity())</code></td>
+      </tr>
+    
+      <tr id="L312" class="covered">
+        <td class="number"><a href="#L312">312</a></td>
+        <td class="count">3175</td>
+        <td class="code"><code>            } else {</code></td>
+      </tr>
+    
+      <tr id="L313" class="covered">
+        <td class="number"><a href="#L313">313</a></td>
+        <td class="count">3175</td>
+        <td class="code"><code>                result.unicodeScalars.append(scalar)</code></td>
+      </tr>
+    
+      <tr id="L314" class="covered">
+        <td class="number"><a href="#L314">314</a></td>
+        <td class="count">3175</td>
+        <td class="code"><code>                advance()</code></td>
+      </tr>
+    
+      <tr id="L315" class="covered">
+        <td class="number"><a href="#L315">315</a></td>
+        <td class="count">3230</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L316" class="partly">
+        <td class="number"><a href="#L316">316</a></td>
+        <td class="count">3230</td>
+        <td class="code"><code>        }<span class="unrun"></span></code></td>
+      </tr>
+    
+      <tr id="L317" class="missed">
+        <td class="number"><a href="#L317">317</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        throw malformedError()</code></td>
+      </tr>
+    
+      <tr id="L318" class="covered">
+        <td class="number"><a href="#L318">318</a></td>
+        <td class="count">427</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L319" class="plain">
+        <td class="number"><a href="#L319">319</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L320" class="covered">
+        <td class="number"><a href="#L320">320</a></td>
+        <td class="count">249</td>
+        <td class="code"><code>    private mutating func readText() throws -&gt; String {</code></td>
+      </tr>
+    
+      <tr id="L321" class="covered">
+        <td class="number"><a href="#L321">321</a></td>
+        <td class="count">249</td>
+        <td class="code"><code>        var result = &quot;&quot;</code></td>
+      </tr>
+    
+      <tr id="L322" class="covered">
+        <td class="number"><a href="#L322">322</a></td>
+        <td class="count">1254</td>
+        <td class="code"><code>        while let scalar = peek(), scalar != &quot;&lt;&quot; {</code></td>
+      </tr>
+    
+      <tr id="L323" class="covered">
+        <td class="number"><a href="#L323">323</a></td>
+        <td class="count">1254</td>
+        <td class="code"><code>            if scalar == &quot;&amp;&quot; {</code></td>
+      </tr>
+    
+      <tr id="L324" class="covered">
+        <td class="number"><a href="#L324">324</a></td>
+        <td class="count">8</td>
+        <td class="code"><code>                result.unicodeScalars.append(try readEntity())</code></td>
+      </tr>
+    
+      <tr id="L325" class="covered">
+        <td class="number"><a href="#L325">325</a></td>
+        <td class="count">1246</td>
+        <td class="code"><code>            } else {</code></td>
+      </tr>
+    
+      <tr id="L326" class="covered">
+        <td class="number"><a href="#L326">326</a></td>
+        <td class="count">1246</td>
+        <td class="code"><code>                result.unicodeScalars.append(scalar)</code></td>
+      </tr>
+    
+      <tr id="L327" class="covered">
+        <td class="number"><a href="#L327">327</a></td>
+        <td class="count">1246</td>
+        <td class="code"><code>                advance()</code></td>
+      </tr>
+    
+      <tr id="L328" class="covered">
+        <td class="number"><a href="#L328">328</a></td>
+        <td class="count">1254</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L329" class="covered">
+        <td class="number"><a href="#L329">329</a></td>
+        <td class="count">1254</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L330" class="covered">
+        <td class="number"><a href="#L330">330</a></td>
+        <td class="count">249</td>
+        <td class="code"><code>        return result</code></td>
+      </tr>
+    
+      <tr id="L331" class="covered">
+        <td class="number"><a href="#L331">331</a></td>
+        <td class="count">249</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L332" class="plain">
+        <td class="number"><a href="#L332">332</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L333" class="covered">
+        <td class="number"><a href="#L333">333</a></td>
+        <td class="count">63</td>
+        <td class="code"><code>    private mutating func readEntity() throws -&gt; UnicodeScalar {</code></td>
+      </tr>
+    
+      <tr id="L334" class="covered">
+        <td class="number"><a href="#L334">334</a></td>
+        <td class="count">63</td>
+        <td class="code"><code>        advance()  // '&amp;'</code></td>
+      </tr>
+    
+      <tr id="L335" class="covered">
+        <td class="number"><a href="#L335">335</a></td>
+        <td class="count">63</td>
+        <td class="code"><code>        var entity = &quot;&quot;</code></td>
+      </tr>
+    
+      <tr id="L336" class="covered">
+        <td class="number"><a href="#L336">336</a></td>
+        <td class="count">220</td>
+        <td class="code"><code>        while let scalar = peek(), scalar != &quot;;&quot; {</code></td>
+      </tr>
+    
+      <tr id="L337" class="partly">
+        <td class="number"><a href="#L337">337</a></td>
+        <td class="count">220</td>
+        <td class="code"><code>            if scalar == &quot;&lt;&quot; || scalar == &quot;&amp;&quot; || entity.count &gt; Self.maxEntityLength <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L338" class="missed">
+        <td class="number"><a href="#L338">338</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>                throw malformedError()</code></td>
+      </tr>
+    
+      <tr id="L339" class="partly">
+        <td class="number"><a href="#L339">339</a></td>
+        <td class="count">220</td>
+        <td class="code"><code><span class="unrun">            }</span></code></td>
+      </tr>
+    
+      <tr id="L340" class="covered">
+        <td class="number"><a href="#L340">340</a></td>
+        <td class="count">220</td>
+        <td class="code"><code>            entity.unicodeScalars.append(scalar)</code></td>
+      </tr>
+    
+      <tr id="L341" class="covered">
+        <td class="number"><a href="#L341">341</a></td>
+        <td class="count">220</td>
+        <td class="code"><code>            advance()</code></td>
+      </tr>
+    
+      <tr id="L342" class="covered">
+        <td class="number"><a href="#L342">342</a></td>
+        <td class="count">220</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L343" class="partly">
+        <td class="number"><a href="#L343">343</a></td>
+        <td class="count">63</td>
+        <td class="code"><code>        guard peek() == &quot;;&quot; else <span class="unrun">{ throw malformedError() }</span></code></td>
+      </tr>
+    
+      <tr id="L344" class="covered">
+        <td class="number"><a href="#L344">344</a></td>
+        <td class="count">63</td>
+        <td class="code"><code>        advance()</code></td>
+      </tr>
+    
+      <tr id="L345" class="covered">
+        <td class="number"><a href="#L345">345</a></td>
+        <td class="count">63</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L346" class="covered">
+        <td class="number"><a href="#L346">346</a></td>
+        <td class="count">63</td>
+        <td class="code"><code>        switch entity {</code></td>
+      </tr>
+    
+      <tr id="L347" class="covered">
+        <td class="number"><a href="#L347">347</a></td>
+        <td class="count">63</td>
+        <td class="code"><code>        case &quot;amp&quot;: return &quot;&amp;&quot;</code></td>
+      </tr>
+    
+      <tr id="L348" class="covered">
+        <td class="number"><a href="#L348">348</a></td>
+        <td class="count">63</td>
+        <td class="code"><code>        case &quot;lt&quot;: return &quot;&lt;&quot;</code></td>
+      </tr>
+    
+      <tr id="L349" class="covered">
+        <td class="number"><a href="#L349">349</a></td>
+        <td class="count">63</td>
+        <td class="code"><code>        case &quot;gt&quot;: return &quot;&gt;&quot;</code></td>
+      </tr>
+    
+      <tr id="L350" class="covered">
+        <td class="number"><a href="#L350">350</a></td>
+        <td class="count">63</td>
+        <td class="code"><code>        case &quot;quot&quot;: return &quot;\&quot;&quot;</code></td>
+      </tr>
+    
+      <tr id="L351" class="covered">
+        <td class="number"><a href="#L351">351</a></td>
+        <td class="count">63</td>
+        <td class="code"><code>        case &quot;apos&quot;: return &quot;'&quot;</code></td>
+      </tr>
+    
+      <tr id="L352" class="covered">
+        <td class="number"><a href="#L352">352</a></td>
+        <td class="count">63</td>
+        <td class="code"><code>        default:</code></td>
+      </tr>
+    
+      <tr id="L353" class="covered">
+        <td class="number"><a href="#L353">353</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            if entity.hasPrefix(&quot;#x&quot;) {</code></td>
+      </tr>
+    
+      <tr id="L354" class="covered">
+        <td class="number"><a href="#L354">354</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                guard let code = UInt32(entity.dropFirst(2), radix: 16),</code></td>
+      </tr>
+    
+      <tr id="L355" class="covered">
+        <td class="number"><a href="#L355">355</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                    let scalar = UnicodeScalar(code)</code></td>
+      </tr>
+    
+      <tr id="L356" class="partly">
+        <td class="number"><a href="#L356">356</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                else <span class="unrun">{ throw malformedError() }</span></code></td>
+      </tr>
+    
+      <tr id="L357" class="covered">
+        <td class="number"><a href="#L357">357</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                return scalar</code></td>
+      </tr>
+    
+      <tr id="L358" class="covered">
+        <td class="number"><a href="#L358">358</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L359" class="covered">
+        <td class="number"><a href="#L359">359</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>            if entity.hasPrefix(&quot;#&quot;) {</code></td>
+      </tr>
+    
+      <tr id="L360" class="covered">
+        <td class="number"><a href="#L360">360</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>                guard let code = UInt32(entity.dropFirst(1), radix: 10),</code></td>
+      </tr>
+    
+      <tr id="L361" class="covered">
+        <td class="number"><a href="#L361">361</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>                    let scalar = UnicodeScalar(code)</code></td>
+      </tr>
+    
+      <tr id="L362" class="partly">
+        <td class="number"><a href="#L362">362</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>                else <span class="unrun">{ throw malformedError() }</span></code></td>
+      </tr>
+    
+      <tr id="L363" class="covered">
+        <td class="number"><a href="#L363">363</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>                return scalar</code></td>
+      </tr>
+    
+      <tr id="L364" class="partly">
+        <td class="number"><a href="#L364">364</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>            }<span class="unrun"></span></code></td>
+      </tr>
+    
+      <tr id="L365" class="missed">
+        <td class="number"><a href="#L365">365</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            throw malformedError()</code></td>
+      </tr>
+    
+      <tr id="L366" class="covered">
+        <td class="number"><a href="#L366">366</a></td>
+        <td class="count">63</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L367" class="covered">
+        <td class="number"><a href="#L367">367</a></td>
+        <td class="count">63</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L368" class="plain">
+        <td class="number"><a href="#L368">368</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L369" class="covered">
+        <td class="number"><a href="#L369">369</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>    private mutating func readCDATA() throws -&gt; String {</code></td>
+      </tr>
+    
+      <tr id="L370" class="covered">
+        <td class="number"><a href="#L370">370</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>        advance(by: Self.cdataStart.unicodeScalars.count)</code></td>
+      </tr>
+    
+      <tr id="L371" class="covered">
+        <td class="number"><a href="#L371">371</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>        var result = &quot;&quot;</code></td>
+      </tr>
+    
+      <tr id="L372" class="covered">
+        <td class="number"><a href="#L372">372</a></td>
+        <td class="count">63</td>
+        <td class="code"><code>        while peek() != nil {</code></td>
+      </tr>
+    
+      <tr id="L373" class="covered">
+        <td class="number"><a href="#L373">373</a></td>
+        <td class="count">62</td>
+        <td class="code"><code>            if starts(with: Self.cdataEnd) {</code></td>
+      </tr>
+    
+      <tr id="L374" class="covered">
+        <td class="number"><a href="#L374">374</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                advance(by: Self.cdataEnd.unicodeScalars.count)</code></td>
+      </tr>
+    
+      <tr id="L375" class="covered">
+        <td class="number"><a href="#L375">375</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                return result</code></td>
+      </tr>
+    
+      <tr id="L376" class="covered">
+        <td class="number"><a href="#L376">376</a></td>
+        <td class="count">61</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L377" class="covered">
+        <td class="number"><a href="#L377">377</a></td>
+        <td class="count">61</td>
+        <td class="code"><code>            if let scalar = peek() {</code></td>
+      </tr>
+    
+      <tr id="L378" class="covered">
+        <td class="number"><a href="#L378">378</a></td>
+        <td class="count">61</td>
+        <td class="code"><code>                result.unicodeScalars.append(scalar)</code></td>
+      </tr>
+    
+      <tr id="L379" class="covered">
+        <td class="number"><a href="#L379">379</a></td>
+        <td class="count">61</td>
+        <td class="code"><code>                advance()</code></td>
+      </tr>
+    
+      <tr id="L380" class="covered">
+        <td class="number"><a href="#L380">380</a></td>
+        <td class="count">61</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L381" class="covered">
+        <td class="number"><a href="#L381">381</a></td>
+        <td class="count">61</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L382" class="covered">
+        <td class="number"><a href="#L382">382</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        throw malformedError()</code></td>
+      </tr>
+    
+      <tr id="L383" class="covered">
+        <td class="number"><a href="#L383">383</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L384" class="plain">
+        <td class="number"><a href="#L384">384</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L385" class="covered">
+        <td class="number"><a href="#L385">385</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>    private mutating func skipSection(opening: String, closing: String) throws {</code></td>
+      </tr>
+    
+      <tr id="L386" class="covered">
+        <td class="number"><a href="#L386">386</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>        advance(by: opening.unicodeScalars.count)</code></td>
+      </tr>
+    
+      <tr id="L387" class="covered">
+        <td class="number"><a href="#L387">387</a></td>
+        <td class="count">683</td>
+        <td class="code"><code>        while peek() != nil {</code></td>
+      </tr>
+    
+      <tr id="L388" class="covered">
+        <td class="number"><a href="#L388">388</a></td>
+        <td class="count">683</td>
+        <td class="code"><code>            if starts(with: closing) {</code></td>
+      </tr>
+    
+      <tr id="L389" class="covered">
+        <td class="number"><a href="#L389">389</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>                advance(by: closing.unicodeScalars.count)</code></td>
+      </tr>
+    
+      <tr id="L390" class="covered">
+        <td class="number"><a href="#L390">390</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>                return</code></td>
+      </tr>
+    
+      <tr id="L391" class="covered">
+        <td class="number"><a href="#L391">391</a></td>
+        <td class="count">663</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L392" class="covered">
+        <td class="number"><a href="#L392">392</a></td>
+        <td class="count">663</td>
+        <td class="code"><code>            advance()</code></td>
+      </tr>
+    
+      <tr id="L393" class="partly">
+        <td class="number"><a href="#L393">393</a></td>
+        <td class="count">663</td>
+        <td class="code"><code>        }<span class="unrun"></span></code></td>
+      </tr>
+    
+      <tr id="L394" class="missed">
+        <td class="number"><a href="#L394">394</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        throw malformedError()</code></td>
+      </tr>
+    
+      <tr id="L395" class="covered">
+        <td class="number"><a href="#L395">395</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L396" class="plain">
+        <td class="number"><a href="#L396">396</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L397" class="missed">
+        <td class="number"><a href="#L397">397</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    private mutating func skipDoctype() throws {</code></td>
+      </tr>
+    
+      <tr id="L398" class="missed">
+        <td class="number"><a href="#L398">398</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        advance(by: 2)  // '&lt;!'</code></td>
+      </tr>
+    
+      <tr id="L399" class="missed">
+        <td class="number"><a href="#L399">399</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        var bracketDepth = 0</code></td>
+      </tr>
+    
+      <tr id="L400" class="missed">
+        <td class="number"><a href="#L400">400</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        while let scalar = peek() {</code></td>
+      </tr>
+    
+      <tr id="L401" class="missed">
+        <td class="number"><a href="#L401">401</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            if scalar == &quot;[&quot; {</code></td>
+      </tr>
+    
+      <tr id="L402" class="missed">
+        <td class="number"><a href="#L402">402</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>                bracketDepth += 1</code></td>
+      </tr>
+    
+      <tr id="L403" class="missed">
+        <td class="number"><a href="#L403">403</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            } else if scalar == &quot;]&quot; {</code></td>
+      </tr>
+    
+      <tr id="L404" class="missed">
+        <td class="number"><a href="#L404">404</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>                bracketDepth = max(0, bracketDepth - 1)</code></td>
+      </tr>
+    
+      <tr id="L405" class="missed">
+        <td class="number"><a href="#L405">405</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            } else if scalar == &quot;&gt;&quot;, bracketDepth == 0 {</code></td>
+      </tr>
+    
+      <tr id="L406" class="missed">
+        <td class="number"><a href="#L406">406</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>                advance()</code></td>
+      </tr>
+    
+      <tr id="L407" class="missed">
+        <td class="number"><a href="#L407">407</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>                return</code></td>
+      </tr>
+    
+      <tr id="L408" class="missed">
+        <td class="number"><a href="#L408">408</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L409" class="missed">
+        <td class="number"><a href="#L409">409</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            advance()</code></td>
+      </tr>
+    
+      <tr id="L410" class="missed">
+        <td class="number"><a href="#L410">410</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L411" class="missed">
+        <td class="number"><a href="#L411">411</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        throw malformedError()</code></td>
+      </tr>
+    
+      <tr id="L412" class="missed">
+        <td class="number"><a href="#L412">412</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L413" class="plain">
+        <td class="number"><a href="#L413">413</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L414" class="plain">
+        <td class="number"><a href="#L414">414</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    @discardableResult</code></td>
+      </tr>
+    
+      <tr id="L415" class="covered">
+        <td class="number"><a href="#L415">415</a></td>
+        <td class="count">1673</td>
+        <td class="code"><code>    private mutating func skipWhitespace() -&gt; Bool {</code></td>
+      </tr>
+    
+      <tr id="L416" class="covered">
+        <td class="number"><a href="#L416">416</a></td>
+        <td class="count">1673</td>
+        <td class="code"><code>        var skipped = false</code></td>
+      </tr>
+    
+      <tr id="L417" class="covered">
+        <td class="number"><a href="#L417">417</a></td>
+        <td class="count">1673</td>
+        <td class="code"><code>        while let scalar = peek(), CharacterSet.whitespacesAndNewlines.contains(scalar) {</code></td>
+      </tr>
+    
+      <tr id="L418" class="covered">
+        <td class="number"><a href="#L418">418</a></td>
+        <td class="count">464</td>
+        <td class="code"><code>            advance()</code></td>
+      </tr>
+    
+      <tr id="L419" class="covered">
+        <td class="number"><a href="#L419">419</a></td>
+        <td class="count">464</td>
+        <td class="code"><code>            skipped = true</code></td>
+      </tr>
+    
+      <tr id="L420" class="covered">
+        <td class="number"><a href="#L420">420</a></td>
+        <td class="count">1673</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L421" class="covered">
+        <td class="number"><a href="#L421">421</a></td>
+        <td class="count">1673</td>
+        <td class="code"><code>        return skipped</code></td>
+      </tr>
+    
+      <tr id="L422" class="covered">
+        <td class="number"><a href="#L422">422</a></td>
+        <td class="count">1673</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L423" class="plain">
+        <td class="number"><a href="#L423">423</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L424" class="covered">
+        <td class="number"><a href="#L424">424</a></td>
+        <td class="count">6438</td>
+        <td class="code"><code>    private func isNameScalar(_ scalar: UnicodeScalar, isFirst: Bool) -&gt; Bool {</code></td>
+      </tr>
+    
+      <tr id="L425" class="covered">
+        <td class="number"><a href="#L425">425</a></td>
+        <td class="count">6438</td>
+        <td class="code"><code>        switch scalar {</code></td>
+      </tr>
+    
+      <tr id="L426" class="covered">
+        <td class="number"><a href="#L426">426</a></td>
+        <td class="count">6438</td>
+        <td class="code"><code>        case &quot;A&quot;...&quot;Z&quot;, &quot;a&quot;...&quot;z&quot;, &quot;_&quot;, &quot;:&quot;:</code></td>
+      </tr>
+    
+      <tr id="L427" class="covered">
+        <td class="number"><a href="#L427">427</a></td>
+        <td class="count">5602</td>
+        <td class="code"><code>            return true</code></td>
+      </tr>
+    
+      <tr id="L428" class="partly">
+        <td class="number"><a href="#L428">428</a></td>
+        <td class="count">6438</td>
+        <td class="code"><code>        <span class="unrun">case _ where scalar.value &gt;= 0x80:</span></code></td>
+      </tr>
+    
+      <tr id="L429" class="missed">
+        <td class="number"><a href="#L429">429</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            return true</code></td>
+      </tr>
+    
+      <tr id="L430" class="covered">
+        <td class="number"><a href="#L430">430</a></td>
+        <td class="count">6438</td>
+        <td class="code"><code>        case &quot;0&quot;...&quot;9&quot;, &quot;-&quot;, &quot;.&quot;:</code></td>
+      </tr>
+    
+      <tr id="L431" class="covered">
+        <td class="number"><a href="#L431">431</a></td>
+        <td class="count">22</td>
+        <td class="code"><code>            return !isFirst</code></td>
+      </tr>
+    
+      <tr id="L432" class="covered">
+        <td class="number"><a href="#L432">432</a></td>
+        <td class="count">6438</td>
+        <td class="code"><code>        default:</code></td>
+      </tr>
+    
+      <tr id="L433" class="covered">
+        <td class="number"><a href="#L433">433</a></td>
+        <td class="count">819</td>
+        <td class="code"><code>            return false</code></td>
+      </tr>
+    
+      <tr id="L434" class="covered">
+        <td class="number"><a href="#L434">434</a></td>
+        <td class="count">6438</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L435" class="covered">
+        <td class="number"><a href="#L435">435</a></td>
+        <td class="count">6438</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L436" class="plain">
+        <td class="number"><a href="#L436">436</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L437" class="covered">
+        <td class="number"><a href="#L437">437</a></td>
+        <td class="count">17.1k</td>
+        <td class="code"><code>    private func peek() -&gt; UnicodeScalar? {</code></td>
+      </tr>
+    
+      <tr id="L438" class="covered">
+        <td class="number"><a href="#L438">438</a></td>
+        <td class="count">17.1k</td>
+        <td class="code"><code>        index &lt; scalars.endIndex ? scalars[index] : nil</code></td>
+      </tr>
+    
+      <tr id="L439" class="covered">
+        <td class="number"><a href="#L439">439</a></td>
+        <td class="count">17.1k</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L440" class="plain">
+        <td class="number"><a href="#L440">440</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L441" class="covered">
+        <td class="number"><a href="#L441">441</a></td>
+        <td class="count">3430</td>
+        <td class="code"><code>    private func starts(with prefix: String) -&gt; Bool {</code></td>
+      </tr>
+    
+      <tr id="L442" class="covered">
+        <td class="number"><a href="#L442">442</a></td>
+        <td class="count">3430</td>
+        <td class="code"><code>        scalars[index...].starts(with: prefix.unicodeScalars)</code></td>
+      </tr>
+    
+      <tr id="L443" class="covered">
+        <td class="number"><a href="#L443">443</a></td>
+        <td class="count">3430</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L444" class="plain">
+        <td class="number"><a href="#L444">444</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L445" class="covered">
+        <td class="number"><a href="#L445">445</a></td>
+        <td class="count">13.6k</td>
+        <td class="code"><code>    private mutating func advance(by count: Int = 1) {</code></td>
+      </tr>
+    
+      <tr id="L446" class="covered">
+        <td class="number"><a href="#L446">446</a></td>
+        <td class="count">14.0k</td>
+        <td class="code"><code>        for _ in 0..&lt;count where index &lt; scalars.endIndex {</code></td>
+      </tr>
+    
+      <tr id="L447" class="covered">
+        <td class="number"><a href="#L447">447</a></td>
+        <td class="count">14.0k</td>
+        <td class="code"><code>            if scalars[index] == &quot;\n&quot; {</code></td>
+      </tr>
+    
+      <tr id="L448" class="covered">
+        <td class="number"><a href="#L448">448</a></td>
+        <td class="count">235</td>
+        <td class="code"><code>                line += 1</code></td>
+      </tr>
+    
+      <tr id="L449" class="covered">
+        <td class="number"><a href="#L449">449</a></td>
+        <td class="count">235</td>
+        <td class="code"><code>                column = 1</code></td>
+      </tr>
+    
+      <tr id="L450" class="covered">
+        <td class="number"><a href="#L450">450</a></td>
+        <td class="count">13.7k</td>
+        <td class="code"><code>            } else {</code></td>
+      </tr>
+    
+      <tr id="L451" class="covered">
+        <td class="number"><a href="#L451">451</a></td>
+        <td class="count">13.7k</td>
+        <td class="code"><code>                column += 1</code></td>
+      </tr>
+    
+      <tr id="L452" class="covered">
+        <td class="number"><a href="#L452">452</a></td>
+        <td class="count">13.7k</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L453" class="covered">
+        <td class="number"><a href="#L453">453</a></td>
+        <td class="count">14.0k</td>
+        <td class="code"><code>            index = scalars.index(after: index)</code></td>
+      </tr>
+    
+      <tr id="L454" class="covered">
+        <td class="number"><a href="#L454">454</a></td>
+        <td class="count">14.0k</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L455" class="covered">
+        <td class="number"><a href="#L455">455</a></td>
+        <td class="count">13.6k</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L456" class="plain">
+        <td class="number"><a href="#L456">456</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L457" class="covered">
+        <td class="number"><a href="#L457">457</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>    private func malformedError() -&gt; TestResultsError {</code></td>
+      </tr>
+    
+      <tr id="L458" class="covered">
+        <td class="number"><a href="#L458">458</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>        .malformedXML(line: line, column: column)</code></td>
+      </tr>
+    
+      <tr id="L459" class="covered">
+        <td class="number"><a href="#L459">459</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L460" class="plain">
+        <td class="number"><a href="#L460">460</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+  </tbody>
+</table>
+    </main>
+    
+      <!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+    <link rel="stylesheet" href="">
+  </head>
+  <body class="">
+    <header class="page-header">
+      
+      
+    </header>
+    <main>
+      <nav class="minimap" aria-label="Missed lines">
+  
+    <a class="mark missed" href="#L53" style="top: 11.30%; height: 0.65%"></a>
+  
+    <a class="mark partly" href="#L129" style="top: 27.83%; height: 0.43%"></a>
+  
+    <a class="mark partly" href="#L138" style="top: 29.78%; height: 0.22%"></a>
+  
+    <a class="mark partly" href="#L187" style="top: 40.43%; height: 0.22%"></a>
+  
+    <a class="mark partly" href="#L201" style="top: 43.48%; height: 0.22%"></a>
+  
+    <a class="mark missed" href="#L206" style="top: 44.57%; height: 0.87%"></a>
+  
+    <a class="mark missed" href="#L212" style="top: 45.87%; height: 0.65%"></a>
+  
+    <a class="mark missed" href="#L233" style="top: 50.43%; height: 0.65%"></a>
+  
+    <a class="mark partly" href="#L259" style="top: 56.09%; height: 0.22%"></a>
+  
+    <a class="mark partly" href="#L261" style="top: 56.52%; height: 0.22%"></a>
+  
+    <a class="mark partly" href="#L263" style="top: 56.96%; height: 0.22%"></a>
+  
+    <a class="mark partly" href="#L292" style="top: 63.26%; height: 0.22%"></a>
+  
+    <a class="mark missed" href="#L297" style="top: 64.35%; height: 0.65%"></a>
+  
+    <a class="mark missed" href="#L307" style="top: 66.52%; height: 0.65%"></a>
+  
+    <a class="mark missed" href="#L316" style="top: 68.48%; height: 0.43%"></a>
+  
+    <a class="mark missed" href="#L337" style="top: 73.04%; height: 0.65%"></a>
+  
+    <a class="mark partly" href="#L343" style="top: 74.35%; height: 0.22%"></a>
+  
+    <a class="mark partly" href="#L356" style="top: 77.17%; height: 0.22%"></a>
+  
+    <a class="mark partly" href="#L362" style="top: 78.48%; height: 0.22%"></a>
+  
+    <a class="mark missed" href="#L364" style="top: 78.91%; height: 0.43%"></a>
+  
+    <a class="mark missed" href="#L393" style="top: 85.22%; height: 0.43%"></a>
+  
+    <a class="mark missed" href="#L397" style="top: 86.09%; height: 3.48%"></a>
+  
+    <a class="mark missed" href="#L428" style="top: 92.83%; height: 0.43%"></a>
+  
+</nav>
+    </main>
+    
+    
+  </body>
+</html>
+    
+    
+      <script>(() => {
+  const header = document.querySelector(".page-header");
+  const measureHeader = () =>
+    document.documentElement.style.setProperty("--header-height", header.offsetHeight + "px");
+  measureHeader();
+  addEventListener("resize", measureHeader);
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  const isMiss = row => row && (row.classList.contains("missed") || row.classList.contains("partly"));
+  const runs = [...document.querySelectorAll("tr.missed, tr.partly")]
+    .filter(row => !isMiss(row.previousElementSibling));
+  document.addEventListener("keydown", event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || (event.key !== "n" && event.key !== "p")) return;
+    // Rows land a little below the sticky header, and "next" means below that spot,
+    // so pressing n again moves on instead of finding the same row.
+    const spot = header.getBoundingClientRect().bottom + 24;
+    const target = event.key === "n"
+      ? runs.find(row => row.getBoundingClientRect().top > spot + 2)
+      : runs.findLast(row => row.getBoundingClientRect().top < spot - 2);
+    if (!target) return;
+    event.preventDefault();
+    window.scrollBy(0, target.getBoundingClientRect().top - spot);
+    history.replaceState(null, "", "#" + target.id);
+  });
+})();</script>
+    
+  </body>
+</html>
