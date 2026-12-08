@@ -129,10 +129,11 @@ covane-0.8.0.artifactbundle/covane-0.8.0-macos/bin/covane
 
 ## Use in CI
 
-On a macOS, Linux, or Windows runner, three calls put a Swift package's report on the
-`gh-pages` branch (Pages source: that branch). `setup` installs the release with the same
-tag as the Action (`@v0.8.0` installs 0.8.0, checked against its SHA-256; `version:`
-overrides it; a branch name like `@main` fails and says so), so pin both together:
+On a macOS, Linux, or Windows runner, set GitHub Pages source to **GitHub Actions** and
+store run history on a `covane-data` branch (or another Git ref via `--pages-ref`).
+`setup` installs the release with the same tag as the Action (`@v0.8.0` installs 0.8.0,
+checked against its SHA-256; `version:` overrides it; a branch name like `@main` fails
+and says so), so pin both together:
 
 ```yaml
 name: CI
@@ -155,7 +156,7 @@ jobs:
       - name: Report
         run: |
           covane --output build/site --junit unit=build/results --title "Kit" \
-            --pages-branch gh-pages --summary "$GITHUB_STEP_SUMMARY"
+            --pages-ref covane-data --summary "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         with:
           name: site
@@ -163,11 +164,12 @@ jobs:
   publish:
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     permissions:
       contents: write
     concurrency:
-      group: gh-pages
+      group: covane-data
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
       - uses: edudar-dev/covane/setup@v0.8.0
@@ -177,9 +179,34 @@ jobs:
           path: build/site
       - name: Publish
         run: |
-          covane publish --site build/site --pages-branch gh-pages --title "Kit" \
+          covane publish --site build/site --pages-ref covane-data --output build/pages \
+            --title "Kit" \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/pages
+  deploy:
+    needs: publish
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
 ```
+
+**Classic branch deployment:** if you prefer deploying directly from a `gh-pages` branch
+instead of GitHub Actions Pages, set the repository's Pages source to `gh-pages`, pass
+`--pages-branch gh-pages` (without `--output build/pages`), and omit the
+`upload-pages-artifact` step and `deploy` job.
 
 `swift test` fails if the results folder is missing, and a package with XCTest tests also
 needs `--parallel` there, or their results aren't written. Only the `publish` job may
@@ -383,13 +410,28 @@ Options:
   through the current run. A run without data is a grey dot at the value before it.
   The Markdown summary also shows the line and region totals' and modules' changes.
   The command fails if the file can't be read or isn't a version this Covane reads.
-- `--pages-branch <name>`: instead of a file, compare with the newest run that has
-  coverage published under `tests/<commit>/totals.json` on that branch (such as
-  `gh-pages`) of the repository you run in. Covane fetches the branch from `origin` with
-  `git`. If the branch, the remote or a usable run is missing, or a run's file can't be
-  read, a note on stderr says so and the report is built without it. Not together with
-  `--baseline`. These reports include a History tab pointing to the published runs
-  folder; standalone reports omit it.
+- `--pages-ref <name|ref>` / `--pages-branch <name|ref>`: instead of a file, compare with
+  the newest run that has coverage published under `tests/<commit>/totals.json` on that
+  Git ref of the repository you run in. `--pages-ref` and `--pages-branch` are aliases:
+  bare names (such as `covane-data` or `gh-pages`) resolve to `refs/heads/<name>`, while
+  full `refs/...` names (such as `refs/covane/pages`) are used as given. Covane fetches
+  the ref from `--remote` (default `origin`) with `git`. If fetching or listing the ref
+  fails, or if discovered runs exist but none can be read, a redacted note on stderr says
+  so, the Coverage page shows a generic notice banner, the Markdown summary includes a
+  generic `Note:`, and the report is built without deltas. If the ref has no runs yet or
+  no run with coverage, or if individual runs are skipped while others decode, Covane
+  prints a stderr note without showing the notice banner (and still computes deltas from
+  any remaining valid runs). Not together with `--baseline` or `--published`. These
+  reports include a History tab pointing to the published runs folder; standalone reports
+  omit it.
+- `--remote <name>`: Git remote to fetch from (and push to in `covane publish`),
+  defaulting to `origin`. Only valid when `--pages-ref` or `--pages-branch` is set.
+- `--published <folder|url>`: instead of a Git ref or `--baseline`, discover the newest
+  run with coverage from a local directory or a cloud object-storage prefix (using the same
+  path and URL formats as `covane publish --output`). Failures follow the same stderr
+  note, notice banner, and summary note behaviour and build without deltas; these reports
+  also include the History tab. Not together with `--baseline`, `--pages-ref`, or
+  `--pages-branch`.
 - `--test-timing <file.json>`: runner-measured elapsed seconds for the run and its groups,
   as shown above. Also accepted by `unavailable` and `publish` for no-data reports.
 - `--junit <[label=]file|folder>`: JUnit XML test results, as files or folders of them. A
@@ -479,15 +521,17 @@ earlier run has data. Design: D8 in
 
 ### Publishing
 
-`covane publish` puts a finished report on a branch of the repository (such as
-`gh-pages`), one folder per commit, run from a checkout of that repository:
+`covane publish` updates a published site with one folder per commit (`tests/<commit>/`),
+targeting a Git ref (`--pages-ref` / `--pages-branch`), a local or cloud destination
+(`--output`), or both:
 
 ```bash
-covane publish --site build/site --pages-branch gh-pages --title "Kit" \
-  --tests-outcome success --report-outcome success \
+covane publish --site build/site --pages-ref covane-data --output build/pages \
+  --title "Kit" --tests-outcome success --report-outcome success \
   --run-url https://example.com/ci/runs/123 --junit unit=build/tests.xml
 ```
 
+- At least one of `--pages-ref`, `--pages-branch`, or `--output` is required.
 - The site goes to `tests/<first 7 characters of the commit>/`, replacing a folder
   already there. The commit and its subject come from the checkout (`git rev-parse HEAD`,
   `git log -1 --format=%s`) unless `--commit` and `--subject` say otherwise.
@@ -502,15 +546,35 @@ covane publish --site build/site --pages-branch gh-pages --title "Kit" \
   so pass a folder when the tests may not have written it.
 - It rebuilds `tests/index.html` (the history above), writes a root `index.html` that
   redirects directly to the newest run, and `.nojekyll`. Only the newest
-  `--runs-to-keep` runs by date (default 100) are kept; a `totals.json` that can't be read stops the command, naming
-  its folder.
-- The branch is fetched from `origin`, and created empty if it doesn't exist yet. The
-  work happens in a temporary git worktree that is removed afterwards, so your working
-  tree and branch are untouched. The commit is made as `github-actions[bot]` (no git
-  configuration is changed), with the message `Publish <commit>: <subject>`, and pushed
-  to `origin`. If the push is rejected because another run pushed first, the command
-  starts again from the branch's new tip and tries once more. It prints "Nothing
-  changed" and exits 0 when the branch already has this content.
+  `--runs-to-keep` runs by date (default 100) are kept; a `totals.json` that can't be read
+  stops the command, naming its folder.
+- **Git ref (`--pages-ref` / `--pages-branch`, `--remote`):** the ref is fetched from
+  `--remote` (default `origin`), and created as an orphan commit if it doesn't exist yet.
+  The work happens in a temporary git worktree that is removed afterwards, so your working
+  tree and branch are untouched. When both `GIT_AUTHOR_NAME` and `GIT_AUTHOR_EMAIL` are
+  non-empty in the environment, they set the commit author; otherwise Covane uses CI
+  provider defaults (`github-actions[bot]` on GitHub Actions,
+  `GITLAB_USER_NAME`/`GITLAB_USER_EMAIL` or `GitLab CI` on GitLab CI), local `git config`,
+  or `Covane <covane@covane.edudar.dev>`. The commit message is `Publish <commit>:
+  <subject>`, pushed to `--remote`. If the push is rejected because another run pushed
+  first, the command starts again from the ref's new tip and tries once more. It prints
+  "Nothing changed" and exits 0 when the ref already has this content.
+- **Directory or cloud URL (`--output <folder|url>`):** writes the assembled site to a
+  local directory (such as `build/pages` for `actions/upload-pages-artifact`) or syncs it
+  to cloud object storage using `aws`, `gcloud`, or `az` on `PATH` (with retries on
+  transient errors and secret redaction in diagnostics):
+  - **AWS S3:** `s3://<bucket>[/prefix]`, virtual-hosted
+    `https://<bucket>.s3[.<region>].amazonaws.com[/prefix]`, or path-style
+    `https://s3[.<region>].amazonaws.com/<bucket>[/prefix]` (`aws s3`).
+  - **Cloudflare R2:** `https://<account>.r2.cloudflarestorage.com/<bucket>[/prefix]` (`aws s3`
+    with `--endpoint-url`).
+  - **GCP Cloud Storage:** `gs://<bucket>[/prefix]` or
+    `https://storage.googleapis.com/<bucket>[/prefix]` (`gcloud storage`).
+  - **Azure Blob Storage:** `wasbs://<container>@<account>.blob.core.<suffix>[/prefix]` or
+    `https://<account>.blob.core.<suffix>/<container>[/prefix]` (`az storage blob`). For
+    Azure CLI authentication, set `AZURE_STORAGE_AUTH_MODE=login` (for Entra ID / OIDC)
+    or one of `AZURE_STORAGE_CONNECTION_STRING`, `AZURE_STORAGE_KEY`, or
+    `AZURE_STORAGE_SAS_TOKEN`.
 
 Design: D9 in [docs/DESIGN.md](docs/DESIGN.md).
 
@@ -536,14 +600,14 @@ CI also checks `packaging.toml` and smoke-tests the packages with
 
 Covane reports on itself: the macOS 27 CI job builds Covane from the commit under test,
 records coverage and JUnit XML, builds the site with that build (the baseline comes from
-`--pages-branch gh-pages`) and uploads it as the `test-report` artifact. The results
+`--pages-branch covane-data`) and uploads it as the `test-report` artifact. The results
 folder is passed under the `unit` label. A separate `test-results` artifact preserves XML
 for failed/no-data runs; publishing passes those results and the Actions run URL.
-Pushes to `main` also run a `publish` job that calls `covane publish`, putting the report,
-or a page saying why there is none, with the earlier commits' reports and a list of them,
-on the `gh-pages` branch for GitHub Pages (https://edudar.github.io/covane/tests/). That
-needs the repository's Pages source set to the `gh-pages` branch; `covane publish`
-creates the branch. To build the report locally, from the repository root:
+Pushes to `main` run a `publish` job on `ubuntu-24.04` that calls `covane publish
+--pages-branch covane-data --output build/pages`, updating history on `covane-data` and
+uploading `build/pages` via `actions/upload-pages-artifact@v3`, followed by a `deploy` job
+that publishes to GitHub Pages (`https://edudar.github.io/covane/tests/`) via
+`actions/deploy-pages@v4`. To build the report locally, from the repository root:
 
 ```bash
 swift build -c release --product covane
@@ -553,10 +617,10 @@ swift test --enable-code-coverage --xunit-output build/results/tests.xml
 
 ```bash
 .build/release/covane --output build/site --junit unit=build/results --title "Covane" \
-  --pages-branch gh-pages --summary build/summary.md
+  --pages-branch covane-data --summary build/summary.md
 ```
 
-Without a `gh-pages` branch on `origin` the report is built without a change column.
+Without a `covane-data` branch on `origin` the report is built without a change column.
 
 ## Releasing
 

@@ -45,7 +45,7 @@ jobs:
             runner: windows-2022
             publish_report: false
     steps:
-      # The checkout's credentials let the macOS 27 leg fetch gh-pages for its baseline.
+      # The checkout's credentials let the macOS 27 leg fetch covane-data for its baseline.
       - uses: actions/checkout@v7
 
       - uses: SwiftyLab/setup-swift@v1
@@ -82,7 +82,7 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' && matrix.publish_report }}
         run: |
           .build/release/covane --output build/site --junit unit=build/results \
-            --title "Covane" --pages-branch gh-pages --summary "$GITHUB_STEP_SUMMARY" \
+            --title "Covane" --pages-branch covane-data --summary "$GITHUB_STEP_SUMMARY" \
             --test-timing build/results/timing.json
 
       - name: Smoke report
@@ -153,23 +153,26 @@ jobs:
           binary: build/smoke/covane
 
   publish:
-    # Adds the commit's report, or a page saying why there is none, to the gh-pages
-    # branch (D9). Only pushes to main run it, so pull requests, including those from
-    # forks, never write. It runs when the tests failed too: that is when the page is
-    # needed.
-    name: Publish to gh-pages
+    # Updates covane-data and assembles build/pages (D9). Only pushes to main run it, so
+    # pull requests, including those from forks, never write. It runs when the tests failed
+    # too: that is when the unavailable page is needed.
+    name: Publish report
     needs: test-cross-platform
-    if: ${{ !cancelled() && github.event_name == 'push' }}
-    runs-on: xcode-27
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: write
     concurrency:
-      group: gh-pages
+      group: covane-data
       cancel-in-progress: false
     steps:
       # Credentials stay configured: covane publish pushes with them.
       - uses: actions/checkout@v7
+
+      - uses: SwiftyLab/setup-swift@v1
+        with:
+          swift-version: "6.4"
 
       - name: Build Covane
         run: swift build -c release --product covane
@@ -205,7 +208,33 @@ jobs:
             # shellcheck source=/dev/null
             source build/outcomes/outcomes.env
           fi
-          .build/release/covane publish --site build/site --pages-branch gh-pages \
-            --title "Covane" --tests-outcome "$TESTS_OUTCOME" --report-outcome "$REPORT_OUTCOME" \
+          .build/release/covane publish --site build/site --pages-branch covane-data \
+            --output build/pages --title "Covane" --tests-outcome "$TESTS_OUTCOME" \
+            --report-outcome "$REPORT_OUTCOME" \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             --junit unit=build/results --test-timing build/results/timing.json
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/pages
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: publish
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
