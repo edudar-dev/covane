@@ -113,26 +113,30 @@ look below.
 - **Header:** the project's name (`--title`), short commit and subject when supplied,
   then plain **Coverage** (`index.html`) and **Tests** (`tests.html`) links. The Tests
   tab is omitted without a tests page. **History** is shown only when a destination is
-  available: reports built with `--pages-branch` link to `../index.html`, the published
-  history location (D9); standalone reports omit it. The current tab has a rounded
-  background and `aria-current`. Source pages mark Coverage and show the file path.
-  Links are relative to the page's folder (D3). The Tests and History headers carry no
-  summary sentence: the test cards and the commit list already show those numbers.
-- **Index:** cards for line coverage (covered of total), missed lines and files. With a
-  baseline, show the line percentage-point change, missed-line count change and number of
-  new file paths. The line card includes a script-free SVG sparkline of published runs
-  and the current run (or the named baseline and current run). Points are oldest first,
-  equally spaced on a 0–100% scale; missing data breaks the line and gets a muted grey
-  marker. Rebuilding a commit replaces its earlier point. No test counts on Coverage; the
-  Tests tab opens results. Then a row per module with a thin bar, line percentage, missed
-  lines and optional change, each folding out its files with the same columns. Sortable
-  name, percentage, missed and change columns and a file filter; rows without a value (a
-  dash or `new`) sort last either way. Sorting by **File** keeps folders before files
-  among siblings at each level, sorting each group by name in the selected direction.
-  The initial, script-free table also lists folders first. Other columns sort folders
-  and files together by value. At phone width retain name, percentage and
-  optional change, of lines and, where there are any, of regions. Only bars and
-  percentages take the threshold colour, never rows.
+  available: reports built with `--pages-branch`, `--pages-ref`, or `--published` link to
+  `../index.html`, the published history location (D9); standalone reports omit it. The
+  current tab has a rounded background and `aria-current`. Source pages mark Coverage and
+  show the file path. Links are relative to the page's folder (D3). The Tests and History
+  headers carry no summary sentence: the test cards and the commit list already show those
+  numbers.
+- **Index:** cards for line coverage (covered of total), missed lines and files. When
+  loading a discovered baseline fails (D6), a subtle status banner
+  (`<p class="baseline-notice" role="status">`) renders above the cards and the Markdown
+  summary includes a `Note:` line so callers see why deltas are absent. With a baseline,
+  show the line percentage-point change, missed-line count change and number of new file
+  paths. The line card includes a script-free SVG sparkline of published runs and the
+  current run (or the named baseline and current run). Points are oldest first, equally
+  spaced on a 0–100% scale; missing data breaks the line and gets a muted grey marker.
+  Rebuilding a commit replaces its earlier point. No test counts on Coverage; the Tests tab
+  opens results. Then a row per module with a thin bar, line percentage, missed lines and
+  optional change, each folding out its files with the same columns. Sortable name,
+  percentage, missed and change columns and a file filter; rows without a value (a dash
+  or `new`) sort last either way. Sorting by **File** keeps folders before files among
+  siblings at each level, sorting each group by name in the selected direction. The
+  initial, script-free table also lists folders first. Other columns sort folders and
+  files together by value. At phone width retain name, percentage and optional change, of
+  lines and, where there are any, of regions. Only bars and percentages take the threshold
+  colour, never rows.
 - **Regions:** where the export has region counts (D2), which includes Swift: the cards
   pair the two metrics: Line coverage beside a **Region coverage** card with its own
   sparkline of the same runs (none until a run recorded regions), then **Missed lines**,
@@ -226,17 +230,27 @@ look below.
   stops the command with a message and status 1; a report without the deltas the caller
   asked for would mislead. So does a baseline with `unavailable` (D8): it has no numbers
   to compare with.
-- `--pages-branch <name>` finds the baseline itself: the newest run by `date` whose
-  `totals.json` has no `unavailable`, under `tests/<commit>/totals.json` on that branch of
-  the repository the command runs in. The command runs `git fetch --quiet origin
-  refs/heads/<name>` and reads the fetched tip (`git ls-tree --full-tree`, `git show`),
-  so `tests/` is always read from the branch root regardless of the caller's working
+- `--pages-ref <name|ref>` (with alias `--pages-branch <name|ref>`) finds the baseline
+  itself: the newest run by `date` whose `totals.json` has no `unavailable`, under
+  `tests/<commit>/totals.json` on that Git ref of the repository the command runs in. Bare
+  names resolve to `refs/heads/<name>` while `refs/...` values are used verbatim
+  (`GitRef`). The command runs `git fetch --quiet <remote> <fullRef>` (where `--remote`
+  defaults to `origin`) and reads the fetched tip (`git ls-tree --full-tree`, `git show`),
+  so `tests/` is always read from the ref root regardless of the caller's working
   directory; `CovaneCore` only chooses among the decoded runs (`RunTotals.baseline(among:)`).
-  No local branch is consulted. Together with `--baseline` it is a usage error (status 64).
-- Unlike a named file, a discovered baseline is optional: a missing remote or branch, a
+  No local branch is consulted.
+- `--published <folder|url>` discovers the baseline from a local directory or a cloud
+  object-storage prefix (using the same `PublishDestination` parsing and cloud CLI
+  backends as `covane publish --output`, D9) instead of a Git ref. Passing more than one of
+  `--baseline`, `--pages-branch`, `--pages-ref`, or `--published`, or passing `--remote`
+  without `--pages-branch`/`--pages-ref`, is a usage error (status 64).
+- Unlike a named file, a discovered baseline (`--pages-ref`, `--pages-branch`, or
+  `--published`) is optional: a missing remote or ref, an unreachable cloud target, a
   folder without a readable `totals.json`, another `formatVersion`, or no run with
-  coverage each print a `covane: note:` line on stderr, and the report is built without
-  those runs (without deltas if none is left). The exit status is unaffected.
+  coverage each print a `covane: note:` line on stderr, pass a credential-redacted
+  `baselineNotice` string to `CoverageSite` (rendered on `index.html` and in the Markdown
+  summary, D4), and build the report without those runs (without deltas if none is left).
+  The exit status is unaffected.
 - The region card shows its change the same way, `new` when the baseline recorded no
   regions. Table rows show changes for lines and regions, `new` for a row whose baseline
   recorded no regions.
@@ -330,7 +344,7 @@ look below.
   folder; the site root still redirects to the newest run, even without coverage.
 - Exit status as the other commands: 64 for bad arguments, 1 for anything else.
 
-## D9: CI publishes every commit's report on the `gh-pages` branch
+## D9: CI publishes every commit's report to `covane-data` and GitHub Pages
 
 - Covane's own CI builds `covane` from the commit under test (`swift build -c release
   --product covane`) and makes the report with it, instead of a pinned release. The
@@ -338,20 +352,27 @@ look below.
   a new option needs no release before CI can use it. Rejected: the pinned release
   (`scripts/covane.lock`), which delayed every report feature by a release. Twin Panes
   still pins a release. If the build fails, the run stays red and publishes nothing.
-- Two commands do the work (plan `docs/plans/publish-action.md`). The macOS 27 job calls
+- Two commands do the work (plan `docs/plans/publish-action.md`). The `macOS 27` job calls
   the `covane` it built, which makes the export itself (D2), with `--pages-branch
-  gh-pages` (D6) and the job summary's file as `--summary`. The `publish` job calls
-  `covane publish --site ... --pages-branch gh-pages --tests-outcome ... --report-outcome
-  ...`. No shell decides anything about runs. CI calls `covane` as an adopter would, so
-  it exercises the same path. Rejected: a script wrapping the calls
+  covane-data` (D6) and the job summary's file as `--summary`. The `publish` job runs on
+  `ubuntu-24.04` (native Linux GNU `tar` for `actions/upload-pages-artifact`, lower runner
+  cost, and dogfooding the Linux build and `--output`), installs Swift 6.4, builds
+  `covane`, downloads the `macOS 27` artifacts, and calls `covane publish --site ...
+  --pages-branch covane-data --output build/pages --tests-outcome ... --report-outcome
+  ...`, then uploads `build/pages` with `actions/upload-pages-artifact@v3`. A separate
+  `deploy` job on `ubuntu-latest` (`needs: publish`, `permissions: pages: write, id-token:
+  write`, `environment: github-pages`, `concurrency: group: pages`) deploys via
+  `actions/deploy-pages@v4`. No shell decides anything about runs. CI calls `covane` as an
+  adopter would, so it exercises the same path. Rejected: a script wrapping the calls
   (`scripts/test-report.sh`), whose export, results and subject handling every adopter
   would have had to copy (plan `docs/plans/setup-simplification.md`).
 - Pushes to `main` publish; pull requests never do, so forks need no write access. The
-  `publish` job alone has `contents: write`, and its runs are serialized (concurrency
-  group `gh-pages`, never cancelled). It runs even when the tests failed, since then the
-  built report (or the unavailable page if no report was built) is what the commit gets.
-  Rejected: `actions/deploy-pages`, which
-  replaces the whole site on every run (plan decision 2).
+  `publish` job alone has `contents: write` (to push `covane-data`), and its runs are
+  serialized (concurrency group `covane-data`, never cancelled). It runs even when the
+  tests failed, since then the built report (or the unavailable page if no report was
+  built) is what the commit gets. Classic branch deployment (publishing directly to
+  `gh-pages` without `--output` or `deploy-pages`) remains supported when Pages source is
+  set to a branch.
 - `test-cross-platform` runs one matrix across `macOS 27` (`xcode-27`), `Linux x64`
   (`ubuntu-24.04`), `Linux arm64` (`ubuntu-24.04-arm`), and `Windows x64` (`windows-2022`),
   all on Swift 6.4. The `macOS 27` leg runs `swift-format` lint, checks the `x86_64`
@@ -368,21 +389,33 @@ look below.
   command records the interval for both the `unit` group and the whole test run in
   `build/results/timing.json` (D10), preserving the test command's exit status.
   If tests never start, missing timing leaves the duration absent.
-- The `publish` job runs on `xcode-27` and builds `covane` from its own checkout rather
-  than passing the test job's binary on, which would lose the executable bit and tie the
-  jobs together. Its checkout keeps the token, which `covane publish` pushes with.
-- Layout of the branch: `tests/<7-character commit>/` per run, `tests/index.html` and
-  `tests/report.css` from `covane history` (D7, titled Covane), and a root `index.html`
-  that redirects to the newest run with a `<meta http-equiv="refresh">`, no script, and
-  `.nojekyll`. The Pages source is the branch's root.
+- The `publish` job builds `covane` from its own checkout rather than passing the test
+  job's binary on, which would lose the executable bit and tie the jobs together. Its
+  checkout keeps the token, which `covane publish` pushes with.
+- Layout of the published site (and `covane-data` / `--output`): `tests/<7-character
+  commit>/` per run, `tests/index.html` and `tests/report.css` from `covane history` (D7,
+  titled Covane), and a root `index.html` that redirects to the newest run with a `<meta
+  http-equiv="refresh">`, no script, and `.nojekyll`.
+- `covane publish` targets `--pages-ref`/`--pages-branch` (with `--remote`, default
+  `origin`), `--output <folder|url>`, or both (at least one is required). When `--output`
+  is a local directory, it writes the assembled site there for `upload-pages-artifact` or
+  custom hosting. When `--output` is a cloud object-storage URL (`PublishDestination`: AWS
+  S3 `s3://` or HTTPS, Cloudflare R2 HTTPS, GCP Cloud Storage `gs://` or HTTPS, Azure Blob
+  Storage `wasbs://` or HTTPS), it shells out to `aws`, `gcloud`, or `az` on `PATH`
+  (`CloudStorageCommand`), keeping Foundation as the only library dependency (D1).
+- Cloud storage operations check bucket/container reachability before treating an empty
+  prefix as empty, scope per-run syncs and pruning to `tests/<commit>/`, retry transient
+  network, timeout, throttling, and 5xx failures (`CloudErrorClassifier`) with bounded
+  backoff, and scrub credentials, SAS tokens, and keys from diagnostics (`SecretRedactor`).
 - The newest 100 runs by `totals.json` date are kept; older folders are removed in the
-  same commit. The run just published is never pruned, whatever its date, and counts
-  toward `--runs-to-keep`. Runs without coverage count like any other.
-- Baseline: `--pages-branch` (D6) takes the newest published run whose `totals.json` has
-  no `unavailable` (D5, D8). Pull requests read the branch too (the checkout's token can
-  read it), so they get deltas against `main`. With no branch or no such run, the report
-  has no deltas; a published file `covane` refuses (another `formatVersion`) is skipped
-  with a note.
+  same commit (and deleted from cloud/directory targets). The run just published is never
+  pruned, whatever its date, and counts toward `--runs-to-keep`. Runs without coverage
+  count like any other.
+- Baseline: `--pages-branch` / `--pages-ref` (D6) takes the newest published run whose
+  `totals.json` has no `unavailable` (D5, D8). Pull requests read the ref too (the
+  checkout's token can read it), so they get deltas against `main`. With no ref or no such
+  run, the report has no deltas; a published file `covane` refuses (another
+  `formatVersion`) is skipped with a note.
 - A run whose tests failed still publishes its built report when the report step
   succeeded, so test failure details and available coverage remain visible. When tests
   failed without a built report, were skipped, or the report couldn't be built, it
@@ -394,14 +427,17 @@ look below.
 - `covane publish` decides in `CovaneCore` (the run folder from the commit, which runs to
   prune, the unavailable reason from the step outcomes, the root redirect); the command
   does the git and file work in a temporary worktree of the repository it runs in, so
-  credentials already configured for `origin` are used and the user's working tree and
-  branch are untouched. A missing branch starts as an orphan. The commit is `Publish
-  <sha>: <subject>`, made with `-c user.name/user.email` and without hooks or signing. A
-  `--commit` that doesn't start with seven hexadecimal digits is refused, so a folder
-  name can't leave `tests/`.
-- The commit is made as `github-actions[bot]`. A rejected push starts again from the
-  remote branch and rebuilds the list, since replaying onto it would conflict in
-  `tests/index.html`; it is tried once more.
+  credentials already configured for `--remote` are used and the user's working tree and
+  branch are untouched. A missing ref starts as an orphan. The commit is `Publish
+  <sha>: <subject>`, made with `GIT_AUTHOR_NAME`/`GIT_AUTHOR_EMAIL` and without hooks or
+  signing. A `--commit` that doesn't start with seven hexadecimal digits is refused, so a
+  folder name can't leave `tests/`.
+- `CommitAuthor` resolves the Git commit author from `GIT_AUTHOR_NAME` and
+  `GIT_AUTHOR_EMAIL` (when both are non-empty), then CI provider defaults (`GITHUB_ACTIONS`
+  uses `github-actions[bot]`; `GITLAB_CI` uses `GITLAB_USER_NAME`/`GITLAB_USER_EMAIL` or
+  `GitLab CI`), local `git config`, and finally `Covane <covane@covane.edudar.dev>`. A
+  rejected push starts again from the remote ref and rebuilds the list, since replaying
+  onto it would conflict in `tests/index.html`; it is tried once more.
 - The report and `covane publish` both take the commit and subject from the checkout
   (D7). On a pull request they are the merge commit's.
 
