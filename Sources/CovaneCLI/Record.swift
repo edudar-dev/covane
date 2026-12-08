@@ -12,12 +12,11 @@ func runRecord(options: RecordOptions) -> Never {
     let drainGroup = DispatchGroup()
 
     let process = Process()
-    configureProcess(process, command: options.command)
-    process.standardOutput = stdoutPipe
-    process.standardError = stderrPipe
-
     let startNanoseconds = DispatchTime.now().uptimeNanoseconds
     do {
+        try configureProcess(process, command: options.command)
+        process.standardOutput = stdoutPipe
+        process.standardError = stderrPipe
         try process.run()
     } catch {
         let seconds = elapsedSeconds(since: startNanoseconds)

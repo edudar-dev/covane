@@ -43,3 +43,31 @@ func shellCommand(posix: String, windows: String) -> [String] {
         ["/bin/sh", "-c", posix]
     #endif
 }
+
+func writeStubExecutable(
+    named name: String, in directory: URL, posix: String, windows: String
+) throws {
+    #if os(Windows)
+        let url = directory.appendingPathComponent("\(name).cmd")
+        try Data("@echo off\r\n\(windows)\r\n".utf8).write(to: url)
+    #else
+        let url = directory.appendingPathComponent(name)
+        try Data("#!/bin/sh\n\(posix)\n".utf8).write(to: url)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
+    #endif
+}
+
+func environmentWithPrependedPath(_ directory: URL) -> [String: String] {
+    var environment = ProcessInfo.processInfo.environment
+    #if os(Windows)
+        let separator = ";"
+        let pathKey = environment.keys.first { $0.lowercased() == "path" } ?? "PATH"
+    #else
+        let separator = ":"
+        let pathKey = "PATH"
+    #endif
+    let existing = environment[pathKey] ?? ""
+    environment[pathKey] =
+        existing.isEmpty ? directory.path : "\(directory.path)\(separator)\(existing)"
+    return environment
+}

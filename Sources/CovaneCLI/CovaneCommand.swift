@@ -153,12 +153,6 @@ struct CovaneCommand {
 
 func runReport(options: ReportOptions) {
     do {
-        switch options.publishedSource {
-        case .s3, .gcs, .azureBlob:
-            throw CommandError(message: "--published cloud source is not yet supported")
-        case .directory, nil:
-            break
-        }
         let export = try CoverageExport(json: exportJSON(options))
         let reported = reportedCommit(options)
         let published = loadPublishedBaseline(options)
@@ -207,15 +201,54 @@ func note(_ text: String) {
     FileHandle.standardError.write(Data("covane: note: \(SecretRedactor.redact(text))\n".utf8))
 }
 
-/// Loads published runs and an optional safe UI notice from `--pages-ref` or local `--published`.
+/// Loads published runs and an optional safe UI notice from `--pages-ref` or `--published`.
 func loadPublishedBaseline(_ options: ReportOptions) -> (runs: [RunTotals], notice: String?) {
     if let pagesRef = options.pagesRef {
         return pagesBranchRuns(ref: pagesRef, remote: options.remote)
     }
-    if case .directory(let folder) = options.publishedSource {
-        return localPublishedRuns(in: folder)
+    guard let source = options.publishedSource else {
+        return ([], nil)
     }
-    return ([], nil)
+    switch source {
+    case .directory(let folder):
+        return localPublishedRuns(in: folder)
+    case .s3, .gcs, .azureBlob:
+        do {
+            return cloudPublishedRuns(target: try CloudStorageTarget(source))
+        } catch {
+            note("cannot load published baseline (\(message(for: error))), so no baseline")
+            return ([], "Published baseline could not be loaded.")
+        }
+    }
+}
+
+/// Published runs from a cloud object-storage destination for the baseline and trend.
+func cloudPublishedRuns(
+    target: CloudStorageTarget,
+    cloudStorage: CloudStorage = CloudStorage(),
+    note: (String) -> Void = note
+) -> (runs: [RunTotals], notice: String?) {
+    let tempRoot = FileManager.default.temporaryDirectory
+        .appendingPathComponent("covane-cloud-baseline-\(UUID().uuidString)")
+    do {
+        try FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)
+    } catch {
+        note("cannot create temporary folder for published baseline (\(error)), so no baseline")
+        return ([], "Published baseline could not be loaded.")
+    }
+    defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+    let runsURL = tempRoot.appendingPathComponent(PublishedLayout.runsFolder)
+    do {
+        try FileManager.default.createDirectory(at: runsURL, withIntermediateDirectories: true)
+        try cloudStorage.fetchTotals(from: target, into: runsURL)
+    } catch {
+        note(
+            "cannot load published baseline from \(target.label) (\(message(for: error))), so no baseline"
+        )
+        return ([], "Published baseline could not be loaded.")
+    }
+    return decodePublishedRuns(in: runsURL, sourceLabel: target.label, note: note)
 }
 
 /// Published runs for the baseline and trend (D6). Unlike a named file, runs found by
@@ -246,6 +279,12 @@ func localPublishedRuns(in folderPath: String) -> (runs: [RunTotals], notice: St
         note("cannot list \(PublishedLayout.runsFolder)/ in \(folderPath), so no baseline")
         return ([], "Published baseline could not be loaded.")
     }
+    return decodePublishedRuns(in: runsURL, sourceLabel: folderPath, note: note)
+}
+
+private func decodePublishedRuns(
+    in runsURL: URL, sourceLabel: String, note: (String) -> Void
+) -> (runs: [RunTotals], notice: String?) {
     let folders: [URL]
     do {
         folders = try FileManager.default.contentsOfDirectory(
@@ -254,13 +293,13 @@ func localPublishedRuns(in folderPath: String) -> (runs: [RunTotals], notice: St
         ).filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
     } catch {
         note(
-            "cannot list \(PublishedLayout.runsFolder)/ in \(folderPath) (\(error)), so no baseline"
+            "cannot list \(PublishedLayout.runsFolder)/ in \(sourceLabel) (\(error)), so no baseline"
         )
         return ([], "Published baseline could not be loaded.")
     }
     if folders.isEmpty {
         note(
-            "published folder \(folderPath) has no runs under \(PublishedLayout.runsFolder)/, "
+            "published source \(sourceLabel) has no runs under \(PublishedLayout.runsFolder)/, "
                 + "so no baseline")
         return ([], nil)
     }
@@ -270,11 +309,11 @@ func localPublishedRuns(in folderPath: String) -> (runs: [RunTotals], notice: St
             return try RunTotals(json: Data(contentsOf: file))
         } catch let error as RunTotalsError {
             note(
-                "skipped \(folder.lastPathComponent)/\(RunTotals.fileName) in \(folderPath): \(error)"
+                "skipped \(folder.lastPathComponent)/\(RunTotals.fileName) in \(sourceLabel): \(error)"
             )
         } catch {
             note(
-                "skipped \(folder.lastPathComponent)/\(RunTotals.fileName) in \(folderPath): "
+                "skipped \(folder.lastPathComponent)/\(RunTotals.fileName) in \(sourceLabel): "
                     + "missing or not a Covane totals.json")
         }
         return nil
@@ -283,7 +322,7 @@ func localPublishedRuns(in folderPath: String) -> (runs: [RunTotals], notice: St
         return ([], "Published baseline runs could not be read.")
     }
     if RunTotals.baseline(among: runs) == nil {
-        note("published folder \(folderPath) has no run with coverage, so no baseline")
+        note("published source \(sourceLabel) has no run with coverage, so no baseline")
     }
     return (runs, nil)
 }

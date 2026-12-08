@@ -17,7 +17,6 @@ struct Git {
         _ arguments: [String], environment extraEnvironment: [String: String] = [:]
     ) throws -> String {
         let process = Process()
-        configureProcess(process, command: ["git"] + arguments)
         process.currentDirectoryURL = directory
         if !extraEnvironment.isEmpty {
             var merged = self.environment ?? ProcessInfo.processInfo.environment
@@ -28,6 +27,7 @@ struct Git {
         } else if let environment {
             process.environment = environment
         }
+        try configureProcess(process, command: ["git"] + arguments)
         let output = Pipe()
         let errors = Pipe()
         process.standardOutput = output
