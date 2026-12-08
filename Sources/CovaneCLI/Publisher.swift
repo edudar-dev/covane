@@ -12,16 +12,19 @@ struct Publisher {
     private let repository: Git
     private let directory: URL?
     private let cloudStorage: CloudStorage
+    private let environment: [String: String]
 
     init(
         options: PublishOptions,
         directory: URL? = nil,
-        cloudStorage: CloudStorage = CloudStorage()
+        cloudStorage: CloudStorage = CloudStorage(),
+        environment: [String: String] = ProcessInfo.processInfo.environment
     ) {
         self.options = options
         self.directory = directory
         self.repository = Git(directory: directory)
         self.cloudStorage = cloudStorage
+        self.environment = environment
     }
 
     /// Returns `true` when `first` and `second` resolve to the same path or one contains
@@ -282,10 +285,11 @@ struct Publisher {
         if let reason = UnavailableReason.forOutcomes(
             tests: options.testsOutcome, report: options.reportOutcome)
         {
+            let runURL = CIRunURL.resolve(explicit: options.runURL, environment: environment)
             let site = try UnavailableSite(
                 title: options.title, reason: reason, commit: commit,
                 subject: subject.isEmpty ? nil : subject, date: Date(),
-                links: UnavailableLinks(runURL: options.runURL, publishedRuns: earlierRuns),
+                links: UnavailableLinks(runURL: runURL, publishedRuns: earlierRuns),
                 results: readTestResults(availableJUnitFiles(options.junitInputs, note: note)),
                 baseline: RunTotals.baseline(among: earlierRuns.map(\.totals)),
                 timing: readTestTiming(options.testTimingPath))
