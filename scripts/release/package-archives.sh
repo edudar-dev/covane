@@ -2,7 +2,7 @@
 # Packages per-target release archives (.tar.gz for macOS/Linux, .zip for Windows) from
 # built binaries under <dist folder>/dist-<target> into <output folder>:
 #
-#   scripts/package-archives.sh 0.1.0 build/dist build/release
+#   scripts/release/package-archives.sh 0.1.0 build/dist build/release
 #
 # Any target whose dist folder is absent is skipped, so the script can also package a
 # single-target local build.
@@ -17,7 +17,7 @@ if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     exit 64
 fi
 
-root=$(cd "$(dirname "$0")/.." && pwd)
+root=$(cd "$(dirname "$0")/../.." && pwd)
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
 staging=$(mktemp -d)

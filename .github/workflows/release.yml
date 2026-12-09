@@ -75,7 +75,7 @@ jobs:
           binary: build/smoke/covane
 
       - name: Build release binary
-        run: scripts/build-release-binary.sh "${{ matrix.target }}" build/dist
+        run: scripts/release/build-release-binary.sh "${{ matrix.target }}" build/dist
 
       - name: Upload ${{ matrix.target }} binary
         uses: actions/upload-artifact@v7
@@ -119,10 +119,10 @@ jobs:
           COVANE_MACOS_BINARY: build/dist/dist-macos/covane
           COVANE_LINUX_X64_BINARY: build/dist/dist-linux-x64/covane
           COVANE_LINUX_ARM64_BINARY: build/dist/dist-linux-arm64/covane
-        run: scripts/package-release.sh "$RELEASE_VERSION" build/release
+        run: scripts/release/package-release.sh "$RELEASE_VERSION" build/release
 
       - name: Package per-target archives
-        run: scripts/package-archives.sh "$RELEASE_VERSION" build/dist build/release
+        run: scripts/release/package-archives.sh "$RELEASE_VERSION" build/dist build/release
 
       - name: Prepare checksums and installers
         uses: edudar/cli-pack/actions/prepare-release@v1.1.0

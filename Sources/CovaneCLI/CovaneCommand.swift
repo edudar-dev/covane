@@ -21,6 +21,7 @@ func message(for error: any Error) -> String {
     case let error as TestTimingError: error.description
     case let error as JUnitFolderError: error.description
     case let error as PublishError: error.description
+    case let error as PublishBundleMetadataError: error.description
     case let error as GitError: error.description
     case let error as SwiftPMExportError: error.description
     case let error as ProgramError: error.description
@@ -87,13 +88,41 @@ func record(arguments: [String]) -> Never {
     runRecord(options: options)
 }
 
+/// Resolves `--bundle` metadata for `covane publish` when a bundle folder is given.
+func resolvePublishOptions(
+    _ parsed: PublishOptions,
+    note: (String) -> Void = note
+) throws -> PublishOptions {
+    guard let bundleFolder = parsed.bundleFolder else { return parsed }
+    let metaURL = URL(fileURLWithPath: bundleFolder, isDirectory: true)
+        .appendingPathComponent(PublishBundleMetadata.fileName)
+    let metadata: PublishBundleMetadata?
+    if FileManager.default.fileExists(atPath: metaURL.path) {
+        metadata = try PublishBundleMetadata(json: Data(contentsOf: metaURL))
+    } else {
+        note("no \(PublishBundleMetadata.fileName) in \(bundleFolder); publishing with defaults")
+        metadata = nil
+    }
+    return try parsed.resolved(with: metadata) { path in
+        FileManager.default.fileExists(atPath: path)
+    }
+}
+
 /// `covane publish`: puts the report on the Pages branch (DESIGN.md D9).
 func publish(arguments: [String]) -> Never {
-    let options: PublishOptions
+    let parsed: PublishOptions
     do {
-        options = try PublishOptions(arguments: arguments)
+        parsed = try PublishOptions(arguments: arguments)
     } catch {
         fail("covane publish: \(error)\n\(PublishOptions.usage)", status: 64)
+    }
+    let options: PublishOptions
+    do {
+        options = try resolvePublishOptions(parsed)
+    } catch let error as ReportOptionsError {
+        fail("covane publish: \(error)\n\(PublishOptions.usage)", status: 64)
+    } catch {
+        fail("covane publish: \(message(for: error))", status: 1)
     }
     do {
         print(try Publisher(options: options).publish())

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds or assembles the SwiftPM artifact bundle for one version:
 #
-#   scripts/package-release.sh 0.1.0 build/release
+#   scripts/release/package-release.sh 0.1.0 build/release
 #
 # Writes covane-0.1.0.artifactbundle.zip and its .sha256 into the output folder.
 # When COVANE_MACOS_BINARY, COVANE_LINUX_X64_BINARY, or COVANE_LINUX_ARM64_BINARY are
@@ -16,7 +16,7 @@ if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     echo "package-release.sh: $version is not a version like 0.1.0" >&2
     exit 64
 fi
-root=$(cd "$(dirname "$0")/.." && pwd)
+root=$(cd "$(dirname "$0")/../.." && pwd)
 bundle_name="covane-$version.artifactbundle"
 
 macos_bin="${COVANE_MACOS_BINARY:-}"

@@ -1,4 +1,5 @@
 import CovaneCore
+import Foundation
 import Testing
 
 extension Options {
@@ -135,6 +136,174 @@ extension Options {
             #expect(throws: ReportOptionsError.notPositive(option: "--runs-to-keep", value: count))
             {
                 try PublishOptions(arguments: required + ["--runs-to-keep", count])
+            }
+        }
+
+        @Test func publishBundleReadsMetadataAndResolvesPaths() throws {
+            let json = """
+                {
+                  "title": "Kit",
+                  "pagesRef": "covane-data",
+                  "published": null,
+                  "remote": "upstream",
+                  "testsOutcome": "failure",
+                  "reportOutcome": "skipped",
+                  "junit": [
+                    {"label": "unit", "path": "junit/0"},
+                    {"label": null, "path": "junit/1/smoke.xml"},
+                    {"label": "missing", "path": "junit/2"}
+                  ],
+                  "timing": "timing.json"
+                }
+                """
+            let metadata = try PublishBundleMetadata(json: Data(json.utf8))
+            let parsed = try PublishOptions(arguments: ["--bundle", "build/bundle"])
+            let existing: Set<String> = [
+                "build/bundle/junit/0",
+                "build/bundle/junit/1/smoke.xml",
+                "build/bundle/timing.json",
+            ]
+            let resolved = try parsed.resolved(
+                with: metadata,
+                fileExists: { path in existing.contains { path.hasSuffix($0) } })
+
+            #expect(resolved.siteFolder.hasSuffix("build/bundle/site"))
+            #expect(resolved.pagesRef == (try GitRef("covane-data")))
+            #expect(resolved.outputDestination == nil)
+            #expect(resolved.remote == "upstream")
+            #expect(resolved.title == "Kit")
+            #expect(resolved.testsOutcome == .failure)
+            #expect(resolved.reportOutcome == .skipped)
+            #expect(resolved.junitInputs.count == 2)
+            #expect(resolved.junitInputs[0].label == "unit")
+            #expect(resolved.junitInputs[0].path.hasSuffix("build/bundle/junit/0"))
+            #expect(resolved.junitInputs[1].label == nil)
+            #expect(resolved.junitInputs[1].path.hasSuffix("build/bundle/junit/1/smoke.xml"))
+            #expect(resolved.testTimingPath?.hasSuffix("build/bundle/timing.json") == true)
+        }
+
+        @Test func publishBundleExplicitFlagsOverrideMetadata() throws {
+            let json = """
+                {
+                  "title": "Kit",
+                  "pagesRef": "covane-data",
+                  "published": "build/old-pages",
+                  "remote": "upstream",
+                  "testsOutcome": "failure",
+                  "reportOutcome": "skipped",
+                  "junit": [{"label": "unit", "path": "junit/0"}],
+                  "timing": "timing.json"
+                }
+                """
+            let metadata = try PublishBundleMetadata(json: Data(json.utf8))
+            let parsed = try PublishOptions(arguments: [
+                "--bundle", "build/bundle",
+                "--site", "custom/site",
+                "--output", "s3://covane-bucket/site",
+                "--title", "Override",
+                "--tests-outcome", "success",
+                "--report-outcome", "success",
+                "--junit", "smoke=custom/smoke.xml",
+                "--test-timing", "custom/timing.json",
+            ])
+            let resolved = try parsed.resolved(with: metadata, fileExists: { _ in true })
+
+            #expect(resolved.siteFolder == "custom/site")
+            #expect(resolved.pagesRef == nil)
+            #expect(
+                resolved.outputDestination
+                    == .s3(bucket: "covane-bucket", prefix: "site", endpointURL: nil))
+            #expect(resolved.remote == "origin")
+            #expect(resolved.title == "Override")
+            #expect(resolved.testsOutcome == .success)
+            #expect(resolved.reportOutcome == .success)
+            #expect(resolved.junitInputs == [try JUnitInput("smoke=custom/smoke.xml")])
+            #expect(resolved.testTimingPath == "custom/timing.json")
+        }
+
+        @Test func publishBundleWithoutMetadataDefaultsOutcomesToSkipped() throws {
+            let parsed = try PublishOptions(arguments: [
+                "--bundle", "build/bundle", "--pages-ref", "covane-data",
+            ])
+            let resolved = try parsed.resolved(with: nil, fileExists: { _ in false })
+
+            #expect(resolved.testsOutcome == .skipped)
+            #expect(resolved.reportOutcome == .skipped)
+            #expect(resolved.pagesRef == (try GitRef("covane-data")))
+        }
+
+        @Test func publishBundleValidatesMissingTargetAndRemoteAfterResolvingMetadata() throws {
+            let noTarget = try PublishOptions(arguments: ["--bundle", "build/bundle"])
+            #expect(throws: ReportOptionsError.missingPublishTarget) {
+                try noTarget.resolved(with: nil, fileExists: { _ in false })
+            }
+
+            let remoteOnly = try PublishOptions(arguments: [
+                "--bundle", "build/bundle", "--remote", "upstream",
+            ])
+            let outputOnlyMeta = PublishBundleMetadata(published: "build/pages")
+            #expect(throws: ReportOptionsError.remoteWithoutPagesRef) {
+                try remoteOnly.resolved(with: outputOnlyMeta, fileExists: { _ in false })
+            }
+        }
+
+        @Test func publishBundleRejectsInvalidMetadataJSONAndOutcome() throws {
+            #expect(throws: PublishBundleMetadataError.self) {
+                try PublishBundleMetadata(json: Data("{not json".utf8))
+            }
+
+            let badOutcome = PublishBundleMetadata(
+                pagesRef: "covane-data", testsOutcome: "broken")
+            let parsed = try PublishOptions(arguments: ["--bundle", "build/bundle"])
+            #expect(
+                throws: PublishBundleMetadataError.invalidOutcome(
+                    field: "testsOutcome", value: "broken")
+            ) {
+                try parsed.resolved(with: badOutcome, fileExists: { _ in false })
+            }
+        }
+
+        @Test func publishBundleUsesMetadataPublishedDestinationAndValidatesMetadataTargets()
+            throws
+        {
+            let parsed = try PublishOptions(arguments: ["--bundle", "build/bundle"])
+            let cloudMeta = PublishBundleMetadata(published: "s3://covane-bucket/site")
+            let resolved = try parsed.resolved(with: cloudMeta, fileExists: { _ in false })
+            #expect(resolved.pagesRef == nil)
+            #expect(
+                resolved.outputDestination
+                    == .s3(bucket: "covane-bucket", prefix: "site", endpointURL: nil))
+
+            let badRef = PublishBundleMetadata(pagesRef: "bad..ref")
+            #expect(throws: PublishBundleMetadataError.self) {
+                try parsed.resolved(with: badRef, fileExists: { _ in false })
+            }
+
+            let badPublished = PublishBundleMetadata(published: "ftp://example.com/site")
+            #expect(throws: PublishBundleMetadataError.self) {
+                try parsed.resolved(with: badPublished, fileExists: { _ in false })
+            }
+        }
+
+        @Test(arguments: ["../secret.xml", "/etc/passwd", "junit/../../escape.xml"])
+        func publishBundleRejectsPathsOutsideBundleDirectory(badPath: String) throws {
+            let parsed = try PublishOptions(arguments: ["--bundle", "build/bundle"])
+
+            let badJUnit = PublishBundleMetadata(
+                pagesRef: "covane-data",
+                junit: [PublishBundleMetadata.JUnitEntry(label: "unit", path: badPath)])
+            #expect(
+                throws: PublishBundleMetadataError.pathOutsideBundle(field: "junit", path: badPath)
+            ) {
+                try parsed.resolved(with: badJUnit, fileExists: { _ in true })
+            }
+
+            let badTiming = PublishBundleMetadata(pagesRef: "covane-data", timing: badPath)
+            #expect(
+                throws: PublishBundleMetadataError.pathOutsideBundle(
+                    field: "timing", path: badPath)
+            ) {
+                try parsed.resolved(with: badTiming, fileExists: { _ in true })
             }
         }
 

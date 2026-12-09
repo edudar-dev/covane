@@ -740,4 +740,59 @@ import Testing
         #expect(logged[5].contains("storage blob upload"))
         #expect(logged[5].contains("covane/index.html"))
     }
+
+    @Test func resolvePublishOptionsReadsMetaJSONFromBundleDirectory() throws {
+        let tempRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("covane-bundle-cli-test-\(UUID().uuidString)")
+        let junitDir = tempRoot.appendingPathComponent("junit/0")
+        try FileManager.default.createDirectory(at: junitDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+        try Data("<testsuites/>".utf8)
+            .write(to: junitDir.appendingPathComponent("tests.xml"))
+        try Data("{\"elapsedSeconds\":4.2}".utf8)
+            .write(to: tempRoot.appendingPathComponent("timing.json"))
+        let meta = """
+            {
+              "title": "BundleKit",
+              "pagesRef": "covane-data",
+              "published": null,
+              "remote": "upstream",
+              "testsOutcome": "success",
+              "reportOutcome": "success",
+              "junit": [{"label": "unit", "path": "junit/0"}],
+              "timing": "timing.json"
+            }
+            """
+        try Data(meta.utf8)
+            .write(to: tempRoot.appendingPathComponent(PublishBundleMetadata.fileName))
+
+        let parsed = try PublishOptions(arguments: ["--bundle", tempRoot.path])
+        let resolved = try resolvePublishOptions(parsed, note: { _ in })
+
+        #expect(resolved.title == "BundleKit")
+        #expect(resolved.pagesRef == (try GitRef("covane-data")))
+        #expect(resolved.remote == "upstream")
+        #expect(resolved.testsOutcome == .success)
+        #expect(resolved.reportOutcome == .success)
+        #expect(resolved.junitInputs == [try JUnitInput("unit=\(junitDir.path)")])
+        #expect(resolved.testTimingPath == tempRoot.appendingPathComponent("timing.json").path)
+    }
+
+    @Test func resolvePublishOptionsNotesWhenMetaJSONIsMissing() throws {
+        let tempRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("covane-bundle-missing-meta-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+        var notes: [String] = []
+        let parsed = try PublishOptions(arguments: [
+            "--bundle", tempRoot.path, "--pages-ref", "covane-data",
+        ])
+        let resolved = try resolvePublishOptions(parsed, note: { notes.append($0) })
+
+        #expect(resolved.testsOutcome == .skipped)
+        #expect(resolved.reportOutcome == .skipped)
+        #expect(notes.contains { $0.contains(PublishBundleMetadata.fileName) })
+    }
 }

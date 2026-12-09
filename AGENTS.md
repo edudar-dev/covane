@@ -192,7 +192,7 @@ documentation needs no builds or tests and does not invalidate earlier results.
 - CI lints with the newest image's swift-format. If your local version disagrees with
   CI, CI is right.
 - The x86_64 build matters because releases ship a universal binary.
-- Changes to `scripts/package-release.sh` or the release workflow: also run the script
+- Changes to `scripts/release/package-release.sh` or the release workflow: also run the script
   and check the bundle it writes (`unzip`, `lipo -archs`, run the binary).
 - Tests leave nothing behind: temp folders are removed, nothing is written outside
   them.
