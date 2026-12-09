@@ -129,92 +129,116 @@ covane-0.8.0.artifactbundle/covane-0.8.0-macos/bin/covane
 
 ## Use in CI
 
-On a macOS, Linux, or Windows runner, set GitHub Pages source to **GitHub Actions** and
-store run history on a `covane-data` branch (or another Git ref via `--pages-ref`).
-`setup` installs the release with the same tag as the Action (`@v0.8.0` installs 0.8.0,
-checked against its SHA-256; `version:` overrides it; a branch name like `@main` fails
-and says so), so pin both together:
+### GitHub Actions
+
+Set your repository's GitHub Pages source to **GitHub Actions** and store run history on
+a `covane-data` branch (or another Git ref via `pages-ref`). Add `edudar-dev/covane@v0.9.0`
+to your `test` job (keeping `contents: read`) and call
+`edudar-dev/covane/.github/workflows/publish.yml@v0.9.0` on pushes to `main`:
 
 ```yaml
-name: CI
-on:
-  push:
-    branches: [main]
-  pull_request:
-permissions:
-  contents: read
 jobs:
   test:
     runs-on: macos-15
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
-      - uses: edudar-dev/covane/setup@v0.8.0
       - name: Tests
+        id: tests
         run: |
           mkdir -p build/results
-          swift test --enable-code-coverage --xunit-output build/results/tests.xml
-      - name: Report
-        run: |
-          covane --output build/site --junit unit=build/results --title "Kit" \
-            --pages-ref covane-data --summary "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v7
+          swift test --parallel --enable-code-coverage --xunit-output build/results/tests.xml
+      - name: Coverage report
+        if: ${{ !cancelled() }}
+        uses: edudar-dev/covane@v0.9.0
         with:
-          name: site
-          path: build/site
+          junit: build/results
+          tests-outcome: ${{ steps.tests.outcome }}
+
   publish:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     permissions:
       contents: write
-    concurrency:
-      group: covane-data
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@v7
-      - uses: edudar-dev/covane/setup@v0.8.0
-      - uses: actions/download-artifact@v8
-        with:
-          name: site
-          path: build/site
-      - name: Publish
-        run: |
-          covane publish --site build/site --pages-ref covane-data --output build/pages \
-            --title "Kit" \
-            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: build/pages
-  deploy:
-    needs: publish
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+    uses: edudar-dev/covane/.github/workflows/publish.yml@v0.9.0
 ```
 
-**Classic branch deployment:** if you prefer deploying directly from a `gh-pages` branch
-instead of GitHub Actions Pages, set the repository's Pages source to `gh-pages`, pass
-`--pages-branch gh-pages` (without `--output build/pages`), and omit the
-`upload-pages-artifact` step and `deploy` job.
+`edudar-dev/covane@v0.9.0` installs `covane` matching the Action tag unless it is already
+on `PATH` (use `edudar-dev/covane/setup@v0.9.0` earlier if you run `covane time` or
+`covane record`), writes `$GITHUB_STEP_SUMMARY`, and uploads the `covane-report` bundle.
+`id: tests`, `if: ${{ !cancelled() }}`, and `tests-outcome: ${{ steps.tests.outcome }}`
+publish failing runs with their JUnit results and CI run link; omit `tests-outcome` to
+publish passing runs only. Optional inputs: `export`, `package-path`, `sources`, `junit`,
+`test-timing`, `title` (default repository name), `pages-ref` (default `covane-data`),
+`published`, `remote`, `tests-outcome`, `artifact-name`, `upload-artifact`, and `version`.
 
-`swift test` fails if the results folder is missing, and a package with XCTest tests also
-needs `--parallel` there, or their results aren't written. Only the `publish` job may
-write to the repository, so code under test never runs with that permission. The example
-publishes successful runs only. Covane's own workflow,
-[.github/workflows/ci.yml](.github/workflows/ci.yml), also publishes failed ones: it
-passes `--tests-outcome` and `--report-outcome`, so such a commit gets the built report
-when it succeeded or the unavailable page otherwise. Design: D9 in [docs/DESIGN.md](docs/DESIGN.md).
+`publish.yml` splits `publish` (`contents: write`) and `deploy` (`pages: write`,
+`id-token: write`) internally. It accepts `artifact-name`, `pages-ref`, `remote`, `title`,
+`version`, and `deploy`. `swift test` fails if the results folder is missing, and XCTest
+targets also need `--parallel` or their XML is not written.
+
+### Turnkey SwiftPM workflow
+
+For a standard SwiftPM package, call `edudar-dev/covane/.github/workflows/swift.yml@v0.9.0`
+in a 5-line `.github/workflows/ci.yml`:
+
+```yaml
+on: { push: { branches: [main] }, pull_request: {} }
+jobs:
+  ci:
+    uses: edudar-dev/covane/.github/workflows/swift.yml@v0.9.0
+    permissions: { contents: write, pages: write, id-token: write }
+```
+
+`test` runs with `contents: read`, builds tests, times `swift test` with `covane time`,
+and generates the report; `publish` and `deploy` run only on pushes to the default branch.
+Optional inputs: `runs-on` (default `macos-15`), `swift-version`, `package-path`, `title`,
+`test-args`, `pages-ref` (default `covane-data`), `publish-on-failure` (default `true`),
+and `version`.
+
+### Classic `gh-pages` and cloud storage
+
+GitHub checks caller permissions against every job in a reusable workflow even when
+`deploy: false` skips deployment. To publish to a `gh-pages` branch or cloud object
+storage (`s3://`, `gs://`, `wasbs://`, R2) without `pages: write` or `id-token: write`,
+use `edudar-dev/covane/publish@v0.9.0` (accepts `artifact-name`, `pages-ref`, `output`,
+`remote`, `title`, and `version`):
+
+```yaml
+  publish:
+    needs: test
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    concurrency: { group: covane-data, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: edudar-dev/covane/publish@v0.9.0
+        with:
+          pages-ref: gh-pages
+```
+
+### Raw CLI (advanced and non-GitHub CI)
+
+On non-GitHub runners or custom setups, call `covane` and `covane publish` directly.
+When `--run-url` is omitted, `covane publish` and `covane unavailable` infer it from
+GitHub Actions (`GITHUB_SERVER_URL`, `GITHUB_REPOSITORY`, `GITHUB_RUN_ID`) and GitLab CI
+(`CI_JOB_URL`):
+
+```bash
+covane --output build/site --junit unit=build/results --title "Kit" \
+  --pages-ref covane-data --summary build/summary.md
+covane publish --site build/site --pages-ref covane-data --output build/pages \
+  --title "Kit" --tests-outcome success --report-outcome success \
+  --junit unit=build/results
+```
+
+Covane's own workflow, [.github/workflows/ci.yml](.github/workflows/ci.yml), builds from
+the commit under test and also publishes failed runs. Design: D9 in
+[docs/DESIGN.md](docs/DESIGN.md).
 
 ### App with a nested package and smoke test
 
