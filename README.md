@@ -132,9 +132,9 @@ covane-0.8.0.artifactbundle/covane-0.8.0-macos/bin/covane
 ### GitHub Actions
 
 Set your repository's GitHub Pages source to **GitHub Actions** and store run history on
-a `covane-data` branch (or another Git ref via `pages-ref`). Add `edudar-dev/covane@v0.9.0`
+a `covane-data` branch (or another Git ref via `pages-ref`). Add `edudar-dev/covane@v0.10.0`
 to your `test` job (keeping `contents: read`) and call
-`edudar-dev/covane/.github/workflows/publish.yml@v0.9.0` on pushes to `main`:
+`edudar-dev/covane/.github/workflows/publish.yml@v0.10.0` on pushes to `main`:
 
 ```yaml
 jobs:
@@ -151,7 +151,7 @@ jobs:
           swift test --parallel --enable-code-coverage --xunit-output build/results/tests.xml
       - name: Coverage report
         if: ${{ !cancelled() }}
-        uses: edudar-dev/covane@v0.9.0
+        uses: edudar-dev/covane@v0.10.0
         with:
           junit: build/results
           tests-outcome: ${{ steps.tests.outcome }}
@@ -163,17 +163,19 @@ jobs:
       contents: write
       pages: write
       id-token: write
-    uses: edudar-dev/covane/.github/workflows/publish.yml@v0.9.0
+    uses: edudar-dev/covane/.github/workflows/publish.yml@v0.10.0
 ```
 
-`edudar-dev/covane@v0.9.0` installs `covane` matching the Action tag unless it is already
-on `PATH` (use `edudar-dev/covane/setup@v0.9.0` earlier if you run `covane time` or
+`edudar-dev/covane@v0.10.0` installs `covane` matching the Action tag unless it is already
+on `PATH` (use `edudar-dev/covane/setup@v0.10.0` earlier if you run `covane time` or
 `covane record`), writes `$GITHUB_STEP_SUMMARY`, and uploads the `covane-report` bundle.
 `id: tests`, `if: ${{ !cancelled() }}`, and `tests-outcome: ${{ steps.tests.outcome }}`
-publish failing runs with their JUnit results and CI run link; omit `tests-outcome` to
-publish passing runs only. Optional inputs: `export`, `package-path`, `sources`, `junit`,
-`test-timing`, `title` (default repository name), `pages-ref` (default `covane-data`),
-`published`, `remote`, `tests-outcome`, `artifact-name`, `upload-artifact`, and `version`.
+publish failing runs with their JUnit results and CI run link; to publish passing runs
+only, omit `id: tests`, `if: ${{ !cancelled() }}`, and `tests-outcome` on the report step
+and drop `!cancelled() &&` from the `publish` job's `if:` so it runs only when `test`
+succeeds. Optional inputs: `export`, `package-path`, `sources`, `junit`, `test-timing`,
+`title` (default repository name), `pages-ref` (default `covane-data`), `published`,
+`remote`, `tests-outcome`, `artifact-name`, `upload-artifact`, and `version`.
 
 `publish.yml` splits `publish` (`contents: write`) and `deploy` (`pages: write`,
 `id-token: write`) internally. It accepts `artifact-name`, `pages-ref`, `remote`, `title`,
@@ -182,14 +184,14 @@ targets also need `--parallel` or their XML is not written.
 
 ### Turnkey SwiftPM workflow
 
-For a standard SwiftPM package, call `edudar-dev/covane/.github/workflows/swift.yml@v0.9.0`
+For a standard SwiftPM package, call `edudar-dev/covane/.github/workflows/swift.yml@v0.10.0`
 in a 5-line `.github/workflows/ci.yml`:
 
 ```yaml
 on: { push: { branches: [main] }, pull_request: {} }
 jobs:
   ci:
-    uses: edudar-dev/covane/.github/workflows/swift.yml@v0.9.0
+    uses: edudar-dev/covane/.github/workflows/swift.yml@v0.10.0
     permissions: { contents: write, pages: write, id-token: write }
 ```
 
@@ -204,7 +206,7 @@ and `version`.
 GitHub checks caller permissions against every job in a reusable workflow even when
 `deploy: false` skips deployment. To publish to a `gh-pages` branch or cloud object
 storage (`s3://`, `gs://`, `wasbs://`, R2) without `pages: write` or `id-token: write`,
-use `edudar-dev/covane/publish@v0.9.0` (accepts `artifact-name`, `pages-ref`, `output`,
+use `edudar-dev/covane/publish@v0.10.0` (accepts `artifact-name`, `pages-ref`, `output`,
 `remote`, `title`, and `version`):
 
 ```yaml
@@ -216,7 +218,7 @@ use `edudar-dev/covane/publish@v0.9.0` (accepts `artifact-name`, `pages-ref`, `o
     concurrency: { group: covane-data, cancel-in-progress: false }
     steps:
       - uses: actions/checkout@v7
-      - uses: edudar-dev/covane/publish@v0.9.0
+      - uses: edudar-dev/covane/publish@v0.10.0
         with:
           pages-ref: gh-pages
 ```

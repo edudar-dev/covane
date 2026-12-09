@@ -478,7 +478,7 @@ look below.
   `contents: read`. Internally `publish.yml` splits `publish` (`contents: write`,
   `concurrency: covane-data`) and `deploy` (`pages: write`, `id-token: write`,
   `environment: github-pages`, `concurrency: pages`), resolves the release tag from
-  `job.workflow_ref` (with `version:` fallback and `SHA256SUMS.txt` verification), and
+  `job.workflow_ref` (with `version:` override and `SHA256SUMS.txt` verification), and
   reads `meta.json`. Because GitHub validates caller permissions against every job in a
   reusable workflow even when `deploy: false` skips `deploy`, Classic `gh-pages` and
   cloud storage (`s3://`, `gs://`, `wasbs://`, R2) callers use
