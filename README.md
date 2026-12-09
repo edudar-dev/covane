@@ -5,7 +5,7 @@ Markdown summary for CI job pages. It works for any project whose coverage comes
 llvm-cov: SwiftPM and Xcode projects, clang C and C++, Rust through `cargo llvm-cov`.
 
 Covane's own report is published on every push to `main`:
-[edudar.github.io/covane](https://edudar.github.io/covane/tests/).
+[edudar-dev.github.io/covane](https://edudar-dev.github.io/covane/tests/).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/coverage-dark.png">
