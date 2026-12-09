@@ -131,12 +131,11 @@ jobs:
           COVANE_RESULTS_DIR: ${{ runner.temp }}/covane-results
         run: |
           set -euo pipefail
-          mkdir -p "$COVANE_RESULTS_DIR"
+          rm -rf "$COVANE_RESULTS_DIR" && mkdir -p "$COVANE_RESULTS_DIR"
           swift_args=(test --skip-build --enable-code-coverage --xunit-output "$COVANE_RESULTS_DIR/tests.xml")
           [[ -z "$COVANE_PACKAGE_PATH" ]] || swift_args+=(--package-path "$COVANE_PACKAGE_PATH")
           if [[ -n "$COVANE_TEST_ARGS" ]]; then
-            read -ra extra_args <<< "$COVANE_TEST_ARGS"
-            swift_args+=("${extra_args[@]+"${extra_args[@]}"}")
+            while IFS= read -r -d '' arg; do swift_args+=("$arg"); done < <(python3 -c 'import os, shlex, sys; sys.stdout.buffer.write(b"".join(a.encode() + b"\0" for a in shlex.split(os.environ["COVANE_TEST_ARGS"])))')
           fi
           covane time --output "$COVANE_RESULTS_DIR/timing.json" --group unit -- swift "${swift_args[@]}"
 
@@ -163,16 +162,23 @@ jobs:
           [[ -z "$COVANE_PAGES_REF" ]] || covane_args+=(--pages-ref "$COVANE_PAGES_REF")
           [[ -z "${GITHUB_STEP_SUMMARY:-}" ]] || covane_args+=(--summary "$GITHUB_STEP_SUMMARY")
           junit_json="[]"
-          if [[ -f "$results_dir/tests.xml" ]]; then
+          shopt -s nullglob
+          xml_files=("$results_dir"/*.xml)
+          shopt -u nullglob
+          if [[ ${#xml_files[@]} -gt 0 ]]; then
             mkdir -p "$bundle_dir/junit/0"
-            cp "$results_dir/tests.xml" "$bundle_dir/junit/0/tests.xml"
-            covane_args+=(--junit "unit=$results_dir/tests.xml")
-            junit_json='[{"label":"unit","path":"junit/0/tests.xml"}]'
+            cp "${xml_files[@]}" "$bundle_dir/junit/0/"
+            covane_args+=(--junit "unit=$bundle_dir/junit/0")
+            junit_json='[{"label":"unit","path":"junit/0"}]'
           fi
           timing_rel=""
           if [[ -f "$results_dir/timing.json" ]]; then
-            cp "$results_dir/timing.json" "$bundle_dir/timing.json"
-            covane_args+=(--test-timing "$results_dir/timing.json")
+            if [[ ${#xml_files[@]} -gt 0 ]]; then
+              cp "$results_dir/timing.json" "$bundle_dir/timing.json"
+            else
+              jq 'del(.groups)' "$results_dir/timing.json" > "$bundle_dir/timing.json"
+            fi
+            covane_args+=(--test-timing "$bundle_dir/timing.json")
             timing_rel="timing.json"
           fi
           report_outcome="skipped"
@@ -201,7 +207,7 @@ jobs:
   publish:
     name: Publish report
     needs: test
-    if: ${{ github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (inputs.publish-on-failure && !cancelled() || needs.test.result == 'success') }}
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (inputs.publish-on-failure || needs.test.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
