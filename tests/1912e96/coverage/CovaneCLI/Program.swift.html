@@ -1,0 +1,1528 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CovaneCLI/Program.swift · Coverage · 1912e96 · Deduplicate publish bundle logic into CLI and cla… · Covane</title>
+    <link rel="stylesheet" href="../../report.css">
+  </head>
+  <body class="source-page">
+    <header class="page-header">
+      
+        <div class="site-heading">
+  <h1 class="site-title">Covane</h1>
+  
+    <span class="run">1912e96 · Deduplicate publish bundle logic into CLI and clarify Action/workflow docs (#65)</span>
+  
+</div>
+<nav class="tabs" aria-label="Report">
+  <a href="../../index.html" aria-current="page">Coverage</a><a href="../../tests.html">Tests</a><a href="../../../index.html">History</a>
+</nav>
+      
+      
+        <p class="path">CovaneCLI/Program.swift</p>
+<p class="totals">
+  <span class="percent high">98.1%</span> 156 of 159 lines · 3 missed · 9 partly covered · <span class="percent high">90.0%</span> 81 of 90 regions · 9 missed</p>
+      
+    </header>
+    <main>
+      <table class="source">
+  <tbody>
+    
+      <tr id="L1" class="plain">
+        <td class="number"><a href="#L1">1</a></td>
+        <td class="count"></td>
+        <td class="code"><code>import Foundation</code></td>
+      </tr>
+    
+      <tr id="L2" class="plain">
+        <td class="number"><a href="#L2">2</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L3" class="plain">
+        <td class="number"><a href="#L3">3</a></td>
+        <td class="count"></td>
+        <td class="code"><code>#if canImport(Darwin)</code></td>
+      </tr>
+    
+      <tr id="L4" class="plain">
+        <td class="number"><a href="#L4">4</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    import Darwin</code></td>
+      </tr>
+    
+      <tr id="L5" class="plain">
+        <td class="number"><a href="#L5">5</a></td>
+        <td class="count"></td>
+        <td class="code"><code>#elseif canImport(Glibc)</code></td>
+      </tr>
+    
+      <tr id="L6" class="plain">
+        <td class="number"><a href="#L6">6</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    import Glibc</code></td>
+      </tr>
+    
+      <tr id="L7" class="plain">
+        <td class="number"><a href="#L7">7</a></td>
+        <td class="count"></td>
+        <td class="code"><code>#elseif canImport(Musl)</code></td>
+      </tr>
+    
+      <tr id="L8" class="plain">
+        <td class="number"><a href="#L8">8</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    import Musl</code></td>
+      </tr>
+    
+      <tr id="L9" class="plain">
+        <td class="number"><a href="#L9">9</a></td>
+        <td class="count"></td>
+        <td class="code"><code>#elseif canImport(ucrt)</code></td>
+      </tr>
+    
+      <tr id="L10" class="plain">
+        <td class="number"><a href="#L10">10</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    import ucrt</code></td>
+      </tr>
+    
+      <tr id="L11" class="plain">
+        <td class="number"><a href="#L11">11</a></td>
+        <td class="count"></td>
+        <td class="code"><code>#endif</code></td>
+      </tr>
+    
+      <tr id="L12" class="plain">
+        <td class="number"><a href="#L12">12</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L13" class="covered">
+        <td class="number"><a href="#L13">13</a></td>
+        <td class="count">11</td>
+        <td class="code"><code>func exitProcess(_ status: Int32) -&gt; Never {</code></td>
+      </tr>
+    
+      <tr id="L14" class="covered">
+        <td class="number"><a href="#L14">14</a></td>
+        <td class="count">11</td>
+        <td class="code"><code>    exit(status)</code></td>
+      </tr>
+    
+      <tr id="L15" class="covered">
+        <td class="number"><a href="#L15">15</a></td>
+        <td class="count">11</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L16" class="plain">
+        <td class="number"><a href="#L16">16</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L17" class="plain">
+        <td class="number"><a href="#L17">17</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Resolves `nameOrPath` to an executable URL using `PATH` (and `PATHEXT` on Windows)</code></td>
+      </tr>
+    
+      <tr id="L18" class="plain">
+        <td class="number"><a href="#L18">18</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// when `nameOrPath` is a bare command name.</code></td>
+      </tr>
+    
+      <tr id="L19" class="covered">
+        <td class="number"><a href="#L19">19</a></td>
+        <td class="count">384</td>
+        <td class="code"><code>func resolveExecutable(_ nameOrPath: String) -&gt; URL? {</code></td>
+      </tr>
+    
+      <tr id="L20" class="plain">
+        <td class="number"><a href="#L20">20</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    #if os(Windows)</code></td>
+      </tr>
+    
+      <tr id="L21" class="plain">
+        <td class="number"><a href="#L21">21</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        return resolveWindowsExecutable(nameOrPath)</code></td>
+      </tr>
+    
+      <tr id="L22" class="plain">
+        <td class="number"><a href="#L22">22</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    #else</code></td>
+      </tr>
+    
+      <tr id="L23" class="covered">
+        <td class="number"><a href="#L23">23</a></td>
+        <td class="count">384</td>
+        <td class="code"><code>        return resolvePOSIXExecutable(nameOrPath)</code></td>
+      </tr>
+    
+      <tr id="L24" class="plain">
+        <td class="number"><a href="#L24">24</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    #endif</code></td>
+      </tr>
+    
+      <tr id="L25" class="covered">
+        <td class="number"><a href="#L25">25</a></td>
+        <td class="count">384</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L26" class="plain">
+        <td class="number"><a href="#L26">26</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L27" class="plain">
+        <td class="number"><a href="#L27">27</a></td>
+        <td class="count"></td>
+        <td class="code"><code>func resolvePOSIXExecutable(</code></td>
+      </tr>
+    
+      <tr id="L28" class="plain">
+        <td class="number"><a href="#L28">28</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    _ nameOrPath: String,</code></td>
+      </tr>
+    
+      <tr id="L29" class="plain">
+        <td class="number"><a href="#L29">29</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    pathEnvironment: String? = environmentValue(named: &quot;PATH&quot;)</code></td>
+      </tr>
+    
+      <tr id="L30" class="covered">
+        <td class="number"><a href="#L30">30</a></td>
+        <td class="count">386</td>
+        <td class="code"><code>) -&gt; URL? {</code></td>
+      </tr>
+    
+      <tr id="L31" class="covered">
+        <td class="number"><a href="#L31">31</a></td>
+        <td class="count">386</td>
+        <td class="code"><code>    if nameOrPath.contains(&quot;/&quot;) {</code></td>
+      </tr>
+    
+      <tr id="L32" class="covered">
+        <td class="number"><a href="#L32">32</a></td>
+        <td class="count">16</td>
+        <td class="code"><code>        return URL(fileURLWithPath: nameOrPath)</code></td>
+      </tr>
+    
+      <tr id="L33" class="covered">
+        <td class="number"><a href="#L33">33</a></td>
+        <td class="count">370</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L34" class="covered">
+        <td class="number"><a href="#L34">34</a></td>
+        <td class="count">1846</td>
+        <td class="code"><code>    for folder in pathDirectoryURLs(in: pathEnvironment, separator: &quot;:&quot;) {</code></td>
+      </tr>
+    
+      <tr id="L35" class="covered">
+        <td class="number"><a href="#L35">35</a></td>
+        <td class="count">1846</td>
+        <td class="code"><code>        let candidate = folder.appendingPathComponent(nameOrPath)</code></td>
+      </tr>
+    
+      <tr id="L36" class="covered">
+        <td class="number"><a href="#L36">36</a></td>
+        <td class="count">1846</td>
+        <td class="code"><code>        var isDirectory: ObjCBool = false</code></td>
+      </tr>
+    
+      <tr id="L37" class="covered">
+        <td class="number"><a href="#L37">37</a></td>
+        <td class="count">1846</td>
+        <td class="code"><code>        if FileManager.default.fileExists(atPath: candidate.path, isDirectory: &amp;isDirectory),</code></td>
+      </tr>
+    
+      <tr id="L38" class="covered">
+        <td class="number"><a href="#L38">38</a></td>
+        <td class="count">1846</td>
+        <td class="code"><code>            !isDirectory.boolValue,</code></td>
+      </tr>
+    
+      <tr id="L39" class="covered">
+        <td class="number"><a href="#L39">39</a></td>
+        <td class="count">1846</td>
+        <td class="code"><code>            FileManager.default.isExecutableFile(atPath: candidate.path)</code></td>
+      </tr>
+    
+      <tr id="L40" class="covered">
+        <td class="number"><a href="#L40">40</a></td>
+        <td class="count">1846</td>
+        <td class="code"><code>        {</code></td>
+      </tr>
+    
+      <tr id="L41" class="covered">
+        <td class="number"><a href="#L41">41</a></td>
+        <td class="count">369</td>
+        <td class="code"><code>            return candidate</code></td>
+      </tr>
+    
+      <tr id="L42" class="covered">
+        <td class="number"><a href="#L42">42</a></td>
+        <td class="count">1477</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L43" class="covered">
+        <td class="number"><a href="#L43">43</a></td>
+        <td class="count">1477</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L44" class="covered">
+        <td class="number"><a href="#L44">44</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    return nil</code></td>
+      </tr>
+    
+      <tr id="L45" class="covered">
+        <td class="number"><a href="#L45">45</a></td>
+        <td class="count">386</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L46" class="plain">
+        <td class="number"><a href="#L46">46</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L47" class="plain">
+        <td class="number"><a href="#L47">47</a></td>
+        <td class="count"></td>
+        <td class="code"><code>func resolveWindowsExecutable(</code></td>
+      </tr>
+    
+      <tr id="L48" class="plain">
+        <td class="number"><a href="#L48">48</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    _ nameOrPath: String,</code></td>
+      </tr>
+    
+      <tr id="L49" class="plain">
+        <td class="number"><a href="#L49">49</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    pathEnvironment: String? = environmentValue(named: &quot;PATH&quot;),</code></td>
+      </tr>
+    
+      <tr id="L50" class="plain">
+        <td class="number"><a href="#L50">50</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    pathExtensions: String? = environmentValue(named: &quot;PATHEXT&quot;)</code></td>
+      </tr>
+    
+      <tr id="L51" class="covered">
+        <td class="number"><a href="#L51">51</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>) -&gt; URL? {</code></td>
+      </tr>
+    
+      <tr id="L52" class="covered">
+        <td class="number"><a href="#L52">52</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    if nameOrPath.contains(&quot;/&quot;) || nameOrPath.contains(&quot;\\&quot;) {</code></td>
+      </tr>
+    
+      <tr id="L53" class="covered">
+        <td class="number"><a href="#L53">53</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        return URL(fileURLWithPath: nameOrPath)</code></td>
+      </tr>
+    
+      <tr id="L54" class="covered">
+        <td class="number"><a href="#L54">54</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L55" class="partly">
+        <td class="number"><a href="#L55">55</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    let rawExtensions = (pathExtensions ?? <span class="unrun">&quot;.EXE;.CMD;.BAT;.COM&quot;</span>)</code></td>
+      </tr>
+    
+      <tr id="L56" class="covered">
+        <td class="number"><a href="#L56">56</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        .split(separator: &quot;;&quot;)</code></td>
+      </tr>
+    
+      <tr id="L57" class="covered">
+        <td class="number"><a href="#L57">57</a></td>
+        <td class="count">6</td>
+        <td class="code"><code>        .map { String($0).lowercased() }</code></td>
+      </tr>
+    
+      <tr id="L58" class="covered">
+        <td class="number"><a href="#L58">58</a></td>
+        <td class="count">6</td>
+        <td class="code"><code>        .filter { !$0.isEmpty }</code></td>
+      </tr>
+    
+      <tr id="L59" class="covered">
+        <td class="number"><a href="#L59">59</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    let existingExtension = URL(fileURLWithPath: nameOrPath).pathExtension.lowercased()</code></td>
+      </tr>
+    
+      <tr id="L60" class="covered">
+        <td class="number"><a href="#L60">60</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    let hasKnownExtension =</code></td>
+      </tr>
+    
+      <tr id="L61" class="covered">
+        <td class="number"><a href="#L61">61</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        !existingExtension.isEmpty &amp;&amp; rawExtensions.contains(&quot;.\(existingExtension)&quot;)</code></td>
+      </tr>
+    
+      <tr id="L62" class="covered">
+        <td class="number"><a href="#L62">62</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    let extensions = hasKnownExtension ? [&quot;&quot;] : rawExtensions + [&quot;&quot;]</code></td>
+      </tr>
+    
+      <tr id="L63" class="covered">
+        <td class="number"><a href="#L63">63</a></td>
+        <td class="count">3</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L64" class="covered">
+        <td class="number"><a href="#L64">64</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    for folder in pathDirectoryURLs(in: pathEnvironment, separator: &quot;;&quot;) {</code></td>
+      </tr>
+    
+      <tr id="L65" class="covered">
+        <td class="number"><a href="#L65">65</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>        for ext in extensions {</code></td>
+      </tr>
+    
+      <tr id="L66" class="covered">
+        <td class="number"><a href="#L66">66</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>            let candidate = folder.appendingPathComponent(nameOrPath + ext)</code></td>
+      </tr>
+    
+      <tr id="L67" class="covered">
+        <td class="number"><a href="#L67">67</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>            var isDirectory: ObjCBool = false</code></td>
+      </tr>
+    
+      <tr id="L68" class="covered">
+        <td class="number"><a href="#L68">68</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>            if FileManager.default.fileExists(atPath: candidate.path, isDirectory: &amp;isDirectory),</code></td>
+      </tr>
+    
+      <tr id="L69" class="covered">
+        <td class="number"><a href="#L69">69</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>                !isDirectory.boolValue</code></td>
+      </tr>
+    
+      <tr id="L70" class="covered">
+        <td class="number"><a href="#L70">70</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>            {</code></td>
+      </tr>
+    
+      <tr id="L71" class="covered">
+        <td class="number"><a href="#L71">71</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>                return candidate</code></td>
+      </tr>
+    
+      <tr id="L72" class="covered">
+        <td class="number"><a href="#L72">72</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L73" class="partly">
+        <td class="number"><a href="#L73">73</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        }<span class="unrun"></span></code></td>
+      </tr>
+    
+      <tr id="L74" class="missed">
+        <td class="number"><a href="#L74">74</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L75" class="missed">
+        <td class="number"><a href="#L75">75</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    return nil</code></td>
+      </tr>
+    
+      <tr id="L76" class="covered">
+        <td class="number"><a href="#L76">76</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L77" class="plain">
+        <td class="number"><a href="#L77">77</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L78" class="covered">
+        <td class="number"><a href="#L78">78</a></td>
+        <td class="count">373</td>
+        <td class="code"><code>private func pathDirectoryURLs(in pathEnvironment: String?, separator: Character) -&gt; [URL] {</code></td>
+      </tr>
+    
+      <tr id="L79" class="partly">
+        <td class="number"><a href="#L79">79</a></td>
+        <td class="count">373</td>
+        <td class="code"><code>    guard let pathEnvironment, !pathEnvironment.isEmpty else <span class="unrun">{ return [] }</span></code></td>
+      </tr>
+    
+      <tr id="L80" class="covered">
+        <td class="number"><a href="#L80">80</a></td>
+        <td class="count">7746</td>
+        <td class="code"><code>    return pathEnvironment.split(separator: separator).compactMap { rawDirectory in</code></td>
+      </tr>
+    
+      <tr id="L81" class="covered">
+        <td class="number"><a href="#L81">81</a></td>
+        <td class="count">7746</td>
+        <td class="code"><code>        let directory = String(rawDirectory)</code></td>
+      </tr>
+    
+      <tr id="L82" class="covered">
+        <td class="number"><a href="#L82">82</a></td>
+        <td class="count">7746</td>
+        <td class="code"><code>            .trimmingCharacters(in: CharacterSet(charactersIn: &quot;\&quot;&quot;))</code></td>
+      </tr>
+    
+      <tr id="L83" class="partly">
+        <td class="number"><a href="#L83">83</a></td>
+        <td class="count">7746</td>
+        <td class="code"><code>        return directory.isEmpty ? <span class="unrun">nil</span> : URL(fileURLWithPath: directory)</code></td>
+      </tr>
+    
+      <tr id="L84" class="covered">
+        <td class="number"><a href="#L84">84</a></td>
+        <td class="count">7746</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L85" class="covered">
+        <td class="number"><a href="#L85">85</a></td>
+        <td class="count">373</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L86" class="plain">
+        <td class="number"><a href="#L86">86</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L87" class="covered">
+        <td class="number"><a href="#L87">87</a></td>
+        <td class="count">386</td>
+        <td class="code"><code>private func environmentValue(named name: String) -&gt; String? {</code></td>
+      </tr>
+    
+      <tr id="L88" class="covered">
+        <td class="number"><a href="#L88">88</a></td>
+        <td class="count">386</td>
+        <td class="code"><code>    let environment = ProcessInfo.processInfo.environment</code></td>
+      </tr>
+    
+      <tr id="L89" class="covered">
+        <td class="number"><a href="#L89">89</a></td>
+        <td class="count">386</td>
+        <td class="code"><code>    if let exact = environment[name] { return exact }</code></td>
+      </tr>
+    
+      <tr id="L90" class="covered">
+        <td class="number"><a href="#L90">90</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    let target = name.lowercased()</code></td>
+      </tr>
+    
+      <tr id="L91" class="covered">
+        <td class="number"><a href="#L91">91</a></td>
+        <td class="count">117</td>
+        <td class="code"><code>    return environment.first { $0.key.lowercased() == target }?.value</code></td>
+      </tr>
+    
+      <tr id="L92" class="covered">
+        <td class="number"><a href="#L92">92</a></td>
+        <td class="count">386</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L93" class="plain">
+        <td class="number"><a href="#L93">93</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L94" class="plain">
+        <td class="number"><a href="#L94">94</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Returns `true` when `url` is a Windows batch wrapper (`.cmd` or `.bat`, case-insensitive).</code></td>
+      </tr>
+    
+      <tr id="L95" class="covered">
+        <td class="number"><a href="#L95">95</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>func isWindowsBatchFile(_ url: URL) -&gt; Bool {</code></td>
+      </tr>
+    
+      <tr id="L96" class="covered">
+        <td class="number"><a href="#L96">96</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>    let ext = url.pathExtension.lowercased()</code></td>
+      </tr>
+    
+      <tr id="L97" class="covered">
+        <td class="number"><a href="#L97">97</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>    return ext == &quot;cmd&quot; || ext == &quot;bat&quot;</code></td>
+      </tr>
+    
+      <tr id="L98" class="covered">
+        <td class="number"><a href="#L98">98</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L99" class="plain">
+        <td class="number"><a href="#L99">99</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L100" class="plain">
+        <td class="number"><a href="#L100">100</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// A resolved `Process` launch configuration, including any environment overrides needed</code></td>
+      </tr>
+    
+      <tr id="L101" class="plain">
+        <td class="number"><a href="#L101">101</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// to pass arguments safely through `cmd.exe` on Windows.</code></td>
+      </tr>
+    
+      <tr id="L102" class="plain">
+        <td class="number"><a href="#L102">102</a></td>
+        <td class="count"></td>
+        <td class="code"><code>struct ProcessInvocation: Equatable {</code></td>
+      </tr>
+    
+      <tr id="L103" class="plain">
+        <td class="number"><a href="#L103">103</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    let executableURL: URL</code></td>
+      </tr>
+    
+      <tr id="L104" class="plain">
+        <td class="number"><a href="#L104">104</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    let arguments: [String]</code></td>
+      </tr>
+    
+      <tr id="L105" class="plain">
+        <td class="number"><a href="#L105">105</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    let extraEnvironment: [String: String]</code></td>
+      </tr>
+    
+      <tr id="L106" class="plain">
+        <td class="number"><a href="#L106">106</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L107" class="plain">
+        <td class="number"><a href="#L107">107</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L108" class="plain">
+        <td class="number"><a href="#L108">108</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Quotes an argument for a single `cmd.exe` command line using standard Windows</code></td>
+      </tr>
+    
+      <tr id="L109" class="plain">
+        <td class="number"><a href="#L109">109</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// double-quoting when it is empty or contains whitespace, quotes, or `cmd.exe`</code></td>
+      </tr>
+    
+      <tr id="L110" class="plain">
+        <td class="number"><a href="#L110">110</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// metacharacters.</code></td>
+      </tr>
+    
+      <tr id="L111" class="plain">
+        <td class="number"><a href="#L111">111</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// - Throws: `CommandError` if `argument` contains `\r`, `\n`, or `\0`.</code></td>
+      </tr>
+    
+      <tr id="L112" class="covered">
+        <td class="number"><a href="#L112">112</a></td>
+        <td class="count">18</td>
+        <td class="code"><code>func quoteCmdArgument(_ argument: String) throws -&gt; String {</code></td>
+      </tr>
+    
+      <tr id="L113" class="covered">
+        <td class="number"><a href="#L113">113</a></td>
+        <td class="count">284</td>
+        <td class="code"><code>    if argument.contains(where: { $0 == &quot;\r&quot; || $0 == &quot;\n&quot; || $0 == &quot;\0&quot; }) {</code></td>
+      </tr>
+    
+      <tr id="L114" class="covered">
+        <td class="number"><a href="#L114">114</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        throw CommandError(message: &quot;Command argument cannot contain newline or NUL characters.&quot;)</code></td>
+      </tr>
+    
+      <tr id="L115" class="covered">
+        <td class="number"><a href="#L115">115</a></td>
+        <td class="count">15</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L116" class="covered">
+        <td class="number"><a href="#L116">116</a></td>
+        <td class="count">15</td>
+        <td class="code"><code>    guard !argument.isEmpty else { return &quot;\&quot;\&quot;&quot; }</code></td>
+      </tr>
+    
+      <tr id="L117" class="covered">
+        <td class="number"><a href="#L117">117</a></td>
+        <td class="count">14</td>
+        <td class="code"><code>    let cmdMetacharacters: Set&lt;Character&gt; = [</code></td>
+      </tr>
+    
+      <tr id="L118" class="covered">
+        <td class="number"><a href="#L118">118</a></td>
+        <td class="count">14</td>
+        <td class="code"><code>        &quot; &quot;, &quot;\t&quot;, &quot;\&quot;&quot;, &quot;&amp;&quot;, &quot;|&quot;, &quot;&lt;&quot;, &quot;&gt;&quot;, &quot;^&quot;, &quot;(&quot;, &quot;)&quot;, &quot;%&quot;, &quot;!&quot;, &quot;;&quot;, &quot;,&quot;, &quot;=&quot;,</code></td>
+      </tr>
+    
+      <tr id="L119" class="covered">
+        <td class="number"><a href="#L119">119</a></td>
+        <td class="count">14</td>
+        <td class="code"><code>    ]</code></td>
+      </tr>
+    
+      <tr id="L120" class="covered">
+        <td class="number"><a href="#L120">120</a></td>
+        <td class="count">136</td>
+        <td class="code"><code>    guard argument.contains(where: { cmdMetacharacters.contains($0) }) else {</code></td>
+      </tr>
+    
+      <tr id="L121" class="covered">
+        <td class="number"><a href="#L121">121</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        return argument</code></td>
+      </tr>
+    
+      <tr id="L122" class="covered">
+        <td class="number"><a href="#L122">122</a></td>
+        <td class="count">11</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L123" class="covered">
+        <td class="number"><a href="#L123">123</a></td>
+        <td class="count">11</td>
+        <td class="code"><code>    var quoted = &quot;\&quot;&quot;</code></td>
+      </tr>
+    
+      <tr id="L124" class="covered">
+        <td class="number"><a href="#L124">124</a></td>
+        <td class="count">11</td>
+        <td class="code"><code>    var pendingBackslashes = 0</code></td>
+      </tr>
+    
+      <tr id="L125" class="covered">
+        <td class="number"><a href="#L125">125</a></td>
+        <td class="count">262</td>
+        <td class="code"><code>    for character in argument {</code></td>
+      </tr>
+    
+      <tr id="L126" class="covered">
+        <td class="number"><a href="#L126">126</a></td>
+        <td class="count">262</td>
+        <td class="code"><code>        if character == &quot;\\&quot; {</code></td>
+      </tr>
+    
+      <tr id="L127" class="covered">
+        <td class="number"><a href="#L127">127</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            pendingBackslashes += 1</code></td>
+      </tr>
+    
+      <tr id="L128" class="covered">
+        <td class="number"><a href="#L128">128</a></td>
+        <td class="count">253</td>
+        <td class="code"><code>        } else if character == &quot;\&quot;&quot; {</code></td>
+      </tr>
+    
+      <tr id="L129" class="covered">
+        <td class="number"><a href="#L129">129</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>            quoted.append(String(repeating: &quot;\\&quot;, count: pendingBackslashes * 2 + 1))</code></td>
+      </tr>
+    
+      <tr id="L130" class="covered">
+        <td class="number"><a href="#L130">130</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>            quoted.append(&quot;\&quot;&quot;)</code></td>
+      </tr>
+    
+      <tr id="L131" class="covered">
+        <td class="number"><a href="#L131">131</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>            pendingBackslashes = 0</code></td>
+      </tr>
+    
+      <tr id="L132" class="covered">
+        <td class="number"><a href="#L132">132</a></td>
+        <td class="count">251</td>
+        <td class="code"><code>        } else {</code></td>
+      </tr>
+    
+      <tr id="L133" class="covered">
+        <td class="number"><a href="#L133">133</a></td>
+        <td class="count">251</td>
+        <td class="code"><code>            if pendingBackslashes &gt; 0 {</code></td>
+      </tr>
+    
+      <tr id="L134" class="covered">
+        <td class="number"><a href="#L134">134</a></td>
+        <td class="count">8</td>
+        <td class="code"><code>                quoted.append(String(repeating: &quot;\\&quot;, count: pendingBackslashes))</code></td>
+      </tr>
+    
+      <tr id="L135" class="covered">
+        <td class="number"><a href="#L135">135</a></td>
+        <td class="count">8</td>
+        <td class="code"><code>                pendingBackslashes = 0</code></td>
+      </tr>
+    
+      <tr id="L136" class="covered">
+        <td class="number"><a href="#L136">136</a></td>
+        <td class="count">8</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L137" class="covered">
+        <td class="number"><a href="#L137">137</a></td>
+        <td class="count">251</td>
+        <td class="code"><code>            quoted.append(character)</code></td>
+      </tr>
+    
+      <tr id="L138" class="covered">
+        <td class="number"><a href="#L138">138</a></td>
+        <td class="count">251</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L139" class="covered">
+        <td class="number"><a href="#L139">139</a></td>
+        <td class="count">262</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L140" class="covered">
+        <td class="number"><a href="#L140">140</a></td>
+        <td class="count">11</td>
+        <td class="code"><code>    if pendingBackslashes &gt; 0 {</code></td>
+      </tr>
+    
+      <tr id="L141" class="covered">
+        <td class="number"><a href="#L141">141</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        quoted.append(String(repeating: &quot;\\&quot;, count: pendingBackslashes * 2))</code></td>
+      </tr>
+    
+      <tr id="L142" class="covered">
+        <td class="number"><a href="#L142">142</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L143" class="covered">
+        <td class="number"><a href="#L143">143</a></td>
+        <td class="count">11</td>
+        <td class="code"><code>    quoted.append(&quot;\&quot;&quot;)</code></td>
+      </tr>
+    
+      <tr id="L144" class="covered">
+        <td class="number"><a href="#L144">144</a></td>
+        <td class="count">11</td>
+        <td class="code"><code>    return quoted</code></td>
+      </tr>
+    
+      <tr id="L145" class="covered">
+        <td class="number"><a href="#L145">145</a></td>
+        <td class="count">18</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L146" class="plain">
+        <td class="number"><a href="#L146">146</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L147" class="plain">
+        <td class="number"><a href="#L147">147</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Builds the `ProcessInvocation` for `Process`, wrapping `.cmd`/`.bat` executables in</code></td>
+      </tr>
+    
+      <tr id="L148" class="plain">
+        <td class="number"><a href="#L148">148</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// `cmd.exe /d /c %_COVANE_CMD%` so `cmd.exe` expands and parses the quoted command line</code></td>
+      </tr>
+    
+      <tr id="L149" class="plain">
+        <td class="number"><a href="#L149">149</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// once without `call` double-parsing.</code></td>
+      </tr>
+    
+      <tr id="L150" class="plain">
+        <td class="number"><a href="#L150">150</a></td>
+        <td class="count"></td>
+        <td class="code"><code>func processInvocation(</code></td>
+      </tr>
+    
+      <tr id="L151" class="plain">
+        <td class="number"><a href="#L151">151</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    for resolvedExecutable: URL,</code></td>
+      </tr>
+    
+      <tr id="L152" class="plain">
+        <td class="number"><a href="#L152">152</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    arguments: [String],</code></td>
+      </tr>
+    
+      <tr id="L153" class="plain">
+        <td class="number"><a href="#L153">153</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    comspec: String? = environmentValue(named: &quot;COMSPEC&quot;),</code></td>
+      </tr>
+    
+      <tr id="L154" class="plain">
+        <td class="number"><a href="#L154">154</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    cmdExecutable: URL? = nil</code></td>
+      </tr>
+    
+      <tr id="L155" class="covered">
+        <td class="number"><a href="#L155">155</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>) throws -&gt; ProcessInvocation {</code></td>
+      </tr>
+    
+      <tr id="L156" class="covered">
+        <td class="number"><a href="#L156">156</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>    guard isWindowsBatchFile(resolvedExecutable) else {</code></td>
+      </tr>
+    
+      <tr id="L157" class="covered">
+        <td class="number"><a href="#L157">157</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        return ProcessInvocation(</code></td>
+      </tr>
+    
+      <tr id="L158" class="covered">
+        <td class="number"><a href="#L158">158</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>            executableURL: resolvedExecutable,</code></td>
+      </tr>
+    
+      <tr id="L159" class="covered">
+        <td class="number"><a href="#L159">159</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>            arguments: arguments,</code></td>
+      </tr>
+    
+      <tr id="L160" class="covered">
+        <td class="number"><a href="#L160">160</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>            extraEnvironment: [:]</code></td>
+      </tr>
+    
+      <tr id="L161" class="covered">
+        <td class="number"><a href="#L161">161</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        )</code></td>
+      </tr>
+    
+      <tr id="L162" class="covered">
+        <td class="number"><a href="#L162">162</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L163" class="covered">
+        <td class="number"><a href="#L163">163</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    let shellURL =</code></td>
+      </tr>
+    
+      <tr id="L164" class="covered">
+        <td class="number"><a href="#L164">164</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        cmdExecutable</code></td>
+      </tr>
+    
+      <tr id="L165" class="partly">
+        <td class="number"><a href="#L165">165</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        ?? comspec.flatMap { $0.isEmpty ? <span class="unrun">nil</span> : URL(fileURLWithPath: $0) }</code></td>
+      </tr>
+    
+      <tr id="L166" class="partly">
+        <td class="number"><a href="#L166">166</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        ?? <span class="unrun">URL(fileURLWithPath: #&quot;C:\Windows\System32\cmd.exe&quot;#)</span></code></td>
+      </tr>
+    
+      <tr id="L167" class="covered">
+        <td class="number"><a href="#L167">167</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    let quotedCommand = try ([resolvedExecutable.path] + arguments)</code></td>
+      </tr>
+    
+      <tr id="L168" class="covered">
+        <td class="number"><a href="#L168">168</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        .map(quoteCmdArgument)</code></td>
+      </tr>
+    
+      <tr id="L169" class="covered">
+        <td class="number"><a href="#L169">169</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        .joined(separator: &quot; &quot;)</code></td>
+      </tr>
+    
+      <tr id="L170" class="covered">
+        <td class="number"><a href="#L170">170</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    return ProcessInvocation(</code></td>
+      </tr>
+    
+      <tr id="L171" class="covered">
+        <td class="number"><a href="#L171">171</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        executableURL: shellURL,</code></td>
+      </tr>
+    
+      <tr id="L172" class="covered">
+        <td class="number"><a href="#L172">172</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        arguments: [&quot;/d&quot;, &quot;/c&quot;, &quot;%_COVANE_CMD%&quot;],</code></td>
+      </tr>
+    
+      <tr id="L173" class="covered">
+        <td class="number"><a href="#L173">173</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        extraEnvironment: [&quot;_COVANE_CMD&quot;: quotedCommand]</code></td>
+      </tr>
+    
+      <tr id="L174" class="covered">
+        <td class="number"><a href="#L174">174</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    )</code></td>
+      </tr>
+    
+      <tr id="L175" class="covered">
+        <td class="number"><a href="#L175">175</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L176" class="plain">
+        <td class="number"><a href="#L176">176</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L177" class="plain">
+        <td class="number"><a href="#L177">177</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Configures `process` with the executable and arguments of `command`, preserving any</code></td>
+      </tr>
+    
+      <tr id="L178" class="plain">
+        <td class="number"><a href="#L178">178</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// existing `process.environment`.</code></td>
+      </tr>
+    
+      <tr id="L179" class="covered">
+        <td class="number"><a href="#L179">179</a></td>
+        <td class="count">383</td>
+        <td class="code"><code>func configureProcess(_ process: Process, command: [String]) throws {</code></td>
+      </tr>
+    
+      <tr id="L180" class="covered">
+        <td class="number"><a href="#L180">180</a></td>
+        <td class="count">383</td>
+        <td class="code"><code>    let executable = command[0]</code></td>
+      </tr>
+    
+      <tr id="L181" class="partly">
+        <td class="number"><a href="#L181">181</a></td>
+        <td class="count">383</td>
+        <td class="code"><code>    let resolved = resolveExecutable(executable) ?? <span class="unrun">URL(fileURLWithPath: executable)</span></code></td>
+      </tr>
+    
+      <tr id="L182" class="plain">
+        <td class="number"><a href="#L182">182</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    #if os(Windows)</code></td>
+      </tr>
+    
+      <tr id="L183" class="plain">
+        <td class="number"><a href="#L183">183</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        let invocation = try processInvocation(</code></td>
+      </tr>
+    
+      <tr id="L184" class="plain">
+        <td class="number"><a href="#L184">184</a></td>
+        <td class="count"></td>
+        <td class="code"><code>            for: resolved, arguments: Array(command.dropFirst()))</code></td>
+      </tr>
+    
+      <tr id="L185" class="plain">
+        <td class="number"><a href="#L185">185</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        process.executableURL = invocation.executableURL</code></td>
+      </tr>
+    
+      <tr id="L186" class="plain">
+        <td class="number"><a href="#L186">186</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        process.arguments = invocation.arguments</code></td>
+      </tr>
+    
+      <tr id="L187" class="plain">
+        <td class="number"><a href="#L187">187</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        if !invocation.extraEnvironment.isEmpty {</code></td>
+      </tr>
+    
+      <tr id="L188" class="plain">
+        <td class="number"><a href="#L188">188</a></td>
+        <td class="count"></td>
+        <td class="code"><code>            var environment = process.environment ?? ProcessInfo.processInfo.environment</code></td>
+      </tr>
+    
+      <tr id="L189" class="plain">
+        <td class="number"><a href="#L189">189</a></td>
+        <td class="count"></td>
+        <td class="code"><code>            for (key, value) in invocation.extraEnvironment {</code></td>
+      </tr>
+    
+      <tr id="L190" class="plain">
+        <td class="number"><a href="#L190">190</a></td>
+        <td class="count"></td>
+        <td class="code"><code>                environment[key] = value</code></td>
+      </tr>
+    
+      <tr id="L191" class="plain">
+        <td class="number"><a href="#L191">191</a></td>
+        <td class="count"></td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L192" class="plain">
+        <td class="number"><a href="#L192">192</a></td>
+        <td class="count"></td>
+        <td class="code"><code>            process.environment = environment</code></td>
+      </tr>
+    
+      <tr id="L193" class="plain">
+        <td class="number"><a href="#L193">193</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L194" class="plain">
+        <td class="number"><a href="#L194">194</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    #else</code></td>
+      </tr>
+    
+      <tr id="L195" class="covered">
+        <td class="number"><a href="#L195">195</a></td>
+        <td class="count">383</td>
+        <td class="code"><code>        process.executableURL = resolved</code></td>
+      </tr>
+    
+      <tr id="L196" class="covered">
+        <td class="number"><a href="#L196">196</a></td>
+        <td class="count">383</td>
+        <td class="code"><code>        process.arguments = Array(command.dropFirst())</code></td>
+      </tr>
+    
+      <tr id="L197" class="plain">
+        <td class="number"><a href="#L197">197</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    #endif</code></td>
+      </tr>
+    
+      <tr id="L198" class="covered">
+        <td class="number"><a href="#L198">198</a></td>
+        <td class="count">383</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L199" class="plain">
+        <td class="number"><a href="#L199">199</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L200" class="plain">
+        <td class="number"><a href="#L200">200</a></td>
+        <td class="count"></td>
+        <td class="code"><code>struct ProgramError: Error, CustomStringConvertible {</code></td>
+      </tr>
+    
+      <tr id="L201" class="plain">
+        <td class="number"><a href="#L201">201</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    let program: String</code></td>
+      </tr>
+    
+      <tr id="L202" class="plain">
+        <td class="number"><a href="#L202">202</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    let message: String</code></td>
+      </tr>
+    
+      <tr id="L203" class="covered">
+        <td class="number"><a href="#L203">203</a></td>
+        <td class="count">17</td>
+        <td class="code"><code>    var description: String { &quot;\(program) failed: \(message)&quot; }</code></td>
+      </tr>
+    
+      <tr id="L204" class="plain">
+        <td class="number"><a href="#L204">204</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L205" class="plain">
+        <td class="number"><a href="#L205">205</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L206" class="plain">
+        <td class="number"><a href="#L206">206</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Runs a program found on `PATH` in the current folder and returns what it wrote.</code></td>
+      </tr>
+    
+      <tr id="L207" class="plain">
+        <td class="number"><a href="#L207">207</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// - Throws: `ProgramError`, calling it `name`, with its own message if it fails.</code></td>
+      </tr>
+    
+      <tr id="L208" class="covered">
+        <td class="number"><a href="#L208">208</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>func runProgram(_ arguments: [String], name: String) throws -&gt; (output: Data, errors: Data) {</code></td>
+      </tr>
+    
+      <tr id="L209" class="covered">
+        <td class="number"><a href="#L209">209</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>    // Standard error goes to a file: with two pipes read one after the other, a program</code></td>
+      </tr>
+    
+      <tr id="L210" class="covered">
+        <td class="number"><a href="#L210">210</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>    // that fills the unread one never exits.</code></td>
+      </tr>
+    
+      <tr id="L211" class="covered">
+        <td class="number"><a href="#L211">211</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>    let errorFile = FileManager.default.temporaryDirectory</code></td>
+      </tr>
+    
+      <tr id="L212" class="covered">
+        <td class="number"><a href="#L212">212</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>        .appendingPathComponent(&quot;covane-\(UUID().uuidString).stderr&quot;)</code></td>
+      </tr>
+    
+      <tr id="L213" class="covered">
+        <td class="number"><a href="#L213">213</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>    try Data().write(to: errorFile)</code></td>
+      </tr>
+    
+      <tr id="L214" class="covered">
+        <td class="number"><a href="#L214">214</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>    defer { try? FileManager.default.removeItem(at: errorFile) }</code></td>
+      </tr>
+    
+      <tr id="L215" class="covered">
+        <td class="number"><a href="#L215">215</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>    let errors = try FileHandle(forWritingTo: errorFile)</code></td>
+      </tr>
+    
+      <tr id="L216" class="covered">
+        <td class="number"><a href="#L216">216</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>    let output = Pipe()</code></td>
+      </tr>
+    
+      <tr id="L217" class="covered">
+        <td class="number"><a href="#L217">217</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>    let process = Process()</code></td>
+      </tr>
+    
+      <tr id="L218" class="covered">
+        <td class="number"><a href="#L218">218</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>    do {</code></td>
+      </tr>
+    
+      <tr id="L219" class="covered">
+        <td class="number"><a href="#L219">219</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>        try configureProcess(process, command: arguments)</code></td>
+      </tr>
+    
+      <tr id="L220" class="covered">
+        <td class="number"><a href="#L220">220</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>        process.standardOutput = output</code></td>
+      </tr>
+    
+      <tr id="L221" class="covered">
+        <td class="number"><a href="#L221">221</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>        process.standardError = errors</code></td>
+      </tr>
+    
+      <tr id="L222" class="covered">
+        <td class="number"><a href="#L222">222</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>        try process.run()</code></td>
+      </tr>
+    
+      <tr id="L223" class="partly">
+        <td class="number"><a href="#L223">223</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>    } catch <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L224" class="missed">
+        <td class="number"><a href="#L224">224</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        throw ProgramError(program: name, message: error.localizedDescription)</code></td>
+      </tr>
+    
+      <tr id="L225" class="partly">
+        <td class="number"><a href="#L225">225</a></td>
+        <td class="count">20</td>
+        <td class="code"><code><span class="unrun">    }</span></code></td>
+      </tr>
+    
+      <tr id="L226" class="covered">
+        <td class="number"><a href="#L226">226</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>    let standardOutput = output.fileHandleForReading.readDataToEndOfFile()</code></td>
+      </tr>
+    
+      <tr id="L227" class="covered">
+        <td class="number"><a href="#L227">227</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>    process.waitUntilExit()</code></td>
+      </tr>
+    
+      <tr id="L228" class="covered">
+        <td class="number"><a href="#L228">228</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>    try errors.close()</code></td>
+      </tr>
+    
+      <tr id="L229" class="covered">
+        <td class="number"><a href="#L229">229</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>    let standardError = try Data(contentsOf: errorFile)</code></td>
+      </tr>
+    
+      <tr id="L230" class="covered">
+        <td class="number"><a href="#L230">230</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>    guard process.terminationStatus == 0 else {</code></td>
+      </tr>
+    
+      <tr id="L231" class="covered">
+        <td class="number"><a href="#L231">231</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        let text = String(decoding: standardError, as: UTF8.self)</code></td>
+      </tr>
+    
+      <tr id="L232" class="covered">
+        <td class="number"><a href="#L232">232</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            .trimmingCharacters(in: .whitespacesAndNewlines)</code></td>
+      </tr>
+    
+      <tr id="L233" class="covered">
+        <td class="number"><a href="#L233">233</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        throw ProgramError(</code></td>
+      </tr>
+    
+      <tr id="L234" class="covered">
+        <td class="number"><a href="#L234">234</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            program: name,</code></td>
+      </tr>
+    
+      <tr id="L235" class="covered">
+        <td class="number"><a href="#L235">235</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            message: text.isEmpty ? &quot;it exited with status \(process.terminationStatus).&quot; : text)</code></td>
+      </tr>
+    
+      <tr id="L236" class="covered">
+        <td class="number"><a href="#L236">236</a></td>
+        <td class="count">17</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L237" class="covered">
+        <td class="number"><a href="#L237">237</a></td>
+        <td class="count">17</td>
+        <td class="code"><code>    return (standardOutput, standardError)</code></td>
+      </tr>
+    
+      <tr id="L238" class="covered">
+        <td class="number"><a href="#L238">238</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+  </tbody>
+</table>
+    </main>
+    
+      <!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+    <link rel="stylesheet" href="">
+  </head>
+  <body class="">
+    <header class="page-header">
+      
+      
+    </header>
+    <main>
+      <nav class="minimap" aria-label="Missed lines">
+  
+    <a class="mark partly" href="#L55" style="top: 22.69%; height: 0.42%"></a>
+  
+    <a class="mark missed" href="#L73" style="top: 30.25%; height: 1.26%"></a>
+  
+    <a class="mark partly" href="#L79" style="top: 32.77%; height: 0.42%"></a>
+  
+    <a class="mark partly" href="#L83" style="top: 34.45%; height: 0.42%"></a>
+  
+    <a class="mark partly" href="#L165" style="top: 68.91%; height: 0.84%"></a>
+  
+    <a class="mark partly" href="#L181" style="top: 75.63%; height: 0.42%"></a>
+  
+    <a class="mark missed" href="#L223" style="top: 93.28%; height: 1.26%"></a>
+  
+</nav>
+    </main>
+    
+    
+  </body>
+</html>
+    
+    
+      <script>(() => {
+  const header = document.querySelector(".page-header");
+  const measureHeader = () =>
+    document.documentElement.style.setProperty("--header-height", header.offsetHeight + "px");
+  measureHeader();
+  addEventListener("resize", measureHeader);
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  const isMiss = row => row && (row.classList.contains("missed") || row.classList.contains("partly"));
+  const runs = [...document.querySelectorAll("tr.missed, tr.partly")]
+    .filter(row => !isMiss(row.previousElementSibling));
+  document.addEventListener("keydown", event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || (event.key !== "n" && event.key !== "p")) return;
+    // Rows land a little below the sticky header, and "next" means below that spot,
+    // so pressing n again moves on instead of finding the same row.
+    const spot = header.getBoundingClientRect().bottom + 24;
+    const target = event.key === "n"
+      ? runs.find(row => row.getBoundingClientRect().top > spot + 2)
+      : runs.findLast(row => row.getBoundingClientRect().top < spot - 2);
+    if (!target) return;
+    event.preventDefault();
+    window.scrollBy(0, target.getBoundingClientRect().top - spot);
+    history.replaceState(null, "", "#" + target.id);
+  });
+})();</script>
+    
+  </body>
+</html>

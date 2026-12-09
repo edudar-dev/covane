@@ -1,0 +1,2544 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CovaneCLI/CovaneCommand.swift · Coverage · 1912e96 · Deduplicate publish bundle logic into CLI and cla… · Covane</title>
+    <link rel="stylesheet" href="../../report.css">
+  </head>
+  <body class="source-page">
+    <header class="page-header">
+      
+        <div class="site-heading">
+  <h1 class="site-title">Covane</h1>
+  
+    <span class="run">1912e96 · Deduplicate publish bundle logic into CLI and clarify Action/workflow docs (#65)</span>
+  
+</div>
+<nav class="tabs" aria-label="Report">
+  <a href="../../index.html" aria-current="page">Coverage</a><a href="../../tests.html">Tests</a><a href="../../../index.html">History</a>
+</nav>
+      
+      
+        <p class="path">CovaneCLI/CovaneCommand.swift</p>
+<p class="totals">
+  <span class="percent medium">78.7%</span> 269 of 342 lines · 73 missed · 49 partly covered · <span class="percent low">71.1%</span> 140 of 197 regions · 57 missed</p>
+      
+    </header>
+    <main>
+      <table class="source">
+  <tbody>
+    
+      <tr id="L1" class="plain">
+        <td class="number"><a href="#L1">1</a></td>
+        <td class="count"></td>
+        <td class="code"><code>// covane: writes the coverage site and the job summary for one llvm-cov export.</code></td>
+      </tr>
+    
+      <tr id="L2" class="plain">
+        <td class="number"><a href="#L2">2</a></td>
+        <td class="count"></td>
+        <td class="code"><code>// The logic lives in the CovaneCore library; this file only reads and writes files.</code></td>
+      </tr>
+    
+      <tr id="L3" class="plain">
+        <td class="number"><a href="#L3">3</a></td>
+        <td class="count"></td>
+        <td class="code"><code>// Exit status: 0 on success, 64 (EX_USAGE) for bad arguments, 1 for anything else.</code></td>
+      </tr>
+    
+      <tr id="L4" class="plain">
+        <td class="number"><a href="#L4">4</a></td>
+        <td class="count"></td>
+        <td class="code"><code>// Files already in the output folder are overwritten, never deleted.</code></td>
+      </tr>
+    
+      <tr id="L5" class="plain">
+        <td class="number"><a href="#L5">5</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L6" class="plain">
+        <td class="number"><a href="#L6">6</a></td>
+        <td class="count"></td>
+        <td class="code"><code>import CovaneCore</code></td>
+      </tr>
+    
+      <tr id="L7" class="plain">
+        <td class="number"><a href="#L7">7</a></td>
+        <td class="count"></td>
+        <td class="code"><code>import Foundation</code></td>
+      </tr>
+    
+      <tr id="L8" class="plain">
+        <td class="number"><a href="#L8">8</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L9" class="covered">
+        <td class="number"><a href="#L9">9</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>func fail(_ message: String, status: Int32) -&gt; Never {</code></td>
+      </tr>
+    
+      <tr id="L10" class="covered">
+        <td class="number"><a href="#L10">10</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    FileHandle.standardError.write(Data((SecretRedactor.redact(message) + &quot;\n&quot;).utf8))</code></td>
+      </tr>
+    
+      <tr id="L11" class="covered">
+        <td class="number"><a href="#L11">11</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    exitProcess(status)</code></td>
+      </tr>
+    
+      <tr id="L12" class="covered">
+        <td class="number"><a href="#L12">12</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L13" class="plain">
+        <td class="number"><a href="#L13">13</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L14" class="plain">
+        <td class="number"><a href="#L14">14</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Our own errors say what went wrong in a sentence; Foundation's carry it in</code></td>
+      </tr>
+    
+      <tr id="L15" class="plain">
+        <td class="number"><a href="#L15">15</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// `localizedDescription`.</code></td>
+      </tr>
+    
+      <tr id="L16" class="covered">
+        <td class="number"><a href="#L16">16</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>func message(for error: any Error) -&gt; String {</code></td>
+      </tr>
+    
+      <tr id="L17" class="covered">
+        <td class="number"><a href="#L17">17</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    switch error {</code></td>
+      </tr>
+    
+      <tr id="L18" class="partly">
+        <td class="number"><a href="#L18">18</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    <span class="unrun">case let error as CoverageSiteError: error.description</span></code></td>
+      </tr>
+    
+      <tr id="L19" class="partly">
+        <td class="number"><a href="#L19">19</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    <span class="unrun">case let error as CoverageExportError: error.description</span></code></td>
+      </tr>
+    
+      <tr id="L20" class="partly">
+        <td class="number"><a href="#L20">20</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    <span class="unrun">case let error as TestResultsError: error.description</span></code></td>
+      </tr>
+    
+      <tr id="L21" class="partly">
+        <td class="number"><a href="#L21">21</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    <span class="unrun">case let error as TestTimingError: error.description</span></code></td>
+      </tr>
+    
+      <tr id="L22" class="partly">
+        <td class="number"><a href="#L22">22</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    <span class="unrun">case let error as JUnitFolderError: error.description</span></code></td>
+      </tr>
+    
+      <tr id="L23" class="partly">
+        <td class="number"><a href="#L23">23</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    <span class="unrun">case let error as PublishError: error.description</span></code></td>
+      </tr>
+    
+      <tr id="L24" class="partly">
+        <td class="number"><a href="#L24">24</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    <span class="unrun">case let error as PublishBundleMetadataError: error.description</span></code></td>
+      </tr>
+    
+      <tr id="L25" class="partly">
+        <td class="number"><a href="#L25">25</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    <span class="unrun">case let error as GitError: error.description</span></code></td>
+      </tr>
+    
+      <tr id="L26" class="partly">
+        <td class="number"><a href="#L26">26</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    <span class="unrun">case let error as SwiftPMExportError: error.description</span></code></td>
+      </tr>
+    
+      <tr id="L27" class="covered">
+        <td class="number"><a href="#L27">27</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    case let error as ProgramError: error.description</code></td>
+      </tr>
+    
+      <tr id="L28" class="partly">
+        <td class="number"><a href="#L28">28</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    <span class="unrun">default: error.localizedDescription</span></code></td>
+      </tr>
+    
+      <tr id="L29" class="covered">
+        <td class="number"><a href="#L29">29</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L30" class="covered">
+        <td class="number"><a href="#L30">30</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L31" class="plain">
+        <td class="number"><a href="#L31">31</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L32" class="plain">
+        <td class="number"><a href="#L32">32</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// `covane history`: reads every `&lt;commit&gt;/totals.json` under the runs folder and writes</code></td>
+      </tr>
+    
+      <tr id="L33" class="plain">
+        <td class="number"><a href="#L33">33</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// the page that lists them. Stops with a message naming the folder at fault.</code></td>
+      </tr>
+    
+      <tr id="L34" class="missed">
+        <td class="number"><a href="#L34">34</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>func writeHistory(arguments: [String]) -&gt; Never {</code></td>
+      </tr>
+    
+      <tr id="L35" class="missed">
+        <td class="number"><a href="#L35">35</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    let options: HistoryOptions</code></td>
+      </tr>
+    
+      <tr id="L36" class="missed">
+        <td class="number"><a href="#L36">36</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    do {</code></td>
+      </tr>
+    
+      <tr id="L37" class="missed">
+        <td class="number"><a href="#L37">37</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        options = try HistoryOptions(arguments: arguments)</code></td>
+      </tr>
+    
+      <tr id="L38" class="missed">
+        <td class="number"><a href="#L38">38</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    } catch {</code></td>
+      </tr>
+    
+      <tr id="L39" class="missed">
+        <td class="number"><a href="#L39">39</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        fail(&quot;covane history: \(error)\n\(HistoryOptions.usage)&quot;, status: 64)</code></td>
+      </tr>
+    
+      <tr id="L40" class="missed">
+        <td class="number"><a href="#L40">40</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L41" class="missed">
+        <td class="number"><a href="#L41">41</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    do {</code></td>
+      </tr>
+    
+      <tr id="L42" class="missed">
+        <td class="number"><a href="#L42">42</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        let runs = try readRuns(in: URL(fileURLWithPath: options.runsFolder))</code></td>
+      </tr>
+    
+      <tr id="L43" class="missed">
+        <td class="number"><a href="#L43">43</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        try writeHistoryPage(</code></td>
+      </tr>
+    
+      <tr id="L44" class="missed">
+        <td class="number"><a href="#L44">44</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            title: options.title, runs: runs, to: URL(fileURLWithPath: options.outputPath))</code></td>
+      </tr>
+    
+      <tr id="L45" class="missed">
+        <td class="number"><a href="#L45">45</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        print(&quot;Wrote the history of \(runs.count) runs to \(options.outputPath)&quot;)</code></td>
+      </tr>
+    
+      <tr id="L46" class="missed">
+        <td class="number"><a href="#L46">46</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        exitProcess(0)</code></td>
+      </tr>
+    
+      <tr id="L47" class="missed">
+        <td class="number"><a href="#L47">47</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    } catch HistoryPageError.noRuns {</code></td>
+      </tr>
+    
+      <tr id="L48" class="missed">
+        <td class="number"><a href="#L48">48</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        fail(&quot;covane history: no &lt;commit&gt;/totals.json folders in \(options.runsFolder).&quot;, status: 1)</code></td>
+      </tr>
+    
+      <tr id="L49" class="missed">
+        <td class="number"><a href="#L49">49</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    } catch {</code></td>
+      </tr>
+    
+      <tr id="L50" class="missed">
+        <td class="number"><a href="#L50">50</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        fail(&quot;covane history: \(message(for: error))&quot;, status: 1)</code></td>
+      </tr>
+    
+      <tr id="L51" class="missed">
+        <td class="number"><a href="#L51">51</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L52" class="missed">
+        <td class="number"><a href="#L52">52</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L53" class="plain">
+        <td class="number"><a href="#L53">53</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L54" class="plain">
+        <td class="number"><a href="#L54">54</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// `covane unavailable`: writes the page, `totals.json` and stylesheet of a run that has</code></td>
+      </tr>
+    
+      <tr id="L55" class="plain">
+        <td class="number"><a href="#L55">55</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// no coverage.</code></td>
+      </tr>
+    
+      <tr id="L56" class="covered">
+        <td class="number"><a href="#L56">56</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>func writeUnavailable(arguments: [String]) -&gt; Never {</code></td>
+      </tr>
+    
+      <tr id="L57" class="covered">
+        <td class="number"><a href="#L57">57</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    let options: UnavailableOptions</code></td>
+      </tr>
+    
+      <tr id="L58" class="covered">
+        <td class="number"><a href="#L58">58</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    do {</code></td>
+      </tr>
+    
+      <tr id="L59" class="covered">
+        <td class="number"><a href="#L59">59</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>        options = try UnavailableOptions(arguments: arguments)</code></td>
+      </tr>
+    
+      <tr id="L60" class="partly">
+        <td class="number"><a href="#L60">60</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    } catch <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L61" class="missed">
+        <td class="number"><a href="#L61">61</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        fail(&quot;covane unavailable: \(error)\n\(UnavailableOptions.usage)&quot;, status: 64)</code></td>
+      </tr>
+    
+      <tr id="L62" class="partly">
+        <td class="number"><a href="#L62">62</a></td>
+        <td class="count">4</td>
+        <td class="code"><code><span class="unrun">    }</span></code></td>
+      </tr>
+    
+      <tr id="L63" class="covered">
+        <td class="number"><a href="#L63">63</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    do {</code></td>
+      </tr>
+    
+      <tr id="L64" class="covered">
+        <td class="number"><a href="#L64">64</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>        let runURL = CIRunURL.resolve(</code></td>
+      </tr>
+    
+      <tr id="L65" class="covered">
+        <td class="number"><a href="#L65">65</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>            explicit: options.runURL, environment: ProcessInfo.processInfo.environment)</code></td>
+      </tr>
+    
+      <tr id="L66" class="covered">
+        <td class="number"><a href="#L66">66</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>        let site = try UnavailableSite(</code></td>
+      </tr>
+    
+      <tr id="L67" class="covered">
+        <td class="number"><a href="#L67">67</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>            title: options.title, reason: options.reason, commit: options.commit,</code></td>
+      </tr>
+    
+      <tr id="L68" class="covered">
+        <td class="number"><a href="#L68">68</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>            subject: options.subject, date: Date(),</code></td>
+      </tr>
+    
+      <tr id="L69" class="covered">
+        <td class="number"><a href="#L69">69</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>            links: UnavailableLinks(runURL: runURL),</code></td>
+      </tr>
+    
+      <tr id="L70" class="covered">
+        <td class="number"><a href="#L70">70</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>            results: readTestResults(availableJUnitFiles(options.junitInputs, note: note)),</code></td>
+      </tr>
+    
+      <tr id="L71" class="covered">
+        <td class="number"><a href="#L71">71</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>            timing: readTestTiming(options.testTimingPath))</code></td>
+      </tr>
+    
+      <tr id="L72" class="covered">
+        <td class="number"><a href="#L72">72</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>        try write(site.files, to: URL(fileURLWithPath: options.outputFolder))</code></td>
+      </tr>
+    
+      <tr id="L73" class="covered">
+        <td class="number"><a href="#L73">73</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>        print(&quot;Wrote \(site.files.count) files to \(options.outputFolder)&quot;)</code></td>
+      </tr>
+    
+      <tr id="L74" class="covered">
+        <td class="number"><a href="#L74">74</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>        exitProcess(0)</code></td>
+      </tr>
+    
+      <tr id="L75" class="partly">
+        <td class="number"><a href="#L75">75</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    } catch <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L76" class="missed">
+        <td class="number"><a href="#L76">76</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        fail(&quot;covane unavailable: \(message(for: error))&quot;, status: 1)</code></td>
+      </tr>
+    
+      <tr id="L77" class="partly">
+        <td class="number"><a href="#L77">77</a></td>
+        <td class="count">4</td>
+        <td class="code"><code><span class="unrun">    }</span></code></td>
+      </tr>
+    
+      <tr id="L78" class="covered">
+        <td class="number"><a href="#L78">78</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L79" class="plain">
+        <td class="number"><a href="#L79">79</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L80" class="plain">
+        <td class="number"><a href="#L80">80</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// `covane record`: runs a command, writes JUnit XML, and exits with its status.</code></td>
+      </tr>
+    
+      <tr id="L81" class="covered">
+        <td class="number"><a href="#L81">81</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>func record(arguments: [String]) -&gt; Never {</code></td>
+      </tr>
+    
+      <tr id="L82" class="covered">
+        <td class="number"><a href="#L82">82</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    let options: RecordOptions</code></td>
+      </tr>
+    
+      <tr id="L83" class="covered">
+        <td class="number"><a href="#L83">83</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    do {</code></td>
+      </tr>
+    
+      <tr id="L84" class="covered">
+        <td class="number"><a href="#L84">84</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        options = try RecordOptions(arguments: arguments)</code></td>
+      </tr>
+    
+      <tr id="L85" class="partly">
+        <td class="number"><a href="#L85">85</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    } catch <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L86" class="missed">
+        <td class="number"><a href="#L86">86</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        fail(&quot;covane record: \(error)\n\(RecordOptions.usage)&quot;, status: 64)</code></td>
+      </tr>
+    
+      <tr id="L87" class="partly">
+        <td class="number"><a href="#L87">87</a></td>
+        <td class="count">3</td>
+        <td class="code"><code><span class="unrun">    }</span></code></td>
+      </tr>
+    
+      <tr id="L88" class="covered">
+        <td class="number"><a href="#L88">88</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    runRecord(options: options)</code></td>
+      </tr>
+    
+      <tr id="L89" class="covered">
+        <td class="number"><a href="#L89">89</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L90" class="plain">
+        <td class="number"><a href="#L90">90</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L91" class="plain">
+        <td class="number"><a href="#L91">91</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Resolves `--bundle` metadata for `covane publish` when a bundle folder is given.</code></td>
+      </tr>
+    
+      <tr id="L92" class="plain">
+        <td class="number"><a href="#L92">92</a></td>
+        <td class="count"></td>
+        <td class="code"><code>func resolvePublishOptions(</code></td>
+      </tr>
+    
+      <tr id="L93" class="plain">
+        <td class="number"><a href="#L93">93</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    _ parsed: PublishOptions,</code></td>
+      </tr>
+    
+      <tr id="L94" class="plain">
+        <td class="number"><a href="#L94">94</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    note: (String) -&gt; Void = note</code></td>
+      </tr>
+    
+      <tr id="L95" class="covered">
+        <td class="number"><a href="#L95">95</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>) throws -&gt; PublishOptions {</code></td>
+      </tr>
+    
+      <tr id="L96" class="covered">
+        <td class="number"><a href="#L96">96</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    guard let bundleFolder = parsed.bundleFolder else { return parsed }</code></td>
+      </tr>
+    
+      <tr id="L97" class="covered">
+        <td class="number"><a href="#L97">97</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>    let metaURL = URL(fileURLWithPath: bundleFolder, isDirectory: true)</code></td>
+      </tr>
+    
+      <tr id="L98" class="covered">
+        <td class="number"><a href="#L98">98</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>        .appendingPathComponent(PublishBundleMetadata.fileName)</code></td>
+      </tr>
+    
+      <tr id="L99" class="covered">
+        <td class="number"><a href="#L99">99</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>    let metadata: PublishBundleMetadata?</code></td>
+      </tr>
+    
+      <tr id="L100" class="covered">
+        <td class="number"><a href="#L100">100</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>    if FileManager.default.fileExists(atPath: metaURL.path) {</code></td>
+      </tr>
+    
+      <tr id="L101" class="covered">
+        <td class="number"><a href="#L101">101</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        metadata = try PublishBundleMetadata(json: Data(contentsOf: metaURL))</code></td>
+      </tr>
+    
+      <tr id="L102" class="covered">
+        <td class="number"><a href="#L102">102</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    } else {</code></td>
+      </tr>
+    
+      <tr id="L103" class="covered">
+        <td class="number"><a href="#L103">103</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        note(&quot;no \(PublishBundleMetadata.fileName) in \(bundleFolder); publishing with defaults&quot;)</code></td>
+      </tr>
+    
+      <tr id="L104" class="covered">
+        <td class="number"><a href="#L104">104</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        metadata = nil</code></td>
+      </tr>
+    
+      <tr id="L105" class="covered">
+        <td class="number"><a href="#L105">105</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L106" class="covered">
+        <td class="number"><a href="#L106">106</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>    return try parsed.resolved(with: metadata) { path in</code></td>
+      </tr>
+    
+      <tr id="L107" class="covered">
+        <td class="number"><a href="#L107">107</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>        FileManager.default.fileExists(atPath: path)</code></td>
+      </tr>
+    
+      <tr id="L108" class="covered">
+        <td class="number"><a href="#L108">108</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L109" class="covered">
+        <td class="number"><a href="#L109">109</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L110" class="plain">
+        <td class="number"><a href="#L110">110</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L111" class="plain">
+        <td class="number"><a href="#L111">111</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// `covane publish`: puts the report on the Pages branch (DESIGN.md D9).</code></td>
+      </tr>
+    
+      <tr id="L112" class="covered">
+        <td class="number"><a href="#L112">112</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>func publish(arguments: [String]) -&gt; Never {</code></td>
+      </tr>
+    
+      <tr id="L113" class="covered">
+        <td class="number"><a href="#L113">113</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    let parsed: PublishOptions</code></td>
+      </tr>
+    
+      <tr id="L114" class="covered">
+        <td class="number"><a href="#L114">114</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    do {</code></td>
+      </tr>
+    
+      <tr id="L115" class="covered">
+        <td class="number"><a href="#L115">115</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        parsed = try PublishOptions(arguments: arguments)</code></td>
+      </tr>
+    
+      <tr id="L116" class="partly">
+        <td class="number"><a href="#L116">116</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    } catch <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L117" class="missed">
+        <td class="number"><a href="#L117">117</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        fail(&quot;covane publish: \(error)\n\(PublishOptions.usage)&quot;, status: 64)</code></td>
+      </tr>
+    
+      <tr id="L118" class="partly">
+        <td class="number"><a href="#L118">118</a></td>
+        <td class="count">1</td>
+        <td class="code"><code><span class="unrun">    }</span></code></td>
+      </tr>
+    
+      <tr id="L119" class="covered">
+        <td class="number"><a href="#L119">119</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    let options: PublishOptions</code></td>
+      </tr>
+    
+      <tr id="L120" class="covered">
+        <td class="number"><a href="#L120">120</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    do {</code></td>
+      </tr>
+    
+      <tr id="L121" class="covered">
+        <td class="number"><a href="#L121">121</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        options = try resolvePublishOptions(parsed)</code></td>
+      </tr>
+    
+      <tr id="L122" class="partly">
+        <td class="number"><a href="#L122">122</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    } catch let error as ReportOptionsError <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L123" class="missed">
+        <td class="number"><a href="#L123">123</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        fail(&quot;covane publish: \(error)\n\(PublishOptions.usage)&quot;, status: 64)</code></td>
+      </tr>
+    
+      <tr id="L124" class="missed">
+        <td class="number"><a href="#L124">124</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    } catch {</code></td>
+      </tr>
+    
+      <tr id="L125" class="missed">
+        <td class="number"><a href="#L125">125</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        fail(&quot;covane publish: \(message(for: error))&quot;, status: 1)</code></td>
+      </tr>
+    
+      <tr id="L126" class="partly">
+        <td class="number"><a href="#L126">126</a></td>
+        <td class="count">1</td>
+        <td class="code"><code><span class="unrun">    }</span></code></td>
+      </tr>
+    
+      <tr id="L127" class="covered">
+        <td class="number"><a href="#L127">127</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    do {</code></td>
+      </tr>
+    
+      <tr id="L128" class="covered">
+        <td class="number"><a href="#L128">128</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        print(try Publisher(options: options).publish())</code></td>
+      </tr>
+    
+      <tr id="L129" class="covered">
+        <td class="number"><a href="#L129">129</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        exitProcess(0)</code></td>
+      </tr>
+    
+      <tr id="L130" class="partly">
+        <td class="number"><a href="#L130">130</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    } catch <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L131" class="missed">
+        <td class="number"><a href="#L131">131</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        fail(&quot;covane publish: \(message(for: error))&quot;, status: 1)</code></td>
+      </tr>
+    
+      <tr id="L132" class="partly">
+        <td class="number"><a href="#L132">132</a></td>
+        <td class="count">1</td>
+        <td class="code"><code><span class="unrun">    }</span></code></td>
+      </tr>
+    
+      <tr id="L133" class="covered">
+        <td class="number"><a href="#L133">133</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L134" class="plain">
+        <td class="number"><a href="#L134">134</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L135" class="plain">
+        <td class="number"><a href="#L135">135</a></td>
+        <td class="count"></td>
+        <td class="code"><code>@main</code></td>
+      </tr>
+    
+      <tr id="L136" class="plain">
+        <td class="number"><a href="#L136">136</a></td>
+        <td class="count"></td>
+        <td class="code"><code>struct CovaneCommand {</code></td>
+      </tr>
+    
+      <tr id="L137" class="covered">
+        <td class="number"><a href="#L137">137</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>    static func main() {</code></td>
+      </tr>
+    
+      <tr id="L138" class="covered">
+        <td class="number"><a href="#L138">138</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>        let arguments = Array(CommandLine.arguments.dropFirst())</code></td>
+      </tr>
+    
+      <tr id="L139" class="partly">
+        <td class="number"><a href="#L139">139</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>        if let help = CommandHelp.text(for: arguments) <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L140" class="missed">
+        <td class="number"><a href="#L140">140</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            print(help)</code></td>
+      </tr>
+    
+      <tr id="L141" class="missed">
+        <td class="number"><a href="#L141">141</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            exitProcess(0)</code></td>
+      </tr>
+    
+      <tr id="L142" class="missed">
+        <td class="number"><a href="#L142">142</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L143" class="covered">
+        <td class="number"><a href="#L143">143</a></td>
+        <td class="count">20</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L144" class="partly">
+        <td class="number"><a href="#L144">144</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>        if arguments.first == HistoryOptions.commandWord <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L145" class="missed">
+        <td class="number"><a href="#L145">145</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            writeHistory(arguments: Array(arguments.dropFirst()))</code></td>
+      </tr>
+    
+      <tr id="L146" class="missed">
+        <td class="number"><a href="#L146">146</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L147" class="covered">
+        <td class="number"><a href="#L147">147</a></td>
+        <td class="count">20</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L148" class="covered">
+        <td class="number"><a href="#L148">148</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>        if arguments.first == PublishOptions.commandWord {</code></td>
+      </tr>
+    
+      <tr id="L149" class="covered">
+        <td class="number"><a href="#L149">149</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>            publish(arguments: Array(arguments.dropFirst()))</code></td>
+      </tr>
+    
+      <tr id="L150" class="covered">
+        <td class="number"><a href="#L150">150</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L151" class="covered">
+        <td class="number"><a href="#L151">151</a></td>
+        <td class="count">20</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L152" class="covered">
+        <td class="number"><a href="#L152">152</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>        if arguments.first == TimeOptions.commandWord {</code></td>
+      </tr>
+    
+      <tr id="L153" class="covered">
+        <td class="number"><a href="#L153">153</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            let options: TimeOptions</code></td>
+      </tr>
+    
+      <tr id="L154" class="covered">
+        <td class="number"><a href="#L154">154</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            do {</code></td>
+      </tr>
+    
+      <tr id="L155" class="covered">
+        <td class="number"><a href="#L155">155</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>                options = try TimeOptions(arguments: Array(arguments.dropFirst()))</code></td>
+      </tr>
+    
+      <tr id="L156" class="partly">
+        <td class="number"><a href="#L156">156</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            } catch <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L157" class="missed">
+        <td class="number"><a href="#L157">157</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>                fail(&quot;covane time: \(error)\n\(TimeOptions.usage)&quot;, status: 64)</code></td>
+      </tr>
+    
+      <tr id="L158" class="partly">
+        <td class="number"><a href="#L158">158</a></td>
+        <td class="count">3</td>
+        <td class="code"><code><span class="unrun">            }</span></code></td>
+      </tr>
+    
+      <tr id="L159" class="covered">
+        <td class="number"><a href="#L159">159</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            do {</code></td>
+      </tr>
+    
+      <tr id="L160" class="covered">
+        <td class="number"><a href="#L160">160</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>                exitProcess(try runTime(options: options))</code></td>
+      </tr>
+    
+      <tr id="L161" class="partly">
+        <td class="number"><a href="#L161">161</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            } catch <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L162" class="missed">
+        <td class="number"><a href="#L162">162</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>                fail(&quot;covane time: \(message(for: error))&quot;, status: 1)</code></td>
+      </tr>
+    
+      <tr id="L163" class="partly">
+        <td class="number"><a href="#L163">163</a></td>
+        <td class="count">3</td>
+        <td class="code"><code><span class="unrun">            }</span></code></td>
+      </tr>
+    
+      <tr id="L164" class="covered">
+        <td class="number"><a href="#L164">164</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L165" class="covered">
+        <td class="number"><a href="#L165">165</a></td>
+        <td class="count">20</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L166" class="covered">
+        <td class="number"><a href="#L166">166</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>        if arguments.first == RecordOptions.commandWord {</code></td>
+      </tr>
+    
+      <tr id="L167" class="covered">
+        <td class="number"><a href="#L167">167</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            record(arguments: Array(arguments.dropFirst()))</code></td>
+      </tr>
+    
+      <tr id="L168" class="covered">
+        <td class="number"><a href="#L168">168</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L169" class="covered">
+        <td class="number"><a href="#L169">169</a></td>
+        <td class="count">20</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L170" class="covered">
+        <td class="number"><a href="#L170">170</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>        if arguments.first == UnavailableOptions.commandWord {</code></td>
+      </tr>
+    
+      <tr id="L171" class="covered">
+        <td class="number"><a href="#L171">171</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>            writeUnavailable(arguments: Array(arguments.dropFirst()))</code></td>
+      </tr>
+    
+      <tr id="L172" class="covered">
+        <td class="number"><a href="#L172">172</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L173" class="covered">
+        <td class="number"><a href="#L173">173</a></td>
+        <td class="count">20</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L174" class="covered">
+        <td class="number"><a href="#L174">174</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>        let options: ReportOptions</code></td>
+      </tr>
+    
+      <tr id="L175" class="covered">
+        <td class="number"><a href="#L175">175</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>        do {</code></td>
+      </tr>
+    
+      <tr id="L176" class="covered">
+        <td class="number"><a href="#L176">176</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>            options = try ReportOptions(arguments: arguments)</code></td>
+      </tr>
+    
+      <tr id="L177" class="partly">
+        <td class="number"><a href="#L177">177</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>        } catch <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L178" class="missed">
+        <td class="number"><a href="#L178">178</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            fail(&quot;covane: \(error)\n\(ReportOptions.usage)&quot;, status: 64)</code></td>
+      </tr>
+    
+      <tr id="L179" class="partly">
+        <td class="number"><a href="#L179">179</a></td>
+        <td class="count">20</td>
+        <td class="code"><code><span class="unrun">        }</span></code></td>
+      </tr>
+    
+      <tr id="L180" class="covered">
+        <td class="number"><a href="#L180">180</a></td>
+        <td class="count">20</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L181" class="covered">
+        <td class="number"><a href="#L181">181</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>        runReport(options: options)</code></td>
+      </tr>
+    
+      <tr id="L182" class="covered">
+        <td class="number"><a href="#L182">182</a></td>
+        <td class="count">20</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L183" class="plain">
+        <td class="number"><a href="#L183">183</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L184" class="plain">
+        <td class="number"><a href="#L184">184</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L185" class="covered">
+        <td class="number"><a href="#L185">185</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>func runReport(options: ReportOptions) {</code></td>
+      </tr>
+    
+      <tr id="L186" class="covered">
+        <td class="number"><a href="#L186">186</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>    do {</code></td>
+      </tr>
+    
+      <tr id="L187" class="covered">
+        <td class="number"><a href="#L187">187</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>        let export = try CoverageExport(json: exportJSON(options))</code></td>
+      </tr>
+    
+      <tr id="L188" class="covered">
+        <td class="number"><a href="#L188">188</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>        let reported = reportedCommit(options)</code></td>
+      </tr>
+    
+      <tr id="L189" class="covered">
+        <td class="number"><a href="#L189">189</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>        let published = loadPublishedBaseline(options)</code></td>
+      </tr>
+    
+      <tr id="L190" class="covered">
+        <td class="number"><a href="#L190">190</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>        let hasPublishedSource = options.pagesRef != nil || options.publishedSource != nil</code></td>
+      </tr>
+    
+      <tr id="L191" class="covered">
+        <td class="number"><a href="#L191">191</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>        let site = try CoverageSite(</code></td>
+      </tr>
+    
+      <tr id="L192" class="covered">
+        <td class="number"><a href="#L192">192</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            export: export,</code></td>
+      </tr>
+    
+      <tr id="L193" class="covered">
+        <td class="number"><a href="#L193">193</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            sourceRoots: options.sourceRoots.map {</code></td>
+      </tr>
+    
+      <tr id="L194" class="covered">
+        <td class="number"><a href="#L194">194</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>                SourceRoot(</code></td>
+      </tr>
+    
+      <tr id="L195" class="covered">
+        <td class="number"><a href="#L195">195</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>                    label: $0.label,</code></td>
+      </tr>
+    
+      <tr id="L196" class="covered">
+        <td class="number"><a href="#L196">196</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>                    folder: URL(fileURLWithPath: $0.folder).standardizedFileURL.path)</code></td>
+      </tr>
+    
+      <tr id="L197" class="covered">
+        <td class="number"><a href="#L197">197</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            },</code></td>
+      </tr>
+    
+      <tr id="L198" class="covered">
+        <td class="number"><a href="#L198">198</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            title: options.title, tests: testRun(options), commit: reported.commit,</code></td>
+      </tr>
+    
+      <tr id="L199" class="covered">
+        <td class="number"><a href="#L199">199</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            subject: reported.subject, date: Date(),</code></td>
+      </tr>
+    
+      <tr id="L200" class="covered">
+        <td class="number"><a href="#L200">200</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            baseline: try baseline(options, publishedRuns: published.runs),</code></td>
+      </tr>
+    
+      <tr id="L201" class="covered">
+        <td class="number"><a href="#L201">201</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            baselineNotice: published.notice,</code></td>
+      </tr>
+    
+      <tr id="L202" class="covered">
+        <td class="number"><a href="#L202">202</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            historyPath: hasPublishedSource ? &quot;../index.html&quot; : nil,</code></td>
+      </tr>
+    
+      <tr id="L203" class="covered">
+        <td class="number"><a href="#L203">203</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            publishedRuns: published.runs, timing: readTestTiming(options.testTimingPath)</code></td>
+      </tr>
+    
+      <tr id="L204" class="covered">
+        <td class="number"><a href="#L204">204</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>        ) { path in</code></td>
+      </tr>
+    
+      <tr id="L205" class="covered">
+        <td class="number"><a href="#L205">205</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            try String(contentsOfFile: path, encoding: .utf8)</code></td>
+      </tr>
+    
+      <tr id="L206" class="covered">
+        <td class="number"><a href="#L206">206</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L207" class="partly">
+        <td class="number"><a href="#L207">207</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>        if site.filesOutsideSources &gt; 0 <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L208" class="missed">
+        <td class="number"><a href="#L208">208</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            let folders = options.sourceRoots.map(\.folder).joined(separator: &quot;, &quot;)</code></td>
+      </tr>
+    
+      <tr id="L209" class="missed">
+        <td class="number"><a href="#L209">209</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            note(&quot;left out \(site.filesOutsideSources) files outside \(folders)&quot;)</code></td>
+      </tr>
+    
+      <tr id="L210" class="missed">
+        <td class="number"><a href="#L210">210</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L211" class="covered">
+        <td class="number"><a href="#L211">211</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>        let output = URL(fileURLWithPath: options.outputFolder)</code></td>
+      </tr>
+    
+      <tr id="L212" class="covered">
+        <td class="number"><a href="#L212">212</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>        try write(site.files, to: output)</code></td>
+      </tr>
+    
+      <tr id="L213" class="partly">
+        <td class="number"><a href="#L213">213</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>        if let summaryPath = options.summaryPath <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L214" class="missed">
+        <td class="number"><a href="#L214">214</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            try Data(site.jobSummary.utf8).write(to: URL(fileURLWithPath: summaryPath))</code></td>
+      </tr>
+    
+      <tr id="L215" class="partly">
+        <td class="number"><a href="#L215">215</a></td>
+        <td class="count">9</td>
+        <td class="code"><code><span class="unrun">        }</span></code></td>
+      </tr>
+    
+      <tr id="L216" class="covered">
+        <td class="number"><a href="#L216">216</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>        print(&quot;Wrote \(site.files.count) files to \(options.outputFolder)&quot;)</code></td>
+      </tr>
+    
+      <tr id="L217" class="partly">
+        <td class="number"><a href="#L217">217</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>    } catch <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L218" class="missed">
+        <td class="number"><a href="#L218">218</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        fail(&quot;covane: \(message(for: error))&quot;, status: 1)</code></td>
+      </tr>
+    
+      <tr id="L219" class="partly">
+        <td class="number"><a href="#L219">219</a></td>
+        <td class="count">9</td>
+        <td class="code"><code><span class="unrun">    }</span></code></td>
+      </tr>
+    
+      <tr id="L220" class="covered">
+        <td class="number"><a href="#L220">220</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L221" class="plain">
+        <td class="number"><a href="#L221">221</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L222" class="plain">
+        <td class="number"><a href="#L222">222</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// The run's tests as the options give them: JUnit files read and merged, or the counts.</code></td>
+      </tr>
+    
+      <tr id="L223" class="covered">
+        <td class="number"><a href="#L223">223</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>func testRun(_ options: ReportOptions) throws -&gt; TestRun? {</code></td>
+      </tr>
+    
+      <tr id="L224" class="covered">
+        <td class="number"><a href="#L224">224</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>    guard !options.junitPaths.isEmpty else {</code></td>
+      </tr>
+    
+      <tr id="L225" class="covered">
+        <td class="number"><a href="#L225">225</a></td>
+        <td class="count">6</td>
+        <td class="code"><code>        return options.tests.map(TestRun.counts)</code></td>
+      </tr>
+    
+      <tr id="L226" class="covered">
+        <td class="number"><a href="#L226">226</a></td>
+        <td class="count">6</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L227" class="covered">
+        <td class="number"><a href="#L227">227</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    return .results(try readTestResults(junitFiles(options.junitInputs)))</code></td>
+      </tr>
+    
+      <tr id="L228" class="covered">
+        <td class="number"><a href="#L228">228</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L229" class="plain">
+        <td class="number"><a href="#L229">229</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L230" class="plain">
+        <td class="number"><a href="#L230">230</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Says on stderr what the report goes on without.</code></td>
+      </tr>
+    
+      <tr id="L231" class="covered">
+        <td class="number"><a href="#L231">231</a></td>
+        <td class="count">10</td>
+        <td class="code"><code>func note(_ text: String) {</code></td>
+      </tr>
+    
+      <tr id="L232" class="covered">
+        <td class="number"><a href="#L232">232</a></td>
+        <td class="count">10</td>
+        <td class="code"><code>    FileHandle.standardError.write(Data(&quot;covane: note: \(SecretRedactor.redact(text))\n&quot;.utf8))</code></td>
+      </tr>
+    
+      <tr id="L233" class="covered">
+        <td class="number"><a href="#L233">233</a></td>
+        <td class="count">10</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L234" class="plain">
+        <td class="number"><a href="#L234">234</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L235" class="plain">
+        <td class="number"><a href="#L235">235</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Loads published runs and an optional safe UI notice from `--pages-ref` or `--published`.</code></td>
+      </tr>
+    
+      <tr id="L236" class="covered">
+        <td class="number"><a href="#L236">236</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>func loadPublishedBaseline(_ options: ReportOptions) -&gt; (runs: [RunTotals], notice: String?) {</code></td>
+      </tr>
+    
+      <tr id="L237" class="covered">
+        <td class="number"><a href="#L237">237</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>    if let pagesRef = options.pagesRef {</code></td>
+      </tr>
+    
+      <tr id="L238" class="covered">
+        <td class="number"><a href="#L238">238</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>        return pagesBranchRuns(ref: pagesRef, remote: options.remote)</code></td>
+      </tr>
+    
+      <tr id="L239" class="covered">
+        <td class="number"><a href="#L239">239</a></td>
+        <td class="count">7</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L240" class="covered">
+        <td class="number"><a href="#L240">240</a></td>
+        <td class="count">7</td>
+        <td class="code"><code>    guard let source = options.publishedSource else {</code></td>
+      </tr>
+    
+      <tr id="L241" class="covered">
+        <td class="number"><a href="#L241">241</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        return ([], nil)</code></td>
+      </tr>
+    
+      <tr id="L242" class="covered">
+        <td class="number"><a href="#L242">242</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L243" class="covered">
+        <td class="number"><a href="#L243">243</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    switch source {</code></td>
+      </tr>
+    
+      <tr id="L244" class="covered">
+        <td class="number"><a href="#L244">244</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    case .directory(let folder):</code></td>
+      </tr>
+    
+      <tr id="L245" class="covered">
+        <td class="number"><a href="#L245">245</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>        return localPublishedRuns(in: folder)</code></td>
+      </tr>
+    
+      <tr id="L246" class="covered">
+        <td class="number"><a href="#L246">246</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    case .s3, .gcs, .azureBlob:</code></td>
+      </tr>
+    
+      <tr id="L247" class="covered">
+        <td class="number"><a href="#L247">247</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>        do {</code></td>
+      </tr>
+    
+      <tr id="L248" class="covered">
+        <td class="number"><a href="#L248">248</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>            return cloudPublishedRuns(target: try CloudStorageTarget(source))</code></td>
+      </tr>
+    
+      <tr id="L249" class="partly">
+        <td class="number"><a href="#L249">249</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>        } catch <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L250" class="missed">
+        <td class="number"><a href="#L250">250</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            note(&quot;cannot load published baseline (\(message(for: error))), so no baseline&quot;)</code></td>
+      </tr>
+    
+      <tr id="L251" class="missed">
+        <td class="number"><a href="#L251">251</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            return ([], &quot;Published baseline could not be loaded.&quot;)</code></td>
+      </tr>
+    
+      <tr id="L252" class="missed">
+        <td class="number"><a href="#L252">252</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L253" class="covered">
+        <td class="number"><a href="#L253">253</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L254" class="covered">
+        <td class="number"><a href="#L254">254</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L255" class="plain">
+        <td class="number"><a href="#L255">255</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L256" class="plain">
+        <td class="number"><a href="#L256">256</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Published runs from a cloud object-storage destination for the baseline and trend.</code></td>
+      </tr>
+    
+      <tr id="L257" class="plain">
+        <td class="number"><a href="#L257">257</a></td>
+        <td class="count"></td>
+        <td class="code"><code>func cloudPublishedRuns(</code></td>
+      </tr>
+    
+      <tr id="L258" class="plain">
+        <td class="number"><a href="#L258">258</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    target: CloudStorageTarget,</code></td>
+      </tr>
+    
+      <tr id="L259" class="plain">
+        <td class="number"><a href="#L259">259</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    cloudStorage: CloudStorage = CloudStorage(),</code></td>
+      </tr>
+    
+      <tr id="L260" class="plain">
+        <td class="number"><a href="#L260">260</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    note: (String) -&gt; Void = note</code></td>
+      </tr>
+    
+      <tr id="L261" class="covered">
+        <td class="number"><a href="#L261">261</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>) -&gt; (runs: [RunTotals], notice: String?) {</code></td>
+      </tr>
+    
+      <tr id="L262" class="covered">
+        <td class="number"><a href="#L262">262</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>    let tempRoot = FileManager.default.temporaryDirectory</code></td>
+      </tr>
+    
+      <tr id="L263" class="covered">
+        <td class="number"><a href="#L263">263</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>        .appendingPathComponent(&quot;covane-cloud-baseline-\(UUID().uuidString)&quot;)</code></td>
+      </tr>
+    
+      <tr id="L264" class="covered">
+        <td class="number"><a href="#L264">264</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>    do {</code></td>
+      </tr>
+    
+      <tr id="L265" class="covered">
+        <td class="number"><a href="#L265">265</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>        try FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)</code></td>
+      </tr>
+    
+      <tr id="L266" class="partly">
+        <td class="number"><a href="#L266">266</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>    } catch <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L267" class="missed">
+        <td class="number"><a href="#L267">267</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        note(&quot;cannot create temporary folder for published baseline (\(error)), so no baseline&quot;)</code></td>
+      </tr>
+    
+      <tr id="L268" class="missed">
+        <td class="number"><a href="#L268">268</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        return ([], &quot;Published baseline could not be loaded.&quot;)</code></td>
+      </tr>
+    
+      <tr id="L269" class="partly">
+        <td class="number"><a href="#L269">269</a></td>
+        <td class="count">5</td>
+        <td class="code"><code><span class="unrun">    }</span></code></td>
+      </tr>
+    
+      <tr id="L270" class="covered">
+        <td class="number"><a href="#L270">270</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>    defer { try? FileManager.default.removeItem(at: tempRoot) }</code></td>
+      </tr>
+    
+      <tr id="L271" class="covered">
+        <td class="number"><a href="#L271">271</a></td>
+        <td class="count">5</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L272" class="covered">
+        <td class="number"><a href="#L272">272</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>    let runsURL = tempRoot.appendingPathComponent(PublishedLayout.runsFolder)</code></td>
+      </tr>
+    
+      <tr id="L273" class="covered">
+        <td class="number"><a href="#L273">273</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>    do {</code></td>
+      </tr>
+    
+      <tr id="L274" class="covered">
+        <td class="number"><a href="#L274">274</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>        try FileManager.default.createDirectory(at: runsURL, withIntermediateDirectories: true)</code></td>
+      </tr>
+    
+      <tr id="L275" class="covered">
+        <td class="number"><a href="#L275">275</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>        try cloudStorage.fetchTotals(from: target, into: runsURL)</code></td>
+      </tr>
+    
+      <tr id="L276" class="covered">
+        <td class="number"><a href="#L276">276</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    } catch {</code></td>
+      </tr>
+    
+      <tr id="L277" class="covered">
+        <td class="number"><a href="#L277">277</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        note(</code></td>
+      </tr>
+    
+      <tr id="L278" class="covered">
+        <td class="number"><a href="#L278">278</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>            &quot;cannot load published baseline from \(target.label) (\(message(for: error))), so no baseline&quot;</code></td>
+      </tr>
+    
+      <tr id="L279" class="covered">
+        <td class="number"><a href="#L279">279</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        )</code></td>
+      </tr>
+    
+      <tr id="L280" class="covered">
+        <td class="number"><a href="#L280">280</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        return ([], &quot;Published baseline could not be loaded.&quot;)</code></td>
+      </tr>
+    
+      <tr id="L281" class="covered">
+        <td class="number"><a href="#L281">281</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L282" class="covered">
+        <td class="number"><a href="#L282">282</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>    return decodePublishedRuns(in: runsURL, sourceLabel: target.label, note: note)</code></td>
+      </tr>
+    
+      <tr id="L283" class="covered">
+        <td class="number"><a href="#L283">283</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L284" class="plain">
+        <td class="number"><a href="#L284">284</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L285" class="plain">
+        <td class="number"><a href="#L285">285</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Published runs for the baseline and trend (D6). Unlike a named file, runs found by</code></td>
+      </tr>
+    
+      <tr id="L286" class="plain">
+        <td class="number"><a href="#L286">286</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// looking are optional: what can't be read is noted on stderr and the report goes on.</code></td>
+      </tr>
+    
+      <tr id="L287" class="covered">
+        <td class="number"><a href="#L287">287</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>func pagesBranchRuns(ref: GitRef, remote: String) -&gt; (runs: [RunTotals], notice: String?) {</code></td>
+      </tr>
+    
+      <tr id="L288" class="covered">
+        <td class="number"><a href="#L288">288</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>    PagesBranch(ref: ref, remote: remote, note: note).loadRuns()</code></td>
+      </tr>
+    
+      <tr id="L289" class="covered">
+        <td class="number"><a href="#L289">289</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L290" class="plain">
+        <td class="number"><a href="#L290">290</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L291" class="plain">
+        <td class="number"><a href="#L291">291</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Published runs from a local directory for the baseline and trend.</code></td>
+      </tr>
+    
+      <tr id="L292" class="covered">
+        <td class="number"><a href="#L292">292</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>func localPublishedRuns(in folderPath: String) -&gt; (runs: [RunTotals], notice: String?) {</code></td>
+      </tr>
+    
+      <tr id="L293" class="covered">
+        <td class="number"><a href="#L293">293</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>    let publishedURL = URL(fileURLWithPath: folderPath)</code></td>
+      </tr>
+    
+      <tr id="L294" class="covered">
+        <td class="number"><a href="#L294">294</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>    var isDirectory: ObjCBool = false</code></td>
+      </tr>
+    
+      <tr id="L295" class="covered">
+        <td class="number"><a href="#L295">295</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>    guard FileManager.default.fileExists(atPath: publishedURL.path, isDirectory: &amp;isDirectory),</code></td>
+      </tr>
+    
+      <tr id="L296" class="covered">
+        <td class="number"><a href="#L296">296</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>        isDirectory.boolValue</code></td>
+      </tr>
+    
+      <tr id="L297" class="covered">
+        <td class="number"><a href="#L297">297</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>    else {</code></td>
+      </tr>
+    
+      <tr id="L298" class="covered">
+        <td class="number"><a href="#L298">298</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        note(&quot;cannot read published folder \(folderPath), so no baseline&quot;)</code></td>
+      </tr>
+    
+      <tr id="L299" class="covered">
+        <td class="number"><a href="#L299">299</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        return ([], &quot;Published baseline could not be loaded.&quot;)</code></td>
+      </tr>
+    
+      <tr id="L300" class="covered">
+        <td class="number"><a href="#L300">300</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L301" class="covered">
+        <td class="number"><a href="#L301">301</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    let runsURL = publishedURL.appendingPathComponent(PublishedLayout.runsFolder)</code></td>
+      </tr>
+    
+      <tr id="L302" class="covered">
+        <td class="number"><a href="#L302">302</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    var runsIsDir: ObjCBool = false</code></td>
+      </tr>
+    
+      <tr id="L303" class="covered">
+        <td class="number"><a href="#L303">303</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    guard FileManager.default.fileExists(atPath: runsURL.path, isDirectory: &amp;runsIsDir) else {</code></td>
+      </tr>
+    
+      <tr id="L304" class="covered">
+        <td class="number"><a href="#L304">304</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        note(</code></td>
+      </tr>
+    
+      <tr id="L305" class="covered">
+        <td class="number"><a href="#L305">305</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>            &quot;published folder \(folderPath) has no runs under \(PublishedLayout.runsFolder)/, &quot;</code></td>
+      </tr>
+    
+      <tr id="L306" class="covered">
+        <td class="number"><a href="#L306">306</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                + &quot;so no baseline&quot;)</code></td>
+      </tr>
+    
+      <tr id="L307" class="covered">
+        <td class="number"><a href="#L307">307</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        return ([], nil)</code></td>
+      </tr>
+    
+      <tr id="L308" class="covered">
+        <td class="number"><a href="#L308">308</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L309" class="partly">
+        <td class="number"><a href="#L309">309</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    guard runsIsDir.boolValue else <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L310" class="missed">
+        <td class="number"><a href="#L310">310</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        note(&quot;cannot list \(PublishedLayout.runsFolder)/ in \(folderPath), so no baseline&quot;)</code></td>
+      </tr>
+    
+      <tr id="L311" class="missed">
+        <td class="number"><a href="#L311">311</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        return ([], &quot;Published baseline could not be loaded.&quot;)</code></td>
+      </tr>
+    
+      <tr id="L312" class="partly">
+        <td class="number"><a href="#L312">312</a></td>
+        <td class="count">3</td>
+        <td class="code"><code><span class="unrun">    }</span></code></td>
+      </tr>
+    
+      <tr id="L313" class="covered">
+        <td class="number"><a href="#L313">313</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    return decodePublishedRuns(in: runsURL, sourceLabel: folderPath, note: note)</code></td>
+      </tr>
+    
+      <tr id="L314" class="covered">
+        <td class="number"><a href="#L314">314</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L315" class="plain">
+        <td class="number"><a href="#L315">315</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L316" class="plain">
+        <td class="number"><a href="#L316">316</a></td>
+        <td class="count"></td>
+        <td class="code"><code>private func decodePublishedRuns(</code></td>
+      </tr>
+    
+      <tr id="L317" class="plain">
+        <td class="number"><a href="#L317">317</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    in runsURL: URL, sourceLabel: String, note: (String) -&gt; Void</code></td>
+      </tr>
+    
+      <tr id="L318" class="covered">
+        <td class="number"><a href="#L318">318</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>) -&gt; (runs: [RunTotals], notice: String?) {</code></td>
+      </tr>
+    
+      <tr id="L319" class="covered">
+        <td class="number"><a href="#L319">319</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>    let folders: [URL]</code></td>
+      </tr>
+    
+      <tr id="L320" class="covered">
+        <td class="number"><a href="#L320">320</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>    do {</code></td>
+      </tr>
+    
+      <tr id="L321" class="covered">
+        <td class="number"><a href="#L321">321</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>        folders = try FileManager.default.contentsOfDirectory(</code></td>
+      </tr>
+    
+      <tr id="L322" class="covered">
+        <td class="number"><a href="#L322">322</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>            at: runsURL, includingPropertiesForKeys: [.isDirectoryKey],</code></td>
+      </tr>
+    
+      <tr id="L323" class="covered">
+        <td class="number"><a href="#L323">323</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>            options: [.skipsHiddenFiles]</code></td>
+      </tr>
+    
+      <tr id="L324" class="covered">
+        <td class="number"><a href="#L324">324</a></td>
+        <td class="count">7</td>
+        <td class="code"><code>        ).filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }</code></td>
+      </tr>
+    
+      <tr id="L325" class="partly">
+        <td class="number"><a href="#L325">325</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>    } catch <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L326" class="missed">
+        <td class="number"><a href="#L326">326</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        note(</code></td>
+      </tr>
+    
+      <tr id="L327" class="missed">
+        <td class="number"><a href="#L327">327</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            &quot;cannot list \(PublishedLayout.runsFolder)/ in \(sourceLabel) (\(error)), so no baseline&quot;</code></td>
+      </tr>
+    
+      <tr id="L328" class="missed">
+        <td class="number"><a href="#L328">328</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        )</code></td>
+      </tr>
+    
+      <tr id="L329" class="missed">
+        <td class="number"><a href="#L329">329</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        return ([], &quot;Published baseline could not be loaded.&quot;)</code></td>
+      </tr>
+    
+      <tr id="L330" class="partly">
+        <td class="number"><a href="#L330">330</a></td>
+        <td class="count">5</td>
+        <td class="code"><code><span class="unrun">    }</span></code></td>
+      </tr>
+    
+      <tr id="L331" class="covered">
+        <td class="number"><a href="#L331">331</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>    if folders.isEmpty {</code></td>
+      </tr>
+    
+      <tr id="L332" class="covered">
+        <td class="number"><a href="#L332">332</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        note(</code></td>
+      </tr>
+    
+      <tr id="L333" class="covered">
+        <td class="number"><a href="#L333">333</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>            &quot;published source \(sourceLabel) has no runs under \(PublishedLayout.runsFolder)/, &quot;</code></td>
+      </tr>
+    
+      <tr id="L334" class="covered">
+        <td class="number"><a href="#L334">334</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>                + &quot;so no baseline&quot;)</code></td>
+      </tr>
+    
+      <tr id="L335" class="covered">
+        <td class="number"><a href="#L335">335</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        return ([], nil)</code></td>
+      </tr>
+    
+      <tr id="L336" class="covered">
+        <td class="number"><a href="#L336">336</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L337" class="covered">
+        <td class="number"><a href="#L337">337</a></td>
+        <td class="count">7</td>
+        <td class="code"><code>    let runs: [RunTotals] = folders.compactMap { folder in</code></td>
+      </tr>
+    
+      <tr id="L338" class="covered">
+        <td class="number"><a href="#L338">338</a></td>
+        <td class="count">7</td>
+        <td class="code"><code>        let file = folder.appendingPathComponent(RunTotals.fileName)</code></td>
+      </tr>
+    
+      <tr id="L339" class="covered">
+        <td class="number"><a href="#L339">339</a></td>
+        <td class="count">7</td>
+        <td class="code"><code>        do {</code></td>
+      </tr>
+    
+      <tr id="L340" class="covered">
+        <td class="number"><a href="#L340">340</a></td>
+        <td class="count">7</td>
+        <td class="code"><code>            return try RunTotals(json: Data(contentsOf: file))</code></td>
+      </tr>
+    
+      <tr id="L341" class="partly">
+        <td class="number"><a href="#L341">341</a></td>
+        <td class="count">7</td>
+        <td class="code"><code>        } catch let error as RunTotalsError <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L342" class="missed">
+        <td class="number"><a href="#L342">342</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            note(</code></td>
+      </tr>
+    
+      <tr id="L343" class="missed">
+        <td class="number"><a href="#L343">343</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>                &quot;skipped \(folder.lastPathComponent)/\(RunTotals.fileName) in \(sourceLabel): \(error)&quot;</code></td>
+      </tr>
+    
+      <tr id="L344" class="missed">
+        <td class="number"><a href="#L344">344</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            )</code></td>
+      </tr>
+    
+      <tr id="L345" class="partly">
+        <td class="number"><a href="#L345">345</a></td>
+        <td class="count">2</td>
+        <td class="code"><code><span class="unrun">        }</span> catch {</code></td>
+      </tr>
+    
+      <tr id="L346" class="covered">
+        <td class="number"><a href="#L346">346</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>            note(</code></td>
+      </tr>
+    
+      <tr id="L347" class="covered">
+        <td class="number"><a href="#L347">347</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>                &quot;skipped \(folder.lastPathComponent)/\(RunTotals.fileName) in \(sourceLabel): &quot;</code></td>
+      </tr>
+    
+      <tr id="L348" class="covered">
+        <td class="number"><a href="#L348">348</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>                    + &quot;missing or not a Covane totals.json&quot;)</code></td>
+      </tr>
+    
+      <tr id="L349" class="covered">
+        <td class="number"><a href="#L349">349</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L350" class="covered">
+        <td class="number"><a href="#L350">350</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>        return nil</code></td>
+      </tr>
+    
+      <tr id="L351" class="covered">
+        <td class="number"><a href="#L351">351</a></td>
+        <td class="count">7</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L352" class="covered">
+        <td class="number"><a href="#L352">352</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    if runs.isEmpty {</code></td>
+      </tr>
+    
+      <tr id="L353" class="covered">
+        <td class="number"><a href="#L353">353</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        return ([], &quot;Published baseline runs could not be read.&quot;)</code></td>
+      </tr>
+    
+      <tr id="L354" class="covered">
+        <td class="number"><a href="#L354">354</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L355" class="partly">
+        <td class="number"><a href="#L355">355</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    if RunTotals.baseline(among: runs) == nil <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L356" class="missed">
+        <td class="number"><a href="#L356">356</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        note(&quot;published source \(sourceLabel) has no run with coverage, so no baseline&quot;)</code></td>
+      </tr>
+    
+      <tr id="L357" class="missed">
+        <td class="number"><a href="#L357">357</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L358" class="covered">
+        <td class="number"><a href="#L358">358</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    return (runs, nil)</code></td>
+      </tr>
+    
+      <tr id="L359" class="covered">
+        <td class="number"><a href="#L359">359</a></td>
+        <td class="count">5</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L360" class="plain">
+        <td class="number"><a href="#L360">360</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L361" class="plain">
+        <td class="number"><a href="#L361">361</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// The earlier run to compare with; stops the command when it can't be used, since a</code></td>
+      </tr>
+    
+      <tr id="L362" class="plain">
+        <td class="number"><a href="#L362">362</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// report silently built without its deltas would mislead.</code></td>
+      </tr>
+    
+      <tr id="L363" class="covered">
+        <td class="number"><a href="#L363">363</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>func baseline(_ options: ReportOptions, publishedRuns: [RunTotals]) throws -&gt; RunTotals? {</code></td>
+      </tr>
+    
+      <tr id="L364" class="covered">
+        <td class="number"><a href="#L364">364</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>    if options.pagesRef != nil || options.publishedSource != nil {</code></td>
+      </tr>
+    
+      <tr id="L365" class="covered">
+        <td class="number"><a href="#L365">365</a></td>
+        <td class="count">6</td>
+        <td class="code"><code>        return RunTotals.baseline(among: publishedRuns)</code></td>
+      </tr>
+    
+      <tr id="L366" class="covered">
+        <td class="number"><a href="#L366">366</a></td>
+        <td class="count">6</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L367" class="partly">
+        <td class="number"><a href="#L367">367</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    guard let path = options.baselinePath else { return nil }<span class="unrun"></span></code></td>
+      </tr>
+    
+      <tr id="L368" class="missed">
+        <td class="number"><a href="#L368">368</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    let json: Data</code></td>
+      </tr>
+    
+      <tr id="L369" class="missed">
+        <td class="number"><a href="#L369">369</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    do {</code></td>
+      </tr>
+    
+      <tr id="L370" class="missed">
+        <td class="number"><a href="#L370">370</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        json = try Data(contentsOf: URL(fileURLWithPath: path))</code></td>
+      </tr>
+    
+      <tr id="L371" class="missed">
+        <td class="number"><a href="#L371">371</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    } catch {</code></td>
+      </tr>
+    
+      <tr id="L372" class="missed">
+        <td class="number"><a href="#L372">372</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        fail(&quot;covane: cannot read baseline \(path): \(error.localizedDescription)&quot;, status: 1)</code></td>
+      </tr>
+    
+      <tr id="L373" class="missed">
+        <td class="number"><a href="#L373">373</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L374" class="missed">
+        <td class="number"><a href="#L374">374</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    do {</code></td>
+      </tr>
+    
+      <tr id="L375" class="missed">
+        <td class="number"><a href="#L375">375</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        let totals = try RunTotals(json: json)</code></td>
+      </tr>
+    
+      <tr id="L376" class="missed">
+        <td class="number"><a href="#L376">376</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        try totals.requireCoverage()</code></td>
+      </tr>
+    
+      <tr id="L377" class="missed">
+        <td class="number"><a href="#L377">377</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        return totals</code></td>
+      </tr>
+    
+      <tr id="L378" class="missed">
+        <td class="number"><a href="#L378">378</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    } catch let error as RunTotalsError {</code></td>
+      </tr>
+    
+      <tr id="L379" class="missed">
+        <td class="number"><a href="#L379">379</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        fail(&quot;covane: baseline \(path): \(error)&quot;, status: 1)</code></td>
+      </tr>
+    
+      <tr id="L380" class="missed">
+        <td class="number"><a href="#L380">380</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    } catch {</code></td>
+      </tr>
+    
+      <tr id="L381" class="missed">
+        <td class="number"><a href="#L381">381</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        fail(&quot;covane: baseline \(path) is not a Covane totals.json.&quot;, status: 1)</code></td>
+      </tr>
+    
+      <tr id="L382" class="missed">
+        <td class="number"><a href="#L382">382</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L383" class="missed">
+        <td class="number"><a href="#L383">383</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L384" class="plain">
+        <td class="number"><a href="#L384">384</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L385" class="plain">
+        <td class="number"><a href="#L385">385</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// The export `--export` names, or without it one made for the package here or at</code></td>
+      </tr>
+    
+      <tr id="L386" class="plain">
+        <td class="number"><a href="#L386">386</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// `--package-path` (D2).</code></td>
+      </tr>
+    
+      <tr id="L387" class="covered">
+        <td class="number"><a href="#L387">387</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>func exportJSON(_ options: ReportOptions) throws -&gt; Data {</code></td>
+      </tr>
+    
+      <tr id="L388" class="partly">
+        <td class="number"><a href="#L388">388</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>    guard let path = options.exportPath else <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L389" class="missed">
+        <td class="number"><a href="#L389">389</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        return try exportSwiftPMCoverage(packagePath: options.packagePath, note: note)</code></td>
+      </tr>
+    
+      <tr id="L390" class="partly">
+        <td class="number"><a href="#L390">390</a></td>
+        <td class="count">9</td>
+        <td class="code"><code><span class="unrun">    }</span></code></td>
+      </tr>
+    
+      <tr id="L391" class="covered">
+        <td class="number"><a href="#L391">391</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>    return try Data(contentsOf: URL(fileURLWithPath: path))</code></td>
+      </tr>
+    
+      <tr id="L392" class="covered">
+        <td class="number"><a href="#L392">392</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L393" class="plain">
+        <td class="number"><a href="#L393">393</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L394" class="plain">
+        <td class="number"><a href="#L394">394</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// The commit and subject to record, from the options or the repository here (D7).</code></td>
+      </tr>
+    
+      <tr id="L395" class="covered">
+        <td class="number"><a href="#L395">395</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>func reportedCommit(_ options: ReportOptions) -&gt; ReportedCommit {</code></td>
+      </tr>
+    
+      <tr id="L396" class="covered">
+        <td class="number"><a href="#L396">396</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>    let reported = ReportedCommit(commit: options.commit, subject: options.subject) {</code></td>
+      </tr>
+    
+      <tr id="L397" class="covered">
+        <td class="number"><a href="#L397">397</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>        try Git().run($0)</code></td>
+      </tr>
+    
+      <tr id="L398" class="covered">
+        <td class="number"><a href="#L398">398</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L399" class="partly">
+        <td class="number"><a href="#L399">399</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>    if let omission = reported.omissionNote <span class="unrun">{ note(omission) }</span></code></td>
+      </tr>
+    
+      <tr id="L400" class="covered">
+        <td class="number"><a href="#L400">400</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>    return reported</code></td>
+      </tr>
+    
+      <tr id="L401" class="covered">
+        <td class="number"><a href="#L401">401</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+  </tbody>
+</table>
+    </main>
+    
+      <!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+    <link rel="stylesheet" href="">
+  </head>
+  <body class="">
+    <header class="page-header">
+      
+      
+    </header>
+    <main>
+      <nav class="minimap" aria-label="Missed lines">
+  
+    <a class="mark partly" href="#L18" style="top: 4.24%; height: 2.24%"></a>
+  
+    <a class="mark partly" href="#L28" style="top: 6.73%; height: 0.25%"></a>
+  
+    <a class="mark missed" href="#L34" style="top: 8.23%; height: 4.74%"></a>
+  
+    <a class="mark missed" href="#L60" style="top: 14.71%; height: 0.75%"></a>
+  
+    <a class="mark missed" href="#L75" style="top: 18.45%; height: 0.75%"></a>
+  
+    <a class="mark missed" href="#L85" style="top: 20.95%; height: 0.75%"></a>
+  
+    <a class="mark missed" href="#L116" style="top: 28.68%; height: 0.75%"></a>
+  
+    <a class="mark missed" href="#L122" style="top: 30.17%; height: 1.25%"></a>
+  
+    <a class="mark missed" href="#L130" style="top: 32.17%; height: 0.75%"></a>
+  
+    <a class="mark missed" href="#L139" style="top: 34.41%; height: 1.00%"></a>
+  
+    <a class="mark missed" href="#L144" style="top: 35.66%; height: 0.75%"></a>
+  
+    <a class="mark missed" href="#L156" style="top: 38.65%; height: 0.75%"></a>
+  
+    <a class="mark missed" href="#L161" style="top: 39.90%; height: 0.75%"></a>
+  
+    <a class="mark missed" href="#L177" style="top: 43.89%; height: 0.75%"></a>
+  
+    <a class="mark missed" href="#L207" style="top: 51.37%; height: 1.00%"></a>
+  
+    <a class="mark missed" href="#L213" style="top: 52.87%; height: 0.75%"></a>
+  
+    <a class="mark missed" href="#L217" style="top: 53.87%; height: 0.75%"></a>
+  
+    <a class="mark missed" href="#L249" style="top: 61.85%; height: 1.00%"></a>
+  
+    <a class="mark missed" href="#L266" style="top: 66.08%; height: 1.00%"></a>
+  
+    <a class="mark missed" href="#L309" style="top: 76.81%; height: 1.00%"></a>
+  
+    <a class="mark missed" href="#L325" style="top: 80.80%; height: 1.50%"></a>
+  
+    <a class="mark missed" href="#L341" style="top: 84.79%; height: 1.25%"></a>
+  
+    <a class="mark missed" href="#L355" style="top: 88.28%; height: 0.75%"></a>
+  
+    <a class="mark missed" href="#L367" style="top: 91.27%; height: 4.24%"></a>
+  
+    <a class="mark missed" href="#L388" style="top: 96.51%; height: 0.75%"></a>
+  
+    <a class="mark partly" href="#L399" style="top: 99.25%; height: 0.25%"></a>
+  
+</nav>
+    </main>
+    
+    
+  </body>
+</html>
+    
+    
+      <script>(() => {
+  const header = document.querySelector(".page-header");
+  const measureHeader = () =>
+    document.documentElement.style.setProperty("--header-height", header.offsetHeight + "px");
+  measureHeader();
+  addEventListener("resize", measureHeader);
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  const isMiss = row => row && (row.classList.contains("missed") || row.classList.contains("partly"));
+  const runs = [...document.querySelectorAll("tr.missed, tr.partly")]
+    .filter(row => !isMiss(row.previousElementSibling));
+  document.addEventListener("keydown", event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || (event.key !== "n" && event.key !== "p")) return;
+    // Rows land a little below the sticky header, and "next" means below that spot,
+    // so pressing n again moves on instead of finding the same row.
+    const spot = header.getBoundingClientRect().bottom + 24;
+    const target = event.key === "n"
+      ? runs.find(row => row.getBoundingClientRect().top > spot + 2)
+      : runs.findLast(row => row.getBoundingClientRect().top < spot - 2);
+    if (!target) return;
+    event.preventDefault();
+    window.scrollBy(0, target.getBoundingClientRect().top - spot);
+    history.replaceState(null, "", "#" + target.id);
+  });
+})();</script>
+    
+  </body>
+</html>

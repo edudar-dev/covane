@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CovaneCore/Testing/TestTiming.swift · Coverage · 1912e96 · Deduplicate publish bundle logic into CLI and cla… · Covane</title>
+    <link rel="stylesheet" href="../../../report.css">
+  </head>
+  <body class="source-page">
+    <header class="page-header">
+      
+        <div class="site-heading">
+  <h1 class="site-title">Covane</h1>
+  
+    <span class="run">1912e96 · Deduplicate publish bundle logic into CLI and clarify Action/workflow docs (#65)</span>
+  
+</div>
+<nav class="tabs" aria-label="Report">
+  <a href="../../../index.html" aria-current="page">Coverage</a><a href="../../../tests.html">Tests</a><a href="../../../../index.html">History</a>
+</nav>
+      
+      
+        <p class="path">CovaneCore/Testing/TestTiming.swift</p>
+<p class="totals">
+  <span class="percent high">97.4%</span> 37 of 38 lines · 1 missed · 4 partly covered · <span class="percent high">91.2%</span> 31 of 34 regions · 3 missed</p>
+      
+    </header>
+    <main>
+      <table class="source">
+  <tbody>
+    
+      <tr id="L1" class="plain">
+        <td class="number"><a href="#L1">1</a></td>
+        <td class="count"></td>
+        <td class="code"><code>import Foundation</code></td>
+      </tr>
+    
+      <tr id="L2" class="plain">
+        <td class="number"><a href="#L2">2</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L3" class="plain">
+        <td class="number"><a href="#L3">3</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Runner-measured elapsed intervals, independent of the case timers in JUnit XML.</code></td>
+      </tr>
+    
+      <tr id="L4" class="plain">
+        <td class="number"><a href="#L4">4</a></td>
+        <td class="count"></td>
+        <td class="code"><code>public struct TestTiming: Sendable, Equatable, Encodable {</code></td>
+      </tr>
+    
+      <tr id="L5" class="plain">
+        <td class="number"><a href="#L5">5</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    public struct Group: Sendable, Equatable, Codable {</code></td>
+      </tr>
+    
+      <tr id="L6" class="plain">
+        <td class="number"><a href="#L6">6</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        public let label: String?</code></td>
+      </tr>
+    
+      <tr id="L7" class="plain">
+        <td class="number"><a href="#L7">7</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        public let elapsedSeconds: Double</code></td>
+      </tr>
+    
+      <tr id="L8" class="plain">
+        <td class="number"><a href="#L8">8</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L9" class="plain">
+        <td class="number"><a href="#L9">9</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L10" class="plain">
+        <td class="number"><a href="#L10">10</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    public let elapsedSeconds: Double?</code></td>
+      </tr>
+    
+      <tr id="L11" class="plain">
+        <td class="number"><a href="#L11">11</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    public let groups: [Group]</code></td>
+      </tr>
+    
+      <tr id="L12" class="plain">
+        <td class="number"><a href="#L12">12</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L13" class="plain">
+        <td class="number"><a href="#L13">13</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// Records one command interval, optionally covering a named test group as well.</code></td>
+      </tr>
+    
+      <tr id="L14" class="plain">
+        <td class="number"><a href="#L14">14</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// Throws when the measured seconds are negative or nonfinite.</code></td>
+      </tr>
+    
+      <tr id="L15" class="covered">
+        <td class="number"><a href="#L15">15</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    public init(elapsedSeconds: Double, groupLabel: String? = nil) throws {</code></td>
+      </tr>
+    
+      <tr id="L16" class="partly">
+        <td class="number"><a href="#L16">16</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>        guard elapsedSeconds.isFinite &amp;&amp; elapsedSeconds &gt;= 0 else <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L17" class="missed">
+        <td class="number"><a href="#L17">17</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            throw TestTimingError.invalidDuration</code></td>
+      </tr>
+    
+      <tr id="L18" class="partly">
+        <td class="number"><a href="#L18">18</a></td>
+        <td class="count">4</td>
+        <td class="code"><code><span class="unrun">        }</span></code></td>
+      </tr>
+    
+      <tr id="L19" class="covered">
+        <td class="number"><a href="#L19">19</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>        self.elapsedSeconds = elapsedSeconds</code></td>
+      </tr>
+    
+      <tr id="L20" class="covered">
+        <td class="number"><a href="#L20">20</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>        groups = groupLabel.map { [Group(label: $0, elapsedSeconds: elapsedSeconds)] } ?? []</code></td>
+      </tr>
+    
+      <tr id="L21" class="covered">
+        <td class="number"><a href="#L21">21</a></td>
+        <td class="count">4</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L22" class="plain">
+        <td class="number"><a href="#L22">22</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L23" class="plain">
+        <td class="number"><a href="#L23">23</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// Reads timing JSON. Throws for malformed JSON, invalid durations or duplicate labels.</code></td>
+      </tr>
+    
+      <tr id="L24" class="covered">
+        <td class="number"><a href="#L24">24</a></td>
+        <td class="count">23</td>
+        <td class="code"><code>    public init(json: Data) throws {</code></td>
+      </tr>
+    
+      <tr id="L25" class="covered">
+        <td class="number"><a href="#L25">25</a></td>
+        <td class="count">23</td>
+        <td class="code"><code>        let decoded = try JSONDecoder().decode(Measurements.self, from: json)</code></td>
+      </tr>
+    
+      <tr id="L26" class="covered">
+        <td class="number"><a href="#L26">26</a></td>
+        <td class="count">21</td>
+        <td class="code"><code>        elapsedSeconds = decoded.elapsedSeconds</code></td>
+      </tr>
+    
+      <tr id="L27" class="covered">
+        <td class="number"><a href="#L27">27</a></td>
+        <td class="count">21</td>
+        <td class="code"><code>        groups = decoded.groups ?? []</code></td>
+      </tr>
+    
+      <tr id="L28" class="covered">
+        <td class="number"><a href="#L28">28</a></td>
+        <td class="count">21</td>
+        <td class="code"><code>        let durations = groups.map(\.elapsedSeconds) + [elapsedSeconds].compactMap { $0 }</code></td>
+      </tr>
+    
+      <tr id="L29" class="covered">
+        <td class="number"><a href="#L29">29</a></td>
+        <td class="count">33</td>
+        <td class="code"><code>        guard durations.allSatisfy({ $0.isFinite &amp;&amp; $0 &gt;= 0 }) else {</code></td>
+      </tr>
+    
+      <tr id="L30" class="covered">
+        <td class="number"><a href="#L30">30</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>            throw TestTimingError.invalidDuration</code></td>
+      </tr>
+    
+      <tr id="L31" class="covered">
+        <td class="number"><a href="#L31">31</a></td>
+        <td class="count">19</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L32" class="covered">
+        <td class="number"><a href="#L32">32</a></td>
+        <td class="count">19</td>
+        <td class="code"><code>        var labels: Set&lt;String?&gt; = []</code></td>
+      </tr>
+    
+      <tr id="L33" class="covered">
+        <td class="number"><a href="#L33">33</a></td>
+        <td class="count">19</td>
+        <td class="code"><code>        for group in groups {</code></td>
+      </tr>
+    
+      <tr id="L34" class="covered">
+        <td class="number"><a href="#L34">34</a></td>
+        <td class="count">18</td>
+        <td class="code"><code>            guard labels.insert(group.label).inserted else {</code></td>
+      </tr>
+    
+      <tr id="L35" class="covered">
+        <td class="number"><a href="#L35">35</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>                throw TestTimingError.duplicateGroup(group.label)</code></td>
+      </tr>
+    
+      <tr id="L36" class="covered">
+        <td class="number"><a href="#L36">36</a></td>
+        <td class="count">16</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L37" class="covered">
+        <td class="number"><a href="#L37">37</a></td>
+        <td class="count">17</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L38" class="covered">
+        <td class="number"><a href="#L38">38</a></td>
+        <td class="count">17</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L39" class="plain">
+        <td class="number"><a href="#L39">39</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L40" class="plain">
+        <td class="number"><a href="#L40">40</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// Rejects group measurements that do not describe one of the supplied test groups.</code></td>
+      </tr>
+    
+      <tr id="L41" class="covered">
+        <td class="number"><a href="#L41">41</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    public func validateGroups(in results: TestResults?) throws {</code></td>
+      </tr>
+    
+      <tr id="L42" class="partly">
+        <td class="number"><a href="#L42">42</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        let labels = Set(results?.groups.map(\.label) ?? <span class="unrun">[]</span>)</code></td>
+      </tr>
+    
+      <tr id="L43" class="covered">
+        <td class="number"><a href="#L43">43</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        for group in groups where !labels.contains(group.label) {</code></td>
+      </tr>
+    
+      <tr id="L44" class="covered">
+        <td class="number"><a href="#L44">44</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>            throw TestTimingError.unknownGroup(group.label)</code></td>
+      </tr>
+    
+      <tr id="L45" class="covered">
+        <td class="number"><a href="#L45">45</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L46" class="covered">
+        <td class="number"><a href="#L46">46</a></td>
+        <td class="count">2</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L47" class="plain">
+        <td class="number"><a href="#L47">47</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L48" class="covered">
+        <td class="number"><a href="#L48">48</a></td>
+        <td class="count">17</td>
+        <td class="code"><code>    public func elapsedSeconds(for label: String?) -&gt; Double? {</code></td>
+      </tr>
+    
+      <tr id="L49" class="covered">
+        <td class="number"><a href="#L49">49</a></td>
+        <td class="count">17</td>
+        <td class="code"><code>        groups.first { $0.label == label }?.elapsedSeconds</code></td>
+      </tr>
+    
+      <tr id="L50" class="covered">
+        <td class="number"><a href="#L50">50</a></td>
+        <td class="count">17</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L51" class="plain">
+        <td class="number"><a href="#L51">51</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L52" class="plain">
+        <td class="number"><a href="#L52">52</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private struct Measurements: Decodable {</code></td>
+      </tr>
+    
+      <tr id="L53" class="plain">
+        <td class="number"><a href="#L53">53</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        let elapsedSeconds: Double?</code></td>
+      </tr>
+    
+      <tr id="L54" class="plain">
+        <td class="number"><a href="#L54">54</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        let groups: [Group]?</code></td>
+      </tr>
+    
+      <tr id="L55" class="plain">
+        <td class="number"><a href="#L55">55</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L56" class="plain">
+        <td class="number"><a href="#L56">56</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+      <tr id="L57" class="plain">
+        <td class="number"><a href="#L57">57</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L58" class="plain">
+        <td class="number"><a href="#L58">58</a></td>
+        <td class="count"></td>
+        <td class="code"><code>public enum TestTimingError: Error, Equatable, CustomStringConvertible {</code></td>
+      </tr>
+    
+      <tr id="L59" class="plain">
+        <td class="number"><a href="#L59">59</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case invalidDuration</code></td>
+      </tr>
+    
+      <tr id="L60" class="plain">
+        <td class="number"><a href="#L60">60</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case duplicateGroup(String?)</code></td>
+      </tr>
+    
+      <tr id="L61" class="plain">
+        <td class="number"><a href="#L61">61</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    case unknownGroup(String?)</code></td>
+      </tr>
+    
+      <tr id="L62" class="plain">
+        <td class="number"><a href="#L62">62</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L63" class="covered">
+        <td class="number"><a href="#L63">63</a></td>
+        <td class="count">10</td>
+        <td class="code"><code>    public var description: String {</code></td>
+      </tr>
+    
+      <tr id="L64" class="covered">
+        <td class="number"><a href="#L64">64</a></td>
+        <td class="count">10</td>
+        <td class="code"><code>        switch self {</code></td>
+      </tr>
+    
+      <tr id="L65" class="covered">
+        <td class="number"><a href="#L65">65</a></td>
+        <td class="count">10</td>
+        <td class="code"><code>        case .invalidDuration: &quot;Test timing requires finite, nonnegative elapsed seconds.&quot;</code></td>
+      </tr>
+    
+      <tr id="L66" class="covered">
+        <td class="number"><a href="#L66">66</a></td>
+        <td class="count">10</td>
+        <td class="code"><code>        case .duplicateGroup(let label): &quot;Duplicate test timing group \&quot;\(label ?? &quot;Tests&quot;)\&quot;.&quot;</code></td>
+      </tr>
+    
+      <tr id="L67" class="partly">
+        <td class="number"><a href="#L67">67</a></td>
+        <td class="count">10</td>
+        <td class="code"><code>        case .unknownGroup(let label): &quot;Test timing names an unknown group \&quot;\(label ?? <span class="unrun">&quot;Tests&quot;</span>)\&quot;.&quot;</code></td>
+      </tr>
+    
+      <tr id="L68" class="covered">
+        <td class="number"><a href="#L68">68</a></td>
+        <td class="count">10</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L69" class="covered">
+        <td class="number"><a href="#L69">69</a></td>
+        <td class="count">10</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L70" class="plain">
+        <td class="number"><a href="#L70">70</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+  </tbody>
+</table>
+    </main>
+    
+      <!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+    <link rel="stylesheet" href="">
+  </head>
+  <body class="">
+    <header class="page-header">
+      
+      
+    </header>
+    <main>
+      <nav class="minimap" aria-label="Missed lines">
+  
+    <a class="mark missed" href="#L16" style="top: 21.43%; height: 4.29%"></a>
+  
+    <a class="mark partly" href="#L42" style="top: 58.57%; height: 1.43%"></a>
+  
+    <a class="mark partly" href="#L67" style="top: 94.29%; height: 1.43%"></a>
+  
+</nav>
+    </main>
+    
+    
+  </body>
+</html>
+    
+    
+      <script>(() => {
+  const header = document.querySelector(".page-header");
+  const measureHeader = () =>
+    document.documentElement.style.setProperty("--header-height", header.offsetHeight + "px");
+  measureHeader();
+  addEventListener("resize", measureHeader);
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  const isMiss = row => row && (row.classList.contains("missed") || row.classList.contains("partly"));
+  const runs = [...document.querySelectorAll("tr.missed, tr.partly")]
+    .filter(row => !isMiss(row.previousElementSibling));
+  document.addEventListener("keydown", event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || (event.key !== "n" && event.key !== "p")) return;
+    // Rows land a little below the sticky header, and "next" means below that spot,
+    // so pressing n again moves on instead of finding the same row.
+    const spot = header.getBoundingClientRect().bottom + 24;
+    const target = event.key === "n"
+      ? runs.find(row => row.getBoundingClientRect().top > spot + 2)
+      : runs.findLast(row => row.getBoundingClientRect().top < spot - 2);
+    if (!target) return;
+    event.preventDefault();
+    window.scrollBy(0, target.getBoundingClientRect().top - spot);
+    history.replaceState(null, "", "#" + target.id);
+  });
+})();</script>
+    
+  </body>
+</html>
