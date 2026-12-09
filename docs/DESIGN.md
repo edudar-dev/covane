@@ -461,6 +461,41 @@ look below.
   rehearsed against a published release (plan `docs/plans/publish-action.md`). Rejected:
   a pin script each repository vendors (`covane.sh` and a lock file), which every
   adopter would copy and keep current.
+- **Root report Action (`action.yml` + `setup/report.sh`):** `uses: edudar-dev/covane@vX.Y.Z`
+  installs `covane` via `setup/install.sh` unless already on `PATH` (keeping `setup` for
+  callers that run `covane time` or `covane record` beforehand), defaults `--output` to
+  `$RUNNER_TEMP/covane/site`, `--title` to `github.event.repository.name`, `--pages-ref`
+  to `covane-data`, and `--summary` to `$GITHUB_STEP_SUMMARY`, and uploads one
+  `covane-report` artifact holding `site/`, `meta.json` (`title`, `pagesRef`, `published`,
+  `remote`, `testsOutcome`, `reportOutcome`, `junit` labels/paths, `timing`), and any
+  JUnit/timing files needed on failure.
+- **Reusable publish + deploy workflow (`.github/workflows/publish.yml`) and `publish`
+  Action (`publish/action.yml`):** GitHub Actions allows `environment: github-pages` and
+  `permissions:` only on jobs, never inside a composite Action. Putting `environment:
+  github-pages` on `test` would break pull requests (default protection restricts
+  deployments to `main`) and expose write permissions to code under test on same-repo PRs.
+  Calling `publish.yml` only on `push` to `main` keeps the caller's `test` job strictly
+  `contents: read`. Internally `publish.yml` splits `publish` (`contents: write`,
+  `concurrency: covane-data`) and `deploy` (`pages: write`, `id-token: write`,
+  `environment: github-pages`, `concurrency: pages`), resolves the release tag from
+  `job.workflow_ref` (with `version:` override and `SHA256SUMS.txt` verification), and
+  reads `meta.json`. Because GitHub validates caller permissions against every job in a
+  reusable workflow even when `deploy: false` skips `deploy`, Classic `gh-pages` and
+  cloud storage (`s3://`, `gs://`, `wasbs://`, R2) callers use
+  `uses: edudar-dev/covane/publish@vX.Y.Z` (`publish/publish.sh`) to avoid granting
+  `pages: write` and `id-token: write`.
+- **Turnkey SwiftPM workflow (`.github/workflows/swift.yml`):** layers `test`
+  (`contents: read`, optional `SwiftyLab/setup-swift`, `swift build --build-tests
+  --enable-code-coverage`, `covane time` around `swift test --skip-build
+  --enable-code-coverage`, report + `meta.json` + `covane-report` upload) with `publish`
+  (`contents: write`) and `deploy` (`pages: write`, `id-token: write`) on pushes to the
+  repository's default branch.
+- **`--run-url` auto-inference (`CIRunURL`):** when `--run-url` is omitted in `covane
+  publish` or `covane unavailable`, `CovaneCore` infers it from GitHub Actions
+  (`$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID`) or GitLab CI
+  (`$CI_JOB_URL`), validating `http`/`https` and letting an explicit `--run-url` win.
+  `--summary` and `--pages-ref` stay explicit in the CLI so local runs have no hidden
+  side effects.
 
 ## D10: named test groups
 
