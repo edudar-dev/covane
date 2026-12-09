@@ -135,7 +135,10 @@ jobs:
           swift_args=(test --skip-build --enable-code-coverage --xunit-output "$COVANE_RESULTS_DIR/tests.xml")
           [[ -z "$COVANE_PACKAGE_PATH" ]] || swift_args+=(--package-path "$COVANE_PACKAGE_PATH")
           if [[ -n "$COVANE_TEST_ARGS" ]]; then
-            while IFS= read -r -d '' arg; do swift_args+=("$arg"); done < <(python3 -c 'import os, shlex, sys; sys.stdout.buffer.write(b"".join(a.encode() + b"\0" for a in shlex.split(os.environ["COVANE_TEST_ARGS"])))')
+            args_file=$(mktemp "${RUNNER_TEMP:-/tmp}/covane-test-args.XXXXXX")
+            trap 'rm -f "$args_file"' EXIT
+            python3 -c 'import os, shlex, sys; sys.stdout.buffer.write(b"".join(a.encode() + b"\0" for a in shlex.split(os.environ["COVANE_TEST_ARGS"])))' > "$args_file"
+            while IFS= read -r -d '' arg; do swift_args+=("$arg"); done < "$args_file"
           fi
           covane time --output "$COVANE_RESULTS_DIR/timing.json" --group unit -- swift "${swift_args[@]}"
 
