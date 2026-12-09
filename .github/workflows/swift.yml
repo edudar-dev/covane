@@ -302,6 +302,10 @@ jobs:
         run: |
           set -euo pipefail
           bundle_dir="$COVANE_BUNDLE_DIR"
+          meta_title=""
+          if [[ -f "$bundle_dir/meta.json" ]]; then
+            meta_title=$(jq -r '.title // ""' "$bundle_dir/meta.json" 2>/dev/null | tr -d '\r' || true)
+          fi
           publish_args=(
             publish
             --bundle "$bundle_dir"
@@ -310,7 +314,7 @@ jobs:
           )
           if [[ -n "${COVANE_TITLE:-}" ]]; then
             publish_args+=(--title "$COVANE_TITLE")
-          elif [[ ! -f "$bundle_dir/meta.json" && -n "${GITHUB_REPOSITORY:-}" ]]; then
+          elif [[ -z "$meta_title" && -n "${GITHUB_REPOSITORY:-}" ]]; then
             publish_args+=(--title "${GITHUB_REPOSITORY#*/}")
           fi
           covane "${publish_args[@]}"

@@ -3,8 +3,9 @@
 # `covane` on PATH for subsequent steps in a GitHub Actions job (DESIGN.md D9).
 #
 # When to use:
-#   Called by `setup/action.yml` and the root `action.yml`. Not intended as a standalone
-#   user installer (use `https://covane.edudar.dev/install.sh` for local installs).
+#   Called by `setup/action.yml`, `publish/action.yml`, and the root `action.yml`. Not
+#   intended as a standalone user installer (use `https://covane.edudar.dev/install.sh` for
+#   local installs).
 #
 # Settings, all from the environment:
 #   COVANE_VERSION      the version to install, such as 0.4.0 or v0.4.0 (preferred)

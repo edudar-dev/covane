@@ -159,9 +159,9 @@ public struct PublishOptions: Sendable, Equatable {
             explicit: explicitFlags.reportOutcome ? reportOutcome : nil,
             metadataValue: metadata?.reportOutcome,
             field: "reportOutcome")
-        let effectiveJUnit = resolveJUnitInputs(
+        let effectiveJUnit = try resolveJUnitInputs(
             with: metadata, bundleURL: bundleURL, fileExists: fileExists)
-        let effectiveTiming = resolveTimingPath(
+        let effectiveTiming = try resolveTimingPath(
             with: metadata, bundleURL: bundleURL, fileExists: fileExists)
 
         return PublishOptions(
@@ -191,9 +191,22 @@ public struct PublishOptions: Sendable, Equatable {
             effectivePagesRef = pagesRef
             effectiveOutput = outputDestination
         } else {
-            effectivePagesRef = try metadata?.pagesRef?.nonEmpty.map(GitRef.init)
-            effectiveOutput = try metadata?.published?.nonEmpty.map(
-                PublishDestination.init(parsing:))
+            effectivePagesRef = try metadata?.pagesRef?.nonEmpty.map { raw in
+                do {
+                    return try GitRef(raw)
+                } catch {
+                    throw PublishBundleMetadataError.invalidField(
+                        field: "pagesRef", message: "\(error)")
+                }
+            }
+            effectiveOutput = try metadata?.published?.nonEmpty.map { raw in
+                do {
+                    return try PublishDestination(parsing: raw)
+                } catch {
+                    throw PublishBundleMetadataError.invalidField(
+                        field: "published", message: "\(error)")
+                }
+            }
         }
         guard effectivePagesRef != nil || effectiveOutput != nil else {
             throw ReportOptionsError.missingPublishTarget
@@ -232,11 +245,12 @@ public struct PublishOptions: Sendable, Equatable {
         with metadata: PublishBundleMetadata?,
         bundleURL: URL,
         fileExists: (String) -> Bool
-    ) -> [JUnitInput] {
+    ) throws -> [JUnitInput] {
         guard junitInputs.isEmpty else { return junitInputs }
-        return (metadata?.junit ?? []).compactMap { entry in
+        return try (metadata?.junit ?? []).compactMap { entry in
             guard let relativePath = entry.path.nonEmpty else { return nil }
-            let fullPath = bundleURL.appendingPathComponent(relativePath).path
+            let fullPath = try resolveBundleRelativePath(
+                relativePath, field: "junit", bundleURL: bundleURL)
             guard fileExists(fullPath) else { return nil }
             return JUnitInput(label: entry.label?.nonEmpty, path: fullPath)
         }
@@ -246,11 +260,34 @@ public struct PublishOptions: Sendable, Equatable {
         with metadata: PublishBundleMetadata?,
         bundleURL: URL,
         fileExists: (String) -> Bool
-    ) -> String? {
+    ) throws -> String? {
         if let testTimingPath { return testTimingPath }
         guard let relativePath = metadata?.timing?.nonEmpty else { return nil }
-        let fullPath = bundleURL.appendingPathComponent(relativePath).path
+        let fullPath = try resolveBundleRelativePath(
+            relativePath, field: "timing", bundleURL: bundleURL)
         return fileExists(fullPath) ? fullPath : nil
+    }
+
+    private func resolveBundleRelativePath(
+        _ relativePath: String,
+        field: String,
+        bundleURL: URL
+    ) throws -> String {
+        let chars = Array(relativePath)
+        let hasDrivePrefix = chars.count >= 2 && chars[0].isLetter && chars[1] == ":"
+        if relativePath.hasPrefix("/") || relativePath.hasPrefix("\\") || hasDrivePrefix {
+            throw PublishBundleMetadataError.pathOutsideBundle(field: field, path: relativePath)
+        }
+        let bundleBase = bundleURL.standardizedFileURL
+        let bundlePrefix =
+            bundleBase.path == "/"
+            ? "/"
+            : (bundleBase.path.hasSuffix("/") ? bundleBase.path : bundleBase.path + "/")
+        let resolved = bundleBase.appendingPathComponent(relativePath).standardizedFileURL
+        guard resolved.path == bundleBase.path || resolved.path.hasPrefix(bundlePrefix) else {
+            throw PublishBundleMetadataError.pathOutsideBundle(field: field, path: relativePath)
+        }
+        return resolved.path
     }
 
     private static let options: Set = [

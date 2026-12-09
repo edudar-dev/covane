@@ -263,5 +263,49 @@ extension Options {
             }
         }
 
+        @Test func publishBundleUsesMetadataPublishedDestinationAndValidatesMetadataTargets()
+            throws
+        {
+            let parsed = try PublishOptions(arguments: ["--bundle", "build/bundle"])
+            let cloudMeta = PublishBundleMetadata(published: "s3://covane-bucket/site")
+            let resolved = try parsed.resolved(with: cloudMeta, fileExists: { _ in false })
+            #expect(resolved.pagesRef == nil)
+            #expect(
+                resolved.outputDestination
+                    == .s3(bucket: "covane-bucket", prefix: "site", endpointURL: nil))
+
+            let badRef = PublishBundleMetadata(pagesRef: "bad..ref")
+            #expect(throws: PublishBundleMetadataError.self) {
+                try parsed.resolved(with: badRef, fileExists: { _ in false })
+            }
+
+            let badPublished = PublishBundleMetadata(published: "ftp://example.com/site")
+            #expect(throws: PublishBundleMetadataError.self) {
+                try parsed.resolved(with: badPublished, fileExists: { _ in false })
+            }
+        }
+
+        @Test(arguments: ["../secret.xml", "/etc/passwd", "junit/../../escape.xml"])
+        func publishBundleRejectsPathsOutsideBundleDirectory(badPath: String) throws {
+            let parsed = try PublishOptions(arguments: ["--bundle", "build/bundle"])
+
+            let badJUnit = PublishBundleMetadata(
+                pagesRef: "covane-data",
+                junit: [PublishBundleMetadata.JUnitEntry(label: "unit", path: badPath)])
+            #expect(
+                throws: PublishBundleMetadataError.pathOutsideBundle(field: "junit", path: badPath)
+            ) {
+                try parsed.resolved(with: badJUnit, fileExists: { _ in true })
+            }
+
+            let badTiming = PublishBundleMetadata(pagesRef: "covane-data", timing: badPath)
+            #expect(
+                throws: PublishBundleMetadataError.pathOutsideBundle(
+                    field: "timing", path: badPath)
+            ) {
+                try parsed.resolved(with: badTiming, fileExists: { _ in true })
+            }
+        }
+
     }
 }

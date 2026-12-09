@@ -61,6 +61,8 @@ extension String {
 public enum PublishBundleMetadataError: Error, Equatable, CustomStringConvertible {
     case invalidJSON(String)
     case invalidOutcome(field: String, value: String)
+    case invalidField(field: String, message: String)
+    case pathOutsideBundle(field: String, path: String)
 
     public var description: String {
         switch self {
@@ -68,6 +70,10 @@ public enum PublishBundleMetadataError: Error, Equatable, CustomStringConvertibl
             "Invalid \(PublishBundleMetadata.fileName): \(detail)"
         case .invalidOutcome(let field, let value):
             "Invalid \(field) in \(PublishBundleMetadata.fileName): \"\(value)\"."
+        case .invalidField(let field, let message):
+            "Invalid \(field) in \(PublishBundleMetadata.fileName): \(message)"
+        case .pathOutsideBundle(let field, let path):
+            "Invalid \(field) path in \(PublishBundleMetadata.fileName) (escapes bundle): \"\(path)\"."
         }
     }
 }

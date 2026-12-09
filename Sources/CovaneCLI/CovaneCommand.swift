@@ -121,10 +121,6 @@ func publish(arguments: [String]) -> Never {
         options = try resolvePublishOptions(parsed)
     } catch let error as ReportOptionsError {
         fail("covane publish: \(error)\n\(PublishOptions.usage)", status: 64)
-    } catch let error as GitRefError {
-        fail("covane publish: \(error)\n\(PublishOptions.usage)", status: 64)
-    } catch let error as PublishDestinationError {
-        fail("covane publish: \(error)\n\(PublishOptions.usage)", status: 64)
     } catch {
         fail("covane publish: \(message(for: error))", status: 1)
     }
