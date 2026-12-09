@@ -1,8 +1,18 @@
+# Composite Action that installs `covane` onto PATH (DESIGN.md D9).
+#
+# When to use:
+#   Use this before your test step when you need `covane time` or `covane record` during
+#   testing. If you only need report generation after tests, the root `edudar-dev/covane`
+#   Action installs `covane` automatically.
+#
+# Inputs:
+#   version   Covane version to install (defaults to the Action's own ref tag).
 name: Set up Covane
 description: >
   Installs the Covane release that matches the Action's own tag (or the `version` input)
-  and puts `covane` on the PATH. Verifies the release's SHA-256 on macOS, Linux, and
-  Windows runners; nothing is cached.
+  and puts `covane` on PATH. Use before `covane time` or `covane record`; otherwise the
+  root `edudar-dev/covane` Action installs `covane` automatically. Verifies the release's
+  SHA-256 on macOS, Linux, and Windows runners; nothing is cached.
 
 inputs:
   version:

@@ -1,7 +1,15 @@
+# Root composite Action for CI test jobs (DESIGN.md D9).
+#
+# When to use:
+#   Run this in your `test` job (with `contents: read`) after tests finish, then publish
+#   the uploaded bundle with either `.github/workflows/publish.yml` (GitHub Actions Pages)
+#   or `edudar-dev/covane/publish` (Classic `gh-pages`, local folder, or cloud storage).
+#
+# Inputs: see `inputs:` below.
 name: Covane Report
 description: >
   Generates a Covane coverage report (installing Covane if not already on PATH), writes
-  the job summary, and uploads the report bundle artifact for publishing.
+  the job summary, and uploads the `covane-report` bundle artifact for publishing.
 
 inputs:
   export:

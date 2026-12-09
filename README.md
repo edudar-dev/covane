@@ -203,13 +203,16 @@ and `version`.
 
 ### Classic `gh-pages` and cloud storage
 
-GitHub checks caller permissions against every job in a reusable workflow even when
-`deploy: false` skips deployment. To publish to a `gh-pages` branch or cloud object
-storage (`s3://`, `gs://`, `wasbs://`, R2) without `pages: write` or `id-token: write`,
-use `edudar-dev/covane/publish@v0.10.0` (accepts `artifact-name`, `pages-ref`, `output`,
-`remote`, `title`, and `version`):
+`.github/workflows/publish.yml` (GitHub Actions Pages) and `edudar-dev/covane/publish`
+(`publish/action.yml`, for Classic `gh-pages` and cloud storage) are mutually exclusive:
+use one or the other, not both. GitHub checks caller permissions against every job in a
+reusable workflow even when `deploy: false` skips deployment. To publish to a `gh-pages`
+branch or cloud object storage (`s3://`, `gs://`, `wasbs://`, R2) without `pages: write`
+or `id-token: write`, use `edudar-dev/covane/publish@v0.10.0` (accepts `artifact-name`,
+`pages-ref`, `output`, `remote`, `title`, and `version`):
 
 ```yaml
+  # Classic gh-pages branch:
   publish:
     needs: test
     if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
@@ -221,6 +224,28 @@ use `edudar-dev/covane/publish@v0.10.0` (accepts `artifact-name`, `pages-ref`, `
       - uses: edudar-dev/covane/publish@v0.10.0
         with:
           pages-ref: gh-pages
+```
+
+For cloud object storage (such as AWS S3 via OIDC), grant `id-token: write`, authenticate
+with the cloud provider, and pass `output` (set `published: s3://...` in `edudar-dev/covane`
+during `test` as well so baseline lookup reads from the same bucket):
+
+```yaml
+  publish:
+    needs: test
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions: { contents: read, id-token: write }
+    concurrency: { group: covane-publish, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+      - uses: edudar-dev/covane/publish@v0.10.0
+        with:
+          output: s3://my-coverage-bucket/covane
 ```
 
 ### Raw CLI (advanced and non-GitHub CI)
@@ -557,7 +582,9 @@ covane publish --site build/site --pages-ref covane-data --output build/pages \
   --run-url https://example.com/ci/runs/123 --junit unit=build/tests.xml
 ```
 
-- At least one of `--pages-ref`, `--pages-branch`, or `--output` is required.
+- At least one of `--pages-ref`, `--pages-branch`, or `--output` is required (or
+  `--bundle <folder>`, which reads `meta.json` and `site/` from a report bundle produced
+  by `action.yml`; explicit CLI flags override bundle values).
 - The site goes to `tests/<first 7 characters of the commit>/`, replacing a folder
   already there. The commit and its subject come from the checkout (`git rev-parse HEAD`,
   `git log -1 --format=%s`) unless `--commit` and `--subject` say otherwise.

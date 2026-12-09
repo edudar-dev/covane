@@ -479,11 +479,15 @@ look below.
   `concurrency: covane-data`) and `deploy` (`pages: write`, `id-token: write`,
   `environment: github-pages`, `concurrency: pages`), resolves the release tag from
   `job.workflow_ref` (with `version:` override and `SHA256SUMS.txt` verification), and
-  reads `meta.json`. Because GitHub validates caller permissions against every job in a
-  reusable workflow even when `deploy: false` skips `deploy`, Classic `gh-pages` and
-  cloud storage (`s3://`, `gs://`, `wasbs://`, R2) callers use
-  `uses: edudar-dev/covane/publish@vX.Y.Z` (`publish/publish.sh`) to avoid granting
-  `pages: write` and `id-token: write`.
+  calls `covane publish --bundle` so `meta.json` parsing (`title`, `pagesRef`,
+  `published`, `remote`, `testsOutcome`, `reportOutcome`, `junit`, `timing`, with CLI
+  flag overrides) lives in `CovaneCore`/`CovaneCLI` rather than shell scripts. Because
+  GitHub validates caller permissions against every job in a reusable workflow even when
+  `deploy: false` skips `deploy`, Classic `gh-pages` and cloud storage (`s3://`, `gs://`,
+  `wasbs://`, R2) callers use `uses: edudar-dev/covane/publish@vX.Y.Z`
+  (`publish/publish.sh` -> `covane publish --bundle`) to avoid granting `pages: write`
+  and `id-token: write` (and `publish.yml` does not expose `output`, since `output`
+  conflicts with `deploy: true` and belongs on `publish/action.yml`).
 - **Turnkey SwiftPM workflow (`.github/workflows/swift.yml`):** layers `test`
   (`contents: read`, optional `SwiftyLab/setup-swift`, `swift build --build-tests
   --enable-code-coverage`, `covane time` around `swift test --skip-build

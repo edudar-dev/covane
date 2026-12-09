@@ -1,6 +1,10 @@
 #!/bin/bash
-# Generates the Covane report site, writes meta.json, and bundles JUnit/timing files
-# into COVANE_BUNDLE_DIR for actions/upload-artifact. Used by the root action.yml.
+# Generates the Covane report site, writes `meta.json`, and bundles JUnit/timing files
+# into `COVANE_BUNDLE_DIR` for `actions/upload-artifact` (DESIGN.md D9).
+#
+# When to use:
+#   Called by the root `action.yml` inside a CI `test` job so the downstream publish step
+#   (`publish.yml` or `publish/action.yml`) can run `covane publish --bundle`.
 #
 # Settings, all from the environment:
 #   COVANE_BUNDLE_DIR     destination directory for site/, meta.json, junit/, timing.json

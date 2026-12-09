@@ -1,8 +1,18 @@
+# Composite Action that downloads a Covane report bundle and publishes it via
+# `covane publish --bundle` (DESIGN.md D9).
+#
+# When to use:
+#   Use this for Classic `gh-pages` branches, local folders, or cloud object storage
+#   (`s3://`, `gs://`, `wasbs://`, R2) without requiring `pages: write` or `id-token: write`.
+#   Mutually exclusive with `.github/workflows/publish.yml` (GitHub Actions Pages).
+#
+# Inputs: see `inputs:` below.
 name: Publish Covane Report
 description: >
   Downloads a Covane report bundle artifact and publishes it to a Git branch (such as
   `gh-pages` or `covane-data`), a local folder, or cloud object storage (`s3://`,
-  `gs://`, `wasbs://`).
+  `gs://`, `wasbs://`). Use instead of `.github/workflows/publish.yml` for Classic
+  `gh-pages` or cloud storage.
 
 inputs:
   artifact-name:

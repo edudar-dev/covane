@@ -1,4 +1,18 @@
 # Turnkey reusable workflow for standard SwiftPM packages (DESIGN.md D9).
+#
+# When to use:
+#   Use this as your entire CI workflow when your repository is a standard SwiftPM package
+#   and publishes coverage to GitHub Pages via GitHub Actions.
+#
+# Inputs:
+#   runs-on             Runner label for the test job (default: `macos-15`).
+#   swift-version       Swift version for SwiftyLab/setup-swift (default: runner default).
+#   package-path        SwiftPM package folder when not at the repository root.
+#   title               Report title (default: repository name).
+#   test-args           Extra arguments appended to `swift test`.
+#   pages-ref           Git ref storing published runs (default: `covane-data`).
+#   publish-on-failure  Whether to publish when the test job fails (default: `true`).
+#   version             Covane release version to install (default: the workflow ref tag).
 name: Swift CI
 
 on:
@@ -288,29 +302,17 @@ jobs:
         run: |
           set -euo pipefail
           bundle_dir="$COVANE_BUNDLE_DIR"
-          meta_file="$bundle_dir/meta.json"
-          meta_title=""; meta_pages_ref=""; tests_outcome="skipped"; report_outcome="skipped"; timing_rel=""
-          if [[ -f "$meta_file" ]]; then
-            meta_title=$(jq -r '.title // ""' "$meta_file")
-            meta_pages_ref=$(jq -r '.pagesRef // ""' "$meta_file")
-            tests_outcome=$(jq -r '.testsOutcome // "skipped"' "$meta_file")
-            report_outcome=$(jq -r '.reportOutcome // "skipped"' "$meta_file")
-            timing_rel=$(jq -r '.timing // ""' "$meta_file")
+          publish_args=(
+            publish
+            --bundle "$bundle_dir"
+            --pages-ref "${COVANE_PAGES_REF:-covane-data}"
+            --output "$COVANE_PAGES_DIR"
+          )
+          if [[ -n "${COVANE_TITLE:-}" ]]; then
+            publish_args+=(--title "$COVANE_TITLE")
+          elif [[ ! -f "$bundle_dir/meta.json" && -n "${GITHUB_REPOSITORY:-}" ]]; then
+            publish_args+=(--title "${GITHUB_REPOSITORY#*/}")
           fi
-          effective_title=${COVANE_TITLE:-$meta_title}
-          if [[ -z "$effective_title" && -n "${GITHUB_REPOSITORY:-}" ]]; then effective_title=${GITHUB_REPOSITORY#*/}; fi
-          effective_pages_ref=${COVANE_PAGES_REF:-${meta_pages_ref:-covane-data}}
-          publish_args=(publish --site "$bundle_dir/site" --pages-ref "$effective_pages_ref" --tests-outcome "$tests_outcome" --report-outcome "$report_outcome" --output "$COVANE_PAGES_DIR")
-          [[ -z "$effective_title" ]] || publish_args+=(--title "$effective_title")
-          if [[ -f "$meta_file" ]]; then
-            while IFS= read -r label && IFS= read -r rel_path; do
-              [[ -n "$rel_path" ]] || continue
-              full_path="$bundle_dir/$rel_path"
-              [[ -e "$full_path" ]] || continue
-              if [[ -n "$label" ]]; then publish_args+=(--junit "$label=$full_path"); else publish_args+=(--junit "$full_path"); fi
-            done < <(jq -r '.junit[]? | (.label // ""), .path' "$meta_file")
-          fi
-          if [[ -n "$timing_rel" && -f "$bundle_dir/$timing_rel" ]]; then publish_args+=(--test-timing "$bundle_dir/$timing_rel"); fi
           covane "${publish_args[@]}"
 
       - name: Upload Pages artifact

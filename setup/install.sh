@@ -1,6 +1,10 @@
 #!/bin/bash
-# Installs the Covane release for a version and puts `covane` on the PATH of the
-# following steps of a GitHub Actions job (D9). Used by setup/action.yml.
+# Installs the Covane release for a version, verifies its SHA-256 checksum, and puts
+# `covane` on PATH for subsequent steps in a GitHub Actions job (DESIGN.md D9).
+#
+# When to use:
+#   Called by `setup/action.yml` and the root `action.yml`. Not intended as a standalone
+#   user installer (use `https://covane.edudar.dev/install.sh` for local installs).
 #
 # Settings, all from the environment:
 #   COVANE_VERSION      the version to install, such as 0.4.0 or v0.4.0 (preferred)
