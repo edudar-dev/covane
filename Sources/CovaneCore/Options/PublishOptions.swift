@@ -1,9 +1,11 @@
+import Foundation
+
 /// What `covane publish` was asked to do, read from the arguments after the command word.
 public struct PublishOptions: Sendable, Equatable {
     public static let commandWord = "publish"
 
     public static let usage = """
-        usage: covane publish --site <report folder>
+        usage: covane publish [--bundle <bundle folder>] [--site <report folder>]
                               [--pages-ref <name|ref> | --pages-branch <name|ref>]
                               [--output <folder|url>] [--remote <name>] [--title <text>]
                               [--commit <sha>] [--subject <text>]
@@ -16,6 +18,9 @@ public struct PublishOptions: Sendable, Equatable {
 
     public static let defaultRemote = "origin"
 
+    /// A report bundle directory holding `site/`, `meta.json`, and optional `junit/` or
+    /// timing files; nil when options are passed directly.
+    public let bundleFolder: String?
     /// The report folder to publish; unused, and so need not exist, when an outcome says
     /// the run has no coverage.
     public let siteFolder: String
@@ -39,13 +44,31 @@ public struct PublishOptions: Sendable, Equatable {
     public let reportOutcome: ActionOutcome
     public let runsToKeep: Int
 
+    private let explicitFlags: ExplicitFlags
+
+    private struct ExplicitFlags: Sendable, Equatable {
+        let target: Bool
+        let remote: Bool
+        let title: Bool
+        let testsOutcome: Bool
+        let reportOutcome: Bool
+    }
+
     /// - Throws: `ReportOptionsError`, `GitRefError`, or `PublishDestinationError` for an
     ///   unknown option, an option without its value, a missing or conflicting target, an
     ///   invalid ref or destination, an outcome that isn't one of the four, or a run count
     ///   that isn't a whole number of at least one.
     public init(arguments: [String]) throws {
         let values = try OptionValues(arguments: arguments, allowed: Self.options)
-        siteFolder = try values.required("--site")
+        bundleFolder = values["--bundle"]
+        if let bundleFolder {
+            siteFolder =
+                values["--site"]
+                ?? URL(fileURLWithPath: bundleFolder, isDirectory: true)
+                .appendingPathComponent("site").path
+        } else {
+            siteFolder = try values.required("--site")
+        }
         let pagesBranch = values["--pages-branch"]
         let pagesRefValue = values["--pages-ref"]
         guard pagesBranch == nil || pagesRefValue == nil else {
@@ -53,11 +76,13 @@ public struct PublishOptions: Sendable, Equatable {
         }
         pagesRef = try (pagesRefValue ?? pagesBranch).map(GitRef.init)
         outputDestination = try values["--output"].map(PublishDestination.init(parsing:))
-        if values["--remote"] != nil, pagesRef == nil {
-            throw ReportOptionsError.remoteWithoutPagesRef
-        }
-        guard pagesRef != nil || outputDestination != nil else {
-            throw ReportOptionsError.missingPublishTarget
+        if bundleFolder == nil {
+            if values["--remote"] != nil, pagesRef == nil {
+                throw ReportOptionsError.remoteWithoutPagesRef
+            }
+            guard pagesRef != nil || outputDestination != nil else {
+                throw ReportOptionsError.missingPublishTarget
+            }
         }
         remote = values["--remote"] ?? Self.defaultRemote
         title = values["--title"] ?? ReportOptions.defaultTitle
@@ -69,10 +94,167 @@ public struct PublishOptions: Sendable, Equatable {
         testsOutcome = try Self.outcome(values, "--tests-outcome")
         reportOutcome = try Self.outcome(values, "--report-outcome")
         runsToKeep = try Self.runsToKeep(values)
+        explicitFlags = ExplicitFlags(
+            target: pagesRef != nil || outputDestination != nil,
+            remote: values["--remote"] != nil,
+            title: values["--title"] != nil,
+            testsOutcome: values["--tests-outcome"] != nil,
+            reportOutcome: values["--report-outcome"] != nil
+        )
+    }
+
+    private init(
+        bundleFolder: String?,
+        siteFolder: String,
+        pagesRef: GitRef?,
+        outputDestination: PublishDestination?,
+        remote: String,
+        title: String,
+        commit: String?,
+        subject: String?,
+        runURL: String?,
+        junitInputs: [JUnitInput],
+        testTimingPath: String?,
+        testsOutcome: ActionOutcome,
+        reportOutcome: ActionOutcome,
+        runsToKeep: Int,
+        explicitFlags: ExplicitFlags
+    ) {
+        self.bundleFolder = bundleFolder
+        self.siteFolder = siteFolder
+        self.pagesRef = pagesRef
+        self.outputDestination = outputDestination
+        self.remote = remote
+        self.title = title
+        self.commit = commit
+        self.subject = subject
+        self.runURL = runURL
+        self.junitInputs = junitInputs
+        self.testTimingPath = testTimingPath
+        self.testsOutcome = testsOutcome
+        self.reportOutcome = reportOutcome
+        self.runsToKeep = runsToKeep
+        self.explicitFlags = explicitFlags
+    }
+
+    /// Merges `meta.json` defaults from a `--bundle` directory, letting explicit CLI flags
+    /// take precedence.
+    /// - Throws: `ReportOptionsError`, `GitRefError`, `PublishDestinationError`, or
+    ///   `PublishBundleMetadataError`.
+    public func resolved(
+        with metadata: PublishBundleMetadata?,
+        fileExists: (String) -> Bool
+    ) throws -> PublishOptions {
+        guard let bundleFolder else { return self }
+        let bundleURL = URL(fileURLWithPath: bundleFolder, isDirectory: true)
+        let (effectivePagesRef, effectiveOutput) = try resolveTarget(with: metadata)
+        let effectiveRemote = try resolveRemote(with: metadata, pagesRef: effectivePagesRef)
+        let effectiveTitle =
+            explicitFlags.title ? title : (metadata?.title?.nonEmpty ?? ReportOptions.defaultTitle)
+        let effectiveTestsOutcome = try resolveOutcome(
+            explicit: explicitFlags.testsOutcome ? testsOutcome : nil,
+            metadataValue: metadata?.testsOutcome,
+            field: "testsOutcome")
+        let effectiveReportOutcome = try resolveOutcome(
+            explicit: explicitFlags.reportOutcome ? reportOutcome : nil,
+            metadataValue: metadata?.reportOutcome,
+            field: "reportOutcome")
+        let effectiveJUnit = resolveJUnitInputs(
+            with: metadata, bundleURL: bundleURL, fileExists: fileExists)
+        let effectiveTiming = resolveTimingPath(
+            with: metadata, bundleURL: bundleURL, fileExists: fileExists)
+
+        return PublishOptions(
+            bundleFolder: bundleFolder,
+            siteFolder: siteFolder,
+            pagesRef: effectivePagesRef,
+            outputDestination: effectiveOutput,
+            remote: effectiveRemote,
+            title: effectiveTitle,
+            commit: commit,
+            subject: subject,
+            runURL: runURL,
+            junitInputs: effectiveJUnit,
+            testTimingPath: effectiveTiming,
+            testsOutcome: effectiveTestsOutcome,
+            reportOutcome: effectiveReportOutcome,
+            runsToKeep: runsToKeep,
+            explicitFlags: explicitFlags)
+    }
+
+    private func resolveTarget(
+        with metadata: PublishBundleMetadata?
+    ) throws -> (GitRef?, PublishDestination?) {
+        let effectivePagesRef: GitRef?
+        let effectiveOutput: PublishDestination?
+        if explicitFlags.target {
+            effectivePagesRef = pagesRef
+            effectiveOutput = outputDestination
+        } else {
+            effectivePagesRef = try metadata?.pagesRef?.nonEmpty.map(GitRef.init)
+            effectiveOutput = try metadata?.published?.nonEmpty.map(
+                PublishDestination.init(parsing:))
+        }
+        guard effectivePagesRef != nil || effectiveOutput != nil else {
+            throw ReportOptionsError.missingPublishTarget
+        }
+        return (effectivePagesRef, effectiveOutput)
+    }
+
+    private func resolveRemote(
+        with metadata: PublishBundleMetadata?,
+        pagesRef: GitRef?
+    ) throws -> String {
+        if explicitFlags.remote {
+            guard pagesRef != nil else {
+                throw ReportOptionsError.remoteWithoutPagesRef
+            }
+            return remote
+        }
+        guard pagesRef != nil else { return Self.defaultRemote }
+        return metadata?.remote?.nonEmpty ?? Self.defaultRemote
+    }
+
+    private func resolveOutcome(
+        explicit: ActionOutcome?,
+        metadataValue: String?,
+        field: String
+    ) throws -> ActionOutcome {
+        if let explicit { return explicit }
+        guard let raw = metadataValue?.nonEmpty else { return .skipped }
+        guard let parsed = ActionOutcome(rawValue: raw) else {
+            throw PublishBundleMetadataError.invalidOutcome(field: field, value: raw)
+        }
+        return parsed
+    }
+
+    private func resolveJUnitInputs(
+        with metadata: PublishBundleMetadata?,
+        bundleURL: URL,
+        fileExists: (String) -> Bool
+    ) -> [JUnitInput] {
+        guard junitInputs.isEmpty else { return junitInputs }
+        return (metadata?.junit ?? []).compactMap { entry in
+            guard let relativePath = entry.path.nonEmpty else { return nil }
+            let fullPath = bundleURL.appendingPathComponent(relativePath).path
+            guard fileExists(fullPath) else { return nil }
+            return JUnitInput(label: entry.label?.nonEmpty, path: fullPath)
+        }
+    }
+
+    private func resolveTimingPath(
+        with metadata: PublishBundleMetadata?,
+        bundleURL: URL,
+        fileExists: (String) -> Bool
+    ) -> String? {
+        if let testTimingPath { return testTimingPath }
+        guard let relativePath = metadata?.timing?.nonEmpty else { return nil }
+        let fullPath = bundleURL.appendingPathComponent(relativePath).path
+        return fileExists(fullPath) ? fullPath : nil
     }
 
     private static let options: Set = [
-        "--test-timing",
+        "--bundle", "--test-timing",
         "--run-url", "--junit", "--site", "--pages-branch", "--pages-ref", "--output", "--remote",
         "--title", "--commit", "--subject", "--tests-outcome", "--report-outcome",
         "--runs-to-keep",
