@@ -9,7 +9,7 @@ set -euo pipefail
 usage="usage: build-release-binary.sh <macos|linux-x64|linux-arm64|windows-x64> <output folder>"
 target=${1:?$usage}
 out=${2:?$usage}
-root=$(cd "$(dirname "$0")/.." && pwd)
+root=$(cd "$(dirname "$0")/../.." && pwd)
 
 case "$target" in
     macos)

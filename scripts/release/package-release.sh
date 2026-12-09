@@ -16,7 +16,7 @@ if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     echo "package-release.sh: $version is not a version like 0.1.0" >&2
     exit 64
 fi
-root=$(cd "$(dirname "$0")/.." && pwd)
+root=$(cd "$(dirname "$0")/../.." && pwd)
 bundle_name="covane-$version.artifactbundle"
 
 macos_bin="${COVANE_MACOS_BINARY:-}"
