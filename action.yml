@@ -3,7 +3,7 @@
 # When to use:
 #   Run this in your `test` job (with `contents: read`) after tests finish, then publish
 #   the uploaded bundle with either `.github/workflows/publish.yml` (GitHub Actions Pages)
-#   or `edudar-dev/covane/publish` (Classic `gh-pages`, local folder, or cloud storage).
+#   or `edudar-dev/covane/scripts/publish` (Classic `gh-pages`, local folder, or cloud storage).
 #
 # Inputs: see `inputs:` below.
 name: Covane Report
@@ -102,7 +102,7 @@ runs:
         GH_TOKEN: ${{ github.token }}
       run: |
         if ! command -v covane > /dev/null 2>&1; then
-          "$COVANE_ACTION_PATH/setup/install.sh"
+          "$COVANE_ACTION_PATH/scripts/setup/install.sh"
         fi
 
     - name: Generate report and bundle
@@ -121,7 +121,7 @@ runs:
         COVANE_PUBLISHED: ${{ inputs.published }}
         COVANE_REMOTE: ${{ inputs.remote }}
         COVANE_TESTS_OUTCOME: ${{ inputs.tests-outcome }}
-      run: '"$COVANE_ACTION_PATH/setup/report.sh"'
+      run: '"$COVANE_ACTION_PATH/scripts/setup/report.sh"'
 
     - name: Upload report artifact
       if: ${{ success() && inputs.upload-artifact == 'true' }}

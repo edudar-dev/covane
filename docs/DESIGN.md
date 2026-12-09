@@ -448,8 +448,9 @@ look below.
 - The report and `covane publish` both take the commit and subject from the checkout
   (D7). On a pull request they are the merge commit's.
 
-- Repositories install Covane with `uses: edudar-dev/covane/setup@vX.Y.Z`, a composite Action
-  (`setup/action.yml`, logic in `setup/install.sh`) that installs the release whose
+- Repositories install Covane with `uses: edudar-dev/covane/scripts/setup@vX.Y.Z`, a
+  composite Action (`scripts/setup/action.yml`, logic in `scripts/setup/install.sh`) that
+  installs the release whose
   version is the Action's own tag (`github.action_ref`), so pinning the Action pins the
   binary and a release's report options always match its Action. It downloads the
   runner's per-target archive (`.tar.gz` on macOS/Linux, `.zip` on Windows) and
@@ -461,8 +462,8 @@ look below.
   rehearsed against a published release (plan `docs/plans/publish-action.md`). Rejected:
   a pin script each repository vendors (`covane.sh` and a lock file), which every
   adopter would copy and keep current.
-- **Root report Action (`action.yml` + `setup/report.sh`):** `uses: edudar-dev/covane@vX.Y.Z`
-  installs `covane` via `setup/install.sh` unless already on `PATH` (keeping `setup` for
+- **Root report Action (`action.yml` + `scripts/setup/report.sh`):** `uses: edudar-dev/covane@vX.Y.Z`
+  installs `covane` via `scripts/setup/install.sh` unless already on `PATH` (keeping `setup` for
   callers that run `covane time` or `covane record` beforehand), defaults `--output` to
   `$RUNNER_TEMP/covane/site`, `--title` to `github.event.repository.name`, `--pages-ref`
   to `covane-data`, and `--summary` to `$GITHUB_STEP_SUMMARY`, and uploads one
@@ -470,7 +471,7 @@ look below.
   `remote`, `testsOutcome`, `reportOutcome`, `junit` labels/paths, `timing`), and any
   JUnit/timing files needed on failure.
 - **Reusable publish + deploy workflow (`.github/workflows/publish.yml`) and `publish`
-  Action (`publish/action.yml`):** GitHub Actions allows `environment: github-pages` and
+  Action (`scripts/publish/action.yml`):** GitHub Actions allows `environment: github-pages` and
   `permissions:` only on jobs, never inside a composite Action. Putting `environment:
   github-pages` on `test` would break pull requests (default protection restricts
   deployments to `main`) and expose write permissions to code under test on same-repo PRs.
@@ -484,10 +485,10 @@ look below.
   flag overrides) lives in `CovaneCore`/`CovaneCLI` rather than shell scripts. Because
   GitHub validates caller permissions against every job in a reusable workflow even when
   `deploy: false` skips `deploy`, Classic `gh-pages` and cloud storage (`s3://`, `gs://`,
-  `wasbs://`, R2) callers use `uses: edudar-dev/covane/publish@vX.Y.Z`
-  (`publish/publish.sh` -> `covane publish --bundle`) to avoid granting `pages: write`
-  and `id-token: write` (and `publish.yml` does not expose `output`, since `output`
-  conflicts with `deploy: true` and belongs on `publish/action.yml`).
+  `wasbs://`, R2) callers use `uses: edudar-dev/covane/scripts/publish@vX.Y.Z`
+  (`scripts/publish/publish.sh` -> `covane publish --bundle`) to avoid granting
+  `pages: write` and `id-token: write` (and `publish.yml` does not expose `output`, since
+  `output` conflicts with `deploy: true` and belongs on `scripts/publish/action.yml`).
 - **Turnkey SwiftPM workflow (`.github/workflows/swift.yml`):** layers `test`
   (`contents: read`, optional `SwiftyLab/setup-swift`, `swift build --build-tests
   --enable-code-coverage`, `covane time` around `swift test --skip-build

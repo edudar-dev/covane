@@ -167,7 +167,7 @@ jobs:
 ```
 
 `edudar-dev/covane@v0.10.0` installs `covane` matching the Action tag unless it is already
-on `PATH` (use `edudar-dev/covane/setup@v0.10.0` earlier if you run `covane time` or
+on `PATH` (use `edudar-dev/covane/scripts/setup@v0.10.0` earlier if you run `covane time` or
 `covane record`), writes `$GITHUB_STEP_SUMMARY`, and uploads the `covane-report` bundle.
 `id: tests`, `if: ${{ !cancelled() }}`, and `tests-outcome: ${{ steps.tests.outcome }}`
 publish failing runs with their JUnit results and CI run link; to publish passing runs
@@ -203,13 +203,13 @@ and `version`.
 
 ### Classic `gh-pages` and cloud storage
 
-`.github/workflows/publish.yml` (GitHub Actions Pages) and `edudar-dev/covane/publish`
-(`publish/action.yml`, for Classic `gh-pages` and cloud storage) are mutually exclusive:
-use one or the other, not both. GitHub checks caller permissions against every job in a
-reusable workflow even when `deploy: false` skips deployment. To publish to a `gh-pages`
-branch or cloud object storage (`s3://`, `gs://`, `wasbs://`, R2) without `pages: write`
-or `id-token: write`, use `edudar-dev/covane/publish@v0.10.0` (accepts `artifact-name`,
-`pages-ref`, `output`, `remote`, `title`, and `version`):
+`.github/workflows/publish.yml` (GitHub Actions Pages) and `edudar-dev/covane/scripts/publish`
+(`scripts/publish/action.yml`, for Classic `gh-pages` and cloud storage) are mutually
+exclusive: use one or the other, not both. GitHub checks caller permissions against every
+job in a reusable workflow even when `deploy: false` skips deployment. To publish to a
+`gh-pages` branch or cloud object storage (`s3://`, `gs://`, `wasbs://`, R2) without
+`pages: write` or `id-token: write`, use `edudar-dev/covane/scripts/publish@v0.10.0`
+(accepts `artifact-name`, `pages-ref`, `output`, `remote`, `title`, and `version`):
 
 ```yaml
   # Classic gh-pages branch:
@@ -221,7 +221,7 @@ or `id-token: write`, use `edudar-dev/covane/publish@v0.10.0` (accepts `artifact
     concurrency: { group: covane-data, cancel-in-progress: false }
     steps:
       - uses: actions/checkout@v7
-      - uses: edudar-dev/covane/publish@v0.10.0
+      - uses: edudar-dev/covane/scripts/publish@v0.10.0
         with:
           pages-ref: gh-pages
 ```
@@ -243,7 +243,7 @@ during `test` as well so baseline lookup reads from the same bucket):
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: us-east-1
-      - uses: edudar-dev/covane/publish@v0.10.0
+      - uses: edudar-dev/covane/scripts/publish@v0.10.0
         with:
           output: s3://my-coverage-bucket/covane
 ```
@@ -678,8 +678,9 @@ Without a `covane-data` branch on `origin` the report is built without a change 
 ## Releasing
 
 Push a tag `vX.Y.Z` on `main`. The release workflow lints, tests, builds per-target
-binaries with `scripts/build-release-binary.sh`, builds archives and the SwiftPM bundle
-with `scripts/package-archives.sh` and `scripts/package-release.sh`, and publishes them
+binaries with `scripts/release/build-release-binary.sh`, builds archives and the SwiftPM
+bundle with `scripts/release/package-archives.sh` and `scripts/release/package-release.sh`,
+and publishes them
 with `SHA256SUMS.txt`, `release-meta.json`, `install.sh`, and `install.ps1`. The scripts
 run locally too. Running the workflow by hand builds all of this and publishes nothing.
 

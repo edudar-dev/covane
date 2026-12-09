@@ -4,7 +4,7 @@
 #
 # When to use:
 #   Called by the root `action.yml` inside a CI `test` job so the downstream publish step
-#   (`publish.yml` or `publish/action.yml`) can run `covane publish --bundle`.
+#   (`publish.yml` or `scripts/publish/action.yml`) can run `covane publish --bundle`.
 #
 # Settings, all from the environment:
 #   COVANE_BUNDLE_DIR     destination directory for site/, meta.json, junit/, timing.json

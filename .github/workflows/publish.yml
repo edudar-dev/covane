@@ -3,7 +3,7 @@
 #
 # When to use:
 #   Use this workflow when your repository's GitHub Pages source is set to "GitHub Actions".
-#   Mutually exclusive with `edudar-dev/covane/publish` (`publish/action.yml`), which is
+#   Mutually exclusive with `edudar-dev/covane/scripts/publish` (`scripts/publish/action.yml`), which is
 #   for Classic `gh-pages` branches, local folders, and cloud object storage (`s3://`,
 #   `gs://`, `wasbs://`) without requiring `pages: write` or `id-token: write`.
 #

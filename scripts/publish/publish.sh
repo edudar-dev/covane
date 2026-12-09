@@ -1,7 +1,7 @@
 #!/bin/bash
-# Publishes a Covane report bundle (from `action.yml` / `setup/report.sh`) to a Git
+# Publishes a Covane report bundle (from `action.yml` / `scripts/setup/report.sh`) to a Git
 # branch/ref, a local folder, or cloud object storage (`s3://`, `gs://`, `wasbs://`).
-# Used by `publish/action.yml` for Classic `gh-pages` and cloud storage targets
+# Used by `scripts/publish/action.yml` for Classic `gh-pages` and cloud storage targets
 # (mutually exclusive with `.github/workflows/publish.yml`).
 #
 # Settings, all from the environment:

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds or assembles the SwiftPM artifact bundle for one version:
 #
-#   scripts/package-release.sh 0.1.0 build/release
+#   scripts/release/package-release.sh 0.1.0 build/release
 #
 # Writes covane-0.1.0.artifactbundle.zip and its .sha256 into the output folder.
 # When COVANE_MACOS_BINARY, COVANE_LINUX_X64_BINARY, or COVANE_LINUX_ARM64_BINARY are

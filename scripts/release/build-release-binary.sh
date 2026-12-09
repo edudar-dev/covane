@@ -1,9 +1,9 @@
 #!/bin/bash
 # Builds and verifies the release binary for one target and copies it into <output folder>:
 #
-#   scripts/build-release-binary.sh macos build/dist
-#   scripts/build-release-binary.sh linux-x64 build/dist
-#   scripts/build-release-binary.sh windows-x64 build/dist
+#   scripts/release/build-release-binary.sh macos build/dist
+#   scripts/release/build-release-binary.sh linux-x64 build/dist
+#   scripts/release/build-release-binary.sh windows-x64 build/dist
 set -euo pipefail
 
 usage="usage: build-release-binary.sh <macos|linux-x64|linux-arm64|windows-x64> <output folder>"

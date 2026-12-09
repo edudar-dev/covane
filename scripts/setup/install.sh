@@ -3,7 +3,7 @@
 # `covane` on PATH for subsequent steps in a GitHub Actions job (DESIGN.md D9).
 #
 # When to use:
-#   Called by `setup/action.yml`, `publish/action.yml`, and the root `action.yml`. Not
+#   Called by `scripts/setup/action.yml`, `scripts/publish/action.yml`, and the root `action.yml`. Not
 #   intended as a standalone user installer (use `https://covane.edudar.dev/install.sh` for
 #   local installs).
 #
@@ -62,7 +62,7 @@ esac
 requested=${COVANE_VERSION:-${COVANE_ACTION_REF:-}}
 version=${requested#v}
 if ! [[ "$version" =~ $version_pattern ]]; then
-    fail "\"$requested\" is not a version like 0.4.0. Use the Action by a release tag (edudar-dev/covane/setup@v0.4.0) or pass the \`version\` input."
+    fail "\"$requested\" is not a version like 0.4.0. Use the Action by a release tag (edudar-dev/covane/scripts/setup@v0.4.0) or pass the \`version\` input."
 fi
 
 install_dir=${COVANE_INSTALL_DIR:-${RUNNER_TEMP:-}}
