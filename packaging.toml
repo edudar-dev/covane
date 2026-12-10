@@ -8,7 +8,6 @@ homepage = "https://github.com/edudar-dev/covane"
 license = "Apache-2.0"
 binary = "covane"
 docs = ["LICENSE", "README.md"]
-targets = ["macos-arm64", "macos-x64", "linux-x64", "linux-arm64", "windows-x64"]
 
 [npm]
 package = "@edudar.dev/covane"
