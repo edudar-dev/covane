@@ -60,7 +60,7 @@ on:
 jobs:
   publish:
     name: Publish report
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: write
@@ -226,7 +226,7 @@ jobs:
     name: Deploy to GitHub Pages
     needs: publish
     if: ${{ !cancelled() && needs.publish.result == 'success' && inputs.deploy }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       pages: write

@@ -139,7 +139,7 @@ to your `test` job (keeping `contents: read`) and call
 ```yaml
 jobs:
   test:
-    runs-on: macos-15
+    runs-on: xcode-27
     permissions:
       contents: read
     steps:
@@ -197,7 +197,7 @@ jobs:
 
 `test` runs with `contents: read`, builds tests, times `swift test` with `covane time`,
 and generates the report; `publish` and `deploy` run only on pushes to the default branch.
-Optional inputs: `runs-on` (default `macos-15`), `swift-version`, `package-path`, `title`,
+Optional inputs: `runs-on` (default `xcode-27`), `swift-version`, `package-path`, `title`,
 `test-args`, `pages-ref` (default `covane-data`), `publish-on-failure` (default `true`),
 and `version`.
 
@@ -216,7 +216,7 @@ job in a reusable workflow even when `deploy: false` skips deployment. To publis
   publish:
     needs: test
     if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions: { contents: write }
     concurrency: { group: covane-data, cancel-in-progress: false }
     steps:
@@ -234,7 +234,7 @@ during `test` as well so baseline lookup reads from the same bucket):
   publish:
     needs: test
     if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions: { contents: read, id-token: write }
     concurrency: { group: covane-publish, cancel-in-progress: false }
     steps:

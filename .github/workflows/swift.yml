@@ -5,7 +5,7 @@
 #   and publishes coverage to GitHub Pages via GitHub Actions.
 #
 # Inputs:
-#   runs-on             Runner label for the test job (default: `macos-15`).
+#   runs-on             Runner label for the test job (default: `xcode-27`).
 #   swift-version       Swift version for SwiftyLab/setup-swift (default: runner default).
 #   package-path        SwiftPM package folder when not at the repository root.
 #   title               Report title (default: repository name).
@@ -22,7 +22,7 @@ on:
         description: Runner label for the test job.
         required: false
         type: string
-        default: "macos-15"
+        default: "xcode-27"
       swift-version:
         description: Swift version to install with SwiftyLab/setup-swift.
         required: false
@@ -225,7 +225,7 @@ jobs:
     name: Publish report
     needs: test
     if: ${{ !cancelled() && github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (inputs.publish-on-failure || needs.test.result == 'success') }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: write
@@ -328,7 +328,7 @@ jobs:
     name: Deploy to GitHub Pages
     needs: publish
     if: ${{ !cancelled() && needs.publish.result == 'success' && github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       pages: write

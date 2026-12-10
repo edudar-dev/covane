@@ -363,7 +363,7 @@ look below.
   `covane`, downloads the `macOS 27` artifacts, and calls `covane publish --site ...
   --pages-branch covane-data --output build/pages --tests-outcome ... --report-outcome
   ...`, then uploads `build/pages` with `actions/upload-pages-artifact@v3`. A separate
-  `deploy` job on `ubuntu-latest` (`needs: publish`, `permissions: pages: write, id-token:
+  `deploy` job on `ubuntu-24.04` (`needs: publish`, `permissions: pages: write, id-token:
   write`, `environment: github-pages`, `concurrency: group: pages`) deploys via
   `actions/deploy-pages@v4`. No shell decides anything about runs. CI calls `covane` as an
   adopter would, so it exercises the same path. Rejected: a script wrapping the calls
@@ -377,16 +377,19 @@ look below.
   `gh-pages` without `--output` or `deploy-pages`) remains supported when Pages source is
   set to a branch.
 - `test-cross-platform` runs one matrix across `macOS 27` (`xcode-27`), `Linux x64`
-  (`ubuntu-24.04`), `Linux arm64` (`ubuntu-24.04-arm`), and `Windows x64` (`windows-2022`),
-  all on Swift 6.4. The `macOS 27` leg runs `swift-format` lint, checks the `x86_64`
-  macOS 12 build, writes the `test-report` and `report-outcomes` artifacts (so `publish`
-  does not depend on matrix job outputs), and uploads `test-results`; an absent artifact
-  is tolerated, because `covane publish` doesn't read the site when an outcome says it
-  failed. A separate `test-results` artifact carries JUnit XML and measured elapsed timing
-  even when tests or reporting fail. The publish job passes its folder as `--junit
-  unit=<folder>` (D10) and the Actions run URL as `--run-url`, so no-data runs retain
-  available results and link back to CI. The folder holds only test XML, from XCTest and
-  Swift Testing alike under the `unit` label; labels describe test sets, not frameworks.
+  (`ubuntu-24.04`), `Linux arm64` (`ubuntu-24.04-arm`), and `Windows x64`
+  (`windows-2025`), all on Swift 6.4. Runner labels name an OS version, never `-latest`.
+  Ubuntu jobs stay on 24.04: the release binaries link the builder's `glibc`, so a newer
+  image would raise the oldest distribution they run on. The `macOS 27` leg runs
+  `swift-format` lint, checks the `x86_64` macOS 12 build, writes the `test-report` and
+  `report-outcomes` artifacts (so `publish` does not depend on matrix job outputs), and
+  uploads `test-results`; an absent artifact is tolerated, because `covane publish`
+  doesn't read the site when an outcome says it failed. A separate `test-results` artifact
+  carries JUnit XML and measured elapsed timing even when tests or reporting fail. The
+  publish job passes its folder as `--junit unit=<folder>` (D10) and the Actions run URL
+  as `--run-url`, so no-data runs retain available results and link back to CI. The folder
+  holds only test XML, from XCTest and Swift Testing alike under the `unit` label; labels
+  describe test sets, not frameworks.
 - The reporting job builds test binaries with coverage before timing
   `swift test --skip-build --enable-code-coverage` with `covane time`. The built-in
   command records the interval for both the `unit` group and the whole test run in

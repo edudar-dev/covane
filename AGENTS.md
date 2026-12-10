@@ -187,7 +187,7 @@ the environment have changed since verification. A change that touches only
 documentation needs no builds or tests and does not invalidate earlier results.
 
 - CI tests on `xcode-27` (macOS 27; the deployment target remains macOS 12, D1),
-  `ubuntu-24.04`, `ubuntu-24.04-arm`, and `windows-2022` using Swift 6.4: don't use APIs or
+  `ubuntu-24.04`, `ubuntu-24.04-arm`, and `windows-2025` using Swift 6.4: don't use APIs or
   language features that toolchain or macOS 12 lacks.
 - CI lints with the newest image's swift-format. If your local version disagrees with
   CI, CI is right.
