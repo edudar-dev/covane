@@ -1,7 +1,8 @@
 # A tag vX.Y.Z publishes release X.Y.Z: lint and tests first (the package's and the
 # cli-pack smoke tests), then native builds across macOS (universal), Linux (x64, arm64),
 # and Windows (x64), packaged as a SwiftPM artifact bundle (macOS + Linux) and per-target
-# archives with SHA256SUMS.txt + installers.
+# archives with SHA256SUMS.txt + installers. A manual run with no release_tag does all but
+# publish; with one it publishes that existing release to one channel.
 
 name: Release
 
@@ -9,6 +10,19 @@ on:
   push:
     tags: ["v*.*.*"]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release to publish to a channel (empty only builds)
+        type: string
+      channel:
+        description: Package channel for release_tag
+        type: choice
+        options: [npm, pypi, homebrew]
+        default: npm
+      dry_run:
+        description: Stage the packages of release_tag without publishing them
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -16,6 +30,8 @@ permissions:
 jobs:
   build:
     name: Build ${{ matrix.target }}
+    # A manual run that names a release publishes its archives instead of building.
+    if: github.event_name != 'workflow_dispatch' || inputs.release_tag == ''
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     defaults:
@@ -131,19 +147,25 @@ jobs:
           version: ${{ env.RELEASE_TAG }}
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes \
             build/release/*
 
-  # The other channels (D11). Each runs only when its repository variable is "true", so
-  # a tag does not fail before that registry is set up.
+  # The other channels (D11). After a tag, each runs only when its repository variable is
+  # "true", so a tag does not fail before that registry is set up. A manual run takes the
+  # one channel it names.
   publish-npm:
     name: Publish to npm
     needs: release
-    if: startsWith(github.ref, 'refs/tags/v') && vars.PUBLISH_NPM == 'true'
+    if: >-
+      !cancelled() &&
+      ((github.event_name == 'push' && needs.release.result == 'success' &&
+      vars.PUBLISH_NPM == 'true') ||
+      (github.event_name == 'workflow_dispatch' && inputs.release_tag != '' &&
+      inputs.channel == 'npm'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -166,12 +188,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          version: ${{ github.ref_name }}
+          version: ${{ inputs.release_tag || github.ref_name }}
+          dry-run: ${{ inputs.dry_run || false }}
 
   publish-pypi:
     name: Publish to PyPI
     needs: release
-    if: startsWith(github.ref, 'refs/tags/v') && vars.PUBLISH_PYPI == 'true'
+    if: >-
+      !cancelled() &&
+      ((github.event_name == 'push' && needs.release.result == 'success' &&
+      vars.PUBLISH_PYPI == 'true') ||
+      (github.event_name == 'workflow_dispatch' && inputs.release_tag != '' &&
+      inputs.channel == 'pypi'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -189,17 +217,23 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          version: ${{ github.ref_name }}
+          version: ${{ inputs.release_tag || github.ref_name }}
           dry-run: "true"
 
       - uses: pypa/gh-action-pypi-publish@release/v1
+        if: ${{ !inputs.dry_run }}
         with:
           packages-dir: ${{ runner.temp }}/cli-pack-wheels
 
   publish-homebrew:
     name: Publish to Homebrew
     needs: release
-    if: startsWith(github.ref, 'refs/tags/v') && vars.PUBLISH_HOMEBREW == 'true'
+    if: >-
+      !cancelled() &&
+      ((github.event_name == 'push' && needs.release.result == 'success' &&
+      vars.PUBLISH_HOMEBREW == 'true') ||
+      (github.event_name == 'workflow_dispatch' && inputs.release_tag != '' &&
+      inputs.channel == 'homebrew'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -216,4 +250,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
         with:
-          version: ${{ github.ref_name }}
+          version: ${{ inputs.release_tag || github.ref_name }}
+          dry-run: ${{ inputs.dry_run || false }}

@@ -709,6 +709,13 @@ repository variable is `true`:
 - `PUBLISH_HOMEBREW`: after adding the secret `HOMEBREW_TAP_TOKEN`, a token that may
   write to the tap's contents.
 
+To publish an existing release from CI, run the Release workflow by hand with its tag and a
+channel. It only rehearses until `dry_run` is turned off:
+
+```bash
+gh workflow run release.yml -f release_tag=vX.Y.Z -f channel=pypi -f dry_run=false
+```
+
 Design: D11 in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## License

@@ -584,8 +584,11 @@ look below.
   `PUBLISH_NPM`, `PUBLISH_PYPI` or `PUBLISH_HOMEBREW` is `true`. npm and PyPI use
   trusted publishing, which needs npm 11.5.1 or newer (Node 24). The PyPI job builds the
   wheels with cli-pack and uploads them in its own step, because PyPI's upload action fails
-  inside another composite action. The tap push needs the `HOMEBREW_TAP_TOKEN` secret. A
-  manual run of the workflow builds the assets as 0.0.0 and publishes nothing.
+  inside another composite action. The tap push needs the `HOMEBREW_TAP_TOKEN` secret.
+- A manual run with no `release_tag` builds the assets as 0.0.0 and publishes nothing.
+  With one, it publishes that existing release to the one channel it names, and only
+  rehearses unless `dry_run` is off. That retries a failed channel and fills a channel
+  added after the release.
 
 ## Backlog
 
