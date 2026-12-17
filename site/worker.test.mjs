@@ -293,3 +293,28 @@ test("an edition draws the mascot and styles it is given", () => {
   assert.match(html, /<svg class="edge peek"/);
   assert.match(html, /--outline: var\(--tile\)/);
 });
+
+test("how it works shows the export, covane and the history it builds", async () => {
+  const html = await page();
+  const flow = html.slice(html.indexOf('<div class="flow">'), html.indexOf('<div data-input='));
+  const steps = [...flow.matchAll(/<strong>(.*?)<\/strong>/g)].map(([, name]) => name);
+  assert.deepEqual(steps, ["llvm-cov", "covane", "History"]);
+  assert.equal([...flow.matchAll(/<svg /g)].length, steps.length);
+});
+
+for (const [label, destination] of [
+  ["Git", "--pages-ref covane-data"],
+  ["Local", "--output build/pages"],
+  ["S3", "--output s3://my-bucket/covane"],
+  ["GCS", "--output gs://my-bucket/covane"],
+  ["R2", "--output https://ACCOUNT_ID.r2.cloudflarestorage.com/my-bucket/covane"],
+  ["Azure", "--output wasbs://reports@myaccount.blob.core.windows.net/covane"]
+]) {
+  test(`the ${label} history choice publishes there`, async () => {
+    const html = await page();
+    const start = html.indexOf(`>${label}</label>`);
+    assert.ok(start >= 0, label);
+    const panel = html.slice(start, html.indexOf("</div>", start)).replaceAll(/<\/?span>/g, "");
+    assert.ok(panel.includes(`<code>covane publish --site build/site ${destination}</code>`));
+  });
+}
