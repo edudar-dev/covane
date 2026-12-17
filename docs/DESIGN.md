@@ -642,6 +642,12 @@ maintainer's approval. The build settings, kept in the Cloudflare dashboard:
   switches `workers.dev` and preview URLs off, as the live Worker has them. Wrangler
   bundles the imported modules; the Worker has no bindings.
 
+Other branches build too, with the same build command and the deploy command
+`npx wrangler versions upload --config site/wrangler.json`, which uploads a version without
+deploying it. That checks the Worker bundles and its tests pass on a pull request; with
+preview URLs off nothing is served from it. The dashboard's default for these branches,
+`npx wrangler preview`, fails because the config has no `previews` block.
+
 Workers Builds does not wait for GitHub Actions, so the rest of CI gates the deploy only
 through the pull request that precedes the merge. Rejected: deploying from GitHub Actions,
 which needs a Cloudflare token stored in GitHub; the Builds token stays in Cloudflare.
