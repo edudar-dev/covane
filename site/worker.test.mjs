@@ -333,9 +333,14 @@ test("the deploy config names the live Worker and its entry module", () => {
   assert.ok(existsSync(new URL("./" + config.main, import.meta.url)), config.main);
 });
 
-test("the deploy config serves the site only from its own domain", () => {
+test("the deploy config serves production from its own domain only", () => {
   const config = deployConfig();
   assert.deepEqual(config.routes, [{ pattern: "covane.edudar.dev", custom_domain: true }]);
   assert.equal(config.workers_dev, false);
-  assert.equal(config.preview_urls, false);
+});
+
+test("the deploy config lets pull requests get a preview on workers.dev", () => {
+  const config = deployConfig();
+  assert.equal(config.preview_urls, true);
+  assert.deepEqual(config.previews, {});
 });

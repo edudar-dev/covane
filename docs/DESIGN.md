@@ -639,14 +639,16 @@ maintainer's approval. The build settings, kept in the Cloudflare dashboard:
 - Build command `node --test site/worker.test.mjs`: failing Worker tests stop the deploy.
 - Deploy command `npx wrangler deploy --config site/wrangler.json`. That file names the
   Worker `covane-site`, its entry module, the custom domain `covane.edudar.dev`, and
-  switches `workers.dev` and preview URLs off, as the live Worker has them. Wrangler
+  switches production's `workers.dev` URL off, as the live Worker has it. Wrangler
   bundles the imported modules; the Worker has no bindings.
 
-Other branches build too, with the same build command and the deploy command
-`npx wrangler versions upload --config site/wrangler.json`, which uploads a version without
-deploying it. That checks the Worker bundles and its tests pass on a pull request; with
-preview URLs off nothing is served from it. The dashboard's default for these branches,
-`npx wrangler preview`, fails because the config has no `previews` block.
+Other branches build too, with the same build command and the dashboard's default deploy
+command for them, `npx wrangler preview`, which creates a Preview of the Worker and posts
+its `workers.dev` URL on the pull request. The config opts in with `preview_urls: true` and
+an empty `previews` block (wrangler preview refuses to run without one); production stays
+off `workers.dev` (`workers_dev: false`). A preview serves the same Worker, so its page
+and installers behave as in production, and nothing else is shared since the Worker has no
+bindings.
 
 Workers Builds does not wait for GitHub Actions, so the rest of CI gates the deploy only
 through the pull request that precedes the merge. Rejected: deploying from GitHub Actions,
