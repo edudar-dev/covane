@@ -72,6 +72,13 @@ test("the page heads with the icon, the name and the link row", async () => {
   }
 });
 
+test("the page draws the icon in assets/icons", async () => {
+  const shapes = (svg) => [...svg.matchAll(/<rect [^>]*\/>/g)].map(([rect]) => rect);
+  const file = readFileSync(new URL("../assets/icons/covane.svg", import.meta.url), "utf8");
+  const header = (await page()).match(/<header>\s*(<svg[\s\S]*?<\/svg>)/)[1];
+  assert.deepEqual(shapes(header), shapes(file));
+});
+
 test("the page follows the system theme", async () => {
   const html = await page();
   assert.match(html, /color-scheme: light dark/);

@@ -599,7 +599,7 @@ look below.
   and HEAD. The page is a template literal in the same file.
 - The page follows rolane's landing page: header, link row, then what you get, install,
   quick start, supported targets and platform notes. It follows the system theme, inlines
-  its CSS and icon (`#193043` tile, from the brand icons), has no script and requests
+  its CSS and icon (from `assets/icons/`), has no script and requests
   nothing from another origin. It lists only install methods that work: npm is added once
   the package is published.
 - Palette, OKLCH at hue 245 (light / dark): page 97.5% 0.010 / 15% 0.014, surface 100% 0 /

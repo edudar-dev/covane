@@ -1,4 +1,4 @@
-// The rounded icon in the brand files, inline so that the page needs no other file.
+// The shapes of assets/icons/covane.svg, inline so that the page needs no other file.
 const ICON = `<svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">
 <rect width="64" height="64" rx="10" fill="#193043" />
 <rect x="12" y="0" width="6" height="64" fill="#304556" />
