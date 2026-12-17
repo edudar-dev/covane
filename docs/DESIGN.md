@@ -631,16 +631,44 @@ look below.
   the release up through the REST API, whose rate limit left the endpoints without one.
 - `node --test site/worker.test.mjs` checks the routes and the page's commands; CI runs it.
 
-Deployment is by hand through the Cloudflare API, after the maintainer's OK. Rejected for
-now: deploying from CI, which needs a Cloudflare token stored in GitHub.
+Deployment is automatic: Cloudflare Workers Builds, connected to this repository, deploys
+the Worker on each push to `main` that touches `site/`. Merging to `main` is the
+maintainer's approval. The build settings, kept in the Cloudflare dashboard:
 
-1. `PUT /accounts/{account_id}/workers/scripts/covane-site` as `multipart/form-data`: a
-   `metadata` part, `{"main_module":"worker.js","compatibility_date":"2026-01-01"}`, and one
-   part for each `.js` file in `site/`, named after the file, of type
-   `application/javascript+module`. It has no bindings.
-2. First deploy only: attach the custom domain `covane.edudar.dev` to the Worker.
-3. Check that `/`, `/install.sh` and `/install.ps1` answer 200 and another path 404, and
-   that every command on the page works as written, and that the report preview loads.
+- Production branch `main`, root directory `/`, include paths `site/*`, build cache off.
+- Build command `node --test site/worker.test.mjs`: failing Worker tests stop the deploy.
+- Deploy command `npx wrangler deploy --config site/wrangler.json`. That file names the
+  Worker `covane-site`, its entry module, the custom domain `covane.edudar.dev`, and
+  switches production's `workers.dev` URL off, as the live Worker has it. Wrangler
+  bundles the imported modules; the Worker has no bindings.
+
+Other branches build too, with the same build command and the preview command
+`npx wrangler preview --config site/wrangler.json`, which creates a Preview of the Worker
+and posts its `workers.dev` URL on the pull request. Both deploy and preview commands need
+`--config`: they run from the repository root, where wrangler finds no config by itself.
+The Worker's Preview URL switch (Settings, Domains and Routes) must also be on; the
+config's `preview_urls` applies it at the next `wrangler deploy`. The config opts in with
+`preview_urls: true` and an empty `previews` block (wrangler preview refuses to run without
+one); production stays off `workers.dev` (`workers_dev: false`). A preview serves the same
+Worker with no bindings, so nothing else is shared with production.
+
+Cloudflare Access protects the `workers.dev` previews (Workers, Settings, Domains and
+Routes, "Previews only"): only the maintainer signs in, and anyone else, crawlers and
+`curl` included, gets the Access login page. So the page works in a signed-in browser,
+but `/install.sh` from a preview answers with that login page, not the script. Production
+at `covane.edudar.dev` stays public, as `curl | sh` needs.
+
+Workers Builds does not wait for GitHub Actions, so the rest of CI gates the deploy only
+through the pull request that precedes the merge. Rejected: deploying from GitHub Actions,
+which needs a Cloudflare token stored in GitHub; the Builds token stays in Cloudflare.
+
+After a deploy, check that `/`, `/install.sh` and `/install.ps1` answer 200 and another
+path 404, that every command on the page works as written, and that the report preview
+loads. If Builds is unavailable, `PUT /accounts/{account_id}/workers/scripts/covane-site`
+as `multipart/form-data` does the same by hand: a `metadata` part,
+`{"main_module":"worker.js","compatibility_date":"2026-01-01"}`, and one
+`application/javascript+module` part for each `.js` file in `site/`, named after the file
+so that the modules' relative imports resolve.
 
 ## Backlog
 
