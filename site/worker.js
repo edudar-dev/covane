@@ -53,6 +53,7 @@ header p { margin: 0.25rem 0 0; color: var(--muted); }
 h2 { margin: 0 0 0.75rem; font-size: 1.15rem; }
 h3 { margin: 1rem 0 0.35rem; font-size: 0.95rem; }
 h2 + h3 { margin-top: 0; }
+h3 + p { margin-top: 0; }
 nav { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-bottom: 1.5rem; font-weight: 600; }
 section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
   padding: 1.15rem; margin-bottom: 1rem; }
@@ -95,30 +96,104 @@ clang C and C++, and Rust through <code>cargo llvm-cov</code>.</p>
 </nav>
 
 <section>
+<h2>What you get</h2>
+<h3>Coverage page</h3>
+<p>Line and region coverage side by side, with baseline changes, trend lines and a tree of
+files. Branch and MC/DC condition columns appear when the export has that data.</p>
+<h3>Source pages</h3>
+<p>Hit counts, a gutter stripe per line, never-run regions highlighted, a minimap of misses
+and <code>n</code> / <code>p</code> to jump between them.</p>
+<h3>Tests</h3>
+<p>JUnit XML results in labelled groups, with failures and their messages.</p>
+<h3>History</h3>
+<p>Coverage and test results across commits, on a branch or bucket you own.</p>
+<h3>CI publishing</h3>
+<p>A Markdown summary on the job page, and a GitHub Action and reusable workflows that
+publish the report.</p>
+</section>
+
+<section>
 <h2>Install</h2>
+<h3>macOS and Linux</h3>
 <pre><code>curl -fsSL https://covane.edudar.dev/install.sh | sh</code></pre>
+<h3>Windows (PowerShell)</h3>
+<pre><code>irm https://covane.edudar.dev/install.ps1 | iex</code></pre>
+<p>The installers put the latest release's binary in place after checking it against the
+release's <code>SHA256SUMS.txt</code>. <code>install.sh</code> installs to
+<code>~/.local/bin</code> and says so if that is not on your <code>PATH</code>;
+<code>install.ps1</code> installs to <code>%LOCALAPPDATA%\\covane\\bin</code> and adds it to
+your user <code>PATH</code>. Set <code>COVANE_INSTALL_DIR</code> to install elsewhere, or
+<code>COVANE_VERSION</code> to pick a release.</p>
+<h3>Homebrew (macOS and Linux)</h3>
 <pre><code>brew install edudar-dev/covane/covane</code></pre>
-<pre><code>npm install -g @edudar.dev/covane</code></pre>
-<pre><code>pip install covane</code></pre>
+<p>Installs the release binary from covane's own tap, after checking its SHA-256. Homebrew
+may ask you to confirm that it should trust the tap.</p>
+<h3>uv, from PyPI (all supported targets)</h3>
+<pre><code>uv tool install covane</code></pre>
+<p>Installs <code>covane</code> in its own environment from the wheel for your platform;
+<code>uv</code> checks the hash that PyPI lists.</p>
+<h3>Release archive</h3>
+<p>Or download the archive for your platform and <code>SHA256SUMS.txt</code> from the
+<a href="https://github.com/edudar-dev/covane/releases/latest">latest release</a> into one
+folder, run the check below there, unpack the archive and put <code>covane</code> on your
+<code>PATH</code>.</p>
+<h3>Check on Linux (GNU coreutils)</h3>
+<pre><code>sha256sum --ignore-missing -c SHA256SUMS.txt</code></pre>
+<h3>Check on macOS</h3>
+<pre><code>shasum -a 256 --ignore-missing -c SHA256SUMS.txt</code></pre>
+<h3>Check on Windows</h3>
+<p>Compare this hash with the archive's line in <code>SHA256SUMS.txt</code>.</p>
+<pre><code>Get-FileHash covane-*-windows-x64.zip</code></pre>
 </section>
+
 <section>
-<h3>Coverage &amp; Trends</h3>
-<p>Line, region, branch, and MC/DC condition coverage cards with baseline deltas and sparkline trends.</p>
-<h3>Source &amp; Minimap</h3>
-<p>Gutter stripes, hit counts, underlined never-run regions, miss minimap, and keyboard navigation.</p>
-<h3>Tests &amp; History</h3>
-<p>Labelled JUnit XML test results, multi-commit history charts, light/dark themes, and relative-path output.</p>
+<h2>Quick start</h2>
+<p>In a SwiftPM package, run the tests with coverage, then covane:</p>
+<pre><code>swift test --enable-code-coverage
+covane --output build/site</code></pre>
+<p>For other projects, make the export with <code>llvm-cov export</code> and name it, along
+with the folder of sources:</p>
+<pre><code>covane --export coverage.json --sources src --output build/site</code></pre>
+<p>Serve the report and open <code>http://localhost:8000</code>:</p>
+<pre><code>python3 -m http.server -d build/site</code></pre>
+<h3>Publish from CI</h3>
+<p>For a SwiftPM package on GitHub, set the repository's Pages source to GitHub Actions and
+add this as <code>.github/workflows/ci.yml</code>:</p>
+<pre><code>on: { push: { branches: [main] }, pull_request: {} }
+jobs:
+  ci:
+    uses: edudar-dev/covane/.github/workflows/swift.yml@v0.10.0
+    permissions: { contents: write, pages: write, id-token: write }</code></pre>
+<p>It builds and tests, writes the report, and publishes it on pushes to the default branch.
+The <a href="https://github.com/edudar-dev/covane#use-in-ci">README</a> covers other
+projects and places to publish. Run <code>covane --help</code> for every option.</p>
 </section>
+
 <section>
-<h2>Supported Targets</h2>
+<h2>Supported targets</h2>
 <ul>
-<li>macos-arm64 (Apple silicon)</li>
-<li>macos-x64 (Intel)</li>
-<li>linux-x64</li>
-<li>linux-arm64</li>
-<li>windows-x64</li>
-<li>macOS 12+ universal binary</li>
+<li><code>macos-arm64</code> (Apple silicon) and <code>macos-x64</code> (Intel), macOS 12 or
+later</li>
+<li><code>linux-x64</code> and <code>linux-arm64</code>, glibc 2.38 or later</li>
+<li><code>windows-x64</code></li>
 </ul>
+</section>
+
+<section>
+<h2>Platform notes</h2>
+<h3>All platforms</h3>
+<p>Without <code>--export</code>, covane runs <code>swift</code> and <code>llvm-cov</code>
+from your toolchain. Publishing to a Git branch needs <code>git</code>.</p>
+<h3>macOS</h3>
+<p>The binaries are not notarized: if a browser downloaded the archive and Gatekeeper blocks
+<code>covane</code>, run <code>xattr -d com.apple.quarantine covane</code>.</p>
+<h3>Linux</h3>
+<p>The Swift libraries are linked in, but glibc 2.38 and a matching <code>libstdc++</code>
+are needed, as in Ubuntu 24.04. There is no musl build, so Alpine is not supported.</p>
+<h3>Windows</h3>
+<p>Needs the
+<a href="https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist">Microsoft
+Visual C++ Redistributable</a>.</p>
 </section>
 
 <footer>Apache-2.0 license. <a href="https://github.com/edudar-dev/covane">edudar-dev/covane</a></footer>
