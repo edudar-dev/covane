@@ -594,14 +594,14 @@ look below.
 
 ## D12: the website is one Cloudflare Worker
 
+<<<<<<< HEAD
 - `site/worker.js` serves the page at `/` and `/index.html`, the latest release's
   `install.sh` and `install.ps1`, 404 for other paths and 405 for methods other than GET
   and HEAD. The page is a template literal in the same file.
 - The page follows rolane's landing page: header, link row, then what you get, install,
   quick start, supported targets and platform notes. It follows the system theme, inlines
   its CSS and icon (from `assets/icons/`), has no script and requests
-  nothing from another origin. It lists only install methods that work: npm is added once
-  the package is published.
+  nothing from another origin. It lists only install methods that work.
 - Palette, OKLCH at hue 245 (light / dark): page 97.5% 0.010 / 15% 0.014, surface 100% 0 /
   20% 0.016, code 94% 0.014 / 12% 0.012, border 87% 0.016 / 29% 0.020, text 22% 0.020 /
   93% 0.010, muted 48% 0.020 / 68% 0.018, link 45% 0.115 / 76% 0.095.
@@ -621,6 +621,18 @@ now: deploying from CI, which needs a Cloudflare token stored in GitHub.
 2. First deploy only: attach the custom domain `covane.edudar.dev` to the Worker.
 3. Check that `/`, `/install.sh` and `/install.ps1` answer 200 and another path 404, and
    that every command on the page works as written.
+=======
+- `site/worker.js` serves the page at `/`, the latest release's `install.sh` and
+  `install.ps1`, 404 for other paths and 405 for methods other than GET and HEAD. The page
+  is a string in the same file, with inline CSS and no third-party requests of its own.
+- Installers are read from GitHub's `releases/latest/download` redirect, which also names
+  the tag for the `x-covane-release` header. A failed fetch answers 502. Rejected: looking
+  the release up through the REST API, whose rate limit left the endpoints without one.
+- Deployed by hand through the Cloudflare API, after the maintainer's OK, as the Worker
+  `covane-site` with the custom domain `covane.edudar.dev`, compatibility date
+  `2026-01-01` and no bindings. Rejected for now: deploying from CI, which needs a
+  Cloudflare token stored in GitHub.
+>>>>>>> origin/main
 
 ## Backlog
 

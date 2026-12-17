@@ -76,6 +76,7 @@ footer { color: var(--muted); font-size: 0.85rem; }
 </style>
 </head>
 <body>
+<<<<<<< HEAD
 <main>
 <header>
 ${ICON}
@@ -128,6 +129,10 @@ your user <code>PATH</code>. Set <code>COVANE_INSTALL_DIR</code> to install else
 <pre><code>brew install edudar-dev/covane/covane</code></pre>
 <p>Installs the release binary from covane's own tap, after checking its SHA-256. Homebrew
 may ask you to confirm that it should trust the tap.</p>
+<h3>npm (all supported targets)</h3>
+<pre><code>npm install -g @edudar.dev/covane</code></pre>
+<p>Needs Node.js 18 or newer. Installs a small launcher and, from its own package, the
+release binary for your platform; npm checks each package's integrity hash.</p>
 <h3>uv, from PyPI (all supported targets)</h3>
 <pre><code>uv tool install covane</code></pre>
 <p>Installs <code>covane</code> in its own environment from the wheel for your platform;
@@ -198,6 +203,54 @@ Visual C++ Redistributable</a>.</p>
 
 <footer>Apache-2.0 license. <a href="https://github.com/edudar-dev/covane">edudar-dev/covane</a></footer>
 </main>
+=======
+  <main class="wrap">
+    <span class="badge">Apache-2.0 &bull; macOS 12+ &bull; Swift</span>
+    <h1>covane</h1>
+    <p class="lead">Static HTML coverage reports and Markdown CI summaries from <code>llvm-cov export</code> JSON. Built for SwiftPM, Xcode, clang C/C++, and Rust.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/edudar-dev/covane">View on GitHub</a>
+      <a class="btn" href="https://edudar-dev.github.io/covane/tests/">Live Report</a>
+      <a class="btn" href="https://github.com/edudar-dev/covane/releases">Releases</a>
+    </div>
+    <section class="card">
+      <h2>Install</h2>
+      <pre><code>curl -fsSL https://covane.edudar.dev/install.sh | sh</code></pre>
+      <pre><code>brew install edudar-dev/covane/covane</code></pre>
+      <pre><code>npm install -g @edudar.dev/covane</code></pre>
+      <pre><code>pip install covane</code></pre>
+    </section>
+    <section class="grid">
+      <div class="feat">
+        <h3>Coverage &amp; Trends</h3>
+        <p>Line, region, branch, and MC/DC condition coverage cards with baseline deltas and sparkline trends.</p>
+      </div>
+      <div class="feat">
+        <h3>Source &amp; Minimap</h3>
+        <p>Gutter stripes, hit counts, underlined never-run regions, miss minimap, and keyboard navigation.</p>
+      </div>
+      <div class="feat">
+        <h3>Tests &amp; History</h3>
+        <p>Labelled JUnit XML test results, multi-commit history charts, light/dark themes, and relative-path output.</p>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Supported Targets</h2>
+      <div class="targets">
+        <span class="pill">macos-arm64 (Apple silicon)</span>
+        <span class="pill">macos-x64 (Intel)</span>
+        <span class="pill">linux-x64</span>
+        <span class="pill">linux-arm64</span>
+        <span class="pill">windows-x64</span>
+        <span class="pill opt">macOS 12+ universal binary</span>
+      </div>
+    </section>
+    <footer>
+      <span>covane.edudar.dev</span>
+      <span><a href="https://github.com/edudar-dev/covane">edudar-dev/covane</a></span>
+    </footer>
+  </main>
+>>>>>>> origin/main
 </body>
 </html>
 `;

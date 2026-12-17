@@ -648,7 +648,8 @@ swift build -c release
 swift test
 ```
 
-The website Worker in `site/` has its own tests, run by hand with Node:
+The website Worker in `site/` has its own tests. CI runs them in the Packaging job; to run
+them locally:
 
 ```bash
 node --test site/worker.test.mjs
