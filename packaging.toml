@@ -17,7 +17,7 @@ name = "covane"
 requires_python = ">=3.9"
 
 [homebrew]
-tap = "edudar/homebrew-covane"
+tap = "edudar-dev/homebrew-covane"
 test_help_match = "usage: covane"
 
 [install]

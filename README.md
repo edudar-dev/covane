@@ -83,7 +83,7 @@ channels below, or build from source (see [Building](#building)).
 **Homebrew:**
 
 ```bash
-brew install edudar/covane/covane
+brew install edudar-dev/covane/covane
 ```
 
 **npm:**
@@ -655,7 +655,7 @@ node --test site/worker.test.mjs
 ```
 
 CI also checks `packaging.toml` and smoke-tests the packages with
-[cli-pack](https://github.com/edudar/cli-pack) `v1.1.0`.
+[cli-pack](https://github.com/edudar-dev/cli-pack) `v1.1.1`.
 
 Covane reports on itself: the macOS 27 CI job builds Covane from the commit under test,
 records coverage and JUnit XML, builds the site with that build (the baseline comes from
@@ -695,15 +695,15 @@ Homebrew in that order and stops at the first failure; it takes `--only <channel
 `--skip-npm`, `--skip-pypi`, `--skip-homebrew` and `--dry-run`:
 
 ```bash
-uvx --from git+https://github.com/edudar/cli-pack@v1.1.0 cli-pack publish --from-release vX.Y.Z
+uvx --from git+https://github.com/edudar-dev/cli-pack@v1.1.1 cli-pack publish --from-release vX.Y.Z
 ```
 
 Each channel also publishes on its own (`publish-homebrew`, `publish-npm`, `publish-pypi`):
 
 ```bash
-uvx --from git+https://github.com/edudar/cli-pack@v1.1.0 cli-pack publish-homebrew --from-release vX.Y.Z
-uvx --from git+https://github.com/edudar/cli-pack@v1.1.0 cli-pack publish-npm --from-release vX.Y.Z
-uvx --from git+https://github.com/edudar/cli-pack@v1.1.0 cli-pack publish-pypi --from-release vX.Y.Z
+uvx --from git+https://github.com/edudar-dev/cli-pack@v1.1.1 cli-pack publish-homebrew --from-release vX.Y.Z
+uvx --from git+https://github.com/edudar-dev/cli-pack@v1.1.1 cli-pack publish-npm --from-release vX.Y.Z
+uvx --from git+https://github.com/edudar-dev/cli-pack@v1.1.1 cli-pack publish-pypi --from-release vX.Y.Z
 ```
 
 The release workflow can do this itself. Each channel's job runs only when its
@@ -714,6 +714,14 @@ repository variable is `true`:
 - `PUBLISH_PYPI`: the same on pypi.org.
 - `PUBLISH_HOMEBREW`: after adding the secret `HOMEBREW_TAP_TOKEN`, a token that may
   write to the tap's contents.
+
+To publish an existing release from CI, run the Release workflow by hand with its tag and a
+channel. It only rehearses until `dry_run` is turned off; publishing also needs the
+channel's variable, and Homebrew takes only the latest release:
+
+```bash
+gh workflow run release.yml -f release_tag=vX.Y.Z -f channel=pypi -f dry_run=false
+```
 
 Design: D11 in [docs/DESIGN.md](docs/DESIGN.md).
 

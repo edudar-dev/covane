@@ -142,13 +142,16 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Test the release check
+        run: python3 -B -m unittest discover -s .github/scripts
+
       - name: Create stand-in binary for smoke test
         run: |
           mkdir -p build/smoke
           printf '#!/usr/bin/env sh\necho "usage: covane"\n' > build/smoke/covane
           chmod +x build/smoke/covane
 
-      - uses: edudar/cli-pack/actions/smoke-test@v1.1.0
+      - uses: edudar-dev/cli-pack/actions/smoke-test@v1.1.1
         with:
           binary: build/smoke/covane
 
