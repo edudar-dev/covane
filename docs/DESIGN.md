@@ -588,7 +588,9 @@ look below.
 - A manual run with no `release_tag` builds the assets as 0.0.0 and publishes nothing.
   With one, it publishes that existing release to the one channel it names, and only
   rehearses unless `dry_run` is off. That retries a failed channel and fills a channel
-  added after the release.
+  added after the release. `.github/scripts/validate_release.py` first refuses a tag that
+  is not a stable release, a real publish whose `PUBLISH_*` variable is not `true`, and a
+  Homebrew publish of any release but the latest, which would downgrade the tap.
 
 ## Backlog
 

@@ -154,17 +154,38 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes \
             build/release/*
 
+  existing-release:
+    name: Check the existing release
+    if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The inputs reach the script through the environment, never through a shell.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          CHANNEL: ${{ inputs.channel }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          PUBLISH_HOMEBREW: ${{ vars.PUBLISH_HOMEBREW == 'true' }}
+          PUBLISH_NPM: ${{ vars.PUBLISH_NPM == 'true' }}
+          PUBLISH_PYPI: ${{ vars.PUBLISH_PYPI == 'true' }}
+        run: python3 .github/scripts/validate_release.py
+
   # The other channels (D11). After a tag, each runs only when its repository variable is
   # "true", so a tag does not fail before that registry is set up. A manual run takes the
-  # one channel it names.
+  # one channel it names, once the release is checked.
   publish-npm:
     name: Publish to npm
-    needs: release
+    needs: [release, existing-release]
     if: >-
       !cancelled() &&
       ((github.event_name == 'push' && needs.release.result == 'success' &&
       vars.PUBLISH_NPM == 'true') ||
-      (github.event_name == 'workflow_dispatch' && inputs.release_tag != '' &&
+      (needs.existing-release.result == 'success' &&
       inputs.channel == 'npm'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -193,12 +214,12 @@ jobs:
 
   publish-pypi:
     name: Publish to PyPI
-    needs: release
+    needs: [release, existing-release]
     if: >-
       !cancelled() &&
       ((github.event_name == 'push' && needs.release.result == 'success' &&
       vars.PUBLISH_PYPI == 'true') ||
-      (github.event_name == 'workflow_dispatch' && inputs.release_tag != '' &&
+      (needs.existing-release.result == 'success' &&
       inputs.channel == 'pypi'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -227,12 +248,12 @@ jobs:
 
   publish-homebrew:
     name: Publish to Homebrew
-    needs: release
+    needs: [release, existing-release]
     if: >-
       !cancelled() &&
       ((github.event_name == 'push' && needs.release.result == 'success' &&
       vars.PUBLISH_HOMEBREW == 'true') ||
-      (github.event_name == 'workflow_dispatch' && inputs.release_tag != '' &&
+      (needs.existing-release.result == 'success' &&
       inputs.channel == 'homebrew'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10

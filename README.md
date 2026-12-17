@@ -710,7 +710,8 @@ repository variable is `true`:
   write to the tap's contents.
 
 To publish an existing release from CI, run the Release workflow by hand with its tag and a
-channel. It only rehearses until `dry_run` is turned off:
+channel. It only rehearses until `dry_run` is turned off; publishing also needs the
+channel's variable, and Homebrew takes only the latest release:
 
 ```bash
 gh workflow run release.yml -f release_tag=vX.Y.Z -f channel=pypi -f dry_run=false
