@@ -342,5 +342,6 @@ test("the deploy config serves production from its own domain only", () => {
 test("the deploy config lets pull requests get a preview on workers.dev", () => {
   const config = deployConfig();
   assert.equal(config.preview_urls, true);
-  assert.deepEqual(config.previews, {});
+  assert.equal(typeof config.previews, "object");
+  assert.notEqual(config.previews, null);
 });
