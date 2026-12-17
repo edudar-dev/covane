@@ -596,7 +596,8 @@ look below.
 
 - `site/worker.js` serves the page at `/` and `/index.html`, the latest release's
   `install.sh` and `install.ps1`, 404 for other paths and 405 for methods other than GET
-  and HEAD. `site/page.js` holds covane's copy and pickers; `site/edition.js`,
+  and HEAD. `site/page.js` holds covane's copy and pickers, `site/how.js` the flow art and the report
+  history picker; `site/edition.js`,
   `site/circuits.js` and `site/mascot.js` are the layout and artwork shared with other tool
   sites, taken from rolane's and coloured by the site's hue.
 - The page shows the README's screenshots. The Worker passes them through at `/images/`
@@ -610,7 +611,9 @@ look below.
   start, and the supported targets beside platform notes. Circuit traces run to the screen
   edges and rest under reduced motion. It follows the system theme, inlines its CSS and
   icons (from `assets/icons/`), and has no script of its own; its pickers are radio
-  buttons. It lists only install methods that work.
+  buttons. One picker switches the SwiftPM or LLVM export examples together; another shows
+  the `covane publish` command for each place history can live. It lists only install
+  methods that work.
 - Cloudflare adds two scripts at the edge: the Web Analytics beacon, from
   `static.cloudflareinsights.com`, and Bot Fight Mode's JavaScript detections. The
   maintainer accepts both. Rejected: a `no-transform` cache header, which would keep them

@@ -1,6 +1,7 @@
 // The landing page's own copy, theme and pickers, laid out by the shared edition.
 
 import { edition } from "./edition.js";
+import { howItWorks } from "./how.js";
 import { mascot } from "./mascot.js";
 
 const REPOSITORY = "https://github.com/edudar-dev/covane";
@@ -47,14 +48,7 @@ const example = ({ id, label, command }) => `<div data-input="${id}">
 <pre><code><span>covane</span> ${command}</code></pre>
 </div>`;
 
-const HOW = `<section id="how">
-<h2>How it works</h2>
-<p>covane turns the JSON from <code>llvm-cov export</code> into a static HTML report and a
-Markdown summary for CI job pages, so you can see which code never ran and how that changes
-from commit to commit, without a coverage service. It works for SwiftPM and Xcode projects,
-clang C and C++, and Rust through <code>cargo llvm-cov</code>.</p>
-${INPUTS.map(example).join("\n")}
-</section>`;
+const HOW = howItWorks(INPUTS.map(example).join("\n"));
 
 const REPORT = `<section id="report">
 <h2>Report preview</h2>
@@ -200,7 +194,7 @@ footer .mark { width: 1rem; height: 1rem; vertical-align: -.15rem; margin-right:
   display: block; color: var(--muted); font: 600 .73rem/1.4 var(--mono); letter-spacing: .09em;
   text-transform: uppercase;
 }
-#how pre { margin-top: .4rem; }
+#how pre { margin-top: .4rem; margin-bottom: 0; }
 #how pre span { color: var(--link); font-weight: 650; }
 #platforms h2 { font-size: 1.55rem; }
 #platforms p, #platforms li { font-size: .93rem; }
@@ -228,7 +222,7 @@ export const PAGE = edition({
   description: "Turn llvm-cov export JSON into a static HTML coverage report and a Markdown " +
     "CI summary for SwiftPM, Xcode, clang C and C++, and Rust.",
   mascot: mascot.art,
-  styles: mascot.styles + STYLES,
+  styles: mascot.styles + HOW.styles + STYLES,
   links: LINKS,
   index: [
     ["how", "How it works"], ["report", "Report"], ["install", "Install"],
@@ -236,7 +230,7 @@ export const PAGE = edition({
   ],
   imprint: "edudar.dev &nbsp; / &nbsp; CLI",
   rows: [
-    { content: HOW + "\n" + REPORT },
+    { content: HOW.section + "\n" + REPORT },
     { content: INSTALL + "\n" + QUICK_START },
     { id: "platforms", content: PLATFORMS }
   ],
