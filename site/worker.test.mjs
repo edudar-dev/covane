@@ -1,10 +1,11 @@
 // Run with: node --test site/worker.test.mjs
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
 import worker from "./worker.js";
 
 const DOWNLOADS = "https://github.com/edudar-dev/covane/releases";
+const IMAGES = "https://raw.githubusercontent.com/edudar-dev/covane/main/docs/images";
 const TAG = "v1.2.3";
 const SCRIPT = "echo installer\n";
 const realFetch = globalThis.fetch;
@@ -87,7 +88,7 @@ test("the page follows the system theme", async () => {
 
 test("the page loads nothing but itself", async () => {
   const html = await page();
-  assert.doesNotMatch(html, /<script|\ssrc=|@import|url\(/);
+  assert.doesNotMatch(html, /<script|\ssrc(set)?="(?!\/images\/)|@import|url\(/);
   for (const [link] of html.matchAll(/<link [^>]*>/g)) assert.match(link, /href="data:/);
 });
 
@@ -129,6 +130,37 @@ test("the CI workflow pins the same release as the README", async () => {
   const workflow = /edudar-dev\/covane\/\.github\/workflows\/swift\.yml@v[\d.]+/;
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
   assert.equal((await page()).match(workflow)?.[0], readme.match(workflow)[0]);
+});
+
+test("the page shows the README's screenshots, each described", async () => {
+  const images = [...(await page()).matchAll(/<img [^>]*>/g)].map(([img]) => img);
+  const sources = images.map((img) => img.match(/src="\/images\/([^"]+)"/)[1]);
+  assert.deepEqual(sources, ["coverage-light.png", "source.png", "tests.png", "history.png"]);
+  for (const img of images) assert.match(img, /alt="[^"]{20,}"/);
+});
+
+test("every screenshot the page names is in docs/images and is served", async () => {
+  const names = [...(await page()).matchAll(/"\/images\/([^"]+)"/g)].map(([, name]) => name);
+  assert.ok(names.includes("coverage-dark.png"));
+  for (const name of names) {
+    assert.ok(existsSync(new URL("../docs/images/" + name, import.meta.url)), name);
+    serveUpstream({ [`${IMAGES}/${name}`]: () => new Response("png") });
+    const response = await get("/images/" + name);
+    assert.equal(response.status, 200, name);
+    assert.equal(response.headers.get("content-type"), "image/png");
+    assert.equal(await response.text(), "png");
+  }
+});
+
+test("a screenshot the page does not show answers 404", async () => {
+  assert.equal((await get("/images/other.png")).status, 404);
+});
+
+test("a screenshot GitHub cannot serve answers 502", async () => {
+  serveUpstream({ [`${IMAGES}/source.png`]: () => new Response("busy", { status: 503 }) });
+  const response = await get("/images/source.png");
+  assert.equal(response.status, 502);
+  assert.equal(response.headers.get("cache-control"), "no-store");
 });
 
 test("an unknown path answers 404", async () => {

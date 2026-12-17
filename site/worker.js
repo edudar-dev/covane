@@ -66,6 +66,8 @@ pre code { font-size: inherit; }
 ul { margin: 0; padding-left: 1.2rem; }
 .icon { display: block; flex: none; width: 4rem; height: 4rem; border-radius: 15.625%;
   box-shadow: 0 0 0 1px var(--tile-rim); }
+figure { margin: 0.75rem 0 1rem; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; }
 footer { color: var(--muted); font-size: 0.85rem; }
 /* Keeps an installer URL on one line on a phone. */
 @media (max-width: 420px) {
@@ -95,6 +97,12 @@ clang C and C++, and Rust through <code>cargo llvm-cov</code>.</p>
 <a href="https://edudar-dev.github.io/covane/">Live report</a>
 </nav>
 
+<figure><a href="/images/coverage-light.png"><picture>
+<source media="(prefers-color-scheme: dark)" srcset="/images/coverage-dark.png">
+<img src="/images/coverage-light.png" width="1650" height="1350"
+  alt="Coverage page: line and region cards with trend lines, above a table of files">
+</picture></a></figure>
+
 <section>
 <h2>What you get</h2>
 <h3>Coverage page</h3>
@@ -103,10 +111,16 @@ files. Branch and MC/DC condition columns appear when the export has that data.<
 <h3>Source pages</h3>
 <p>Hit counts, a gutter stripe per line, never-run regions highlighted, a minimap of misses
 and <code>n</code> / <code>p</code> to jump between them.</p>
+<figure><a href="/images/source.png"><img src="/images/source.png" width="1024" height="707" loading="lazy"
+  alt="Source page with hit counts, gutter stripes and highlighted never-run regions"></a></figure>
 <h3>Tests</h3>
 <p>JUnit XML results in labelled groups, with failures and their messages.</p>
+<figure><a href="/images/tests.png"><img src="/images/tests.png" width="1650" height="960" loading="lazy"
+  alt="Tests page with totals for each group and one suite folded out"></a></figure>
 <h3>History</h3>
 <p>Coverage and test results across commits, on a branch or bucket you own.</p>
+<figure><a href="/images/history.png"><img src="/images/history.png" width="1650" height="870" loading="lazy"
+  alt="History page: a chart of line and region coverage above a table of commits"></a></figure>
 <h3>CI publishing</h3>
 <p>A Markdown summary on the job page, and a GitHub Action and reusable workflows that
 publish the report.</p>
@@ -205,6 +219,9 @@ Visual C++ Redistributable</a>.</p>
 </body>
 </html>
 `;
+// The README's screenshots, passed through so that the browser asks no other host.
+const IMAGES = "https://raw.githubusercontent.com/edudar-dev/covane/main/docs/images/";
+const SCREENSHOTS = ["coverage-light.png", "coverage-dark.png", "source.png", "tests.png", "history.png"];
 const RELEASES = "https://github.com/edudar-dev/covane/releases";
 const CACHE = { cacheTtl: 300, cacheEverything: true };
 
@@ -241,6 +258,22 @@ async function proxyInstaller(filename) {
   });
 }
 
+async function proxyScreenshot(name) {
+  try {
+    const res = await fetch(IMAGES + name, { cf: CACHE });
+    if (!res.ok) throw new Error("status " + res.status);
+    return new Response(res.body, {
+      headers: { "content-type": "image/png", "cache-control": "public, max-age=300" }
+    });
+  } catch (error) {
+    console.error("screenshot fetch failed: " + name, error);
+    return new Response("Could not fetch " + name + " from GitHub.\n", {
+      status: 502,
+      headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
+    });
+  }
+}
+
 export default {
   async fetch(request) {
     if (request.method !== "GET" && request.method !== "HEAD") {
@@ -261,6 +294,10 @@ export default {
     }
     if (url.pathname === "/install.ps1") {
       return proxyInstaller("install.ps1");
+    }
+    const screenshot = SCREENSHOTS.find((name) => url.pathname === "/images/" + name);
+    if (screenshot) {
+      return proxyScreenshot(screenshot);
     }
     return new Response("Not Found", { status: 404 });
   }

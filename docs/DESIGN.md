@@ -597,6 +597,10 @@ look below.
 - `site/worker.js` serves the page at `/` and `/index.html`, the latest release's
   `install.sh` and `install.ps1`, 404 for other paths and 405 for methods other than GET
   and HEAD. The page is a template literal in the same file.
+- The page shows the README's screenshots. The Worker passes them through at `/images/`
+  from `docs/images` on `main`, so the browser asks no other host and the site follows the
+  README. A failed fetch answers 502. Rejected: inlining them, which would put a megabyte
+  in the page, and Workers static assets, which would change how the site is deployed.
 - The page follows rolane's landing page: header, link row, then what you get, install,
   quick start, supported targets and platform notes. It follows the system theme, inlines
   its CSS and icon (from `assets/icons/`), has no script and requests
@@ -619,7 +623,7 @@ now: deploying from CI, which needs a Cloudflare token stored in GitHub.
    `worker.js` part of type `application/javascript+module`. It has no bindings.
 2. First deploy only: attach the custom domain `covane.edudar.dev` to the Worker.
 3. Check that `/`, `/install.sh` and `/install.ps1` answer 200 and another path 404, and
-   that every command on the page works as written.
+   that every command on the page works as written, and that the screenshots load.
 
 ## Backlog
 
