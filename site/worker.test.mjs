@@ -5,6 +5,7 @@ import { afterEach, test } from "node:test";
 import { circuits } from "./circuits.js";
 import { edition } from "./edition.js";
 import { mascot } from "./mascot.js";
+import { PAGE } from "./page.js";
 import worker from "./worker.js";
 
 const DOWNLOADS = "https://github.com/edudar-dev/covane/releases";
@@ -257,4 +258,11 @@ test("an edition draws the mascot and styles it is given", () => {
   const html = toolPage({ mascot: mascot.art, styles: mascot.styles });
   assert.match(html, /<svg class="edge peek"/);
   assert.match(html, /--outline: var\(--tile\)/);
+});
+
+test("every index entry leads to a section of the page", async () => {
+  const html = PAGE;
+  const targets = [...html.matchAll(/<a href="#([a-z-]+)"><b>/g)].map(([, id]) => id);
+  assert.deepEqual(targets, ["how", "report", "install", "quick-start", "platforms"]);
+  for (const id of targets) assert.ok(html.includes(` id="${id}"`), id);
 });
