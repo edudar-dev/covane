@@ -135,8 +135,25 @@ test("the CI workflow pins the same release as the README", async () => {
 test("the page shows the README's screenshots, each described", async () => {
   const images = [...(await page()).matchAll(/<img [^>]*>/g)].map(([img]) => img);
   const sources = images.map((img) => img.match(/src="\/images\/([^"]+)"/)[1]);
-  assert.deepEqual(sources, ["coverage-light.png", "source.png", "tests.png", "history.png"]);
+  assert.deepEqual(sources, [
+    "coverage-light.png",
+    "phone-coverage.png",
+    "source.png",
+    "phone-source.png",
+    "tests.png",
+    "history.png"
+  ]);
   for (const img of images) assert.match(img, /alt="[^"]{20,}"/);
+});
+
+test("a phone shows the phone screenshots in place of the wide ones", async () => {
+  const html = await page();
+  const pairs = [...html.matchAll(/<div class="shots">([\s\S]*?)<\/div>/g)].map(([, pair]) => pair);
+  assert.equal(pairs.length, 2);
+  for (const pair of pairs) {
+    assert.match(pair, /<figure class="wide"[\s\S]*<figure class="phone"[^>]*>.*\/images\/phone-/);
+  }
+  assert.match(html, /@media \(max-width: 600px\) \{\s*\.shots \.wide \{ display: none; \}/);
 });
 
 test("every screenshot the page names is in docs/images and is served", async () => {

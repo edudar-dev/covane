@@ -599,7 +599,8 @@ look below.
   and HEAD. The page is a template literal in the same file.
 - The page shows the README's screenshots. The Worker passes them through at `/images/`
   from `docs/images` on `main`, so the browser asks no other host and the site follows the
-  README. A failed fetch answers 502. Rejected: inlining them, which would put a megabyte
+  README. Coverage and source show a phone screenshot too: beside the wide one on a wide
+  window, alone under 600 px. A failed fetch answers 502. Rejected: inlining them, which would put a megabyte
   in the page, and Workers static assets, which would change how the site is deployed.
 - The page follows rolane's landing page: header, link row, then what you get, install,
   quick start, supported targets and platform notes. It follows the system theme, inlines

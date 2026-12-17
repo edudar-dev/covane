@@ -68,6 +68,13 @@ ul { margin: 0; padding-left: 1.2rem; }
   box-shadow: 0 0 0 1px var(--tile-rim); }
 figure { margin: 0.75rem 0 1rem; }
 figure img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; }
+/* A wide screenshot beside its phone one, at equal heights: each grows by its aspect ratio. */
+.shots { display: flex; justify-content: center; align-items: flex-start; gap: 0.75rem; margin: 0.75rem 0 1rem; }
+.shots figure { flex: var(--aspect) 1 0; min-width: 0; margin: 0; }
+@media (max-width: 600px) {
+  .shots .wide { display: none; }
+  .shots .phone { flex: 0 1 20rem; }
+}
 footer { color: var(--muted); font-size: 0.85rem; }
 /* Keeps an installer URL on one line on a phone. */
 @media (max-width: 420px) {
@@ -97,11 +104,15 @@ clang C and C++, and Rust through <code>cargo llvm-cov</code>.</p>
 <a href="https://edudar-dev.github.io/covane/">Live report</a>
 </nav>
 
-<figure><a href="/images/coverage-light.png"><picture>
+<div class="shots">
+<figure class="wide" style="--aspect: 1.22"><a href="/images/coverage-light.png"><picture>
 <source media="(prefers-color-scheme: dark)" srcset="/images/coverage-dark.png">
-<img src="/images/coverage-light.png" width="1650" height="1350"
+<img src="/images/coverage-light.png" width="1650" height="1350" loading="lazy"
   alt="Coverage page: line and region cards with trend lines, above a table of files">
 </picture></a></figure>
+<figure class="phone" style="--aspect: 0.5"><a href="/images/phone-coverage.png"><img src="/images/phone-coverage.png" width="780" height="1560" loading="lazy"
+  alt="Coverage page on a phone: coverage cards above the list of modules"></a></figure>
+</div>
 
 <section>
 <h2>What you get</h2>
@@ -111,8 +122,12 @@ files. Branch and MC/DC condition columns appear when the export has that data.<
 <h3>Source pages</h3>
 <p>Hit counts, a gutter stripe per line, never-run regions highlighted, a minimap of misses
 and <code>n</code> / <code>p</code> to jump between them.</p>
-<figure><a href="/images/source.png"><img src="/images/source.png" width="1024" height="707" loading="lazy"
+<div class="shots">
+<figure class="wide" style="--aspect: 1.45"><a href="/images/source.png"><img src="/images/source.png" width="1024" height="707" loading="lazy"
   alt="Source page with hit counts, gutter stripes and highlighted never-run regions"></a></figure>
+<figure class="phone" style="--aspect: 0.5"><a href="/images/phone-source.png"><img src="/images/phone-source.png" width="780" height="1560" loading="lazy"
+  alt="Source page on a phone, dark theme, with hit counts and gutter stripes"></a></figure>
+</div>
 <h3>Tests</h3>
 <p>JUnit XML results in labelled groups, with failures and their messages.</p>
 <figure><a href="/images/tests.png"><img src="/images/tests.png" width="1650" height="960" loading="lazy"
@@ -221,7 +236,15 @@ Visual C++ Redistributable</a>.</p>
 `;
 // The README's screenshots, passed through so that the browser asks no other host.
 const IMAGES = "https://raw.githubusercontent.com/edudar-dev/covane/main/docs/images/";
-const SCREENSHOTS = ["coverage-light.png", "coverage-dark.png", "source.png", "tests.png", "history.png"];
+const SCREENSHOTS = [
+  "coverage-light.png",
+  "coverage-dark.png",
+  "phone-coverage.png",
+  "source.png",
+  "phone-source.png",
+  "tests.png",
+  "history.png"
+];
 const RELEASES = "https://github.com/edudar-dev/covane/releases";
 const CACHE = { cacheTtl: 300, cacheEverything: true };
 
