@@ -647,11 +647,11 @@ Other branches build too, with the same build command and the preview command
 and posts its `workers.dev` URL on the pull request. Both deploy and preview commands need
 `--config`: they run from the repository root, where wrangler finds no config by itself.
 The Worker's Preview URL switch (Settings, Domains and Routes) must also be on; the
-config's `preview_urls` applies it at the next `wrangler deploy`. The config opts in with `preview_urls: true` and
-an empty `previews` block (wrangler preview refuses to run without one); production stays
-off `workers.dev` (`workers_dev: false`). A preview serves the same Worker, so its page
-and installers behave as in production, and nothing else is shared since the Worker has no
-bindings.
+config's `preview_urls` applies it at the next `wrangler deploy`. The config opts in with
+`preview_urls: true` and an empty `previews` block (wrangler preview refuses to run without
+one); production stays off `workers.dev` (`workers_dev: false`). A preview serves the same
+Worker, so its page and installers behave as in production, and nothing else is shared
+since the Worker has no bindings.
 
 Workers Builds does not wait for GitHub Actions, so the rest of CI gates the deploy only
 through the pull request that precedes the merge. Rejected: deploying from GitHub Actions,
