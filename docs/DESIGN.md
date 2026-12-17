@@ -596,17 +596,21 @@ look below.
 
 - `site/worker.js` serves the page at `/` and `/index.html`, the latest release's
   `install.sh` and `install.ps1`, 404 for other paths and 405 for methods other than GET
-  and HEAD. The page is a template literal in the same file.
+  and HEAD. `site/page.js` holds covane's copy and pickers; `site/edition.js`,
+  `site/circuits.js` and `site/mascot.js` are the layout and artwork shared with other tool
+  sites, taken from rolane's and coloured by the site's hue.
 - The page shows the README's screenshots. The Worker passes them through at `/images/`
   from `docs/images` on `main`, so the browser asks no other host and the site follows the
   README. Coverage and source show a phone screenshot too: beside the wide one on a wide
   window, alone under 600 px. A failed fetch answers 502. Rejected: inlining them, which
   would put a megabyte in the page, and Workers static assets, which would change how the
   site is deployed.
-- The page follows rolane's landing page: header, link row, then what you get, install,
-  quick start, supported targets and platform notes. It follows the system theme, inlines
-  its CSS and icon (from `assets/icons/`), and has no script of its
-  own. It lists only install methods that work.
+- The page follows rolane's Edition layout: a newspaper masthead with the peeking bot and
+  a numbered index, then how it works beside the report preview, install beside quick
+  start, and the supported targets beside platform notes. Circuit traces run to the screen
+  edges and rest under reduced motion. It follows the system theme, inlines its CSS and
+  icons (from `assets/icons/`), and has no script of its own; its pickers are radio
+  buttons. It lists only install methods that work.
 - Cloudflare adds two scripts at the edge: the Web Analytics beacon, from
   `static.cloudflareinsights.com`, and Bot Fight Mode's JavaScript detections. The
   maintainer accepts both. Rejected: a `no-transform` cache header, which would keep them
@@ -625,8 +629,9 @@ Deployment is by hand through the Cloudflare API, after the maintainer's OK. Rej
 now: deploying from CI, which needs a Cloudflare token stored in GitHub.
 
 1. `PUT /accounts/{account_id}/workers/scripts/covane-site` as `multipart/form-data`: a
-   `metadata` part, `{"main_module":"worker.js","compatibility_date":"2026-01-01"}`, and a
-   `worker.js` part of type `application/javascript+module`. It has no bindings.
+   `metadata` part, `{"main_module":"worker.js","compatibility_date":"2026-01-01"}`, and one
+   part for each `.js` file in `site/`, named after the file, of type
+   `application/javascript+module`. It has no bindings.
 2. First deploy only: attach the custom domain `covane.edudar.dev` to the Worker.
 3. Check that `/`, `/install.sh` and `/install.ps1` answer 200 and another path 404, and
    that every command on the page works as written, and that the screenshots load.
