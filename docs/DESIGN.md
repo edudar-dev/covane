@@ -600,12 +600,17 @@ look below.
 - The page shows the README's screenshots. The Worker passes them through at `/images/`
   from `docs/images` on `main`, so the browser asks no other host and the site follows the
   README. Coverage and source show a phone screenshot too: beside the wide one on a wide
-  window, alone under 600 px. A failed fetch answers 502. Rejected: inlining them, which would put a megabyte
-  in the page, and Workers static assets, which would change how the site is deployed.
+  window, alone under 600 px. A failed fetch answers 502. Rejected: inlining them, which
+  would put a megabyte in the page, and Workers static assets, which would change how the
+  site is deployed.
 - The page follows rolane's landing page: header, link row, then what you get, install,
   quick start, supported targets and platform notes. It follows the system theme, inlines
-  its CSS and icon (from `assets/icons/`), has no script and requests
-  nothing from another origin. It lists only install methods that work.
+  its CSS and icon (from `assets/icons/`), and has no script of its
+  own. It lists only install methods that work.
+- Cloudflare adds two scripts at the edge: the Web Analytics beacon, from
+  `static.cloudflareinsights.com`, and Bot Fight Mode's JavaScript detections. The
+  maintainer accepts both. Rejected: a `no-transform` cache header, which would keep them
+  out and end the page's visitor statistics.
 - Palette, OKLCH at hue 245 (light / dark): page 97.5% 0.010 / 15% 0.014, surface 100% 0 /
   20% 0.016, code 94% 0.014 / 12% 0.012, border 87% 0.016 / 29% 0.020, text 22% 0.020 /
   93% 0.010, muted 48% 0.020 / 68% 0.018, link 45% 0.115 / 76% 0.095.
