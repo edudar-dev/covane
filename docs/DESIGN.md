@@ -582,8 +582,10 @@ look below.
   binary's architectures and usage itself, and asset preparation reads its floor.
 - After a release each channel is its own job, only when the repository variable
   `PUBLISH_NPM`, `PUBLISH_PYPI` or `PUBLISH_HOMEBREW` is `true`. npm and PyPI use
-  trusted publishing; the tap push needs the `HOMEBREW_TAP_TOKEN` secret. A manual run
-  of the workflow builds the assets as 0.0.0 and publishes nothing.
+  trusted publishing, which needs npm 11.5.1 or newer (Node 24). The PyPI job builds the
+  wheels with cli-pack and uploads them in its own step, because PyPI's upload action fails
+  inside another composite action. The tap push needs the `HOMEBREW_TAP_TOKEN` secret. A
+  manual run of the workflow builds the assets as 0.0.0 and publishes nothing.
 
 ## Backlog
 

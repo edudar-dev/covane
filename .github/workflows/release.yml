@@ -152,9 +152,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Trusted publishing needs npm 11.5.1 or newer, which Node 24 ships.
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           registry-url: https://registry.npmjs.org
 
       - uses: actions/setup-python@v5
@@ -183,11 +184,17 @@ jobs:
         with:
           python-version: "3.12"
 
+      # Only builds the wheels: PyPI's upload action fails inside another composite action.
       - uses: edudar/cli-pack/actions/publish-pypi@v1.1.0
         env:
           GH_TOKEN: ${{ github.token }}
         with:
           version: ${{ github.ref_name }}
+          dry-run: "true"
+
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: ${{ runner.temp }}/cli-pack-wheels
 
   publish-homebrew:
     name: Publish to Homebrew
