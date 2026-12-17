@@ -81,6 +81,23 @@ extension Site {
             #expect(!html.contains("History"))
         }
 
+        @Test func mastheadSetsTheTitleBesideAStaticDecorativeVane() {
+            let html = header()
+
+            #expect(html.contains(#"<svg class="vane" aria-hidden="true""#))
+            #expect(html.contains(#"<h1 class="site-title">Kit</h1>"#))
+            #expect(!html.contains("<animate"))
+            #expect(!html.contains("<script"))
+        }
+
+        @Test func mastheadCarriesTheItalicSubtitleOnEveryTab() {
+            for tab in [SiteHeader.Tab.coverage, .tests, .history] {
+                #expect(
+                    header(tab).contains(
+                        #"<span class="subtitle">Test &amp; coverage report</span>"#))
+            }
+        }
+
         // 2026-12-17T04:26:53Z
         private let buildDate = Date(timeIntervalSince1970: 1_797_481_613)
 

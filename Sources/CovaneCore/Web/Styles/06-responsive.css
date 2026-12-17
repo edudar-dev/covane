@@ -72,9 +72,7 @@
 .has-regions.compact .row .change, .has-regions.compact .row .regions-change { text-align: left; }
 /* Phones retain file names, line and region coverage and the optional changes. */
 @media (max-width: 560px) {
-  .page-header { padding: 12px 16px; }
-  .tabs a { padding: 6px 8px; }
-  .tests-page main { padding: 16px; }
+  .site-title { font-size: 30px; }
   .cards, .cards.counts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
   .cards.counts > :last-child, .test-cards > :nth-child(odd):last-child { grid-column: 1 / -1; }
   .card { padding: 10px 0; }
@@ -117,4 +115,8 @@
     padding-block: calc((var(--touch-target) - 1lh) / 2);
   }
   input[type="search"] { font-size: 16px; }
+}
+/* The subtitle goes first where space runs short. */
+@media (max-width: 720px) {
+  .subtitle { display: none; }
 }

@@ -32,14 +32,18 @@
   --rule: color-mix(in oklch, var(--fg) 64%, var(--bg));
   --neutral: color-mix(in oklch, var(--fg) 6%, var(--bg));
   --gutter: color-mix(in oklch, var(--fg) 8%, var(--code-bg));
+  --accent-soft: color-mix(in oklch, var(--accent) 70%, var(--bg));
   --highlight: color-mix(in oklch, var(--accent) 12%, var(--bg));
   --selection: color-mix(in oklch, var(--accent) 28%, var(--bg));
-  --miss-soft: color-mix(in oklch, var(--miss) 12%, var(--code-bg));
-  --unrun-soft: color-mix(in oklch, var(--miss) 24%, var(--code-bg));
+  --miss-soft: color-mix(in oklab, var(--miss) 12%, var(--code-bg));
+  --unrun-soft: color-mix(in oklab, var(--miss) 24%, var(--code-bg));
   --shadow: oklch(0% 0 0 / 0.2);
   --serif: ui-serif, Georgia, "Times New Roman", serif;
   --sans: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --page-width: 1200px;
+  --page-padding: clamp(14px, 3.8vw, 48px);
+  --source-top-margin: 24px;
   --row-padding: 6px;
   --touch-target: 44px;
 }

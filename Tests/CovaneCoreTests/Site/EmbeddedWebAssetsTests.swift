@@ -16,7 +16,7 @@ extension Site {
             let script = EmbeddedWebAssets.Scripts.sourceNavigation
             #expect(script.hasPrefix("(() => {"))
             #expect(script.hasSuffix("})();"))
-            #expect(script.contains("--header-height"))
+            #expect(script.contains("--source-top-margin"))
             #expect(script.contains("tr.missed, tr.partly"))
         }
 
@@ -63,11 +63,11 @@ extension Site {
                 ".page-header",
                 ".source-page main",
                 ".minimap",
-                ".index-page main",
+                ".baseline-notice",
                 ".coverage-trend",
-                ".history-page main",
+                ".history-chart",
                 ".trend-tooltip",
-                ".tests-page main",
+                ".test-cards",
                 ".test-filters",
                 ".has-regions.compact .row",
                 "@media (max-width: 560px)",
