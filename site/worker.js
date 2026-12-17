@@ -106,6 +106,9 @@ const HTML = `<!doctype html>
       <div class="targets">
         <span class="pill">macos-arm64 (Apple silicon)</span>
         <span class="pill">macos-x64 (Intel)</span>
+        <span class="pill">linux-x64</span>
+        <span class="pill">linux-arm64</span>
+        <span class="pill">windows-x64</span>
         <span class="pill opt">macOS 12+ universal binary</span>
       </div>
     </section>
