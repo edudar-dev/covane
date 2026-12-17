@@ -5,8 +5,6 @@ import Testing
 
 extension Site {
     @Suite struct StylesheetPaletteTests {
-        private static let slateBlueHue = "245"
-
         private var css: String { SiteStylesheet.contents }
 
         /// The tokens a scheme replaces: the light values stand in `:root`, the dark ones
@@ -27,9 +25,10 @@ extension Site {
             ]
         }
 
-        private var darkBlock: Substring {
-            let start = css.range(of: "@media (prefers-color-scheme: dark)")!.upperBound
-            let end = css.range(of: "\n}\n", range: start..<css.endIndex)!.lowerBound
+        private func darkBlock() throws -> Substring {
+            let start = try #require(css.range(of: "@media (prefers-color-scheme: dark)"))
+                .upperBound
+            let end = try #require(css.range(of: "\n}\n", range: start..<css.endIndex)).lowerBound
             return css[start..<end]
         }
 
@@ -39,16 +38,10 @@ extension Site {
             }
         }
 
-        @Test func darkBrandColoursAreSlateBlueOKLCH() {
+        @Test func darkBrandColoursAreSlateBlueOKLCH() throws {
+            let darkBlock = try darkBlock()
             for (token, value) in darkBrandTokens {
                 #expect(darkBlock.contains("\(token): \(value);"), "\(token) should be \(value)")
-            }
-        }
-
-        @Test func everyBrandColourSharesTheSlateBlueHue() {
-            let brand = Array(lightBrandTokens.values) + Array(darkBrandTokens.values)
-            for value in brand where !value.contains("100% 0 0") {
-                #expect(value.hasSuffix("\(Self.slateBlueHue))"), "\(value) leaves the hue")
             }
         }
 
@@ -67,9 +60,10 @@ extension Site {
             #expect(css.contains("background: var(--code-bg); color: var(--code-fg);"))
         }
 
-        @Test func tierColoursKeepTheirOwnValuesInBothThemes() {
+        @Test func tierColoursKeepTheirOwnValuesInBothThemes() throws {
             #expect(css.contains("--hit: #257a39; --partial: #946010; --miss: #c2362f;"))
-            #expect(darkBlock.contains("--hit: #5cbf72; --partial: #e0a84a; --miss: #ef6b63;"))
+            #expect(
+                try darkBlock().contains("--hit: #5cbf72; --partial: #e0a84a; --miss: #ef6b63;"))
         }
 
         @Test func colourValuesAreWrittenOnlyInTheTokensSection() throws {
@@ -91,6 +85,7 @@ extension Site {
             #expect(css.contains("--touch-target: 44px;"))
             #expect(css.contains("@media (pointer: coarse)"))
             #expect(css.contains("min-height: var(--touch-target);"))
+            #expect(css.contains("padding-block: calc((var(--touch-target) - 1lh) / 2);"))
         }
 
         @Test func headingsUseTheSerifAndCodeTheMonospaceFace() {

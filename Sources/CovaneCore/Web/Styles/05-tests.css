@@ -21,7 +21,6 @@
   background: var(--miss-soft); }
 .failure h3 { margin: 0; font: 600 13px var(--mono); overflow-wrap: anywhere; }
 .failure p { margin: 4px 0 0; }
-.failure { color: var(--fg); }
 .failure pre { margin: 6px 0 0; font: 12.5px/1.5 var(--mono); white-space: pre-wrap; }
 .package, .suite { border-bottom: 1px solid var(--line); }
 .package > summary, .suite > summary {

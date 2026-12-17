@@ -112,6 +112,9 @@
 }
 /* Fingers need more room than a pointer, and iOS zooms into fields under 16px. */
 @media (pointer: coarse) {
-  button, .row, label, summary, .tabs a { min-height: var(--touch-target); }
+  button, .row, label { min-height: var(--touch-target); }
+  .package > summary, .suite > summary, .tabs a {
+    padding-block: calc((var(--touch-target) - 1lh) / 2);
+  }
   input[type="search"] { font-size: 16px; }
 }
