@@ -562,8 +562,8 @@ look below.
   `-macos-x64.tar.gz`, `-linux-x64.tar.gz`, `-linux-arm64.tar.gz`, and
   `-windows-x64.zip`, each with LICENSE and README), `SHA256SUMS.txt` for those archives,
   `release-meta.json` (each target's minimum macOS), `install.sh`, and `install.ps1`.
-- The installers and publishers come from `edudar/cli-pack`, which the workflows pin at
-  `v1.1.0`, configured by `packaging.toml`; this repository holds no packaging code.
+- The installers and publishers come from `edudar-dev/cli-pack`, which the workflows pin at
+  `v1.1.1`, configured by `packaging.toml`; this repository holds no packaging code.
   Rejected: our own publishers under `packaging/`, which duplicated what the shared tool
   does ([plan](plans/packaging.md), superseded).
 - Every channel enforces D1's macOS floor. cli-pack reads it from the binary's headers,
@@ -573,7 +573,7 @@ look below.
   an older system. Changing the deployment target means changing this setting too.
 - Channels: npm `@edudar.dev/covane`, a wrapper over one package per target
   (`macos-arm64`, `macos-x64`, `linux-x64`, `linux-arm64`, `windows-x64`); PyPI `covane`,
-  one wheel per target; the formula in the tap `edudar/homebrew-covane`; and `install.sh` /
+  one wheel per target; the formula in the tap `edudar-dev/homebrew-covane`; and `install.sh` /
   `install.ps1`, which default to the version of the release they are attached to.
   Publishers and installers check `SHA256SUMS.txt`. Channels start at 0.4.0: earlier
   releases lack the archives, and the formula's test needs `covane --help` (D1).
