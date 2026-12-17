@@ -1,9 +1,11 @@
 // Run with: node --test site/worker.test.mjs
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
 import worker from "./worker.js";
 
 const DOWNLOADS = "https://github.com/edudar-dev/covane/releases";
+const IMAGES = "https://raw.githubusercontent.com/edudar-dev/covane/main/docs/images";
 const TAG = "v1.2.3";
 const SCRIPT = "echo installer\n";
 const realFetch = globalThis.fetch;
@@ -50,6 +52,142 @@ async function assertFetchFailure(response) {
   assert.equal(response.headers.get("cache-control"), "no-store");
   assert.match(await response.text(), /Could not fetch install\.sh/);
 }
+
+async function page() {
+  const response = await get("/");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-type"), "text/html; charset=utf-8");
+  return response.text();
+}
+
+test("the page heads with the icon, the name and the link row", async () => {
+  const html = await page();
+  assert.match(html, /<header>\s*<svg[^>]*>[\s\S]*?<\/svg>\s*<div>\s*<h1>covane<\/h1>/);
+  for (const href of [
+    "https://github.com/edudar-dev/covane",
+    DOWNLOADS,
+    "https://github.com/edudar-dev/covane#readme",
+    "https://edudar-dev.github.io/covane/"
+  ]) {
+    assert.ok(html.includes(`<a href="${href}">`), href);
+  }
+});
+
+test("the page draws the icon in assets/icons", async () => {
+  const shapes = (svg) => [...svg.matchAll(/<rect [^>]*\/>/g)].map(([rect]) => rect);
+  const file = readFileSync(new URL("../assets/icons/covane.svg", import.meta.url), "utf8");
+  const header = (await page()).match(/<header>\s*(<svg[\s\S]*?<\/svg>)/)[1];
+  assert.deepEqual(shapes(header), shapes(file));
+});
+
+test("the page follows the system theme", async () => {
+  const html = await page();
+  assert.match(html, /color-scheme: light dark/);
+  assert.match(html, /@media \(prefers-color-scheme: dark\)/);
+});
+
+test("the page loads nothing but itself", async () => {
+  const html = await page();
+  assert.doesNotMatch(html, /<script|\ssrc(set)?="(?!\/images\/)|@import|url\(/);
+  for (const [link] of html.matchAll(/<link [^>]*>/g)) assert.match(link, /href="data:/);
+});
+
+// The text of each code block, as a reader copies it.
+async function codeBlocks() {
+  const blocks = (await page()).matchAll(/<pre><code>([\s\S]*?)<\/code><\/pre>/g);
+  return [...blocks].map(([, block]) => block.replaceAll("&amp;", "&"));
+}
+
+test("the cards come in the order a new user needs them", async () => {
+  const headings = [...(await page()).matchAll(/<h2>(.*?)<\/h2>/g)].map(([, text]) => text);
+  assert.deepEqual(headings, [
+    "What you get",
+    "Install",
+    "Quick start",
+    "Supported targets",
+    "Platform notes"
+  ]);
+});
+
+for (const command of [
+  "curl -fsSL https://covane.edudar.dev/install.sh | sh",
+  "irm https://covane.edudar.dev/install.ps1 | iex",
+  "brew install edudar-dev/covane/covane",
+  "npm install -g @edudar.dev/covane",
+  "uv tool install covane",
+  "sha256sum --ignore-missing -c SHA256SUMS.txt",
+  "shasum -a 256 --ignore-missing -c SHA256SUMS.txt",
+  "swift test --enable-code-coverage\ncovane --output build/site",
+  "covane --export coverage.json --sources src --output build/site",
+  "python3 -m http.server -d build/site"
+]) {
+  test(`the page gives the command ${JSON.stringify(command)}`, async () => {
+    assert.ok((await codeBlocks()).includes(command));
+  });
+}
+
+test("the CI workflow pins the same release as the README", async () => {
+  const workflow = /edudar-dev\/covane\/\.github\/workflows\/swift\.yml@v[\d.]+/;
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  assert.equal((await page()).match(workflow)?.[0], readme.match(workflow)[0]);
+});
+
+test("the page shows the README's screenshots, each described", async () => {
+  const images = [...(await page()).matchAll(/<img [^>]*>/g)].map(([img]) => img);
+  const sources = images.map((img) => img.match(/src="\/images\/([^"]+)"/)[1]);
+  assert.deepEqual(sources, [
+    "coverage-light.png",
+    "phone-coverage.png",
+    "source.png",
+    "phone-source.png",
+    "tests.png",
+    "history.png"
+  ]);
+  for (const img of images) assert.match(img, /alt="[^"]{20,}"/);
+});
+
+test("a phone shows the phone screenshots in place of the wide ones", async () => {
+  const html = await page();
+  const pairs = [...html.matchAll(/<div class="shots">([\s\S]*?)<\/div>/g)].map(([, pair]) => pair);
+  assert.equal(pairs.length, 2);
+  for (const pair of pairs) {
+    assert.match(pair, /<figure class="wide"[\s\S]*<figure class="phone"[^>]*>.*\/images\/phone-/);
+  }
+  assert.match(html, /@media \(max-width: 600px\) \{\s*\.shots \.wide \{ display: none; \}/);
+});
+
+test("every screenshot the page names is in docs/images and is served", async () => {
+  const names = [...(await page()).matchAll(/"\/images\/([^"]+)"/g)].map(([, name]) => name);
+  assert.ok(names.includes("coverage-dark.png"));
+  for (const name of names) {
+    assert.ok(existsSync(new URL("../docs/images/" + name, import.meta.url)), name);
+    serveUpstream({ [`${IMAGES}/${name}`]: () => new Response("png") });
+    const response = await get("/images/" + name);
+    assert.equal(response.status, 200, name);
+    assert.equal(response.headers.get("content-type"), "image/png");
+    assert.equal(await response.text(), "png");
+  }
+});
+
+test("a screenshot the page does not show answers 404", async () => {
+  assert.equal((await get("/images/other.png")).status, 404);
+});
+
+test("a screenshot GitHub cannot serve answers 502", async () => {
+  serveUpstream({ [`${IMAGES}/source.png`]: () => new Response("busy", { status: 503 }) });
+  const response = await get("/images/source.png");
+  assert.equal(response.status, 502);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+});
+
+test("an unknown path answers 404", async () => {
+  assert.equal((await get("/nothing")).status, 404);
+});
+
+test("a method other than GET and HEAD answers 405", async () => {
+  const request = new Request("https://covane.edudar.dev/", { method: "POST" });
+  assert.equal((await worker.fetch(request)).status, 405);
+});
 
 test("an unreachable upstream answers 502", async () => {
   serveUpstream({});
