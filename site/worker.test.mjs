@@ -9,6 +9,15 @@ import worker from "./worker.js";
 
 const DOWNLOADS = "https://github.com/edudar-dev/covane/releases";
 const IMAGES = "https://raw.githubusercontent.com/edudar-dev/covane/main/docs/images";
+const SCREENSHOTS = [
+  "coverage-light.png",
+  "coverage-dark.png",
+  "phone-coverage.png",
+  "source.png",
+  "phone-source.png",
+  "tests.png",
+  "history.png"
+];
 const TAG = "v1.2.3";
 const SCRIPT = "echo installer\n";
 const realFetch = globalThis.fetch;
@@ -96,10 +105,32 @@ test("the page follows the system theme", async () => {
   assert.match(html, /@media \(prefers-color-scheme: dark\)/);
 });
 
-test("the page loads nothing but itself", async () => {
+const REPORT = "https://edudar-dev.github.io/covane/";
+
+test("the page loads nothing but itself and the published report", async () => {
   const html = await page();
-  assert.doesNotMatch(html, /<script|\ssrc(set)?="(?!\/images\/)|@import|url\(/);
+  assert.doesNotMatch(html, /<script|\ssrcset=|@import|url\(/);
+  assert.deepEqual([...html.matchAll(/\ssrc="([^"]*)"/g)].map(([, src]) => src), [REPORT]);
   for (const [link] of html.matchAll(/<link [^>]*>/g)) assert.match(link, /href="data:/);
+});
+
+test("the preview loads the newest report as soon as the page does", async () => {
+  const [frame] = (await page()).match(/<iframe [^>]*>/);
+  assert.ok(frame.includes(`src="${REPORT}"`));
+  assert.match(frame, /title="[^"]+"/);
+  assert.doesNotMatch(frame, /loading="lazy"/);
+});
+
+test("Open latest leads to the newest report without the preview", async () => {
+  const html = await page();
+  assert.match(html, new RegExp(`<a class="latest" href="${REPORT}">Open latest`));
+});
+
+test("the preview expands and reduces from the keyboard, on wide screens", async () => {
+  const html = await page();
+  assert.match(html, /<input type="checkbox" id="expand" aria-label="Expanded report preview">/);
+  assert.match(html, /<label for="expand">[\s\S]*?Expand[\s\S]*?Reduce[\s\S]*?<\/label>/);
+  assert.match(html, /@media \(max-width: 57rem\) \{\s*\.expander \{ display: none; \}/);
 });
 
 // The text of each code block, as a reader copies it.
@@ -170,34 +201,8 @@ test("the CI workflow pins the same release as the README", async () => {
   assert.equal((await page()).match(workflow)?.[0], readme.match(workflow)[0]);
 });
 
-test("the page shows the README's screenshots, each described", async () => {
-  const images = [...(await page()).matchAll(/<img [^>]*>/g)].map(([img]) => img);
-  const sources = images.map((img) => img.match(/src="\/images\/([^"]+)"/)[1]);
-  assert.deepEqual(sources, [
-    "coverage-light.png",
-    "phone-coverage.png",
-    "source.png",
-    "phone-source.png",
-    "tests.png",
-    "history.png"
-  ]);
-  for (const img of images) assert.match(img, /alt="[^"]{20,}"/);
-});
-
-test("a phone shows the phone screenshots in place of the wide ones", async () => {
-  const html = await page();
-  const pairs = [...html.matchAll(/<div class="shots">([\s\S]*?)<\/div>/g)].map(([, pair]) => pair);
-  assert.equal(pairs.length, 2);
-  for (const pair of pairs) {
-    assert.match(pair, /<figure class="wide"[\s\S]*<figure class="phone"[^>]*>.*\/images\/phone-/);
-  }
-  assert.match(html, /@media \(max-width: 39rem\) \{\s*\.shots \.wide \{ display: none; \}/);
-});
-
-test("every screenshot the page names is in docs/images and is served", async () => {
-  const names = [...(await page()).matchAll(/"\/images\/([^"]+)"/g)].map(([, name]) => name);
-  assert.ok(names.includes("coverage-dark.png"));
-  for (const name of names) {
+test("every screenshot route serves its file in docs/images", async () => {
+  for (const name of SCREENSHOTS) {
     assert.ok(existsSync(new URL("../docs/images/" + name, import.meta.url)), name);
     serveUpstream({ [`${IMAGES}/${name}`]: () => new Response("png") });
     const response = await get("/images/" + name);
@@ -207,7 +212,7 @@ test("every screenshot the page names is in docs/images and is served", async ()
   }
 });
 
-test("a screenshot the page does not show answers 404", async () => {
+test("an image that is not a screenshot answers 404", async () => {
   assert.equal((await get("/images/other.png")).status, 404);
 });
 

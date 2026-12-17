@@ -597,15 +597,18 @@ look below.
 - `site/worker.js` serves the page at `/` and `/index.html`, the latest release's
   `install.sh` and `install.ps1`, 404 for other paths and 405 for methods other than GET
   and HEAD. `site/page.js` holds covane's copy and pickers, `site/how.js` the flow art and the report
-  history picker; `site/edition.js`,
+  history picker, `site/preview.js` the report preview; `site/edition.js`,
   `site/circuits.js` and `site/mascot.js` are the layout and artwork shared with other tool
   sites, taken from rolane's and coloured by the site's hue.
-- The page shows the README's screenshots. The Worker passes them through at `/images/`
-  from `docs/images` on `main`, so the browser asks no other host and the site follows the
-  README. Coverage and source show a phone screenshot too: beside the wide one on a wide
-  window, alone under 600 px. A failed fetch answers 502. Rejected: inlining them, which
-  would put a megabyte in the page, and Workers static assets, which would change how the
-  site is deployed.
+- The report preview is the published report itself, an iframe of
+  `https://edudar-dev.github.io/covane/`, whose redirect leads to the newest run, so new
+  runs show without a website change. It is the one request the page makes to another
+  host; the rest of the page does not depend on it, and "Open latest" links the same URL
+  in case the frame fails. The frame is sandboxed: scripts and popups, no navigation of
+  the page. Expand is a checkbox that gives the preview the full row, on wide screens
+  only. Rejected: screenshots or a bundled snapshot, which go stale.
+- `/images/` still passes the README's screenshots through from `docs/images` on `main`,
+  though the page no longer shows them. A failed fetch answers 502.
 - The page follows rolane's Edition layout: a newspaper masthead with the peeking bot and
   a numbered index, then how it works beside the report preview, install beside quick
   start, and the supported targets beside platform notes. Circuit traces run to the screen
@@ -637,7 +640,7 @@ now: deploying from CI, which needs a Cloudflare token stored in GitHub.
    `application/javascript+module`. It has no bindings.
 2. First deploy only: attach the custom domain `covane.edudar.dev` to the Worker.
 3. Check that `/`, `/install.sh` and `/install.ps1` answer 200 and another path 404, and
-   that every command on the page works as written, and that the screenshots load.
+   that every command on the page works as written, and that the report preview loads.
 
 ## Backlog
 

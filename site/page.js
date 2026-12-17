@@ -3,6 +3,7 @@
 import { edition } from "./edition.js";
 import { howItWorks } from "./how.js";
 import { mascot } from "./mascot.js";
+import { preview } from "./preview.js";
 
 const REPOSITORY = "https://github.com/edudar-dev/covane";
 const HUE = 245;
@@ -49,30 +50,6 @@ const example = ({ id, label, command }) => `<div data-input="${id}">
 </div>`;
 
 const HOW = howItWorks(INPUTS.map(example).join("\n"));
-
-const REPORT = `<section id="report">
-<h2>Report preview</h2>
-<div class="shots">
-<figure class="wide" style="--aspect: 1.22"><a href="/images/coverage-light.png"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="/images/coverage-dark.png">
-<img src="/images/coverage-light.png" width="1650" height="1350" loading="lazy"
-  alt="Coverage page: line and region cards with trend lines, above a table of files">
-</picture></a></figure>
-<figure class="phone" style="--aspect: 0.5"><a href="/images/phone-coverage.png"><img src="/images/phone-coverage.png" width="780" height="1560" loading="lazy"
-  alt="Coverage page on a phone: coverage cards above the list of modules"></a></figure>
-</div>
-<div class="shots">
-<figure class="wide" style="--aspect: 1.45"><a href="/images/source.png"><img src="/images/source.png" width="1024" height="707" loading="lazy"
-  alt="Source page with hit counts, gutter stripes and highlighted never-run regions"></a></figure>
-<figure class="phone" style="--aspect: 0.5"><a href="/images/phone-source.png"><img src="/images/phone-source.png" width="780" height="1560" loading="lazy"
-  alt="Source page on a phone, dark theme, with hit counts and gutter stripes"></a></figure>
-</div>
-<figure><a href="/images/tests.png"><img src="/images/tests.png" width="1650" height="960" loading="lazy"
-  alt="Tests page with totals for each group and one suite folded out"></a></figure>
-<figure><a href="/images/history.png"><img src="/images/history.png" width="1650" height="870" loading="lazy"
-  alt="History page: a chart of line and region coverage above a table of commits"></a></figure>
-<p><a href="https://edudar-dev.github.io/covane/">Live report</a></p>
-</section>`;
 
 const INSTALL = `<section id="install">
 <h2>Install</h2>
@@ -203,15 +180,6 @@ footer .mark { width: 1rem; height: 1rem; vertical-align: -.15rem; margin-right:
   ${INPUTS.map(({ id }) =>
     `main:has(#input-${id}:not(:checked)) [data-input="${id}"] { display: none; }`).join("\n  ")}
 }
-/* A wide screenshot beside its phone one, at equal heights: each grows by its aspect ratio. */
-.shots { display: flex; justify-content: center; align-items: flex-start; gap: .75rem; margin: .75rem 0 1rem; }
-.shots figure { flex: var(--aspect) 1 0; min-width: 0; margin: 0; }
-#report figure { margin-inline: 0; }
-#report img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: .5rem; }
-@media (max-width: 39rem) {
-  .shots .wide { display: none; }
-  .shots .phone { flex: 0 1 20rem; }
-}
 `;
 
 export const PAGE = edition({
@@ -222,7 +190,7 @@ export const PAGE = edition({
   description: "Turn llvm-cov export JSON into a static HTML coverage report and a Markdown " +
     "CI summary for SwiftPM, Xcode, clang C and C++, and Rust.",
   mascot: mascot.art,
-  styles: mascot.styles + HOW.styles + STYLES,
+  styles: mascot.styles + HOW.styles + preview.styles + STYLES,
   links: LINKS,
   index: [
     ["how", "How it works"], ["report", "Report"], ["install", "Install"],
@@ -230,7 +198,7 @@ export const PAGE = edition({
   ],
   imprint: "edudar.dev &nbsp; / &nbsp; CLI",
   rows: [
-    { content: HOW.section + "\n" + REPORT },
+    { content: HOW.section + "\n" + preview.section },
     { content: INSTALL + "\n" + QUICK_START },
     { id: "platforms", content: PLATFORMS }
   ],
