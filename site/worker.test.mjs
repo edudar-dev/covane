@@ -2,6 +2,9 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
+import { circuits } from "./circuits.js";
+import { edition } from "./edition.js";
+import { mascot } from "./mascot.js";
 import worker from "./worker.js";
 
 const DOWNLOADS = "https://github.com/edudar-dev/covane/releases";
@@ -204,4 +207,54 @@ test("a latest-release lookup without a redirect answers 502", async () => {
 test("a release without the installer answers 502", async () => {
   serveUpstream(latestRelease("install.sh", () => new Response("Not Found", { status: 404 })));
   await assertFetchFailure(await get("/install.sh"));
+});
+
+test("every circuit signal follows a path with a unique name", () => {
+  const html = [circuits.header, circuits.divider(1), circuits.divider(2), circuits.footer].join("");
+  const paths = [...html.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id);
+  const followed = [...html.matchAll(/<use [^>]*href="#([^"]+)"/g)].map(([, id]) => id);
+  assert.equal(new Set(paths).size, paths.length);
+  assert.ok(followed.length > 0);
+  for (const id of followed) assert.ok(paths.includes(id), id);
+});
+
+test("row dividers alternate between the two sides", () => {
+  assert.match(circuits.divider(1), /class="edge tracks port"/);
+  assert.match(circuits.divider(2), /class="edge tracks port reverse"/);
+});
+
+test("circuit signals rest under reduced motion", () => {
+  assert.match(circuits.styles, /\.signal \{ display: none; \}/);
+  assert.match(circuits.styles, /@media screen and \(prefers-reduced-motion: no-preference\)/);
+});
+
+const toolPage = (parts) => edition({
+  name: "Example", hue: 100, tagline: "A tool", description: "Does things.",
+  icon: '<svg class="icon"></svg>', links: '<a href="/docs">Docs</a>',
+  index: [["first", "First"], ["second", "Second"]], imprint: "CLI",
+  rows: [
+    { content: '<section id="first">One</section>' },
+    { id: "second", content: "<section>Two</section>" }
+  ],
+  footer: "A license", ...parts
+});
+
+test("an edition lays out another tool's content in its own hue", () => {
+  const html = toolPage();
+  assert.match(html, /<h1>Example<\/h1><span>A tool<\/span>/);
+  assert.match(html, /--hue: 100;/);
+  assert.ok(html.includes('<div class="row" id="second">'));
+  assert.doesNotMatch(html, /covane|rolane|undefined|<script/);
+});
+
+test("an edition's index numbers its sections", () => {
+  const html = toolPage();
+  assert.ok(html.includes('<a href="#first"><b>01</b> First</a>'));
+  assert.ok(html.includes('<a href="#second"><b>02</b> Second</a>'));
+});
+
+test("an edition draws the mascot and styles it is given", () => {
+  const html = toolPage({ mascot: mascot.art, styles: mascot.styles });
+  assert.match(html, /<svg class="edge peek"/);
+  assert.match(html, /--outline: var\(--tile\)/);
 });
