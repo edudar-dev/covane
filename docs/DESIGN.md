@@ -631,16 +631,27 @@ look below.
   the release up through the REST API, whose rate limit left the endpoints without one.
 - `node --test site/worker.test.mjs` checks the routes and the page's commands; CI runs it.
 
-Deployment is by hand through the Cloudflare API, after the maintainer's OK. Rejected for
-now: deploying from CI, which needs a Cloudflare token stored in GitHub.
+Deployment is automatic: Cloudflare Workers Builds, connected to this repository, deploys
+the Worker on each push to `main` that touches `site/`. Merging to `main` is the
+maintainer's approval. The build settings, kept in the Cloudflare dashboard:
 
-1. `PUT /accounts/{account_id}/workers/scripts/covane-site` as `multipart/form-data`: a
-   `metadata` part, `{"main_module":"worker.js","compatibility_date":"2026-01-01"}`, and one
-   part for each `.js` file in `site/`, named after the file, of type
-   `application/javascript+module`. It has no bindings.
-2. First deploy only: attach the custom domain `covane.edudar.dev` to the Worker.
-3. Check that `/`, `/install.sh` and `/install.ps1` answer 200 and another path 404, and
-   that every command on the page works as written, and that the report preview loads.
+- Production branch `main`, root directory `/`, include paths `site/*`, build cache off.
+- Build command `node --test site/worker.test.mjs`: failing Worker tests stop the deploy.
+- Deploy command `npx wrangler deploy --config site/wrangler.json`. That file names the
+  Worker `covane-site`, its entry module, the custom domain `covane.edudar.dev`, and
+  switches `workers.dev` and preview URLs off, as the live Worker has them. Wrangler
+  bundles the imported modules; the Worker has no bindings.
+
+Workers Builds does not wait for GitHub Actions, so the rest of CI gates the deploy only
+through the pull request that precedes the merge. Rejected: deploying from GitHub Actions,
+which needs a Cloudflare token stored in GitHub; the Builds token stays in Cloudflare.
+
+After a deploy, check that `/`, `/install.sh` and `/install.ps1` answer 200 and another
+path 404, that every command on the page works as written, and that the report preview
+loads. If Builds is unavailable, `PUT /accounts/{account_id}/workers/scripts/covane-site`
+as `multipart/form-data` does the same by hand: a `metadata` part,
+`{"main_module":"worker.js","compatibility_date":"2026-01-01"}`, and one
+`application/javascript+module` part for each `.js` file in `site/`.
 
 ## Backlog
 

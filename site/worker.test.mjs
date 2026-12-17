@@ -323,3 +323,19 @@ for (const [label, destination] of [
     assert.ok(panel.includes(`<code>covane publish --site build/site ${destination}</code>`));
   });
 }
+
+const deployConfig = () =>
+  JSON.parse(readFileSync(new URL("./wrangler.json", import.meta.url), "utf8"));
+
+test("the deploy config names the live Worker and its entry module", () => {
+  const config = deployConfig();
+  assert.equal(config.name, "covane-site");
+  assert.ok(existsSync(new URL("./" + config.main, import.meta.url)), config.main);
+});
+
+test("the deploy config serves the site only from its own domain", () => {
+  const config = deployConfig();
+  assert.deepEqual(config.routes, [{ pattern: "covane.edudar.dev", custom_domain: true }]);
+  assert.equal(config.workers_dev, false);
+  assert.equal(config.preview_urls, false);
+});
