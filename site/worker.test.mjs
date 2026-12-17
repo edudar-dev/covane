@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
 import { circuits } from "./circuits.js";
+import { edition } from "./edition.js";
+import { mascot } from "./mascot.js";
 import worker from "./worker.js";
 
 const DOWNLOADS = "https://github.com/edudar-dev/covane/releases";
@@ -224,4 +226,35 @@ test("row dividers alternate between the two sides", () => {
 test("circuit signals rest under reduced motion", () => {
   assert.match(circuits.styles, /\.signal \{ display: none; \}/);
   assert.match(circuits.styles, /@media screen and \(prefers-reduced-motion: no-preference\)/);
+});
+
+const toolPage = (parts) => edition({
+  name: "Example", hue: 100, tagline: "A tool", description: "Does things.",
+  icon: '<svg class="icon"></svg>', links: '<a href="/docs">Docs</a>',
+  index: [["first", "First"], ["second", "Second"]], imprint: "CLI",
+  rows: [
+    { content: '<section id="first">One</section>' },
+    { id: "second", content: "<section>Two</section>" }
+  ],
+  footer: "A license", ...parts
+});
+
+test("an edition lays out another tool's content in its own hue", () => {
+  const html = toolPage();
+  assert.match(html, /<h1>Example<\/h1><span>A tool<\/span>/);
+  assert.match(html, /--hue: 100;/);
+  assert.ok(html.includes('<div class="row" id="second">'));
+  assert.doesNotMatch(html, /covane|rolane|undefined|<script/);
+});
+
+test("an edition's index numbers its sections", () => {
+  const html = toolPage();
+  assert.ok(html.includes('<a href="#first"><b>01</b> First</a>'));
+  assert.ok(html.includes('<a href="#second"><b>02</b> Second</a>'));
+});
+
+test("an edition draws the mascot and styles it is given", () => {
+  const html = toolPage({ mascot: mascot.art, styles: mascot.styles });
+  assert.match(html, /<svg class="edge peek"/);
+  assert.match(html, /--outline: var\(--tile\)/);
 });
