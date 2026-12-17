@@ -594,16 +594,33 @@ look below.
 
 ## D12: the website is one Cloudflare Worker
 
-- `site/worker.js` serves the page at `/`, the latest release's `install.sh` and
-  `install.ps1`, 404 for other paths and 405 for methods other than GET and HEAD. The page
-  is a string in the same file, with inline CSS and no third-party requests of its own.
+- `site/worker.js` serves the page at `/` and `/index.html`, the latest release's
+  `install.sh` and `install.ps1`, 404 for other paths and 405 for methods other than GET
+  and HEAD. The page is a template literal in the same file.
+- The page follows rolane's landing page: header, link row, then what you get, install,
+  quick start, supported targets and platform notes. It follows the system theme, inlines
+  its CSS and icon (`#193043` tile, from the brand icons), has no script and requests
+  nothing from another origin. It lists only install methods that work: npm is added once
+  the package is published.
+- Palette, OKLCH at hue 245 (light / dark): page 97.5% 0.010 / 15% 0.014, surface 100% 0 /
+  20% 0.016, code 94% 0.014 / 12% 0.012, border 87% 0.016 / 29% 0.020, text 22% 0.020 /
+  93% 0.010, muted 48% 0.020 / 68% 0.018, link 45% 0.115 / 76% 0.095.
+- The CI example on the page pins the release that README.md pins; a test keeps them in
+  step.
 - Installers are read from GitHub's `releases/latest/download` redirect, which also names
   the tag for the `x-covane-release` header. A failed fetch answers 502. Rejected: looking
   the release up through the REST API, whose rate limit left the endpoints without one.
-- Deployed by hand through the Cloudflare API, after the maintainer's OK, as the Worker
-  `covane-site` with the custom domain `covane.edudar.dev`, compatibility date
-  `2026-01-01` and no bindings. Rejected for now: deploying from CI, which needs a
-  Cloudflare token stored in GitHub.
+- `node --test site/worker.test.mjs` checks the routes and the page's commands; CI runs it.
+
+Deployment is by hand through the Cloudflare API, after the maintainer's OK. Rejected for
+now: deploying from CI, which needs a Cloudflare token stored in GitHub.
+
+1. `PUT /accounts/{account_id}/workers/scripts/covane-site` as `multipart/form-data`: a
+   `metadata` part, `{"main_module":"worker.js","compatibility_date":"2026-01-01"}`, and a
+   `worker.js` part of type `application/javascript+module`. It has no bindings.
+2. First deploy only: attach the custom domain `covane.edudar.dev` to the Worker.
+3. Check that `/`, `/install.sh` and `/install.ps1` answer 200 and another path 404, and
+   that every command on the page works as written.
 
 ## Backlog
 
