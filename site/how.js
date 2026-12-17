@@ -62,8 +62,9 @@ const STYLES = `
   border-right: 2px solid var(--link); border-top: 2px solid var(--link); transform: rotate(45deg);
 }
 .history { border-top: 1px solid var(--border); margin-top: 1.8rem; padding-top: 1.3rem; }
+.history p { margin-top: .5rem; }
 .history pre { margin-bottom: .5rem; }
-.note { color: var(--muted); font-size: .85rem; margin: 0; }
+.history .note { color: var(--muted); font-size: .85rem; margin: 0; }
 @media (max-width: 39rem) {
   .flow { grid-template-columns: 1fr 5% 1fr 5% 1fr; margin: 1.15rem 0; }
   .flow i { margin: 1.65rem 0 0; }
