@@ -648,6 +648,12 @@ swift build -c release
 swift test
 ```
 
+The website Worker in `site/` has its own tests, run by hand with Node:
+
+```bash
+node --test site/worker.test.mjs
+```
+
 CI also checks `packaging.toml` and smoke-tests the packages with
 [cli-pack](https://github.com/edudar/cli-pack) `v1.1.0`.
 
