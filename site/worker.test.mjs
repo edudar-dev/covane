@@ -112,6 +112,7 @@ for (const command of [
   "curl -fsSL https://covane.edudar.dev/install.sh | sh",
   "irm https://covane.edudar.dev/install.ps1 | iex",
   "brew install edudar-dev/covane/covane",
+  "npm install -g @edudar.dev/covane",
   "uv tool install covane",
   "sha256sum --ignore-missing -c SHA256SUMS.txt",
   "shasum -a 256 --ignore-missing -c SHA256SUMS.txt",
@@ -123,11 +124,6 @@ for (const command of [
     assert.ok((await codeBlocks()).includes(command));
   });
 }
-
-// npm joins the page once the package is published (issue 78).
-test("the page offers no npm install", async () => {
-  assert.doesNotMatch(await page(), /npm (install|i) /);
-});
 
 test("the CI workflow pins the same release as the README", async () => {
   const workflow = /edudar-dev\/covane\/\.github\/workflows\/swift\.yml@v[\d.]+/;
