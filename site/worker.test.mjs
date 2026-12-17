@@ -5,7 +5,6 @@ import { afterEach, test } from "node:test";
 import { circuits } from "./circuits.js";
 import { edition } from "./edition.js";
 import { mascot } from "./mascot.js";
-import { PAGE } from "./page.js";
 import worker from "./worker.js";
 
 const DOWNLOADS = "https://github.com/edudar-dev/covane/releases";
@@ -64,24 +63,31 @@ async function page() {
   return response.text();
 }
 
-test("the page heads with the icon, the name and the link row", async () => {
+test("the masthead has the icon, the name and the product links", async () => {
   const html = await page();
-  assert.match(html, /<header>\s*<svg[^>]*>[\s\S]*?<\/svg>\s*<div>\s*<h1>covane<\/h1>/);
+  assert.match(html, /<svg class="icon"[\s\S]*?<\/svg>\s*<h1>covane<\/h1>/);
   for (const href of [
-    "https://github.com/edudar-dev/covane",
-    DOWNLOADS,
     "https://github.com/edudar-dev/covane#readme",
-    "https://edudar-dev.github.io/covane/"
+    DOWNLOADS,
+    "https://github.com/edudar-dev/covane"
   ]) {
     assert.ok(html.includes(`<a href="${href}">`), href);
   }
 });
 
-test("the page draws the icon in assets/icons", async () => {
-  const shapes = (svg) => [...svg.matchAll(/<rect [^>]*\/>/g)].map(([rect]) => rect);
-  const file = readFileSync(new URL("../assets/icons/covane.svg", import.meta.url), "utf8");
-  const header = (await page()).match(/<header>\s*(<svg[\s\S]*?<\/svg>)/)[1];
-  assert.deepEqual(shapes(header), shapes(file));
+test("the page draws the icon and the monochrome mark in assets/icons", async () => {
+  const html = await page();
+  for (const name of ["covane.svg", "covane-mono.svg"]) {
+    const file = readFileSync(new URL("../assets/icons/" + name, import.meta.url), "utf8");
+    for (const [shape] of file.matchAll(/<rect [^>]*\/>/g)) assert.ok(html.includes(shape), shape);
+  }
+});
+
+test("every index entry leads to a section of the page", async () => {
+  const html = await page();
+  const targets = [...html.matchAll(/<a href="#([a-z-]+)"><b>/g)].map(([, id]) => id);
+  assert.deepEqual(targets, ["how", "report", "install", "quick-start", "platforms"]);
+  for (const id of targets) assert.ok(html.includes(` id="${id}"`), id);
 });
 
 test("the page follows the system theme", async () => {
@@ -98,20 +104,49 @@ test("the page loads nothing but itself", async () => {
 
 // The text of each code block, as a reader copies it.
 async function codeBlocks() {
-  const blocks = (await page()).matchAll(/<pre><code>([\s\S]*?)<\/code><\/pre>/g);
-  return [...blocks].map(([, block]) => block.replaceAll("&amp;", "&"));
+  const blocks = (await page()).matchAll(/<pre[^>]*><code>([\s\S]*?)<\/code><\/pre>/g);
+  return [...blocks].map(([, block]) => block.replaceAll(/<[^>]+>/g, "").replaceAll("&amp;", "&"));
 }
 
-test("the cards come in the order a new user needs them", async () => {
+test("the sections come in the order a new user needs them", async () => {
   const headings = [...(await page()).matchAll(/<h2>(.*?)<\/h2>/g)].map(([, text]) => text);
   assert.deepEqual(headings, [
-    "What you get",
+    "How it works",
+    "Report preview",
     "Install",
     "Quick start",
     "Supported targets",
     "Platform notes"
   ]);
 });
+
+for (const [method, command] of [
+  ["Scripts", "curl -fsSL https://covane.edudar.dev/install.sh"],
+  ["Homebrew", "brew install edudar-dev/covane/covane"],
+  ["npm", "npm install -g @edudar.dev/covane"],
+  ["uv", "uv tool install covane"],
+  ["Archive", "sha256sum --ignore-missing -c SHA256SUMS.txt"]
+]) {
+  test(`the ${method} choice has its own instructions`, async () => {
+    const html = await page();
+    const start = html.indexOf(`>${method}</label>`);
+    assert.ok(start >= 0, method);
+    assert.ok(html.slice(start, html.indexOf("</div>", start)).includes(command));
+  });
+}
+
+for (const [input, command] of [
+  ["swiftpm", "covane --output build/site"],
+  ["export", "covane --export coverage.json --sources src --output build/site"]
+]) {
+  test(`choosing ${input} switches both the example and Quick start`, async () => {
+    const html = await page();
+    const shown = [...html.matchAll(new RegExp(`data-input="${input}"`, "g"))];
+    assert.equal(shown.length, 2);
+    assert.ok(html.includes(`main:has(#input-${input}:not(:checked)) [data-input="${input}"]`));
+    assert.ok((await codeBlocks()).some((block) => block.split("\n").includes(command)));
+  });
+}
 
 for (const command of [
   "curl -fsSL https://covane.edudar.dev/install.sh | sh",
@@ -122,7 +157,6 @@ for (const command of [
   "sha256sum --ignore-missing -c SHA256SUMS.txt",
   "shasum -a 256 --ignore-missing -c SHA256SUMS.txt",
   "swift test --enable-code-coverage\ncovane --output build/site",
-  "covane --export coverage.json --sources src --output build/site",
   "python3 -m http.server -d build/site"
 ]) {
   test(`the page gives the command ${JSON.stringify(command)}`, async () => {
@@ -157,7 +191,7 @@ test("a phone shows the phone screenshots in place of the wide ones", async () =
   for (const pair of pairs) {
     assert.match(pair, /<figure class="wide"[\s\S]*<figure class="phone"[^>]*>.*\/images\/phone-/);
   }
-  assert.match(html, /@media \(max-width: 600px\) \{\s*\.shots \.wide \{ display: none; \}/);
+  assert.match(html, /@media \(max-width: 39rem\) \{\s*\.shots \.wide \{ display: none; \}/);
 });
 
 test("every screenshot the page names is in docs/images and is served", async () => {
@@ -258,11 +292,4 @@ test("an edition draws the mascot and styles it is given", () => {
   const html = toolPage({ mascot: mascot.art, styles: mascot.styles });
   assert.match(html, /<svg class="edge peek"/);
   assert.match(html, /--outline: var\(--tile\)/);
-});
-
-test("every index entry leads to a section of the page", async () => {
-  const html = PAGE;
-  const targets = [...html.matchAll(/<a href="#([a-z-]+)"><b>/g)].map(([, id]) => id);
-  assert.deepEqual(targets, ["how", "report", "install", "quick-start", "platforms"]);
-  for (const id of targets) assert.ok(html.includes(` id="${id}"`), id);
 });
