@@ -182,8 +182,15 @@ look below.
   and previous miss.
 - **Thresholds:** green at 90% and up, amber at 75% and up, red below, stated once in a
   legend.
-- **Theme:** light and dark from `prefers-color-scheme`, every colour a token; system
-  font for text, monospace for code and numbers; usable at phone width.
+- **Theme:** light and dark from `prefers-color-scheme`. Every colour is a custom property
+  in `00-tokens.css` and nowhere else. Five are brand colours in OKLCH at 245 degrees
+  (slate blue): Page, Surface, Code, Text and Link, each with a light and a dark value.
+  Muted text, rules, selection, gutter and highlight are mixed from them, so replacing
+  the five re-colours the rest. Code text is paired with the Code background. Tier
+  colours stay fixed; the light ones are dark enough to read as text. System serif for
+  headings and prominent figures, sans-serif for controls, monospace for code and
+  tabular numbers. Thin rules and whitespace replace rounded cards. Default rows pad
+  6 px vertically, and coarse pointers get 44 px targets. Usable at phone width.
 - **Left out:** branch and condition counts in the Markdown summary, and per-line
   branch marks on source pages.
 

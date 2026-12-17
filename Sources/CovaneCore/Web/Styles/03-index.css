@@ -1,7 +1,7 @@
 .index-page main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
 .baseline-notice {
   margin: 0 0 16px; padding: 10px 14px;
-  border: 1px solid var(--line); border-radius: 8px;
+  border-block: 1px solid var(--line);
   background: var(--neutral); color: var(--muted);
   font-size: 13px; overflow-wrap: anywhere;
 }
@@ -14,13 +14,13 @@
 .trend-conditions { stroke: var(--fg); fill: var(--fg); }
 .trend-gap { stroke-dasharray: 3 3; opacity: .6; }
 .trend-unavailable { fill: var(--muted); }
-.cards { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.cards { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px 24px; margin-bottom: 20px; }
 .cards.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cards.counts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cards.secondary { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-.card { min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.card h2 { margin: 0 0 8px; font-size: 12px; color: var(--muted); font-weight: 500; }
-.card .value { margin: 0; font: 600 28px/1.2 var(--mono); }
+.card { min-width: 0; padding: 12px 0; border-top: 1px solid var(--rule); }
+.card h2 { margin: 0 0 4px; font: 600 11px/1.5 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.card .value { margin: 0; font: 32px/1.2 var(--serif); letter-spacing: -.03em; }
 .card .detail { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
 .legend, .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .legend { margin: 0; padding: 0 16px 10px; color: var(--muted); font-size: 13px; }
@@ -32,7 +32,7 @@
 #filter {
   width: min(320px, 100%); padding: 6px 10px; font: inherit;
   color: var(--fg); background: var(--surface);
-  border: 1px solid var(--line); border-radius: 6px;
+  border: 1px solid var(--line); border-radius: 0;
 }
 #filter:focus-visible, .columns button:focus-visible, summary:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 1px;
@@ -45,7 +45,7 @@
     minmax(0, 1fr) 100px var(--share-column, 64px) 64px var(--change-column,)
     var(--regions-column,) var(--regions-missed-column,) var(--regions-change-column,)
     var(--branches-column,) var(--conditions-column,);
-  padding: 6px 16px; font-variant-numeric: tabular-nums;
+  padding: var(--row-padding) 16px; font-variant-numeric: tabular-nums;
 }
 .row > :not(.name):not(.bar) { text-align: right; }
 .row .name { overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; }
@@ -80,7 +80,7 @@
 }
 .row.file { color: var(--fg); text-decoration: none; font-size: 13px; }
 .row.file .name { padding-left: calc(1rem + 1rem * var(--depth, 0)); }
-.module > summary:hover, .row.file:hover { background: var(--target); }
+.module > summary:hover, .row.file:hover { background: var(--highlight); }
 .bar { height: 6px; border-radius: 3px; overflow: hidden; background: var(--line); }
 /* The bar's heading shares its class, to be placed and dropped with the bars. */
 .columns .bar { justify-self: start; height: auto; overflow: visible; background: none; }
