@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
+import { circuits } from "./circuits.js";
 import worker from "./worker.js";
 
 const DOWNLOADS = "https://github.com/edudar-dev/covane/releases";
@@ -204,4 +205,23 @@ test("a latest-release lookup without a redirect answers 502", async () => {
 test("a release without the installer answers 502", async () => {
   serveUpstream(latestRelease("install.sh", () => new Response("Not Found", { status: 404 })));
   await assertFetchFailure(await get("/install.sh"));
+});
+
+test("every circuit signal follows a path with a unique name", () => {
+  const html = [circuits.header, circuits.divider(1), circuits.divider(2), circuits.footer].join("");
+  const paths = [...html.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id);
+  const followed = [...html.matchAll(/<use [^>]*href="#([^"]+)"/g)].map(([, id]) => id);
+  assert.equal(new Set(paths).size, paths.length);
+  assert.ok(followed.length > 0);
+  for (const id of followed) assert.ok(paths.includes(id), id);
+});
+
+test("row dividers alternate between the two sides", () => {
+  assert.match(circuits.divider(1), /class="edge tracks port"/);
+  assert.match(circuits.divider(2), /class="edge tracks port reverse"/);
+});
+
+test("circuit signals rest under reduced motion", () => {
+  assert.match(circuits.styles, /\.signal \{ display: none; \}/);
+  assert.match(circuits.styles, /@media screen and \(prefers-reduced-motion: no-preference\)/);
 });
