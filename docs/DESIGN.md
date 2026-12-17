@@ -592,6 +592,19 @@ look below.
   is not a stable release, a real publish whose `PUBLISH_*` variable is not `true`, and a
   Homebrew publish of any release but the latest, which would downgrade the tap.
 
+## D12: the website is one Cloudflare Worker
+
+- `site/worker.js` serves the page at `/`, the latest release's `install.sh` and
+  `install.ps1`, 404 for other paths and 405 for methods other than GET and HEAD. The page
+  is a string in the same file, with inline CSS and no third-party requests of its own.
+- Installers are read from GitHub's `releases/latest/download` redirect, which also names
+  the tag for the `x-covane-release` header. A failed fetch answers 502. Rejected: looking
+  the release up through the REST API, whose rate limit left the endpoints without one.
+- Deployed by hand through the Cloudflare API, after the maintainer's OK, as the Worker
+  `covane-site` with the custom domain `covane.edudar.dev`, compatibility date
+  `2026-01-01` and no bindings. Rejected for now: deploying from CI, which needs a
+  Cloudflare token stored in GitHub.
+
 ## Backlog
 
 - Static Linux musl SDK release build so Linux binaries do not depend on host `glibc`
