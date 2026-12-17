@@ -51,6 +51,47 @@ async function assertFetchFailure(response) {
   assert.match(await response.text(), /Could not fetch install\.sh/);
 }
 
+async function page() {
+  const response = await get("/");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-type"), "text/html; charset=utf-8");
+  return response.text();
+}
+
+test("the page heads with the icon, the name and the link row", async () => {
+  const html = await page();
+  assert.match(html, /<header>\s*<svg[^>]*>[\s\S]*?<\/svg>\s*<div>\s*<h1>covane<\/h1>/);
+  for (const href of [
+    "https://github.com/edudar-dev/covane",
+    DOWNLOADS,
+    "https://github.com/edudar-dev/covane#readme",
+    "https://edudar-dev.github.io/covane/"
+  ]) {
+    assert.ok(html.includes(`<a href="${href}">`), href);
+  }
+});
+
+test("the page follows the system theme", async () => {
+  const html = await page();
+  assert.match(html, /color-scheme: light dark/);
+  assert.match(html, /@media \(prefers-color-scheme: dark\)/);
+});
+
+test("the page loads nothing but itself", async () => {
+  const html = await page();
+  assert.doesNotMatch(html, /<script|\ssrc=|@import|url\(/);
+  for (const [link] of html.matchAll(/<link [^>]*>/g)) assert.match(link, /href="data:/);
+});
+
+test("an unknown path answers 404", async () => {
+  assert.equal((await get("/nothing")).status, 404);
+});
+
+test("a method other than GET and HEAD answers 405", async () => {
+  const request = new Request("https://covane.edudar.dev/", { method: "POST" });
+  assert.equal((await worker.fetch(request)).status, 405);
+});
+
 test("an unreachable upstream answers 502", async () => {
   serveUpstream({});
   await assertFetchFailure(await get("/install.sh"));
