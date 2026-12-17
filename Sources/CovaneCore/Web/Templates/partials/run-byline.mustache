@@ -1,0 +1,7 @@
+{{#byline}}
+  <div class="byline">
+    {{#commit}}<span class="revision">{{.}}</span>{{/commit}}
+    {{#subject}}<span class="subject">{{.}}</span>{{/subject}}
+    {{#time}}<time class="stamp" datetime="{{iso}}">{{text}}</time>{{/time}}
+  </div>
+{{/byline}}

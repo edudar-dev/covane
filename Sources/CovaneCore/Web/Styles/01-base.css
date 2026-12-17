@@ -18,7 +18,14 @@ button, input { font-family: var(--sans); }
 }
 .site-heading { min-width: 0; overflow-wrap: anywhere; }
 .site-title { display: inline; margin: 0; font-size: 18px; font-weight: 600; }
-.run { margin-left: 12px; color: var(--muted); font: 12px var(--mono); }
+/* The commit line is narrow, wraps, and ends the masthead with a double rule. */
+.byline {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 11px 24px;
+  border-bottom: 3px double var(--rule); font-size: 13px;
+}
+.revision { font: 600 12px var(--mono); }
+.subject { min-width: 0; overflow-wrap: anywhere; }
+.stamp { margin-left: auto; color: var(--muted); font: 12px var(--mono); white-space: nowrap; }
 .tabs { display: flex; flex-wrap: nowrap; gap: 4px; }
 .tabs a {
   padding: 6px 12px; border-radius: 8px;

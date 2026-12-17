@@ -12,7 +12,8 @@ public struct UnavailableSite: Sendable {
         baseline: RunTotals? = nil, timing: TestTiming? = nil
     ) throws {
         let page = UnavailablePage(
-            title: title, reason: reason, commit: commit, subject: subject, links: links)
+            title: title, reason: reason, commit: commit, subject: subject, date: date,
+            links: links)
         let results = results ?? TestResults(merging: [])
         let totals = RunTotals(
             commit: commit, subject: subject, date: date, tests: results.counts, files: [],
@@ -33,7 +34,8 @@ public struct UnavailableSite: Sendable {
                 contents: TestsPage(
                     title: title, results: results, baseline: baseline,
                     run: ReportHeader(
-                        commit: commit, subject: subject, historyPath: links.historyPath),
+                        commit: commit, subject: subject, date: date,
+                        historyPath: links.historyPath),
                     timing: timing
                 ).html),
         ]

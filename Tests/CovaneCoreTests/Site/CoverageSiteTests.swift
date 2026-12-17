@@ -201,7 +201,7 @@ extension Site {
                 tests.contents
                     == TestsPage(
                         title: "Kit coverage", results: results,
-                        run: ReportHeader(commit: "abc1234")
+                        run: ReportHeader(commit: "abc1234", date: Date(timeIntervalSince1970: 0))
                     ).html)
             let index = try #require(site.files.first { $0.path == "index.html" })
             #expect(index.contents.contains(#"<a href="tests.html">Tests</a>"#))

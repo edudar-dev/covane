@@ -18,7 +18,7 @@ extension Site {
             #expect(html.contains(#"<p class="value">76.4%</p><p class="detail">107 of 140 lines"#))
             #expect(!html.contains("905 tests"))
             #expect(!html.contains("tests.html"))
-            #expect(html.contains(#"<span class="run">abc1234</span>"#))
+            #expect(html.contains(#"<span class="revision">abc1234</span>"#))
         }
 
         @Test func testResultsAddTheTestsTab() {
@@ -83,7 +83,7 @@ extension Site {
 
             #expect(html.contains(#"<span class="name">A&amp;B</span>"#))
             #expect(html.contains(#"<span class="name">C&lt;D&gt;.swift</span>"#))
-            #expect(html.contains(#"<span class="run">&lt;sha&gt;</span>"#))
+            #expect(html.contains(#"<span class="revision">&lt;sha&gt;</span>"#))
         }
 
         @Test func theJobSummaryListsTestsTotalsAndModules() {
