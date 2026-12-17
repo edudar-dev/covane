@@ -35,6 +35,8 @@
   --accent-soft: color-mix(in oklch, var(--accent) 70%, var(--bg));
   --highlight: color-mix(in oklch, var(--accent) 12%, var(--bg));
   --selection: color-mix(in oklch, var(--accent) 28%, var(--bg));
+  /* oklab, not oklch: mixing red into a blue code background through the hue circle
+     lands near violet. */
   --miss-soft: color-mix(in oklab, var(--miss) 12%, var(--code-bg));
   --unrun-soft: color-mix(in oklab, var(--miss) 24%, var(--code-bg));
   --shadow: oklch(0% 0 0 / 0.2);

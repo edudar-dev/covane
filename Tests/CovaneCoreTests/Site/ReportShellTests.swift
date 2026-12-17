@@ -93,14 +93,8 @@ extension Site {
                 let content = try #require(html.range(of: "<main>"))
                 #expect(masthead.upperBound <= byline.lowerBound, "\(name) byline after masthead")
                 #expect(byline.upperBound < content.lowerBound, "\(name) byline before content")
-                #expect(html.contains("17 Dec 2026 · 04:26 UTC") || name == "unavailable")
+                #expect(html.contains("17 Dec 2026 · 04:26 UTC"), "\(name) build time")
             }
-        }
-
-        @Test func theUnavailablePageShowsTheBuildTimeToo() throws {
-            let html = try #require(try pages.first { $0.name == "unavailable" }).html
-
-            #expect(html.contains("17 Dec 2026 · 04:26 UTC"))
         }
 
         @Test func theHistoryPageHasNoRunByline() throws {

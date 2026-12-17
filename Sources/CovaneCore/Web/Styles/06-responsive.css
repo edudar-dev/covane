@@ -72,7 +72,6 @@
 .has-regions.compact .row .change, .has-regions.compact .row .regions-change { text-align: left; }
 /* Phones retain file names, line and region coverage and the optional changes. */
 @media (max-width: 560px) {
-  .site-title { font-size: 30px; }
   .cards, .cards.counts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
   .cards.counts > :last-child, .test-cards > :nth-child(odd):last-child { grid-column: 1 / -1; }
   .card { padding: 10px 0; }

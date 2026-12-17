@@ -23,7 +23,8 @@ public struct CoverageSite: Sendable {
     ///   - tests: the run's tests; with results, the site gets `tests.html` too.
     ///   - subject: the commit's first message line; shown in headers and `totals.json`.
     ///   - historyPath: the History destination relative to the report root, if available.
-    ///   - date: when the report was built; recorded in `totals.json`.
+    ///   - date: when the report was built; recorded in `totals.json` and shown in UTC on
+    ///     each page's commit line.
     ///   - baseline: an earlier run's totals; the index and the job summary then show each change.
     ///   - baselineNotice: an optional warning shown when loading the baseline failed.
     ///   - publishedRuns: earlier published runs for the trend; a named baseline is used

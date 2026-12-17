@@ -22,7 +22,7 @@
   background: var(--unrun-soft); border-radius: 2px;
 }
 
-/* Above the sticky header, so every mark stays reachable. */
+/* Fixed to the window's edge and above the page, so every mark stays reachable. */
 .minimap {
   position: fixed; top: 0; bottom: 0; right: 0; z-index: 3; width: 10px;
   background: var(--surface); border-left: 1px solid var(--line);
