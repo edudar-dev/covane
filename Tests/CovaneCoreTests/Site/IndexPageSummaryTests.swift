@@ -87,11 +87,11 @@ extension Site {
 
             #expect(
                 html.contains(
-                    #"<h2>Line coverage</h2><p class="value">93.3%</p>"#
+                    #"<h2>Line coverage</h2><p class="value">93.3<span class="percent-unit">%</span></p>"#
                         + #"<p class="detail">140 of 150 lines</p>"#))
             #expect(
                 html.contains(
-                    #"<h2>Region coverage</h2><p class="value">83.3%</p>"#
+                    #"<h2>Region coverage</h2><p class="value">83.3<span class="percent-unit">%</span></p>"#
                         + #"<p class="detail">25 of 30 regions</p>"#))
         }
 
@@ -110,7 +110,7 @@ extension Site {
 
             #expect(
                 html.contains(
-                    #"<h2>Line coverage</h2><p class="value">93.3%</p><p class="detail">"#
+                    #"<h2>Line coverage</h2><p class="value">93.3<span class="percent-unit">%</span></p><p class="detail">"#
                         + #"<span class="change up">+13.3 pp</span> since baseline</p>"#
                         + #"<p class="detail">140 of 150 lines</p>"#))
             #expect(
@@ -157,6 +157,14 @@ extension Site {
             #expect(strip.contains("1 new since baseline"))
         }
 
+        @Test func countDividersAreInsetFromTheHorizontalRules() {
+            let css = SiteStylesheet.contents
+
+            #expect(css.contains(".count + .count::before {"))
+            #expect(css.contains("inset-block: 12px;"))
+            #expect(css.contains(".count:nth-child(odd)::before { display: none; }"))
+        }
+
         @Test func onPhonesTheStripWrapsToTwoColumnsSoLongCountsFit() {
             let css = SiteStylesheet.contents
 
@@ -177,8 +185,14 @@ extension Site {
             let countsStart = try #require(html.range(of: #"<section class="strip""#))
             let secondary = try #require(html.range(of: #"<section class="metrics secondary""#))
             #expect(countsStart.lowerBound < secondary.lowerBound)
-            #expect(html.contains(#"<h2>Branch coverage</h2><p class="value">62.5%</p>"#))
-            #expect(html.contains(#"<h2>Condition coverage</h2><p class="value">25.0%</p>"#))
+            #expect(
+                html.contains(
+                    #"<h2>Branch coverage</h2><p class="value">62.5<span class="percent-unit">%</span></p>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<h2>Condition coverage</h2><p class="value">25.0<span class="percent-unit">%</span></p>"#
+                ))
         }
     }
 }

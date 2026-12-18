@@ -2,7 +2,7 @@
    is an empty fallback, so it adds no track and no gap. */
 .has-baseline { --change-column: 56px; }
 .has-regions {
-  --bar-column: 100px; --share-column: 92px;
+  --bar-column: clamp(100px, 16vw, 155px); --share-column: 92px;
   --regions-column: 92px; --regions-missed-column: 64px;
 }
 .has-regions.has-baseline { --regions-change-column: 56px; }
@@ -13,8 +13,8 @@
 .change.down { color: var(--miss); }
 .change.flat, .change.new { color: var(--muted); }
 /* A table's changes also carry an arrow, announced as nothing, so they read without colour. */
-.row .change.up::before { content: "▲"; content: "▲" / ""; margin-right: .3em; font-size: .7em; }
-.row .change.down::before { content: "▼"; content: "▼" / ""; margin-right: .3em; font-size: .7em; }
+.row .change.up::before { content: "↑"; content: "↑" / ""; margin-right: .3em; font-size: .7em; }
+.row .change.down::before { content: "↓"; content: "↓" / ""; margin-right: .3em; font-size: .7em; }
 /* Narrow windows have no room for the bars once there is more than lines. */
 @media (min-width: 561px) and (max-width: 860px) {
   .has-regions .row, .has-branches .row {
@@ -30,6 +30,10 @@
   }
   .has-branches { --branches-column: 88px; }
   .has-branches.has-conditions { --conditions-column: 88px; }
+}
+/* With every metric and a baseline, keep enough room for indented file names. */
+@media (min-width: 1041px) {
+  .has-regions.has-branches.has-conditions.has-baseline:not(.compact) { --bar-column: 100px; }
 }
 /* Regions and branches together need that room sooner, and tighter still. */
 @media (min-width: 561px) and (max-width: 1040px) {
@@ -73,6 +77,13 @@
 }
 /* Each change leans on its own share, away from the next metric's. */
 .has-regions.compact .row .change, .has-regions.compact .row .regions-change { text-align: left; }
+@media (max-width: 760px) {
+  .metric { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto auto; }
+  .metric h2, .metric .value, .metric .detail:has(.change), .metric .coverage-trend { grid-column: 1; }
+  .metric .detail:last-of-type { min-height: 3em; }
+  .metric .coverage-trend { grid-row: 4; margin-top: 8px; }
+  .metric .detail:has(.change) { grid-row: 5; text-align: left; }
+}
 /* Phones retain file names, line and region coverage and the optional changes. */
 @media (max-width: 560px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
@@ -95,8 +106,9 @@
   /* Three seven-digit counts do not fit a row at 320px; the last one takes its own. */
   .strip { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .count { padding-right: 8px; }
-  .count:nth-child(even) { padding-left: 10px; border-left: 1px solid var(--line); }
-  .count:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .count:nth-child(even) { padding-left: 10px; }
+  .count:nth-child(odd) { padding-left: 0; }
+  .count:nth-child(odd)::before { display: none; }
   .count:nth-child(n+3) { border-top: 1px solid var(--line); }
   .count:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .count .value { font-size: 24px; }

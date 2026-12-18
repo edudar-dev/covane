@@ -4,15 +4,24 @@
   role="img"
   aria-label="Coverage history">
   <title>Coverage history</title>
+  <defs>
+    <linearGradient id="sparkline-{{metric}}" x2="0%" y2="100%">
+      <stop class="trend-{{metric}}" offset="0" stop-opacity=".22"/>
+      <stop class="trend-{{metric}}" offset="1" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  {{#areas}}
+    <polygon class="trend-area" fill="url(#sparkline-{{metric}})" points="{{.}}"/>
+  {{/areas}}
   {{#bridges}}
     <polyline class="trend-{{metric}} trend-gap" points="{{.}}"/>
   {{/bridges}}
   {{#lines}}
     <polyline class="trend-{{metric}}" points="{{.}}"/>
   {{/lines}}
-  {{#loneDots}}
+  {{#dots}}
     <circle class="trend-{{metric}}" cx="{{x}}" cy="{{y}}" r="{{pointRadius}}"/>
-  {{/loneDots}}
+  {{/dots}}
   {{#missingDots}}
     <circle class="trend-unavailable" cx="{{x}}" cy="{{y}}" r="{{unavailableRadius}}">
       <title>{{label}} · No coverage data</title>

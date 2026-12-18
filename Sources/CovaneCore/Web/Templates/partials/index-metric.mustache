@@ -1,6 +1,6 @@
 <article class="metric">
   <h2>{{title}}</h2>
-  <p class="value">{{value}}</p>
+  <p class="value">{{value}}<span class="percent-unit">%</span></p>
   {{#change}}<p class="detail"><span class="change {{style}}">{{text}}</span> since baseline</p>{{/change}}
   <p class="detail">{{detailText}}</p>
   {{{sparkline}}}

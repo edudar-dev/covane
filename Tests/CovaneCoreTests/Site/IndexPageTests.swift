@@ -15,7 +15,10 @@ extension Site {
                 tests: .counts(TestCounts(total: 905, failed: 2, skipped: 1)), commit: "abc1234"
             ).html.withCompactHTMLLayout
 
-            #expect(html.contains(#"<p class="value">76.4%</p><p class="detail">107 of 140 lines"#))
+            #expect(
+                html.contains(
+                    #"<p class="value">76.4<span class="percent-unit">%</span></p><p class="detail">107 of 140 lines"#
+                ))
             #expect(!html.contains("905 tests"))
             #expect(!html.contains("tests.html"))
             #expect(html.contains(#"<span class="revision">abc1234</span>"#))
@@ -292,7 +295,7 @@ extension Site {
 
             #expect(
                 html.contains(
-                    #"<p class="value">76.4%</p><p class="detail">"#
+                    #"<p class="value">76.4<span class="percent-unit">%</span></p><p class="detail">"#
                         + #"<span class="change up">+16.4 pp</span> since baseline</p>"#
                         + #"<p class="detail">107 of 140 lines"#))
         }
@@ -301,7 +304,10 @@ extension Site {
             let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
                 .html.withCompactHTMLLayout
 
-            #expect(html.contains(#"<p class="value">76.4%</p><p class="detail">107 of 140 lines"#))
+            #expect(
+                html.contains(
+                    #"<p class="value">76.4<span class="percent-unit">%</span></p><p class="detail">107 of 140 lines"#
+                ))
         }
 
         @Test func withABaselineTheJobSummaryShowsTheTotalChange() {

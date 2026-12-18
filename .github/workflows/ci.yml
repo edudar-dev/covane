@@ -82,13 +82,13 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' && matrix.publish_report }}
         run: |
           .build/release/covane --output build/site --junit unit=build/results \
-            --title "Covane" --pages-branch covane-data --summary "$GITHUB_STEP_SUMMARY" \
+            --title "covane" --pages-branch covane-data --summary "$GITHUB_STEP_SUMMARY" \
             --test-timing build/results/timing.json
 
       - name: Smoke report
         if: ${{ !matrix.publish_report }}
         run: |
-          .build/release/covane --output build/site --junit unit=build/results --title "Covane"
+          .build/release/covane --output build/site --junit unit=build/results --title "covane"
 
       - name: Record report outcomes
         if: ${{ !cancelled() && matrix.publish_report }}
@@ -216,7 +216,7 @@ jobs:
             source build/outcomes/outcomes.env
           fi
           .build/release/covane publish --site build/site --pages-branch covane-data \
-            --output build/pages --title "Covane" --tests-outcome "$TESTS_OUTCOME" \
+            --output build/pages --title "covane" --tests-outcome "$TESTS_OUTCOME" \
             --report-outcome "$REPORT_OUTCOME" \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             --junit unit=build/results --test-timing build/results/timing.json

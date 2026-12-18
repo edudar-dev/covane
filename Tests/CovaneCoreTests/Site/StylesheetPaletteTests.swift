@@ -76,7 +76,7 @@ extension Site {
         @Test func tierColoursKeepTheirOwnValuesInBothThemes() throws {
             #expect(css.contains("--hit: #257a39; --partial: #946010; --miss: #c2362f;"))
             #expect(
-                try darkBlock().contains("--hit: #5cbf72; --partial: #e0a84a; --miss: #ef6b63;"))
+                try darkBlock().contains("--hit: #69d3ae; --partial: #edbb68; --miss: #ff9388;"))
         }
 
         @Test func colourValuesAreWrittenOnlyInTheTokensSection() throws {
