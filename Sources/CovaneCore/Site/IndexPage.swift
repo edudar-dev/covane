@@ -1,6 +1,6 @@
 import Foundation
 
-/// Coverage cards and every module, each folding out its files.
+/// Coverage metrics and every module, each folding out its files.
 public struct IndexPage: Sendable {
     public static let sitePath = "index.html"
     private let title: String
@@ -22,10 +22,10 @@ public struct IndexPage: Sendable {
     ///   - subject: the commit's first message line.
     ///   - date: when the report was built, shown in UTC below the heading.
     ///   - historyPath: the History destination relative to the report root, if available.
-    ///   - trend: the line series shown in the coverage card.
+    ///   - trend: the series drawn as sparklines beside the line and region metrics.
     ///   - baseline: an earlier run to compare with; with it, the table gets a change
     ///     column.
-    ///   - baselineNotice: an optional warning shown above the cards when baseline loading failed.
+    ///   - baselineNotice: an optional warning shown above the metrics when baseline loading failed.
     public init(
         title: String, files: [FileTotals], tests: TestRun?, commit: String?,
         baseline: RunTotals? = nil, baselineNotice: String? = nil, subject: String? = nil,
@@ -57,7 +57,10 @@ public struct IndexPage: Sendable {
                 "bodyClass": .string(bodyClasses),
                 "header": header.templateValue,
                 "scripts": .array([.string(EmbeddedWebAssets.Scripts.indexSortFilter)]),
-                "cardRows": .array(cardRowValues),
+                "metrics": .array(metricCardValues),
+                "counts": .array(countCardValues),
+                "hasSecondaryMetrics": .bool(!secondaryMetricCardValues.isEmpty),
+                "secondaryMetrics": .array(secondaryMetricCardValues),
                 "hasRegions": .bool(hasRegions),
                 "hasBranches": .bool(hasBranches),
                 "hasConditions": .bool(hasConditions),
@@ -86,48 +89,39 @@ public struct IndexPage: Sendable {
         if case .results = tests { true } else { false }
     }
 
-    /// Lines alone fill one row of cards. With regions, the two coverage cards share
-    /// the first row and their missed counts the second, so neither metric leads.
-    private var cardRowValues: [TemplateValue] {
-        let total = LineSummary(adding: files.map(\.lines))
-        let lineCard = lineCardValue(total)
-        let missedLines = Self.cardValue(
-            title: "Missed lines",
-            value: groupingDigits(total.count - total.covered),
-            change: comparison.map { Self.missedChangeValue($0.missedLineChange(now: total)) })
-        let newFiles = comparison.map { "\($0.newFileCount(in: files)) new since baseline" }
-        let fileCard = Self.cardValue(
-            title: "Files", value: groupingDigits(files.count), detailText: newFiles)
-        var rows: [TemplateValue] =
-            if let regions = CoverageCount(addingPresent: files.map(\.regions)) {
-                [
-                    Self.cardRowValue(
-                        [lineCard, regionCardValue(regions)],
-                        classes: "cards pair", label: "Coverage summary"),
-                    Self.cardRowValue(
-                        [missedLines, missedRegionCardValue(regions), fileCard],
-                        classes: "cards counts", label: "Coverage counts"),
-                ]
-            } else {
-                [
-                    Self.cardRowValue(
-                        [lineCard, missedLines, fileCard],
-                        classes: "cards", label: "Coverage summary")
-                ]
-            }
-        if let secondary = otherMetricCardRowValue(files) {
-            rows.append(secondary)
+    /// Line coverage, and region coverage beside it when the export has regions.
+    private var metricCardValues: [TemplateValue] {
+        var metrics = [lineCardValue(LineSummary(adding: files.map(\.lines)))]
+        if let regions = CoverageCount(addingPresent: files.map(\.regions)) {
+            metrics.append(regionCardValue(regions))
         }
-        return rows
+        return metrics
+    }
+
+    /// Missed lines, missed regions (with regions) and the file count.
+    private var countCardValues: [TemplateValue] {
+        let total = LineSummary(adding: files.map(\.lines))
+        var counts = [
+            Self.cardValue(
+                title: "Missed lines",
+                value: groupingDigits(total.count - total.covered),
+                change: comparison.map { Self.missedChangeValue($0.missedLineChange(now: total)) })
+        ]
+        if let regions = CoverageCount(addingPresent: files.map(\.regions)) {
+            counts.append(missedRegionCardValue(regions))
+        }
+        let newFiles = comparison.map { "\($0.newFileCount(in: files)) new since baseline" }
+        counts.append(
+            Self.cardValue(title: "Files", value: groupingDigits(files.count), detailText: newFiles)
+        )
+        return counts
     }
 
     private func lineCardValue(_ total: LineSummary) -> TemplateValue {
-        let change = comparison.map { Self.changeValue($0.changeOfTotal(now: total)) }
-        return Self.cardValue(
+        Self.cardValue(
             title: "Line coverage",
             value: total.percentText,
-            change: change,
-            changeSuffix: change == nil ? nil : " since baseline · ",
+            change: comparison.map { Self.pointsChangeValue($0.changeOfTotal(now: total)) },
             detailText: "\(groupingDigits(total.covered)) of \(groupingDigits(total.count)) lines",
             sparkline: trend.sparkline)
     }
@@ -157,8 +151,8 @@ public struct IndexPage: Sendable {
             changeSuffix: changeSuffix)
     }
 
-    /// Branch and condition cards, for the exports that count them.
-    private func otherMetricCardRowValue(_ files: [FileTotals]) -> TemplateValue? {
+    /// Branch and condition metrics, for the exports that count them.
+    private var secondaryMetricCardValues: [TemplateValue] {
         var cards = [TemplateValue]()
         if let branches = CoverageCount(addingPresent: files.map(\.branches)) {
             cards.append(
@@ -172,34 +166,20 @@ public struct IndexPage: Sendable {
                     title: "Condition coverage", count: conditions, noun: "conditions",
                     change: comparison?.conditionChange(now: conditions)))
         }
-        return cards.isEmpty
-            ? nil
-            : Self.cardRowValue(cards, classes: "cards secondary", label: "Additional coverage")
+        return cards
     }
 
     private func metricCardValue(
         title: String, count: CoverageCount, noun: String,
         change: CoverageChange?, sparkline: String = ""
     ) -> TemplateValue {
-        let changeValue = change.map(Self.changeValue)
         let detail = "\(groupingDigits(count.covered)) of \(groupingDigits(count.total)) \(noun)"
         return Self.cardValue(
             title: title,
             value: count.percentText,
-            change: changeValue,
-            changeSuffix: changeValue == nil ? nil : " since baseline · ",
+            change: change.map(Self.pointsChangeValue),
             detailText: detail,
             sparkline: sparkline)
-    }
-
-    private static func cardRowValue(
-        _ cards: [TemplateValue], classes: String, label: String
-    ) -> TemplateValue {
-        .object([
-            "classes": .string(classes),
-            "label": .string(label),
-            "cards": .array(cards),
-        ])
     }
 
     private static func cardValue(
@@ -215,6 +195,15 @@ public struct IndexPage: Sendable {
         if let detailText { fields["detailText"] = .string(detailText) }
         if !sparkline.isEmpty { fields["sparkline"] = .string(sparkline) }
         return .object(fields)
+    }
+
+    /// A metric's change in percentage points; `new` has no unit.
+    private static func pointsChangeValue(_ change: CoverageChange) -> TemplateValue {
+        guard case .points = change else { return changeValue(change) }
+        return .object([
+            "style": .string(change.styleName),
+            "text": .string("\(change.text) pp"),
+        ])
     }
 
     /// Fewer missed is the improvement, so a fall is styled as `up`.

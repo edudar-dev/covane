@@ -76,6 +76,9 @@
   .cards.counts > :last-child, .test-cards > :nth-child(odd):last-child { grid-column: 1 / -1; }
   .card { padding: 10px 0; }
   .card .value { font-size: 24px; }
+  .metric { padding-right: 12px; }
+  .metric + .metric { padding-left: 12px; }
+  .metric .value { font-size: 36px; }
   .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; padding: var(--row-padding) 8px; }
   .has-baseline .row { grid-template-columns: minmax(0, 1fr) 64px 48px; }
   .row .bar, .row .missed, .columns [data-sort="missed"], .row .branches, .row .conditions, .compact-toggle { display: none; }

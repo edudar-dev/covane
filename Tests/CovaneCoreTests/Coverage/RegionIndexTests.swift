@@ -56,7 +56,7 @@ extension Coverage {
             #expect(html.contains(#"<body class="index-page has-regions has-branches">"#))
         }
 
-        /// The card headings of the row of cards the label names, in order.
+        /// The headings of the section the label names, in order.
         private func cardTitles(inRow label: String, of html: String) -> [String] {
             guard let start = html.range(of: #"aria-label="\#(label)">"#),
                 let end = html.range(of: "</section>", range: start.upperBound..<html.endIndex)
@@ -74,20 +74,17 @@ extension Coverage {
                 ])
         }
 
-        @Test func bothMissedCountsAndTheFilesShareTheSecondRow() {
+        @Test func bothMissedCountsAndTheFilesShareTheCountsRow() {
             let html = index([file("Kit/A.swift", regions: covered)])
             #expect(
                 cardTitles(inRow: "Coverage counts", of: html)
                     == ["Missed lines", "Missed regions", "Files"])
         }
 
-        @Test func aReportWithoutRegionsKeepsItsOneRowOfCards() {
+        @Test func aReportWithoutRegionsHasLineCoverageAloneAboveTwoCounts() {
             let html = index([file("Kit/A.swift", regions: nil)])
-            #expect(
-                cardTitles(inRow: "Coverage summary", of: html) == [
-                    "Line coverage", "Missed lines", "Files",
-                ])
-            #expect(!html.contains("Coverage counts"))
+            #expect(cardTitles(inRow: "Coverage summary", of: html) == ["Line coverage"])
+            #expect(cardTitles(inRow: "Coverage counts", of: html) == ["Missed lines", "Files"])
         }
 
         @Test func theMissedRegionsCardCountsTheUncoveredRegions() {
@@ -138,7 +135,8 @@ extension Coverage {
                 baseline: [file("Kit/A.swift", regions: earlierCovered)])
             #expect(
                 html.contains(
-                    #"<span class="change up">+25.0</span> since baseline · 3 of 4 regions"#))
+                    #"<span class="change up">+25.0 pp</span> since baseline</p>"#
+                        + #"<p class="detail">3 of 4 regions"#))
         }
 
         @Test func theRegionCardIsNewWhenTheBaselineHasNoRegions() {
@@ -147,7 +145,8 @@ extension Coverage {
                 baseline: [file("Kit/A.swift", regions: nil)])
             #expect(
                 html.contains(
-                    #"<span class="change new">new</span> since baseline · 3 of 4 regions"#))
+                    #"<span class="change new">new</span> since baseline</p>"#
+                        + #"<p class="detail">3 of 4 regions"#))
         }
 
         private func occurrences(of text: String, in html: String) -> Int {
