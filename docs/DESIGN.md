@@ -177,7 +177,9 @@ look below.
   cards stay side by side, as do the missed counts, over a full-width Files card. In
   windows under 860 px, tables with region or branch columns drop the bars and narrow
   the columns; with both, from 1040 px, and under 700 px they drop the missed counts
-  too. Phones drop the bars, branches and conditions.
+  too. Above 1040 px, a full table with regions, branches, conditions and a baseline
+  keeps a narrower overall bar to leave room for indented filenames. Phones drop the
+  bars, branches and conditions.
 - **Branches and Conditions:** a further card row, of one or two cards, and two columns,
   last, only when some file in the export has `branches` or `mcdc_records`; otherwise
   the page has no trace of them. Each cell is the percentage in its tier colour and

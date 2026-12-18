@@ -68,6 +68,13 @@ extension Site {
             #expect(css.contains(".bar { height: 6px;"))
         }
 
+        @Test func theFullCoverageTableReservesRoomForIndentedFileNames() {
+            #expect(
+                css.contains(
+                    ".has-regions.has-branches.has-conditions.has-baseline:not(.compact) { --bar-column: 100px; }"
+                ))
+        }
+
         @Test func modulesShowDisclosureChevronsNotPlusAndMinusSigns() {
             #expect(css.contains(".module > summary .name::before"))
             #expect(

@@ -31,6 +31,10 @@
   .has-branches { --branches-column: 88px; }
   .has-branches.has-conditions { --conditions-column: 88px; }
 }
+/* With every metric and a baseline, keep enough room for indented file names. */
+@media (min-width: 1041px) {
+  .has-regions.has-branches.has-conditions.has-baseline:not(.compact) { --bar-column: 100px; }
+}
 /* Regions and branches together need that room sooner, and tighter still. */
 @media (min-width: 561px) and (max-width: 1040px) {
   .has-regions.has-branches .row {
