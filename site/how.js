@@ -9,11 +9,6 @@ const EXPORT = `<path d="M9 3h28v3h3v3h3v3h3v3h3v38H9z"/>
 <path fill="var(--mark)" d="M14 8h20v3H17v36h-3z"/>
 <path d="M21 24h5v3h-2v6h-3v3h3v6h2v3h-5v-3h-2v-6h-3v-3h3v-6h2zM32 24h5v3h2v6h3v3h-3v6h-2v3h-5v-3h2v-6h3v-3h-3v-6h-2zM27 33h4v4h-4z"/>`;
 
-// A weather vane, for the name.
-const VANE = `<path d="M26 2h6v6h-6zM27 6h4v44h-4zM19 49h20v3h5v3H14v-3h5zM4 17h8v-4h4v4h28v-6h8v4h-3v4h3v7h-8v-3H16v4h-4v-4H4zM15 31h28v5H15zM13 29h4v9h-4zM41 29h4v9h-4z"/>
-<path fill="var(--accent)" d="M16 19h28v3H16zM28 3h2v3h-2z"/>
-<path fill="var(--brand)" d="M7 19h9v3H7zM44 14h5v2h-3v7h3v1h-5zM28 8h2v9h-2zM28 24h2v24h-2zM17 33h24v1H17zM21 50h16v2H21z"/>`;
-
 // A report window with its coverage bars.
 const CHART = `<path d="M3 8h50v42H3z"/>
 <path fill="var(--brand)" d="M6 11h44v8H6z"/>
@@ -49,6 +44,7 @@ id="store-${id}"${position === 0 ? " checked" : ""}><label for="store-${id}">${l
 
 const STYLES = `
 .flow {
+  --accent: oklch(78% .11 175);
   display: grid; grid-template-columns: 1fr 12% 1fr 12% 1fr; text-align: center; align-items: start;
   margin: 1.45rem 0;
 }
@@ -77,7 +73,7 @@ const STYLES = `
 `;
 
 /** The How it works section around the page's own `examples`, and the styles it needs. */
-export function howItWorks(examples) {
+export function howItWorks(examples, icon) {
   return {
     styles: STYLES,
     section: `<section id="how">
@@ -87,7 +83,7 @@ Markdown summary for CI. Compare line and region coverage across commits, then o
 see execution counts alongside the source.</p>
 <div class="flow">
 ${step(EXPORT, "llvm-cov", "Exports JSON")}<i></i>
-${step(VANE, "covane", "Builds the report")}<i></i>
+<div>${icon}<strong>covane</strong><small>Builds the report</small></div><i></i>
 ${step(CHART, "History", "Compares runs")}
 </div>
 ${examples}

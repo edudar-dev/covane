@@ -2,7 +2,8 @@
 
 import { edition } from "./edition.js";
 import { howItWorks } from "./how.js";
-import { mascot } from "./mascot.js";
+import { banner, bannerStyles } from "./banner.js";
+import { circuits } from "./circuits.js";
 import { preview } from "./preview.js";
 
 const REPOSITORY = "https://github.com/edudar-dev/covane";
@@ -30,12 +31,14 @@ const MONO_MARK = `<svg class="mark" viewBox="0 0 64 64" fill="currentColor" ari
 </svg>`;
 
 const LINKS = `
-<a href="${REPOSITORY}#readme">Docs</a>
-<a href="${REPOSITORY}/releases">Releases</a>
-<a href="${REPOSITORY}">
+<a href="${REPOSITORY}#readme" aria-label="Docs" title="Docs">
+<svg class="mobile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg><span>Docs</span></a>
+<a href="${REPOSITORY}/releases" aria-label="Releases" title="Releases">
+<svg class="mobile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h9l9 9a2 2 0 0 1 0 2.8L14.8 21a2 2 0 0 1-2.8 0l-9-9z M8 7a1 1 0 1 0 0 2 1 1 0 1 0 0-2"/></svg><span>Releases</span></a>
+<a href="${REPOSITORY}" aria-label="GitHub" title="GitHub">
 <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 <path d="M12 0a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.3c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.21.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.1-.78.41-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18a4.63 4.63 0 0 1 1.24 3.22c0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.38c0 .32.22.71.83.59A12 12 0 0 0 12 0Z"/>
-</svg>GitHub</a>`;
+</svg><span>GitHub</span></a>`;
 
 // The ways of giving covane its coverage; one choice switches every example that has them.
 const INPUTS = [
@@ -49,7 +52,7 @@ const example = ({ id, label, command }) => `<div data-input="${id}">
 <pre><code><span>covane</span> ${command}</code></pre>
 </div>`;
 
-const HOW = howItWorks(INPUTS.map(example).join("\n"));
+const HOW = howItWorks(INPUTS.map(example).join("\n"), ICON.replace('rx="10"', 'shape-rendering="crispEdges"'));
 
 const INSTALL = `<section id="install">
 <h2>Install</h2>
@@ -182,21 +185,23 @@ footer .mark { width: 1rem; height: 1rem; vertical-align: -.15rem; margin-right:
 }
 `;
 
-export const PAGE = edition({
+/** Render the landing page with the latest validated release tag, when available. */
+export const landingPage = tag => edition({
   name: "covane",
   hue: HUE,
   icon: ICON,
   tagline: "Coverage reports and history for LLVM",
   description: "Turn llvm-cov export JSON into a static HTML coverage report and a Markdown " +
     "CI summary for SwiftPM, Xcode, clang C and C++, and Rust.",
-  mascot: mascot.art,
-  styles: mascot.styles + HOW.styles + preview.styles + STYLES,
+  banner,
+  artwork: circuits,
+  styles: bannerStyles + HOW.styles + preview.styles + STYLES,
   links: LINKS,
   index: [
     ["how", "How it works"], ["report", "Report"], ["install", "Install"],
     ["quick-start", "Quick start"], ["platforms", "Platforms"]
   ],
-  imprint: "edudar.dev &nbsp; / &nbsp; CLI",
+  version: tag ? `<a class="version" href="${REPOSITORY}/releases/tag/${tag}">${tag}</a>` : "",
   rows: [
     { content: HOW.section + "\n" + preview.section },
     { content: INSTALL + "\n" + QUICK_START },

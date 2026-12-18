@@ -1,168 +1,118 @@
-// Each wire follows a horizontal lead, a staircase and a final run to its pad.
-// Tuples are [color, y, bend x, steps, rise per step, final run, delay in seconds].
-const MAST = {
-  placement: "inlet", box: "0 -64 272 64", weight: 3, trail: 38,
-  wires: [["link", -33, 28, 3, 6, 84, 8.5], ["brand", -48, 67, 3, 6, 138, .72],
-    ["track", -61, 96, 2, 6, 48, 16.7]],
-};
-const BASE = {
-  ...MAST, placement: "return", box: "0 -66 246 66",
-  wires: [["link", -31, 22, 3, 6, 125, 1.42], ["brand", -47, 61, 3, 6, 147, 10.3],
-    ["track", -58, 96, 2, 6, 31, 17.8]],
-};
-const RIGHT = {
-  placement: "port", box: "0 -50 72 100", weight: 2, trail: 17,
-  wires: [["link", 0, 0, 0, 0, 68, 18.9], ["brand", -25, 12, 2, 6, 24, 4.1],
-    ["track", 39, 2, 4, -6, 9, 11.3]],
-};
-const LEFT = {
-  ...RIGHT, placement: "port reverse",
-  wires: [["link", 0, 0, 0, 0, 68, 13.9], ["track", -36, 5, 4, 5, 12, 21.2],
-    ["brand", 23, 16, 2, -5, 28, 6.2]],
-};
+// One sample per illustrative commit, shared by the two coverage measures.
+const HISTORIES = [
+  [[0,16],[0,16],[-5,12],[-5,12],[-2,16],[-4,13]],
+  [[9,25],[9,28],[5,23],[8,23],[8,26],[5,22]],
+  [[6,24],[10,28],[10,28],[5,24],[8,26],[8,23]],
+  [[17,39],[12,33],[12,33],[20,37],[11,37],[11,30]]
+];
 
-function circuit(name, edge) {
-  const wires = edge.wires.map((wire, i) => trace(`wire-${name}-${i}`, edge, wire));
-  return `<svg class="edge tracks ${edge.placement}" viewBox="${edge.box}"
-  aria-hidden="true" shape-rendering="crispEdges">${wires.join("\n")}</svg>`;
+// Keep browser code as source literals because Wrangler rewrites JavaScript functions when bundling.
+const animationSource = `/** Return paired commit coordinates in viewport CSS pixels. */
+function commitPoints(width, height, history, banner) {
+  const margin = 8;
+  const interval = 50;
+  const steps = Math.max(2, Math.round((width - 2 * margin) / interval));
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const x = margin + i * (width - 2 * margin) / steps;
+    const [line, region] = history[i % history.length];
+    const y = value => banner ? height * .48 + value * height / 56 : value;
+    return [x, y(line), y(region)];
+  });
 }
 
-function trace(id, { weight, trail }, [color, y, bend, count, rise, run, delay]) {
-  const lead = 5000; // Only the part inside the viewport is visible.
-  const step = Math.abs(rise);
-  const padX = bend + count * step + run;
-  const padY = y + count * rise;
-  const length = lead + padX + count * step;
-  const stairs = `v${rise}h${step}`.repeat(count);
-  return `<path id="${id}" d="M-${lead} ${y}H${bend}${stairs}h${run}" fill="none"
-  stroke="var(--wire-color, var(--${color}))" stroke-width="var(--weight, ${weight})"/>
-<g class="pad" transform="translate(${padX} ${padY})">
-  <rect x="-5" y="-5" width="11" height="11" fill="var(--${color})"/>
-  <rect x="-2" y="-2" width="5" height="5" fill="var(--page)"/>
-</g>
-<g class="signal" style="--delay:${delay}s; --stop:-${length - trail}">
-  <use class="tail" href="#${id}"/><use class="pulse" href="#${id}"/>
-  <use class="halo" href="#${id}"/><use class="tip" href="#${id}"/>
-  <g class="landing" transform="translate(${padX} ${padY})">
-    <rect x="-8" y="-8" width="17" height="17" opacity=".16"/>
-    <rect x="-5" y="-5" width="11" height="11"/>
-    <rect x="-2" y="-2" width="5" height="5" fill="var(--head)"/>
-  </g>
-</g>`;
-}
+// Each animation uses the document timeline, so resizing never restarts the sweep.
+function animateCoverage(histories) {
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  const charts = [...document.querySelectorAll(".tracks")];
+  const eyes = document.querySelector(".pupil");
+  const sweep = .5;
+  const cycle = { duration: 12000, iterations: Infinity, easing: "linear" };
+  const point = (offset, x, y, opacity = 1) => ({
+    offset, opacity, transform: \`translate(\${x}px,\${y}px)\`
+  });
+  function follow(element, frames) {
+    const animation = element.animate(frames, cycle);
+    animation.startTime = 0;
+  }
+  function draw(chart, index) {
+    const { left, width, height } = chart.getBoundingClientRect();
+    const viewport = document.documentElement.clientWidth;
+    const banner = chart.classList.contains("inlet");
+    const side = chart.classList.contains("port");
+    const fromLeft = banner || chart.classList.contains("reverse");
+    const radius = side || viewport < 700 ? 2.65 : 4;
+    const stroke = side ? 1.65 : 2.7;
+    const commits = commitPoints(width, height, histories[index % histories.length], banner);
+    chart.replaceChildren();
+    for (const [series, color] of ["lines", "regions"].entries()) {
+      const points = commits.map(commit => [commit[0], commit[series + 1]]);
+      const edge = fromLeft ? 0 : width;
+      const [x, y] = fromLeft ? points[0] : points.at(-1);
+      const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      group.style.color = \`var(--\${color})\`;
+      group.innerHTML = \`<polyline fill="none" stroke="currentColor" stroke-width="\${stroke}"
+        points="\${points.join(" ")}"/><path stroke="currentColor" stroke-width="\${stroke}"
+        d="M\${x} \${y}H\${edge}"/>\` + points.map(([cx, cy], i) => {
+        const terminal = fromLeft ? i === points.length - 1 : i === 0;
+        const fill = terminal ? (banner ? "var(--ink)" : "var(--page)") : "currentColor";
+        return \`<circle cx="\${cx}" cy="\${cy}" r="\${radius}" fill="\${fill}"
+          stroke="currentColor" stroke-width="\${terminal ? stroke : 0}"/>\`;
+      }).join("");
+      chart.append(group);
+      if (!motion.matches) continue;
+      const signal = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      signal.style.opacity = "0";
+      signal.innerHTML = \`<circle r="\${radius * 2.2}" fill="currentColor" opacity=".32"/>
+        <circle r="\${radius * 1.28}" fill="currentColor"/><circle r="\${radius * .73}" fill="white"/>\`;
+      group.append(signal);
+      const offset = x => Math.max(0, Math.min(sweep, sweep * (left + x) / viewport));
+      const first = points[0], last = points.at(-1);
+      const frames = [point(offset(0), 0, first[1], 0),
+        ...points.map(([x, y]) => point(offset(x), x, y)),
+        point(offset(width), width, last[1], 0), point(1, width, last[1], 0)];
+      follow(signal, frames);
+    }
+  }
+  function trackWithEyes() {
+    eyes.getAnimations().forEach(animation => animation.cancel());
+    if (!motion.matches) return;
+    const owl = document.querySelector(".lookout").getBoundingClientRect();
+    const crossing = (owl.left + owl.width / 2) / document.documentElement.clientWidth;
+    follow(eyes, [point(0, -4, 1), point(sweep * crossing, 0, 2),
+      point(sweep, 3, 1), point(sweep + .04, 0, 0), point(.97, 0, 0), point(1, -4, 1)]);
+  }
+  function redraw() {
+    charts.forEach(draw);
+    trackWithEyes();
+  }
+  new ResizeObserver(redraw).observe(document.querySelector("main"));
+  window.addEventListener("resize", redraw);
+  motion.addEventListener("change", redraw);
+  redraw();
+}`;
+
+const chart = placement => `<svg class="tracks ${placement}" aria-hidden="true"></svg>`;
 
 const STYLES = `
-.edge { position: absolute; pointer-events: none; user-select: none; overflow: visible; }
-main { --mascot: clamp(6rem, 9.7vw, 9.7rem); padding-top: calc(1.2rem + var(--mascot) * .431); }
-.peek { width: var(--mascot); right: -1.1rem; top: -5px; transform: translateY(-78.05%); }
-@media (max-width: 57rem) {
-  .peek { right: -.6rem; }
-}
-@media (max-width: 47rem) {
-  main { --mascot: 5.7rem; }
-}
-.frame { overflow: clip; --track: color-mix(in oklch, var(--brand) 60%, var(--link)); }
+:root { --reach: min(38vw, calc(50vw - min(45.5vw, 37rem) + 212px)); }
 header, .row, footer { position: relative; }
-.inlet { left: 0; bottom: calc(100% + 6px); height: calc(var(--mascot) * .414); width: auto; }
-@media (prefers-color-scheme: dark) {
-  .frame { --track: oklch(56% .105 var(--hue)); }
-  .tracks { --brand: oklch(68% .13 var(--hue)); --link: oklch(82% .07 var(--hue)); }
-}
-header:before {
-  content: ""; height: 5px; background: var(--text); position: absolute; top: -5px; left: -100vw;
-  right: -100vw;
-}
-.port { top: 0; right: 0; transform: translate(100%, -50%) scaleX(-1); width: min(calc(50vw - 50%), 54px); }
-.port.reverse { right: auto; left: 0; transform: translate(-100%, -50%); }
+.frame { overflow: clip; }
+.tracks { pointer-events: none; --lines: light-dark(#207c72,#70d9c2); --regions: var(--link); }
+.port, .return { position: absolute; overflow: visible; }
+.port { top: -18px; height: 36px; left: calc(100% - 66px); width: calc(50vw - 50% + 66px); background: var(--page); }
+.reverse { left: auto; right: calc(100% - 66px); }
+.return { top: 10px; height: 54px; right: calc(50% - 50vw); width: var(--reach); }
 @media (max-width: 47rem) {
-  .port { width: 5%; }
-  .port > path, .port .pad { display: none; }
-  .port > path:first-child { display: block; stroke-width: 7; }
+  footer { padding-bottom: 4rem; }
+  .return { top: auto; bottom: 5px; }
 }
-@media print {
-  .edge, header:before { display: none; }
-}
-.signal { display: none; }
-.return { top: .4rem; right: 0; width: clamp(10rem, 18vw, 16rem); transform: scale(-1); }
-@media (max-width: 47rem) {
-  .return { top: auto; bottom: .5rem; width: 8.5rem; }
-  footer { padding-bottom: 3.4rem; }
-}
-@property --jitter { syntax: "<time>"; inherits: true; initial-value: 0s; }
-@supports (animation-delay:random(0s, 1s)) {
-  .port .signal { --jitter: random(-.75s, .75s); }
-  @media (min-width: 47.01rem) {
-    .port.tracks { transform-origin: 50% 0; scale: 1 random(.92, 1.08); }
-  }
-}
-@media screen and (prefers-reduced-motion: no-preference) {
-  .tracks {
-    --signal: oklch(53% .215 calc(var(--hue) + 32)); --head: oklch(47% .19 calc(var(--hue) + 12));
-    --entry: -4880;
-  }
-  .port.tracks { --entry: -4983; }
-  .signal { display: inline; --cycle: 24s; }
-  .port .signal { --cycle: 25.7s; }
-  .port.reverse .signal { --cycle: 22.9s; }
-  .return .signal { --cycle: 26.6s; }
-  /* Align the front of each dash with the tip as it crosses the stepped path. */
-  .signal use, .landing {
-    opacity: 0; animation: transmit var(--cycle) linear calc(var(--delay) + var(--jitter, 0s)) infinite;
-  }
-  .signal use { --wire-color: var(--signal); stroke-dasharray: 0 var(--lead) var(--span) 8000; }
-  .signal .tail { --lead: 0; --span: 38; --weight: 3; --alpha: .34; }
-  .signal .pulse { --lead: 20; --span: 18; --weight: 3; --alpha: .88; }
-  .signal .halo { --lead: 28; --span: 10; --weight: 11; --alpha: .16; }
-  .signal .tip { --lead: 31; --span: 7; --weight: 7; --alpha: 1; --wire-color: var(--head); }
-  .landing { animation-name: arrive; fill: var(--signal); }
-  .port .signal .tip { --weight: 5; --span: 5; --lead: 12; }
-  .port .signal .pulse { --weight: 2; --span: 10; --lead: 7; }
-  .port .signal .tail { --weight: 2; --span: 17; --lead: 0; }
-  .port .signal .halo { --weight: 9; --span: 7; --lead: 10; }
-  @keyframes transmit {
-    0% { opacity: 0; stroke-dashoffset: var(--entry); }
-    .55%, 6.8% { opacity: var(--alpha); }
-    7%, 100% { opacity: 0; stroke-dashoffset: var(--stop); }
-  }
-  @keyframes arrive {
-    0%, 6.8% { opacity: 0; }
-    7%, 7.5% { opacity: 1; }
-    9.15%, 100% { opacity: 0; }
-  }
-}
-@media (prefers-color-scheme: dark) {
-  .tracks { --signal: oklch(80% .14 calc(var(--hue) + 29)); --head: oklch(96% .04 calc(var(--hue) + 30)); }
-}
-/* A 72-unit port stops scaling at 54px. Subtract its 17-unit trail from the
-   5000-unit lead to start the tip at the edge, then account for the outer margin. */
-@media (min-width: 57.01rem) {
-  .port.tracks { --entry: max(-4983px, calc(-5055px + max(4.5vw, 50vw - 37rem) / .75)); }
-}
-@media (min-width: 82rem) {
-  :is(.inlet, .return) { --entry: -4770; }
-}
-@media (min-width: 95rem) {
-  :is(.inlet, .return) { --entry: -4570; }
-}
-@media (min-width: 126rem) {
-  :is(.inlet, .return) { --entry: -4150; }
-}
-@media (max-width: 47rem) {
-  .port .signal { display: none; }
-  :is(.inlet, .return) { --entry: -4920; }
-}
-@media (min-width: 48rem) and (max-width: 57rem) {
-  :is(.inlet, .return) { --entry: -4790; }
-  .port.tracks { --entry: max(-4983px, calc(-5055px + (50vw - 21rem) / .75)); }
-}
+@media print { .tracks { display: none; } }
 `;
 
-/** Row numbers namespace SVG references even when a page repeats the same edge. */
 export const circuits = {
   styles: STYLES,
-  header: circuit("mast", MAST),
-  footer: circuit("base", BASE),
-  divider(position) {
-    return circuit(`row-${position}`, position % 2 ? RIGHT : LEFT);
-  },
+  header: chart("inlet"),
+  footer: chart("return"),
+  divider(position) { return chart(position % 2 ? "port" : "port reverse"); },
+  script: `<script>${animationSource}\nanimateCoverage(${JSON.stringify(HISTORIES)});</script>`
 };
