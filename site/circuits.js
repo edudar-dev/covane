@@ -7,7 +7,7 @@ const HISTORIES = [
 ];
 
 // Keep browser code as source literals because Wrangler rewrites JavaScript functions when bundling.
-export const commitPointsSource = `/** Return paired commit coordinates in viewport CSS pixels. */
+const animationSource = `/** Return paired commit coordinates in viewport CSS pixels. */
 function commitPoints(width, height, history, banner) {
   const margin = 8;
   const interval = 50;
@@ -18,10 +18,10 @@ function commitPoints(width, height, history, banner) {
     const y = value => banner ? height * .48 + value * height / 56 : value;
     return [x, y(line), y(region)];
   });
-}`;
+}
 
 // Each animation uses the document timeline, so resizing never restarts the sweep.
-const animationSource = `function animateCoverage(histories) {
+function animateCoverage(histories) {
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
   const charts = [...document.querySelectorAll(".tracks")];
   const eyes = document.querySelector(".pupil");
@@ -114,5 +114,5 @@ export const circuits = {
   header: chart("inlet"),
   footer: chart("return"),
   divider(position) { return chart(position % 2 ? "port" : "port reverse"); },
-  script: `<script>${commitPointsSource}\n${animationSource}\nanimateCoverage(${JSON.stringify(HISTORIES)});</script>`
+  script: `<script>${animationSource}\nanimateCoverage(${JSON.stringify(HISTORIES)});</script>`
 };

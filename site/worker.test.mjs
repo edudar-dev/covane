@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, test } from "node:test";
 import { runInNewContext } from "node:vm";
-import { commitPointsSource, circuits } from "./circuits.js";
+import { circuits } from "./circuits.js";
 import { edition } from "./edition.js";
 import worker from "./worker.js";
 
@@ -272,25 +272,57 @@ test("a release without the installer answers 502", async () => {
   await assertFetchFailure(await get("/install.sh"));
 });
 
-test("both coverage values have commit markers at the same x coordinates", () => {
-  const points = runInNewContext(`${commitPointsSource}\ncommitPoints(300, 60, [[0, 16], [0, 12], [-5, 12]], false)`);
-  assert.ok(points.length > 2);
-  assert.ok(points.every(([x, line, region]) => line !== region && x >= 0 && x <= 300));
-  assert.ok(points.at(-1)[0] > points[0][0]);
-  assert.equal(points[0][1], points[1][1]);
-  assert.equal(points[1][2], points[2][2]);
-});
-
 test("row dividers alternate between the two sides", () => {
   assert.match(circuits.divider(1), /class="tracks port"/);
   assert.match(circuits.divider(2), /class="tracks port reverse"/);
 });
 
-test("the banner, dividers, and footer use the same coverage timeline", async () => {
+test("the served timeline synchronizes both traces, resizes and respects reduced motion", async () => {
   const html = await page();
   assert.equal([...html.matchAll(/<svg class="tracks /g)].length, 4);
   assert.match(html, /class="lookout"/);
   assert.doesNotMatch(html, /class="edge peek"/);
+  function element() {
+    return { style: {}, children: [], append(child) { this.children.push(child); },
+      replaceChildren() { this.children = []; }, getAnimations() { return this.frames ? [this] : []; },
+      animate(frames) { this.frames = frames; return this; }, cancel() { delete this.frames; } };
+  }
+  const chartWidth = 200, chartHeight = 54, initialWidth = 1000, resizedWidth = 1200;
+  const rightChartLeft = initialWidth - chartWidth;
+  const charts = [0, rightChartLeft].map(left => Object.assign(element(), {
+    classList: { contains: () => false },
+    getBoundingClientRect: () => ({ left, width: chartWidth, height: chartHeight })
+  }));
+  const viewport = { clientWidth: initialWidth }, eyes = element();
+  let resize;
+  const motion = { matches: true, addEventListener(_, redraw) { this.redraw = redraw; } };
+  const script = html.match(/<script>([\s\S]*?)<\/script>/);
+  assert.ok(script, "landing page contains the timeline script");
+  runInNewContext(script[1], {
+    document: { documentElement: viewport, querySelectorAll: () => charts,
+      querySelector: () => Object.assign(eyes, { getBoundingClientRect: () => ({ left: 400, width: 100 }) }),
+      createElementNS: element }, matchMedia: () => motion,
+    ResizeObserver: class { observe() {} }, window: { addEventListener(_, redraw) { resize = redraw; } }
+  });
+  for (const width of [initialWidth, resizedWidth]) {
+    viewport.clientWidth = width;
+    resize();
+    for (const [index, chart] of charts.entries()) {
+      const [line, region] = chart.children.map(group => group.children[0]);
+      assert.equal(line.startTime, 0);
+      assert.equal(region.startTime, 0);
+      const position = frame => [frame.offset, frame.transform.split(",")[0]];
+      assert.deepEqual(line.frames.map(position), region.frames.map(position));
+      assert.equal(line.frames[0].offset, index * rightChartLeft / width / 2);
+    }
+  }
+  motion.matches = false;
+  motion.redraw();
+  assert.equal(eyes.frames, undefined);
+  for (const chart of charts) {
+    assert.equal(chart.children.length, 2);
+    assert.ok(chart.children.every(group => group.innerHTML.includes("<circle") && !group.children.length));
+  }
 });
 
 const toolPage = (parts) => edition({
