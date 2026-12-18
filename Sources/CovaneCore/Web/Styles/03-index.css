@@ -101,17 +101,7 @@
   cursor: pointer; list-style: none; font-weight: 650; background-color: var(--neutral);
 }
 .module > summary .name { padding-left: calc(1rem * var(--depth, 0)); }
-.module > summary::-webkit-details-marker, .package > summary::-webkit-details-marker,
-.suite > summary::-webkit-details-marker {
-  display: none;
-}
-.package > summary::before, .suite > summary::before {
-  content: "+"; display: inline-flex; align-items: center; width: 1rem; color: var(--muted);
-  font-family: var(--mono); font-weight: 400; line-height: 1; vertical-align: middle;
-}
-.package[open] > summary::before, .suite[open] > summary::before {
-  content: "−";
-}
+.module > summary::-webkit-details-marker { display: none; }
 /* The chevron is one rem wide with its margins, so names line up with and without one. */
 .module > summary .name::before {
   content: ""; display: inline-block; box-sizing: border-box; width: .4rem; height: .4rem;

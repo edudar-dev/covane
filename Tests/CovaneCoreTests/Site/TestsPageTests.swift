@@ -143,6 +143,29 @@ extension Site {
             #expect(html.contains("data-outcome=\"failed\""))
         }
 
+        @Test func groupTabsCapitalizeTheInitialWithoutChangingGroupIdentity() throws {
+            let xml = Data(#"<testsuite><testcase name="example"/></testsuite>"#.utf8)
+            let results = try TestResults(merging: [
+                TestResults(junitXML: xml, label: "unit & fast"),
+                TestResults(junitXML: xml, label: "smoke"),
+                TestResults(junitXML: xml, label: "iOS & API"),
+                TestResults(junitXML: xml, label: "alreadyUPPER"),
+            ])
+            let html = TestsPage(title: "Kit", results: results).html
+
+            #expect(
+                html.contains(
+                    #"data-group-filter="0" aria-pressed="false">Unit &amp; fast</button>"#))
+            #expect(html.contains(#"data-group-filter="1" aria-pressed="false">Smoke</button>"#))
+            #expect(
+                html.contains(#"data-group-filter="2" aria-pressed="false">IOS &amp; API</button>"#)
+            )
+            #expect(
+                html.contains(#"data-group-filter="3" aria-pressed="false">AlreadyUPPER</button>"#))
+            #expect(html.contains(#"data-summary-group="2" aria-label="iOS &amp; API""#))
+            #expect(html.contains("<h2>alreadyUPPER</h2>"))
+        }
+
         @Test func failedOnlyIsALabelledCheckboxSeparateFromGroupChoices() throws {
             let html = TestsPage(title: "Kit", results: try groupedResults()).html
             #expect(

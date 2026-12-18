@@ -139,9 +139,10 @@ public struct TestsPage: Sendable {
 
     private var filterGroupValues: [TemplateValue] {
         results.groups.enumerated().map { index, group in
-            .object([
+            let label = group.label ?? "Tests"
+            return .object([
                 "index": .string("\(index)"),
-                "label": .string(group.label ?? "Tests"),
+                "label": .string(label.prefix(1).uppercased() + label.dropFirst()),
             ])
         }
     }

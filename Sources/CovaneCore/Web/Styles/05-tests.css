@@ -42,11 +42,18 @@
   display: flex; align-items: center; gap: 9px; padding: var(--row-padding) 10px;
   cursor: pointer; list-style: none; font: 13px/1.5 var(--mono); overflow-wrap: anywhere;
 }
-.package > summary::before, .suite > summary::before { content: "▸"; color: var(--muted); }
-.package[open] > summary::before, .suite[open] > summary::before { content: "▾"; }
+.package > summary::-webkit-details-marker, .suite > summary::-webkit-details-marker { display: none; }
+.package > summary::before, .suite > summary::before {
+  content: ""; width: 6px; height: 6px; flex: none; margin: 0 5px 0 2px;
+  border: solid var(--accent); border-width: 0 1.6px 1.6px 0;
+  transform: rotate(-45deg);
+}
+.package[open] > summary::before, .suite[open] > summary::before {
+  transform: rotate(45deg) translateY(-2px);
+}
 .package > summary { font-weight: 600; color: var(--accent); background: var(--surface); }
 .package > summary:hover, .suite > summary:hover { background: var(--highlight); }
-.package > .package, .package > .suite { padding-left: 1em; }
+.package > .package, .package > .suite { padding-left: 20px; }
 .package > .package:last-child, .package > .suite:last-child { border-bottom: none; }
 .package .count, .suite .count, .suite .time, .suite .reason { color: var(--muted); }
 .package .count, .suite .count, .suite .time, .package .time { margin-left: auto; padding: 0; white-space: nowrap; font-size: 12px; }
