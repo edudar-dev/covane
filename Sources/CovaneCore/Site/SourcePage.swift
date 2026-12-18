@@ -65,16 +65,18 @@ public struct SourcePage: Sendable {
         let header = SiteHeader(
             title: siteTitle, currentTab: .coverage, hasTestsPage: hasTestsPage, rootPath: root,
             run: run)
+        let marks = minimapMarkValues
         var context: [String: TemplateValue] = [
             "pageTitle": .string(header.pageTitle(for: relativePath)),
             "stylesheetHref": .string("\(root)\(SiteStylesheet.fileName)"),
-            "bodyClass": .string("source-page"),
+            // Pages with gaps leave room below the file to scroll the last one to the top.
+            "bodyClass": .string(marks.isEmpty ? "source-page" : "source-page has-gaps"),
             "header": header.templateValue,
             "headerExtra": .string(headerExtraMarkup),
+            "toolbar": .string(gapNavigationMarkup(gapCount: marks.count)),
             "scripts": .array([.string(EmbeddedWebAssets.Scripts.sourceNavigation)]),
             "rows": .array(rowValues),
         ]
-        let marks = minimapMarkValues
         if !marks.isEmpty {
             context["afterMain"] = .string(
                 TemplateRenderer.embedded.renderEmbedded(
@@ -109,6 +111,25 @@ public struct SourcePage: Sendable {
             "partials/source-header", with: .object(context))
     }
 
+    /// The previous and next gap controls. They stay hidden until the page's script runs,
+    /// since without it only the minimap's links can move between gaps.
+    private func gapNavigationMarkup(gapCount: Int) -> String {
+        var context: [String: TemplateValue] = ["label": .string(Self.gapLabel(count: gapCount))]
+        if gapCount > 0 {
+            context["hasGaps"] = .bool(true)
+        }
+        return TemplateRenderer.embedded.renderEmbedded(
+            "partials/source-gaps", with: .object(context))
+    }
+
+    private static func gapLabel(count: Int) -> String {
+        switch count {
+        case 0: "No gaps"
+        case 1: "1 gap"
+        default: "\(groupingDigits(count)) gaps"
+        }
+    }
+
     private var rowValues: [TemplateValue] {
         sourceLines.indices.map { index in
             let line = lineCoverage(at: index)
@@ -135,7 +156,7 @@ public struct SourcePage: Sendable {
         index < coverage.count ? coverage[index] : LineCoverage(state: .notCode, count: nil)
     }
 
-    /// A mark down the right edge for each run of missed or partly covered lines, placed
+    /// A mark down the right edge for each gap: a run of missed or partly covered lines, placed
     /// and sized by where the run sits in the file; red if any line in it never ran.
     private var minimapMarkValues: [TemplateValue] {
         let total = sourceLines.count

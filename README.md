@@ -31,7 +31,8 @@ Covane's own report is published on every push to `main`:
   columns out.
 - **Source pages.** Line and region totals with missed counts, a gutter stripe per code
   line (covered, partly covered, missed), hit counts, never-run regions highlighted, a
-  minimap of misses, and `n` / `p` to jump between them.
+  minimap of gaps, and **Previous** / **Next** buttons (or `p` / `n`) that step through
+  them while counting "Gap 3 of 12".
 - **Tests page** from labelled JUnit XML: cards (with **Elapsed test time** and baseline
   changes when measured via `covane time` or `--test-timing`) and filters for each group,
   search, failures first with their messages, then each group's suites nested by
