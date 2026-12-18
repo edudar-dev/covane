@@ -38,14 +38,23 @@
   /* oklab, not oklch: mixing red into a blue code background through the hue circle
      lands near violet. */
   --miss-soft: color-mix(in oklab, var(--miss) 12%, var(--code-bg));
-  --unrun-soft: color-mix(in oklab, var(--miss) 24%, var(--code-bg));
+  /* Source highlights are translucent so a hovered, targeted or selected line shows
+     them through its own background. */
+  --miss-tint: color-mix(in oklab, var(--miss) 12%, transparent);
+  --unrun-tint: color-mix(in oklab, var(--miss) 24%, transparent);
+  --code-hover: color-mix(in oklch, var(--accent) 10%, var(--code-bg));
+  --code-target: color-mix(in oklch, var(--accent) 20%, var(--code-bg));
+  --source-selection: color-mix(in oklab, var(--accent) 30%, transparent);
   --shadow: oklch(0% 0 0 / 0.2);
   --serif: ui-serif, Georgia, "Times New Roman", serif;
   --sans: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
   --page-width: 1200px;
   --page-padding: clamp(14px, 3.8vw, 48px);
-  --source-top-margin: 24px;
+  /* The gap bar sticks to the top of a source page; rows that a link or the n and p keys
+     bring into view land 12px below it. The script reads the margin as pixels. */
+  --gap-bar-height: 44px;
+  --source-top-margin: 56px;
   --row-padding: 6px;
   --touch-target: 44px;
 }
@@ -102,40 +111,95 @@ main { padding: 24px 0 8px; }
 .subject { min-width: 0; overflow-wrap: anywhere; }
 .stamp { margin-left: auto; color: var(--muted); font: 12px var(--mono); white-space: nowrap; }
 
-.file-heading .path { margin: 0; padding: 12px 0 6px; font: 600 15px var(--mono); overflow-wrap: anywhere; }
-.file-heading .totals { padding: 0 0 12px; }
-
 .page-footer { margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 .page-footer p { margin: 0; }
 .page-footer a { color: inherit; text-underline-offset: 3px; }
-.totals { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 .percent { font-weight: 600; }
 .percent.high { color: var(--hit); }
 .percent.medium { color: var(--partial); }
 .percent.low { color: var(--miss); }
+/* The heading of a source page: the way back, the file's path and its totals. */
+.file-heading { padding-top: 6px; }
+.back {
+  display: inline-flex; align-items: center; min-height: 32px;
+  font-size: 13px; text-underline-offset: 3px;
+}
+.file-heading .path {
+  margin: 0; padding: 4px 0 14px; font: 600 clamp(15px, 2.4vw, 20px)/1.4 var(--mono);
+  overflow-wrap: anywhere;
+}
+.path .dir { color: var(--muted); font-weight: 400; }
+/* A long path breaks before the file's name rather than inside it. */
+.path .file { display: inline-block; }
+.file-totals {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  border-block: 1px solid var(--rule);
+}
+.total { min-width: 0; padding: 12px 16px 12px 0; }
+.total + .total { padding-left: 20px; border-left: 1px solid var(--line); }
+.total h3 {
+  margin: 0 0 2px; font: 600 11px/1.5 var(--mono); letter-spacing: .07em;
+  text-transform: uppercase; color: var(--muted);
+}
+.total .value { margin: 0; font: 400 28px/1.15 var(--serif); letter-spacing: -.03em; }
+.total .detail { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+
+/* The gap controls stay at the top of the window while the file scrolls beneath them. */
+.gap-bar {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px;
+  height: var(--gap-bar-height); background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.gap-count {
+  margin: 0 auto 0 0; color: var(--muted); font: 600 13px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.gap-button {
+  display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px;
+  color: var(--accent); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 0; font: 550 13px var(--sans); cursor: pointer;
+}
+.gap-button:hover:not(:disabled) { background: var(--highlight); border-color: var(--accent); }
+.gap-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gap-button:disabled { color: var(--muted); opacity: .55; cursor: default; }
+.gap-button kbd {
+  padding: 0 5px; color: var(--muted); background: var(--bg);
+  border: 1px solid var(--line); font: 600 11px/1.5 var(--mono);
+}
+
 /* Wide lines scroll inside main, never the page; the right padding keeps code
    clear of the minimap. */
 .source-page main { overflow-x: auto; padding-right: 12px; padding-top: 0; }
+/* With gaps, the last one can be scrolled up to where the others land. */
+.has-gaps main { padding-bottom: max(8px, calc(100vh - var(--source-top-margin) - 140px)); }
 .source { border-collapse: collapse; font: 12.5px/1.6 var(--mono); min-width: 100%; }
 .source td { padding: 0; vertical-align: top; }
 .source td.number, .source td.count {
   width: 1%; text-align: right; white-space: nowrap; user-select: none;
   color: var(--muted); background: var(--gutter); font-variant-numeric: tabular-nums;
 }
-.source td.number { padding-left: 16px; padding-right: 10px; }
+.source td.number { padding-left: 14px; padding-right: 10px; }
 .source td.number a { color: inherit; text-decoration: none; }
-.source td.count { padding-right: 8px; border-right: 3px solid transparent; }
-.source td.code { padding-left: 12px; white-space: pre; background: var(--code-bg); color: var(--code-fg); }
-/* Rows reached by a link or by n and p land a little below the top of the window. */
+.source td.number a:hover { color: var(--accent); text-decoration: underline; }
+.source td.number a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* Hits sit apart from the line numbers; the stripe on their right edge is the line's state. */
+.source td.count { padding-right: 8px; border-left: 1px solid var(--line); border-right: 4px solid transparent; }
+.source td.code { padding-left: 12px; white-space: pre; background-color: var(--code-bg); color: var(--code-fg); }
+/* Rows reached by a link or by n and p land a little below the gap bar. */
 .source tr { scroll-margin-top: var(--source-top-margin); }
 .source tr.covered td.count { border-right-color: var(--hit); }
 .source tr.partly td.count { border-right-color: var(--partial); }
-.source tr.missed td.count { border-right-color: var(--miss); }
-.source tr.missed td.code { background: var(--miss-soft); }
-.source tr:target td { background: var(--highlight); }
+.source tr.missed td.count { border-right-color: var(--miss); color: var(--miss); font-weight: 600; }
+/* The tint is an image over the row's colour, so hovering or selecting a missed line
+   changes the colour beneath it without hiding the tint. */
+.source tr.missed td.code { background-image: linear-gradient(var(--miss-tint), var(--miss-tint)); }
+.source tr:hover td.code { background-color: var(--code-hover); }
+.source tr:target td.code { background-color: var(--code-target); }
+.source tr:hover td.number, .source tr:target td.number { color: var(--fg); }
+.source tr:target td.number { box-shadow: inset 3px 0 0 var(--accent); }
 .unrun {
-  background: var(--unrun-soft); border-radius: 2px;
+  background: var(--unrun-tint); border-radius: 2px;
 }
+.source ::selection { background: var(--source-selection); }
 
 /* Fixed to the window's edge and above the page, so every mark stays reachable. */
 .minimap {
@@ -465,6 +529,9 @@ main { padding: 24px 0 8px; }
   .count:nth-child(n+3) { border-top: 1px solid var(--line); }
   .count:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .count .value { font-size: 24px; }
+  .total { padding-right: 10px; }
+  .total + .total { padding-left: 12px; }
+  .total .value { font-size: 24px; }
   .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; --row-inset: 8px; }
   .has-baseline .row { grid-template-columns: minmax(0, 1fr) 64px 48px; }
   .row .bar, .row .missed, .columns [data-sort="missed"], .row .branches, .row .conditions, .compact-toggle { display: none; }
@@ -498,7 +565,7 @@ main { padding: 24px 0 8px; }
 }
 /* Fingers need more room than a pointer, and iOS zooms into fields under 16px. */
 @media (pointer: coarse) {
-  button, .row, label { min-height: var(--touch-target); }
+  button, .row, label, .back { min-height: var(--touch-target); }
   .package > summary, .suite > summary {
     padding-block: calc((var(--touch-target) - 1lh) / 2);
   }
