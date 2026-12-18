@@ -121,7 +121,9 @@ h1 { font-size: 2.65rem; }
 .bank {
   position:absolute; bottom:0; left:0; width:calc(var(--reach) + 36px); height:clamp(44px,5vw,68px);
   background:var(--tile);
-  clip-path:polygon(0 0,32% 0,32% 6%,48% 6%,48% 12%,64% 12%,64% 8%,78% 8%,78% 14%,88% 14%,88% 21%,93% 21%,93% 34%,96% 34%,96% 55%,98% 55%,98% 78%,100% 78%,100% 100%,0 100%);
+  clip-path:polygon(0 0,32% 0,32% 6%,48% 6%,48% 12%,64% 12%,64% 8%,78% 8%,78% 14%,88% 14%,88% 21%,max(93%,calc(100% - 32px)) 21%,max(93%,calc(100% - 32px)) 34%,
+    max(96%,calc(100% - 20px)) 34%,max(96%,calc(100% - 20px)) 55%,
+    max(98%,calc(100% - 10px)) 55%,max(98%,calc(100% - 10px)) 78%,100% 78%,100% 100%,0 100%);
 }
 .inlet { position:absolute; bottom:0; width:var(--reach); height:100%; --lines: #72dfcb; --regions: #8fb8eb; --page: var(--tile); }
 @media(max-width: 57rem) {
