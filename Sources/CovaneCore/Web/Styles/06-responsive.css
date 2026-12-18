@@ -12,6 +12,9 @@
 .change.up { color: var(--hit); }
 .change.down { color: var(--miss); }
 .change.flat, .change.new { color: var(--muted); }
+/* A table's changes also carry an arrow, announced as nothing, so they read without colour. */
+.row .change.up::before { content: "▲"; content: "▲" / ""; margin-right: .3em; font-size: .7em; }
+.row .change.down::before { content: "▼"; content: "▼" / ""; margin-right: .3em; font-size: .7em; }
 /* Narrow windows have no room for the bars once there is more than lines. */
 @media (min-width: 561px) and (max-width: 860px) {
   .has-regions .row, .has-branches .row {
@@ -76,6 +79,10 @@
   .test-cards > :nth-child(odd):last-child { grid-column: 1 / -1; }
   .card { padding: 10px 0; }
   .card .value { font-size: 24px; }
+  /* The phone's change columns are 44px wide: the sign alone, with no room for an arrow. */
+  .row .change.up::before, .row .change.down::before { content: none; }
+  .toolbar { flex: 1 1 100%; margin-left: 0; }
+  #filter { width: 100%; }
   .metric { padding-right: 12px; }
   .metric + .metric { padding-left: 12px; }
   .metric .value { font-size: 36px; }
@@ -87,7 +94,7 @@
   .count:nth-child(n+3) { border-top: 1px solid var(--line); }
   .count:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .count .value { font-size: 24px; }
-  .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; padding: var(--row-padding) 8px; }
+  .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; --row-inset: 8px; }
   .has-baseline .row { grid-template-columns: minmax(0, 1fr) 64px 48px; }
   .row .bar, .row .missed, .columns [data-sort="missed"], .row .branches, .row .conditions, .compact-toggle { display: none; }
   .index-page.has-regions .row {

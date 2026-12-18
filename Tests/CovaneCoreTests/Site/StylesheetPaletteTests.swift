@@ -78,7 +78,7 @@ extension Site {
 
         @Test func tableRowsAndTestListsPadSixPixelsVertically() {
             #expect(css.contains("--row-padding: 6px;"))
-            #expect(css.contains("padding: var(--row-padding) 16px;"))
+            #expect(css.contains("padding: var(--row-padding) var(--row-inset);"))
         }
 
         @Test func coarsePointersGetTouchTargetsOfTheTokenSize() {
