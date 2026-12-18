@@ -4,7 +4,7 @@ import Testing
 @testable import CovaneCore
 
 extension Site {
-    /// The Coverage page's headline: paired metrics, then the counts.
+    /// The Coverage page's headline: paired metrics, then the ruled strip of counts.
     @Suite struct IndexPageSummaryTests {
         private let regionFiles = [
             FileTotals(
@@ -119,14 +119,52 @@ extension Site {
                         + #"<p class="detail">25 of 30 regions</p>"#))
         }
 
-        @Test func branchAndConditionMetricsFollowTheCountsAsSecondaryMetrics() throws {
+        @Test func missedCountsAndFilesShareOneRuledStripBelowTheMetrics() throws {
+            let html = html(regionFiles)
+
+            let strip = try block(
+                in: html, from: #"<section class="strip" aria-label="Coverage counts">"#,
+                to: "</section>")
+            let missedLines = try #require(strip.range(of: "Missed lines</h2>"))
+            let missedRegions = try #require(strip.range(of: "Missed regions</h2>"))
+            let files = try #require(strip.range(of: "Files</h2>"))
+            #expect(missedLines.lowerBound < missedRegions.lowerBound)
+            #expect(missedRegions.lowerBound < files.lowerBound)
+            #expect(strip.contains(#"<h2>Missed lines</h2><p class="value">10</p>"#))
+            #expect(strip.contains(#"<h2>Missed regions</h2><p class="value">5</p>"#))
+            #expect(strip.contains(#"<h2>Files</h2><p class="value">2</p>"#))
+            let metrics = try #require(html.range(of: #"<section class="metrics""#))
+            let stripStart = try #require(html.range(of: #"<section class="strip""#))
+            #expect(metrics.lowerBound < stripStart.lowerBound)
+        }
+
+        @Test func theStripLeavesOutMissedRegionsWhenThereAreNoRegions() throws {
+            let strip = try block(
+                in: html(sampleFiles), from: #"<section class="strip""#, to: "</section>")
+
+            #expect(strip.contains("Missed lines</h2>"))
+            #expect(strip.contains("Files</h2>"))
+            #expect(!strip.contains("Missed regions"))
+        }
+
+        @Test func theStripShowsEachCountsChangeAgainstTheBaseline() throws {
+            let strip = try block(
+                in: html(regionFiles, baseline: earlierRun), from: #"<section class="strip""#,
+                to: "</section>")
+
+            #expect(strip.contains(#"<span class="change up">-10 since baseline</span>"#))
+            #expect(strip.contains(#"<span class="change up">-5 since baseline</span>"#))
+            #expect(strip.contains("1 new since baseline"))
+        }
+
+        @Test func branchAndConditionMetricsFollowTheStripAsSecondaryMetrics() throws {
             let file = FileTotals(
                 relativePath: "Kit/a.c", lines: LineSummary(count: 10, covered: 8),
                 branches: CoverageCount(total: 8, covered: 5),
                 conditions: CoverageCount(total: 4, covered: 1))
             let html = html([file])
 
-            let countsStart = try #require(html.range(of: #"<section class="cards counts""#))
+            let countsStart = try #require(html.range(of: #"<section class="strip""#))
             let secondary = try #require(html.range(of: #"<section class="metrics secondary""#))
             #expect(countsStart.lowerBound < secondary.lowerBound)
             #expect(html.contains(#"<h2>Branch coverage</h2><p class="value">62.5%</p>"#))

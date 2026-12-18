@@ -4,8 +4,8 @@
 <section class="metrics" aria-label="Coverage summary">
   {{#metrics}}{{>partials/index-metric}}{{/metrics}}
 </section>
-<section class="cards counts" aria-label="Coverage counts">
-  {{#counts}}{{>partials/index-card}}{{/counts}}
+<section class="strip" aria-label="Coverage counts">
+  {{#counts}}{{>partials/index-count}}{{/counts}}
 </section>
 {{#hasSecondaryMetrics}}
   <section class="metrics secondary" aria-label="Additional coverage">
