@@ -24,7 +24,8 @@ extension Coverage {
                 .html.withCompactHTMLLayout
         }
 
-        private let regionCard = #"<h2>Region coverage</h2><p class="value">75.0%</p>"#
+        private let regionCard =
+            #"<h2>Region coverage</h2><p class="value">75.0<span class="percent-unit">%</span></p>"#
         private let regionCells =
             #"<span class="regions"><span class="percent medium">75.0%</span></span><span class="regions-missed">1</span>"#
         private let noRegionCells =

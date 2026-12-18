@@ -65,7 +65,7 @@ extension Site {
         }
 
         @Test func overallBarsAreThin() {
-            #expect(css.contains(".bar { height: 4px;"))
+            #expect(css.contains(".bar { height: 6px;"))
         }
 
         @Test func modulesShowDisclosureChevronsNotPlusAndMinusSigns() {
@@ -74,19 +74,18 @@ extension Site {
                 css.contains(".module[open] > summary .name::before { transform: rotate(45deg); }"))
         }
 
-        @Test func nestedRowsDrawAnIndentationGuidePerLevel() {
-            #expect(css.contains("background-size: calc(1rem * var(--depth, 0)) 100%;"))
+        @Test func nestedFileRowsDrawTheirParentGuide() {
+            #expect(css.contains(".module > .row.file:last-child { background-size: 1px 50%; }"))
+            #expect(css.contains(".module > .row.file .name::before {"))
         }
 
         @Test func moduleRowsAreHeavierThanFileRows() {
-            #expect(
-                css.contains(
-                    ".module > summary {\n  cursor: pointer; list-style: none; font-weight: 650;"))
+            #expect(css.contains(".module > summary .name { font-weight: 650;"))
         }
 
         @Test func changesCarryAnArrowSoTheyReadWithoutColour() {
-            #expect(css.contains(#".row .change.up::before { content: "▲""#))
-            #expect(css.contains(#".row .change.down::before { content: "▼""#))
+            #expect(css.contains(#".row .change.up::before { content: "↑""#))
+            #expect(css.contains(#".row .change.down::before { content: "↓""#))
         }
     }
 }

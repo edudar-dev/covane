@@ -133,19 +133,26 @@ look below.
   (`<p class="baseline-notice" role="status">`) renders above the cards and the Markdown
   summary includes a `Note:` line so callers see why deltas are absent. With a baseline,
   show the line percentage-point change, missed-line count change and number of new file
-  paths. The line card includes a script-free SVG sparkline of published runs and the
+  paths. The line metric puts its covered/total beneath the large value and a script-free SVG
+  sparkline beside it, with baseline change beneath the chart. The sparkline shades each
+  measured segment and marks its latest measured point. It includes published runs and the
   current run (or the named baseline and current run). Points are oldest first, equally
   spaced on a 0–100% scale; missing data breaks the line and gets a muted grey marker.
   Rebuilding a commit replaces its earlier point. No test counts on Coverage; the Tests tab
-  opens results. Then a row per module with a thin bar, line percentage, missed lines and
+  opens results. The counts strip uses inline numeric values and labels, with baseline
+  changes below and vertical dividers inset from the horizontal rules.
+  Then a row per module with a thin bar, line percentage, missed lines and
   optional change, each folding out its files with the same columns. Sortable name,
-  percentage, missed and change columns and a file filter; rows without a value (a dash
+  percentage, missed and change columns and an underlined file filter with a search glyph;
+  rows without a value (a dash
   or `new`) sort last either way. Sorting by **File** keeps folders before files among
   siblings at each level, sorting each group by name in the selected direction. The
   initial, script-free table also lists folders first. Other columns sort folders and
   files together by value. At phone width retain name, percentage and optional change, of
   lines and, where there are any, of regions. Only bars and percentages take the threshold
-  colour, never rows.
+  colour, never rows. File links, open
+  module names and disclosure chevrons use the link colour. Each row has a bottom
+  rule, with tree guides and horizontal branches connecting file names.
 - **Regions:** where the export has region counts (D2), which includes Swift: the cards
   pair the two metrics: Line coverage beside a **Region coverage** card with its own
   sparkline of the same runs (none until a run recorded regions), then **Missed lines**,

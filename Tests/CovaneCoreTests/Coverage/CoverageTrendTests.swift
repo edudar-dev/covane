@@ -123,12 +123,13 @@ extension Coverage {
             #expect(chart.contains("<title>run0 · No coverage data</title>"))
         }
 
-        @Test func theSparklineHasNoAxesOrMarkers() {
+        @Test func theSparklineHighlightsItsLatestPointWithoutAxes() {
             let sparkline = CoverageTrend(runs: [
                 trendRun(0, covered: 50), trendRun(1, covered: 100),
             ])
             .sparkline
-            #expect(!sparkline.contains("circle"))
+            #expect(sparkline.contains(#"<circle class="trend-lines" cx="116.0" cy="4.0""#))
+            #expect(sparkline.contains(#"class="trend-area""#))
             #expect(!sparkline.contains("trend-grid"))
         }
 

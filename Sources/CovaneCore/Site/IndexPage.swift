@@ -120,7 +120,7 @@ public struct IndexPage: Sendable {
     private func lineCardValue(_ total: LineSummary) -> TemplateValue {
         Self.cardValue(
             title: "Line coverage",
-            value: total.percentText,
+            value: String(total.percentText.dropLast()),
             change: comparison.map { Self.pointsChangeValue($0.changeOfTotal(now: total)) },
             detailText: "\(groupingDigits(total.covered)) of \(groupingDigits(total.count)) lines",
             sparkline: trend.sparkline)
@@ -176,7 +176,7 @@ public struct IndexPage: Sendable {
         let detail = "\(groupingDigits(count.covered)) of \(groupingDigits(count.total)) \(noun)"
         return Self.cardValue(
             title: title,
-            value: count.percentText,
+            value: String(count.percentText.dropLast()),
             change: change.map(Self.pointsChangeValue),
             detailText: detail,
             sparkline: sparkline)

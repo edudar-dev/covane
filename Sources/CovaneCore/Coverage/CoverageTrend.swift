@@ -96,7 +96,10 @@ public struct CoverageTrend: Sendable {
         let plot = plot(
             width: Self.sparklineWidth, height: Self.sparklineHeight, fitting: [metric])
         let segments = segments(of: metric, in: plot)
-        let loneDots = segments.filter { $0.count == 1 }.joined().map { point in
+        let highlightedPoints =
+            segments.filter { $0.count == 1 }.flatMap { $0 }
+            + (segments.last.flatMap { $0.count > 1 ? $0.last : nil }.map { [$0] } ?? [])
+        let dots = highlightedPoints.map { point in
             TemplateValue.object([
                 "x": .string(Self.number(point.x)),
                 "y": .string(Self.number(point.y)),
@@ -119,7 +122,9 @@ public struct CoverageTrend: Sendable {
             "bridges": .array(
                 Self.bridgePoints(segments, through: noData).map(TemplateValue.string)),
             "lines": .array(Self.linePoints(segments).map(TemplateValue.string)),
-            "loneDots": .array(loneDots),
+            "dots": .array(dots),
+            "areas": .array(
+                Self.areaPoints(segments, bottom: plot.height).map(TemplateValue.string)),
             "missingDots": .array(missingDots),
         ]
         return TemplateRenderer.embedded.renderEmbedded("sparkline", with: context)
@@ -285,6 +290,20 @@ public struct CoverageTrend: Sendable {
     private static func linePoints(_ segments: [[Point]]) -> [String] {
         segments.filter { $0.count > 1 }.map { segment in
             segment.map(\.coordinates).joined(separator: " ")
+        }
+    }
+
+    /// Close each measured segment independently so missing runs never acquire a fill.
+    private static func areaPoints(_ segments: [[Point]], bottom: Double) -> [String] {
+        segments.compactMap { segment in
+            guard segment.count > 1, let first = segment.first, let last = segment.last else {
+                return nil
+            }
+            let base = number(bottom)
+            return
+                (segment.map(\.coordinates)
+                + ["\(number(last.x)),\(base)", "\(number(first.x)),\(base)"])
+                .joined(separator: " ")
         }
     }
 
