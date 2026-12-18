@@ -293,8 +293,8 @@ extension Site {
             #expect(
                 html.contains(
                     #"<p class="value">76.4%</p><p class="detail">"#
-                        + #"<span class="change up">+16.4</span> since baseline · 107 of 140 lines"#
-                ))
+                        + #"<span class="change up">+16.4 pp</span> since baseline</p>"#
+                        + #"<p class="detail">107 of 140 lines"#))
         }
 
         @Test func withoutABaselineTheCoverageCardHasNoChange() {
@@ -364,10 +364,10 @@ extension Site {
             ).html.withCompactHTMLLayout
             #expect(html.contains("Branch coverage</h2>"))
             #expect(html.contains("5 of 8 outcomes"))
-            #expect(html.contains("+12.5</span> since baseline"))
+            #expect(html.contains("+12.5 pp</span> since baseline"))
             #expect(html.contains("Condition coverage</h2>"))
             #expect(html.contains("1 of 4 conditions"))
-            #expect(html.contains("-25.0</span> since baseline"))
+            #expect(html.contains("-25.0 pp</span> since baseline"))
         }
 
         @Test func topLevelFileWithoutFolderKeepsItsNameInFileRow() {
@@ -578,7 +578,7 @@ extension Site {
             #expect(modulesSection.contains(#"--depth: 3"#))
         }
 
-        @Test func baselineNoticeRendersEscapedBannerAboveCardsAndInJobSummary() {
+        @Test func baselineNoticeRendersEscapedBannerAboveTheMetricsAndInJobSummary() {
             let notice = "Baseline unavailable: <timeout & retry>"
             let html = IndexPage(
                 title: "Coverage", files: sampleFiles, tests: nil, commit: nil,
@@ -588,7 +588,7 @@ extension Site {
             let expectedBanner =
                 #"<p class="baseline-notice" role="status">Baseline unavailable: &lt;timeout &amp; retry&gt;</p>"#
             let bannerRange = html.range(of: expectedBanner)
-            let cardsRange = html.range(of: #"<section class="cards""#)
+            let cardsRange = html.range(of: #"<section class="metrics""#)
             #expect(bannerRange != nil)
             #expect(cardsRange != nil)
             if let bannerRange, let cardsRange {

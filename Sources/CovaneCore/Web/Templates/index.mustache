@@ -1,11 +1,17 @@
 {{#baselineNotice}}
   <p class="baseline-notice" role="status">{{baselineNotice}}</p>
 {{/baselineNotice}}
-{{#cardRows}}
-  <section class="{{classes}}" aria-label="{{label}}">
-    {{#cards}}{{>partials/index-card}}{{/cards}}
+<section class="metrics" aria-label="Coverage summary">
+  {{#metrics}}{{>partials/index-metric}}{{/metrics}}
+</section>
+<section class="strip" aria-label="Coverage counts">
+  {{#counts}}{{>partials/index-count}}{{/counts}}
+</section>
+{{#hasSecondaryMetrics}}
+  <section class="metrics secondary" aria-label="Additional coverage">
+    {{#secondaryMetrics}}{{>partials/index-metric}}{{/secondaryMetrics}}
   </section>
-{{/cardRows}}
+{{/hasSecondaryMetrics}}
 <p class="legend"><span class="key high"></span>90% and up <span class="key medium"></span>75% and up <span class="key low"></span>below 75%</p>
 <div class="toolbar" data-needs-script hidden>
   <input id="filter" type="search" placeholder="Filter files" aria-label="Filter files">
