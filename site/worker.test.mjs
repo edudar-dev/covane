@@ -1,10 +1,9 @@
 // Run with: node --test site/worker.test.mjs
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { afterEach, test } from "node:test";
+import { afterEach, beforeEach, test } from "node:test";
 import { circuits } from "./circuits.js";
 import { edition } from "./edition.js";
-import { mascot } from "./mascot.js";
 import worker from "./worker.js";
 
 const DOWNLOADS = "https://github.com/edudar-dev/covane/releases";
@@ -22,15 +21,21 @@ const TAG = "v1.2.3";
 const SCRIPT = "echo installer\n";
 const realFetch = globalThis.fetch;
 const realConsoleError = console.error;
+const realConsoleWarn = console.warn;
+
+beforeEach(() => serveUpstream({ [DOWNLOADS + "/latest"]: () =>
+  new Response(null, { status: 302, headers: { location: DOWNLOADS + "/tag/" + TAG } }) }));
 
 afterEach(() => {
   globalThis.fetch = realFetch;
   console.error = realConsoleError;
+  console.warn = realConsoleWarn;
 });
 
 // Stands in for GitHub: `replies` maps a URL to the response it gets.
 function serveUpstream(replies) {
   console.error = () => {};
+  console.warn = () => {};
   globalThis.fetch = async (url) => {
     const reply = replies[url];
     if (!reply) throw new Error("unreachable: " + url);
@@ -72,6 +77,23 @@ async function page() {
   return response.text();
 }
 
+test("the masthead links the current release", async () => {
+  serveUpstream({ [DOWNLOADS + "/latest"]: () =>
+    new Response(null, { status: 302, headers: { location: DOWNLOADS + "/tag/" + TAG } }) });
+  assert.match(await page(), new RegExp(`href="${DOWNLOADS}/tag/${TAG}">${TAG}</a>`));
+});
+
+test("an invalid release redirect omits the version", async () => {
+  serveUpstream({ [DOWNLOADS + "/latest"]: () =>
+    new Response(null, { status: 302, headers: { location: DOWNLOADS + "/tag/<bad>" } }) });
+  assert.doesNotMatch(await page(), /class="version"|<bad>/);
+});
+
+test("a failed latest-release lookup omits the version", async () => {
+  serveUpstream({});
+  assert.doesNotMatch(await page(), /class="version"/);
+});
+
 test("the masthead has the icon, the name and the product links", async () => {
   const html = await page();
   assert.match(html, /<svg class="icon"[\s\S]*?<\/svg>\s*<h1>covane<\/h1>/);
@@ -80,7 +102,7 @@ test("the masthead has the icon, the name and the product links", async () => {
     DOWNLOADS,
     "https://github.com/edudar-dev/covane"
   ]) {
-    assert.ok(html.includes(`<a href="${href}">`), href);
+    assert.ok(html.includes(`<a href="${href}" aria-label=`), href);
   }
 });
 
@@ -109,7 +131,7 @@ const REPORT = "https://edudar-dev.github.io/covane/";
 
 test("the page loads nothing but itself and the published report", async () => {
   const html = await page();
-  assert.doesNotMatch(html, /<script|\ssrcset=|@import|url\(/);
+  assert.doesNotMatch(html, /<script[^>]+src=|\ssrcset=|@import|url\(/);
   assert.deepEqual([...html.matchAll(/\ssrc="([^"]*)"/g)].map(([, src]) => src), [REPORT]);
   for (const [link] of html.matchAll(/<link [^>]*>/g)) assert.match(link, /href="data:/);
 });
@@ -281,7 +303,7 @@ const toolPage = (parts) => edition({
 
 test("an edition lays out another tool's content in its own hue", () => {
   const html = toolPage();
-  assert.match(html, /<h1>Example<\/h1><span>A tool<\/span>/);
+  assert.match(html, /<h1>Example<\/h1>/);
   assert.match(html, /--hue: 100;/);
   assert.ok(html.includes('<div class="row" id="second">'));
   assert.doesNotMatch(html, /covane|rolane|undefined|<script/);
@@ -293,10 +315,9 @@ test("an edition's index numbers its sections", () => {
   assert.ok(html.includes('<a href="#second"><b>02</b> Second</a>'));
 });
 
-test("an edition draws the mascot and styles it is given", () => {
-  const html = toolPage({ mascot: mascot.art, styles: mascot.styles });
-  assert.match(html, /<svg class="edge peek"/);
-  assert.match(html, /--outline: var\(--tile\)/);
+test("an edition accepts a site-specific banner", () => {
+  const html = toolPage({ banner: '<div class="example-banner">A scene</div>' });
+  assert.match(html, /<div class="example-banner">A scene<\/div>/);
 });
 
 test("how it works shows the export, covane and the history it builds", async () => {

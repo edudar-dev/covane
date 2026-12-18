@@ -1,11 +1,9 @@
-import { circuits } from "./circuits.js";
-
 /**
  * A tool site's page in the shared newspaper layout, built from trusted source literals.
  * Each of `rows` holds one or two sections of HTML, and `index` links to IDs in them.
  */
-export function edition({ name, hue, icon, tagline, description, mascot = "", links,
-  index, imprint, styles = "", rows, footer }) {
+export function edition({ name, hue, icon, tagline, description, banner = "", links,
+  index, version = "", styles = "", rows, footer, artwork = {} }) {
   const contents = index.map(([id, title], i) =>
     `<a href="#${id}"><b>${String(i + 1).padStart(2, "0")}</b> ${title}</a>`).join("\n");
   return `<!doctype html>
@@ -19,7 +17,7 @@ export function edition({ name, hue, icon, tagline, description, mascot = "", li
 <style>
 :root { --hue: ${hue}; }
 ${LAYOUT}
-${circuits.styles}
+${artwork.styles ?? ""}
 ${styles}
 </style>
 </head>
@@ -27,31 +25,30 @@ ${styles}
 <div class="frame">
 <main>
 <header>
-${circuits.header}
-${mascot}
 ${icon}
-<h1>${name}</h1><span>${tagline}</span>
+<h1>${name}</h1>${version}
 <nav aria-label="Product">${links}</nav>
 </header>
+${banner}
 <div class="index" role="navigation" aria-label="On this page">
 ${contents}
-<span>${imprint}</span>
 </div>
-${rows.map(rowMarkup).join("\n")}
+${rows.map((row, position) => rowMarkup(row, position, artwork)).join("\n")}
 </main>
 <footer>
-${circuits.footer}
+${artwork.footer ?? ""}
 ${footer}
 </footer>
 </div>
+${artwork.script ?? ""}
 </body>
 </html>
 `;
 }
 
-function rowMarkup({ id, content }, position) {
+function rowMarkup({ id, content }, position, artwork) {
   return `<div class="row"${id ? ` id="${id}"` : ""}>
-${position ? circuits.divider(position) : ""}
+${position && artwork.divider ? artwork.divider(position) : ""}
 ${content}
 </div>`;
 }
@@ -100,14 +97,11 @@ header {
 }
 header .icon { width: 3rem; height: 3rem; box-shadow: 0 0 0 1px var(--tile-rim, transparent); border-radius: 16%; }
 h1 { margin: 0; font: bold clamp(2.5rem, 4.4vw, 3.55rem)/1 var(--serif); letter-spacing: -.055em; }
-header > span {
-  border-left: 1px solid var(--border); padding-left: 1.4rem; margin-left: .7rem;
-  font: italic clamp(1rem, 1.55vw, 1.32rem)/1.5 var(--serif); color: var(--link);
-}
 nav {
   flex-wrap: wrap; margin-left: auto; gap: clamp(1rem, 2.4vw, 2rem); font-weight: 570;
   font-size: .94rem;
 }
+nav .mobile-icon { display: none; }
 nav a { gap: .42rem; text-decoration: none; color: var(--text); }
 nav a:hover, .index a:hover { text-decoration: underline; }
 .index {
@@ -115,7 +109,6 @@ nav a:hover, .index a:hover { text-decoration: underline; }
   font: 600 .77rem/1.45 var(--mono); text-transform: uppercase; letter-spacing: .085em;
 }
 .index a { gap: .52rem; text-decoration: none; }
-.index span { color: var(--muted); margin-left: auto; }
 h2 {
   margin: 0 0 .9rem; font: normal clamp(1.75rem, 2.45vw, 2.15rem)/1.1 var(--serif);
   letter-spacing: -.035em;
@@ -167,13 +160,11 @@ footer { padding: 1.5rem 0 2.5rem; font-size: .88rem; color: var(--muted); }
   .methods label { padding: .4rem .53rem; }
 }
 @media (max-width: 57rem) {
-  header > span { display: none; }
   main, footer { width: min(90%, 42rem); }
   .row { display: block; padding: 0; }
   .row > section { padding: 1.55rem 0; }
   .row > section + section { border-left: none; border-top: 1px solid var(--border); padding: 1.55rem 0; }
   .index { gap: 1rem; font-size: .71rem; }
-  .index span { display: none; }
 }
 @media (max-width: 39rem) {
   header { gap: .5rem; padding: .9rem 0; }

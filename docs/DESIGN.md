@@ -611,9 +611,9 @@ look below.
 - `site/worker.js` serves the page at `/` and `/index.html`, the latest release's
   `install.sh` and `install.ps1`, 404 for other paths and 405 for methods other than GET
   and HEAD. `site/page.js` holds covane's copy and pickers, `site/how.js` the flow art and the report
-  history picker, `site/preview.js` the report preview; `site/edition.js`,
-  `site/circuits.js` and `site/mascot.js` are the layout and artwork shared with other tool
-  sites, taken from rolane's and coloured by the site's hue.
+  history picker and `site/preview.js` the report preview. `site/edition.js` provides the
+  shared layout. `site/banner.js` and `site/circuits.js` supply covane’s pixel landscape, owl
+  and coverage artwork.
 - The report preview is the published report itself, an iframe of
   `https://edudar-dev.github.io/covane/`, whose redirect leads to the newest run, so new
   runs show without a website change. It is the one request the page makes to another
@@ -623,12 +623,15 @@ look below.
   only. Rejected: screenshots or a bundled snapshot, which go stale.
 - `/images/` still passes the README's screenshots through from `docs/images` on `main`,
   though the page no longer shows them. A failed fetch answers 502.
-- The page follows rolane's Edition layout: a newspaper masthead with the peeking bot and
-  a numbered index, then how it works beside the report preview, install beside quick
-  start, and the supported targets beside platform notes. Circuit traces run to the screen
-  edges and rest under reduced motion. It follows the system theme, inlines its CSS and
-  icons (from `assets/icons/`), and has no script of its own; its pickers are radio
-  buttons. One picker switches the SwiftPM or LLVM export examples together; another shows
+- The page follows rolane’s Edition layout: a newspaper masthead with the rail icon,
+  latest release link, mobile icon navigation, a pixel landscape and an owl beside coverage traces, followed by a numbered index. How it works sits beside the report
+  preview, install beside quick start, and supported targets beside platform notes. The flow
+  uses the pixelated rail icon.
+  The masthead resolves the release from GitHub’s latest-release redirect and omits the label
+  if the lookup fails or exceeds two seconds. The traces extend to the screen edges and
+  rest under reduced motion. It follows the system theme and inlines its CSS and
+  icons (from `assets/icons/`); its pickers are radio buttons. One switches the SwiftPM or LLVM
+  export examples together; another shows
   the `covane publish` command for each place history can live. It lists only install
   methods that work.
 - Cloudflare adds two scripts at the edge: the Web Analytics beacon, from

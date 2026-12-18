@@ -53,24 +53,12 @@ function trace(id, { weight, trail }, [color, y, bend, count, rise, run, delay])
 
 const STYLES = `
 .edge { position: absolute; pointer-events: none; user-select: none; overflow: visible; }
-main { --mascot: clamp(6rem, 9.7vw, 9.7rem); padding-top: calc(1.2rem + var(--mascot) * .431); }
-.peek { width: var(--mascot); right: -1.1rem; top: -5px; transform: translateY(-78.05%); }
-@media (max-width: 57rem) {
-  .peek { right: -.6rem; }
-}
-@media (max-width: 47rem) {
-  main { --mascot: 5.7rem; }
-}
 .frame { overflow: clip; --track: color-mix(in oklch, var(--brand) 60%, var(--link)); }
 header, .row, footer { position: relative; }
 .inlet { left: 0; bottom: calc(100% + 6px); height: calc(var(--mascot) * .414); width: auto; }
 @media (prefers-color-scheme: dark) {
   .frame { --track: oklch(56% .105 var(--hue)); }
   .tracks { --brand: oklch(68% .13 var(--hue)); --link: oklch(82% .07 var(--hue)); }
-}
-header:before {
-  content: ""; height: 5px; background: var(--text); position: absolute; top: -5px; left: -100vw;
-  right: -100vw;
 }
 .port { top: 0; right: 0; transform: translate(100%, -50%) scaleX(-1); width: min(calc(50vw - 50%), 54px); }
 .port.reverse { right: auto; left: 0; transform: translate(-100%, -50%); }

@@ -1,4 +1,4 @@
-import { PAGE } from "./page.js";
+import { landingPage } from "./page.js";
 
 // The README's screenshots, passed through so that the browser asks no other host.
 const IMAGES = "https://raw.githubusercontent.com/edudar-dev/covane/main/docs/images/";
@@ -63,6 +63,25 @@ async function proxyScreenshot(name) {
   }
 }
 
+const RELEASE_LOOKUP_TIMEOUT_MS = 2000;
+
+async function latestTag() {
+  try {
+    const response = await fetch(RELEASES + "/latest", {
+      redirect: "manual", cf: CACHE, signal: AbortSignal.timeout(RELEASE_LOOKUP_TIMEOUT_MS)
+    });
+    const location = response.headers.get("location") || "";
+    const prefix = RELEASES + "/tag/";
+    const tag = location.slice(prefix.length);
+    if (response.status >= 300 && response.status < 400 && location.startsWith(prefix) &&
+        /^v\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(tag)) return tag;
+    console.warn("No valid latest-release redirect", response.status);
+  } catch (error) {
+    console.warn("Latest release unavailable", error);
+  }
+  return "";
+}
+
 export default {
   async fetch(request) {
     if (request.method !== "GET" && request.method !== "HEAD") {
@@ -70,7 +89,7 @@ export default {
     }
     const url = new URL(request.url);
     if (url.pathname === "/" || url.pathname === "/index.html") {
-      return new Response(PAGE, {
+      return new Response(landingPage(await latestTag()), {
         status: 200,
         headers: {
           "content-type": "text/html; charset=utf-8",
