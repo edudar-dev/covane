@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, test } from "node:test";
-import { commitPoints, circuits } from "./circuits.js";
+import { runInNewContext } from "node:vm";
+import { commitPointsSource, circuits } from "./circuits.js";
 import { edition } from "./edition.js";
 import worker from "./worker.js";
 
@@ -272,7 +273,7 @@ test("a release without the installer answers 502", async () => {
 });
 
 test("both coverage values have commit markers at the same x coordinates", () => {
-  const points = commitPoints(300, 60, [[0, 16], [0, 12], [-5, 12]], false);
+  const points = runInNewContext(`${commitPointsSource}\ncommitPoints(300, 60, [[0, 16], [0, 12], [-5, 12]], false)`);
   assert.ok(points.length > 2);
   assert.ok(points.every(([x, line, region]) => line !== region && x >= 0 && x <= 300));
   assert.ok(points.at(-1)[0] > points[0][0]);
