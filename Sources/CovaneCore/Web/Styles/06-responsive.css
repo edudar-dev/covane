@@ -94,6 +94,9 @@
   .count:nth-child(n+3) { border-top: 1px solid var(--line); }
   .count:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .count .value { font-size: 24px; }
+  .total { padding-right: 10px; }
+  .total + .total { padding-left: 12px; }
+  .total .value { font-size: 24px; }
   .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; --row-inset: 8px; }
   .has-baseline .row { grid-template-columns: minmax(0, 1fr) 64px 48px; }
   .row .bar, .row .missed, .columns [data-sort="missed"], .row .branches, .row .conditions, .compact-toggle { display: none; }
@@ -127,7 +130,7 @@
 }
 /* Fingers need more room than a pointer, and iOS zooms into fields under 16px. */
 @media (pointer: coarse) {
-  button, .row, label { min-height: var(--touch-target); }
+  button, .row, label, .back { min-height: var(--touch-target); }
   .package > summary, .suite > summary {
     padding-block: calc((var(--touch-target) - 1lh) / 2);
   }

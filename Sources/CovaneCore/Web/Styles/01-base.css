@@ -51,13 +51,9 @@ main { padding: 24px 0 8px; }
 .subject { min-width: 0; overflow-wrap: anywhere; }
 .stamp { margin-left: auto; color: var(--muted); font: 12px var(--mono); white-space: nowrap; }
 
-.file-heading .path { margin: 0; padding: 12px 0 6px; font: 600 15px var(--mono); overflow-wrap: anywhere; }
-.file-heading .totals { padding: 0 0 12px; }
-
 .page-footer { margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 .page-footer p { margin: 0; }
 .page-footer a { color: inherit; text-underline-offset: 3px; }
-.totals { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 .percent { font-weight: 600; }
 .percent.high { color: var(--hit); }
 .percent.medium { color: var(--partial); }

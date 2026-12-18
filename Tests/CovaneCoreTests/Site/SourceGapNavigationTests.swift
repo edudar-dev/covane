@@ -63,7 +63,7 @@ extension Site {
         @Test func theControlsSitBetweenTheHeadingAndTheSourceAsTheirOwnBlock() throws {
             let html = html([covered, missed])
 
-            let totals = try #require(html.range(of: #"<p class="totals">"#))
+            let totals = try #require(html.range(of: #"class="file-totals""#))
             let bar = try #require(html.range(of: #"<div class="gap-bar""#))
             let source = try #require(html.range(of: #"<table class="source">"#))
             #expect(totals.lowerBound < bar.lowerBound)

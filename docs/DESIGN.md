@@ -180,15 +180,21 @@ look below.
   had no matching metric). The columns aren't sortable and, like bars and missed lines,
   are dropped at phone width. Swift exports have none, so their reports omit both cards
   and columns; clang (`-fcoverage-mcdc` for conditions) and Rust export them.
-- **Source page:** a 3 px gutter stripe per code line (green covered, amber partly
-  covered, red missed); a pale background on missed lines only, so covered code stays
-  plain to read; hit counts in a muted column; never-run regions inside a partly covered
-  line highlighted. The header's totals (lines, and the file's regions where the export
-  counts them, each with its share, covered of total and missed count; partly covered
-  counts lines) and a minimap of gaps down the right edge. A **gap** is a run of
-  consecutive missed or partly covered lines. A sticky bar holds the gap count and
-  **Previous** / **Next** buttons with their `P` / `N` keys shown; the keys work without
-  the buttons. The count reads `N gaps` until the reader passes the first one, then
+- **Source page:** Coverage stays the active tab. Under the commit line come a return
+  link (`← All files`, to the index), the file's path (folders muted, the file name bold)
+  and a ruled strip with the file's totals: lines, and regions where the export counts
+  them, each with its share, covered of total and missed count (partly covered counts
+  lines). In the gutter, line numbers (links, for anchors) and hit counts sit on their own
+  background, apart from the code; a 4 px stripe on the hits' right edge gives each code
+  line's state (green covered, amber partly covered, red missed), and a missed line's
+  count is red. Missed lines have a pale red background and never-run regions inside a
+  partly covered line a stronger one, so covered code stays plain to read. Both are
+  translucent tints over the line's own colour: hovering a line, or selecting it (an
+  anchor target, or selected text), changes that colour without hiding them. A minimap
+  of gaps runs down the right edge. A **gap** is a run of consecutive missed or partly
+  covered lines. A sticky bar holds the gap count and **Previous** / **Next** buttons
+  with their `P` / `N` keys shown; the keys work without the buttons. The count reads
+  `N gaps` until the reader passes the first one, then
   `Gap k of N` for the last gap whose first line is at or above where lines land (12 px
   below the bar, 56 px from the window's top, the same spot for anchors, minimap links and
   the keys). A button with nowhere to go is disabled. Pages with gaps leave room below

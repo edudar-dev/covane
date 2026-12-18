@@ -1,3 +1,16 @@
-<p class="path">{{relativePath}}</p>
-<p class="totals">
-  <span class="percent {{summaryTier}}">{{summaryPercentText}}</span> {{summaryCovered}} of {{summaryTotal}} lines · {{missedLines}} missed · {{partlyLines}} partly covered{{#regions}} · <span class="percent {{tier}}">{{percentText}}</span> {{covered}} of {{total}} regions · {{missed}} missed{{/regions}}</p>
+<a class="back" href="{{indexHref}}">&larr; All files</a>
+<h2 class="path">{{#directory}}<span class="dir">{{.}}</span>{{/directory}}<span class="file">{{fileName}}</span></h2>
+<section class="file-totals" aria-label="File coverage">
+  <div class="total">
+    <h3>Lines</h3>
+    <p class="value percent {{summaryTier}}">{{summaryPercentText}}</p>
+    <p class="detail">{{summaryCovered}} of {{summaryTotal}} lines · {{missedLines}} missed · {{partlyLines}} partly covered</p>
+  </div>
+  {{#regions}}
+    <div class="total">
+      <h3>Regions</h3>
+      <p class="value percent {{tier}}">{{percentText}}</p>
+      <p class="detail">{{covered}} of {{total}} regions · {{missed}} missed</p>
+    </div>
+  {{/regions}}
+</section>
