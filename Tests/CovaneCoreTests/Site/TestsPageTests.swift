@@ -291,7 +291,7 @@ extension Site {
         @Test func oddLastTestCardSpansFullWidthAtPhoneWidth() {
             #expect(
                 SiteStylesheet.contents.contains(
-                    ".cards.counts > :last-child, .test-cards > :nth-child(odd):last-child { grid-column: 1 / -1; }"
+                    ".test-cards > :nth-child(odd):last-child { grid-column: 1 / -1; }"
                 ))
         }
 

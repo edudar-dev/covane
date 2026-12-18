@@ -157,6 +157,16 @@ extension Site {
             #expect(strip.contains("1 new since baseline"))
         }
 
+        @Test func onPhonesTheStripWrapsToTwoColumnsSoLongCountsFit() {
+            let css = SiteStylesheet.contents
+
+            #expect(
+                css.contains(
+                    ".strip { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }"
+                ))
+            #expect(css.contains(".count:last-child:nth-child(odd) { grid-column: 1 / -1; }"))
+        }
+
         @Test func branchAndConditionMetricsFollowTheStripAsSecondaryMetrics() throws {
             let file = FileTotals(
                 relativePath: "Kit/a.c", lines: LineSummary(count: 10, covered: 8),
