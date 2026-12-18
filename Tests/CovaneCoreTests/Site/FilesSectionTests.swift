@@ -51,6 +51,11 @@ extension Site {
             #expect(css.contains(".columns {\n  position: sticky; top: 0;"))
         }
 
+        @Test func onPhonesTheFilterFillsItsOwnRowUnderTheHeading() {
+            #expect(css.contains("  .toolbar { flex: 1 1 100%; margin-left: 0; }"))
+            #expect(css.contains("  #filter { width: 100%; }"))
+        }
+
         @Test func overallBarsAreThin() {
             #expect(css.contains(".bar { height: 4px;"))
         }
