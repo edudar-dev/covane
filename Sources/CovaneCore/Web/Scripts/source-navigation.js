@@ -2,21 +2,55 @@
   // Where a row lands below the top of the window: the stylesheet's token, in pixels.
   const topMargin = parseFloat(
     getComputedStyle(document.documentElement).getPropertyValue("--source-top-margin"));
+  // Rows within this many pixels of the landing spot count as being on it.
+  const tolerance = 2;
   if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
   const isMiss = row => row && (row.classList.contains("missed") || row.classList.contains("partly"));
-  const runs = [...document.querySelectorAll("tr.missed, tr.partly")]
+  // A gap is a run of missed or partly covered lines; its first row stands for it.
+  const gaps = [...document.querySelectorAll("tr.missed, tr.partly")]
     .filter(row => !isMiss(row.previousElementSibling));
+  const count = document.querySelector(".gap-count");
+  const buttons = [...document.querySelectorAll("button[data-gap]")];
+  const top = row => row.getBoundingClientRect().top;
+  // "Next" means below the spot where rows land, so pressing n again moves on
+  // instead of finding the same row.
+  const find = direction => direction === "next"
+    ? gaps.find(row => top(row) > topMargin + tolerance)
+    : gaps.findLast(row => top(row) < topMargin - tolerance);
+  const jumpTo = row => {
+    window.scrollBy(0, top(row) - topMargin);
+    history.replaceState(null, "", "#" + row.id);
+    update();
+  };
+  const update = () => {
+    const position = gaps.filter(row => top(row) <= topMargin + tolerance).length;
+    if (count && gaps.length > 0) {
+      count.textContent = position > 0
+        ? `Gap ${position} of ${gaps.length}`
+        : `${gaps.length} ${gaps.length === 1 ? "gap" : "gaps"}`;
+    }
+    for (const button of buttons) button.disabled = !find(button.dataset.gap);
+  };
+  for (const button of buttons) {
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      const row = find(button.dataset.gap);
+      if (row) jumpTo(row);
+    });
+  }
   document.addEventListener("keydown", event => {
-    if (event.metaKey || event.ctrlKey || event.altKey || (event.key !== "n" && event.key !== "p")) return;
-    // "Next" means below the spot where rows land, so pressing n again moves on
-    // instead of finding the same row.
-    const spot = topMargin;
-    const target = event.key === "n"
-      ? runs.find(row => row.getBoundingClientRect().top > spot + 2)
-      : runs.findLast(row => row.getBoundingClientRect().top < spot - 2);
-    if (!target) return;
+    const key = event.key.toLowerCase();
+    if (event.metaKey || event.ctrlKey || event.altKey || (key !== "n" && key !== "p")) return;
+    const row = find(key === "n" ? "next" : "previous");
+    if (!row) return;
     event.preventDefault();
-    window.scrollBy(0, target.getBoundingClientRect().top - spot);
-    history.replaceState(null, "", "#" + target.id);
+    jumpTo(row);
   });
+  let isUpdateQueued = false;
+  window.addEventListener("scroll", () => {
+    if (isUpdateQueued) return;
+    isUpdateQueued = true;
+    requestAnimationFrame(() => { isUpdateQueued = false; update(); });
+  }, { passive: true });
+  update();
 })();

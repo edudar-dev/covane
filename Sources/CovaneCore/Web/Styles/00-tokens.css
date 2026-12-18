@@ -45,7 +45,10 @@
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
   --page-width: 1200px;
   --page-padding: clamp(14px, 3.8vw, 48px);
-  --source-top-margin: 24px;
+  /* The gap bar sticks to the top of a source page; rows that a link or the n and p keys
+     bring into view land 12px below it. The script reads the margin as pixels. */
+  --gap-bar-height: 44px;
+  --source-top-margin: 56px;
   --row-padding: 6px;
   --touch-target: 44px;
 }
