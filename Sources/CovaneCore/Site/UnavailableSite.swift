@@ -13,7 +13,7 @@ public struct UnavailableSite: Sendable {
     ) throws {
         let page = UnavailablePage(
             title: title, reason: reason, commit: commit, subject: subject, date: date,
-            links: links)
+            links: links, hasTestResults: !(results?.cases.isEmpty ?? true))
         let results = results ?? TestResults(merging: [])
         let totals = RunTotals(
             commit: commit, subject: subject, date: date, tests: results.counts, files: [],

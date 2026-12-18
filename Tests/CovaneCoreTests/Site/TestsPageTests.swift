@@ -32,13 +32,14 @@ extension Site {
                 testCase("FieldTests", "onLinux()", .skipped(message: "")),
             ])
 
-            #expect(html.contains("1 passed · 1 failed · 1 skipped"))
+            #expect(html.contains("1 failed · 1 skipped"))
+            #expect(html.contains("1 / 3"))
             #expect(!html.contains(#"<p class="totals">"#))
         }
 
         @Test func aSingleTestShowsItsOutcomeInTheCards() {
             #expect(
-                page([testCase("PathTests", "joins()")]).contains("1 passed · 0 failed · 0 skipped")
+                page([testCase("PathTests", "joins()")]).contains("0 failed · 0 skipped")
             )
         }
 
@@ -68,7 +69,10 @@ extension Site {
         }
 
         @Test func withoutFailuresThereIsNoFailureSection() {
-            #expect(!page([testCase("PathTests", "joins()")]).contains(#"class="failures""#))
+            let html = page([testCase("PathTests", "joins()")])
+            #expect(!html.contains(#"class="failures""#))
+            #expect(html.contains("All tests passed."))
+            #expect(html.contains("No tests match the filters."))
         }
 
         @Test func eachSuiteFoldsOutItsCasesWithOutcomeAndTime() {
@@ -118,12 +122,15 @@ extension Site {
             ])
         }
 
-        @Test func groupedTestsShowCardsAndCombinedCounts() throws {
+        @Test func groupedTestsLeadWithCombinedCounts() throws {
             let html = TestsPage(title: "Kit", results: try groupedResults()).html
             #expect(html.contains("<h2>unit &amp; fast</h2>"))
             #expect(html.contains("<h2>smoke</h2>"))
             #expect(html.contains("<h2>All groups</h2>"))
-            #expect(html.contains("1 passed · 1 failed · 0 skipped"))
+            let total = try #require(html.range(of: "<h2>All groups</h2>"))
+            let group = try #require(html.range(of: "<h2>unit &amp; fast</h2>"))
+            #expect(total.lowerBound < group.lowerBound)
+            #expect(html.contains("1 failed · 0 skipped"))
         }
 
         @Test func testFiltersIdentifyGroupsAndFailedCases() throws {
@@ -169,7 +176,7 @@ extension Site {
                 TestResults(junitXML: xml, label: "smoke"),
             ])
             let html = TestsPage(title: "Kit", results: results).html
-            #expect(html.contains("2 passed · 0 failed · 0 skipped"))
+            #expect(html.contains("0 failed · 0 skipped"))
             #expect(results.groups.map(\.counts.total) == [1, 1])
         }
 
@@ -275,7 +282,7 @@ extension Site {
                 repeating: testCase("Suite", "skips()", .skipped(message: "")), count: 1_234)
             let html = page(passed + failed + skipped)
 
-            #expect(html.contains("1,693 passed · 1,002 failed · 1,234 skipped"))
+            #expect(html.contains("1,002 failed · 1,234 skipped"))
         }
 
         @Test func durationsOverAMinuteFormatAsMinutesAndHours() {
@@ -288,10 +295,10 @@ extension Site {
             #expect(html.contains(#"<span class="time">2h 16m</span>"#))
         }
 
-        @Test func oddLastTestCardSpansFullWidthAtPhoneWidth() {
+        @Test func testSummariesStackAtPhoneWidth() {
             #expect(
                 SiteStylesheet.contents.contains(
-                    ".test-cards > :nth-child(odd):last-child { grid-column: 1 / -1; }"
+                    ".test-cards { grid-template-columns: 1fr; }"
                 ))
         }
 
@@ -582,6 +589,7 @@ extension Site {
         #if canImport(JavaScriptCore)
             @Test func searchFilterKeepsFailingCaseInIntermediatePackageVisible() throws {
                 let state = try runTestsFilter(query: "failingCase", failedOnly: false)
+                #expect(state.noMatchesHidden)
                 #expect(state.sectionHidden == false)
                 #expect(state.topPackageHidden == false)
                 #expect(state.topPackageOpen == true)
@@ -604,7 +612,14 @@ extension Site {
                 #expect(state.passingCaseHidden == true)
             }
 
+            @Test func unmatchedSearchDisplaysEmptyState() throws {
+                let state = try runTestsFilter(query: "unmatched", failedOnly: false)
+                #expect(state.sectionHidden)
+                #expect(!state.noMatchesHidden)
+            }
+
             private struct FilterState {
+                let noMatchesHidden: Bool
                 let sectionHidden: Bool
                 let topPackageHidden: Bool
                 let topPackageOpen: Bool
@@ -709,6 +724,8 @@ extension Site {
                     const failed = controls.append(makeElement('input', [], { id: 'failed-only' }));
                     controls.append(makeElement('button', [], { 'data-group-filter': 'all' }));
 
+                    const noMatches = root.append(makeElement('p', [], { id: 'no-test-matches' }));
+                    noMatches.hidden = true;
                     const section = root.append(makeElement('section', ['test-group'], { dataset: { testGroup: 'unit' } }));
                     const topPkg = section.append(makeElement('details', ['package'], {}));
                     topPkg.append(makeElement('summary', [], {}, 'ExampleTests 2'));
@@ -743,6 +760,7 @@ extension Site {
                     Issue.record("JS execution error: \(scriptError)")
                 }
                 return FilterState(
+                    noMatchesHidden: context.evaluateScript("noMatches.hidden").toBool(),
                     sectionHidden: context.evaluateScript("section.hidden").toBool(),
                     topPackageHidden: context.evaluateScript("topPkg.hidden").toBool(),
                     topPackageOpen: context.evaluateScript("topPkg.open").toBool(),

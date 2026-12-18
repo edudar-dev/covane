@@ -58,10 +58,12 @@ import Testing
         #expect(totals.testGroups?.first?.seconds == nil)
         let html = try String(
             contentsOf: output.appendingPathComponent("tests.html"), encoding: .utf8)
-        #expect(html.contains("Elapsed test time 2.00 s"))
+        #expect(html.contains(#"Elapsed test time <strong class="test-figure">2.00 s</strong>"#))
         #expect(
             html.contains(
-                elapsed == 1e308 ? "Elapsed test time 1e+308 s" : "Elapsed test time 5.00 s"))
+                elapsed == 1e308
+                    ? #"Elapsed test time <strong class="test-figure">1e+308 s</strong>"#
+                    : #"Elapsed test time <strong class="test-figure">5.00 s</strong>"#))
     }
 
     @Test func publishOptionsAcceptTimingFile() throws {

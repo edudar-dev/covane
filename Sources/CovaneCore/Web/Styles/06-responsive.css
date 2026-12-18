@@ -76,7 +76,7 @@
 /* Phones retain file names, line and region coverage and the optional changes. */
 @media (max-width: 560px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
-  .test-cards > :nth-child(odd):last-child { grid-column: 1 / -1; }
+  .test-cards { grid-template-columns: 1fr; }
   .card { padding: 10px 0; }
   .card .value { font-size: 24px; }
   /* The phone's change columns are 44px wide: the sign alone, with no room for an arrow. */

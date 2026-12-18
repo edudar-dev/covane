@@ -1,6 +1,8 @@
 (() => {
   const controls = document.querySelector('.test-filters');
+  if (!controls) return;
   controls.hidden = false;
+  const noMatches = document.querySelector('#no-test-matches');
   const search = document.querySelector('#test-search');
   const failed = document.querySelector('#failed-only');
   const buttons = [...controls.querySelectorAll('[data-group-filter]')];
@@ -22,7 +24,8 @@
   const apply = () => {
     const query = search.value.trim().toLocaleLowerCase();
     const failuresOnly = failed.checked;
-    document.querySelectorAll('[data-test-group]').forEach(section => {
+    const sections = [...document.querySelectorAll('[data-test-group]')];
+    sections.forEach(section => {
       const groupMatches = selected === 'all' || section.dataset.testGroup === selected;
       if (section.classList.contains('test-group')) {
         const entries = [...section.querySelectorAll(':scope > .package, :scope > .suite')];
@@ -34,6 +37,7 @@
     });
     const failures = document.querySelector('.failures');
     if (failures) failures.hidden = [...failures.querySelectorAll('[data-test-group]')].every(row => row.hidden);
+    noMatches.hidden = sections.some(section => !section.hidden);
   };
   buttons.forEach(button => button.addEventListener('click', () => {
     selected = button.dataset.groupFilter;

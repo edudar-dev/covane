@@ -44,6 +44,8 @@ public struct TestsPage: Sendable {
                 "cards": .array(cardValues),
                 "filterGroups": .array(filterGroupValues),
                 "hasFailures": .bool(!failures.isEmpty),
+                "allPassed": .bool(
+                    !results.cases.isEmpty && results.counts.passed == results.counts.total),
                 "failures": .array(failures),
                 "groups": .array(groupValues(from: indexedCases)),
             ]
@@ -60,13 +62,13 @@ public struct TestsPage: Sendable {
                 baselineCount: baselineGroup?.counts.total,
                 baselineSeconds: baselineGroup?.elapsedSeconds)
         }
-        return groupCards + [
+        return [
             Self.cardValue(
                 label: "All groups", counts: results.counts, seconds: timing?.elapsedSeconds,
                 hasBaseline: baseline != nil,
                 baselineCount: baseline?.tests?.total,
                 baselineSeconds: baseline?.elapsedTestSeconds)
-        ]
+        ] + groupCards
     }
 
     private static func cardValue(
@@ -81,12 +83,10 @@ public struct TestsPage: Sendable {
                 durationDeltaValue(seconds - baselineSeconds)
             } else { nil }
         let meta: TemplateValue =
-            if isNew || countChange != nil || duration != nil {
+            if isNew || countChange != nil || durationChange != nil {
                 .object([
                     "isNew": .bool(isNew),
                     "countChange": countChange ?? .bool(false),
-                    "hasCountAndDuration": .bool((isNew || countChange != nil) && duration != nil),
-                    "duration": duration.map(TemplateValue.string) ?? .bool(false),
                     "durationChange": durationChange ?? .bool(false),
                 ])
             } else { .bool(false) }
@@ -97,6 +97,7 @@ public struct TestsPage: Sendable {
             "passed": .string(groupingDigits(counts.passed)),
             "failed": .string(groupingDigits(counts.failed)),
             "skipped": .string(groupingDigits(counts.skipped)),
+            "duration": duration.map(TemplateValue.string) ?? .bool(false),
             "meta": meta,
         ])
     }
