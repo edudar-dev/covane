@@ -45,6 +45,9 @@
     const failures = document.querySelector('.failures');
     if (failures) failures.hidden = [...failures.querySelectorAll('[data-test-group]')].every(row => row.hidden);
     noMatches.hidden = sections.some(section => !section.hidden);
+    const allPassed = summaries.some(summary => !summary.hidden && summary.querySelector('.all-passed'));
+    noMatches.textContent = failuresOnly && !query && allPassed
+      ? 'All tests passed.' : 'No tests match the filters.';
   };
   buttons.forEach(button => button.addEventListener('click', () => {
     selected = button.dataset.groupFilter;

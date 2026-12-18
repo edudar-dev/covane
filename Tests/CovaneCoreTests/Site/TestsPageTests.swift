@@ -626,6 +626,21 @@ extension Site {
                 let state = try runTestsFilter(query: "unmatched", failedOnly: false)
                 #expect(state.sectionHidden)
                 #expect(!state.noMatchesHidden)
+                #expect(state.noMatchesMessage == "No tests match the filters.")
+            }
+
+            @Test func failedOnlyOnPassingScopeShowsPassingMessage() throws {
+                let state = try runTestsFilter(
+                    query: "", failedOnly: true, group: "unit", allPassing: true)
+                #expect(!state.noMatchesHidden)
+                #expect(state.noMatchesMessage == "All tests passed.")
+            }
+
+            @Test func failedOnlyWithUnmatchedSearchShowsNoMatchesEvenWhenPassing() throws {
+                let state = try runTestsFilter(
+                    query: "unmatched", failedOnly: true, allPassing: true)
+                #expect(!state.noMatchesHidden)
+                #expect(state.noMatchesMessage == "No tests match the filters.")
             }
 
             @Test func groupSelectionChangesHeadlineAndReturningToAllRestoresIt() throws {
@@ -641,6 +656,7 @@ extension Site {
                 let aggregateHidden: Bool
                 let groupSummaryHidden: Bool
                 let noMatchesHidden: Bool
+                let noMatchesMessage: String
                 let sectionHidden: Bool
                 let topPackageHidden: Bool
                 let topPackageOpen: Bool
@@ -652,7 +668,7 @@ extension Site {
             }
 
             private func runTestsFilter(
-                query: String, failedOnly: Bool, group: String? = nil
+                query: String, failedOnly: Bool, group: String? = nil, allPassing: Bool = false
             ) throws -> FilterState {
                 let context = try #require(JSContext())
                 var scriptError: String?
@@ -750,7 +766,7 @@ extension Site {
                     const aggregate = root.append(makeElement('section', [], { 'data-summary-group': 'all', dataset: { summaryGroup: 'all' } }));
                     const groupSummary = root.append(makeElement('section', [], { 'data-summary-group': 'unit', dataset: { summaryGroup: 'unit' } }));
 
-                    const noMatches = root.append(makeElement('p', [], { id: 'no-test-matches' }));
+                    const noMatches = root.append(makeElement('p', [], { id: 'no-test-matches' }, 'No tests match the filters.'));
                     noMatches.hidden = true;
                     const section = root.append(makeElement('section', ['test-group'], { dataset: { testGroup: 'unit' } }));
                     const topPkg = section.append(makeElement('details', ['package'], {}));
@@ -770,6 +786,14 @@ extension Site {
                     };
                     """#
                 context.evaluateScript(harness)
+                if allPassing {
+                    context.evaluateScript(
+                        """
+                        failingCase.classes.delete('failed'); failingCase.classes.add('passed');
+                        aggregate.append(makeElement('span', ['all-passed'], {}));
+                        groupSummary.append(makeElement('span', ['all-passed'], {}));
+                        """)
+                }
                 context.evaluateScript(EmbeddedWebAssets.Scripts.testsFilter)
                 if let scriptError {
                     Issue.record("JS setup error: \(scriptError)")
@@ -795,6 +819,7 @@ extension Site {
                     aggregateHidden: context.evaluateScript("aggregate.hidden").toBool(),
                     groupSummaryHidden: context.evaluateScript("groupSummary.hidden").toBool(),
                     noMatchesHidden: context.evaluateScript("noMatches.hidden").toBool(),
+                    noMatchesMessage: context.evaluateScript("noMatches.textContent").toString(),
                     sectionHidden: context.evaluateScript("section.hidden").toBool(),
                     topPackageHidden: context.evaluateScript("topPkg.hidden").toBool(),
                     topPackageOpen: context.evaluateScript("topPkg.open").toBool(),
