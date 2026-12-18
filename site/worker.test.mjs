@@ -115,6 +115,16 @@ test("the page draws the icon and the monochrome mark in assets/icons", async ()
   }
 });
 
+test("the How it works icons share a crisp-edged pixel canvas", async () => {
+  const [flow] = (await page()).match(/<div class="flow">[\s\S]*?\n<\/div>/);
+  const icons = [...flow.matchAll(/<svg [^>]*>/g)].map(([icon]) => icon);
+  assert.equal(icons.length, 3);
+  for (const icon of icons) {
+    assert.match(icon, /viewBox="0 0 56 56"/);
+    assert.match(icon, /shape-rendering="crispEdges"/);
+  }
+});
+
 test("every index entry leads to a section of the page", async () => {
   const html = await page();
   const targets = [...html.matchAll(/<a href="#([a-z-]+)"><b>/g)].map(([, id]) => id);

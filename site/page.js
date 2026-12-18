@@ -52,7 +52,7 @@ const example = ({ id, label, command }) => `<div data-input="${id}">
 <pre><code><span>covane</span> ${command}</code></pre>
 </div>`;
 
-const HOW = howItWorks(INPUTS.map(example).join("\n"), ICON.replace('rx="10"', 'shape-rendering="crispEdges"'));
+const HOW = howItWorks(INPUTS.map(example).join("\n"));
 
 const INSTALL = `<section id="install">
 <h2>Install</h2>
