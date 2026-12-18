@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, test } from "node:test";
-import { circuits } from "./circuits.js";
+import { commitPoints, circuits } from "./circuits.js";
 import { edition } from "./edition.js";
 import worker from "./worker.js";
 
@@ -271,23 +271,25 @@ test("a release without the installer answers 502", async () => {
   await assertFetchFailure(await get("/install.sh"));
 });
 
-test("every circuit signal follows a path with a unique name", () => {
-  const html = [circuits.header, circuits.divider(1), circuits.divider(2), circuits.footer].join("");
-  const paths = [...html.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id);
-  const followed = [...html.matchAll(/<use [^>]*href="#([^"]+)"/g)].map(([, id]) => id);
-  assert.equal(new Set(paths).size, paths.length);
-  assert.ok(followed.length > 0);
-  for (const id of followed) assert.ok(paths.includes(id), id);
+test("both coverage values have commit markers at the same x coordinates", () => {
+  const points = commitPoints(300, 60, [[0, 16], [0, 12], [-5, 12]], false);
+  assert.ok(points.length > 2);
+  assert.ok(points.every(([x, line, region]) => line !== region && x >= 0 && x <= 300));
+  assert.ok(points.at(-1)[0] > points[0][0]);
+  assert.equal(points[0][1], points[1][1]);
+  assert.equal(points[1][2], points[2][2]);
 });
 
 test("row dividers alternate between the two sides", () => {
-  assert.match(circuits.divider(1), /class="edge tracks port"/);
-  assert.match(circuits.divider(2), /class="edge tracks port reverse"/);
+  assert.match(circuits.divider(1), /class="tracks port"/);
+  assert.match(circuits.divider(2), /class="tracks port reverse"/);
 });
 
-test("circuit signals rest under reduced motion", () => {
-  assert.match(circuits.styles, /\.signal \{ display: none; \}/);
-  assert.match(circuits.styles, /@media screen and \(prefers-reduced-motion: no-preference\)/);
+test("the banner, dividers, and footer use the same coverage timeline", async () => {
+  const html = await page();
+  assert.equal([...html.matchAll(/<svg class="tracks /g)].length, 4);
+  assert.match(html, /class="lookout"/);
+  assert.doesNotMatch(html, /class="edge peek"/);
 });
 
 const toolPage = (parts) => edition({
