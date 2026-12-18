@@ -97,7 +97,8 @@
   color: var(--fg); font-weight: 600;
 }
 .modules > .module, .modules > .row.file { border-bottom: 1px solid var(--line); }
-.module > summary { cursor: pointer; list-style: none; font-weight: 650; background-color: var(--neutral);
+.module > summary {
+  cursor: pointer; list-style: none; font-weight: 650; background-color: var(--neutral);
 }
 .module > summary .name { padding-left: calc(1rem * var(--depth, 0)); }
 .module > summary::-webkit-details-marker, .package > summary::-webkit-details-marker,

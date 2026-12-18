@@ -56,6 +56,14 @@ extension Site {
             #expect(css.contains("  #filter { width: 100%; }"))
         }
 
+        @Test func onPhonesChangesKeepTheirSignAndDropTheArrowForRoom() throws {
+            let phone = try #require(css.range(of: "@media (max-width: 560px)"))
+
+            #expect(
+                css[phone.upperBound...].contains(
+                    ".row .change.up::before, .row .change.down::before { content: none; }"))
+        }
+
         @Test func overallBarsAreThin() {
             #expect(css.contains(".bar { height: 4px;"))
         }
@@ -73,7 +81,7 @@ extension Site {
         @Test func moduleRowsAreHeavierThanFileRows() {
             #expect(
                 css.contains(
-                    ".module > summary { cursor: pointer; list-style: none; font-weight: 650;"))
+                    ".module > summary {\n  cursor: pointer; list-style: none; font-weight: 650;"))
         }
 
         @Test func changesCarryAnArrowSoTheyReadWithoutColour() {

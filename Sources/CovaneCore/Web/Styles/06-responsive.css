@@ -79,6 +79,8 @@
   .test-cards > :nth-child(odd):last-child { grid-column: 1 / -1; }
   .card { padding: 10px 0; }
   .card .value { font-size: 24px; }
+  /* The phone's change columns are 44px wide: the sign alone, with no room for an arrow. */
+  .row .change.up::before, .row .change.down::before { content: none; }
   .toolbar { flex: 1 1 100%; margin-left: 0; }
   #filter { width: 100%; }
   .metric { padding-right: 12px; }
