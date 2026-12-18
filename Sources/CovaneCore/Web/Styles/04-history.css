@@ -1,9 +1,9 @@
 .history-page main, .unavailable-page main { max-width: 1100px; margin: 0 auto; padding: 12px 16px 48px; }
 .history { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .history th { padding: 4px 12px 6px 0; text-align: left; color: var(--muted); font: 12px var(--sans); }
-.history td { padding: 6px 12px 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.history td { padding: var(--row-padding) 12px var(--row-padding) 0; border-top: 1px solid var(--line); vertical-align: top; }
 .history .unavailable, .unavailable-page .reason { color: var(--muted); }
-.unavailable-card { max-width: 720px; padding: 24px; margin-top: 16px; }
+.unavailable-card { max-width: 720px; padding: 24px 0; margin-top: 16px; }
 .unavailable-page .notice { margin: 0 0 4px; font-weight: 600; }
 .unavailable-page .reason { margin: 0; overflow-wrap: anywhere; }
 .history .commit { font-family: var(--mono); }
@@ -35,7 +35,7 @@
 .trend-tooltip {
   position: absolute; z-index: 1; width: max-content; max-width: 20rem; padding: 6px 8px;
   border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg);
-  box-shadow: 0 4px 12px rgb(0 0 0 / .2); font: 12px var(--mono); white-space: pre-line;
+  box-shadow: 0 4px 12px var(--shadow); font: 12px var(--mono); white-space: pre-line;
   pointer-events: none;
 }
 .trend-legend {

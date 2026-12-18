@@ -55,10 +55,10 @@ extension Site {
 
         @Test func embeddedStylesheetConcatenatesAllSectionsInOrder() throws {
             let css = EmbeddedWebAssets.stylesheet
-            #expect(css.hasPrefix(":root {"))
             #expect(css.hasSuffix("}"))
 
             let expectedMarkers = [
+                ":root {",
                 "@media (prefers-color-scheme: dark)",
                 ".page-header",
                 ".source-page main",

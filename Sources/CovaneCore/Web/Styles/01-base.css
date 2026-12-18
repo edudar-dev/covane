@@ -1,26 +1,14 @@
-:root {
-  --bg: #fbfbfc; --surface: #ffffff; --fg: #1c1f23; --muted: #6a737d; --line: #e3e6ea;
-  --accent: #2f5fb3; --neutral: #f0f2f4; --target: #e8effb;
-  --hit: #2e8540; --partial: #b7791f; --miss: #c2362f;
-  --miss-soft: #fdecea; --unrun-soft: #f7d4d0;
-  --sans: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, monospace;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #15171a; --surface: #1b1e22; --fg: #e4e7eb; --muted: #8f98a3; --line: #2a2f35;
-    --accent: #7aa2ec; --neutral: #24282d; --target: #1f2a3d;
-    --hit: #5cbf72; --partial: #e0a84a; --miss: #ef6b63;
-    --miss-soft: #3a1f1e; --unrun-soft: #5c2623;
-    color-scheme: dark;
-  }
-}
 * { box-sizing: border-box; }
 /* Rows set their own display, which would otherwise win over the attribute. */
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--sans); }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
 a { color: var(--accent); }
+::selection { background: var(--selection); color: var(--fg); }
+h1, h2, h3 { font-family: var(--serif); }
+button, input { font-family: var(--sans); }
 
 .page-header {
   position: sticky; top: 0; z-index: 2;
