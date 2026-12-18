@@ -152,7 +152,6 @@ main { padding: 24px 0 8px; }
   font-size: 13px; overflow-wrap: anywhere;
 }
 .coverage-trend { display: block; width: 100%; max-width: 40rem; }
-.card .coverage-trend { width: 7.5rem; margin-top: .5rem; }
 .coverage-trend polyline { fill: none; stroke-width: 2; }
 .trend-lines { stroke: var(--hit); fill: var(--hit); }
 .trend-regions { stroke: var(--accent); fill: var(--accent); }
@@ -161,22 +160,49 @@ main { padding: 24px 0 8px; }
 .trend-gap { stroke-dasharray: 3 3; opacity: .6; }
 .trend-unavailable { fill: var(--muted); }
 .cards { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px 24px; margin-bottom: 20px; }
-.cards.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.cards.counts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.cards.secondary { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .card { min-width: 0; padding: 12px 0; border-top: 1px solid var(--rule); }
 .card h2 { margin: 0 0 4px; font: 600 11px/1.5 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
 .card .value { margin: 0; font: 32px/1.2 var(--serif); letter-spacing: -.03em; }
 .card .detail { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+
+/* Line and region coverage share one row, set apart by a fine rule. */
+.metrics { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.metric { min-width: 0; padding: 4px 28px 20px 0; }
+.metric + .metric { padding-left: 28px; border-left: 1px solid var(--line); }
+.metric .value {
+  margin: 0 0 8px; font: 400 clamp(38px, 7vw, 60px)/1 var(--serif); letter-spacing: -.04em;
+}
+.metric h2, .count h2 {
+  margin: 0 0 4px; font: 600 11px/1.5 var(--mono); letter-spacing: .07em;
+  text-transform: uppercase; color: var(--muted); overflow-wrap: anywhere;
+}
+.metric .detail, .count .detail { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+.metric .change, .count .change { font-weight: 600; }
+.metric .coverage-trend { width: 100%; max-width: 15rem; margin-top: 14px; }
+.metric .coverage-trend polyline { vector-effect: non-scaling-stroke; }
+.metrics.secondary { margin-bottom: 20px; }
+.metrics.secondary .value { font-size: 32px; }
+.metrics.secondary .metric { padding-bottom: 8px; }
+/* Missed counts and files sit in one strip between two rules. */
+.strip {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  margin-bottom: 20px; border-block: 1px solid var(--rule);
+}
+.count { min-width: 0; padding: 12px 16px 12px 0; }
+.count + .count { padding-left: 20px; border-left: 1px solid var(--line); }
+.count .value { margin: 0; font: 400 28px/1.15 var(--serif); letter-spacing: -.03em; }
+/* The section heading, with the tier legend and the controls beside it. */
+.files-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; padding-bottom: 12px; }
+.files-head h2 { margin: 0; font: 600 26px/1.2 var(--serif); letter-spacing: -.02em; }
 .legend, .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-.legend { margin: 0; padding: 0 16px 10px; color: var(--muted); font-size: 13px; }
+.legend { margin: 0; color: var(--muted); font-size: 13px; }
 .legend .key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: -8px; }
 .key.high, .fill.high { background: var(--hit); }
 .key.medium, .fill.medium { background: var(--partial); }
 .key.low, .fill.low { background: var(--miss); }
-.toolbar { padding: 0 16px 12px; }
+.toolbar { margin-left: auto; }
 #filter {
-  width: min(320px, 100%); padding: 6px 10px; font: inherit;
+  width: 260px; max-width: 100%; padding: 6px 10px; font: inherit;
   color: var(--fg); background: var(--surface);
   border: 1px solid var(--line); border-radius: 0;
 }
@@ -191,11 +217,19 @@ main { padding: 24px 0 8px; }
     minmax(0, 1fr) 100px var(--share-column, 64px) 64px var(--change-column,)
     var(--regions-column,) var(--regions-missed-column,) var(--regions-change-column,)
     var(--branches-column,) var(--conditions-column,);
-  padding: var(--row-padding) 16px; font-variant-numeric: tabular-nums;
+  --row-inset: 16px;
+  padding: var(--row-padding) var(--row-inset); font-variant-numeric: tabular-nums;
+  /* One guide per level of nesting, under the parent's chevron. */
+  background-image: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 1rem);
+  background-repeat: no-repeat; background-position: calc(var(--row-inset) + .5rem) 0;
+  background-size: calc(1rem * var(--depth, 0)) 100%;
 }
 .row > :not(.name):not(.bar) { text-align: right; }
 .row .name { overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; }
-.columns { border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.columns {
+  position: sticky; top: 0; z-index: 1; background-color: var(--bg);
+  border-bottom: 1px solid var(--rule); color: var(--muted); font-size: 12px;
+}
 .columns button {
   padding: 0; font: inherit; color: inherit; background: none; border: 0; cursor: pointer;
 }
@@ -210,24 +244,32 @@ main { padding: 24px 0 8px; }
   color: var(--fg); font-weight: 600;
 }
 .modules > .module, .modules > .row.file { border-bottom: 1px solid var(--line); }
-.module > summary { cursor: pointer; list-style: none; font-weight: 600; }
+.module > summary {
+  cursor: pointer; list-style: none; font-weight: 650; background-color: var(--neutral);
+}
 .module > summary .name { padding-left: calc(1rem * var(--depth, 0)); }
 .module > summary::-webkit-details-marker, .package > summary::-webkit-details-marker,
 .suite > summary::-webkit-details-marker {
   display: none;
 }
-.module > summary .name::before, .package > summary::before, .suite > summary::before {
+.package > summary::before, .suite > summary::before {
   content: "+"; display: inline-flex; align-items: center; width: 1rem; color: var(--muted);
   font-family: var(--mono); font-weight: 400; line-height: 1; vertical-align: middle;
 }
-.module[open] > summary .name::before, .package[open] > summary::before,
-.suite[open] > summary::before {
+.package[open] > summary::before, .suite[open] > summary::before {
   content: "−";
 }
+/* The chevron is one rem wide with its margins, so names line up with and without one. */
+.module > summary .name::before {
+  content: ""; display: inline-block; box-sizing: border-box; width: .4rem; height: .4rem;
+  margin: 0 .4rem 0 .2rem; border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted); transform: rotate(-45deg); vertical-align: .1em;
+}
+.module[open] > summary .name::before { transform: rotate(45deg); }
 .row.file { color: var(--fg); text-decoration: none; font-size: 13px; }
 .row.file .name { padding-left: calc(1rem + 1rem * var(--depth, 0)); }
-.module > summary:hover, .row.file:hover { background: var(--highlight); }
-.bar { height: 6px; border-radius: 3px; overflow: hidden; background: var(--line); }
+.module > summary:hover, .row.file:hover { background-color: var(--highlight); }
+.bar { height: 4px; border-radius: 2px; overflow: hidden; background: var(--line); }
 /* The bar's heading shares its class, to be placed and dropped with the bars. */
 .columns .bar { justify-self: start; height: auto; overflow: visible; background: none; }
 .fill { display: block; height: 100%; }
@@ -341,6 +383,9 @@ main { padding: 24px 0 8px; }
 .change.up { color: var(--hit); }
 .change.down { color: var(--miss); }
 .change.flat, .change.new { color: var(--muted); }
+/* A table's changes also carry an arrow, announced as nothing, so they read without colour. */
+.row .change.up::before { content: "▲"; content: "▲" / ""; margin-right: .3em; font-size: .7em; }
+.row .change.down::before { content: "▼"; content: "▼" / ""; margin-right: .3em; font-size: .7em; }
 /* Narrow windows have no room for the bars once there is more than lines. */
 @media (min-width: 561px) and (max-width: 860px) {
   .has-regions .row, .has-branches .row {
@@ -401,11 +446,26 @@ main { padding: 24px 0 8px; }
 .has-regions.compact .row .change, .has-regions.compact .row .regions-change { text-align: left; }
 /* Phones retain file names, line and region coverage and the optional changes. */
 @media (max-width: 560px) {
-  .cards, .cards.counts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
-  .cards.counts > :last-child, .test-cards > :nth-child(odd):last-child { grid-column: 1 / -1; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+  .test-cards > :nth-child(odd):last-child { grid-column: 1 / -1; }
   .card { padding: 10px 0; }
   .card .value { font-size: 24px; }
-  .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; padding: var(--row-padding) 8px; }
+  /* The phone's change columns are 44px wide: the sign alone, with no room for an arrow. */
+  .row .change.up::before, .row .change.down::before { content: none; }
+  .toolbar { flex: 1 1 100%; margin-left: 0; }
+  #filter { width: 100%; }
+  .metric { padding-right: 12px; }
+  .metric + .metric { padding-left: 12px; }
+  .metric .value { font-size: 36px; }
+  /* Three seven-digit counts do not fit a row at 320px; the last one takes its own. */
+  .strip { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .count { padding-right: 8px; }
+  .count:nth-child(even) { padding-left: 10px; border-left: 1px solid var(--line); }
+  .count:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .count:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .count:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .count .value { font-size: 24px; }
+  .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; --row-inset: 8px; }
   .has-baseline .row { grid-template-columns: minmax(0, 1fr) 64px 48px; }
   .row .bar, .row .missed, .columns [data-sort="missed"], .row .branches, .row .conditions, .compact-toggle { display: none; }
   .index-page.has-regions .row {
