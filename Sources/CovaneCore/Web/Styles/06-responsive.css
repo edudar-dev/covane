@@ -12,6 +12,9 @@
 .change.up { color: var(--hit); }
 .change.down { color: var(--miss); }
 .change.flat, .change.new { color: var(--muted); }
+/* A table's changes also carry an arrow, announced as nothing, so they read without colour. */
+.row .change.up::before { content: "▲"; content: "▲" / ""; margin-right: .3em; font-size: .7em; }
+.row .change.down::before { content: "▼"; content: "▼" / ""; margin-right: .3em; font-size: .7em; }
 /* Narrow windows have no room for the bars once there is more than lines. */
 @media (min-width: 561px) and (max-width: 860px) {
   .has-regions .row, .has-branches .row {
@@ -82,7 +85,7 @@
   .count { padding-right: 8px; }
   .count + .count { padding-left: 10px; }
   .count .value { font-size: 24px; }
-  .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; padding: var(--row-padding) 8px; }
+  .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; --row-inset: 8px; }
   .has-baseline .row { grid-template-columns: minmax(0, 1fr) 64px 48px; }
   .row .bar, .row .missed, .columns [data-sort="missed"], .row .branches, .row .conditions, .compact-toggle { display: none; }
   .index-page.has-regions .row {
