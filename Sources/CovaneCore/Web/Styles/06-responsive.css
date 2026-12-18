@@ -76,7 +76,13 @@
 /* Phones retain file names, line and region coverage and the optional changes. */
 @media (max-width: 560px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
-  .test-cards > :nth-child(odd):last-child { grid-column: 1 / -1; }
+  .test-summary > article { padding-right: 12px; }
+  .test-summary > .duration { padding: 0 0 0 12px; }
+  .test-summary .test-figure { font-size: 34px; }
+  .test-summary h2 { font-size: 10px; letter-spacing: .05em; }
+  .test-filters { flex-basis: 100%; }
+  .test-search { order: 2; width: 100%; margin-left: 0; border-bottom: 0; }
+  .failed-only { margin-left: auto; }
   .card { padding: 10px 0; }
   .card .value { font-size: 24px; }
   /* The phone's change columns are 44px wide: the sign alone, with no room for an arrow. */

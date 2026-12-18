@@ -35,6 +35,7 @@ public struct UnavailablePage: Sendable {
     private let commit: String?
     private let subject: String?
     private let date: Date?
+    private let hasTestResults: Bool
 
     /// - Parameters:
     ///   - title: the project's name, shown as given.
@@ -44,7 +45,7 @@ public struct UnavailablePage: Sendable {
     ///   - date: when the run was built, shown in UTC below the heading.
     public init(
         title: String, reason: String, commit: String?, subject: String?, date: Date? = nil,
-        links: UnavailableLinks = UnavailableLinks()
+        links: UnavailableLinks = UnavailableLinks(), hasTestResults: Bool = false
     ) {
         self.links = links
         self.title = title
@@ -52,6 +53,7 @@ public struct UnavailablePage: Sendable {
         self.commit = commit
         self.subject = subject
         self.date = date
+        self.hasTestResults = hasTestResults
     }
 
     public var html: String {
@@ -68,6 +70,7 @@ public struct UnavailablePage: Sendable {
                 "header": header.templateValue,
                 "notice": .string(Self.notice),
                 "reason": .string(reason),
+                "hasTestResults": .bool(hasTestResults),
                 "runURL": links.runURL.map(TemplateValue.string) ?? .bool(false),
                 "previousReportPath": links.previousReportPath.map(TemplateValue.string)
                     ?? .bool(false),

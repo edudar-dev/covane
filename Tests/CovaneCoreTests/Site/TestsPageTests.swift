@@ -32,14 +32,15 @@ extension Site {
                 testCase("FieldTests", "onLinux()", .skipped(message: "")),
             ])
 
-            #expect(html.contains("1 passed · 1 failed · 1 skipped"))
+            #expect(html.contains("1 failed · 1 skipped"))
+            #expect(html.contains("1<span> / 3</span>"))
             #expect(!html.contains(#"<p class="totals">"#))
         }
 
         @Test func aSingleTestShowsItsOutcomeInTheCards() {
-            #expect(
-                page([testCase("PathTests", "joins()")]).contains("1 passed · 0 failed · 0 skipped")
-            )
+            let html = page([testCase("PathTests", "joins()")])
+            #expect(html.contains("1<span> / 1</span>"))
+            #expect(html.contains("0 failed · 0 skipped"))
         }
 
         @Test func theHeaderShowsBothTabsWithTestsSelected() {
@@ -68,7 +69,10 @@ extension Site {
         }
 
         @Test func withoutFailuresThereIsNoFailureSection() {
-            #expect(!page([testCase("PathTests", "joins()")]).contains(#"class="failures""#))
+            let html = page([testCase("PathTests", "joins()")])
+            #expect(!html.contains(#"class="failures""#))
+            #expect(html.contains("All tests passed."))
+            #expect(html.contains("No tests match the filters."))
         }
 
         @Test func eachSuiteFoldsOutItsCasesWithOutcomeAndTime() {
@@ -118,12 +122,16 @@ extension Site {
             ])
         }
 
-        @Test func groupedTestsShowCardsAndCombinedCounts() throws {
+        @Test func groupedTestsLeadWithCombinedCounts() throws {
             let html = TestsPage(title: "Kit", results: try groupedResults()).html
             #expect(html.contains("<h2>unit &amp; fast</h2>"))
             #expect(html.contains("<h2>smoke</h2>"))
-            #expect(html.contains("<h2>All groups</h2>"))
-            #expect(html.contains("1 passed · 1 failed · 0 skipped"))
+            let total = try #require(html.range(of: #"data-summary-group="all""#))
+            let group = try #require(html.range(of: #"data-summary-group="0""#))
+            try #require(total.lowerBound < group.lowerBound)
+            let summary = html[total.upperBound..<group.lowerBound]
+            #expect(summary.contains("1<span> / 2</span>"))
+            #expect(summary.contains("1 failed · 0 skipped"))
         }
 
         @Test func testFiltersIdentifyGroupsAndFailedCases() throws {
@@ -133,6 +141,29 @@ extension Site {
             #expect(html.contains("Failed only"))
             #expect(html.contains("data-test-group=\"1\""))
             #expect(html.contains("data-outcome=\"failed\""))
+        }
+
+        @Test func groupTabsCapitalizeTheInitialWithoutChangingGroupIdentity() throws {
+            let xml = Data(#"<testsuite><testcase name="example"/></testsuite>"#.utf8)
+            let results = try TestResults(merging: [
+                TestResults(junitXML: xml, label: "unit & fast"),
+                TestResults(junitXML: xml, label: "smoke"),
+                TestResults(junitXML: xml, label: "iOS & API"),
+                TestResults(junitXML: xml, label: "alreadyUPPER"),
+            ])
+            let html = TestsPage(title: "Kit", results: results).html
+
+            #expect(
+                html.contains(
+                    #"data-group-filter="0" aria-pressed="false">Unit &amp; fast</button>"#))
+            #expect(html.contains(#"data-group-filter="1" aria-pressed="false">Smoke</button>"#))
+            #expect(
+                html.contains(#"data-group-filter="2" aria-pressed="false">IOS &amp; API</button>"#)
+            )
+            #expect(
+                html.contains(#"data-group-filter="3" aria-pressed="false">AlreadyUPPER</button>"#))
+            #expect(html.contains(#"data-summary-group="2" aria-label="iOS &amp; API""#))
+            #expect(html.contains("<h2>alreadyUPPER</h2>"))
         }
 
         @Test func failedOnlyIsALabelledCheckboxSeparateFromGroupChoices() throws {
@@ -169,7 +200,8 @@ extension Site {
                 TestResults(junitXML: xml, label: "smoke"),
             ])
             let html = TestsPage(title: "Kit", results: results).html
-            #expect(html.contains("2 passed · 0 failed · 0 skipped"))
+            #expect(html.contains("2<span> / 2</span>"))
+            #expect(html.contains("0 failed · 0 skipped"))
             #expect(results.groups.map(\.counts.total) == [1, 1])
         }
 
@@ -261,7 +293,7 @@ extension Site {
 
             #expect(html.contains(#"<span class="change up">+2</span>"#))
             #expect(!html.contains(#"class="duration""#))
-            #expect(!html.contains("+0.4s"))
+            #expect(!html.contains("0.4 s slower"))
             #expect(html.contains(#"<span class="change new">new</span>"#))
             #expect(html.contains(#"<span class="change up">+3</span>"#))
         }
@@ -275,7 +307,8 @@ extension Site {
                 repeating: testCase("Suite", "skips()", .skipped(message: "")), count: 1_234)
             let html = page(passed + failed + skipped)
 
-            #expect(html.contains("1,693 passed · 1,002 failed · 1,234 skipped"))
+            #expect(html.contains("1,693<span> / 3,929</span>"))
+            #expect(html.contains("1,002 failed · 1,234 skipped"))
         }
 
         @Test func durationsOverAMinuteFormatAsMinutesAndHours() {
@@ -288,10 +321,17 @@ extension Site {
             #expect(html.contains(#"<span class="time">2h 16m</span>"#))
         }
 
-        @Test func oddLastTestCardSpansFullWidthAtPhoneWidth() {
+        @Test func testSummariesHaveSelectableScopesAndSuiteHeading() {
+            let html = page([testCase("PathTests", "joins()")])
+            #expect(html.contains(#"data-summary-group="all""#))
+            #expect(html.contains(#"data-summary-group="0""#))
+            #expect(html.contains("<h2>Test suites</h2>"))
+        }
+
+        @Test func testSummaryFiguresCompactAtPhoneWidth() {
             #expect(
                 SiteStylesheet.contents.contains(
-                    ".test-cards > :nth-child(odd):last-child { grid-column: 1 / -1; }"
+                    ".test-summary .test-figure { font-size: 34px; }"
                 ))
         }
 
@@ -582,6 +622,7 @@ extension Site {
         #if canImport(JavaScriptCore)
             @Test func searchFilterKeepsFailingCaseInIntermediatePackageVisible() throws {
                 let state = try runTestsFilter(query: "failingCase", failedOnly: false)
+                #expect(state.noMatchesHidden)
                 #expect(state.sectionHidden == false)
                 #expect(state.topPackageHidden == false)
                 #expect(state.topPackageOpen == true)
@@ -604,7 +645,41 @@ extension Site {
                 #expect(state.passingCaseHidden == true)
             }
 
+            @Test func unmatchedSearchDisplaysEmptyState() throws {
+                let state = try runTestsFilter(query: "unmatched", failedOnly: false)
+                #expect(state.sectionHidden)
+                #expect(!state.noMatchesHidden)
+                #expect(state.noMatchesMessage == "No tests match the filters.")
+            }
+
+            @Test func failedOnlyOnPassingScopeShowsPassingMessage() throws {
+                let state = try runTestsFilter(
+                    query: "", failedOnly: true, group: "unit", allPassing: true)
+                #expect(!state.noMatchesHidden)
+                #expect(state.noMatchesMessage == "All tests passed.")
+            }
+
+            @Test func failedOnlyWithUnmatchedSearchShowsNoMatchesEvenWhenPassing() throws {
+                let state = try runTestsFilter(
+                    query: "unmatched", failedOnly: true, allPassing: true)
+                #expect(!state.noMatchesHidden)
+                #expect(state.noMatchesMessage == "No tests match the filters.")
+            }
+
+            @Test func groupSelectionChangesHeadlineAndReturningToAllRestoresIt() throws {
+                let scoped = try runTestsFilter(query: "", failedOnly: false, group: "unit")
+                #expect(scoped.aggregateHidden)
+                #expect(!scoped.groupSummaryHidden)
+                let all = try runTestsFilter(query: "", failedOnly: false, group: "all")
+                #expect(!all.aggregateHidden)
+                #expect(all.groupSummaryHidden)
+            }
+
             private struct FilterState {
+                let aggregateHidden: Bool
+                let groupSummaryHidden: Bool
+                let noMatchesHidden: Bool
+                let noMatchesMessage: String
                 let sectionHidden: Bool
                 let topPackageHidden: Bool
                 let topPackageOpen: Bool
@@ -615,7 +690,9 @@ extension Site {
                 let passingCaseHidden: Bool
             }
 
-            private func runTestsFilter(query: String, failedOnly: Bool) throws -> FilterState {
+            private func runTestsFilter(
+                query: String, failedOnly: Bool, group: String? = nil, allPassing: Bool = false
+            ) throws -> FilterState {
                 let context = try #require(JSContext())
                 var scriptError: String?
                 context.exceptionHandler = { _, value in
@@ -707,8 +784,13 @@ extension Site {
                     const controls = root.append(makeElement('div', ['test-filters'], {}));
                     const search = controls.append(makeElement('input', [], { id: 'test-search' }));
                     const failed = controls.append(makeElement('input', [], { id: 'failed-only' }));
-                    controls.append(makeElement('button', [], { 'data-group-filter': 'all' }));
+                    const allButton = controls.append(makeElement('button', [], { 'data-group-filter': 'all', dataset: { groupFilter: 'all' } }));
+                    const groupButton = controls.append(makeElement('button', [], { 'data-group-filter': 'unit', dataset: { groupFilter: 'unit' } }));
+                    const aggregate = root.append(makeElement('section', [], { 'data-summary-group': 'all', dataset: { summaryGroup: 'all' } }));
+                    const groupSummary = root.append(makeElement('section', [], { 'data-summary-group': 'unit', dataset: { summaryGroup: 'unit' } }));
 
+                    const noMatches = root.append(makeElement('p', [], { id: 'no-test-matches' }, 'No tests match the filters.'));
+                    noMatches.hidden = true;
                     const section = root.append(makeElement('section', ['test-group'], { dataset: { testGroup: 'unit' } }));
                     const topPkg = section.append(makeElement('details', ['package'], {}));
                     topPkg.append(makeElement('summary', [], {}, 'ExampleTests 2'));
@@ -727,6 +809,14 @@ extension Site {
                     };
                     """#
                 context.evaluateScript(harness)
+                if allPassing {
+                    context.evaluateScript(
+                        """
+                        failingCase.classes.delete('failed'); failingCase.classes.add('passed');
+                        aggregate.append(makeElement('span', ['all-passed'], {}));
+                        groupSummary.append(makeElement('span', ['all-passed'], {}));
+                        """)
+                }
                 context.evaluateScript(EmbeddedWebAssets.Scripts.testsFilter)
                 if let scriptError {
                     Issue.record("JS setup error: \(scriptError)")
@@ -739,10 +829,20 @@ extension Site {
                     failed.dispatch('change');
                     """
                 )
+                if let group {
+                    context.evaluateScript(
+                        group == "unit"
+                            ? "groupButton.dispatch('click')"
+                            : "groupButton.dispatch('click'); allButton.dispatch('click')")
+                }
                 if let scriptError {
                     Issue.record("JS execution error: \(scriptError)")
                 }
                 return FilterState(
+                    aggregateHidden: context.evaluateScript("aggregate.hidden").toBool(),
+                    groupSummaryHidden: context.evaluateScript("groupSummary.hidden").toBool(),
+                    noMatchesHidden: context.evaluateScript("noMatches.hidden").toBool(),
+                    noMatchesMessage: context.evaluateScript("noMatches.textContent").toString(),
                     sectionHidden: context.evaluateScript("section.hidden").toBool(),
                     topPackageHidden: context.evaluateScript("topPkg.hidden").toBool(),
                     topPackageOpen: context.evaluateScript("topPkg.open").toBool(),

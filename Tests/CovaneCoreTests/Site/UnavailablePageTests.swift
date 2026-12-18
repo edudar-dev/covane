@@ -110,6 +110,7 @@ extension Site {
             let tests = site.files.first { $0.path == "tests.html" }?.contents ?? ""
             let totals = try RunTotals(json: Data(site.files[1].contents.utf8))
             #expect(tests.contains("unit"))
+            #expect(site.files[0].contents.contains(#"<a href="tests.html">View test results</a>"#))
             #expect(totals.tests == results.counts)
             #expect(totals.hasTestsPage == true)
             #expect(totals.testGroups?.first?.label == "unit")

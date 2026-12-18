@@ -1,7 +1,10 @@
-<section class="card unavailable-card">
+<section class="unavailable-card">
   <h2>Coverage unavailable</h2>
   <p class="notice">{{notice}}</p>
   <p class="reason">{{reason}}</p>
+  {{#hasTestResults}}
+    <p><a href="tests.html">View test results</a></p>
+  {{/hasTestResults}}
   {{#runURL}}
     <p><a href="{{.}}">View CI run</a></p>
   {{/runURL}}

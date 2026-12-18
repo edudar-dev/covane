@@ -51,53 +51,50 @@ public struct TestsPage: Sendable {
     }
 
     private var cardValues: [TemplateValue] {
-        let groupCards = results.groups.map { group in
+        let groupCards = results.groups.enumerated().map { index, group in
             let baselineGroup = baseline?.testGroups?.first { $0.label == group.label }
             return Self.cardValue(
-                label: group.label ?? "Tests", counts: group.counts,
+                label: group.label ?? "Tests", groupIndex: "\(index)", counts: group.counts,
                 seconds: timing?.elapsedSeconds(for: group.label),
                 hasBaseline: baseline != nil,
                 baselineCount: baselineGroup?.counts.total,
                 baselineSeconds: baselineGroup?.elapsedSeconds)
         }
-        return groupCards + [
+        return [
             Self.cardValue(
-                label: "All groups", counts: results.counts, seconds: timing?.elapsedSeconds,
+                label: "All groups", groupIndex: "all", counts: results.counts,
+                seconds: timing?.elapsedSeconds,
                 hasBaseline: baseline != nil,
                 baselineCount: baseline?.tests?.total,
                 baselineSeconds: baseline?.elapsedTestSeconds)
-        ]
+        ] + groupCards
     }
 
     private static func cardValue(
-        label: String, counts: TestCounts, seconds: Double?, hasBaseline: Bool,
+        label: String, groupIndex: String, counts: TestCounts, seconds: Double?, hasBaseline: Bool,
         baselineCount: Int?, baselineSeconds: Double?
     ) -> TemplateValue {
         let isNew = hasBaseline && baselineCount == nil
-        let countChange = baselineCount.map { countDeltaValue(counts.total - $0) }
+        let countChange = baselineCount.flatMap { previous in
+            previous == counts.total ? nil : countDeltaValue(counts.total - previous)
+        }
         let duration = formattedTime(seconds)
         let durationChange: TemplateValue? =
             if let seconds, let baselineSeconds {
                 durationDeltaValue(seconds - baselineSeconds)
             } else { nil }
-        let meta: TemplateValue =
-            if isNew || countChange != nil || duration != nil {
-                .object([
-                    "isNew": .bool(isNew),
-                    "countChange": countChange ?? .bool(false),
-                    "hasCountAndDuration": .bool((isNew || countChange != nil) && duration != nil),
-                    "duration": duration.map(TemplateValue.string) ?? .bool(false),
-                    "durationChange": durationChange ?? .bool(false),
-                ])
-            } else { .bool(false) }
         return .object([
             "label": .string(label),
-            "style": .string(counts.failed > 0 ? "down" : "up"),
+            "groupIndex": .string(groupIndex),
+            "allPassed": .bool(counts.total > 0 && counts.passed == counts.total),
             "total": .string(groupingDigits(counts.total)),
             "passed": .string(groupingDigits(counts.passed)),
             "failed": .string(groupingDigits(counts.failed)),
             "skipped": .string(groupingDigits(counts.skipped)),
-            "meta": meta,
+            "duration": duration.map(durationFigureValue) ?? .bool(false),
+            "isNew": .bool(isNew),
+            "countChange": countChange ?? .bool(false),
+            "durationChange": durationChange ?? .bool(false),
         ])
     }
 
@@ -115,20 +112,37 @@ public struct TestsPage: Sendable {
         let scaled = difference * tenthsPerSecond
         let rounded = scaled.isFinite ? scaled.rounded() / tenthsPerSecond : difference
         let style = rounded < 0 ? "up" : rounded > 0 ? "down" : "flat"
-        let text = rounded == 0 ? "0.0s" : String(format: "%+.1fs", rounded)
+        let text =
+            if rounded == 0 {
+                "Unchanged"
+            } else {
+                String(format: "%.1f s %@", abs(rounded), rounded < 0 ? "faster" : "slower")
+            }
         return .object([
             "style": .string(style),
             "text": .string(text),
+            "comparison": .string(rounded == 0 ? "from baseline" : "than baseline"),
         ])
+    }
+
+    /// Minutes and hours already include their units; for seconds and milliseconds,
+    /// the adjacent unit has its own typography in the headline.
+    private static func durationFigureValue(_ duration: String) -> TemplateValue {
+        let parts = duration.split(separator: " ")
+        if parts.count == 2, parts[1] == "s" || parts[1] == "ms" {
+            return .object(["figure": .string(String(parts[0])), "unit": .string(String(parts[1]))])
+        }
+        return .object(["figure": .string(duration), "unit": .bool(false)])
     }
 
     private static let tenthsPerSecond = 10.0
 
     private var filterGroupValues: [TemplateValue] {
         results.groups.enumerated().map { index, group in
-            .object([
+            let label = group.label ?? "Tests"
+            return .object([
                 "index": .string("\(index)"),
-                "label": .string(group.label ?? "Tests"),
+                "label": .string(label.prefix(1).uppercased() + label.dropFirst()),
             ])
         }
     }
