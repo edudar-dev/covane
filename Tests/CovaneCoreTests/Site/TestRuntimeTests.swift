@@ -20,8 +20,8 @@ import Testing
             timing: try timing(
                 #"{"elapsedSeconds":5,"groups":[{"label":"unit","elapsedSeconds":2}]}"#)
         ).html
-        #expect(html.contains(#"Elapsed test time <strong class="test-figure">2.00 s</strong>"#))
-        #expect(html.contains(#"Elapsed test time <strong class="test-figure">5.00 s</strong>"#))
+        #expect(html.contains(#"<p class="test-figure">2.00<span> s</span></p>"#))
+        #expect(html.contains(#"<p class="test-figure">5.00<span> s</span></p>"#))
         #expect(!html.contains("4h 26m"))
     }
 
@@ -47,8 +47,8 @@ import Testing
             timing: try timing(
                 #"{"elapsedSeconds":6,"groups":[{"label":"unit","elapsedSeconds":2}]}"#)
         ).html
-        #expect(html.contains(#"<span class="change up">-1.0s</span>"#))
-        #expect(html.contains(#"<span class="change down">+2.0s</span>"#))
+        #expect(html.contains(#"<strong class="change up">1.0 s faster</strong>"#))
+        #expect(html.contains(#"<strong class="change down">2.0 s slower</strong>"#))
     }
 
     @Test func measuredRunSkipsLegacyDurationComparison() throws {
@@ -62,9 +62,9 @@ import Testing
             timing: try timing(
                 #"{"elapsedSeconds":6,"groups":[{"label":"unit","elapsedSeconds":2}]}"#)
         ).html
-        #expect(html.contains(#"Elapsed test time <strong class="test-figure">2.00 s</strong>"#))
-        #expect(!html.contains("-1.0s"))
-        #expect(!html.contains("+3.0s"))
+        #expect(html.contains(#"<p class="test-figure">2.00<span> s</span></p>"#))
+        #expect(!html.contains("1.0 s faster"))
+        #expect(!html.contains("3.0 s slower"))
     }
 
     @Test func unavailableReportRetainsMeasuredTimeForAvailableGroups() throws {
@@ -81,6 +81,6 @@ import Testing
         #expect(totals.testGroups?.first?.seconds == nil)
         #expect(totals.testGroups?.count == 1)
         let html = try #require(site.files.first { $0.path == TestsPage.sitePath }?.contents)
-        #expect(html.contains(#"Elapsed test time <strong class="test-figure">2.00 s</strong>"#))
+        #expect(html.contains(#"<p class="test-figure">2.00<span> s</span></p>"#))
     }
 }

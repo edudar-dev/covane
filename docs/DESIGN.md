@@ -553,13 +553,16 @@ look below.
   and optional run-level `elapsedTestSeconds`. These are runner-measured intervals.
   The legacy group `seconds` sum remains readable, is omitted in new reports and is
   never compared with an elapsed measurement. Optional fields preserve D5's version 1.
-- Tests leads with the All groups summary, followed by each group. Each summary shows
-  passed/total and **Elapsed test time**
+- Tests leads with the combined summary, pairing **Tests passed** (passed/total) and
+  **Elapsed test time** in two columns where space allows. Selecting a group replaces
+  the headline metrics with that group's summary. Without scripts all summaries remain
+  visible. Each shows elapsed test time
   only when a measurement exists for their scope. Individual case timings can overlap
-  and include runner wait, so they never supply aggregate runtime. Baselines add count
+  and include runner wait, so they never supply aggregate runtime. Baselines add nonzero count
   deltas or `new` and compare elapsed time only when both scopes have measurements.
   Group measurements never imply a whole-run measurement. Failures appear before grouped
-  suites. Failed and skipped counts and baseline changes follow the main figures.
+  suites. Failure, skip and baseline count changes follow the passed figure; the elapsed
+  comparison identifies faster or slower times below the duration.
   Empty runs, all passing and unmatched filters have distinct messages. The All groups
   summary and job summary show combined counts. Any failed group
   fails the run.

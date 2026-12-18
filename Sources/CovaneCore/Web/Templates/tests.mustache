@@ -1,30 +1,40 @@
 {{#isEmpty}}
   <p>No test results are available for this run.</p>
 {{/isEmpty}}
-<div class="cards test-cards">
+<div class="test-cards">
   {{#cards}}
-    <section class="card">
-      <h2>{{label}}</h2>
-      <div class="test-figures">
-        <p class="test-result"><span class="test-figure {{style}}">{{passed}} / {{total}}</span><span class="test-caption">Tests passed</span></p>
-        {{#duration}}<p class="duration">Elapsed test time <strong class="test-figure">{{.}}</strong></p>{{/duration}}
-      </div>
-      <p class="detail">{{failed}} failed · {{skipped}} skipped</p>
-      {{#meta}}
-        <p class="detail test-baseline">Since baseline: {{#isNew}}<span class="change new">new</span>{{/isNew}}{{#countChange}}<span class="change {{style}}">{{text}}</span> tests{{/countChange}}{{#durationChange}} <span class="change {{style}}">{{text}}</span> elapsed{{/durationChange}}</p>
-      {{/meta}}
+    <section class="test-summary" data-summary-group="{{groupIndex}}" aria-label="{{label}}">
+      <h2 class="summary-scope">{{label}}</h2>
+      <article class="test-metric">
+        <h2>Tests passed</h2>
+        <p class="test-figure">{{passed}}<span> / {{total}}</span></p>
+        <p class="test-detail">{{failed}} failed · {{skipped}} skipped{{#allPassed}}<span class="all-passed">. All tests passed.</span>{{/allPassed}}</p>
+        {{#isNew}}<p class="test-detail"><span class="change new">new</span> since baseline</p>{{/isNew}}
+        {{#countChange}}<p class="test-detail"><span class="change {{style}}">{{text}}</span> tests since baseline</p>{{/countChange}}
+      </article>
+      {{#duration}}
+        <article class="duration">
+          <h2>Elapsed test time</h2>
+          <p class="test-figure">{{figure}}{{#unit}}<span> {{.}}</span>{{/unit}}</p>
+          {{#durationChange}}<p class="test-detail"><strong class="change {{style}}">{{text}}</strong> {{comparison}}</p>{{/durationChange}}
+        </article>
+      {{/duration}}
     </section>
   {{/cards}}
 </div>
-{{#allPassed}}<p class="test-state">All tests passed.</p>{{/allPassed}}
 {{^isEmpty}}
-<div class="test-filters" hidden>
-  <button type="button" data-group-filter="all" aria-pressed="true">All</button>
-  {{#filterGroups}}
-    <button type="button" data-group-filter="{{index}}" aria-pressed="false">{{label}}</button>
-  {{/filterGroups}}
-  <label class="failed-only"><input type="checkbox" id="failed-only"> Failed only</label>
-  <input id="test-search" type="search" placeholder="Filter tests" aria-label="Filter tests">
+<div class="test-suites-head">
+  <h2>Test suites</h2>
+  <div class="test-filters" hidden>
+    <div class="test-groups">
+      <button type="button" data-group-filter="all" aria-pressed="true">All</button>
+      {{#filterGroups}}
+        <button type="button" data-group-filter="{{index}}" aria-pressed="false">{{label}}</button>
+      {{/filterGroups}}
+    </div>
+    <label class="test-search"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><circle cx="6.7" cy="6.7" r="4.8"/><path d="m10 10 4 4"/></svg><input id="test-search" type="search" placeholder="Filter tests" aria-label="Filter tests"></label>
+    <label class="failed-only"><input type="checkbox" id="failed-only"> Failed only</label>
+  </div>
 </div>
 <p id="no-test-matches" class="test-state" role="status" hidden>No tests match the filters.</p>
 {{/isEmpty}}

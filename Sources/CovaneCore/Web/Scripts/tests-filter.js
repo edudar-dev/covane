@@ -6,7 +6,14 @@
   const search = document.querySelector('#test-search');
   const failed = document.querySelector('#failed-only');
   const buttons = [...controls.querySelectorAll('[data-group-filter]')];
+  const summaries = [...document.querySelectorAll('[data-summary-group]')];
   let selected = 'all';
+  const showSummary = () => summaries.forEach(summary => {
+    summary.hidden = summary.dataset.summaryGroup !== selected;
+    const label = summary.querySelector('.summary-scope');
+    if (label) label.hidden = true;
+  });
+  showSummary();
   const filterNode = (node, prefix, query, failuresOnly) => {
     const label = node.querySelector(':scope > summary').textContent;
     const nextPrefix = prefix ? `${prefix} ${label}` : label;
@@ -42,6 +49,7 @@
   buttons.forEach(button => button.addEventListener('click', () => {
     selected = button.dataset.groupFilter;
     buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+    showSummary();
     apply();
   }));
   failed.addEventListener('change', apply);
