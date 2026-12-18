@@ -38,7 +38,13 @@
   /* oklab, not oklch: mixing red into a blue code background through the hue circle
      lands near violet. */
   --miss-soft: color-mix(in oklab, var(--miss) 12%, var(--code-bg));
-  --unrun-soft: color-mix(in oklab, var(--miss) 24%, var(--code-bg));
+  /* Source highlights are translucent so a hovered, targeted or selected line shows
+     them through its own background. */
+  --miss-tint: color-mix(in oklab, var(--miss) 12%, transparent);
+  --unrun-tint: color-mix(in oklab, var(--miss) 24%, transparent);
+  --code-hover: color-mix(in oklch, var(--accent) 10%, var(--code-bg));
+  --code-target: color-mix(in oklch, var(--accent) 20%, var(--code-bg));
+  --source-selection: color-mix(in oklab, var(--accent) 30%, transparent);
   --shadow: oklch(0% 0 0 / 0.2);
   --serif: ui-serif, Georgia, "Times New Roman", serif;
   --sans: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;

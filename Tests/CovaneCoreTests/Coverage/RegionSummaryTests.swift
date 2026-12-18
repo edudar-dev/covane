@@ -79,9 +79,9 @@ extension Coverage {
         }
 
         @Test func aSourcePageHeaderShowsItsRegionCoverageAndMissedRegions() {
-            #expect(
-                sourcePage(regions: covered).contains(
-                    #"· <span class="percent medium">75.0%</span> 3 of 4 regions · 1 missed</p>"#))
+            let html = sourcePage(regions: covered)
+            #expect(html.contains(#"<p class="value percent medium">75.0%</p>"#))
+            #expect(html.contains("3 of 4 regions · 1 missed"))
         }
 
         @Test func aSourcePageWithoutRegionDataLeavesThemOut() {

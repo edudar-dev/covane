@@ -72,7 +72,7 @@ public struct SourcePage: Sendable {
             // Pages with gaps leave room below the file to scroll the last one to the top.
             "bodyClass": .string(marks.isEmpty ? "source-page" : "source-page has-gaps"),
             "header": header.templateValue,
-            "headerExtra": .string(headerExtraMarkup),
+            "headerExtra": .string(headerExtraMarkup(rootPath: root)),
             "toolbar": .string(gapNavigationMarkup(gapCount: marks.count)),
             "scripts": .array([.string(EmbeddedWebAssets.Scripts.sourceNavigation)]),
             "rows": .array(rowValues),
@@ -85,12 +85,15 @@ public struct SourcePage: Sendable {
         return TemplateRenderer.embedded.renderEmbedded("source", with: context)
     }
 
-    private var headerExtraMarkup: String {
+    private func headerExtraMarkup(rootPath: String) -> String {
         let summary = LineSummary(lines: coverage)
         let missed = coverage.count { $0.state == .missed }
         let partly = coverage.count { $0.state == .partlyCovered }
+        let (directory, fileName) = Self.splitPath(relativePath)
         var context: [String: TemplateValue] = [
-            "relativePath": .string(relativePath),
+            "indexHref": .string(rootPath + IndexPage.sitePath),
+            "directory": .string(directory),
+            "fileName": .string(fileName),
             "summaryTier": .string(summary.tier.rawValue),
             "summaryPercentText": .string(summary.percentText),
             "summaryCovered": .string(groupingDigits(summary.covered)),
@@ -109,6 +112,12 @@ public struct SourcePage: Sendable {
         }
         return TemplateRenderer.embedded.renderEmbedded(
             "partials/source-header", with: .object(context))
+    }
+
+    /// The folders of `path` with their trailing slash, and the file's own name.
+    private static func splitPath(_ path: String) -> (directory: String, fileName: String) {
+        guard let slash = path.lastIndex(of: "/") else { return ("", path) }
+        return (String(path[...slash]), String(path[path.index(after: slash)...]))
     }
 
     /// The previous and next gap controls. They stay hidden until the page's script runs,

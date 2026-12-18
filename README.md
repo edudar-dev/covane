@@ -29,10 +29,12 @@ Covane's own report is published on every push to `main`:
 - **Branches and Conditions** (MC/DC) have partial support: columns and cards show
   covered of total with a percentage when the export has that data. Phones leave the
   columns out.
-- **Source pages.** Line and region totals with missed counts, a gutter stripe per code
-  line (covered, partly covered, missed), hit counts, never-run regions highlighted, a
-  minimap of gaps, and **Previous** / **Next** buttons (or `p` / `n`) that step through
-  them while counting "Gap 3 of 12".
+- **Source pages.** A way back to the files, the path, and line and region totals with
+  missed counts. Line numbers, hit counts and a state stripe (covered, partly covered,
+  missed) sit apart from the code; missed lines and never-run regions stay highlighted
+  when hovered or selected. A minimap of gaps, and **Previous** / **Next** buttons (or
+  `p` / `n`) that step through them while counting "Gap 3 of 12". Long lines scroll
+  inside the page.
 - **Tests page** from labelled JUnit XML: cards (with **Elapsed test time** and baseline
   changes when measured via `covane time` or `--test-timing`) and filters for each group,
   search, failures first with their messages, then each group's suites nested by

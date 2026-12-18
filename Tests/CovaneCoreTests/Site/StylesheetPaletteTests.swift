@@ -57,7 +57,20 @@ extension Site {
 
         @Test func codeTextIsPairedWithItsBackgroundOnSourcePages() {
             #expect(css.contains("--code-fg: var(--fg);"))
-            #expect(css.contains("background: var(--code-bg); color: var(--code-fg);"))
+            #expect(css.contains("background-color: var(--code-bg); color: var(--code-fg);"))
+        }
+
+        @Test func aMissedLineKeepsItsTintWhenHoveredOrSelected() {
+            #expect(css.contains(".source tr.missed td.code { background-image:"))
+            #expect(css.contains(".source tr:hover td.code { background-color:"))
+            #expect(css.contains(".source tr:target td.code { background-color:"))
+            #expect(!css.contains(".source tr:target td {"))
+        }
+
+        @Test func neverRunRegionsAndSelectedTextStayTranslucentOverEveryBackground() {
+            #expect(
+                css.contains("--unrun-tint: color-mix(in oklab, var(--miss) 24%, transparent);"))
+            #expect(css.contains(".source ::selection { background: var(--source-selection); }"))
         }
 
         @Test func tierColoursKeepTheirOwnValuesInBothThemes() throws {

@@ -132,7 +132,7 @@ extension Site {
                 ]
             ).html
 
-            #expect(html.contains(#"<span class="percent medium">75.0%</span>"#))
+            #expect(html.contains(#"<p class="value percent medium">75.0%</p>"#))
             #expect(html.contains("3 of 4 lines"))
             #expect(html.contains("1 missed"))
             #expect(html.contains("1 partly covered"))
@@ -225,12 +225,37 @@ extension Site {
             #expect(html.contains(#"<a href="../../../tests.html">Tests</a>"#))
         }
 
-        @Test func theHeaderShowsThePagePathUnderTheTabs() throws {
-            let html = page("x\n", [], path: "Kit/File & Co.swift").html
+        @Test func theHeaderShowsThePagePathUnderTheTabsWithTheFileNameApart() throws {
+            let html = page("x\n", [], path: "Kit/Deep/File & Co.swift").html
 
             let tabs = try #require(html.range(of: #"class="tabs""#))
-            let path = try #require(html.range(of: #"<p class="path">Kit/File &amp; Co.swift</p>"#))
+            let path = try #require(
+                html.range(
+                    of:
+                        #"<h2 class="path"><span class="dir">Kit/Deep/</span><span class="file">File &amp; Co.swift</span></h2>"#
+                ))
             #expect(tabs.lowerBound < path.lowerBound)
+        }
+
+        @Test func aFileAtTheTopOfTheSourcesFolderHasNoDirectoryPart() {
+            let html = page("x\n", [], path: "File.swift").html
+
+            #expect(html.contains(#"<h2 class="path"><span class="file">File.swift</span></h2>"#))
+        }
+
+        @Test func aReturnLinkGoesBackToTheCoverageIndexAboveThePath() throws {
+            let html = page("x\n", [], path: "Kit/Deep/File.swift").html
+
+            let link = try #require(
+                html.range(of: #"<a class="back" href="../../../index.html">"#))
+            let path = try #require(html.range(of: #"<h2 class="path">"#))
+            #expect(link.lowerBound < path.lowerBound)
+        }
+
+        @Test func theCoverageTabStaysTheCurrentOneAlongsideTheReturnLink() {
+            let html = page("x\n", []).html
+
+            #expect(html.contains(#"<a href="../../index.html" aria-current="page">Coverage</a>"#))
         }
 
         @Test func withoutATestsPageTheHeaderHasNoTestsTab() {
@@ -259,9 +284,8 @@ extension Site {
                 regions: CoverageCount(total: 10, covered: 8))
             let html = page.html
 
-            #expect(
-                html.contains(
-                    #"<span class="percent medium">80.0%</span> 8 of 10 regions · 2 missed"#))
+            #expect(html.contains(#"<p class="value percent medium">80.0%</p>"#))
+            #expect(html.contains("8 of 10 regions · 2 missed"))
         }
 
         @Test func countsCRLFLineEndingsAsSeparateLines() {
