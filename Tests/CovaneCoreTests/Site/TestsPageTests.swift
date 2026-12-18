@@ -38,9 +38,9 @@ extension Site {
         }
 
         @Test func aSingleTestShowsItsOutcomeInTheCards() {
-            #expect(
-                page([testCase("PathTests", "joins()")]).contains("0 failed · 0 skipped")
-            )
+            let html = page([testCase("PathTests", "joins()")])
+            #expect(html.contains("1 / 1"))
+            #expect(html.contains("0 failed · 0 skipped"))
         }
 
         @Test func theHeaderShowsBothTabsWithTestsSelected() {
@@ -129,8 +129,10 @@ extension Site {
             #expect(html.contains("<h2>All groups</h2>"))
             let total = try #require(html.range(of: "<h2>All groups</h2>"))
             let group = try #require(html.range(of: "<h2>unit &amp; fast</h2>"))
-            #expect(total.lowerBound < group.lowerBound)
-            #expect(html.contains("1 failed · 0 skipped"))
+            try #require(total.lowerBound < group.lowerBound)
+            let summary = html[total.upperBound..<group.lowerBound]
+            #expect(summary.contains("1 / 2"))
+            #expect(summary.contains("1 failed · 0 skipped"))
         }
 
         @Test func testFiltersIdentifyGroupsAndFailedCases() throws {
@@ -176,6 +178,7 @@ extension Site {
                 TestResults(junitXML: xml, label: "smoke"),
             ])
             let html = TestsPage(title: "Kit", results: results).html
+            #expect(html.contains("2 / 2"))
             #expect(html.contains("0 failed · 0 skipped"))
             #expect(results.groups.map(\.counts.total) == [1, 1])
         }
@@ -282,6 +285,7 @@ extension Site {
                 repeating: testCase("Suite", "skips()", .skipped(message: "")), count: 1_234)
             let html = page(passed + failed + skipped)
 
+            #expect(html.contains("1,693 / 3,929"))
             #expect(html.contains("1,002 failed · 1,234 skipped"))
         }
 
