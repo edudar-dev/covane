@@ -9,6 +9,11 @@ const EXPORT = `<path d="M9 3h28v3h3v3h3v3h3v3h3v38H9z"/>
 <path fill="var(--mark)" d="M14 8h20v3H17v36h-3z"/>
 <path d="M21 24h5v3h-2v6h-3v3h3v6h2v3h-5v-3h-2v-6h-3v-3h3v-6h2zM32 24h5v3h2v6h3v3h-3v6h-2v3h-5v-3h2v-6h3v-3h-3v-6h-2zM27 33h4v4h-4z"/>`;
 
+// The Covane rail mark, on the flow's pixel grid with stepped tile corners.
+const RAIL = `<path d="M13 7h30v3h3v3h3v30h-3v3h-3v3H13v-3h-3v-3H7V13h3v-3h3z"/>
+<path fill="var(--brand)" d="M14 14h5v15h-5zM14 37h5v5h-5z"/>
+<path fill="var(--mark)" d="M22 14h20v5H22zM26 22h12v5H26zM26 30h8v5h-8zM22 38h16v5H22z"/>`;
+
 // A report window with its coverage bars.
 const CHART = `<path d="M3 8h50v42H3z"/>
 <path fill="var(--brand)" d="M6 11h44v8H6z"/>
@@ -73,7 +78,7 @@ const STYLES = `
 `;
 
 /** The How it works section around the page's own `examples`, and the styles it needs. */
-export function howItWorks(examples, icon) {
+export function howItWorks(examples) {
   return {
     styles: STYLES,
     section: `<section id="how">
@@ -83,7 +88,7 @@ Markdown summary for CI. Compare line and region coverage across commits, then o
 see execution counts alongside the source.</p>
 <div class="flow">
 ${step(EXPORT, "llvm-cov", "Exports JSON")}<i></i>
-<div>${icon}<strong>covane</strong><small>Builds the report</small></div><i></i>
+${step(RAIL, "covane", "Builds the report")}<i></i>
 ${step(CHART, "History", "Compares runs")}
 </div>
 ${examples}

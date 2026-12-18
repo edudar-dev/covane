@@ -642,7 +642,7 @@ look below.
   latest release link, mobile icon navigation, a pixel landscape and an owl watching paired
   line and region traces, followed by a numbered index. How it works sits beside the report
   preview, install beside quick start, and supported targets beside platform notes. The flow
-  uses the pixelated rail icon.
+  uses a pixel-art rail mark on the same canvas as the export and history artwork.
   The masthead resolves the release from GitHub’s latest-release redirect and omits the label
   if the lookup fails or exceeds two seconds. The traces extend to the screen edges;
   each commit has a marker on both measures. The signals and owl share a twelve-second
