@@ -680,7 +680,7 @@ swift test --enable-code-coverage --xunit-output build/results/tests.xml
 ```
 
 ```bash
-.build/release/covane --output build/site --junit unit=build/results --title "Covane" \
+.build/release/covane --output build/site --junit unit=build/results --title "covane" \
   --pages-branch covane-data --summary build/summary.md
 ```
 

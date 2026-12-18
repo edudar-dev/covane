@@ -81,11 +81,12 @@ extension Site {
             #expect(!html.contains("History"))
         }
 
-        @Test func mastheadSetsTheTitleBesideAStaticDecorativeVane() {
+        @Test func mastheadSetsTheTitleBesideTheOfficialStaticLogo() {
             let html = header()
 
-            #expect(html.contains(#"<svg class="vane" aria-hidden="true""#))
+            #expect(html.contains(#"<svg class="covane-logo" aria-hidden="true""#))
             #expect(html.contains(#"<h1 class="site-title">Kit</h1>"#))
+            #expect(html.contains(##"<rect width="64" height="64" rx="10" fill="#193043" />"##))
             #expect(!html.contains("<animate"))
             #expect(!html.contains("<script"))
         }

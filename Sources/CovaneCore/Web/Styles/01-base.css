@@ -13,16 +13,14 @@ button, input { font-family: var(--sans); }
 .page { max-width: var(--page-width); margin: 0 auto; padding: 12px var(--page-padding) 24px; }
 main { padding: 24px 0 8px; }
 
-/* The strong top rule, the project's name beside the vane, and the tabs at the right. */
+/* The strong top rule, the project's name beside its logo, and the tabs at the right. */
 .page-header {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 18px;
   border-top: 4px solid var(--fg); border-bottom: 1px solid var(--fg);
 }
 .identity { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 16px 0 18px; }
-.vane { flex: none; width: clamp(39px, 8vw, 55px); height: auto; }
-.vane .ink { fill: var(--fg); }
-.vane .soft { fill: var(--accent-soft); }
-.vane .link { fill: var(--accent); }
+.covane-logo { flex: none; height: auto; }
+.identity .covane-logo { width: clamp(39px, 8vw, 55px); }
 .site-title {
   margin: 0; min-width: 0; font: 700 clamp(30px, 5vw, 48px)/1 var(--serif);
   letter-spacing: -.05em; overflow-wrap: anywhere;
@@ -44,16 +42,37 @@ main { padding: 24px 0 8px; }
 
 /* The commit line is narrow, wraps, and ends the masthead with a double rule. */
 .byline {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 11px 0;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 11px 0;
   border-bottom: 3px double var(--rule); font-size: 13px;
 }
-.revision { font: 600 12px var(--mono); }
+.revision {
+  display: inline-flex; align-items: center; gap: 7px;
+  color: var(--accent); font: 600 12px var(--mono);
+}
+.revision::before {
+  content: ""; width: 17px; height: 12px;
+  background:
+    radial-gradient(circle at center, var(--bg) 3px, currentColor 3px 4px, transparent 4px),
+    linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
+}
 .subject { min-width: 0; overflow-wrap: anywhere; }
 .stamp { margin-left: auto; color: var(--muted); font: 12px var(--mono); white-space: nowrap; }
 
-.page-footer { margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
-.page-footer p { margin: 0; }
-.page-footer a { color: inherit; text-underline-offset: 3px; }
+.page-footer {
+  margin-top: 26px; padding-top: 16px; border-top: 3px double var(--rule);
+  color: var(--muted); font-size: 13px;
+}
+.page-footer p { margin: 0; display: flex; align-items: center; gap: 8px; }
+.page-footer .covane-logo { width: 20px; }
+@media (prefers-color-scheme: light) {
+  .covane-logo-tight .logo-accent { fill: var(--accent); }
+  .covane-logo-tight .logo-bars { fill: var(--fg); }
+}
+.page-footer a {
+  color: var(--fg); font: 700 18px/1 var(--serif); letter-spacing: -.04em;
+  text-decoration: none;
+}
+.page-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .percent { font-weight: 600; }
 .percent.high { color: var(--hit); }
 .percent.medium { color: var(--partial); }

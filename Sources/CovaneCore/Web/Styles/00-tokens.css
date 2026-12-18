@@ -20,15 +20,15 @@
     --code-bg: oklch(12% 0.012 245);
     --fg: oklch(93% 0.010 245);
     --accent: oklch(76% 0.095 245);
-    --hit: #5cbf72; --partial: #e0a84a; --miss: #ef6b63;
+    --hit: #69d3ae; --partial: #edbb68; --miss: #ff9388;
     color-scheme: dark;
   }
 }
 :root {
   /* Code text is the page's text, named so a scheme can set the pair together. */
   --code-fg: var(--fg);
-  --muted: color-mix(in oklch, var(--fg) 70%, var(--bg));
-  --line: color-mix(in oklch, var(--fg) 18%, var(--bg));
+  --muted: color-mix(in oklch, var(--fg) 62%, color-mix(in oklch, var(--accent) 32%, var(--bg)));
+  --line: color-mix(in oklch, var(--fg) 12%, color-mix(in oklch, var(--accent) 11%, var(--bg)));
   --rule: color-mix(in oklch, var(--fg) 64%, var(--bg));
   --neutral: color-mix(in oklch, var(--fg) 6%, var(--bg));
   --gutter: color-mix(in oklch, var(--fg) 8%, var(--code-bg));
