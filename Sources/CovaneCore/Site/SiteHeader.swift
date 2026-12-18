@@ -1,5 +1,8 @@
+import Foundation
+
 /// The top of every page: the project's name and the tabs that move between the
-/// coverage report, test results and available history (docs/DESIGN.md, D4).
+/// coverage report, test results and available history, then the run's commit line
+/// (docs/DESIGN.md, D4).
 struct SiteHeader {
     enum Tab {
         case coverage
@@ -45,6 +48,12 @@ struct SiteHeader {
         TemplateRenderer.embedded.renderEmbedded("partials/site-header", with: templateValue)
     }
 
+    /// The narrow line below the masthead: short commit, subject and build time. Empty
+    /// when the run has none of them.
+    var bylineHTML: String {
+        TemplateRenderer.embedded.renderEmbedded("partials/run-byline", with: templateValue)
+    }
+
     var templateValue: TemplateValue {
         var tabs: [TemplateValue] = [
             tabValue(
@@ -62,8 +71,8 @@ struct SiteHeader {
             "title": .string(title),
             "tabs": .array(tabs),
         ]
-        if let runText {
-            fields["run"] = .string(runText)
+        if let byline = bylineValue {
+            fields["byline"] = byline
         }
         return .object(fields)
     }
@@ -72,9 +81,39 @@ struct SiteHeader {
         run.commit.map { String($0.prefix(PublishedLayout.shortCommitLength)) }
     }
 
-    private var runText: String? {
-        let parts = [shortCommit, run.subject].compactMap { $0 }.filter { !$0.isEmpty }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    /// The fields of the byline that exist; nil when none do, so the line is left out.
+    private var bylineValue: TemplateValue? {
+        var fields: [String: TemplateValue] = [:]
+        if let commit = shortCommit, !commit.isEmpty {
+            fields["commit"] = .string(commit)
+        }
+        if let subject = run.subject?.trimmingCharacters(in: .whitespacesAndNewlines),
+            !subject.isEmpty
+        {
+            fields["subject"] = .string(subject)
+        }
+        if let date = run.date {
+            let iso = date.formatted(.iso8601)
+            fields["time"] = .object([
+                "iso": .string(iso), "text": .string(Self.timestampText(iso: iso)),
+            ])
+        }
+        return fields.isEmpty ? nil : .object(fields)
+    }
+
+    private static let monthAbbreviations = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ]
+
+    /// `17 Dec 2026 · 04:26 UTC`, from the ISO 8601 text, which is always UTC. Written by
+    /// hand so the text doesn't depend on the builder's locale or time zone, and shows the
+    /// ISO text itself if that ever isn't `yyyy-MM-ddTHH:mm:ssZ`.
+    private static func timestampText(iso: String) -> String {
+        let halves = iso.split(separator: "T")
+        let day = halves.first?.split(separator: "-").compactMap { Int($0) } ?? []
+        guard halves.count == 2, day.count == 3, (1...12).contains(day[1]) else { return iso }
+        let clock = halves[1].prefix(5)
+        return "\(day[2]) \(monthAbbreviations[day[1] - 1]) \(day[0]) · \(clock) UTC"
     }
 
     private var pageTitleParts: [String] {

@@ -1,3 +1,5 @@
+import Foundation
+
 /// Navigation destinations for a run without coverage (DESIGN.md D8).
 public struct UnavailableLinks: Sendable {
     let runURL: String?
@@ -32,14 +34,16 @@ public struct UnavailablePage: Sendable {
     private let reason: String
     private let commit: String?
     private let subject: String?
+    private let date: Date?
 
     /// - Parameters:
     ///   - title: the project's name, shown as given.
     ///   - reason: why there is no coverage; escaped, since CI supplies it.
     ///   - commit: the commit the run was built from, shown shortened.
     ///   - subject: the commit's first message line.
+    ///   - date: when the run was built, shown in UTC below the heading.
     public init(
-        title: String, reason: String, commit: String?, subject: String?,
+        title: String, reason: String, commit: String?, subject: String?, date: Date? = nil,
         links: UnavailableLinks = UnavailableLinks()
     ) {
         self.links = links
@@ -47,12 +51,14 @@ public struct UnavailablePage: Sendable {
         self.reason = reason
         self.commit = commit
         self.subject = subject
+        self.date = date
     }
 
     public var html: String {
         let header = SiteHeader(
             title: title, currentTab: .coverage, hasTestsPage: true, rootPath: "",
-            run: ReportHeader(commit: commit, subject: subject, historyPath: links.historyPath))
+            run: ReportHeader(
+                commit: commit, subject: subject, date: date, historyPath: links.historyPath))
         return TemplateRenderer.embedded.renderEmbedded(
             "unavailable",
             with: [

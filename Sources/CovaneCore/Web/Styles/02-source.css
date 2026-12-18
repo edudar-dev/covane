@@ -1,6 +1,6 @@
 /* Wide lines scroll inside main, never the page; the right padding keeps code
    clear of the minimap. */
-.source-page main { overflow-x: auto; padding-right: 12px; }
+.source-page main { overflow-x: auto; padding-right: 12px; padding-top: 0; }
 .source { border-collapse: collapse; font: 12.5px/1.6 var(--mono); min-width: 100%; }
 .source td { padding: 0; vertical-align: top; }
 .source td.number, .source td.count {
@@ -11,8 +11,8 @@
 .source td.number a { color: inherit; text-decoration: none; }
 .source td.count { padding-right: 8px; border-right: 3px solid transparent; }
 .source td.code { padding-left: 12px; white-space: pre; background: var(--code-bg); color: var(--code-fg); }
-/* --header-height is set by the page script; the header wraps on narrow screens. */
-.source tr { scroll-margin-top: calc(var(--header-height, 3rem) + 24px); }
+/* Rows reached by a link or by n and p land a little below the top of the window. */
+.source tr { scroll-margin-top: var(--source-top-margin); }
 .source tr.covered td.count { border-right-color: var(--hit); }
 .source tr.partly td.count { border-right-color: var(--partial); }
 .source tr.missed td.count { border-right-color: var(--miss); }
@@ -22,7 +22,7 @@
   background: var(--unrun-soft); border-radius: 2px;
 }
 
-/* Above the sticky header, so every mark stays reachable. */
+/* Fixed to the window's edge and above the page, so every mark stays reachable. */
 .minimap {
   position: fixed; top: 0; bottom: 0; right: 0; z-index: 3; width: 10px;
   background: var(--surface); border-left: 1px solid var(--line);

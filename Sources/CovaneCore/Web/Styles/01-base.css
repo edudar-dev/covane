@@ -10,24 +10,53 @@ a { color: var(--accent); }
 h1, h2, h3 { font-family: var(--serif); }
 button, input { font-family: var(--sans); }
 
+.page { max-width: var(--page-width); margin: 0 auto; padding: 12px var(--page-padding) 24px; }
+main { padding: 24px 0 8px; }
+
+/* The strong top rule, the project's name beside the vane, and the tabs at the right. */
 .page-header {
-  position: sticky; top: 0; z-index: 2;
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 12px 16px; padding: 16px 24px;
-  background: var(--surface); border-bottom: 1px solid var(--line);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 18px;
+  border-top: 4px solid var(--fg); border-bottom: 1px solid var(--fg);
 }
-.site-heading { min-width: 0; overflow-wrap: anywhere; }
-.site-title { display: inline; margin: 0; font-size: 18px; font-weight: 600; }
-.run { margin-left: 12px; color: var(--muted); font: 12px var(--mono); }
-.tabs { display: flex; flex-wrap: nowrap; gap: 4px; }
+.identity { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 16px 0 18px; }
+.vane { flex: none; width: clamp(39px, 8vw, 55px); height: auto; }
+.vane .ink { fill: var(--fg); }
+.vane .soft { fill: var(--accent-soft); }
+.vane .link { fill: var(--accent); }
+.site-title {
+  margin: 0; min-width: 0; font: 700 clamp(30px, 5vw, 48px)/1 var(--serif);
+  letter-spacing: -.05em; overflow-wrap: anywhere;
+}
+.subtitle {
+  margin-left: 6px; padding-left: 18px; border-left: 1px solid var(--line);
+  color: var(--accent); font: italic 18px/1.4 var(--serif); white-space: nowrap;
+}
+.tabs { display: flex; gap: clamp(15px, 3vw, 32px); margin-left: auto; }
 .tabs a {
-  padding: 6px 12px; border-radius: 8px;
-  color: var(--muted); text-decoration: none; white-space: nowrap;
+  position: relative; display: flex; align-items: center; min-height: var(--touch-target);
+  color: var(--muted); font-size: 15px; font-weight: 550; text-decoration: none; white-space: nowrap;
 }
-.tabs a[aria-current="page"] { color: var(--fg); background: var(--neutral); font-weight: 600; }
-.page-header > .totals, .page-header > .path { flex-basis: 100%; }
-.page-header .path { margin: 0; padding: 6px 0; font: 13px var(--mono); overflow-wrap: anywhere; }
-.page-header .totals { padding: 6px 0; }
+.tabs a:hover, .tabs a[aria-current="page"] { color: var(--accent); }
+.tabs a[aria-current="page"]::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px;
+  background: currentColor;
+}
+
+/* The commit line is narrow, wraps, and ends the masthead with a double rule. */
+.byline {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 11px 0;
+  border-bottom: 3px double var(--rule); font-size: 13px;
+}
+.revision { font: 600 12px var(--mono); }
+.subject { min-width: 0; overflow-wrap: anywhere; }
+.stamp { margin-left: auto; color: var(--muted); font: 12px var(--mono); white-space: nowrap; }
+
+.file-heading .path { margin: 0; padding: 12px 0 6px; font: 600 15px var(--mono); overflow-wrap: anywhere; }
+.file-heading .totals { padding: 0 0 12px; }
+
+.page-footer { margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.page-footer p { margin: 0; }
+.page-footer a { color: inherit; text-underline-offset: 3px; }
 .totals { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 .percent { font-weight: 600; }
 .percent.high { color: var(--hit); }

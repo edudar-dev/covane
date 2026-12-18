@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import CovaneCore
@@ -48,8 +49,9 @@ extension Site {
             let html = SiteHeader(
                 title: "Kit", currentTab: .coverage, hasTestsPage: false, rootPath: "",
                 run: ReportHeader(commit: "abc123456789", subject: "Fix <sorting> & filtering")
-            ).html
-            #expect(html.contains("abc1234 · Fix &lt;sorting&gt; &amp; filtering"))
+            ).bylineHTML
+            #expect(html.contains("abc1234"))
+            #expect(html.contains("Fix &lt;sorting&gt; &amp; filtering"))
         }
 
         @Test func headerLinksHistoryRelativeToTheReportRoot() {
@@ -74,11 +76,68 @@ extension Site {
             #expect(blankSubject == "Coverage · abc1234 · Kit")
         }
 
-        @Test func standaloneHeaderOmitsHistoryAndEmptyRunDetails() {
+        @Test func standaloneHeaderOmitsHistory() {
             let html = header()
             #expect(!html.contains("History"))
-            #expect(!html.contains(#"class="run""#))
         }
 
+        @Test func mastheadSetsTheTitleBesideAStaticDecorativeVane() {
+            let html = header()
+
+            #expect(html.contains(#"<svg class="vane" aria-hidden="true""#))
+            #expect(html.contains(#"<h1 class="site-title">Kit</h1>"#))
+            #expect(!html.contains("<animate"))
+            #expect(!html.contains("<script"))
+        }
+
+        @Test func mastheadCarriesTheItalicSubtitleOnEveryTab() {
+            for tab in [SiteHeader.Tab.coverage, .tests, .history] {
+                #expect(
+                    header(tab).contains(
+                        #"<span class="subtitle">Test &amp; coverage report</span>"#))
+            }
+        }
+
+        // 2026-12-17T04:26:53Z
+        private let buildDate = Date(timeIntervalSince1970: 1_797_481_613)
+
+        private func byline(
+            commit: String? = "abc123456789", subject: String? = "Fix sorting", date: Date? = nil
+        ) -> String {
+            SiteHeader(
+                title: "Kit", currentTab: .coverage, hasTestsPage: false, rootPath: "",
+                run: ReportHeader(commit: commit, subject: subject, date: date)
+            ).bylineHTML
+        }
+
+        @Test func bylineShowsTheShortCommitTheSubjectAndTheUTCTime() {
+            let html = byline(date: buildDate).withCompactHTMLLayout
+
+            #expect(html.contains(#"<span class="revision">abc1234</span>"#))
+            #expect(html.contains(#"<span class="subject">Fix sorting</span>"#))
+            #expect(
+                html.contains(
+                    #"<time class="stamp" datetime="2026-12-17T04:26:53Z">17 Dec 2026 · 04:26 UTC</time>"#
+                ))
+        }
+
+        @Test func bylineEscapesTheSubject() {
+            #expect(byline(subject: "Fix <b>&").contains("Fix &lt;b&gt;&amp;"))
+        }
+
+        @Test func bylineOmitsWhatIsNotAvailable() {
+            let withoutTime = byline()
+            let onlyTime = byline(commit: nil, subject: nil, date: buildDate)
+
+            #expect(!withoutTime.contains("<time"))
+            #expect(withoutTime.contains("revision") && withoutTime.contains("subject"))
+            #expect(!onlyTime.contains("revision") && !onlyTime.contains("subject"))
+            #expect(onlyTime.contains("<time"))
+        }
+
+        @Test func bylineIsLeftOutWithoutAnyRunDetails() {
+            #expect(byline(commit: nil, subject: nil).isEmpty)
+            #expect(byline(commit: "", subject: "  ").isEmpty)
+        }
     }
 }

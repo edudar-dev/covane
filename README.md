@@ -38,8 +38,9 @@ Covane's own report is published on every push to `main`:
   sub-module or suite segment and folding out their cases.
 - **History page** with a coverage chart and per-run changes, including runs without
   data and links to each run's test results.
-- Every page heads with the project and commit and links the others. Standalone reports
-  have no History tab, and the Tests tab appears when there is a results page.
+- Every page has a masthead with the project, a commit line (short commit, subject and
+  build time) and tabs linking the others. Standalone reports have no History tab, and the
+  Tests tab appears when there is a results page.
 - Light and dark themes, usable at phone width, readable with scripts off.
 - Relative paths only, so the site can go to GitHub Pages or a CI artifact as is. No
   checkout path appears in it.

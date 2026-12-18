@@ -20,6 +20,7 @@ public struct IndexPage: Sendable {
     ///   - tests: results add the Tests tab; counts alone do not create a page.
     ///   - commit: the commit the report was built from, shortened in the header.
     ///   - subject: the commit's first message line.
+    ///   - date: when the report was built, shown in UTC below the heading.
     ///   - historyPath: the History destination relative to the report root, if available.
     ///   - trend: the line series shown in the coverage card.
     ///   - baseline: an earlier run to compare with; with it, the table gets a change
@@ -28,7 +29,8 @@ public struct IndexPage: Sendable {
     public init(
         title: String, files: [FileTotals], tests: TestRun?, commit: String?,
         baseline: RunTotals? = nil, baselineNotice: String? = nil, subject: String? = nil,
-        historyPath: String? = nil, trend: CoverageTrend = CoverageTrend(runs: [])
+        date: Date? = nil, historyPath: String? = nil,
+        trend: CoverageTrend = CoverageTrend(runs: [])
     ) {
         self.trend = trend
         self.comparison = baseline.map(BaselineComparison.init)
@@ -40,7 +42,8 @@ public struct IndexPage: Sendable {
         self.hasBranches = files.contains { $0.branches != nil }
         self.hasConditions = files.contains { $0.conditions != nil }
         self.tests = tests
-        self.run = ReportHeader(commit: commit, subject: subject, historyPath: historyPath)
+        self.run = ReportHeader(
+            commit: commit, subject: subject, date: date, historyPath: historyPath)
     }
 
     public var html: String {

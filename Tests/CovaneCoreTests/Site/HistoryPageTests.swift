@@ -222,11 +222,10 @@ extension Site {
             #expect(html.components(separatedBy: #"type="checkbox""#).count - 1 == 1)
         }
 
-        @Test func theTooltipGoesBelowADotWithNoRoomUnderTheHeader() throws {
+        @Test func theTooltipGoesBelowADotWithNoRoomAboveItInTheWindow() throws {
             let html = try page(threeRuns)
 
-            #expect(html.contains(#"querySelector(".page-header").getBoundingClientRect().bottom"#))
-            #expect(html.contains("above < headerBottom ? at.y + gap : above"))
+            #expect(html.contains("above < 0 ? at.y + gap : above"))
         }
 
         @Test func aScriptShowsTheDotsTitlesAfterAShortDelay() throws {
