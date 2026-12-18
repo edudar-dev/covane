@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CovaneCore/Site/SiteHeader.swift · Coverage · 1fc8a1f · Website: compact owl banner and synchronized cove… · Covane</title>
+    <link rel="stylesheet" href="../../../report.css">
+  </head>
+  <body class="source-page has-gaps">
+    <div class="page">
+      <header class="page-header">
+        
+          <div class="identity">
+  <svg class="vane" aria-hidden="true" width="52" height="46" viewBox="0 0 52 46" shape-rendering="crispEdges">
+    <path class="soft" d="M2 7h8V5h2V3H8V1h5v2h2v4h-2v2H2zM0 11h8v2H0zM40 31h8v2h2v4h-2v2h-5v-2h4v-3h-7z"/>
+    <path class="ink" d="M23 3h6v2h2v5h-2v2h-1v5h10v-2h3v-3h10v3h-2v3h-2v4h2v3h2v3H41v-3h-3v-2H28v7h7v-2h3v6h-3v-2h-7v6h5v2h4v3H15v-3h4v-2h5v-6h-7v2h-3v-6h3v2h7v-7H14v4h-3v-2H8v-2H5v-2H2v-2h3v-2h3v-2h3v-2h3v4h10v-5h-1v-2h-2V5h2z"/>
+    <path class="soft" d="M24 6h4v3h-4zM8 19h3v-2h1v2h29v-2h2v-3h4v2h-2v8h2v2h-4v-3h-2v-2H8zM25 23h1v7h-1zM25 32h1v6h-1zM21 40h10v1H21z"/>
+    <path class="link" d="M7 31h2v3h3v2H9v3H7v-3H4v-2h3zM40 1h2v3h3v2h-3v3h-2V6h-3V4h3z"/>
+  </svg>
+  <h1 class="site-title">Covane</h1>
+  <span class="subtitle">Test &amp; coverage report</span>
+</div>
+<nav class="tabs" aria-label="Report">
+  <a href="../../../index.html" aria-current="page">Coverage</a><a href="../../../tests.html">Tests</a><a href="../../../../index.html">History</a>
+</nav>
+        
+      </header>
+      
+        
+  <div class="byline">
+    <span class="revision">1fc8a1f</span>
+    <span class="subject">Website: compact owl banner and synchronized coverage timelines (#107)</span>
+    <time class="stamp" datetime="2026-12-18T07:02:13Z">18 Dec 2026 · 07:02 UTC</time>
+  </div>
+
+      
+      
+        <div class="file-heading">
+          <a class="back" href="../../../index.html">&larr; All files</a>
+<h2 class="path"><span class="dir">CovaneCore/Site/</span><span class="file">SiteHeader.swift</span></h2>
+<section class="file-totals" aria-label="File coverage">
+  <div class="total">
+    <h3>Lines</h3>
+    <p class="value percent high">100.0%</p>
+    <p class="detail">101 of 101 lines · 0 missed · 3 partly covered</p>
+  </div>
+  
+    <div class="total">
+      <h3>Regions</h3>
+      <p class="value percent high">94.1%</p>
+      <p class="detail">48 of 51 regions · 3 missed</p>
+    </div>
+  
+</section>
+        </div>
+      
+      
+        <div class="gap-bar" role="group" aria-label="Gaps in this file">
+  <p class="gap-count">2 gaps</p>
+  
+    <button type="button" class="gap-button" data-gap="previous" aria-keyshortcuts="p" hidden>Previous <kbd>P</kbd></button>
+    <button type="button" class="gap-button" data-gap="next" aria-keyshortcuts="n" hidden>Next <kbd>N</kbd></button>
+  
+</div>
+      
+      <main>
+        <table class="source">
+  <tbody>
+    
+      <tr id="L1" class="plain">
+        <td class="number"><a href="#L1">1</a></td>
+        <td class="count"></td>
+        <td class="code"><code>import Foundation</code></td>
+      </tr>
+    
+      <tr id="L2" class="plain">
+        <td class="number"><a href="#L2">2</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L3" class="plain">
+        <td class="number"><a href="#L3">3</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// The top of every page: the project's name and the tabs that move between the</code></td>
+      </tr>
+    
+      <tr id="L4" class="plain">
+        <td class="number"><a href="#L4">4</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// coverage report, test results and available history, then the run's commit line</code></td>
+      </tr>
+    
+      <tr id="L5" class="plain">
+        <td class="number"><a href="#L5">5</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// (docs/DESIGN.md, D4).</code></td>
+      </tr>
+    
+      <tr id="L6" class="plain">
+        <td class="number"><a href="#L6">6</a></td>
+        <td class="count"></td>
+        <td class="code"><code>struct SiteHeader {</code></td>
+      </tr>
+    
+      <tr id="L7" class="plain">
+        <td class="number"><a href="#L7">7</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    enum Tab {</code></td>
+      </tr>
+    
+      <tr id="L8" class="plain">
+        <td class="number"><a href="#L8">8</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        case coverage</code></td>
+      </tr>
+    
+      <tr id="L9" class="plain">
+        <td class="number"><a href="#L9">9</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        case tests</code></td>
+      </tr>
+    
+      <tr id="L10" class="plain">
+        <td class="number"><a href="#L10">10</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        case history</code></td>
+      </tr>
+    
+      <tr id="L11" class="plain">
+        <td class="number"><a href="#L11">11</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L12" class="covered">
+        <td class="number"><a href="#L12">12</a></td>
+        <td class="count">1044</td>
+        <td class="code"><code>        var label: String {</code></td>
+      </tr>
+    
+      <tr id="L13" class="covered">
+        <td class="number"><a href="#L13">13</a></td>
+        <td class="count">1044</td>
+        <td class="code"><code>            switch self {</code></td>
+      </tr>
+    
+      <tr id="L14" class="covered">
+        <td class="number"><a href="#L14">14</a></td>
+        <td class="count">1044</td>
+        <td class="code"><code>            case .coverage: &quot;Coverage&quot;</code></td>
+      </tr>
+    
+      <tr id="L15" class="covered">
+        <td class="number"><a href="#L15">15</a></td>
+        <td class="count">1044</td>
+        <td class="code"><code>            case .tests: &quot;Tests&quot;</code></td>
+      </tr>
+    
+      <tr id="L16" class="covered">
+        <td class="number"><a href="#L16">16</a></td>
+        <td class="count">1044</td>
+        <td class="code"><code>            case .history: &quot;History&quot;</code></td>
+      </tr>
+    
+      <tr id="L17" class="covered">
+        <td class="number"><a href="#L17">17</a></td>
+        <td class="count">1044</td>
+        <td class="code"><code>            }</code></td>
+      </tr>
+    
+      <tr id="L18" class="covered">
+        <td class="number"><a href="#L18">18</a></td>
+        <td class="count">1044</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L19" class="plain">
+        <td class="number"><a href="#L19">19</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L20" class="plain">
+        <td class="number"><a href="#L20">20</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L21" class="plain">
+        <td class="number"><a href="#L21">21</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// The project's name, shown as given.</code></td>
+      </tr>
+    
+      <tr id="L22" class="plain">
+        <td class="number"><a href="#L22">22</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    let title: String</code></td>
+      </tr>
+    
+      <tr id="L23" class="plain">
+        <td class="number"><a href="#L23">23</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    let currentTab: Tab</code></td>
+      </tr>
+    
+      <tr id="L24" class="plain">
+        <td class="number"><a href="#L24">24</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// The Tests tab is left out when the site has no tests page to link.</code></td>
+      </tr>
+    
+      <tr id="L25" class="plain">
+        <td class="number"><a href="#L25">25</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    let hasTestsPage: Bool</code></td>
+      </tr>
+    
+      <tr id="L26" class="plain">
+        <td class="number"><a href="#L26">26</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// The path from the page's folder back to the site's root: empty beside the index,</code></td>
+      </tr>
+    
+      <tr id="L27" class="plain">
+        <td class="number"><a href="#L27">27</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// `../` one folder down.</code></td>
+      </tr>
+    
+      <tr id="L28" class="plain">
+        <td class="number"><a href="#L28">28</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    let rootPath: String</code></td>
+      </tr>
+    
+      <tr id="L29" class="plain">
+        <td class="number"><a href="#L29">29</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L30" class="covered">
+        <td class="number"><a href="#L30">30</a></td>
+        <td class="count">10</td>
+        <td class="code"><code>    var run = ReportHeader()</code></td>
+      </tr>
+    
+      <tr id="L31" class="plain">
+        <td class="number"><a href="#L31">31</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L32" class="plain">
+        <td class="number"><a href="#L32">32</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// Maximum length of the commit subject shown in `&lt;title&gt;`.</code></td>
+      </tr>
+    
+      <tr id="L33" class="plain">
+        <td class="number"><a href="#L33">33</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    static let maxTitleSubjectLength = 50</code></td>
+      </tr>
+    
+      <tr id="L34" class="plain">
+        <td class="number"><a href="#L34">34</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L35" class="plain">
+        <td class="number"><a href="#L35">35</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// The HTML `&lt;title&gt;` for a top-level tab page, including the active tab and any</code></td>
+      </tr>
+    
+      <tr id="L36" class="plain">
+        <td class="number"><a href="#L36">36</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// commit context.</code></td>
+      </tr>
+    
+      <tr id="L37" class="covered">
+        <td class="number"><a href="#L37">37</a></td>
+        <td class="count">277</td>
+        <td class="code"><code>    var pageTitle: String {</code></td>
+      </tr>
+    
+      <tr id="L38" class="covered">
+        <td class="number"><a href="#L38">38</a></td>
+        <td class="count">277</td>
+        <td class="code"><code>        pageTitleParts.joined(separator: &quot; · &quot;)</code></td>
+      </tr>
+    
+      <tr id="L39" class="covered">
+        <td class="number"><a href="#L39">39</a></td>
+        <td class="count">277</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L40" class="plain">
+        <td class="number"><a href="#L40">40</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L41" class="plain">
+        <td class="number"><a href="#L41">41</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// The HTML `&lt;title&gt;` for a subpage under the active tab (such as a source file).</code></td>
+      </tr>
+    
+      <tr id="L42" class="covered">
+        <td class="number"><a href="#L42">42</a></td>
+        <td class="count">124</td>
+        <td class="code"><code>    func pageTitle(for item: String) -&gt; String {</code></td>
+      </tr>
+    
+      <tr id="L43" class="covered">
+        <td class="number"><a href="#L43">43</a></td>
+        <td class="count">124</td>
+        <td class="code"><code>        ([item] + pageTitleParts).joined(separator: &quot; · &quot;)</code></td>
+      </tr>
+    
+      <tr id="L44" class="covered">
+        <td class="number"><a href="#L44">44</a></td>
+        <td class="count">124</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L45" class="plain">
+        <td class="number"><a href="#L45">45</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L46" class="plain">
+        <td class="number"><a href="#L46">46</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// The heading and the tabs, for the page to put at the top of its `&lt;header&gt;`.</code></td>
+      </tr>
+    
+      <tr id="L47" class="covered">
+        <td class="number"><a href="#L47">47</a></td>
+        <td class="count">11</td>
+        <td class="code"><code>    var html: String {</code></td>
+      </tr>
+    
+      <tr id="L48" class="covered">
+        <td class="number"><a href="#L48">48</a></td>
+        <td class="count">11</td>
+        <td class="code"><code>        TemplateRenderer.embedded.renderEmbedded(&quot;partials/site-header&quot;, with: templateValue)</code></td>
+      </tr>
+    
+      <tr id="L49" class="covered">
+        <td class="number"><a href="#L49">49</a></td>
+        <td class="count">11</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L50" class="plain">
+        <td class="number"><a href="#L50">50</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L51" class="plain">
+        <td class="number"><a href="#L51">51</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// The narrow line below the masthead: short commit, subject and build time. Empty</code></td>
+      </tr>
+    
+      <tr id="L52" class="plain">
+        <td class="number"><a href="#L52">52</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// when the run has none of them.</code></td>
+      </tr>
+    
+      <tr id="L53" class="covered">
+        <td class="number"><a href="#L53">53</a></td>
+        <td class="count">7</td>
+        <td class="code"><code>    var bylineHTML: String {</code></td>
+      </tr>
+    
+      <tr id="L54" class="covered">
+        <td class="number"><a href="#L54">54</a></td>
+        <td class="count">7</td>
+        <td class="code"><code>        TemplateRenderer.embedded.renderEmbedded(&quot;partials/run-byline&quot;, with: templateValue)</code></td>
+      </tr>
+    
+      <tr id="L55" class="covered">
+        <td class="number"><a href="#L55">55</a></td>
+        <td class="count">7</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L56" class="plain">
+        <td class="number"><a href="#L56">56</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L57" class="covered">
+        <td class="number"><a href="#L57">57</a></td>
+        <td class="count">416</td>
+        <td class="code"><code>    var templateValue: TemplateValue {</code></td>
+      </tr>
+    
+      <tr id="L58" class="covered">
+        <td class="number"><a href="#L58">58</a></td>
+        <td class="count">416</td>
+        <td class="code"><code>        var tabs: [TemplateValue] = [</code></td>
+      </tr>
+    
+      <tr id="L59" class="covered">
+        <td class="number"><a href="#L59">59</a></td>
+        <td class="count">416</td>
+        <td class="code"><code>            tabValue(</code></td>
+      </tr>
+    
+      <tr id="L60" class="covered">
+        <td class="number"><a href="#L60">60</a></td>
+        <td class="count">416</td>
+        <td class="code"><code>                .coverage, label: Tab.coverage.label, href: rootPath + IndexPage.sitePath)</code></td>
+      </tr>
+    
+      <tr id="L61" class="covered">
+        <td class="number"><a href="#L61">61</a></td>
+        <td class="count">416</td>
+        <td class="code"><code>        ]</code></td>
+      </tr>
+    
+      <tr id="L62" class="covered">
+        <td class="number"><a href="#L62">62</a></td>
+        <td class="count">416</td>
+        <td class="code"><code>        if hasTestsPage {</code></td>
+      </tr>
+    
+      <tr id="L63" class="covered">
+        <td class="number"><a href="#L63">63</a></td>
+        <td class="count">129</td>
+        <td class="code"><code>            tabs.append(</code></td>
+      </tr>
+    
+      <tr id="L64" class="covered">
+        <td class="number"><a href="#L64">64</a></td>
+        <td class="count">129</td>
+        <td class="code"><code>                tabValue(.tests, label: Tab.tests.label, href: rootPath + TestsPage.sitePath))</code></td>
+      </tr>
+    
+      <tr id="L65" class="covered">
+        <td class="number"><a href="#L65">65</a></td>
+        <td class="count">129</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L66" class="covered">
+        <td class="number"><a href="#L66">66</a></td>
+        <td class="count">416</td>
+        <td class="code"><code>        if let historyPath = run.historyPath {</code></td>
+      </tr>
+    
+      <tr id="L67" class="covered">
+        <td class="number"><a href="#L67">67</a></td>
+        <td class="count">97</td>
+        <td class="code"><code>            let href = currentTab == .history ? &quot;index.html&quot; : rootPath + historyPath</code></td>
+      </tr>
+    
+      <tr id="L68" class="covered">
+        <td class="number"><a href="#L68">68</a></td>
+        <td class="count">97</td>
+        <td class="code"><code>            tabs.append(tabValue(.history, label: Tab.history.label, href: href))</code></td>
+      </tr>
+    
+      <tr id="L69" class="covered">
+        <td class="number"><a href="#L69">69</a></td>
+        <td class="count">97</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L70" class="covered">
+        <td class="number"><a href="#L70">70</a></td>
+        <td class="count">416</td>
+        <td class="code"><code>        var fields: [String: TemplateValue] = [</code></td>
+      </tr>
+    
+      <tr id="L71" class="covered">
+        <td class="number"><a href="#L71">71</a></td>
+        <td class="count">416</td>
+        <td class="code"><code>            &quot;title&quot;: .string(title),</code></td>
+      </tr>
+    
+      <tr id="L72" class="covered">
+        <td class="number"><a href="#L72">72</a></td>
+        <td class="count">416</td>
+        <td class="code"><code>            &quot;tabs&quot;: .array(tabs),</code></td>
+      </tr>
+    
+      <tr id="L73" class="covered">
+        <td class="number"><a href="#L73">73</a></td>
+        <td class="count">416</td>
+        <td class="code"><code>        ]</code></td>
+      </tr>
+    
+      <tr id="L74" class="covered">
+        <td class="number"><a href="#L74">74</a></td>
+        <td class="count">416</td>
+        <td class="code"><code>        if let byline = bylineValue {</code></td>
+      </tr>
+    
+      <tr id="L75" class="covered">
+        <td class="number"><a href="#L75">75</a></td>
+        <td class="count">194</td>
+        <td class="code"><code>            fields[&quot;byline&quot;] = byline</code></td>
+      </tr>
+    
+      <tr id="L76" class="covered">
+        <td class="number"><a href="#L76">76</a></td>
+        <td class="count">194</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L77" class="covered">
+        <td class="number"><a href="#L77">77</a></td>
+        <td class="count">416</td>
+        <td class="code"><code>        return .object(fields)</code></td>
+      </tr>
+    
+      <tr id="L78" class="covered">
+        <td class="number"><a href="#L78">78</a></td>
+        <td class="count">416</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L79" class="plain">
+        <td class="number"><a href="#L79">79</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L80" class="covered">
+        <td class="number"><a href="#L80">80</a></td>
+        <td class="count">818</td>
+        <td class="code"><code>    private var shortCommit: String? {</code></td>
+      </tr>
+    
+      <tr id="L81" class="covered">
+        <td class="number"><a href="#L81">81</a></td>
+        <td class="count">818</td>
+        <td class="code"><code>        run.commit.map { String($0.prefix(PublishedLayout.shortCommitLength)) }</code></td>
+      </tr>
+    
+      <tr id="L82" class="covered">
+        <td class="number"><a href="#L82">82</a></td>
+        <td class="count">818</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L83" class="plain">
+        <td class="number"><a href="#L83">83</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L84" class="plain">
+        <td class="number"><a href="#L84">84</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// The fields of the byline that exist; nil when none do, so the line is left out.</code></td>
+      </tr>
+    
+      <tr id="L85" class="covered">
+        <td class="number"><a href="#L85">85</a></td>
+        <td class="count">417</td>
+        <td class="code"><code>    private var bylineValue: TemplateValue? {</code></td>
+      </tr>
+    
+      <tr id="L86" class="covered">
+        <td class="number"><a href="#L86">86</a></td>
+        <td class="count">417</td>
+        <td class="code"><code>        var fields: [String: TemplateValue] = [:]</code></td>
+      </tr>
+    
+      <tr id="L87" class="covered">
+        <td class="number"><a href="#L87">87</a></td>
+        <td class="count">417</td>
+        <td class="code"><code>        if let commit = shortCommit, !commit.isEmpty {</code></td>
+      </tr>
+    
+      <tr id="L88" class="covered">
+        <td class="number"><a href="#L88">88</a></td>
+        <td class="count">155</td>
+        <td class="code"><code>            fields[&quot;commit&quot;] = .string(commit)</code></td>
+      </tr>
+    
+      <tr id="L89" class="covered">
+        <td class="number"><a href="#L89">89</a></td>
+        <td class="count">155</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L90" class="covered">
+        <td class="number"><a href="#L90">90</a></td>
+        <td class="count">417</td>
+        <td class="code"><code>        if let subject = run.subject?.trimmingCharacters(in: .whitespacesAndNewlines),</code></td>
+      </tr>
+    
+      <tr id="L91" class="covered">
+        <td class="number"><a href="#L91">91</a></td>
+        <td class="count">417</td>
+        <td class="code"><code>            !subject.isEmpty</code></td>
+      </tr>
+    
+      <tr id="L92" class="covered">
+        <td class="number"><a href="#L92">92</a></td>
+        <td class="count">417</td>
+        <td class="code"><code>        {</code></td>
+      </tr>
+    
+      <tr id="L93" class="covered">
+        <td class="number"><a href="#L93">93</a></td>
+        <td class="count">66</td>
+        <td class="code"><code>            fields[&quot;subject&quot;] = .string(subject)</code></td>
+      </tr>
+    
+      <tr id="L94" class="covered">
+        <td class="number"><a href="#L94">94</a></td>
+        <td class="count">66</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L95" class="covered">
+        <td class="number"><a href="#L95">95</a></td>
+        <td class="count">417</td>
+        <td class="code"><code>        if let date = run.date {</code></td>
+      </tr>
+    
+      <tr id="L96" class="covered">
+        <td class="number"><a href="#L96">96</a></td>
+        <td class="count">177</td>
+        <td class="code"><code>            let iso = date.formatted(.iso8601)</code></td>
+      </tr>
+    
+      <tr id="L97" class="covered">
+        <td class="number"><a href="#L97">97</a></td>
+        <td class="count">177</td>
+        <td class="code"><code>            fields[&quot;time&quot;] = .object([</code></td>
+      </tr>
+    
+      <tr id="L98" class="covered">
+        <td class="number"><a href="#L98">98</a></td>
+        <td class="count">177</td>
+        <td class="code"><code>                &quot;iso&quot;: .string(iso), &quot;text&quot;: .string(Self.timestampText(iso: iso)),</code></td>
+      </tr>
+    
+      <tr id="L99" class="covered">
+        <td class="number"><a href="#L99">99</a></td>
+        <td class="count">177</td>
+        <td class="code"><code>            ])</code></td>
+      </tr>
+    
+      <tr id="L100" class="covered">
+        <td class="number"><a href="#L100">100</a></td>
+        <td class="count">177</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L101" class="covered">
+        <td class="number"><a href="#L101">101</a></td>
+        <td class="count">417</td>
+        <td class="code"><code>        return fields.isEmpty ? nil : .object(fields)</code></td>
+      </tr>
+    
+      <tr id="L102" class="covered">
+        <td class="number"><a href="#L102">102</a></td>
+        <td class="count">417</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L103" class="plain">
+        <td class="number"><a href="#L103">103</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L104" class="plain">
+        <td class="number"><a href="#L104">104</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private static let monthAbbreviations = [</code></td>
+      </tr>
+    
+      <tr id="L105" class="plain">
+        <td class="number"><a href="#L105">105</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        &quot;Jan&quot;, &quot;Feb&quot;, &quot;Mar&quot;, &quot;Apr&quot;, &quot;May&quot;, &quot;Jun&quot;, &quot;Jul&quot;, &quot;Aug&quot;, &quot;Sep&quot;, &quot;Oct&quot;, &quot;Nov&quot;, &quot;Dec&quot;,</code></td>
+      </tr>
+    
+      <tr id="L106" class="plain">
+        <td class="number"><a href="#L106">106</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    ]</code></td>
+      </tr>
+    
+      <tr id="L107" class="plain">
+        <td class="number"><a href="#L107">107</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L108" class="plain">
+        <td class="number"><a href="#L108">108</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// `17 Dec 2026 · 04:26 UTC`, from the ISO 8601 text, which is always UTC. Written by</code></td>
+      </tr>
+    
+      <tr id="L109" class="plain">
+        <td class="number"><a href="#L109">109</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// hand so the text doesn't depend on the builder's locale or time zone, and shows the</code></td>
+      </tr>
+    
+      <tr id="L110" class="plain">
+        <td class="number"><a href="#L110">110</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// ISO text itself if that ever isn't `yyyy-MM-ddTHH:mm:ssZ`.</code></td>
+      </tr>
+    
+      <tr id="L111" class="covered">
+        <td class="number"><a href="#L111">111</a></td>
+        <td class="count">177</td>
+        <td class="code"><code>    private static func timestampText(iso: String) -&gt; String {</code></td>
+      </tr>
+    
+      <tr id="L112" class="covered">
+        <td class="number"><a href="#L112">112</a></td>
+        <td class="count">177</td>
+        <td class="code"><code>        let halves = iso.split(separator: &quot;T&quot;)</code></td>
+      </tr>
+    
+      <tr id="L113" class="partly">
+        <td class="number"><a href="#L113">113</a></td>
+        <td class="count">531</td>
+        <td class="code"><code>        let day = halves.first?.split(separator: &quot;-&quot;).compactMap { Int($0) } ?? <span class="unrun">[]</span></code></td>
+      </tr>
+    
+      <tr id="L114" class="partly">
+        <td class="number"><a href="#L114">114</a></td>
+        <td class="count">177</td>
+        <td class="code"><code>        guard halves.count == 2, day.count == 3, (1...12).contains(day[1]) else <span class="unrun">{ return iso }</span></code></td>
+      </tr>
+    
+      <tr id="L115" class="covered">
+        <td class="number"><a href="#L115">115</a></td>
+        <td class="count">177</td>
+        <td class="code"><code>        let clock = halves[1].prefix(5)</code></td>
+      </tr>
+    
+      <tr id="L116" class="covered">
+        <td class="number"><a href="#L116">116</a></td>
+        <td class="count">177</td>
+        <td class="code"><code>        return &quot;\(day[2]) \(monthAbbreviations[day[1] - 1]) \(day[0]) · \(clock) UTC&quot;</code></td>
+      </tr>
+    
+      <tr id="L117" class="covered">
+        <td class="number"><a href="#L117">117</a></td>
+        <td class="count">177</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L118" class="plain">
+        <td class="number"><a href="#L118">118</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L119" class="covered">
+        <td class="number"><a href="#L119">119</a></td>
+        <td class="count">401</td>
+        <td class="code"><code>    private var pageTitleParts: [String] {</code></td>
+      </tr>
+    
+      <tr id="L120" class="covered">
+        <td class="number"><a href="#L120">120</a></td>
+        <td class="count">401</td>
+        <td class="code"><code>        var parts = [currentTab.label]</code></td>
+      </tr>
+    
+      <tr id="L121" class="covered">
+        <td class="number"><a href="#L121">121</a></td>
+        <td class="count">401</td>
+        <td class="code"><code>        if let titleRunText {</code></td>
+      </tr>
+    
+      <tr id="L122" class="covered">
+        <td class="number"><a href="#L122">122</a></td>
+        <td class="count">153</td>
+        <td class="code"><code>            parts.append(titleRunText)</code></td>
+      </tr>
+    
+      <tr id="L123" class="covered">
+        <td class="number"><a href="#L123">123</a></td>
+        <td class="count">153</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L124" class="covered">
+        <td class="number"><a href="#L124">124</a></td>
+        <td class="count">401</td>
+        <td class="code"><code>        parts.append(title)</code></td>
+      </tr>
+    
+      <tr id="L125" class="covered">
+        <td class="number"><a href="#L125">125</a></td>
+        <td class="count">401</td>
+        <td class="code"><code>        return parts</code></td>
+      </tr>
+    
+      <tr id="L126" class="covered">
+        <td class="number"><a href="#L126">126</a></td>
+        <td class="count">401</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L127" class="plain">
+        <td class="number"><a href="#L127">127</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L128" class="covered">
+        <td class="number"><a href="#L128">128</a></td>
+        <td class="count">400</td>
+        <td class="code"><code>    private var titleRunText: String? {</code></td>
+      </tr>
+    
+      <tr id="L129" class="covered">
+        <td class="number"><a href="#L129">129</a></td>
+        <td class="count">400</td>
+        <td class="code"><code>        let truncatedSubject = run.subject.flatMap(Self.truncateTitleSubject)</code></td>
+      </tr>
+    
+      <tr id="L130" class="covered">
+        <td class="number"><a href="#L130">130</a></td>
+        <td class="count">802</td>
+        <td class="code"><code>        let parts = [shortCommit, truncatedSubject].compactMap { $0 }.filter { !$0.isEmpty }</code></td>
+      </tr>
+    
+      <tr id="L131" class="covered">
+        <td class="number"><a href="#L131">131</a></td>
+        <td class="count">400</td>
+        <td class="code"><code>        return parts.isEmpty ? nil : parts.joined(separator: &quot; · &quot;)</code></td>
+      </tr>
+    
+      <tr id="L132" class="covered">
+        <td class="number"><a href="#L132">132</a></td>
+        <td class="count">400</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L133" class="plain">
+        <td class="number"><a href="#L133">133</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L134" class="covered">
+        <td class="number"><a href="#L134">134</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>    private static func truncateTitleSubject(_ subject: String) -&gt; String? {</code></td>
+      </tr>
+    
+      <tr id="L135" class="partly">
+        <td class="number"><a href="#L135">135</a></td>
+        <td class="count">1323</td>
+        <td class="code"><code>        let firstLine = subject.split(whereSeparator: \.isNewline).first.map(String.init) ?? <span class="unrun">&quot;&quot;</span></code></td>
+      </tr>
+    
+      <tr id="L136" class="covered">
+        <td class="number"><a href="#L136">136</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>        let trimmed = firstLine.trimmingCharacters(in: .whitespaces)</code></td>
+      </tr>
+    
+      <tr id="L137" class="covered">
+        <td class="number"><a href="#L137">137</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>        guard !trimmed.isEmpty else { return nil }</code></td>
+      </tr>
+    
+      <tr id="L138" class="covered">
+        <td class="number"><a href="#L138">138</a></td>
+        <td class="count">63</td>
+        <td class="code"><code>        guard trimmed.count &gt; maxTitleSubjectLength else { return trimmed }</code></td>
+      </tr>
+    
+      <tr id="L139" class="covered">
+        <td class="number"><a href="#L139">139</a></td>
+        <td class="count">10</td>
+        <td class="code"><code>        var prefix = String(trimmed.prefix(maxTitleSubjectLength - 1))</code></td>
+      </tr>
+    
+      <tr id="L140" class="covered">
+        <td class="number"><a href="#L140">140</a></td>
+        <td class="count">11</td>
+        <td class="code"><code>        while prefix.last?.isWhitespace == true {</code></td>
+      </tr>
+    
+      <tr id="L141" class="covered">
+        <td class="number"><a href="#L141">141</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>            prefix.removeLast()</code></td>
+      </tr>
+    
+      <tr id="L142" class="covered">
+        <td class="number"><a href="#L142">142</a></td>
+        <td class="count">10</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L143" class="covered">
+        <td class="number"><a href="#L143">143</a></td>
+        <td class="count">10</td>
+        <td class="code"><code>        return &quot;\(prefix)…&quot;</code></td>
+      </tr>
+    
+      <tr id="L144" class="covered">
+        <td class="number"><a href="#L144">144</a></td>
+        <td class="count">64</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L145" class="plain">
+        <td class="number"><a href="#L145">145</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L146" class="covered">
+        <td class="number"><a href="#L146">146</a></td>
+        <td class="count">641</td>
+        <td class="code"><code>    private func tabValue(_ tab: Tab, label: String, href: String) -&gt; TemplateValue {</code></td>
+      </tr>
+    
+      <tr id="L147" class="covered">
+        <td class="number"><a href="#L147">147</a></td>
+        <td class="count">641</td>
+        <td class="code"><code>        .object([</code></td>
+      </tr>
+    
+      <tr id="L148" class="covered">
+        <td class="number"><a href="#L148">148</a></td>
+        <td class="count">641</td>
+        <td class="code"><code>            &quot;href&quot;: .string(href),</code></td>
+      </tr>
+    
+      <tr id="L149" class="covered">
+        <td class="number"><a href="#L149">149</a></td>
+        <td class="count">641</td>
+        <td class="code"><code>            &quot;label&quot;: .string(label),</code></td>
+      </tr>
+    
+      <tr id="L150" class="covered">
+        <td class="number"><a href="#L150">150</a></td>
+        <td class="count">641</td>
+        <td class="code"><code>            &quot;isCurrent&quot;: .bool(tab == currentTab),</code></td>
+      </tr>
+    
+      <tr id="L151" class="covered">
+        <td class="number"><a href="#L151">151</a></td>
+        <td class="count">641</td>
+        <td class="code"><code>        ])</code></td>
+      </tr>
+    
+      <tr id="L152" class="covered">
+        <td class="number"><a href="#L152">152</a></td>
+        <td class="count">641</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L153" class="plain">
+        <td class="number"><a href="#L153">153</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+  </tbody>
+</table>
+      </main>
+      <footer class="page-footer">
+        <p>Generated by <a href="https://github.com/edudar-dev/covane">covane</a></p>
+      </footer>
+    </div>
+    
+      <!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+    <link rel="stylesheet" href="">
+  </head>
+  <body class="">
+    <div class="page">
+      <header class="page-header">
+        
+      </header>
+      
+      
+      
+      <main>
+        <nav class="minimap" aria-label="Missed lines">
+  
+    <a class="mark partly" href="#L113" style="top: 73.20%; height: 1.31%"></a>
+  
+    <a class="mark partly" href="#L135" style="top: 87.58%; height: 0.65%"></a>
+  
+</nav>
+      </main>
+      <footer class="page-footer">
+        <p>Generated by <a href="https://github.com/edudar-dev/covane">covane</a></p>
+      </footer>
+    </div>
+    
+    
+  </body>
+</html>
+    
+    
+      <script>(() => {
+  // Where a row lands below the top of the window: the stylesheet's token, in pixels.
+  const topMargin = parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue("--source-top-margin"));
+  // Rows within this many pixels of the landing spot count as being on it.
+  const tolerance = 2;
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  const isMiss = row => row && (row.classList.contains("missed") || row.classList.contains("partly"));
+  // A gap is a run of missed or partly covered lines; its first row stands for it.
+  const gaps = [...document.querySelectorAll("tr.missed, tr.partly")]
+    .filter(row => !isMiss(row.previousElementSibling));
+  const count = document.querySelector(".gap-count");
+  const buttons = [...document.querySelectorAll("button[data-gap]")];
+  const top = row => row.getBoundingClientRect().top;
+  // "Next" means below the spot where rows land, so pressing n again moves on
+  // instead of finding the same row.
+  const find = direction => direction === "next"
+    ? gaps.find(row => top(row) > topMargin + tolerance)
+    : gaps.findLast(row => top(row) < topMargin - tolerance);
+  const jumpTo = row => {
+    window.scrollBy(0, top(row) - topMargin);
+    history.replaceState(null, "", "#" + row.id);
+    update();
+  };
+  const update = () => {
+    const position = gaps.filter(row => top(row) <= topMargin + tolerance).length;
+    if (count && gaps.length > 0) {
+      count.textContent = position > 0
+        ? `Gap ${position} of ${gaps.length}`
+        : `${gaps.length} ${gaps.length === 1 ? "gap" : "gaps"}`;
+    }
+    for (const button of buttons) button.disabled = !find(button.dataset.gap);
+  };
+  for (const button of buttons) {
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      const row = find(button.dataset.gap);
+      if (row) jumpTo(row);
+    });
+  }
+  document.addEventListener("keydown", event => {
+    const key = event.key.toLowerCase();
+    if (event.metaKey || event.ctrlKey || event.altKey || (key !== "n" && key !== "p")) return;
+    const row = find(key === "n" ? "next" : "previous");
+    if (!row) return;
+    event.preventDefault();
+    jumpTo(row);
+  });
+  let isUpdateQueued = false;
+  window.addEventListener("scroll", () => {
+    if (isUpdateQueued) return;
+    isUpdateQueued = true;
+    requestAnimationFrame(() => { isUpdateQueued = false; update(); });
+  }, { passive: true });
+  update();
+})();</script>
+    
+  </body>
+</html>
