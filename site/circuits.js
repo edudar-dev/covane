@@ -1,17 +1,17 @@
-// One sample per illustrative commit, shared by the two coverage measures.
-const BANNER_HISTORY = [[10,20],[5,16],[12,22],[2,13],[-4,8],[-9,4]];
+// One sample per illustrative commit, traced from covane's banner trend curves.
+const BANNER_HISTORY = [[20,4],[15,-2],[13,-8],[6,-10],[10,-4],[18,4],[22,10],[18,7],[22,-6],[14,0],[12,2]];
 
 // Keep browser code as source literals because Wrangler rewrites JavaScript functions when bundling.
 const animationSource = `/** Return paired commit coordinates in viewport CSS pixels. */
 function commitPoints(width, height, history) {
   const margin = 8;
-  const interval = 50;
+  const interval = 36;
   const span = Math.max(0, width - margin);
   const steps = Math.max(2, Math.round(span / interval));
   return Array.from({ length: steps + 1 }, (_, i) => {
     const x = i * span / steps;
     const [line, region] = history[i % history.length];
-    const y = value => height * .52 + value * height / 56;
+    const y = value => height * .52 + value * height / 42;
     return [x, y(line), y(region)];
   });
 }

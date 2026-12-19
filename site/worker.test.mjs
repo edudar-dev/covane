@@ -349,8 +349,8 @@ test("wide-screen side gutters draw unique minimaps, 45-degree anchored connecto
   assert.match(html, /class="gutters" aria-hidden="true"/);
   assert.match(html, /\.gutter-left\s*\{[^}]*radial-gradient\(/);
   assert.match(html, /\.gutter-right\s*\{[^}]*radial-gradient\(/);
-  assert.match(html, /\.gutter-left\s*\{[^}]*mask-image:\s*linear-gradient\(to left,[^;]*32%[^;]*56%[^;]*76%[^;]*90%/);
-  assert.match(html, /\.gutter-right\s*\{[^}]*mask-image:\s*linear-gradient\(to right,[^;]*32%[^;]*56%[^;]*76%[^;]*90%/);
+  assert.match(html, /\.gutter-left\s*\{[^}]*mask-image:\s*linear-gradient\(to left,[^;]*46%[^;]*68%[^;]*84%[^;]*96%/);
+  assert.match(html, /\.gutter-right\s*\{[^}]*mask-image:\s*linear-gradient\(to right,[^;]*46%[^;]*68%[^;]*84%[^;]*96%/);
   assert.match(html, /\.connector-nodes\s*\{[^}]*filter:\s*drop-shadow\(/);
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, code]) => code);
   assert.equal(scripts.length, 2);
