@@ -299,7 +299,7 @@ test("the served timeline synchronizes banner traces, resizes and respects reduc
       replaceChildren() { this.children = []; }, getAnimations() { return this.frames ? [this] : []; },
       animate(frames) { this.frames = frames; return this; }, cancel() { delete this.frames; } };
   }
-  const chartWidth = 200, chartHeight = 54, initialWidth = 1000, resizedWidth = 1200;
+  const chartWidth = 400, chartHeight = 54, initialWidth = 1000, resizedWidth = 1200;
   const chart = Object.assign(element(), {
     classList: { contains: name => name === "inlet" },
     getBoundingClientRect: () => ({ left: 0, width: chartWidth, height: chartHeight })
@@ -335,6 +335,12 @@ test("the served timeline synchronizes banner traces, resizes and respects reduc
       assert.doesNotMatch(group.innerHTML, /<path /);
       assert.equal([...group.innerHTML.matchAll(/<polyline /g)].length, 2);
       assert.match(group.innerHTML, /stroke-width="1\.45"/);
+      const markers = [...group.innerHTML.matchAll(/<circle cx="[^"]+" cy="([^"]+)" r="([^"]+)"/g)];
+      assert.ok(markers.length >= 11, "the chart samples the full illustrative history");
+      for (const [, center, radius] of markers) {
+        const y = Number(center), edge = Number(radius) + 1.45 / 2;
+        assert.ok(y - edge >= 0 && y + edge <= chartHeight, "every marker fits inside the banner");
+      }
     }
   }
   motion.matches = false;

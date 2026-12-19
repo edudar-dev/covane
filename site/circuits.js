@@ -8,10 +8,13 @@ function commitPoints(width, height, history) {
   const interval = 36;
   const span = Math.max(0, width - margin);
   const steps = Math.max(2, Math.round(span / interval));
+  const samples = history.flat();
+  const highest = Math.max(...samples);
+  const valueSpan = Math.max(42, highest - Math.min(...samples));
+  const y = value => height - margin - (highest - value) * (height - 2 * margin) / valueSpan;
   return Array.from({ length: steps + 1 }, (_, i) => {
     const x = i * span / steps;
     const [line, region] = history[i % history.length];
-    const y = value => height * .52 + value * height / 42;
     return [x, y(line), y(region)];
   });
 }
