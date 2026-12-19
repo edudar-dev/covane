@@ -44,7 +44,7 @@
 }
 .package > summary::-webkit-details-marker, .suite > summary::-webkit-details-marker { display: none; }
 .package > summary::before, .suite > summary::before {
-  content: ""; width: 6px; height: 6px; flex: none; margin: 0 5px 0 2px;
+  content: ""; width: 6px; height: 6px; flex: none; margin: 0 3px 0 2px;
   border: solid var(--accent); border-width: 0 1.6px 1.6px 0;
   transform: rotate(-45deg);
 }
