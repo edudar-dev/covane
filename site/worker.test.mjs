@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, test } from "node:test";
 import { runInNewContext } from "node:vm";
-import { circuits } from "./circuits.js";
 import { edition } from "./edition.js";
 import worker from "./worker.js";
 
@@ -282,11 +281,6 @@ test("a release without the installer answers 502", async () => {
   await assertFetchFailure(await get("/install.sh"));
 });
 
-test("row dividers alternate between the two sides", () => {
-  assert.match(circuits.divider(1), /class="tracks port"/);
-  assert.match(circuits.divider(2), /class="tracks port reverse"/);
-});
-
 test("the banner floats trend lines over the landscape with a left fade and no bank cutout", async () => {
   const html = await page();
   assert.doesNotMatch(html, /class="bank"|\.bank\s*\{/);
@@ -294,9 +288,10 @@ test("the banner floats trend lines over the landscape with a left fade and no b
   assert.match(html, /<\/svg>\s*<svg class="tracks inlet"/);
 });
 
-test("the served timeline synchronizes both traces, resizes and respects reduced motion", async () => {
+test("the served timeline synchronizes banner traces, resizes and respects reduced motion", async () => {
   const html = await page();
-  assert.equal([...html.matchAll(/<svg class="tracks /g)].length, 4);
+  assert.equal([...html.matchAll(/<svg class="tracks /g)].length, 1);
+  assert.doesNotMatch(html, /class="tracks (port|return)/);
   assert.match(html, /class="lookout"/);
   assert.doesNotMatch(html, /class="edge peek"/);
   function element() {
@@ -305,24 +300,17 @@ test("the served timeline synchronizes both traces, resizes and respects reduced
       animate(frames) { this.frames = frames; return this; }, cancel() { delete this.frames; } };
   }
   const chartWidth = 200, chartHeight = 54, initialWidth = 1000, resizedWidth = 1200;
-  const rightChartLeft = initialWidth - chartWidth;
-  const charts = [
-    Object.assign(element(), {
-      classList: { contains: name => name === "inlet" },
-      getBoundingClientRect: () => ({ left: 0, width: chartWidth, height: chartHeight })
-    }),
-    Object.assign(element(), {
-      classList: { contains: () => false },
-      getBoundingClientRect: () => ({ left: rightChartLeft, width: chartWidth, height: chartHeight })
-    })
-  ];
+  const chart = Object.assign(element(), {
+    classList: { contains: name => name === "inlet" },
+    getBoundingClientRect: () => ({ left: 0, width: chartWidth, height: chartHeight })
+  });
   const viewport = { clientWidth: initialWidth }, eyes = element();
   let resize;
   const motion = { matches: true, addEventListener(_, redraw) { this.redraw = redraw; } };
   const script = html.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(script, "landing page contains the timeline script");
   runInNewContext(script[1], {
-    document: { documentElement: viewport, querySelectorAll: () => charts,
+    document: { documentElement: viewport, querySelectorAll: () => [chart],
       querySelector: () => Object.assign(eyes, { getBoundingClientRect: () => ({ left: 400, width: 100 }) }),
       createElementNS: element }, matchMedia: () => motion,
     ResizeObserver: class { observe() {} }, window: { addEventListener(_, redraw) { resize = redraw; } }
@@ -330,17 +318,13 @@ test("the served timeline synchronizes both traces, resizes and respects reduced
   for (const width of [initialWidth, resizedWidth]) {
     viewport.clientWidth = width;
     resize();
-    for (const [index, chart] of charts.entries()) {
-      const [line, region] = chart.children.map(group => group.children[0]);
-      assert.equal(line.startTime, 0);
-      assert.equal(region.startTime, 0);
-      const position = frame => [frame.offset, frame.transform.split(",")[0]];
-      assert.deepEqual(line.frames.map(position), region.frames.map(position));
-      assert.equal(line.frames[0].offset, index * rightChartLeft / width / 2);
-    }
-    const bannerGroups = charts[0].children;
-    assert.equal(bannerGroups.length, 2);
-    for (const group of bannerGroups) {
+    const [line, region] = chart.children.map(group => group.children[0]);
+    assert.equal(line.startTime, 0);
+    assert.equal(region.startTime, 0);
+    const position = frame => [frame.offset, frame.transform.split(",")[0]];
+    assert.deepEqual(line.frames.map(position), region.frames.map(position));
+    assert.equal(line.frames[0].offset, 0);
+    for (const group of chart.children) {
       assert.doesNotMatch(group.innerHTML, /<path /);
       assert.equal([...group.innerHTML.matchAll(/<polyline /g)].length, 2);
       assert.match(group.innerHTML, /stroke-width="1\.45"/);
@@ -349,10 +333,85 @@ test("the served timeline synchronizes both traces, resizes and respects reduced
   motion.matches = false;
   motion.redraw();
   assert.equal(eyes.frames, undefined);
-  for (const chart of charts) {
-    assert.equal(chart.children.length, 2);
-    assert.ok(chart.children.every(group => group.innerHTML.includes("<circle") && !group.children.length));
+  assert.equal(chart.children.length, 2);
+  assert.ok(chart.children.every(group => group.innerHTML.includes("<circle") && !group.children.length));
+});
+
+test("wide-screen side gutters draw unique minimaps, 45-degree anchored connectors and staggered pulses", async () => {
+  const html = await page();
+  assert.match(html, /class="gutters" aria-hidden="true"/);
+  assert.match(html, /\.gutter-left\s*\{[^}]*mask-image:\s*linear-gradient\(/);
+  assert.match(html, /\.gutter-right\s*\{[^}]*mask-image:\s*linear-gradient\(/);
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, code]) => code);
+  assert.equal(scripts.length, 2);
+  function element() {
+    return { style: {}, children: [], attrs: {},
+      setAttribute(name, value) { this.attrs[name] = String(value); },
+      append(...nodes) { this.children.push(...nodes); },
+      replaceChildren() { this.children = []; },
+      animate(frames, options) { this.frames = frames; this.options = options; return this; } };
   }
+  const gutterWidth = 280, frameHeight = 1400;
+  let rowOffsets = [320, 760, 1120];
+  const left = Object.assign(element(), {
+    classList: { contains: name => name === "gutter-left" },
+    getBoundingClientRect: () => ({ top: 0, left: 0, width: gutterWidth, height: frameHeight })
+  });
+  const right = Object.assign(element(), {
+    classList: { contains: name => name === "gutter-right" },
+    getBoundingClientRect: () => ({ top: 0, left: 1480, width: gutterWidth, height: frameHeight })
+  });
+  const frame = { getBoundingClientRect: () => ({ top: 0, height: frameHeight }) };
+  const rows = () => rowOffsets.map((top, i) => ({
+    getBoundingClientRect: () => ({ top, bottom: top + (i === 2 ? 180 : 380), height: i === 2 ? 180 : 380 })
+  }));
+  let observeCallback;
+  const motion = { matches: true, addEventListener(_, redraw) { this.redraw = redraw; } };
+  runInNewContext(scripts[1], {
+    document: {
+      querySelector: selector => selector === ".frame" ? frame : selector === ".gutter-left" ? left
+        : selector === ".gutter-right" ? right : {},
+      querySelectorAll: selector => selector === ".row" ? rows() : [],
+      createElementNS: element
+    },
+    matchMedia: () => motion,
+    ResizeObserver: class { constructor(cb) { observeCallback = cb; } observe() {} },
+    window: { addEventListener() {} }
+  });
+  for (const [side, svg, edgeX] of [["left", left, gutterWidth], ["right", right, 0]]) {
+    const markup = svg.children.map(child => child.innerHTML || "").join("\n");
+    const polylines = [...markup.matchAll(/<polyline[^>]*points="([^"]+)"/g)].map(([, pts]) =>
+      pts.trim().split(/\s+/).map(pair => pair.split(",").map(Number)));
+    assert.ok(polylines.length >= 4, `${side} gutter has multiple routed connectors`);
+    for (const pts of polylines) {
+      assert.ok(pts.length >= 2);
+      for (let i = 1; i < pts.length; i++) {
+        const dx = Math.abs(pts[i][0] - pts[i - 1][0]);
+        const dy = Math.abs(pts[i][1] - pts[i - 1][1]);
+        assert.ok(dx < 0.05 || dy < 0.05 || Math.abs(dx - dy) < 0.05,
+          `${side} segment must be 0/45/90 deg, got dx=${dx}, dy=${dy}`);
+      }
+    }
+    assert.ok(polylines.some(pts => Math.abs(pts[0][0] - edgeX) < 0.05),
+      `${side} connectors anchor at content edge x=${edgeX}`);
+    const rects = [...markup.matchAll(/<rect /g)];
+    assert.ok(rects.length >= 40, `${side} gutter renders multi-line code minimaps`);
+    const pulses = svg.children.filter(child => child.frames);
+    assert.equal(pulses.length, polylines.length, `${side} has one staggered pulse per branch`);
+    for (const pulse of pulses) {
+      assert.equal(pulse.startTime, 0);
+      assert.equal(pulse.frames[0].opacity, 0);
+      assert.equal(pulse.frames.at(-1).opacity, 0);
+    }
+  }
+  const beforeLeft = left.children[0].innerHTML;
+  rowOffsets = [320, 960, 1320];
+  observeCallback();
+  assert.notEqual(left.children[0].innerHTML, beforeLeft, "resize re-anchors gutters to updated row positions");
+  motion.matches = false;
+  motion.redraw();
+  assert.equal(left.children.filter(child => child.frames).length, 0);
+  assert.equal(right.children.filter(child => child.frames).length, 0);
 });
 
 const toolPage = (parts) => edition({

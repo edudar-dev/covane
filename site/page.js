@@ -4,6 +4,7 @@ import { edition } from "./edition.js";
 import { howItWorks } from "./how.js";
 import { banner, bannerStyles } from "./banner.js";
 import { circuits } from "./circuits.js";
+import { gutters } from "./gutters.js";
 import { preview } from "./preview.js";
 
 const REPOSITORY = "https://github.com/edudar-dev/covane";
@@ -194,7 +195,11 @@ export const landingPage = tag => edition({
   description: "Turn llvm-cov export JSON into a static HTML coverage report and a Markdown " +
     "CI summary for SwiftPM, Xcode, clang C and C++, and Rust.",
   banner,
-  artwork: circuits,
+  artwork: {
+    styles: circuits.styles + gutters.styles,
+    gutters: gutters.markup,
+    script: circuits.script + "\n" + gutters.script
+  },
   styles: bannerStyles + HOW.styles + preview.styles + STYLES,
   links: LINKS,
   index: [

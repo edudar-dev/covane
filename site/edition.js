@@ -23,6 +23,7 @@ ${styles}
 </head>
 <body>
 <div class="frame">
+${artwork.gutters ?? ""}
 <main>
 <header>
 ${icon}
