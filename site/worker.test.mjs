@@ -284,7 +284,7 @@ test("a release without the installer answers 502", async () => {
 test("the banner floats trend lines over the landscape with a left fade and no bank cutout", async () => {
   const html = await page();
   assert.doesNotMatch(html, /class="bank"|\.bank\s*\{/);
-  assert.match(html, /\.inlet\s*\{[^}]*mask-image:\s*linear-gradient\(/);
+  assert.match(html, /\.inlet\s*\{[^}]*mask-image:\s*linear-gradient\(to left,[^;]*32%[^;]*56%[^;]*76%[^;]*90%/);
   assert.match(html, /<\/svg>\s*<svg class="tracks inlet"/);
 });
 

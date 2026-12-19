@@ -121,7 +121,7 @@ h1 { font-size: 2.65rem; }
 .inlet {
   position: absolute; bottom: 0; left: 0; width: var(--reach); height: clamp(54px, 6.5vw, 84px);
   --lines: #72dfcb; --regions: #8fb8eb; --page: var(--tile);
-  mask-image: linear-gradient(to right, transparent 0%, black 22%, black 100%);
+  mask-image: linear-gradient(to left, rgb(0 0 0 / 1) 0%, rgb(0 0 0 / 1) 32%, rgb(0 0 0 / 0.22) 56%, rgb(0 0 0 / 0.04) 76%, transparent 90%);
 }
 @media(max-width: 57rem) {
   .headline { font-size: min(4.3vw,32px); }
