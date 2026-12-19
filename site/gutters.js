@@ -1,48 +1,27 @@
-// Wide-screen side gutters: unique faded source-code minimaps, 45°/90° anchored connectors,
-// and staggered signal pulses synchronized to the document timeline.
+// Wide-screen side gutters: unique faded source-code minimaps connected by sweeping
+// 0/45/90-degree circuit networks anchored to <main> edges, with staggered pulses.
 
-// Each minimap block is unique: [indentPx, widthPx, state] where state is 0 (code),
-// 1 (covered), or 2 (missed/partial). Clusters anchor vertically to `.row` bounds.
-const LEFT_CLUSTERS = [
-  { row: 0, yFrac: 0.14, depth: 0.28, lines: [
-    [0, 34, 0], [6, 48, 0], [12, 30, 0], [12, 54, 1], [12, 26, 0], [6, 18, 0],
-    [0, 0, 0], [0, 42, 0], [6, 52, 0], [12, 36, 0], [12, 46, 2], [6, 24, 0], [0, 14, 0]
-  ] },
-  { row: 0, yFrac: 0.66, depth: 0.52, lines: [
-    [0, 28, 0], [6, 44, 0], [6, 56, 1], [12, 38, 0], [12, 22, 0], [6, 40, 0],
-    [0, 12, 0], [0, 0, 0], [0, 36, 0], [6, 48, 0], [6, 30, 0], [0, 16, 0]
-  ] },
-  { row: 1, yFrac: 0.24, depth: 0.34, lines: [
-    [0, 40, 0], [6, 32, 0], [12, 50, 0], [12, 42, 1], [18, 28, 0], [12, 34, 0],
-    [6, 20, 0], [0, 0, 0], [0, 34, 0], [6, 54, 2], [12, 30, 0], [6, 22, 0], [0, 10, 0]
-  ] },
-  { row: 2, yFrac: 0.32, depth: 0.44, lines: [
-    [0, 30, 0], [6, 46, 0], [12, 38, 1], [12, 24, 0], [6, 42, 0], [0, 18, 0],
-    [0, 0, 0], [0, 36, 0], [6, 28, 0], [6, 44, 0], [0, 14, 0]
-  ] }
+// Each minimap block is generated from a unique seed and layout spec so no two blocks
+// repeat. `hits` and `misses` name line indices that glow in coverage tier colors and
+// accept circuit terminations.
+const LEFT_MINIMAPS = [
+  { id: "L0", row: 0, yFrac: 0.24, depth: 0.56, lines: 24, seed: 11, hits: [5, 17], misses: [12] },
+  { id: "L1", row: 0, yFrac: 0.08, depth: 0.17, lines: 28, seed: 23, hits: [6, 19], misses: [14] },
+  { id: "L2", row: 0, yFrac: 0.72, depth: 0.21, lines: 30, seed: 37, hits: [8, 22], misses: [15] },
+  { id: "L3", row: 1, yFrac: 0.42, depth: 0.58, lines: 26, seed: 53, hits: [7, 18], misses: [13] },
+  { id: "L4", row: 2, yFrac: 0.18, depth: 0.28, lines: 28, seed: 71, hits: [5, 20], misses: [12] }
 ];
 
-const RIGHT_CLUSTERS = [
-  { row: 0, yFrac: 0.20, depth: 0.32, lines: [
-    [0, 38, 0], [6, 50, 0], [12, 32, 1], [12, 44, 0], [6, 26, 0], [0, 14, 0],
-    [0, 0, 0], [0, 46, 0], [6, 34, 0], [12, 52, 2], [12, 24, 0], [6, 18, 0]
-  ] },
-  { row: 0, yFrac: 0.72, depth: 0.50, lines: [
-    [0, 26, 0], [6, 42, 0], [6, 36, 0], [12, 48, 1], [12, 30, 0], [6, 20, 0],
-    [0, 0, 0], [0, 32, 0], [6, 44, 0], [12, 28, 0], [0, 12, 0]
-  ] },
-  { row: 1, yFrac: 0.34, depth: 0.26, lines: [
-    [0, 44, 0], [6, 30, 0], [12, 54, 1], [18, 32, 0], [12, 26, 0], [6, 38, 0],
-    [0, 16, 0], [0, 0, 0], [0, 36, 0], [6, 48, 2], [12, 34, 0], [6, 22, 0], [0, 12, 0]
-  ] },
-  { row: 2, yFrac: 0.28, depth: 0.46, lines: [
-    [0, 34, 0], [6, 48, 0], [12, 30, 0], [12, 42, 1], [6, 26, 0], [0, 16, 0],
-    [0, 0, 0], [0, 40, 0], [6, 32, 0], [6, 22, 0], [0, 12, 0]
-  ] }
+const RIGHT_MINIMAPS = [
+  { id: "R0", row: 0, yFrac: 0.10, depth: 0.18, lines: 28, seed: 17, hits: [6, 18], misses: [13] },
+  { id: "R1", row: 0, yFrac: 0.56, depth: 0.52, lines: 26, seed: 31, hits: [7, 19], misses: [14] },
+  { id: "R2", row: 1, yFrac: 0.18, depth: 0.19, lines: 30, seed: 47, hits: [5, 21], misses: [13] },
+  { id: "R3", row: 1, yFrac: 0.68, depth: 0.56, lines: 24, seed: 61, hits: [6, 17], misses: [11] },
+  { id: "R4", row: 2, yFrac: 0.22, depth: 0.34, lines: 28, seed: 79, hits: [7, 20], misses: [14] }
 ];
 
 // Keep browser code as source literals because Wrangler rewrites JavaScript functions when bundling.
-const gutterSource = `function renderGutters(leftClusters, rightClusters) {
+const gutterSource = `function renderGutters(leftSpecs, rightSpecs) {
   const ns = "http://www.w3.org/2000/svg";
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
   const frame = document.querySelector(".frame");
@@ -50,29 +29,45 @@ const gutterSource = `function renderGutters(leftClusters, rightClusters) {
   const rightSvg = document.querySelector(".gutter-right");
   if (!frame || !leftSvg || !rightSvg) return;
 
-  const linePitch = 5;
-  const barHeight = 2.2;
+  const linePitch = 4.6;
+  const barHeight = 1.8;
   const blockPad = 6;
   const minGutterWidth = 96;
   const cycle = { duration: 12000, iterations: Infinity, easing: "linear" };
-  const travelShare = 0.24;
-  const maxPulseOpacity = 0.55;
+  const travelShare = 0.26;
+  const maxPulseOpacity = 0.62;
 
-  function route45(x0, y0, x1, y1) {
+  // Deterministic PRNG for unique, syntax-like multi-token minimap lines per block.
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return () => {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  function route45(x0, y0, x1, y1, preferOuter = false) {
     const dx = x1 - x0, dy = y1 - y0;
     const adx = Math.abs(dx), ady = Math.abs(dy);
     if (adx < 0.05 || ady < 0.05) return [[x0, y0], [x1, y1]];
     const sx = Math.sign(dx), sy = Math.sign(dy);
     if (adx >= ady) {
-      const lead = Math.min(adx - ady, Math.max(10, (adx - ady) * 0.45));
+      const slack = adx - ady;
+      const lead = preferOuter ? slack * 0.72 : slack * 0.32;
       const pts = [[x0, y0]];
-      if (lead > 0.05) pts.push([x0 + sx * lead, y0]);
+      if (lead > 0.5) pts.push([x0 + sx * lead, y0]);
       const diagX = x0 + sx * (lead + ady);
       pts.push([diagX, y1]);
-      if (Math.abs(x1 - diagX) > 0.05) pts.push([x1, y1]);
+      if (Math.abs(x1 - diagX) > 0.5) pts.push([x1, y1]);
       return pts;
     }
-    return [[x0, y0], [x1, y0 + sy * adx], [x1, y1]];
+    const vLead = preferOuter ? (ady - adx) * 0.65 : (ady - adx) * 0.25;
+    const pts = [[x0, y0]];
+    if (vLead > 0.5) pts.push([x0, y0 + sy * vLead]);
+    const diagY = y0 + sy * (vLead + adx);
+    pts.push([x1, diagY]);
+    if (Math.abs(y1 - diagY) > 0.5) pts.push([x1, y1]);
+    return pts;
   }
 
   function pulseFrames(points, phase) {
@@ -95,8 +90,7 @@ const gutterSource = `function renderGutters(leftClusters, rightClusters) {
     let walked = 0;
     for (let i = 1; i < points.length; i++) {
       walked += segs[i - 1];
-      const frac = walked / total;
-      const offset = start + frac * travelShare;
+      const offset = start + (walked / total) * travelShare;
       const opacity = i === points.length - 1 ? 0 : maxPulseOpacity;
       frames.push(at(offset, points[i][0], points[i][1], opacity));
     }
@@ -104,7 +98,53 @@ const gutterSource = `function renderGutters(leftClusters, rightClusters) {
     return frames;
   }
 
-  function drawSide(svg, clusters, isLeft, rowRects, frameTop, frameHeight) {
+  function buildMinimap(spec, blockX, blockY, maxW, isLeft) {
+    const rng = makeRng(spec.seed);
+    const hitSet = new Set(spec.hits);
+    const missSet = new Set(spec.misses);
+    const rects = [];
+    const anchors = [];
+    let indent = 0;
+
+    for (let i = 0; i < spec.lines; i++) {
+      const isHit = hitSet.has(i);
+      const isMiss = missSet.has(i);
+      if (!isHit && !isMiss && i > 2 && i < spec.lines - 2 && rng() < 0.14) {
+        indent = 0;
+        continue;
+      }
+      if (rng() < 0.45) indent = Math.min(3, indent + 1);
+      else if (rng() < 0.45) indent = Math.max(0, indent - 1);
+
+      const y = blockY + i * linePitch;
+      let cursor = blockX + indent * 9;
+      const tokens = isHit || isMiss ? 2 + Math.floor(rng() * 2) : 2 + Math.floor(rng() * 3);
+      const fill = isHit ? "var(--cov-hit)" : isMiss ? "var(--cov-miss)" : "var(--code-bar)";
+      const lineStart = cursor;
+      let lineEnd = cursor;
+
+      for (let t = 0; t < tokens; t++) {
+        const w = Math.round((isHit || isMiss ? 18 : 10) + rng() * (isHit || isMiss ? 34 : 28));
+        if (cursor + w > blockX + maxW) break;
+        const opacity = isHit || isMiss ? 1 : (0.55 + rng() * 0.45).toFixed(2);
+        rects.push(\`<rect x="\${cursor}" y="\${y.toFixed(1)}" width="\${w}" height="\${barHeight}" rx="0.9" fill="\${fill}" opacity="\${opacity}"/>\`);
+        lineEnd = cursor + w;
+        cursor += w + 4 + Math.round(rng() * 5);
+      }
+
+      if ((isHit || isMiss) && lineEnd > lineStart) {
+        anchors.push({
+          innerX: isLeft ? lineEnd + blockPad : lineStart - blockPad,
+          outerX: isLeft ? lineStart - blockPad : lineEnd + blockPad,
+          y: y + barHeight / 2,
+          state: isHit ? 1 : 2
+        });
+      }
+    }
+    return { rects, anchors, top: blockY, bottom: blockY + spec.lines * linePitch };
+  }
+
+  function drawSide(svg, specs, isLeft, rowRects, frameTop, frameHeight) {
     svg.replaceChildren();
     const { width } = svg.getBoundingClientRect();
     if (width < minGutterWidth || !rowRects.length) return;
@@ -112,77 +152,141 @@ const gutterSource = `function renderGutters(leftClusters, rightClusters) {
 
     const edgeX = isLeft ? width : 0;
     const outward = isLeft ? -1 : 1;
-    const maxBlockWidth = 68;
-    const staticParts = [];
+    const maxW = Math.round(Math.max(76, Math.min(148, width * 0.34)));
+    const minimapParts = [];
+    const wireParts = [];
+    const nodeParts = [];
     const pulseSpecs = [];
 
-    clusters.forEach((cluster, idx) => {
-      const row = rowRects[Math.min(cluster.row, rowRects.length - 1)];
-      const blockHeight = cluster.lines.length * linePitch;
-      const anchorY = Math.round(row.top - frameTop + row.height * cluster.yFrac);
-      const blockY = Math.max(24, Math.min(frameHeight - blockHeight - 24,
-        anchorY - Math.round(blockHeight * 0.42)));
-      const inset = Math.round(Math.max(36, Math.min(width - maxBlockWidth - 16, width * cluster.depth)));
-      const blockX = isLeft ? Math.max(12, width - inset - maxBlockWidth) : inset;
+    const rowAt = idx => rowRects[Math.min(idx, rowRects.length - 1)];
+    const rowY = (idx, frac) => Math.round(rowAt(idx).top - frameTop + rowAt(idx).height * frac);
 
-      const targets = [];
-      cluster.lines.forEach(([indent, w, state], lineIndex) => {
-        if (!w) return;
-        const y = blockY + lineIndex * linePitch;
-        const x = blockX + indent;
-        const fill = state === 1 ? "var(--cov-hit)" : state === 2 ? "var(--cov-miss)" : "var(--code-bar)";
-        staticParts.push(\`<rect x="\${x}" y="\${y}" width="\${w}" height="\${barHeight}" rx="1" fill="\${fill}"/>\`);
-        if (state) {
-          const tipX = isLeft ? x + w + blockPad : x - blockPad;
-          targets.push({ x: tipX, y: y + barHeight / 2, state });
-        }
-      });
-
-      if (!targets.length) return;
-      const primary = targets[0];
-      const forkDist = Math.round(Math.max(18, Math.min(Math.abs(primary.x - edgeX) * 0.45, 56)));
-      const forkX = edgeX + outward * forkDist;
-      const primaryPts = route45(edgeX, anchorY, primary.x, primary.y);
-
-      if (targets.length === 1) {
-        staticParts.push(\`<polyline fill="none" stroke="var(--wire)" stroke-width="1" points="\${primaryPts.map(p => p.join(",")).join(" ")}"/>\`);
-        staticParts.push(\`<circle cx="\${edgeX}" cy="\${anchorY}" r="2.1" fill="var(--page)" stroke="var(--wire-node)" stroke-width="1.1"/>\`);
-        staticParts.push(\`<circle cx="\${primary.x}" cy="\${primary.y}" r="2" fill="\${primary.state === 1 ? "var(--cov-hit)" : "var(--cov-miss)"}"/>\`);
-        pulseSpecs.push({ points: primaryPts, state: primary.state });
-      } else {
-        const trunkPts = [[edgeX, anchorY], [forkX, anchorY]];
-        const branchA = route45(forkX, anchorY, primary.x, primary.y);
-        const fullA = [...trunkPts, ...branchA.slice(1)];
-        staticParts.push(\`<polyline fill="none" stroke="var(--wire)" stroke-width="1" points="\${fullA.map(p => p.join(",")).join(" ")}"/>\`);
-        staticParts.push(\`<circle cx="\${edgeX}" cy="\${anchorY}" r="2.1" fill="var(--page)" stroke="var(--wire-node)" stroke-width="1.1"/>\`);
-        staticParts.push(\`<circle cx="\${forkX}" cy="\${anchorY}" r="2.1" fill="var(--page)" stroke="var(--wire-node)" stroke-width="1.1"/>\`);
-        staticParts.push(\`<circle cx="\${primary.x}" cy="\${primary.y}" r="2" fill="\${primary.state === 1 ? "var(--cov-hit)" : "var(--cov-miss)"}"/>\`);
-        pulseSpecs.push({ points: fullA, state: primary.state });
-
-        for (let t = 1; t < targets.length; t++) {
-          const target = targets[t];
-          const branch = route45(forkX, anchorY, target.x, target.y);
-          staticParts.push(\`<polyline fill="none" stroke="var(--wire)" stroke-width="1" points="\${branch.map(p => p.join(",")).join(" ")}"/>\`);
-          staticParts.push(\`<circle cx="\${target.x}" cy="\${target.y}" r="2" fill="\${target.state === 1 ? "var(--cov-hit)" : "var(--cov-miss)"}"/>\`);
-          pulseSpecs.push({ points: [...trunkPts, ...branch.slice(1)], state: target.state });
-        }
-      }
+    const blocks = specs.map(spec => {
+      const h = spec.lines * linePitch;
+      const center = rowY(spec.row, spec.yFrac);
+      const blockY = Math.max(20, Math.min(frameHeight - h - 20, Math.round(center - h * 0.35)));
+      const inset = Math.round(Math.max(24, Math.min(width - maxW - 14, width * spec.depth)));
+      const blockX = isLeft ? Math.max(10, width - inset - maxW) : inset;
+      const built = buildMinimap(spec, blockX, blockY, maxW, isLeft);
+      minimapParts.push(...built.rects);
+      return built;
     });
 
+    const addWire = (pts, state, animate = true) => {
+      const coords = pts.map(p => \`\${p[0].toFixed(1)},\${p[1].toFixed(1)}\`).join(" ");
+      wireParts.push(\`<polyline fill="none" stroke="var(--wire)" stroke-width="1.15" points="\${coords}"/>\`);
+      if (animate) pulseSpecs.push({ points: pts, state });
+    };
+    const addJunction = (x, y) => {
+      nodeParts.push(\`<circle cx="\${x.toFixed(1)}" cy="\${y.toFixed(1)}" r="2.8" fill="var(--page)" stroke="var(--wire-node)" stroke-width="1.25"/>\`);
+    };
+    const addTerminal = (x, y, state) => {
+      const color = state === 1 ? "var(--cov-hit)" : "var(--cov-miss)";
+      nodeParts.push(\`<circle cx="\${x.toFixed(1)}" cy="\${y.toFixed(1)}" r="2.3" fill="\${color}"/>\`);
+    };
+
+    // Content-edge anchors aligned to section rows and midpoints.
+    const a0 = { x: edgeX, y: rowY(0, 0.14) };
+    const a1 = { x: edgeX, y: rowY(0, 0.54) };
+    const a2 = { x: edgeX, y: rowY(1, 0.24) };
+    const a3 = { x: edgeX, y: rowY(1, 0.80) };
+    const a4 = { x: edgeX, y: rowY(2, 0.42) };
+
+    // Sweeping mid-gutter spine junctions that tie minimaps and edge anchors into one network.
+    const jUpper = { x: edgeX + outward * Math.round(width * 0.42), y: rowY(0, 0.38) };
+    const jMid = { x: edgeX + outward * Math.round(width * 0.46), y: rowY(1, 0.04) };
+    const jLower = { x: edgeX + outward * Math.round(width * 0.50), y: rowY(1, 0.62) };
+
+    const [b0, b1, b2, b3, b4] = blocks;
+    const t = (block, i) => block.anchors[Math.min(i, block.anchors.length - 1)];
+
+    // 1. Upper inner block (b1 on left, b0 on right) anchored directly to top edge + sweeping bus.
+    const upperInner = isLeft ? b1 : b0;
+    const upperOuter = isLeft ? b0 : b1;
+    const midInner = b2;
+    const lowerOuter = b3;
+    const bottomBlock = b4;
+
+    if (upperInner.anchors.length) {
+      const target = t(upperInner, 0);
+      addWire(route45(a0.x, a0.y, target.innerX, target.y), target.state);
+      addJunction(a0.x, a0.y);
+      addTerminal(target.innerX, target.y, target.state);
+
+      const exit = t(upperInner, 1);
+      addWire(route45(exit.outerX, exit.y, jUpper.x, jUpper.y, true), exit.state);
+      addTerminal(exit.outerX, exit.y, exit.state);
+    }
+
+    // 2. Upper outer block branches off the upper spine junction.
+    if (upperOuter.anchors.length) {
+      const target = t(upperOuter, 0);
+      addWire(route45(jUpper.x, jUpper.y, target.innerX, target.y), target.state);
+      addTerminal(target.innerX, target.y, target.state);
+
+      const second = t(upperOuter, 1);
+      addWire(route45(jUpper.x, jUpper.y, second.innerX, second.y, true), second.state);
+      addTerminal(second.innerX, second.y, second.state);
+    }
+
+    // 3. Long sweeping 45-degree trunk from upper junction down to mid junction + edge anchor a1.
+    addWire(route45(a1.x, a1.y, jUpper.x, jUpper.y), 1);
+    addWire(route45(jUpper.x, jUpper.y, jMid.x, jMid.y, true), 1);
+    addJunction(a1.x, a1.y);
+    addJunction(jUpper.x, jUpper.y);
+    addJunction(jMid.x, jMid.y);
+
+    // 4. Mid inner block connects to edge anchor a2 and the mid junction.
+    if (midInner.anchors.length) {
+      const target = t(midInner, 0);
+      addWire(route45(a2.x, a2.y, target.innerX, target.y), target.state);
+      addJunction(a2.x, a2.y);
+      addTerminal(target.innerX, target.y, target.state);
+
+      const outer = t(midInner, 1);
+      addWire(route45(jMid.x, jMid.y, outer.outerX, outer.y), outer.state);
+      addTerminal(outer.outerX, outer.y, outer.state);
+    }
+
+    // 5. Mid junction sweeps diagonally down to lower junction + lower outer block.
+    addWire(route45(jMid.x, jMid.y, jLower.x, jLower.y, true), 2);
+    addJunction(jLower.x, jLower.y);
+
+    if (lowerOuter.anchors.length) {
+      const target = t(lowerOuter, 0);
+      addWire(route45(jLower.x, jLower.y, target.innerX, target.y), target.state);
+      addTerminal(target.innerX, target.y, target.state);
+    }
+
+    // 6. Lower edge anchors a3 and a4 tie into the lower spine and bottom minimap.
+    addWire(route45(a3.x, a3.y, jLower.x, jLower.y), 1);
+    addJunction(a3.x, a3.y);
+
+    if (bottomBlock.anchors.length) {
+      const target = t(bottomBlock, 0);
+      addWire(route45(jLower.x, jLower.y, target.outerX, target.y, true), target.state);
+      addTerminal(target.outerX, target.y, target.state);
+
+      const back = t(bottomBlock, 1);
+      addWire(route45(a4.x, a4.y, back.innerX, back.y), back.state);
+      addJunction(a4.x, a4.y);
+      addTerminal(back.innerX, back.y, back.state);
+    }
+
     const layer = document.createElementNS(ns, "g");
-    layer.innerHTML = staticParts.join("");
+    layer.innerHTML = minimapParts.join("") + wireParts.join("") + nodeParts.join("");
     svg.append(layer);
 
     if (!motion.matches) return;
     const sideOffset = isLeft ? 0 : 0.37;
     pulseSpecs.forEach((spec, idx) => {
-      const phase = (sideOffset + idx * 0.19) % (1 - travelShare);
+      const phase = (sideOffset + idx * 0.17) % (1 - travelShare);
       const frames = pulseFrames(spec.points, phase);
       if (!frames) return;
       const pulse = document.createElementNS(ns, "g");
       pulse.style.color = spec.state === 1 ? "var(--pulse-hit)" : "var(--pulse-miss)";
       pulse.style.opacity = "0";
-      pulse.innerHTML = '<circle r="4" fill="currentColor" opacity=".22"/><circle r="1.5" fill="currentColor"/>';
+      pulse.innerHTML = '<circle r="4.2" fill="currentColor" opacity=".24"/><circle r="1.6" fill="currentColor"/>';
       svg.append(pulse);
       const anim = pulse.animate(frames, cycle);
       anim.startTime = 0;
@@ -192,8 +296,8 @@ const gutterSource = `function renderGutters(leftClusters, rightClusters) {
   function redraw() {
     const frameRect = frame.getBoundingClientRect();
     const rowRects = [...document.querySelectorAll(".row")].map(el => el.getBoundingClientRect());
-    drawSide(leftSvg, leftClusters, true, rowRects, frameRect.top, frameRect.height);
-    drawSide(rightSvg, rightClusters, false, rowRects, frameRect.top, frameRect.height);
+    drawSide(leftSvg, leftSpecs, true, rowRects, frameRect.top, frameRect.height);
+    drawSide(rightSvg, rightSpecs, false, rowRects, frameRect.top, frameRect.height);
   }
 
   new ResizeObserver(redraw).observe(frame);
@@ -206,11 +310,11 @@ const STYLES = `
 .frame { position: relative; overflow: clip; }
 .gutters {
   position: absolute; inset: 0; pointer-events: none; overflow: hidden;
-  --wire: light-dark(oklch(55% 0.045 var(--hue) / 0.24), oklch(70% 0.06 var(--hue) / 0.26));
-  --wire-node: light-dark(oklch(48% 0.06 var(--hue) / 0.42), oklch(74% 0.075 var(--hue) / 0.46));
-  --code-bar: light-dark(oklch(42% 0.02 var(--hue) / 0.14), oklch(78% 0.025 var(--hue) / 0.14));
-  --cov-hit: light-dark(oklch(54% 0.12 168 / 0.55), oklch(76% 0.11 172 / 0.58));
-  --cov-miss: light-dark(oklch(58% 0.14 45 / 0.58), oklch(72% 0.14 45 / 0.62));
+  --wire: light-dark(oklch(50% 0.065 215 / 0.34), oklch(66% 0.085 215 / 0.42));
+  --wire-node: light-dark(oklch(44% 0.08 215 / 0.58), oklch(76% 0.095 210 / 0.72));
+  --code-bar: light-dark(oklch(42% 0.025 var(--hue) / 0.18), oklch(78% 0.03 var(--hue) / 0.18));
+  --cov-hit: light-dark(oklch(52% 0.12 172 / 0.68), oklch(78% 0.12 175 / 0.72));
+  --cov-miss: light-dark(oklch(56% 0.14 45 / 0.68), oklch(72% 0.14 45 / 0.74));
   --pulse-hit: light-dark(#1d8a7a, #72dfcb);
   --pulse-miss: light-dark(#c66a2b, #e89b62);
 }
@@ -220,11 +324,11 @@ const STYLES = `
 }
 .gutter-left {
   left: 0;
-  mask-image: linear-gradient(to right, transparent 0%, transparent 12%, black 52%, black 100%);
+  mask-image: linear-gradient(to right, transparent 0%, transparent 6%, black 34%, black 100%);
 }
 .gutter-right {
   right: 0;
-  mask-image: linear-gradient(to left, transparent 0%, transparent 12%, black 52%, black 100%);
+  mask-image: linear-gradient(to left, transparent 0%, transparent 6%, black 34%, black 100%);
 }
 @media (max-width: 86rem) { .gutters { display: none; } }
 @media print { .gutters { display: none; } }
@@ -233,5 +337,5 @@ const STYLES = `
 export const gutters = {
   styles: STYLES,
   markup: `<div class="gutters" aria-hidden="true"><svg class="gutter-art gutter-left"></svg><svg class="gutter-art gutter-right"></svg></div>`,
-  script: `<script>${gutterSource}\nrenderGutters(${JSON.stringify(LEFT_CLUSTERS)}, ${JSON.stringify(RIGHT_CLUSTERS)});</script>`
+  script: `<script>${gutterSource}\nrenderGutters(${JSON.stringify(LEFT_MINIMAPS)}, ${JSON.stringify(RIGHT_MINIMAPS)});</script>`
 };
