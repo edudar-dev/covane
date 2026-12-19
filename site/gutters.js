@@ -32,8 +32,9 @@ const gutterSource = `function renderGutters(leftSpecs, rightSpecs) {
 
   const barHeight = 1.65;
   const minGutterWidth = 36;
-  const cycle = { duration: 12000, iterations: Infinity, easing: "linear" };
-  const travelShare = 0.26;
+  const bannerPeriod = 12000;
+  const travelDuration = 3120;
+  const maxConcurrentPulses = 2;
   const maxPulseOpacity = 0.58;
 
   // Deterministic PRNG for unique, syntax-like multi-token minimap lines per block.
@@ -71,7 +72,7 @@ const gutterSource = `function renderGutters(leftSpecs, rightSpecs) {
     return pts;
   }
 
-  function pulseFrames(points, phase) {
+  function pulseFrames(points, phase, travelShare) {
     const segs = [];
     let total = 0;
     for (let i = 1; i < points.length; i++) {
@@ -176,22 +177,36 @@ const gutterSource = `function renderGutters(leftSpecs, rightSpecs) {
     };
   }
 
-  function mountSide(svg, minimaps, wires, nodes, pulses, isLeft) {
+  function mountSide(svg, minimaps, wires, nodes, pulses) {
     const layer = document.createElementNS(ns, "g");
     layer.innerHTML = \`<g class="source-minimaps">\${minimaps.join("")}</g><g class="connectors">\${wires.join("")}</g><g class="connector-nodes">\${nodes.join("")}</g>\`;
     svg.append(layer);
 
-    if (!motion.matches) return;
-    const sideOffset = isLeft ? 0 : 0.37;
+    return motion.matches ? pulses.map(spec => ({ ...spec, svg })) : [];
+  }
+
+  function animatePulses(left, right) {
+    const pulses = [];
+    for (let i = 0; i < Math.max(left.length, right.length); i++) {
+      if (left[i]) pulses.push(left[i]);
+      if (right[i]) pulses.push(right[i]);
+    }
+    if (!pulses.length) return;
+
+    // One extra slot keeps the last travel window inside the cycle. Round up to
+    // a banner period so redraws preserve a shared document-timeline rhythm.
+    const slots = pulses.length + 1;
+    const duration = Math.ceil(slots * travelDuration / maxConcurrentPulses / bannerPeriod) * bannerPeriod;
+    const cycle = { duration, iterations: Infinity, easing: "linear" };
+    const travelShare = travelDuration / duration;
     pulses.forEach((spec, idx) => {
-      const phase = (sideOffset + idx * 0.13) % (1 - travelShare);
-      const frames = pulseFrames(spec.points, phase);
+      const frames = pulseFrames(spec.points, idx / slots, travelShare);
       if (!frames) return;
       const pulse = document.createElementNS(ns, "g");
       pulse.style.color = spec.color === "miss" ? "var(--pulse-miss)" : "var(--pulse-hit)";
       pulse.style.opacity = "0";
       pulse.innerHTML = '<circle r="3.8" fill="currentColor" opacity=".22"/><circle r="1.4" fill="currentColor"/>';
-      svg.append(pulse);
+      spec.svg.append(pulse);
       const anim = pulse.animate(frames, cycle);
       anim.startTime = 0;
     });
@@ -200,7 +215,7 @@ const gutterSource = `function renderGutters(leftSpecs, rightSpecs) {
   function drawLeft(svg, specs, rowRects, frameTop, frameHeight) {
     svg.replaceChildren();
     const { width } = svg.getBoundingClientRect();
-    if (width < minGutterWidth || !rowRects.length) return;
+    if (width < minGutterWidth || !rowRects.length) return [];
     svg.setAttribute("viewBox", \`0 0 \${width} \${frameHeight}\`);
 
     const rowAt = idx => rowRects[Math.min(idx, rowRects.length - 1)];
@@ -288,13 +303,13 @@ const gutterSource = `function renderGutters(leftSpecs, rightSpecs) {
     d.leaf(l3X, l3TopY, specs[3].upperColor); d.leaf(l3X, l3BotY, specs[3].lowerColor);
     d.leaf(l4X, l4TopY, specs[4].upperColor); d.leaf(l4X, l4BotY, specs[4].lowerColor);
 
-    mountSide(svg, minimaps, wires, nodes, pulses, true);
+    return mountSide(svg, minimaps, wires, nodes, pulses);
   }
 
   function drawRight(svg, specs, rowRects, frameTop, frameHeight) {
     svg.replaceChildren();
     const { width } = svg.getBoundingClientRect();
-    if (width < minGutterWidth || !rowRects.length) return;
+    if (width < minGutterWidth || !rowRects.length) return [];
     svg.setAttribute("viewBox", \`0 0 \${width} \${frameHeight}\`);
 
     const rowAt = idx => rowRects[Math.min(idx, rowRects.length - 1)];
@@ -379,14 +394,15 @@ const gutterSource = `function renderGutters(leftSpecs, rightSpecs) {
     d.leaf(r3X, r3TopY, specs[3].upperColor); d.leaf(r3X, r3BotY, specs[3].lowerColor);
     d.leaf(r4X, r4TopY, specs[4].upperColor); d.leaf(r4X, r4BotY, specs[4].lowerColor);
 
-    mountSide(svg, minimaps, wires, nodes, pulses, false);
+    return mountSide(svg, minimaps, wires, nodes, pulses);
   }
 
   function redraw() {
     const frameRect = frame.getBoundingClientRect();
     const rowRects = [...document.querySelectorAll(".row")].map(el => el.getBoundingClientRect());
-    drawLeft(leftSvg, leftSpecs, rowRects, frameRect.top, frameRect.height);
-    drawRight(rightSvg, rightSpecs, rowRects, frameRect.top, frameRect.height);
+    const left = drawLeft(leftSvg, leftSpecs, rowRects, frameRect.top, frameRect.height);
+    const right = drawRight(rightSvg, rightSpecs, rowRects, frameRect.top, frameRect.height);
+    animatePulses(left, right);
   }
 
   new ResizeObserver(redraw).observe(frame);
