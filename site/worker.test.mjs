@@ -324,6 +324,13 @@ test("the served timeline synchronizes banner traces, resizes and respects reduc
     const position = frame => [frame.offset, frame.transform.split(",")[0]];
     assert.deepEqual(line.frames.map(position), region.frames.map(position));
     assert.equal(line.frames[0].offset, 0);
+    const bannerEnd = 0.5 * chartWidth / width;
+    assert.equal(eyes.startTime, 0);
+    assert.equal(eyes.frames[0].offset, 0);
+    assert.equal(eyes.frames[1].offset, bannerEnd);
+    assert.equal(eyes.frames[2].offset, bannerEnd + 0.04);
+    assert.equal(eyes.frames[2].transform, "translate(0px,0px)");
+    assert.equal(eyes.frames[3].transform, "translate(0px,0px)");
     for (const group of chart.children) {
       assert.doesNotMatch(group.innerHTML, /<path /);
       assert.equal([...group.innerHTML.matchAll(/<polyline /g)].length, 2);

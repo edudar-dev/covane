@@ -67,17 +67,28 @@ function animateCoverage(history) {
       follow(signal, frames);
     }
   }
-  function trackWithEyes() {
+  function trackWithEyes(banner) {
     eyes.getAnimations().forEach(animation => animation.cancel());
-    if (!motion.matches) return;
+    if (!motion.matches || !banner) return;
+    const viewport = document.documentElement.clientWidth;
+    const { left, width } = banner.getBoundingClientRect();
     const owl = document.querySelector(".lookout").getBoundingClientRect();
-    const crossing = (owl.left + owl.width / 2) / document.documentElement.clientWidth;
-    follow(eyes, [point(0, -4, 1), point(sweep * crossing, 0, 2),
-      point(sweep, 3, 1), point(sweep + .04, 0, 0), point(.97, 0, 0), point(1, -4, 1)]);
+    const owlCenter = owl.left + owl.width / 2;
+    const endOffset = Math.max(0.02, Math.min(sweep, sweep * (left + width) / viewport));
+    const endLookX = Math.max(-4, Math.min(3, Math.round(6 * (left + width - owlCenter) / viewport)));
+    const returnAt = Math.min(0.95, endOffset + 0.04);
+    const restUntil = Math.max(returnAt, 0.96);
+    follow(eyes, [
+      point(0, -4, 1),
+      point(endOffset, endLookX, 2),
+      point(returnAt, 0, 0),
+      point(restUntil, 0, 0),
+      point(1, -4, 1)
+    ]);
   }
   function redraw() {
     charts.forEach(draw);
-    trackWithEyes();
+    trackWithEyes(charts[0]);
   }
   new ResizeObserver(redraw).observe(document.querySelector("main"));
   window.addEventListener("resize", redraw);
