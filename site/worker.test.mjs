@@ -431,6 +431,8 @@ test("wide-screen side gutters draw unique minimaps, 45-degree anchored connecto
       assert.equal(pulse.startTime, 0);
       assert.equal(pulse.frames[0].opacity, 0);
       assert.equal(pulse.frames.at(-1).opacity, 0);
+      assert.ok(pulse.frames.some(frame => frame.opacity >= 0.55),
+        `${side} every branch, including straight wires, has a visible pulse`);
     }
   }
   const beforeLeft = left.children[0].innerHTML;

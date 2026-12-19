@@ -90,9 +90,17 @@ const gutterSource = `function renderGutters(leftSpecs, rightSpecs) {
     frames.push(at(start, points[0][0], points[0][1], 0));
     let walked = 0;
     for (let i = 1; i < points.length; i++) {
-      walked += segs[i - 1];
-      const offset = start + (walked / total) * travelShare;
-      frames.push(at(offset, points[i][0], points[i][1], i === points.length - 1 ? 0 : maxPulseOpacity));
+      const length = segs[i - 1];
+      const halfway = total / 2;
+      if (walked < halfway && walked + length > halfway) {
+        const fraction = (halfway - walked) / length;
+        const [x, y] = points[i - 1].map((value, axis) => value + (points[i][axis] - value) * fraction);
+        frames.push(at(start + travelShare / 2, x, y, maxPulseOpacity));
+      }
+      walked += length;
+      const progress = walked / total;
+      const opacity = maxPulseOpacity * (1 - Math.abs(2 * progress - 1));
+      frames.push(at(start + progress * travelShare, points[i][0], points[i][1], opacity));
     }
     if (end < 1) frames.push(at(1, points.at(-1)[0], points.at(-1)[1], 0));
     return frames;
