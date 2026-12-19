@@ -344,16 +344,16 @@ main { padding: 24px 0 8px; }
 .module > summary {
   cursor: pointer; list-style: none; font-weight: 400; background-color: var(--surface);
 }
-.module > summary .name { font-weight: 650; padding-left: calc(1rem * var(--depth, 0)); }
+.module > summary .name { font-weight: 650; display: flex; align-items: center; padding-left: calc(1rem * var(--depth, 0)); }
 .module > summary::-webkit-details-marker { display: none; }
 /* The chevron is one rem wide with its margins, so names line up with and without one. */
 .module > summary .name::before {
-  content: ""; display: inline-block; box-sizing: border-box; width: .4rem; height: .4rem;
-  margin: 0 .4rem 0 .2rem; border-right: 1.5px solid var(--accent);
-  border-bottom: 1.5px solid var(--accent); transform: rotate(-45deg); vertical-align: .1em;
+  content: ""; width: .4rem; height: .4rem; flex: none;
+  margin: 0 .4rem 0 .2rem; border: solid var(--accent); border-width: 0 1.6px 1.6px 0;
+  transform: rotate(-45deg);
 }
 .module[open] > summary .name { color: var(--accent); }
-.module[open] > summary .name::before { transform: rotate(45deg); }
+.module[open] > summary .name::before { transform: rotate(45deg) translateY(-2px); }
 .row.file { color: var(--accent); text-decoration: none; }
 .modules .missed, .modules .regions-missed, .modules .regions, .modules .branches, .modules .conditions { color: var(--muted); }
 .row.file .name { position: relative; padding-left: calc(1rem + 1rem * var(--depth, 0)); }
