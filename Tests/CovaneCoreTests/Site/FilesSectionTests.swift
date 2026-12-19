@@ -76,9 +76,15 @@ extension Site {
         }
 
         @Test func modulesShowDisclosureChevronsNotPlusAndMinusSigns() {
+            #expect(
+                css.contains(
+                    ".module > summary .name { font-weight: 650; display: flex; align-items: center;"
+                ))
             #expect(css.contains(".module > summary .name::before"))
             #expect(
-                css.contains(".module[open] > summary .name::before { transform: rotate(45deg); }"))
+                css.contains(
+                    ".module[open] > summary .name::before { transform: rotate(45deg) translateY(-2px); }"
+                ))
         }
 
         @Test func nestedFileRowsDrawTheirParentGuide() {
