@@ -647,7 +647,7 @@ look below.
   and HEAD. `site/page.js` holds covane's copy and pickers, `site/how.js` the flow art and the report
   history picker and `site/preview.js` the report preview. `site/edition.js` provides the
   shared layout. `site/banner.js` and `site/circuits.js` supply covane’s pixel landscape, owl
-  and paired coverage traces.
+  and paired banner coverage traces, and `site/gutters.js` renders the desktop side gutters.
 - The report preview is the published report itself, an iframe of
   `https://edudar-dev.github.io/covane/`, whose redirect leads to the newest run, so new
   runs show without a website change. It is the one request the page makes to another
@@ -663,10 +663,16 @@ look below.
   preview, install beside quick start, and supported targets beside platform notes. The flow
   uses a pixel-art rail mark on the same canvas as the export and history artwork.
   The masthead resolves the release from GitHub’s latest-release redirect and omits the label
-  if the lookup fails or exceeds two seconds. The traces extend to the screen edges;
-  each commit has a marker on both measures. The signals and owl share a twelve-second
-  viewport-wide timeline, sweeping for six seconds and resting for six. Reduced motion
-  leaves static artwork. It follows the system theme and inlines its CSS, script and
+  if the lookup fails or exceeds two seconds. The banner’s paired line and region traces float
+  directly over the pine foreground with a left-edge Rolane fade mask and hollow commit
+  markers; the banner pulse runs on a twelve-second cycle, and the owl’s eyes track only the
+  banner sweep before returning to neutral. Above `64rem` (and outside print), full-height
+  left and right side gutters replace row-divider tracks with ambient radial washes, ten
+  unique depth-tiered source-code minimaps, `0°`/`45°`/`90°` tiered connectors anchored with
+  a breathing gap to `<main>` (projecting outward in narrow margins and re-anchoring via
+  `ResizeObserver`), knockout glow nodes, staggered pulses, and the same Rolane horizontal
+  fade mask (softened below `96rem`), all without `url(` references. Reduced motion leaves
+  static artwork. It follows the system theme and inlines its CSS, script and
   icons (from `assets/icons/`); its pickers are radio buttons. One switches the SwiftPM or LLVM
   export examples together; another shows
   the `covane publish` command for each place history can live. It lists only install
