@@ -299,7 +299,7 @@ test("the served timeline synchronizes banner traces, resizes and respects reduc
       replaceChildren() { this.children = []; }, getAnimations() { return this.frames ? [this] : []; },
       animate(frames) { this.frames = frames; return this; }, cancel() { delete this.frames; } };
   }
-  const chartWidth = 200, chartHeight = 54, initialWidth = 1000, resizedWidth = 1200;
+  const chartWidth = 400, chartHeight = 54, initialWidth = 1000, resizedWidth = 1200;
   const chart = Object.assign(element(), {
     classList: { contains: name => name === "inlet" },
     getBoundingClientRect: () => ({ left: 0, width: chartWidth, height: chartHeight })
@@ -335,6 +335,12 @@ test("the served timeline synchronizes banner traces, resizes and respects reduc
       assert.doesNotMatch(group.innerHTML, /<path /);
       assert.equal([...group.innerHTML.matchAll(/<polyline /g)].length, 2);
       assert.match(group.innerHTML, /stroke-width="1\.45"/);
+      const markers = [...group.innerHTML.matchAll(/<circle cx="[^"]+" cy="([^"]+)" r="([^"]+)"/g)];
+      assert.ok(markers.length >= 11, "the chart samples the full illustrative history");
+      for (const [, center, radius] of markers) {
+        const y = Number(center), edge = Number(radius) + 1.45 / 2;
+        assert.ok(y - edge >= 0 && y + edge <= chartHeight, "every marker fits inside the banner");
+      }
     }
   }
   motion.matches = false;
@@ -389,6 +395,24 @@ test("wide-screen side gutters draw unique minimaps, 45-degree anchored connecto
     ResizeObserver: class { constructor(cb) { observeCallback = cb; } observe() {} },
     window: { addEventListener() {} }
   });
+  function assertPulseConcurrency() {
+    const bannerPeriod = 12000, travelDuration = 3120, maxConcurrentPulses = 2;
+    const pulses = [left, right].flatMap(svg => svg.children.filter(child => child.frames));
+    const duration = pulses[0].options.duration;
+    assert.equal(duration % bannerPeriod, 0, "the gutter cycle stays aligned with the banner period");
+    const windows = pulses.map(pulse => {
+      assert.equal(pulse.options.duration, duration, "both sides share one cycle");
+      const first = pulse.frames.findIndex(frame => frame.opacity > 0);
+      const last = pulse.frames.findLastIndex(frame => frame.opacity > 0);
+      const start = pulse.frames[first - 1].offset, end = pulse.frames[last + 1].offset;
+      assert.equal(Math.round((end - start) * duration), travelDuration, "pulses retain their travel time");
+      return [start, end];
+    });
+    for (const [start] of windows) {
+      const active = windows.filter(([begin, end]) => begin <= start && start < end);
+      assert.ok(active.length <= maxConcurrentPulses, "no more than two gutter pulses are visible at once");
+    }
+  }
   for (const [side, svg, rootX, outward] of [["left", left, gutterWidth - 10, -1], ["right", right, 10, 1]]) {
     const markup = svg.children.map(child => child.innerHTML || "").join("\n");
     const minimapGroups = [...markup.matchAll(/<g class="minimap" opacity="([^"]+)"/g)];
@@ -425,14 +449,21 @@ test("wide-screen side gutters draw unique minimaps, 45-degree anchored connecto
       assert.equal(pulse.startTime, 0);
       assert.equal(pulse.frames[0].opacity, 0);
       assert.equal(pulse.frames.at(-1).opacity, 0);
+      assert.ok(pulse.frames.some(frame => frame.opacity >= 0.55),
+        `${side} every branch, including straight wires, has a visible pulse`);
     }
   }
+  assertPulseConcurrency();
+  gutterWidth = 688;
+  observeCallback();
+  assertPulseConcurrency();
   const beforeLeft = left.children[0].innerHTML;
   rowOffsets = [320, 960, 1320];
   observeCallback();
   assert.notEqual(left.children[0].innerHTML, beforeLeft, "resize re-anchors gutters to updated row positions");
   gutterWidth = 80;
   observeCallback();
+  assertPulseConcurrency();
   const narrowPolylines = [...left.children[0].innerHTML.matchAll(/<polyline[^>]*points="([^"]+)"/g)]
     .map(([, pts]) => pts.trim().split(/\s+/).map(pair => pair.split(",").map(Number)));
   const narrowAnchored = narrowPolylines.filter(pts => Math.abs(pts[0][0] - (gutterWidth - 10)) < 0.05);

@@ -665,14 +665,17 @@ look below.
   The masthead resolves the release from GitHub’s latest-release redirect and omits the label
   if the lookup fails or exceeds two seconds. The banner’s paired line and region traces float
   directly over the pine foreground with a left-edge Rolane fade mask and hollow commit
-  markers; the banner pulse runs on a twelve-second cycle, and the owl’s eyes track only the
-  banner sweep before returning to neutral. Above `64rem` (and outside print), full-height
-  left and right side gutters replace row-divider tracks with ambient radial washes, ten
+  markers kept within the chart; the banner pulse runs on a twelve-second cycle, and the owl’s
+  eyes track only the banner sweep before returning to neutral. Above `64rem` (and outside
+  print), full-height left and right side gutters replace row-divider tracks with ambient
+  radial washes, ten
   unique depth-tiered source-code minimaps, `0°`/`45°`/`90°` tiered connectors anchored with
   a breathing gap to `<main>` (projecting outward in narrow margins and re-anchoring via
-  `ResizeObserver`), knockout glow nodes, staggered pulses, and the same Rolane horizontal
+  `ResizeObserver`), knockout glow nodes, and the same Rolane horizontal
   fade mask (softened below `96rem`), all without `url(` references. Reduced motion leaves
-  static artwork. It follows the system theme and inlines its CSS, script and
+  static artwork. Both gutters share a cycle that is a multiple of the banner period, with
+  at most two pulses active at once. Each pulse peaks in opacity halfway along its route.
+  It follows the system theme and inlines its CSS, script and
   icons (from `assets/icons/`); its pickers are radio buttons. One switches the SwiftPM or LLVM
   export examples together; another shows
   the `covane publish` command for each place history can live. It lists only install
