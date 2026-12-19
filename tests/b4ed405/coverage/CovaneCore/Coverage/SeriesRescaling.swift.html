@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CovaneCore/Coverage/SeriesRescaling.swift · Coverage · b4ed405 · Adjust disclosure chevron spacing · covane</title>
+    <link rel="stylesheet" href="../../../report.css">
+  </head>
+  <body class="source-page has-gaps">
+    <div class="page">
+      <header class="page-header">
+        
+          <div class="identity">
+  
+<svg class="covane-logo" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="10" fill="#193043" />
+  <rect x="12" y="0" width="6" height="64" fill="#304556" />
+  <rect x="12" y="10" width="6" height="20" fill="#7DB1DD" />
+  <rect x="12" y="46" width="6" height="8" fill="#7DB1DD" />
+  <rect x="22" y="10" width="30" height="8" fill="#E6ECF1" />
+  <rect x="28" y="22" width="18" height="8" fill="#E6ECF1" />
+  <rect x="28" y="34" width="12" height="8" fill="#E6ECF1" />
+  <rect x="22" y="46" width="24" height="8" fill="#E6ECF1" />
+</svg>
+  <h1 class="site-title">covane</h1>
+  <span class="subtitle">Test &amp; coverage report</span>
+</div>
+<nav class="tabs" aria-label="Report">
+  <a href="../../../index.html" aria-current="page">Coverage</a><a href="../../../tests.html">Tests</a><a href="../../../../index.html">History</a>
+</nav>
+        
+      </header>
+      
+        
+  <div class="byline">
+    <span class="revision">b4ed405</span>
+    <span class="subject">Adjust disclosure chevron spacing</span>
+    <time class="stamp" datetime="2026-12-19T23:22:35Z">19 Dec 2026 · 23:22 UTC</time>
+  </div>
+
+      
+      
+        <div class="file-heading">
+          <a class="back" href="../../../index.html">&larr; All files</a>
+<h2 class="path"><span class="dir">CovaneCore/Coverage/</span><span class="file">SeriesRescaling.swift</span></h2>
+<section class="file-totals" aria-label="File coverage">
+  <div class="total">
+    <h3>Lines</h3>
+    <p class="value percent medium">81.8%</p>
+    <p class="detail">9 of 11 lines · 2 missed · 2 partly covered</p>
+  </div>
+  
+    <div class="total">
+      <h3>Regions</h3>
+      <p class="value percent medium">75.0%</p>
+      <p class="detail">3 of 4 regions · 1 missed</p>
+    </div>
+  
+</section>
+        </div>
+      
+      
+        <div class="gap-bar" role="group" aria-label="Gaps in this file">
+  <p class="gap-count">1 gap</p>
+  
+    <button type="button" class="gap-button" data-gap="previous" aria-keyshortcuts="p" hidden>Previous <kbd>P</kbd></button>
+    <button type="button" class="gap-button" data-gap="next" aria-keyshortcuts="n" hidden>Next <kbd>N</kbd></button>
+  
+</div>
+      
+      <main>
+        <table class="source">
+  <tbody>
+    
+      <tr id="L1" class="plain">
+        <td class="number"><a href="#L1">1</a></td>
+        <td class="count"></td>
+        <td class="code"><code>import Foundation</code></td>
+      </tr>
+    
+      <tr id="L2" class="plain">
+        <td class="number"><a href="#L2">2</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L3" class="plain">
+        <td class="number"><a href="#L3">3</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Refits the history chart's axis to the series its legend leaves on. The stylesheet</code></td>
+      </tr>
+    
+      <tr id="L4" class="plain">
+        <td class="number"><a href="#L4">4</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// does the hiding; without scripts the axis stays fitted to every series.</code></td>
+      </tr>
+    
+      <tr id="L5" class="plain">
+        <td class="number"><a href="#L5">5</a></td>
+        <td class="count"></td>
+        <td class="code"><code>enum SeriesRescaling {</code></td>
+      </tr>
+    
+      <tr id="L6" class="plain">
+        <td class="number"><a href="#L6">6</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// How the chart shows one choice of series: the transform that moves their points</code></td>
+      </tr>
+    
+      <tr id="L7" class="plain">
+        <td class="number"><a href="#L7">7</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// from the full axis to one fitted to them, and that axis's labels, top first.</code></td>
+      </tr>
+    
+      <tr id="L8" class="plain">
+        <td class="number"><a href="#L8">8</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    struct Scale: Codable, Equatable {</code></td>
+      </tr>
+    
+      <tr id="L9" class="plain">
+        <td class="number"><a href="#L9">9</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        let transform: String</code></td>
+      </tr>
+    
+      <tr id="L10" class="plain">
+        <td class="number"><a href="#L10">10</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        let values: [String]</code></td>
+      </tr>
+    
+      <tr id="L11" class="plain">
+        <td class="number"><a href="#L11">11</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L12" class="plain">
+        <td class="number"><a href="#L12">12</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L13" class="plain">
+        <td class="number"><a href="#L13">13</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// The scales for the script to read, keyed by the shown series' names. Names and</code></td>
+      </tr>
+    
+      <tr id="L14" class="plain">
+        <td class="number"><a href="#L14">14</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// numbers only, so nothing in them can end the element early.</code></td>
+      </tr>
+    
+      <tr id="L15" class="covered">
+        <td class="number"><a href="#L15">15</a></td>
+        <td class="count">14</td>
+        <td class="code"><code>    static func markup(_ scales: [String: Scale]) -&gt; String {</code></td>
+      </tr>
+    
+      <tr id="L16" class="covered">
+        <td class="number"><a href="#L16">16</a></td>
+        <td class="count">14</td>
+        <td class="code"><code>        let encoder = JSONEncoder()</code></td>
+      </tr>
+    
+      <tr id="L17" class="covered">
+        <td class="number"><a href="#L17">17</a></td>
+        <td class="count">14</td>
+        <td class="code"><code>        encoder.outputFormatting = .sortedKeys</code></td>
+      </tr>
+    
+      <tr id="L18" class="partly">
+        <td class="number"><a href="#L18">18</a></td>
+        <td class="count">14</td>
+        <td class="code"><code>        guard let json = try? encoder.encode(scales) else <span class="unrun">{</span></code></td>
+      </tr>
+    
+      <tr id="L19" class="missed">
+        <td class="number"><a href="#L19">19</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            // Strings always encode; without scales the chart keeps its full axis.</code></td>
+      </tr>
+    
+      <tr id="L20" class="missed">
+        <td class="number"><a href="#L20">20</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            return &quot;&quot;</code></td>
+      </tr>
+    
+      <tr id="L21" class="partly">
+        <td class="number"><a href="#L21">21</a></td>
+        <td class="count">14</td>
+        <td class="code"><code><span class="unrun">        }</span></code></td>
+      </tr>
+    
+      <tr id="L22" class="covered">
+        <td class="number"><a href="#L22">22</a></td>
+        <td class="count">14</td>
+        <td class="code"><code>        return</code></td>
+      </tr>
+    
+      <tr id="L23" class="covered">
+        <td class="number"><a href="#L23">23</a></td>
+        <td class="count">14</td>
+        <td class="code"><code>            #&quot;&lt;script type=&quot;application/json&quot; class=&quot;trend-scales&quot;&gt;\#(String(decoding: json, as: UTF8.self))&lt;/script&gt;&quot;#</code></td>
+      </tr>
+    
+      <tr id="L24" class="covered">
+        <td class="number"><a href="#L24">24</a></td>
+        <td class="count">14</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L25" class="plain">
+        <td class="number"><a href="#L25">25</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L26" class="covered">
+        <td class="number"><a href="#L26">26</a></td>
+        <td class="count">57</td>
+        <td class="code"><code>    static var script: String { EmbeddedWebAssets.Scripts.seriesRescaling }</code></td>
+      </tr>
+    
+      <tr id="L27" class="plain">
+        <td class="number"><a href="#L27">27</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+  </tbody>
+</table>
+      </main>
+      <footer class="page-footer">
+        <p>
+<svg class="covane-logo covane-logo-tight" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="4" y="4" width="8" height="56" fill="#263A4B" />
+  <rect x="4" y="4" width="8" height="26" class="logo-accent" fill="#76B1E3" />
+  <rect x="4" y="50" width="8" height="10" class="logo-accent" fill="#76B1E3" />
+  <rect x="18" y="4" width="42" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="26" y="19.3" width="26" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="26" y="34.7" width="18" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="18" y="50" width="34" height="10" class="logo-bars" fill="#E5ECF3" />
+</svg><span>Generated by <a href="https://github.com/edudar-dev/covane">covane</a></span></p>
+      </footer>
+    </div>
+    
+      <!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+    <link rel="stylesheet" href="">
+  </head>
+  <body class="">
+    <div class="page">
+      <header class="page-header">
+        
+      </header>
+      
+      
+      
+      <main>
+        <nav class="minimap" aria-label="Missed lines">
+  
+    <a class="mark missed" href="#L18" style="top: 62.96%; height: 14.81%"></a>
+  
+</nav>
+      </main>
+      <footer class="page-footer">
+        <p>
+<svg class="covane-logo covane-logo-tight" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="4" y="4" width="8" height="56" fill="#263A4B" />
+  <rect x="4" y="4" width="8" height="26" class="logo-accent" fill="#76B1E3" />
+  <rect x="4" y="50" width="8" height="10" class="logo-accent" fill="#76B1E3" />
+  <rect x="18" y="4" width="42" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="26" y="19.3" width="26" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="26" y="34.7" width="18" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="18" y="50" width="34" height="10" class="logo-bars" fill="#E5ECF3" />
+</svg><span>Generated by <a href="https://github.com/edudar-dev/covane">covane</a></span></p>
+      </footer>
+    </div>
+    
+    
+  </body>
+</html>
+    
+    
+      <script>(() => {
+  // Where a row lands below the top of the window: the stylesheet's token, in pixels.
+  const topMargin = parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue("--source-top-margin"));
+  // Rows within this many pixels of the landing spot count as being on it.
+  const tolerance = 2;
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  const isMiss = row => row && (row.classList.contains("missed") || row.classList.contains("partly"));
+  // A gap is a run of missed or partly covered lines; its first row stands for it.
+  const gaps = [...document.querySelectorAll("tr.missed, tr.partly")]
+    .filter(row => !isMiss(row.previousElementSibling));
+  const count = document.querySelector(".gap-count");
+  const buttons = [...document.querySelectorAll("button[data-gap]")];
+  const top = row => row.getBoundingClientRect().top;
+  // "Next" means below the spot where rows land, so pressing n again moves on
+  // instead of finding the same row.
+  const find = direction => direction === "next"
+    ? gaps.find(row => top(row) > topMargin + tolerance)
+    : gaps.findLast(row => top(row) < topMargin - tolerance);
+  const jumpTo = row => {
+    window.scrollBy(0, top(row) - topMargin);
+    history.replaceState(null, "", "#" + row.id);
+    update();
+  };
+  const update = () => {
+    const position = gaps.filter(row => top(row) <= topMargin + tolerance).length;
+    if (count && gaps.length > 0) {
+      count.textContent = position > 0
+        ? `Gap ${position} of ${gaps.length}`
+        : `${gaps.length} ${gaps.length === 1 ? "gap" : "gaps"}`;
+    }
+    for (const button of buttons) button.disabled = !find(button.dataset.gap);
+  };
+  for (const button of buttons) {
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      const row = find(button.dataset.gap);
+      if (row) jumpTo(row);
+    });
+  }
+  document.addEventListener("keydown", event => {
+    const key = event.key.toLowerCase();
+    if (event.metaKey || event.ctrlKey || event.altKey || (key !== "n" && key !== "p")) return;
+    const row = find(key === "n" ? "next" : "previous");
+    if (!row) return;
+    event.preventDefault();
+    jumpTo(row);
+  });
+  let isUpdateQueued = false;
+  window.addEventListener("scroll", () => {
+    if (isUpdateQueued) return;
+    isUpdateQueued = true;
+    requestAnimationFrame(() => { isUpdateQueued = false; update(); });
+  }, { passive: true });
+  update();
+})();</script>
+    
+  </body>
+</html>
