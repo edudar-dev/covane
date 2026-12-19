@@ -1,32 +1,29 @@
 // One sample per illustrative commit, shared by the two coverage measures.
-const HISTORIES = [
-  [[0,16],[0,16],[-5,12],[-5,12],[-2,16],[-4,13]],
-  [[9,25],[9,28],[5,23],[8,23],[8,26],[5,22]],
-  [[6,24],[10,28],[10,28],[5,24],[8,26],[8,23]],
-  [[17,39],[12,33],[12,33],[20,37],[11,37],[11,30]]
-];
+const BANNER_HISTORY = [[10,20],[5,16],[12,22],[2,13],[-4,8],[-9,4]];
 
 // Keep browser code as source literals because Wrangler rewrites JavaScript functions when bundling.
 const animationSource = `/** Return paired commit coordinates in viewport CSS pixels. */
-function commitPoints(width, height, history, banner) {
+function commitPoints(width, height, history) {
   const margin = 8;
   const interval = 50;
-  const steps = Math.max(2, Math.round((width - 2 * margin) / interval));
+  const span = Math.max(0, width - margin);
+  const steps = Math.max(2, Math.round(span / interval));
   return Array.from({ length: steps + 1 }, (_, i) => {
-    const x = margin + i * (width - 2 * margin) / steps;
+    const x = i * span / steps;
     const [line, region] = history[i % history.length];
-    const y = value => banner ? height * .48 + value * height / 56 : value;
+    const y = value => height * .52 + value * height / 56;
     return [x, y(line), y(region)];
   });
 }
 
 // Each animation uses the document timeline, so resizing never restarts the sweep.
-function animateCoverage(histories) {
+function animateCoverage(history) {
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
   const charts = [...document.querySelectorAll(".tracks")];
   const eyes = document.querySelector(".pupil");
   const sweep = .5;
   const cycle = { duration: 12000, iterations: Infinity, easing: "linear" };
+  const bannerStroke = 1.45;
   const point = (offset, x, y, opacity = 1) => ({
     offset, opacity, transform: \`translate(\${x}px,\${y}px)\`
   });
@@ -34,29 +31,26 @@ function animateCoverage(histories) {
     const animation = element.animate(frames, cycle);
     animation.startTime = 0;
   }
-  function draw(chart, index) {
+  function draw(chart) {
     const { left, width, height } = chart.getBoundingClientRect();
     const viewport = document.documentElement.clientWidth;
-    const banner = chart.classList.contains("inlet");
-    const side = chart.classList.contains("port");
-    const fromLeft = banner || chart.classList.contains("reverse");
-    const radius = side || viewport < 700 ? 2.65 : 4;
-    const stroke = side ? 1.65 : 2.7;
-    const commits = commitPoints(width, height, histories[index % histories.length], banner);
+    const radius = viewport < 700 ? 2 : 2.35;
+    const stroke = bannerStroke;
+    const commits = commitPoints(width, height, history);
     chart.replaceChildren();
     for (const [series, color] of ["lines", "regions"].entries()) {
       const points = commits.map(commit => [commit[0], commit[series + 1]]);
-      const edge = fromLeft ? 0 : width;
-      const [x, y] = fromLeft ? points[0] : points.at(-1);
       const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
       group.style.color = \`var(--\${color})\`;
-      group.innerHTML = \`<polyline fill="none" stroke="currentColor" stroke-width="\${stroke}"
-        points="\${points.join(" ")}"/><path stroke="currentColor" stroke-width="\${stroke}"
-        d="M\${x} \${y}H\${edge}"/>\` + points.map(([cx, cy], i) => {
-        const terminal = fromLeft ? i === points.length - 1 : i === 0;
-        const fill = terminal ? (banner ? "var(--ink)" : "var(--page)") : "currentColor";
-        return \`<circle cx="\${cx}" cy="\${cy}" r="\${radius}" fill="\${fill}"
-          stroke="currentColor" stroke-width="\${terminal ? stroke : 0}"/>\`;
+      const glow = \`<polyline fill="none" stroke="currentColor" stroke-width="\${stroke * 3}"
+        opacity=".16" points="\${points.join(" ")}"/>\`;
+      group.innerHTML = glow + \`<polyline fill="none" stroke="currentColor" stroke-width="\${stroke}"
+        points="\${points.join(" ")}"/>\` + points.map(([cx, cy], i) => {
+        const terminal = i === points.length - 1;
+        const halo = terminal ? \`<circle cx="\${cx}" cy="\${cy}" r="\${radius * 2}"
+          fill="currentColor" opacity=".2"/>\` : "";
+        return halo + \`<circle cx="\${cx}" cy="\${cy}" r="\${radius}" fill="var(--tile)"
+          stroke="currentColor" stroke-width="\${stroke}"/>\`;
       }).join("");
       chart.append(group);
       if (!motion.matches) continue;
@@ -73,17 +67,28 @@ function animateCoverage(histories) {
       follow(signal, frames);
     }
   }
-  function trackWithEyes() {
+  function trackWithEyes(banner) {
     eyes.getAnimations().forEach(animation => animation.cancel());
-    if (!motion.matches) return;
+    if (!motion.matches || !banner) return;
+    const viewport = document.documentElement.clientWidth;
+    const { left, width } = banner.getBoundingClientRect();
     const owl = document.querySelector(".lookout").getBoundingClientRect();
-    const crossing = (owl.left + owl.width / 2) / document.documentElement.clientWidth;
-    follow(eyes, [point(0, -4, 1), point(sweep * crossing, 0, 2),
-      point(sweep, 3, 1), point(sweep + .04, 0, 0), point(.97, 0, 0), point(1, -4, 1)]);
+    const owlCenter = owl.left + owl.width / 2;
+    const endOffset = Math.max(0.02, Math.min(sweep, sweep * (left + width) / viewport));
+    const endLookX = Math.max(-4, Math.min(3, Math.round(6 * (left + width - owlCenter) / viewport)));
+    const returnAt = Math.min(0.95, endOffset + 0.04);
+    const restUntil = Math.max(returnAt, 0.96);
+    follow(eyes, [
+      point(0, -4, 1),
+      point(endOffset, endLookX, 2),
+      point(returnAt, 0, 0),
+      point(restUntil, 0, 0),
+      point(1, -4, 1)
+    ]);
   }
   function redraw() {
     charts.forEach(draw);
-    trackWithEyes();
+    trackWithEyes(charts[0]);
   }
   new ResizeObserver(redraw).observe(document.querySelector("main"));
   window.addEventListener("resize", redraw);
@@ -91,28 +96,15 @@ function animateCoverage(histories) {
   redraw();
 }`;
 
-const chart = placement => `<svg class="tracks ${placement}" aria-hidden="true"></svg>`;
-
 const STYLES = `
 :root { --reach: min(38vw, calc(50vw - min(45.5vw, 37rem) + 212px)); }
 header, .row, footer { position: relative; }
-.frame { overflow: clip; }
 .tracks { pointer-events: none; --lines: light-dark(#207c72,#70d9c2); --regions: var(--link); }
-.port, .return { position: absolute; overflow: visible; }
-.port { top: -18px; height: 36px; left: calc(100% - 66px); width: calc(50vw - 50% + 66px); background: var(--page); }
-.reverse { left: auto; right: calc(100% - 66px); }
-.return { top: 10px; height: 54px; right: calc(50% - 50vw); width: var(--reach); }
-@media (max-width: 47rem) {
-  footer { padding-bottom: 4rem; }
-  .return { top: auto; bottom: 5px; }
-}
 @media print { .tracks { display: none; } }
 `;
 
 export const circuits = {
   styles: STYLES,
-  header: chart("inlet"),
-  footer: chart("return"),
-  divider(position) { return chart(position % 2 ? "port" : "port reverse"); },
-  script: `<script>${animationSource}\nanimateCoverage(${JSON.stringify(HISTORIES)});</script>`
+  header: `<svg class="tracks inlet" aria-hidden="true"></svg>`,
+  script: `<script>${animationSource}\nanimateCoverage(${JSON.stringify(BANNER_HISTORY)});</script>`
 };

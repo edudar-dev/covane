@@ -76,7 +76,7 @@ ${forest([[-88, 79, 3.6], [-57, 57, 4.2], [-30, 121, 2], [-13, 97, 3], [12, 125,
     <path fill="oklch(65% .085 var(--hue))" d="M8 38h4v5h6v6h-7v-4H8zM52 38h4v7h-3v4h-7v-6h6z"/>
   </g>
 </svg>
-<div class="bank">${circuits.header}</div>
+${circuits.header}
 </div>
 </div>`;
 
@@ -118,14 +118,11 @@ h1 { font-size: 2.65rem; }
 .panorama { position: absolute; inset: 0 calc(50% - 50vw); overflow: hidden; z-index: -1; border-block: 1px solid var(--text); }
 .headline { margin: 0; font: bold min(4.3vw,57px)/1.04 var(--serif); letter-spacing: -.05em; }
 .headline em { color: var(--link); font-weight: normal; }
-.bank {
-  position:absolute; bottom:0; left:0; width:calc(var(--reach) + 36px); height:clamp(44px,5vw,68px);
-  background:var(--tile);
-  clip-path:polygon(0 0,32% 0,32% 6%,48% 6%,48% 12%,64% 12%,64% 8%,78% 8%,78% 14%,88% 14%,88% 21%,max(93%,calc(100% - 32px)) 21%,max(93%,calc(100% - 32px)) 34%,
-    max(96%,calc(100% - 20px)) 34%,max(96%,calc(100% - 20px)) 55%,
-    max(98%,calc(100% - 10px)) 55%,max(98%,calc(100% - 10px)) 78%,100% 78%,100% 100%,0 100%);
+.inlet {
+  position: absolute; bottom: 0; left: 0; width: var(--reach); height: clamp(54px, 6.5vw, 84px);
+  --lines: #72dfcb; --regions: #8fb8eb; --page: var(--tile);
+  mask-image: linear-gradient(to left, rgb(0 0 0 / 1) 0%, rgb(0 0 0 / 1) 32%, rgb(0 0 0 / 0.22) 56%, rgb(0 0 0 / 0.04) 76%, transparent 90%);
 }
-.inlet { position:absolute; bottom:0; width:var(--reach); height:100%; --lines: #72dfcb; --regions: #8fb8eb; --page: var(--tile); }
 @media(max-width: 57rem) {
   .headline { font-size: min(4.3vw,32px); }
   h1 { font-size: 2rem; }
