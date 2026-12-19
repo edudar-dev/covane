@@ -1,6 +1,6 @@
 // One sample per illustrative commit, shared by the two coverage measures.
 const HISTORIES = [
-  [[0,16],[0,16],[-5,12],[-5,12],[-2,16],[-4,13]],
+  [[10,20],[5,16],[12,22],[2,13],[-4,8],[-9,4]],
   [[9,25],[9,28],[5,23],[8,23],[8,26],[5,22]],
   [[6,24],[10,28],[10,28],[5,24],[8,26],[8,23]],
   [[17,39],[12,33],[12,33],[20,37],[11,37],[11,30]]
@@ -11,11 +11,13 @@ const animationSource = `/** Return paired commit coordinates in viewport CSS pi
 function commitPoints(width, height, history, banner) {
   const margin = 8;
   const interval = 50;
-  const steps = Math.max(2, Math.round((width - 2 * margin) / interval));
+  const start = banner ? 0 : margin;
+  const span = Math.max(0, width - start - margin);
+  const steps = Math.max(2, Math.round(span / interval));
   return Array.from({ length: steps + 1 }, (_, i) => {
-    const x = margin + i * (width - 2 * margin) / steps;
+    const x = start + i * span / steps;
     const [line, region] = history[i % history.length];
-    const y = value => banner ? height * .48 + value * height / 56 : value;
+    const y = value => banner ? height * .52 + value * height / 56 : value;
     return [x, y(line), y(region)];
   });
 }
@@ -27,6 +29,7 @@ function animateCoverage(histories) {
   const eyes = document.querySelector(".pupil");
   const sweep = .5;
   const cycle = { duration: 12000, iterations: Infinity, easing: "linear" };
+  const bannerStroke = 1.45;
   const point = (offset, x, y, opacity = 1) => ({
     offset, opacity, transform: \`translate(\${x}px,\${y}px)\`
   });
@@ -40,8 +43,8 @@ function animateCoverage(histories) {
     const banner = chart.classList.contains("inlet");
     const side = chart.classList.contains("port");
     const fromLeft = banner || chart.classList.contains("reverse");
-    const radius = side || viewport < 700 ? 2.65 : 4;
-    const stroke = side ? 1.65 : 2.7;
+    const radius = banner ? (viewport < 700 ? 2 : 2.35) : (side || viewport < 700 ? 2.65 : 4);
+    const stroke = banner ? bannerStroke : (side ? 1.65 : 2.7);
     const commits = commitPoints(width, height, histories[index % histories.length], banner);
     chart.replaceChildren();
     for (const [series, color] of ["lines", "regions"].entries()) {
@@ -50,13 +53,19 @@ function animateCoverage(histories) {
       const [x, y] = fromLeft ? points[0] : points.at(-1);
       const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
       group.style.color = \`var(--\${color})\`;
-      group.innerHTML = \`<polyline fill="none" stroke="currentColor" stroke-width="\${stroke}"
-        points="\${points.join(" ")}"/><path stroke="currentColor" stroke-width="\${stroke}"
-        d="M\${x} \${y}H\${edge}"/>\` + points.map(([cx, cy], i) => {
+      const glow = banner ? \`<polyline fill="none" stroke="currentColor" stroke-width="\${stroke * 3}"
+        opacity=".16" points="\${points.join(" ")}"/>\` : "";
+      const stub = banner ? "" : \`<path stroke="currentColor" stroke-width="\${stroke}"
+        d="M\${x} \${y}H\${edge}"/>\`;
+      group.innerHTML = glow + \`<polyline fill="none" stroke="currentColor" stroke-width="\${stroke}"
+        points="\${points.join(" ")}"/>\` + stub + points.map(([cx, cy], i) => {
         const terminal = fromLeft ? i === points.length - 1 : i === 0;
-        const fill = terminal ? (banner ? "var(--ink)" : "var(--page)") : "currentColor";
-        return \`<circle cx="\${cx}" cy="\${cy}" r="\${radius}" fill="\${fill}"
-          stroke="currentColor" stroke-width="\${terminal ? stroke : 0}"/>\`;
+        const halo = banner && terminal ? \`<circle cx="\${cx}" cy="\${cy}" r="\${radius * 2}"
+          fill="currentColor" opacity=".2"/>\` : "";
+        const fill = banner ? "var(--tile)" : (terminal ? "var(--page)" : "currentColor");
+        const ring = banner || terminal ? stroke : 0;
+        return halo + \`<circle cx="\${cx}" cy="\${cy}" r="\${radius}" fill="\${fill}"
+          stroke="currentColor" stroke-width="\${ring}"/>\`;
       }).join("");
       chart.append(group);
       if (!motion.matches) continue;

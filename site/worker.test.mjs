@@ -287,6 +287,13 @@ test("row dividers alternate between the two sides", () => {
   assert.match(circuits.divider(2), /class="tracks port reverse"/);
 });
 
+test("the banner floats trend lines over the landscape with a left fade and no bank cutout", async () => {
+  const html = await page();
+  assert.doesNotMatch(html, /class="bank"|\.bank\s*\{/);
+  assert.match(html, /\.inlet\s*\{[^}]*mask-image:\s*linear-gradient\(/);
+  assert.match(html, /<\/svg>\s*<svg class="tracks inlet"/);
+});
+
 test("the served timeline synchronizes both traces, resizes and respects reduced motion", async () => {
   const html = await page();
   assert.equal([...html.matchAll(/<svg class="tracks /g)].length, 4);
@@ -299,10 +306,16 @@ test("the served timeline synchronizes both traces, resizes and respects reduced
   }
   const chartWidth = 200, chartHeight = 54, initialWidth = 1000, resizedWidth = 1200;
   const rightChartLeft = initialWidth - chartWidth;
-  const charts = [0, rightChartLeft].map(left => Object.assign(element(), {
-    classList: { contains: () => false },
-    getBoundingClientRect: () => ({ left, width: chartWidth, height: chartHeight })
-  }));
+  const charts = [
+    Object.assign(element(), {
+      classList: { contains: name => name === "inlet" },
+      getBoundingClientRect: () => ({ left: 0, width: chartWidth, height: chartHeight })
+    }),
+    Object.assign(element(), {
+      classList: { contains: () => false },
+      getBoundingClientRect: () => ({ left: rightChartLeft, width: chartWidth, height: chartHeight })
+    })
+  ];
   const viewport = { clientWidth: initialWidth }, eyes = element();
   let resize;
   const motion = { matches: true, addEventListener(_, redraw) { this.redraw = redraw; } };
@@ -324,6 +337,13 @@ test("the served timeline synchronizes both traces, resizes and respects reduced
       const position = frame => [frame.offset, frame.transform.split(",")[0]];
       assert.deepEqual(line.frames.map(position), region.frames.map(position));
       assert.equal(line.frames[0].offset, index * rightChartLeft / width / 2);
+    }
+    const bannerGroups = charts[0].children;
+    assert.equal(bannerGroups.length, 2);
+    for (const group of bannerGroups) {
+      assert.doesNotMatch(group.innerHTML, /<path /);
+      assert.equal([...group.innerHTML.matchAll(/<polyline /g)].length, 2);
+      assert.match(group.innerHTML, /stroke-width="1\.45"/);
     }
   }
   motion.matches = false;
