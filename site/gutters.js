@@ -64,11 +64,8 @@ const gutterSource = `function renderGutters(leftSpecs, rightSpecs) {
       if (Math.abs(x1 - diagX) > 0.5) pts.push([x1, y1]);
       return pts;
     }
-    const rawVLead = (ady - adx) * bias;
-    const vLead = rawVLead > 0.5 ? r(rawVLead) : 0;
     const pts = [[x0, y0]];
-    if (vLead > 0) pts.push([x0, r(y0 + sy * vLead)]);
-    const diagY = r(y0 + sy * (vLead + adx));
+    const diagY = r(y0 + sy * adx);
     pts.push([x1, diagY]);
     if (Math.abs(y1 - diagY) > 0.5) pts.push([x1, y1]);
     return pts;
@@ -157,8 +154,11 @@ const gutterSource = `function renderGutters(leftSpecs, rightSpecs) {
 
     const edgeX = isLeft ? width : 0;
     const outward = isLeft ? -1 : 1;
-    const compact = width < 180;
-    const maxW = Math.round(compact ? Math.max(54, width * 0.72) : Math.max(108, Math.min(168, width * 0.27)));
+    const rootGap = 10;
+    const rootX = edgeX + outward * rootGap;
+    // Lay out on a minimum virtual span so narrow gutters project lines outward instead of compressing vertically.
+    const layoutWidth = Math.max(width, 480);
+    const maxW = Math.round(Math.max(108, Math.min(168, layoutWidth * 0.27)));
     const minimapGroups = [];
     const wireParts = [];
     const nodeParts = [];
@@ -171,9 +171,7 @@ const gutterSource = `function renderGutters(leftSpecs, rightSpecs) {
       const h = spec.lines * linePitch;
       const center = rowY(spec.row, spec.yFrac);
       const blockY = Math.max(16, Math.min(frameHeight - h - 16, Math.round(center - h * 0.35)));
-      const inset = compact
-        ? Math.round(Math.max(16, width * (spec.depth < 0.25 ? 0.22 : 0.62)))
-        : Math.round(Math.max(24, width * spec.depth));
+      const inset = Math.round(Math.max(24, layoutWidth * spec.depth));
       const blockX = isLeft ? width - inset - maxW : inset;
       const built = buildMinimap(spec, blockX, blockY, maxW, isLeft);
       minimapGroups.push(built.group);
@@ -199,18 +197,18 @@ const gutterSource = `function renderGutters(leftSpecs, rightSpecs) {
       nodeParts.push(\`<circle cx="\${x.toFixed(1)}" cy="\${y.toFixed(1)}" r="2.2" fill="var(--knockout)" stroke="\${color}" stroke-width="1.1"/><circle cx="\${x.toFixed(1)}" cy="\${y.toFixed(1)}" r="0.9" fill="\${color}"/>\`);
     };
 
-    const a0 = { x: edgeX, y: rowY(0, 0.14) };
-    const a1 = { x: edgeX, y: rowY(0, 0.50) };
-    const a2 = { x: edgeX, y: rowY(1, 0.22) };
-    const a3 = { x: edgeX, y: rowY(1, 0.78) };
-    const a4 = { x: edgeX, y: rowY(2, 0.44) };
+    const a0 = { x: rootX, y: rowY(0, 0.14) };
+    const a1 = { x: rootX, y: rowY(0, 0.50) };
+    const a2 = { x: rootX, y: rowY(1, 0.22) };
+    const a3 = { x: rootX, y: rowY(1, 0.78) };
+    const a4 = { x: rootX, y: rowY(2, 0.44) };
 
     // Alternate inner/outer X positions so trunks sweep diagonally at 45 degrees instead of dropping vertically.
-    const j0 = { x: edgeX + outward * Math.round(width * 0.30), y: rowY(0, 0.34) };
-    const j1 = { x: edgeX + outward * Math.round(width * 0.54), y: rowY(0, 0.62) };
-    const j2 = { x: edgeX + outward * Math.round(width * 0.28), y: rowY(1, 0.04) };
-    const j3 = { x: edgeX + outward * Math.round(width * 0.52), y: rowY(1, 0.48) };
-    const j4 = { x: edgeX + outward * Math.round(width * 0.32), y: rowY(1, 0.90) };
+    const j0 = { x: rootX + outward * Math.round(layoutWidth * 0.30), y: rowY(0, 0.34) };
+    const j1 = { x: rootX + outward * Math.round(layoutWidth * 0.54), y: rowY(0, 0.62) };
+    const j2 = { x: rootX + outward * Math.round(layoutWidth * 0.28), y: rowY(1, 0.04) };
+    const j3 = { x: rootX + outward * Math.round(layoutWidth * 0.52), y: rowY(1, 0.48) };
+    const j4 = { x: rootX + outward * Math.round(layoutWidth * 0.32), y: rowY(1, 0.90) };
 
     const [b0, b1, b2, b3, b4] = blocks;
     const t = (block, i) => block.anchors[Math.min(i, block.anchors.length - 1)];

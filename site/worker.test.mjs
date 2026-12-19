@@ -361,7 +361,8 @@ test("wide-screen side gutters draw unique minimaps, 45-degree anchored connecto
       replaceChildren() { this.children = []; },
       animate(frames, options) { this.frames = frames; this.options = options; return this; } };
   }
-  const gutterWidth = 280, frameHeight = 1400;
+  let gutterWidth = 280;
+  const frameHeight = 1400;
   let rowOffsets = [320, 760, 1120];
   const left = Object.assign(element(), {
     classList: { contains: name => name === "gutter-left" },
@@ -388,7 +389,7 @@ test("wide-screen side gutters draw unique minimaps, 45-degree anchored connecto
     ResizeObserver: class { constructor(cb) { observeCallback = cb; } observe() {} },
     window: { addEventListener() {} }
   });
-  for (const [side, svg, edgeX] of [["left", left, gutterWidth], ["right", right, 0]]) {
+  for (const [side, svg, rootX, outward] of [["left", left, gutterWidth - 10, -1], ["right", right, 10, 1]]) {
     const markup = svg.children.map(child => child.innerHTML || "").join("\n");
     const minimapGroups = [...markup.matchAll(/<g class="minimap" opacity="([^"]+)"/g)];
     assert.equal(minimapGroups.length, 5, `${side} gutter renders 5 unique depth-tiered minimap groups`);
@@ -410,8 +411,12 @@ test("wide-screen side gutters draw unique minimaps, 45-degree anchored connecto
           `${side} segment must be 0/45/90 deg, got dx=${dx}, dy=${dy}`);
       }
     }
-    assert.ok(polylines.some(pts => Math.abs(pts[0][0] - edgeX) < 0.05),
-      `${side} connectors anchor at content edge x=${edgeX}`);
+    const anchored = polylines.filter(pts => Math.abs(pts[0][0] - rootX) < 0.05);
+    assert.ok(anchored.length >= 4, `${side} connectors anchor with a breathing gap at x=${rootX}`);
+    for (const pts of anchored) {
+      assert.ok((pts[1][0] - pts[0][0]) * outward > 0.5,
+        `${side} anchored line must lead outward from content instead of vertically treading the edge`);
+    }
     const rects = [...markup.matchAll(/<rect /g)];
     assert.ok(rects.length >= 40, `${side} gutter renders multi-line code minimaps`);
     const pulses = svg.children.filter(child => child.frames);
@@ -426,6 +431,15 @@ test("wide-screen side gutters draw unique minimaps, 45-degree anchored connecto
   rowOffsets = [320, 960, 1320];
   observeCallback();
   assert.notEqual(left.children[0].innerHTML, beforeLeft, "resize re-anchors gutters to updated row positions");
+  gutterWidth = 80;
+  observeCallback();
+  const narrowPolylines = [...left.children[0].innerHTML.matchAll(/<polyline[^>]*points="([^"]+)"/g)]
+    .map(([, pts]) => pts.trim().split(/\s+/).map(pair => pair.split(",").map(Number)));
+  const narrowAnchored = narrowPolylines.filter(pts => Math.abs(pts[0][0] - (gutterWidth - 10)) < 0.05);
+  assert.ok(narrowAnchored.length >= 4, "narrow left gutter still anchors connectors cleanly");
+  for (const pts of narrowAnchored) {
+    assert.ok(pts[1][0] < pts[0][0] - 0.5, "narrow gutter lines lead outward away from content");
+  }
   motion.matches = false;
   motion.redraw();
   assert.equal(left.children.filter(child => child.frames).length, 0);
