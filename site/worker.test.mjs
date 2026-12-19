@@ -340,8 +340,11 @@ test("the served timeline synchronizes banner traces, resizes and respects reduc
 test("wide-screen side gutters draw unique minimaps, 45-degree anchored connectors and staggered pulses", async () => {
   const html = await page();
   assert.match(html, /class="gutters" aria-hidden="true"/);
-  assert.match(html, /\.gutter-left\s*\{[^}]*mask-image:\s*linear-gradient\(/);
-  assert.match(html, /\.gutter-right\s*\{[^}]*mask-image:\s*linear-gradient\(/);
+  assert.match(html, /\.gutter-left\s*\{[^}]*radial-gradient\(/);
+  assert.match(html, /\.gutter-right\s*\{[^}]*radial-gradient\(/);
+  assert.match(html, /\.gutter-left\s*\{[^}]*mask-image:\s*linear-gradient\(to left,[^;]*32%[^;]*56%[^;]*76%[^;]*90%/);
+  assert.match(html, /\.gutter-right\s*\{[^}]*mask-image:\s*linear-gradient\(to right,[^;]*32%[^;]*56%[^;]*76%[^;]*90%/);
+  assert.match(html, /\.connector-nodes\s*\{[^}]*filter:\s*drop-shadow\(/);
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, code]) => code);
   assert.equal(scripts.length, 2);
   function element() {
@@ -380,6 +383,14 @@ test("wide-screen side gutters draw unique minimaps, 45-degree anchored connecto
   });
   for (const [side, svg, edgeX] of [["left", left, gutterWidth], ["right", right, 0]]) {
     const markup = svg.children.map(child => child.innerHTML || "").join("\n");
+    const minimapGroups = [...markup.matchAll(/<g class="minimap" opacity="([^"]+)"/g)];
+    assert.equal(minimapGroups.length, 5, `${side} gutter renders 5 unique depth-tiered minimap groups`);
+    assert.match(markup, /stroke-width="0\.95" stroke-linecap="round" stroke-linejoin="round"/);
+    assert.match(markup, /class="connector-nodes"/);
+    assert.match(markup, /r="2\.25"/);
+    assert.match(markup, /r="0\.85"/);
+    assert.match(markup, /r="2\.2"/);
+    assert.match(markup, /r="0\.9"/);
     const polylines = [...markup.matchAll(/<polyline[^>]*points="([^"]+)"/g)].map(([, pts]) =>
       pts.trim().split(/\s+/).map(pair => pair.split(",").map(Number)));
     assert.ok(polylines.length >= 4, `${side} gutter has multiple routed connectors`);
