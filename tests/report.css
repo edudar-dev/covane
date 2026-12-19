@@ -326,7 +326,7 @@ main { padding: 24px 0 8px; }
   padding: var(--row-padding) var(--row-inset); font: 12.5px/1.5 var(--mono); font-variant-numeric: tabular-nums;
 }
 .row > :not(.name):not(.bar) { text-align: right; }
-.row .name { overflow-wrap: anywhere; font-family: var(--mono); font-size: 12.5px; }
+.row .name { overflow-wrap: anywhere; font-family: var(--mono); font-size: 13px; }
 .columns {
   position: sticky; top: 0; z-index: 1; background-color: var(--bg);
   border-block: 1px solid var(--rule); color: var(--muted); font-size: 11px; text-transform: uppercase; font-weight: 600;
@@ -348,7 +348,7 @@ main { padding: 24px 0 8px; }
 .module > summary::-webkit-details-marker { display: none; }
 /* The chevron is one rem wide with its margins, so names line up with and without one. */
 .module > summary .name::before {
-  content: ""; width: .4rem; height: .4rem; flex: none;
+  content: ""; width: .375rem; height: .375rem; flex: none;
   margin: 0 .7rem 0 .2rem; border: solid var(--accent); border-width: 0 1.6px 1.6px 0;
   transform: rotate(-45deg);
 }
