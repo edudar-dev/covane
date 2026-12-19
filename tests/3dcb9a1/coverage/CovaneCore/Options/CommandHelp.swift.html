@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CovaneCore/Options/CommandHelp.swift · Coverage · 3dcb9a1 · Trace covane banner trend lines and side gutters… · covane</title>
+    <link rel="stylesheet" href="../../../report.css">
+  </head>
+  <body class="source-page has-gaps">
+    <div class="page">
+      <header class="page-header">
+        
+          <div class="identity">
+  
+<svg class="covane-logo" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="10" fill="#193043" />
+  <rect x="12" y="0" width="6" height="64" fill="#304556" />
+  <rect x="12" y="10" width="6" height="20" fill="#7DB1DD" />
+  <rect x="12" y="46" width="6" height="8" fill="#7DB1DD" />
+  <rect x="22" y="10" width="30" height="8" fill="#E6ECF1" />
+  <rect x="28" y="22" width="18" height="8" fill="#E6ECF1" />
+  <rect x="28" y="34" width="12" height="8" fill="#E6ECF1" />
+  <rect x="22" y="46" width="24" height="8" fill="#E6ECF1" />
+</svg>
+  <h1 class="site-title">covane</h1>
+  <span class="subtitle">Test &amp; coverage report</span>
+</div>
+<nav class="tabs" aria-label="Report">
+  <a href="../../../index.html" aria-current="page">Coverage</a><a href="../../../tests.html">Tests</a><a href="../../../../index.html">History</a>
+</nav>
+        
+      </header>
+      
+        
+  <div class="byline">
+    <span class="revision">3dcb9a1</span>
+    <span class="subject">Trace covane banner trend lines and side gutters from reference mockup (#118)</span>
+    <time class="stamp" datetime="2026-12-19T23:02:29Z">19 Dec 2026 · 23:02 UTC</time>
+  </div>
+
+      
+      
+        <div class="file-heading">
+          <a class="back" href="../../../index.html">&larr; All files</a>
+<h2 class="path"><span class="dir">CovaneCore/Options/</span><span class="file">CommandHelp.swift</span></h2>
+<section class="file-totals" aria-label="File coverage">
+  <div class="total">
+    <h3>Lines</h3>
+    <p class="value percent high">100.0%</p>
+    <p class="detail">32 of 32 lines · 0 missed · 1 partly covered</p>
+  </div>
+  
+    <div class="total">
+      <h3>Regions</h3>
+      <p class="value percent high">95.2%</p>
+      <p class="detail">20 of 21 regions · 1 missed</p>
+    </div>
+  
+</section>
+        </div>
+      
+      
+        <div class="gap-bar" role="group" aria-label="Gaps in this file">
+  <p class="gap-count">1 gap</p>
+  
+    <button type="button" class="gap-button" data-gap="previous" aria-keyshortcuts="p" hidden>Previous <kbd>P</kbd></button>
+    <button type="button" class="gap-button" data-gap="next" aria-keyshortcuts="n" hidden>Next <kbd>N</kbd></button>
+  
+</div>
+      
+      <main>
+        <table class="source">
+  <tbody>
+    
+      <tr id="L1" class="plain">
+        <td class="number"><a href="#L1">1</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// What `--help` and `-h` print, for `covane` and each of its commands.</code></td>
+      </tr>
+    
+      <tr id="L2" class="plain">
+        <td class="number"><a href="#L2">2</a></td>
+        <td class="count"></td>
+        <td class="code"><code>public enum CommandHelp {</code></td>
+      </tr>
+    
+      <tr id="L3" class="plain">
+        <td class="number"><a href="#L3">3</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// The help the arguments ask for, or nil when they ask for work. `--help` and `-h`</code></td>
+      </tr>
+    
+      <tr id="L4" class="plain">
+        <td class="number"><a href="#L4">4</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// count only where an option is expected, so either can still be an option's value</code></td>
+      </tr>
+    
+      <tr id="L5" class="plain">
+        <td class="number"><a href="#L5">5</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// (`--subject -h`).</code></td>
+      </tr>
+    
+      <tr id="L6" class="covered">
+        <td class="number"><a href="#L6">6</a></td>
+        <td class="count">42</td>
+        <td class="code"><code>    public static func text(for arguments: [String]) -&gt; String? {</code></td>
+      </tr>
+    
+      <tr id="L7" class="covered">
+        <td class="number"><a href="#L7">7</a></td>
+        <td class="count">175</td>
+        <td class="code"><code>        let command = commands.first { $0.word == arguments.first }</code></td>
+      </tr>
+    
+      <tr id="L8" class="covered">
+        <td class="number"><a href="#L8">8</a></td>
+        <td class="count">42</td>
+        <td class="code"><code>        guard asksForHelp(options: arguments.dropFirst(command == nil ? 0 : 1)) else {</code></td>
+      </tr>
+    
+      <tr id="L9" class="covered">
+        <td class="number"><a href="#L9">9</a></td>
+        <td class="count">27</td>
+        <td class="code"><code>            return nil</code></td>
+      </tr>
+    
+      <tr id="L10" class="covered">
+        <td class="number"><a href="#L10">10</a></td>
+        <td class="count">27</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L11" class="covered">
+        <td class="number"><a href="#L11">11</a></td>
+        <td class="count">15</td>
+        <td class="code"><code>        guard let command else { return reportHelp }</code></td>
+      </tr>
+    
+      <tr id="L12" class="covered">
+        <td class="number"><a href="#L12">12</a></td>
+        <td class="count">6</td>
+        <td class="code"><code>        return &quot;\(command.summary).\n\n\(command.usage)&quot;</code></td>
+      </tr>
+    
+      <tr id="L13" class="covered">
+        <td class="number"><a href="#L13">13</a></td>
+        <td class="count">42</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L14" class="plain">
+        <td class="number"><a href="#L14">14</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L15" class="plain">
+        <td class="number"><a href="#L15">15</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private struct Command {</code></td>
+      </tr>
+    
+      <tr id="L16" class="plain">
+        <td class="number"><a href="#L16">16</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        let word: String</code></td>
+      </tr>
+    
+      <tr id="L17" class="plain">
+        <td class="number"><a href="#L17">17</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        let summary: String</code></td>
+      </tr>
+    
+      <tr id="L18" class="plain">
+        <td class="number"><a href="#L18">18</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        let usage: String</code></td>
+      </tr>
+    
+      <tr id="L19" class="plain">
+        <td class="number"><a href="#L19">19</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L20" class="plain">
+        <td class="number"><a href="#L20">20</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L21" class="plain">
+        <td class="number"><a href="#L21">21</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private static let commands = [</code></td>
+      </tr>
+    
+      <tr id="L22" class="plain">
+        <td class="number"><a href="#L22">22</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        Command(</code></td>
+      </tr>
+    
+      <tr id="L23" class="plain">
+        <td class="number"><a href="#L23">23</a></td>
+        <td class="count"></td>
+        <td class="code"><code>            word: TimeOptions.commandWord, summary: &quot;Run a command and write measured test timing&quot;,</code></td>
+      </tr>
+    
+      <tr id="L24" class="plain">
+        <td class="number"><a href="#L24">24</a></td>
+        <td class="count"></td>
+        <td class="code"><code>            usage: TimeOptions.usage),</code></td>
+      </tr>
+    
+      <tr id="L25" class="plain">
+        <td class="number"><a href="#L25">25</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        Command(</code></td>
+      </tr>
+    
+      <tr id="L26" class="plain">
+        <td class="number"><a href="#L26">26</a></td>
+        <td class="count"></td>
+        <td class="code"><code>            word: HistoryOptions.commandWord, summary: &quot;Write the page that lists published runs&quot;,</code></td>
+      </tr>
+    
+      <tr id="L27" class="plain">
+        <td class="number"><a href="#L27">27</a></td>
+        <td class="count"></td>
+        <td class="code"><code>            usage: HistoryOptions.usage),</code></td>
+      </tr>
+    
+      <tr id="L28" class="plain">
+        <td class="number"><a href="#L28">28</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        Command(</code></td>
+      </tr>
+    
+      <tr id="L29" class="plain">
+        <td class="number"><a href="#L29">29</a></td>
+        <td class="count"></td>
+        <td class="code"><code>            word: PublishOptions.commandWord,</code></td>
+      </tr>
+    
+      <tr id="L30" class="plain">
+        <td class="number"><a href="#L30">30</a></td>
+        <td class="count"></td>
+        <td class="code"><code>            summary: &quot;Publish a report to a Pages ref or destination&quot;,</code></td>
+      </tr>
+    
+      <tr id="L31" class="plain">
+        <td class="number"><a href="#L31">31</a></td>
+        <td class="count"></td>
+        <td class="code"><code>            usage: PublishOptions.usage),</code></td>
+      </tr>
+    
+      <tr id="L32" class="plain">
+        <td class="number"><a href="#L32">32</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        Command(</code></td>
+      </tr>
+    
+      <tr id="L33" class="plain">
+        <td class="number"><a href="#L33">33</a></td>
+        <td class="count"></td>
+        <td class="code"><code>            word: RecordOptions.commandWord, summary: &quot;Run a command and write JUnit XML&quot;,</code></td>
+      </tr>
+    
+      <tr id="L34" class="plain">
+        <td class="number"><a href="#L34">34</a></td>
+        <td class="count"></td>
+        <td class="code"><code>            usage: RecordOptions.usage),</code></td>
+      </tr>
+    
+      <tr id="L35" class="plain">
+        <td class="number"><a href="#L35">35</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        Command(</code></td>
+      </tr>
+    
+      <tr id="L36" class="plain">
+        <td class="number"><a href="#L36">36</a></td>
+        <td class="count"></td>
+        <td class="code"><code>            word: UnavailableOptions.commandWord, summary: &quot;Write a run that has no coverage&quot;,</code></td>
+      </tr>
+    
+      <tr id="L37" class="plain">
+        <td class="number"><a href="#L37">37</a></td>
+        <td class="count"></td>
+        <td class="code"><code>            usage: UnavailableOptions.usage),</code></td>
+      </tr>
+    
+      <tr id="L38" class="plain">
+        <td class="number"><a href="#L38">38</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    ]</code></td>
+      </tr>
+    
+      <tr id="L39" class="plain">
+        <td class="number"><a href="#L39">39</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L40" class="covered">
+        <td class="number"><a href="#L40">40</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>    private static var reportHelp: String {</code></td>
+      </tr>
+    
+      <tr id="L41" class="partly">
+        <td class="number"><a href="#L41">41</a></td>
+        <td class="count">45</td>
+        <td class="code"><code>        let width = commands.map(\.word.count).max() ?? <span class="unrun">0</span></code></td>
+      </tr>
+    
+      <tr id="L42" class="covered">
+        <td class="number"><a href="#L42">42</a></td>
+        <td class="count">45</td>
+        <td class="code"><code>        let list = commands.map { command in</code></td>
+      </tr>
+    
+      <tr id="L43" class="covered">
+        <td class="number"><a href="#L43">43</a></td>
+        <td class="count">45</td>
+        <td class="code"><code>            let gap = String(repeating: &quot; &quot;, count: width - command.word.count + columnGap)</code></td>
+      </tr>
+    
+      <tr id="L44" class="covered">
+        <td class="number"><a href="#L44">44</a></td>
+        <td class="count">45</td>
+        <td class="code"><code>            return &quot;  covane \(command.word)\(gap)\(command.summary)&quot;</code></td>
+      </tr>
+    
+      <tr id="L45" class="covered">
+        <td class="number"><a href="#L45">45</a></td>
+        <td class="count">45</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L46" class="covered">
+        <td class="number"><a href="#L46">46</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>        return &quot;&quot;&quot;</code></td>
+      </tr>
+    
+      <tr id="L47" class="covered">
+        <td class="number"><a href="#L47">47</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            Write a static HTML coverage report from an llvm-cov export.</code></td>
+      </tr>
+    
+      <tr id="L48" class="covered">
+        <td class="number"><a href="#L48">48</a></td>
+        <td class="count">9</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L49" class="covered">
+        <td class="number"><a href="#L49">49</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            \(ReportOptions.usage)</code></td>
+      </tr>
+    
+      <tr id="L50" class="covered">
+        <td class="number"><a href="#L50">50</a></td>
+        <td class="count">9</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L51" class="covered">
+        <td class="number"><a href="#L51">51</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            Other commands:</code></td>
+      </tr>
+    
+      <tr id="L52" class="covered">
+        <td class="number"><a href="#L52">52</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            \(list.joined(separator: &quot;\n&quot;))</code></td>
+      </tr>
+    
+      <tr id="L53" class="covered">
+        <td class="number"><a href="#L53">53</a></td>
+        <td class="count">9</td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L54" class="covered">
+        <td class="number"><a href="#L54">54</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            covane &lt;command&gt; --help shows a command's usage.</code></td>
+      </tr>
+    
+      <tr id="L55" class="covered">
+        <td class="number"><a href="#L55">55</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>            &quot;&quot;&quot;</code></td>
+      </tr>
+    
+      <tr id="L56" class="covered">
+        <td class="number"><a href="#L56">56</a></td>
+        <td class="count">9</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L57" class="plain">
+        <td class="number"><a href="#L57">57</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L58" class="plain">
+        <td class="number"><a href="#L58">58</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    private static let columnGap = 3</code></td>
+      </tr>
+    
+      <tr id="L59" class="plain">
+        <td class="number"><a href="#L59">59</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L60" class="plain">
+        <td class="number"><a href="#L60">60</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    /// Every option takes a value, so options sit at every other place; `--` ends options.</code></td>
+      </tr>
+    
+      <tr id="L61" class="covered">
+        <td class="number"><a href="#L61">61</a></td>
+        <td class="count">42</td>
+        <td class="code"><code>    private static func asksForHelp(options: ArraySlice&lt;String&gt;) -&gt; Bool {</code></td>
+      </tr>
+    
+      <tr id="L62" class="covered">
+        <td class="number"><a href="#L62">62</a></td>
+        <td class="count">117</td>
+        <td class="code"><code>        for index in stride(from: options.startIndex, to: options.endIndex, by: 2) {</code></td>
+      </tr>
+    
+      <tr id="L63" class="covered">
+        <td class="number"><a href="#L63">63</a></td>
+        <td class="count">117</td>
+        <td class="code"><code>            if options[index] == &quot;--&quot; { return false }</code></td>
+      </tr>
+    
+      <tr id="L64" class="covered">
+        <td class="number"><a href="#L64">64</a></td>
+        <td class="count">109</td>
+        <td class="code"><code>            if [&quot;--help&quot;, &quot;-h&quot;].contains(options[index]) { return true }</code></td>
+      </tr>
+    
+      <tr id="L65" class="covered">
+        <td class="number"><a href="#L65">65</a></td>
+        <td class="count">94</td>
+        <td class="code"><code>        }</code></td>
+      </tr>
+    
+      <tr id="L66" class="covered">
+        <td class="number"><a href="#L66">66</a></td>
+        <td class="count">19</td>
+        <td class="code"><code>        return false</code></td>
+      </tr>
+    
+      <tr id="L67" class="covered">
+        <td class="number"><a href="#L67">67</a></td>
+        <td class="count">42</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L68" class="plain">
+        <td class="number"><a href="#L68">68</a></td>
+        <td class="count"></td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+  </tbody>
+</table>
+      </main>
+      <footer class="page-footer">
+        <p>
+<svg class="covane-logo covane-logo-tight" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="4" y="4" width="8" height="56" fill="#263A4B" />
+  <rect x="4" y="4" width="8" height="26" class="logo-accent" fill="#76B1E3" />
+  <rect x="4" y="50" width="8" height="10" class="logo-accent" fill="#76B1E3" />
+  <rect x="18" y="4" width="42" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="26" y="19.3" width="26" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="26" y="34.7" width="18" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="18" y="50" width="34" height="10" class="logo-bars" fill="#E5ECF3" />
+</svg><span>Generated by <a href="https://github.com/edudar-dev/covane">covane</a></span></p>
+      </footer>
+    </div>
+    
+      <!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+    <link rel="stylesheet" href="">
+  </head>
+  <body class="">
+    <div class="page">
+      <header class="page-header">
+        
+      </header>
+      
+      
+      
+      <main>
+        <nav class="minimap" aria-label="Missed lines">
+  
+    <a class="mark partly" href="#L41" style="top: 58.82%; height: 1.47%"></a>
+  
+</nav>
+      </main>
+      <footer class="page-footer">
+        <p>
+<svg class="covane-logo covane-logo-tight" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="4" y="4" width="8" height="56" fill="#263A4B" />
+  <rect x="4" y="4" width="8" height="26" class="logo-accent" fill="#76B1E3" />
+  <rect x="4" y="50" width="8" height="10" class="logo-accent" fill="#76B1E3" />
+  <rect x="18" y="4" width="42" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="26" y="19.3" width="26" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="26" y="34.7" width="18" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="18" y="50" width="34" height="10" class="logo-bars" fill="#E5ECF3" />
+</svg><span>Generated by <a href="https://github.com/edudar-dev/covane">covane</a></span></p>
+      </footer>
+    </div>
+    
+    
+  </body>
+</html>
+    
+    
+      <script>(() => {
+  // Where a row lands below the top of the window: the stylesheet's token, in pixels.
+  const topMargin = parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue("--source-top-margin"));
+  // Rows within this many pixels of the landing spot count as being on it.
+  const tolerance = 2;
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  const isMiss = row => row && (row.classList.contains("missed") || row.classList.contains("partly"));
+  // A gap is a run of missed or partly covered lines; its first row stands for it.
+  const gaps = [...document.querySelectorAll("tr.missed, tr.partly")]
+    .filter(row => !isMiss(row.previousElementSibling));
+  const count = document.querySelector(".gap-count");
+  const buttons = [...document.querySelectorAll("button[data-gap]")];
+  const top = row => row.getBoundingClientRect().top;
+  // "Next" means below the spot where rows land, so pressing n again moves on
+  // instead of finding the same row.
+  const find = direction => direction === "next"
+    ? gaps.find(row => top(row) > topMargin + tolerance)
+    : gaps.findLast(row => top(row) < topMargin - tolerance);
+  const jumpTo = row => {
+    window.scrollBy(0, top(row) - topMargin);
+    history.replaceState(null, "", "#" + row.id);
+    update();
+  };
+  const update = () => {
+    const position = gaps.filter(row => top(row) <= topMargin + tolerance).length;
+    if (count && gaps.length > 0) {
+      count.textContent = position > 0
+        ? `Gap ${position} of ${gaps.length}`
+        : `${gaps.length} ${gaps.length === 1 ? "gap" : "gaps"}`;
+    }
+    for (const button of buttons) button.disabled = !find(button.dataset.gap);
+  };
+  for (const button of buttons) {
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      const row = find(button.dataset.gap);
+      if (row) jumpTo(row);
+    });
+  }
+  document.addEventListener("keydown", event => {
+    const key = event.key.toLowerCase();
+    if (event.metaKey || event.ctrlKey || event.altKey || (key !== "n" && key !== "p")) return;
+    const row = find(key === "n" ? "next" : "previous");
+    if (!row) return;
+    event.preventDefault();
+    jumpTo(row);
+  });
+  let isUpdateQueued = false;
+  window.addEventListener("scroll", () => {
+    if (isUpdateQueued) return;
+    isUpdateQueued = true;
+    requestAnimationFrame(() => { isUpdateQueued = false; update(); });
+  }, { passive: true });
+  update();
+})();</script>
+    
+  </body>
+</html>
