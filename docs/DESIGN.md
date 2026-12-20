@@ -588,7 +588,9 @@ look below.
   The legacy group `seconds` sum remains readable, is omitted in new reports and is
   never compared with an elapsed measurement. Optional fields preserve D5's version 1.
 - Tests leads with the combined summary, pairing **Tests passed** (passed/total) and
-  **Elapsed test time** in two columns where space allows. Selecting a group replaces
+  **Elapsed test time** in two columns whenever both exist. The smaller total and time
+  units follow the main Georgia figures at half size, with the main figures reduced at
+  405 px and below. Totals and baseline changes can wrap. Selecting a group replaces
   the headline metrics with that group's summary. Without scripts all summaries remain
   visible. Each shows elapsed test time
   only when a measurement exists for their scope. Individual case timings can overlap
@@ -611,7 +613,10 @@ look below.
   search progressively enhance the static results with a small inline script; without
   scripts every group remains readable. Tab labels capitalize the initial character of
   the group name; the original group identity is preserved.
-  The controls share a row height and wrap at phone width.
+  The controls have 44 px touch targets and wrap at 570 px and below, where the
+  underlined search occupies a full-width row. Suite and case rows use the Coverage
+  page’s 8 px normal padding, subtle package surfaces, reduced phone indentation,
+  monospace names and times, fine separators and case hover highlighting.
 - `covane time --output <file.json> [--group <label>] -- <command> [args...]`
   measures a command start to finish with a monotonic clock and inherited I/O. It writes
   D10's timing JSON on normal or failing exits, mapping signals to 128 plus the signal.
