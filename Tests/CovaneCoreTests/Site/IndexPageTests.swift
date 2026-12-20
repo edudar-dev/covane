@@ -587,6 +587,17 @@ extension Site {
             #expect(html.contains(#"data-folder-path="Z/Nested">"#))
         }
 
+        @Test func firstModuleOpensInCaseInsensitiveNameOrder() {
+            let lines = LineSummary(count: 10, covered: 9)
+            let files = [
+                FileTotals(relativePath: "Zebra/Z.swift", lines: lines),
+                FileTotals(relativePath: "apple/A.swift", lines: lines),
+            ]
+            let html = IndexPage(title: "Coverage", files: files, tests: nil, commit: nil).html
+            #expect(html.contains(#"data-folder-path="apple" open>"#))
+            #expect(html.contains(#"data-folder-path="Zebra">"#))
+        }
+
         @Test func deeplyNestedDirectoriesExpandMultipleLevels() {
             let files = [
                 FileTotals(relativePath: "A/B/C/D.swift", lines: LineSummary(count: 10, covered: 9))
