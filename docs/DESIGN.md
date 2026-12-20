@@ -220,9 +220,15 @@ look below.
   (slate blue): Page, Surface, Code, Text and Link, each with a light and a dark value.
   Muted text, rules, selection, gutter and highlight are mixed from them, so replacing
   the five re-colours the rest. Code text is paired with the Code background. Tier
-  colours stay fixed; the light ones are dark enough to read as text. System serif for
-  headings and prominent figures, sans-serif for controls, monospace for code and
-  tabular numbers. Thin rules and whitespace replace rounded cards. Default rows pad
+  colours stay fixed; the light ones are dark enough to read as text. Headings and
+  prominent figures use Georgia, Times New Roman, then the system serif fallback.
+  The former `ui-serif` resolved to New York in Safari and Georgia in Chrome on
+  macOS, producing different numeral shapes and widths. Coverage and Tests hero
+  figures request lining and tabular numerals where the face supports them, restoring
+  the numeric setting that their font shorthands reset.
+  Georgia on macOS retains its default old-style figures because it offers no lining
+  or tabular alternatives. Controls use sans-serif, and code and numeric table cells
+  use monospace. Thin rules and whitespace replace rounded cards. Default rows pad
   6 px vertically, and coarse pointers get 44 px targets. Usable at phone width.
 - **Left out:** branch and condition counts in the Markdown summary, and per-line
   branch marks on source pages.
