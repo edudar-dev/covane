@@ -51,11 +51,11 @@
   .has-regions.has-branches .columns [data-sort="missed"] { display: none; }
 }
 @media (max-width: 760px) {
-  .metric { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto auto; }
-  .metric h2, .metric .value, .metric .detail:has(.change), .metric .coverage-trend { grid-column: 1; }
-  .metric .detail:last-of-type { min-height: 3em; }
-  .metric .coverage-trend { grid-row: 4; margin-top: 8px; }
-  .metric .detail:has(.change) { grid-row: 5; text-align: left; }
+  .metrics.secondary .metric { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto auto; }
+  .metrics.secondary :is(h2, .value, .detail:has(.change), .coverage-trend) { grid-column: 1; }
+  .metrics.secondary .detail:last-of-type { min-height: 3em; }
+  .metrics.secondary .coverage-trend { grid-row: 4; margin-top: 8px; }
+  .metrics.secondary .detail:has(.change) { grid-row: 5; text-align: left; }
 }
 /* The title and subtitle regain their own row on phones. */
 @media (max-width: 710px) {
@@ -63,7 +63,25 @@
   .tabs { flex-basis: 100%; justify-content: space-between; margin-left: 0; }
   .byline .subject { order: 1; flex-basis: 100%; }
 }
+@media (max-width: 810px) {
+  .metrics:not(.secondary) .detail { font-size: 12px; }
+}
 @media (max-width: 570px) {
+  .index-page main { padding-top: 17px; }
+  .metrics:not(.secondary) .metric {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto;
+    align-content: start;
+    margin-bottom: 17px;
+  }
+  .metrics:not(.secondary) :is(h2, .value, .coverage-trend, .detail:has(.change)) { grid-column: 1; }
+  .metrics:not(.secondary) h2 { font-size: 10px; letter-spacing: .05em; }
+  .metrics:not(.secondary) .coverage-trend { grid-row: 4; margin-top: 10px; justify-self: start; }
+  .metrics:not(.secondary) .detail:has(.change) { grid-row: 5; text-align: left; font-size: 11px; }
+  .count { flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; text-align: center; }
+  .count h2 { font-size: 12px; }
+  .count .value { font-size: 16px; }
+  .count .detail { flex-basis: auto; }
   .identity { padding: 12px 0; gap: 8px; }
   .subtitle { display: block; font-size: 14px; padding-left: 10px; }
   .tabs a { font-size: 14px; }
@@ -72,13 +90,13 @@
 @media (max-width: 405px) {
   .subtitle { display: none; }
   .byline .subject { font-size: 12px; }
+  .count h2 { font-size: 11.5px; }
 }
 /* Phones retain file names, line and region coverage and the optional changes. */
 @media (max-width: 560px) {
   .test-summary > article { padding-right: 12px; }
   .test-summary > .duration { padding: 0 0 0 12px; }
   .test-summary .test-figure { font-size: var(--hero-size-mobile); }
-  .metric .value { font-size: var(--hero-size-mobile); }
   .test-filters { flex-basis: 100%; }
   .test-search { order: 2; width: 100%; margin-left: 0; border-bottom: 0; }
   .failed-only { margin-left: auto; }
@@ -88,15 +106,6 @@
   #filter { width: 100%; }
   .metric { padding-right: 12px; }
   .metric + .metric { padding-left: 12px; }
-  /* Three seven-digit counts do not fit a row at 320px; the last one takes its own. */
-  .strip { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .count { padding-right: 8px; }
-  .count:nth-child(even) { padding-left: 10px; }
-  .count:nth-child(odd) { padding-left: 0; }
-  .count:nth-child(odd)::before { display: none; }
-  .count:nth-child(n+3) { border-top: 1px solid var(--line); }
-  .count:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .count .value { font-size: 24px; }
   .total { padding-right: 10px; }
   .total + .total { padding-left: 12px; }
   .total .value { font-size: 24px; }

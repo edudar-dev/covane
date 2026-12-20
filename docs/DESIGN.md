@@ -136,13 +136,17 @@ look below.
   summary includes a `Note:` line so callers see why deltas are absent. With a baseline,
   show the line percentage-point change, missed-line count change and number of new file
   paths. The line metric puts its covered/total beneath the large value and a script-free SVG
-  sparkline beside it, with baseline change beneath the chart. The sparkline shades each
+  sparkline beside it, with baseline change beneath the chart. The 39–66 px figures and
+  sparklines share the card through 571 px; from 570 px the charts move below the metric
+  text while line and region cards remain side by side. The sparkline shades each
   measured segment and marks its latest measured point. It includes published runs and the
   current run (or the named baseline and current run). Points are oldest first, equally
   spaced on a 0–100% scale; missing data breaks the line and gets a muted grey marker.
   Rebuilding a commit replaces its earlier point. No test counts on Coverage; the Tests tab
   opens results. The counts strip uses inline numeric values and labels, with baseline
-  changes below and vertical dividers inset from the horizontal rules.
+  changes below and vertical dividers inset from the horizontal rules. At 570 px and below
+  the strip keeps the same columns, with labels below the numeric values and long values
+  wrapping within their own columns.
   Then a row per module with a thin bar, line percentage, missed lines and
   optional change, each folding out its files with the same columns. Sortable name,
   percentage, missed and change columns and an underlined file filter with a search glyph;
