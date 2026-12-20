@@ -39,6 +39,7 @@
   .subtitle { display: none; }
   .byline .subject { font-size: 12px; }
   .count h2 { font-size: 11.5px; }
+  .test-figure { font-size: 34px; }
 }
 /* Extra metrics need their space before the line-and-region table does. */
 @media (max-width: 1040px) {
@@ -89,16 +90,20 @@
   .index-page.has-conditions { --conditions-column: initial; }
   .index-page .row :is(.bar, .change, .regions-change, .branches, .conditions) { display: none; }
   .index-page .row { gap: 6px; --row-inset: 4px; }
+  .tests-page main { padding-top: 17px; }
+  .tests-page { --suite-indent: 10px; }
+  .test-summary { padding-bottom: 17px; }
+  .test-summary h2 { font-size: 10px; letter-spacing: .05em; }
+  .test-suites-head { padding: 17px 0 12px; }
+  .test-suites-head > h2 { font-size: 25px; }
+  .test-filters { flex-basis: 100%; }
+  .test-search { order: 2; width: 100%; margin-left: 0; }
+  .failed-only { margin-left: auto; }
+  .package > summary, .suite > summary { font-size: 12px; }
   .toolbar { flex: 1 1 100%; margin-left: 0; }
   #filter { flex: 1; min-width: 0; }
 }
 @media (max-width: 560px) {
-  .test-summary > article { padding-right: 12px; }
-  .test-summary > .duration { padding: 0 0 0 12px; }
-  .test-summary .test-figure { font-size: var(--hero-size-mobile); }
-  .test-filters { flex-basis: 100%; }
-  .test-search { order: 2; width: 100%; margin-left: 0; border-bottom: 0; }
-  .failed-only { margin-left: auto; }
   .metric { padding-right: 12px; }
   .metric + .metric { padding-left: 12px; }
   .total { padding-right: 10px; }
@@ -116,5 +121,5 @@
   .package > summary, .suite > summary {
     padding-block: calc((var(--touch-target) - 1lh) / 2);
   }
-  input[type="search"] { font-size: 16px; }
+  input[type="search"], #test-search { font-size: 16px; }
 }
