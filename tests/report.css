@@ -2,15 +2,17 @@
    brand colours are Page (--bg), Surface, Code (--code-bg), Text (--fg) and Link
    (--accent), all OKLCH at the slate blue hue of 245 degrees. Every other colour is
    mixed from them, so a scheme that replaces these five keeps the rest in step. The
-   tiers keep their own colours, so green, amber and red mean the same in any scheme;
-   the light ones are dark enough to read as text on the page and code colours. */
+   semantic coverage colours stay fixed, with distinct text and graphical colours
+   for tiers and green line and blue region marks. */
 :root {
   --bg: oklch(97.5% 0.010 245);
   --surface: oklch(100% 0 0);
   --code-bg: oklch(94% 0.014 245);
   --fg: oklch(22% 0.020 245);
   --accent: oklch(45% 0.115 245);
-  --hit: #257a39; --partial: #946010; --miss: #c2362f;
+  --hit: #167354; --partial: #905611; --miss: #ad4137;
+  --line-mark: #29946c; --region-mark: #3972ac;
+  --partial-mark: #ce9036; --miss-mark: #d36759;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -20,20 +22,22 @@
     --code-bg: oklch(12% 0.012 245);
     --fg: oklch(93% 0.010 245);
     --accent: oklch(76% 0.095 245);
-    --hit: #69d3ae; --partial: #edbb68; --miss: #ff9388;
+    --hit: #73cfaa; --partial: #eabb67; --miss: #ff9b8c;
+    --line-mark: #6cd2a5; --region-mark: #85b8f1;
+    --partial-mark: var(--partial); --miss-mark: var(--miss);
     color-scheme: dark;
   }
 }
 :root {
   /* Code text is the page's text, named so a scheme can set the pair together. */
   --code-fg: var(--fg);
-  --muted: color-mix(in oklch, var(--fg) 62%, color-mix(in oklch, var(--accent) 32%, var(--bg)));
-  --line: color-mix(in oklch, var(--fg) 12%, color-mix(in oklch, var(--accent) 11%, var(--bg)));
+  --muted: color-mix(in oklch, var(--fg) 58%, color-mix(in oklch, var(--accent) 30%, var(--bg)));
+  --line: color-mix(in oklch, var(--fg) 10%, color-mix(in oklch, var(--accent) 11%, var(--bg)));
   --rule: color-mix(in oklch, var(--fg) 64%, var(--bg));
-  --neutral: color-mix(in oklch, var(--fg) 6%, var(--bg));
+  --neutral: color-mix(in oklch, var(--fg) 5%, var(--bg));
   --gutter: color-mix(in oklch, var(--fg) 8%, var(--code-bg));
   --accent-soft: color-mix(in oklch, var(--accent) 70%, var(--bg));
-  --highlight: color-mix(in oklch, var(--accent) 12%, var(--bg));
+  --highlight: color-mix(in oklch, var(--accent) 9%, var(--bg));
   --selection: color-mix(in oklch, var(--accent) 28%, var(--bg));
   /* oklab, not oklch: mixing red into a blue code background through the hue circle
      lands near violet. */
@@ -49,11 +53,12 @@
 
   /* Typography & shared scale. */
   --serif: Georgia, "Times New Roman", serif;
-  --sans: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --hero-size: clamp(38px, 6vw, 66px);
   --hero-size-mobile: 36px;
-  --section-size: 26px;
+  --masthead-size: clamp(36px, 5vw, 51px);
+  --section-size: clamp(26px, 3.1vw, 33px);
   --eyebrow-tracking: .07em;
 
   /* Layout & spacing. */
@@ -65,6 +70,15 @@
   --source-top-margin: 56px;
   --row-padding: 6px;
   --touch-target: 44px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --muted: color-mix(in oklch, var(--fg) 64%, color-mix(in oklch, var(--accent) 30%, var(--bg)));
+    --line: color-mix(in oklch, var(--fg) 13%, color-mix(in oklch, var(--accent) 15%, var(--bg)));
+    --neutral: color-mix(in oklch, var(--fg) 9%, var(--bg));
+    --highlight: color-mix(in oklch, var(--accent) 13%, var(--bg));
+  }
 }
 * { box-sizing: border-box; }
 /* Rows set their own display, which would otherwise win over the attribute. */
@@ -85,7 +99,8 @@ button, input { font-family: var(--sans); }
   outline-offset: 2px;
 }
 
-.page { max-width: var(--page-width); margin: 0 auto; padding: 12px var(--page-padding) 24px; }
+.page { max-width: var(--page-width); margin: 0 auto; padding: clamp(12px, 2.4vw, 28px) var(--page-padding) 18px; }
+.index-page .page, .tests-page .page { max-width: none; }
 main { padding: 24px 0 8px; }
 
 /* The strong top rule, the project's name beside its logo, and the tabs at the right. */
@@ -97,14 +112,14 @@ main { padding: 24px 0 8px; }
   border-top: 4px solid var(--fg);
   border-bottom: 1px solid var(--fg);
 }
-.identity { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 16px 0 18px; }
+.identity { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 17px 0 19px; }
 .covane-logo { flex: none; height: auto; }
-.identity .covane-logo { width: clamp(39px, 8vw, 55px); }
+.identity .covane-logo { width: clamp(39px, 5.5vw, 55px); }
 .site-title {
   margin: 0;
   min-width: 0;
-  font: 700 clamp(30px, 5vw, 48px)/1 var(--serif);
-  letter-spacing: -.05em;
+  font: 700 var(--masthead-size)/1 var(--serif);
+  letter-spacing: -.053em;
   overflow-wrap: anywhere;
 }
 .subtitle {
@@ -112,10 +127,10 @@ main { padding: 24px 0 8px; }
   padding-left: 18px;
   border-left: 1px solid var(--line);
   color: var(--accent);
-  font: italic 18px/1.4 var(--serif);
+  font: italic clamp(15px, 1.95vw, 19px)/1.4 var(--serif);
   white-space: nowrap;
 }
-.tabs { display: flex; gap: clamp(15px, 3vw, 32px); margin-left: auto; }
+.tabs { display: flex; gap: clamp(15px, 2.7vw, 32px); margin-left: auto; }
 .tabs a {
   position: relative;
   display: flex;
@@ -123,7 +138,7 @@ main { padding: 24px 0 8px; }
   min-height: var(--touch-target);
   color: var(--muted);
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 550;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -140,14 +155,14 @@ main { padding: 24px 0 8px; }
 
 /* The commit line is narrow, wraps, and ends the masthead with a double rule. */
 .byline {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 11px 0;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; padding: 11px 0;
   border-bottom: 3px double var(--rule);
   font-size: 13px;
 }
 .revision {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   color: var(--accent);
   font: 600 12px var(--mono);
 }
@@ -159,12 +174,12 @@ main { padding: 24px 0 8px; }
     radial-gradient(circle at center, var(--bg) 3px, currentColor 3px 4px, transparent 4px),
     linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
 }
-.subject { min-width: 0; overflow-wrap: anywhere; }
+.subject { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .stamp { margin-left: auto; color: var(--muted); font: 12px var(--mono); white-space: nowrap; }
 
 .page-footer {
   margin-top: 26px;
-  padding-top: 16px;
+  padding-top: 15px;
   border-top: 3px double var(--rule);
   color: var(--muted);
   font-size: 13px;
@@ -177,7 +192,7 @@ main { padding: 24px 0 8px; }
 }
 .page-footer a {
   color: var(--fg);
-  font: 700 18px/1 var(--serif);
+  font: 700 17px/1 var(--serif);
   letter-spacing: -.04em;
   text-decoration: none;
 }
@@ -196,8 +211,8 @@ main { padding: 24px 0 8px; }
 .files-head h2,
 .test-suites-head > h2 {
   margin: 0;
-  font: 600 var(--section-size)/1.15 var(--serif);
-  letter-spacing: -.02em;
+  font: normal var(--section-size)/1.1 var(--serif);
+  letter-spacing: -.04em;
 }
 .compact-toggle,
 .failed-only {
@@ -374,8 +389,8 @@ main { padding: 24px 0 8px; }
 }
 .coverage-trend { display: block; width: 100%; max-width: 40rem; }
 .coverage-trend polyline { fill: none; stroke-width: 2; }
-.trend-lines { stroke: var(--hit); fill: var(--hit); stop-color: var(--hit); }
-.trend-regions { stroke: var(--accent); fill: var(--accent); stop-color: var(--accent); }
+.trend-lines { stroke: var(--line-mark); fill: var(--line-mark); stop-color: var(--line-mark); }
+.trend-regions { stroke: var(--region-mark); fill: var(--region-mark); stop-color: var(--region-mark); }
 .trend-branches { stroke: var(--partial); fill: var(--partial); }
 .trend-conditions { stroke: var(--fg); fill: var(--fg); }
 .trend-gap { stroke-dasharray: 3 3; opacity: .6; }
@@ -459,9 +474,9 @@ main { padding: 24px 0 8px; }
 .legend, .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .legend { margin: 0; color: var(--muted); font-size: 13px; }
 .legend .key { display: inline-block; width: 8px; height: 8px; margin-right: -8px; }
-.key.high, .fill.high { background: var(--hit); }
-.key.medium, .fill.medium { background: var(--partial); }
-.key.low, .fill.low { background: var(--miss); }
+.key.high, .fill.high { background: var(--line-mark); }
+.key.medium, .fill.medium { background: var(--partial-mark); }
+.key.low, .fill.low { background: var(--miss-mark); }
 .toolbar { margin-left: auto; }
 #filter {
   width: clamp(155px, 20vw, 218px);
@@ -568,7 +583,7 @@ main { padding: 24px 0 8px; }
   cursor: pointer;
   list-style: none;
   font-weight: 400;
-  background-color: var(--surface);
+  background-color: var(--neutral);
 }
 .module > summary .name { font-weight: 600; display: flex; align-items: center; padding-left: calc(1rem * var(--depth, 0)); }
 .module > summary::-webkit-details-marker { display: none; }
@@ -657,8 +672,8 @@ main { padding: 24px 0 8px; }
   display: none;
 }
 .swatch { width: 10px; height: 10px; border-radius: 2px; }
-.trend-lines-swatch { background: var(--hit); }
-.trend-regions-swatch { background: var(--accent); }
+.trend-lines-swatch { background: var(--line-mark); }
+.trend-regions-swatch { background: var(--region-mark); }
 .trend-branches-swatch { background: var(--partial); }
 .trend-conditions-swatch { background: var(--fg); }
 .no-data-swatch { border-radius: 50%; background: var(--muted); }
@@ -767,7 +782,7 @@ main { padding: 24px 0 8px; }
 }
 .package > summary::-webkit-details-marker,
 .suite > summary::-webkit-details-marker { display: none; }
-.package > summary { font-weight: 600; color: var(--accent); background: var(--surface); }
+.package > summary { font-weight: 600; color: var(--accent); background: var(--neutral); }
 .package > summary:hover, .suite > summary:hover { background: var(--highlight); }
 .package > .package, .package > .suite { padding-left: 20px; }
 .package > .package:last-child, .package > .suite:last-child { border-bottom: none; }
@@ -857,9 +872,21 @@ main { padding: 24px 0 8px; }
   .metric .coverage-trend { grid-row: 4; margin-top: 8px; }
   .metric .detail:has(.change) { grid-row: 5; text-align: left; }
 }
-/* The subtitle goes first where space runs short. */
-@media (max-width: 720px) {
+/* The title and subtitle regain their own row on phones. */
+@media (max-width: 710px) {
   .subtitle { display: none; }
+  .tabs { flex-basis: 100%; justify-content: space-between; margin-left: 0; }
+  .byline .subject { order: 1; flex-basis: 100%; }
+}
+@media (max-width: 570px) {
+  .identity { padding: 12px 0; gap: 8px; }
+  .subtitle { display: block; font-size: 14px; padding-left: 10px; }
+  .tabs a { font-size: 14px; }
+  .stamp { font-size: 11px; }
+}
+@media (max-width: 405px) {
+  .subtitle { display: none; }
+  .byline .subject { font-size: 12px; }
 }
 /* Phones retain file names, line and region coverage and the optional changes. */
 @media (max-width: 560px) {
