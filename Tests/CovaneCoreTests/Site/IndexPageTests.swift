@@ -725,6 +725,26 @@ extension Site {
                 #expect(context.evaluateScript("moduleC.hidden").toBool() == false)
             }
 
+            @Test(arguments: ["overall", "missed", "change", "regionMissed", "regionChange"])
+            func indexSortFilterFallsBackWhenActiveColumnDisappears(key: String) throws {
+                let context = try makeIndexSortFilterContext(
+                    addingRows: """
+                        const optionalButton = root.append(makeElement('button', [], { sort: '\(key)', first: 'descending' }, {}));
+                        const regionButton = root.append(makeElement('button', [], { sort: 'regionPercent', first: 'ascending' }, {}));
+                        """)
+                context.evaluateScript(
+                    """
+                    optionalButton.dispatch('click');
+                    optionalButton.hidden = true;
+                    window.dispatch('resize');
+                    """)
+                let fallback = key.hasPrefix("region") ? "regionButton" : "percentButton"
+                #expect(
+                    context.evaluateScript("\(fallback).dataset.direction").toString()
+                        == "ascending")
+                #expect(context.evaluateScript("optionalButton.dataset.direction").toString() == "")
+            }
+
             private func makeIndexSortFilterContext(addingRows: String = "") throws -> JSContext {
                 let context = try #require(JSContext())
                 var scriptError: String?
@@ -800,6 +820,8 @@ extension Site {
                     moduleC.append(makeElement('summary', [], {}, {}));
                     moduleC.append(makeElement('a', ['row', 'file'], { name: 'D.swift', percent: '60' }, {}));
 
+                    globalThis.window = makeElement('window', [], {}, {});
+                    globalThis.getComputedStyle = el => ({ display: el.hidden ? 'none' : 'block' });
                     globalThis.document = {
                       querySelector: sel => root.querySelector(sel),
                       querySelectorAll: sel => root.querySelectorAll(sel),

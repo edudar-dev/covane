@@ -253,8 +253,8 @@ extension Coverage {
                 html.contains(#"aria-label="Filter files">"# + compactToggle + "</div>"))
         }
 
-        @Test func aReportWithoutRegionsOffersNoCompactView() {
-            #expect(!index([file("Kit/A.swift", regions: nil)]).contains(#"id="compact""#))
+        @Test func aReportWithoutRegionsOffersACompactView() {
+            #expect(index([file("Kit/A.swift", regions: nil)]).contains(compactToggle))
         }
 
     }
