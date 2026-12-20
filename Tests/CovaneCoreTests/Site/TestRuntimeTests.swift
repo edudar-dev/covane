@@ -25,6 +25,17 @@ import Testing
         #expect(!html.contains("4h 26m"))
     }
 
+    @Test func compoundDurationsSeparateEveryHeadlineUnitFromItsFigure() throws {
+        let html = TestsPage(
+            title: "Kit", results: try results(),
+            timing: try timing(
+                #"{"elapsedSeconds":3675,"groups":[{"label":"unit","elapsedSeconds":75}]}"#)
+        ).html
+        #expect(html.contains(#"<p class="test-figure">1<span>h</span> 1<span>m</span></p>"#))
+        #expect(html.contains(#"<p class="test-figure">1<span>m</span> 15<span>s</span></p>"#))
+        #expect(html.contains(#"<span class="time">2h 13m</span>"#))
+    }
+
     @Test func groupTimingDoesNotInventAWholeRunDuration() throws {
         let html = TestsPage(
             title: "Kit", results: try results(),

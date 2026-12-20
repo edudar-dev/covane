@@ -15,7 +15,7 @@
       {{#duration}}
         <article class="duration">
           <h2>Elapsed test time</h2>
-          <p class="test-figure">{{figure}}{{#unit}}<span> {{.}}</span>{{/unit}}</p>
+          <p class="test-figure">{{#segments}}{{figure}}<span>{{unit}}</span>{{/segments}}</p>
           {{#durationChange}}<p class="test-detail"><strong class="change {{style}}">{{text}}</strong> {{comparison}}</p>{{/durationChange}}
         </article>
       {{/duration}}

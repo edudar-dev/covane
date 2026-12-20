@@ -125,14 +125,23 @@ public struct TestsPage: Sendable {
         ])
     }
 
-    /// Minutes and hours already include their units; for seconds and milliseconds,
-    /// the adjacent unit has its own typography in the headline.
+    /// Each headline unit uses smaller typography while preserving the formatted time.
     private static func durationFigureValue(_ duration: String) -> TemplateValue {
         let parts = duration.split(separator: " ")
+        let segments: [TemplateValue]
         if parts.count == 2, parts[1] == "s" || parts[1] == "ms" {
-            return .object(["figure": .string(String(parts[0])), "unit": .string(String(parts[1]))])
+            segments = [
+                .object(["figure": .string(String(parts[0])), "unit": .string(" " + parts[1])])
+            ]
+        } else {
+            segments = parts.enumerated().map { index, part in
+                .object([
+                    "figure": .string((index == 0 ? "" : " ") + part.dropLast()),
+                    "unit": .string(String(part.suffix(1))),
+                ])
+            }
         }
-        return .object(["figure": .string(duration), "unit": .bool(false)])
+        return .object(["segments": .array(segments)])
     }
 
     private static let tenthsPerSecond = 10.0
