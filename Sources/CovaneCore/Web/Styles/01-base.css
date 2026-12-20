@@ -2,55 +2,95 @@
 /* Rows set their own display, which would otherwise win over the attribute. */
 [hidden] { display: none !important; }
 body {
-  margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--sans);
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.5 var(--sans);
   font-variant-numeric: tabular-nums;
 }
 a { color: var(--accent); }
 ::selection { background: var(--selection); color: var(--fg); }
 h1, h2, h3 { font-family: var(--serif); }
 button, input { font-family: var(--sans); }
+:is(button, summary, input[type="search"], .back, .source td.number a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 
 .page { max-width: var(--page-width); margin: 0 auto; padding: 12px var(--page-padding) 24px; }
 main { padding: 24px 0 8px; }
 
 /* The strong top rule, the project's name beside its logo, and the tabs at the right. */
 .page-header {
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 18px;
-  border-top: 4px solid var(--fg); border-bottom: 1px solid var(--fg);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 18px;
+  border-top: 4px solid var(--fg);
+  border-bottom: 1px solid var(--fg);
 }
 .identity { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 16px 0 18px; }
 .covane-logo { flex: none; height: auto; }
 .identity .covane-logo { width: clamp(39px, 8vw, 55px); }
 .site-title {
-  margin: 0; min-width: 0; font: 700 clamp(30px, 5vw, 48px)/1 var(--serif);
-  letter-spacing: -.05em; overflow-wrap: anywhere;
+  margin: 0;
+  min-width: 0;
+  font: 700 clamp(30px, 5vw, 48px)/1 var(--serif);
+  letter-spacing: -.05em;
+  overflow-wrap: anywhere;
 }
 .subtitle {
-  margin-left: 6px; padding-left: 18px; border-left: 1px solid var(--line);
-  color: var(--accent); font: italic 18px/1.4 var(--serif); white-space: nowrap;
+  margin-left: 6px;
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+  color: var(--accent);
+  font: italic 18px/1.4 var(--serif);
+  white-space: nowrap;
 }
 .tabs { display: flex; gap: clamp(15px, 3vw, 32px); margin-left: auto; }
 .tabs a {
-  position: relative; display: flex; align-items: center; min-height: var(--touch-target);
-  color: var(--muted); font-size: 15px; font-weight: 550; text-decoration: none; white-space: nowrap;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
 }
 .tabs a:hover, .tabs a[aria-current="page"] { color: var(--accent); }
 .tabs a[aria-current="page"]::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px;
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
   background: currentColor;
 }
 
 /* The commit line is narrow, wraps, and ends the masthead with a double rule. */
 .byline {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 11px 0;
-  border-bottom: 3px double var(--rule); font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 11px 0;
+  border-bottom: 3px double var(--rule);
+  font-size: 13px;
 }
 .revision {
-  display: inline-flex; align-items: center; gap: 7px;
-  color: var(--accent); font: 600 12px var(--mono);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent);
+  font: 600 12px var(--mono);
 }
 .revision::before {
-  content: ""; width: 17px; height: 12px;
+  content: "";
+  width: 17px;
+  height: 12px;
   background:
     radial-gradient(circle at center, var(--bg) 3px, currentColor 3px 4px, transparent 4px),
     linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
@@ -59,8 +99,11 @@ main { padding: 24px 0 8px; }
 .stamp { margin-left: auto; color: var(--muted); font: 12px var(--mono); white-space: nowrap; }
 
 .page-footer {
-  margin-top: 26px; padding-top: 16px; border-top: 3px double var(--rule);
-  color: var(--muted); font-size: 13px;
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 3px double var(--rule);
+  color: var(--muted);
+  font-size: 13px;
 }
 .page-footer p { margin: 0; display: flex; align-items: center; gap: 8px; }
 .page-footer .covane-logo { width: 20px; }
@@ -69,10 +112,60 @@ main { padding: 24px 0 8px; }
   .covane-logo-tight .logo-bars { fill: var(--fg); }
 }
 .page-footer a {
-  color: var(--fg); font: 700 18px/1 var(--serif); letter-spacing: -.04em;
+  color: var(--fg);
+  font: 700 18px/1 var(--serif);
+  letter-spacing: -.04em;
   text-decoration: none;
 }
 .page-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Shared typographic & UI primitives across migrated views. */
+.total h3,
+.metric h2,
+.test-summary h2,
+.test-group > h2 {
+  font: 600 11px/1.5 var(--mono);
+  letter-spacing: var(--eyebrow-tracking);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.files-head h2,
+.test-suites-head > h2 {
+  margin: 0;
+  font: 600 var(--section-size)/1.15 var(--serif);
+  letter-spacing: -.02em;
+}
+.compact-toggle,
+.failed-only {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.compact-toggle input,
+.failed-only input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+/* One chevron shape and spacing across module and test disclosures. */
+.module > summary .name::before,
+.package > summary::before,
+.suite > summary::before {
+  content: "";
+  width: .375rem;
+  height: .375rem;
+  flex: none;
+  margin: 0 .65rem 0 .15rem;
+  border: solid var(--accent);
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(-45deg);
+}
+.module[open] > summary .name::before,
+.package[open] > summary::before,
+.suite[open] > summary::before {
+  transform: rotate(45deg) translateY(-2px);
+}
+
 .percent { font-weight: 600; }
 .percent.high { color: var(--hit); }
 .percent.medium { color: var(--partial); }
