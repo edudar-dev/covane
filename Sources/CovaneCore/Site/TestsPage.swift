@@ -1,7 +1,7 @@
 import Foundation
 
-/// The run's test results: failures first, open, with their messages, then every
-/// suite folded, listing its cases. Filters enhance content readable with scripts off.
+/// The run's test results: failure details first, then expandable packages and suites.
+/// Filters enhance content readable with scripts off.
 public struct TestsPage: Sendable {
     /// Beside the index, which links it from its headline.
     public static let sitePath = "tests.html"
@@ -183,19 +183,27 @@ public struct TestsPage: Sendable {
         }
     }
 
-    /// One folded block per package or standalone suite, packages first then suites,
-    /// sorted alphabetically at each level; a package or suite with a failure starts open.
+    /// Packages precede suites, sorted alphabetically at each level. Open the failed
+    /// paths or, in an all-passing run, one representative path in the first nonempty group.
     private func groupValues(
         from indexedCases: [(group: Int, index: Int, testCase: TestResults.TestCase)]
     ) -> [TemplateValue] {
-        results.groups.enumerated().map { index, group in
+        let counts = results.counts
+        let representativeGroup =
+            counts.passed == counts.total
+            ? results.groups.firstIndex { !$0.cases.isEmpty } : nil
+        return results.groups.enumerated().map { index, group in
             let groupCases = indexedCases.filter { $0.group == index }.map {
                 ($0.index, $0.testCase)
+            }
+            let root = Self.suiteTree(from: groupCases)
+            if index == representativeGroup {
+                root.sortedChildren.first?.openFirstPath()
             }
             return .object([
                 "index": .string("\(index)"),
                 "label": .string(group.label ?? "Tests"),
-                "entries": .string(Self.renderEntries(from: groupCases)),
+                "entries": .string(root.sortedChildren.map(Self.renderNode).joined()),
             ])
         }
     }
@@ -206,6 +214,14 @@ public struct TestsPage: Sendable {
         let name: String
         var cases: [IndexedCase] = []
         var children: [String: SuiteNode] = [:]
+        private var isRepresentative = false
+
+        func openFirstPath() {
+            isRepresentative = true
+            sortedChildren.first?.openFirstPath()
+        }
+
+        var startsOpen: Bool { isRepresentative || hasFailure }
 
         init(name: String) {
             self.name = name
@@ -265,13 +281,13 @@ public struct TestsPage: Sendable {
         return [suite]
     }
 
-    private static func renderEntries(from cases: [IndexedCase]) -> String {
+    private static func suiteTree(from cases: [IndexedCase]) -> SuiteNode {
         let root = SuiteNode(name: "")
         for indexedCase in cases {
             let segments = suiteSegments(for: indexedCase.testCase.suite)
             root.insert(segments: segments[...], testCase: indexedCase)
         }
-        return root.sortedChildren.map(renderNode).joined()
+        return root
     }
 
     private static func renderNode(_ node: SuiteNode) -> String {
@@ -282,7 +298,7 @@ public struct TestsPage: Sendable {
                 "isPackage": .bool(node.isPackage),
                 "name": .string(node.name),
                 "count": .string(groupingDigits(node.totalCount)),
-                "hasFailure": .bool(node.hasFailure),
+                "startsOpen": .bool(node.startsOpen),
                 "hasCases": .bool(!node.cases.isEmpty),
                 "cases": .array(node.sortedCases.map(caseValue)),
                 "children": .string(childrenHTML),

@@ -1,5 +1,5 @@
 {{#isPackage}}
-  <details class="package"{{#hasFailure}} open{{/hasFailure}}>
+  <details class="package"{{#startsOpen}} open{{/startsOpen}}>
     <summary>{{name}} <span class="count">{{count}}</span></summary>
     {{#hasCases}}
       <ul>
@@ -12,7 +12,7 @@
   </details>
 {{/isPackage}}
 {{^isPackage}}
-  <details class="suite"{{#hasFailure}} open{{/hasFailure}}>
+  <details class="suite"{{#startsOpen}} open{{/startsOpen}}>
     <summary>{{name}} <span class="count">{{count}}</span></summary>
     <ul>
       {{#cases}}
