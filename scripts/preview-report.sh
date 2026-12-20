@@ -93,10 +93,10 @@ fi
 
 build_css
 
-python3 -m http.server "$port" --directory "$out_dir" >/dev/null 2>&1 &
+python3 -m http.server "$port" --bind 127.0.0.1 --directory "$out_dir" >/dev/null 2>&1 &
 server_pid=$!
 
-preview_url="http://localhost:$port/"
+preview_url="http://127.0.0.1:$port/"
 cat <<EOF
 Preview server running at $preview_url
 
