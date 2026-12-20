@@ -42,7 +42,9 @@ cleanup() {
     fi
     rm -rf "$work"
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 if [ ! -d "$styles_dir" ]; then
     echo "error: missing stylesheets at $styles_dir" >&2
@@ -93,10 +95,38 @@ fi
 
 build_css
 
-python3 -m http.server "$port" --bind 127.0.0.1 --directory "$out_dir" >/dev/null 2>&1 &
+# Publish the bound port only after the server itself has successfully listened.
+python3 - "$port" "$out_dir" "$work/port" <<'PY_SERVER' &
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import sys
+
+port, directory, ready = sys.argv[1:]
+handler = partial(SimpleHTTPRequestHandler, directory=directory)
+with ThreadingHTTPServer(("127.0.0.1", int(port)), handler) as server:
+    Path(ready).write_text(str(server.server_port))
+    server.serve_forever()
+PY_SERVER
 server_pid=$!
 
-preview_url="http://127.0.0.1:$port/"
+server_stopped() {
+    if wait "$server_pid"; then
+        echo "error: preview server stopped unexpectedly" >&2
+        exit 1
+    else
+        exit "$?"
+    fi
+}
+
+while [ ! -s "$work/port" ]; do
+    if ! kill -0 "$server_pid" 2>/dev/null; then
+        server_stopped
+    fi
+    sleep 0.1
+done
+
+preview_url="http://127.0.0.1:$(cat "$work/port")/"
 cat <<EOF
 Preview server running at $preview_url
 
@@ -112,18 +142,14 @@ elif command -v xdg-open >/dev/null 2>&1; then
     xdg-open "$preview_url" >/dev/null 2>&1 || true
 fi
 
-if command -v fswatch >/dev/null 2>&1; then
-    fswatch -o "$styles_dir" | while read -r _; do
+# Poll both the styles and the server so a failed server always stops the preview.
+last="$(css_signature)"
+while kill -0 "$server_pid" 2>/dev/null; do
+    sleep 1
+    current="$(css_signature)"
+    if [ "$current" != "$last" ]; then
         build_css
-    done
-else
-    last="$(css_signature)"
-    while kill -0 "$server_pid" 2>/dev/null; do
-        sleep 1
-        current="$(css_signature)"
-        if [ "$current" != "$last" ]; then
-            last="$current"
-            build_css
-        fi
-    done
-fi
+        last="$current"
+    fi
+done
+server_stopped
