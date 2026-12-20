@@ -281,8 +281,8 @@ look below.
   (`+0.4`, `-1.2`), `0.0` when the move rounds to nothing, and `new` for a module or file
   the baseline doesn't list. Files only in the baseline are not shown.
 - The sign carries the meaning; colour echoes it with the tier tokens of D4 (green up,
-  red down, muted for `0.0` and `new`). At phone width the column stays and the bars go,
-  as before. The column isn't sortable.
+  red down, muted for `0.0` and `new`). D4 describes when the column is visible and how
+  sorting works.
 - A baseline that can't be read, isn't a `totals.json` or has another `formatVersion`
   stops the command with a message and status 1; a report without the deltas the caller
   asked for would mislead. So does a baseline with `unavailable` (D8): it has no numbers
