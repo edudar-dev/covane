@@ -48,7 +48,7 @@
   --shadow: oklch(0% 0 0 / 0.2);
 
   /* Typography & shared scale. */
-  --serif: ui-serif, Georgia, "Times New Roman", serif;
+  --serif: Georgia, "Times New Roman", serif;
   --sans: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
   --hero-size: clamp(38px, 6vw, 66px);
@@ -399,6 +399,7 @@ main { padding: 24px 0 8px; }
   grid-row: 2;
   margin: 0 0 8px;
   font: 400 var(--hero-size)/1.05 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -.04em;
 }
 .metric .detail:last-of-type { grid-column: 1; grid-row: 3; }
@@ -674,6 +675,7 @@ main { padding: 24px 0 8px; }
 .test-figure {
   margin: 0 0 12px;
   font: 400 var(--hero-size)/1.05 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -.04em;
   overflow-wrap: anywhere;
 }
