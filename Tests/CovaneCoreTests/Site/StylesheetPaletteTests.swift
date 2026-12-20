@@ -47,7 +47,8 @@ extension Site {
 
         @Test func mutedTextRulesSelectionGutterAndHighlightFollowTheBrandColours() {
             for token in [
-                "--muted", "--line", "--rule", "--selection", "--gutter", "--highlight",
+                "--muted", "--line", "--rule", "--selection", "--neutral", "--gutter",
+                "--highlight",
             ] {
                 #expect(
                     css.contains("\(token): color-mix(in oklch,"),
@@ -56,6 +57,7 @@ extension Site {
         }
 
         @Test func codeTextIsPairedWithItsBackgroundOnSourcePages() {
+            #expect(css.contains("--gutter: color-mix(in oklch, var(--fg) 8%, var(--code-bg));"))
             #expect(css.contains("--code-fg: var(--fg);"))
             #expect(css.contains("background-color: var(--code-bg); color: var(--code-fg);"))
         }
@@ -74,9 +76,24 @@ extension Site {
         }
 
         @Test func tierColoursKeepTheirOwnValuesInBothThemes() throws {
-            #expect(css.contains("--hit: #257a39; --partial: #946010; --miss: #c2362f;"))
+            #expect(css.contains("--hit: #167354; --partial: #905611; --miss: #ad4137;"))
             #expect(
-                try darkBlock().contains("--hit: #69d3ae; --partial: #edbb68; --miss: #ff9388;"))
+                try darkBlock().contains("--hit: #73cfaa; --partial: #eabb67; --miss: #ff9b8c;"))
+        }
+
+        @Test func coverageMarksUseSeparateColoursFromPercentageText() throws {
+            #expect(css.contains("--line-mark: #29946c;"))
+            #expect(css.contains("--region-mark: #3972ac;"))
+            #expect(try darkBlock().contains("--line-mark: #6cd2a5;"))
+            #expect(try darkBlock().contains("--region-mark: #85b8f1;"))
+            #expect(css.contains(".key.high, .fill.high { background: var(--line-mark); }"))
+            #expect(css.contains(".percent.high { color: var(--hit); }"))
+        }
+
+        @Test func branchSeriesUsesHighContrastAmberForLineAndLegend() {
+            #expect(
+                css.contains(".trend-branches { stroke: var(--partial); fill: var(--partial); }"))
+            #expect(css.contains(".trend-branches-swatch { background: var(--partial); }"))
         }
 
         @Test func colourValuesAreWrittenOnlyInTheTokensSection() throws {

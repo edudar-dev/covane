@@ -103,7 +103,7 @@
 }
 .package > summary::-webkit-details-marker,
 .suite > summary::-webkit-details-marker { display: none; }
-.package > summary { font-weight: 600; color: var(--accent); background: var(--surface); }
+.package > summary { font-weight: 600; color: var(--accent); background: var(--neutral); }
 .package > summary:hover, .suite > summary:hover { background: var(--highlight); }
 .package > .package, .package > .suite { padding-left: 20px; }
 .package > .package:last-child, .package > .suite:last-child { border-bottom: none; }

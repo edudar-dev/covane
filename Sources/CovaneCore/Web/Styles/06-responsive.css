@@ -57,9 +57,21 @@
   .metric .coverage-trend { grid-row: 4; margin-top: 8px; }
   .metric .detail:has(.change) { grid-row: 5; text-align: left; }
 }
-/* The subtitle goes first where space runs short. */
-@media (max-width: 720px) {
+/* The title and subtitle regain their own row on phones. */
+@media (max-width: 710px) {
   .subtitle { display: none; }
+  .tabs { flex-basis: 100%; justify-content: space-between; margin-left: 0; }
+  .byline .subject { order: 1; flex-basis: 100%; }
+}
+@media (max-width: 570px) {
+  .identity { padding: 12px 0; gap: 8px; }
+  .subtitle { display: block; font-size: 14px; padding-left: 10px; }
+  .tabs a { font-size: 14px; }
+  .stamp { font-size: 11px; }
+}
+@media (max-width: 405px) {
+  .subtitle { display: none; }
+  .byline .subject { font-size: 12px; }
 }
 /* Phones retain file names, line and region coverage and the optional changes. */
 @media (max-width: 560px) {

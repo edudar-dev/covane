@@ -53,8 +53,8 @@
   display: none;
 }
 .swatch { width: 10px; height: 10px; border-radius: 2px; }
-.trend-lines-swatch { background: var(--hit); }
-.trend-regions-swatch { background: var(--accent); }
+.trend-lines-swatch { background: var(--line-mark); }
+.trend-regions-swatch { background: var(--region-mark); }
 .trend-branches-swatch { background: var(--partial); }
 .trend-conditions-swatch { background: var(--fg); }
 .no-data-swatch { border-radius: 50%; background: var(--muted); }
