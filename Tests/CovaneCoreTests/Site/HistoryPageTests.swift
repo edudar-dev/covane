@@ -70,7 +70,7 @@ extension Site {
                     #"""
                     const element = () => ({
                       events: {}, style: {}, dataset: {}, attributes: {},
-                      classList: { toggle() {} },
+                      classList: { toggle(name, selected) { this[name] = selected } },
                       addEventListener(name, fn) { this.events[name] = fn },
                       fire(name, event) { this.events[name](event) },
                       setAttribute(name, value) { this.attributes[name] = value },
@@ -99,10 +99,15 @@ extension Site {
                     """#)
                 context.evaluateScript(EmbeddedWebAssets.Scripts.historySelection)
                 #expect(context.exception == nil)
+                context.evaluateScript("const initialViews = readout.children")
                 context.evaluateScript(action)
                 #expect(context.exception == nil)
+                #expect(context.evaluateScript("readout.children === initialViews").toBool())
+                #expect(context.evaluateScript("readout.children.length").toInt32() == 9)
                 #expect(
-                    context.evaluateScript("readout.children[0].textContent").toString() == "run-8")
+                    context.evaluateScript(
+                        "readout.children.find(view => view.classList.match).children[0].textContent"
+                    ).toString() == "run-8")
                 #expect(
                     context.evaluateScript("rows.filter(row => !row.hidden).length").toInt32() == 1)
                 #expect(
@@ -110,7 +115,9 @@ extension Site {
                 context.evaluateScript("newer.fire('click'); rows[1].fire('focusin')")
                 #expect(context.exception == nil)
                 #expect(
-                    context.evaluateScript("readout.children[0].textContent").toString() == "run-1")
+                    context.evaluateScript(
+                        "readout.children.find(view => view.classList.match).children[0].textContent"
+                    ).toString() == "run-1")
                 #expect(
                     context.evaluateScript("plot.attributes['aria-valuenow']").toString() == "8")
             }

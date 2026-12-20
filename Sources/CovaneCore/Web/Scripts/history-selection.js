@@ -29,12 +29,8 @@
     newer.disabled = offset === 0;
     older.disabled = end === rows.length;
   };
-  const select = index => {
-    index = Math.max(0, Math.min(index, rows.length - 1));
-    if (index === selected) return;
-    selected = index;
-    showPage(selected);
-    const row = rows[selected];
+  // Grid-stacked views keep the table stationary as selections of different heights change.
+  const readouts = rows.map(row => {
     const commit = row.querySelector(".commit a");
     const subject = row.querySelector(".subject").textContent;
     const values = [...row.querySelectorAll(".lines, .regions, .branches, .conditions")]
@@ -44,10 +40,6 @@
         return reason ? `No coverage data · ${reason.textContent}` :
           `${heading} ${cell.querySelector(".percent")?.textContent ?? "—"}`;
       });
-    rows.forEach(candidate => candidate.classList.toggle("match", candidate === row));
-    const x = positions[selected];
-    cross.style.left = `${x / width * 100}%`;
-    dots.forEach(dot => dot.classList.toggle("match", Number(dot.dataset.x) === x));
     const link = commit.cloneNode(true);
     const message = document.createElement("span");
     message.textContent = subject;
@@ -57,9 +49,25 @@
       span.textContent = value;
       return span;
     });
-    readout.replaceChildren(link, message, ...metrics);
+    const view = document.createElement("div");
+    view.className = "history-run-readout";
+    view.replaceChildren(link, message, ...metrics);
+    return { view, label: [commit.textContent, subject, ...values].join(" · ") };
+  });
+  readout.replaceChildren(...readouts.map(entry => entry.view));
+  const select = index => {
+    index = Math.max(0, Math.min(index, rows.length - 1));
+    if (index === selected) return;
+    selected = index;
+    showPage(selected);
+    const row = rows[selected];
+    rows.forEach(candidate => candidate.classList.toggle("match", candidate === row));
+    const x = positions[selected];
+    cross.style.left = `${x / width * 100}%`;
+    dots.forEach(dot => dot.classList.toggle("match", Number(dot.dataset.x) === x));
+    readouts.forEach((entry, i) => entry.view.classList.toggle("match", i === selected));
     plot.setAttribute("aria-valuenow", String(selected + 1));
-    plot.setAttribute("aria-valuetext", [commit.textContent, subject, ...values].join(" · "));
+    plot.setAttribute("aria-valuetext", readouts[selected].label);
   };
   const point = event => {
     const rect = svg.getBoundingClientRect();
