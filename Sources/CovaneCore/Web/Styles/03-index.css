@@ -9,9 +9,9 @@
 }
 .coverage-trend { display: block; width: 100%; max-width: 40rem; }
 .coverage-trend polyline { fill: none; stroke-width: 2; }
-.trend-lines { stroke: var(--hit); fill: var(--hit); stop-color: var(--hit); }
-.trend-regions { stroke: var(--accent); fill: var(--accent); stop-color: var(--accent); }
-.trend-branches { stroke: var(--partial); fill: var(--partial); }
+.trend-lines { stroke: var(--line-mark); fill: var(--line-mark); stop-color: var(--line-mark); }
+.trend-regions { stroke: var(--region-mark); fill: var(--region-mark); stop-color: var(--region-mark); }
+.trend-branches { stroke: var(--partial-mark); fill: var(--partial-mark); }
 .trend-conditions { stroke: var(--fg); fill: var(--fg); }
 .trend-gap { stroke-dasharray: 3 3; opacity: .6; }
 .trend-unavailable { fill: var(--muted); }
@@ -94,9 +94,9 @@
 .legend, .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .legend { margin: 0; color: var(--muted); font-size: 13px; }
 .legend .key { display: inline-block; width: 8px; height: 8px; margin-right: -8px; }
-.key.high, .fill.high { background: var(--hit); }
-.key.medium, .fill.medium { background: var(--partial); }
-.key.low, .fill.low { background: var(--miss); }
+.key.high, .fill.high { background: var(--line-mark); }
+.key.medium, .fill.medium { background: var(--partial-mark); }
+.key.low, .fill.low { background: var(--miss-mark); }
 .toolbar { margin-left: auto; }
 #filter {
   width: clamp(155px, 20vw, 218px);
@@ -203,7 +203,7 @@
   cursor: pointer;
   list-style: none;
   font-weight: 400;
-  background-color: var(--surface);
+  background-color: var(--neutral);
 }
 .module > summary .name { font-weight: 600; display: flex; align-items: center; padding-left: calc(1rem * var(--depth, 0)); }
 .module > summary::-webkit-details-marker { display: none; }

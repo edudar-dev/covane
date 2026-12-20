@@ -2,15 +2,17 @@
    brand colours are Page (--bg), Surface, Code (--code-bg), Text (--fg) and Link
    (--accent), all OKLCH at the slate blue hue of 245 degrees. Every other colour is
    mixed from them, so a scheme that replaces these five keeps the rest in step. The
-   tiers keep their own colours, so green, amber and red mean the same in any scheme;
-   the light ones are dark enough to read as text on the page and code colours. */
+   semantic coverage colours stay fixed, with distinct text and graphical colours
+   for tiers and green line and blue region marks. */
 :root {
   --bg: oklch(97.5% 0.010 245);
   --surface: oklch(100% 0 0);
-  --code-bg: oklch(94% 0.014 245);
+  --code-bg: oklch(99.5% 0.002 245);
   --fg: oklch(22% 0.020 245);
   --accent: oklch(45% 0.115 245);
-  --hit: #257a39; --partial: #946010; --miss: #c2362f;
+  --hit: #167354; --partial: #905611; --miss: #ad4137;
+  --line-mark: #29946c; --region-mark: #3972ac;
+  --partial-mark: #ce9036; --miss-mark: #d36759;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -20,20 +22,22 @@
     --code-bg: oklch(12% 0.012 245);
     --fg: oklch(93% 0.010 245);
     --accent: oklch(76% 0.095 245);
-    --hit: #69d3ae; --partial: #edbb68; --miss: #ff9388;
+    --hit: #73cfaa; --partial: #eabb67; --miss: #ff9b8c;
+    --line-mark: #6cd2a5; --region-mark: #85b8f1;
+    --partial-mark: var(--partial); --miss-mark: var(--miss);
     color-scheme: dark;
   }
 }
 :root {
   /* Code text is the page's text, named so a scheme can set the pair together. */
   --code-fg: var(--fg);
-  --muted: color-mix(in oklch, var(--fg) 62%, color-mix(in oklch, var(--accent) 32%, var(--bg)));
-  --line: color-mix(in oklch, var(--fg) 12%, color-mix(in oklch, var(--accent) 11%, var(--bg)));
+  --muted: color-mix(in oklch, var(--fg) 58%, color-mix(in oklch, var(--accent) 30%, var(--bg)));
+  --line: color-mix(in oklch, var(--fg) 10%, color-mix(in oklch, var(--accent) 11%, var(--bg)));
   --rule: color-mix(in oklch, var(--fg) 64%, var(--bg));
-  --neutral: color-mix(in oklch, var(--fg) 6%, var(--bg));
-  --gutter: color-mix(in oklch, var(--fg) 8%, var(--code-bg));
+  --neutral: color-mix(in oklch, var(--fg) 5%, var(--bg));
+  --gutter: var(--neutral);
   --accent-soft: color-mix(in oklch, var(--accent) 70%, var(--bg));
-  --highlight: color-mix(in oklch, var(--accent) 12%, var(--bg));
+  --highlight: color-mix(in oklch, var(--accent) 9%, var(--bg));
   --selection: color-mix(in oklch, var(--accent) 28%, var(--bg));
   /* oklab, not oklch: mixing red into a blue code background through the hue circle
      lands near violet. */
@@ -49,11 +53,12 @@
 
   /* Typography & shared scale. */
   --serif: Georgia, "Times New Roman", serif;
-  --sans: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --hero-size: clamp(38px, 6vw, 66px);
   --hero-size-mobile: 36px;
-  --section-size: 26px;
+  --masthead-size: clamp(36px, 5vw, 51px);
+  --section-size: clamp(26px, 3.1vw, 33px);
   --eyebrow-tracking: .07em;
 
   /* Layout & spacing. */
@@ -65,4 +70,13 @@
   --source-top-margin: 56px;
   --row-padding: 6px;
   --touch-target: 44px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --muted: color-mix(in oklch, var(--fg) 64%, color-mix(in oklch, var(--accent) 30%, var(--bg)));
+    --line: color-mix(in oklch, var(--fg) 13%, color-mix(in oklch, var(--accent) 15%, var(--bg)));
+    --neutral: color-mix(in oklch, var(--fg) 9%, var(--bg));
+    --highlight: color-mix(in oklch, var(--accent) 13%, var(--bg));
+  }
 }
