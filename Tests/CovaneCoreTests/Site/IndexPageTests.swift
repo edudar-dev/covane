@@ -140,6 +140,13 @@ extension Site {
             #expect(html.contains(#"<input id="filter" type="search""#))
         }
 
+        @Test func fileFilterStatusStartsEmptyForScriptFreeReports() {
+            let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
+                .html.withCompactHTMLLayout
+
+            #expect(html.contains(#"<p id="file-filter-status" role="status"></p>"#))
+        }
+
         @Test func theLegendStatesTheThresholds() {
             let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
                 .html.withCompactHTMLLayout
@@ -725,6 +732,28 @@ extension Site {
                 #expect(context.evaluateScript("moduleC.hidden").toBool() == false)
             }
 
+            @Test func indexSortFilterReportsOnlyUnmatchedQueries() throws {
+                let context = try makeIndexSortFilterContext()
+                #expect(context.evaluateScript("status.textContent").toString() == "")
+
+                context.evaluateScript(
+                    "filterInput.value = 'missing'; filterInput.dispatch('input')")
+                #expect(
+                    context.evaluateScript("status.textContent").toString() == "No matching files")
+                #expect(context.evaluateScript("moduleA.hidden").toBool())
+
+                context.evaluateScript(
+                    "filterInput.value = 'B/A.swift'; filterInput.dispatch('input')")
+                #expect(context.evaluateScript("status.textContent").toString() == "")
+                #expect(!context.evaluateScript("fileA.hidden").toBool())
+
+                context.evaluateScript(
+                    "filterInput.value = 'missing'; filterInput.dispatch('input')")
+                context.evaluateScript("filterInput.value = '  '; filterInput.dispatch('input')")
+                #expect(context.evaluateScript("status.textContent").toString() == "")
+                #expect(!context.evaluateScript("moduleA.hidden").toBool())
+            }
+
             @Test(arguments: ["overall", "missed", "change", "regionMissed", "regionChange"])
             func indexSortFilterFallsBackWhenActiveColumnDisappears(key: String) throws {
                 let context = try makeIndexSortFilterContext(
@@ -808,6 +837,8 @@ extension Site {
                     const nameButton = root.append(makeElement('button', [], { sort: 'name', first: 'ascending' }, {}));
                     const percentButton = root.append(makeElement('button', [], { sort: 'percent', first: 'ascending' }, {}));
                     const filterInput = root.append(makeElement('input', [], {}, { id: 'filter' }));
+                    const status = root.append(makeElement('p', [], {}, { id: 'file-filter-status' }));
+                    status.textContent = '';
                     const list = root.append(makeElement('div', ['modules'], {}, {}));
 
                     const moduleA = list.append(makeElement('details', ['module'], { name: 'A', percent: '75' }, {}));
@@ -825,7 +856,7 @@ extension Site {
                     globalThis.document = {
                       querySelector: sel => root.querySelector(sel),
                       querySelectorAll: sel => root.querySelectorAll(sel),
-                      getElementById: id => id === 'filter' ? filterInput : null
+                      getElementById: id => ({ filter: filterInput, 'file-filter-status': status })[id] || null
                     };
                     """#
                 context.evaluateScript(harness)

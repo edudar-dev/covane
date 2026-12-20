@@ -2,6 +2,7 @@
   const list = document.querySelector(".modules");
   const buttons = [...document.querySelectorAll("button[data-sort]")];
   const filter = document.getElementById("filter");
+  const status = document.getElementById("file-filter-status");
   document.querySelectorAll("[data-needs-script]").forEach(element => element.hidden = false);
   let key = "name";
   let ascending = true;
@@ -58,7 +59,9 @@
   };
   filter.addEventListener("input", () => {
     const query = filter.value.trim().toLowerCase();
-    filterContainer(list, "", query);
+    const hasMatch = filterContainer(list, "", query);
+    const message = query !== "" && !hasMatch ? "No matching files" : "";
+    if (status.textContent !== message) status.textContent = message;
   });
   const shareColumns = { overall: "percent", missed: "percent", change: "percent", regionMissed: "regionPercent", regionChange: "regionPercent" };
   const fallbackIfHidden = () => {
