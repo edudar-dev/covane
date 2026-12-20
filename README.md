@@ -24,8 +24,8 @@ Covane's own report is published on every push to `main`:
   open their coverage, missed and change columns. The Overall bar averages the row's
   coverage percentages (with lines alone it is line coverage). Sorting by **File** keeps
   folders before files at each level, sorting each group by name in either direction. A
-  filter finds files by path, and a **Compact** checkbox gives each metric one column, which
-  is also the phone layout.
+  filter finds files by path, and a **Compact** checkbox hides missed counts and reduces
+  row padding. On phones the table keeps the file name and primary coverage percentages.
 - **Branches and Conditions** (MC/DC) have partial support: columns and cards show
   covered of total with a percentage when the export has that data. Phones leave the
   columns out.

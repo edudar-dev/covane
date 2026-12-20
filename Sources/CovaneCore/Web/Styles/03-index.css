@@ -122,14 +122,16 @@
 .count > * { min-width: 0; overflow-wrap: anywhere; }
 
 /* The section heading, with the tier legend and the controls beside it. */
-.files-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; padding-bottom: 12px; }
+.files-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding-bottom: 10px; }
 .legend, .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .legend { margin: 0; color: var(--muted); font-size: 13px; }
 .legend .key { display: inline-block; width: 8px; height: 8px; margin-right: -8px; }
 .key.high, .fill.high { background: var(--line-mark); }
 .key.medium, .fill.medium { background: var(--partial-mark); }
 .key.low, .fill.low { background: var(--miss-mark); }
-.toolbar { margin-left: auto; }
+.toolbar { margin-left: auto; flex-wrap: nowrap; }
+.compact-toggle { white-space: nowrap; }
+.compact-toggle:focus-within, .row.file:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 #filter {
   width: clamp(155px, 20vw, 218px);
   max-width: 100%;
@@ -147,16 +149,28 @@
 
 /* Optional columns are tracks only on the pages that have them; an unset one
    is an empty fallback, so it adds no track and no gap. */
-.has-baseline { --change-column: 56px; }
-.has-regions {
-  --bar-column: clamp(100px, 16vw, 155px);
-  --share-column: 92px;
-  --regions-column: 92px;
+.index-page {
+  --bar-column: minmax(56px, 1fr);
+  --share-column: 76px;
+  --missed-column: 64px;
+  --indent: 1rem;
+  --max-indent: 6rem;
+  --row-padding: 8px;
+}
+.index-page.has-baseline { --change-column: 64px; }
+.index-page.has-regions {
+  --regions-column: 76px;
   --regions-missed-column: 64px;
 }
-.has-regions.has-baseline { --regions-change-column: 56px; }
-.has-branches { --branches-column: 112px; }
-.has-conditions { --conditions-column: 112px; }
+.index-page.has-regions.has-baseline { --regions-change-column: 64px; }
+.index-page.has-branches { --branches-column: 112px; }
+.index-page.has-conditions { --conditions-column: 112px; }
+.index-page.compact {
+  --missed-column: initial;
+  --regions-missed-column: initial;
+  --row-padding: 4px;
+}
+.compact .row :is(.missed, .regions-missed, [data-sort="missed"]) { display: none; }
 
 /* The change since the baseline: the sign carries the meaning, colour only echoes it. */
 .change.up { color: var(--hit); }
@@ -172,34 +186,16 @@
   align-items: center;
   gap: 12px;
   grid-template-columns:
-    minmax(0, 1fr) var(--bar-column, 100px) var(--share-column, 64px) 64px var(--change-column,)
+    minmax(0, 3fr) var(--bar-column,) var(--share-column) var(--missed-column,) var(--change-column,)
     var(--regions-column,) var(--regions-missed-column,) var(--regions-change-column,)
     var(--branches-column,) var(--conditions-column,);
   --row-inset: 8px;
+  --tree-indent: min(var(--max-indent), calc(var(--indent) * var(--depth, 0)));
   padding: var(--row-padding) var(--row-inset);
   font: 12.5px/1.5 var(--mono);
   font-variant-numeric: tabular-nums;
 }
-.row > :not(.name):not(.bar) { text-align: right; }
-/* Compact table mode hides missed counts and tucks each change beside its share. */
-.index-page.has-regions.compact .row {
-  grid-template-columns:
-    minmax(0, 1fr) var(--bar-column,) var(--share-column) var(--change-column,)
-    var(--regions-column,) var(--regions-change-column,)
-    var(--branches-column,) var(--conditions-column,);
-}
-.has-regions.compact .row .missed,
-.has-regions.compact .row .regions-missed,
-.has-regions.compact .columns [data-sort="missed"],
-.has-regions.compact .columns [data-sort="change"],
-.has-regions.compact .columns [data-sort="regionChange"] { display: none; }
-.has-regions.compact.has-baseline .columns [data-sort="percent"],
-.has-regions.compact.has-baseline .columns [data-sort="regionPercent"] {
-  grid-column: span 2;
-  justify-self: center;
-}
-.has-regions.compact .row .change,
-.has-regions.compact .row .regions-change { text-align: left; }
+.row > :not(.name):not(.bar) { text-align: right; overflow-wrap: anywhere; }
 .row .name { overflow-wrap: anywhere; font-family: var(--mono); font-size: 13px; }
 .columns {
   position: sticky; top: 0; z-index: 1;
@@ -237,7 +233,7 @@
   font-weight: 400;
   background-color: var(--neutral);
 }
-.module > summary .name { font-weight: 600; display: flex; align-items: center; padding-left: calc(1rem * var(--depth, 0)); }
+.module > summary .name { font-weight: 600; display: flex; align-items: center; padding-left: var(--tree-indent); }
 .module > summary::-webkit-details-marker { display: none; }
 .module[open] > summary .name { color: var(--accent); }
 .row.file { color: var(--accent); text-decoration: none; }
@@ -246,12 +242,12 @@
 .modules .regions,
 .modules .branches,
 .modules .conditions { color: var(--muted); }
-.row.file .name { position: relative; padding-left: calc(1rem + 1rem * var(--depth, 0)); }
+.row.file .name { position: relative; padding-left: calc(var(--indent) + var(--tree-indent)); }
 /* A file's guide joins its own parent, ending at the last child's branch. */
 .module > .row.file {
   background-image: linear-gradient(var(--line), var(--line));
   background-repeat: no-repeat;
-  background-position: calc(var(--row-inset) + 1rem * var(--depth, 0) - .5rem) 0;
+  background-position: calc(var(--row-inset) + var(--tree-indent) - var(--indent) / 2) 0;
   background-size: 1px 100%;
 }
 .module > .row.file:last-child { background-size: 1px 50%; }
@@ -260,11 +256,12 @@
   position: absolute;
   top: 50%;
   height: 1px;
-  width: .75rem;
-  left: calc(1rem * var(--depth, 0) - .5rem);
+  width: calc(var(--indent) * .75);
+  left: calc(var(--tree-indent) - var(--indent) / 2);
   background: var(--line);
 }
 .module > summary:hover, .row.file:hover { background-color: var(--highlight); }
+.row.file:hover .name { text-decoration: underline; }
 .bar { height: 6px; overflow: hidden; background: var(--line); }
 /* The bar's heading shares its class, to be placed and dropped with the bars. */
 .columns .bar { justify-self: start; height: auto; overflow: visible; background: none; }

@@ -154,11 +154,13 @@ look below.
   or `new`) sort last either way. Sorting by **File** keeps folders before files among
   siblings at each level, sorting each group by name in the selected direction. The
   initial, script-free table also lists folders first. Other columns sort folders and
-  files together by value. At phone width retain name, percentage and optional change, of
-  lines and, where there are any, of regions. Only bars and percentages take the threshold
+  files together by value. At phone width retain name and percentage of lines and, where
+  there are any, of regions. The legend is visually hidden at 710 px and below, but remains
+  available to assistive technology. Only bars and percentages take the threshold
   colour, never rows. File links, open
   module names and disclosure chevrons use the link colour. Each row has a bottom
-  rule, with tree guides and horizontal branches connecting file names.
+  rule, with tree guides and horizontal branches connecting file names. Rows have 8 px
+  block padding, or 4 px in Compact. Hover highlights the file row and underlines its name.
 - **Regions:** where the export has region counts (D2), which includes Swift: the cards
   pair the two metrics: Line coverage beside a **Region coverage** card with its own
   sparkline of the same runs (none until a run recorded regions), then **Missed lines**,
@@ -169,11 +171,11 @@ look below.
   column is headed **Lines** or **Regions**, stands out from the other headings and opens
   that metric's columns, with room before it. Rejected: a second row of group headings
   over share columns headed Cover, which crowded the header with rules and floating
-  labels. A **Compact** checkbox beside the filter gives each metric one column, with the
-  change beside the share and no missed counts; a column sorts by its share, and rows
-  ordered by a hidden column fall back to that. Normal is the default, the browser
-  remembers the choice for later reports, and without scripts
-  the table is normal. Phones are always compact and have no checkbox. Where there are
+  labels. A **Compact** checkbox beside the filter hides missed counts and reduces row
+  padding, leaving the change beside the share when space permits. Compact is available
+  with any combination of metrics. An active sort hidden by Compact or the viewport falls back to the related
+  percentage (Lines for Overall). Normal is the default, the browser remembers the
+  choice for later reports, and without scripts the table is normal. Where there are
   regions, branches or conditions, the row's bar shows the module's or file's overall
   state: the mean of the shares it has, so each metric counts equally, in that mean's
   tier colour; pointing at it names the mean and each share, and an Overall heading
@@ -181,11 +183,11 @@ look below.
   the metric with the most items decide; the worst metric, which hides how the others
   stand. With lines alone the bar is their share, as before. On a phone the coverage
   cards stay side by side, as do the missed counts, over a full-width Files card. In
-  windows under 860 px, tables with region or branch columns drop the bars and narrow
-  the columns; with both, from 1040 px, and under 700 px they drop the missed counts
-  too. Above 1040 px, a full table with regions, branches, conditions and a baseline
-  keeps a narrower overall bar to leave room for indented filenames. Phones drop the
-  bars, branches and conditions.
+  tables with lines and regions the bars disappear at 810 px, missed counts at 710 px,
+  and change values at 570 px. Tables with branches or conditions hide bars at 1040 px,
+  missed counts at 900 px, and changes at 710 px to keep those extra metrics visible.
+  At 710 px and below all tables omit missed counts. At 570 px and below all tables omit
+  bars, changes, branches and conditions.
 - **Branches and Conditions:** a further card row, of one or two cards, and two columns,
   last, only when some file in the export has `branches` or `mcdc_records`; otherwise
   the page has no trace of them. Each cell is the percentage in its tier colour and

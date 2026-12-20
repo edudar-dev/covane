@@ -60,27 +60,31 @@
     const query = filter.value.trim().toLowerCase();
     filterContainer(list, "", query);
   });
+  const shareColumns = { overall: "percent", missed: "percent", change: "percent", regionMissed: "regionPercent", regionChange: "regionPercent" };
+  const fallbackIfHidden = () => {
+    const active = buttons.find(button => button.dataset.sort === key);
+    if (key in shareColumns && getComputedStyle(active).display === "none") {
+      key = shareColumns[key];
+      ascending = true;
+      sort();
+    }
+  };
+  window.addEventListener("resize", fallbackIfHidden);
   const compact = document.getElementById("compact");
   if (compact) {
     const storageKey = "covane.compact";
     // Browsers may refuse storage; the view then just starts out normal.
     try { compact.checked = localStorage.getItem(storageKey) === "true"; } catch {}
-    const shareColumns = { missed: "percent", change: "percent", regionMissed: "regionPercent", regionChange: "regionPercent" };
     const apply = () => {
       document.body.classList.toggle("compact", compact.checked);
       // Never leave the rows ordered by a column the compact view hides.
-      if (compact.checked && key in shareColumns) {
-        key = shareColumns[key];
-        ascending = true;
-      }
-      sort();
+      fallbackIfHidden();
     };
     compact.addEventListener("change", () => {
       try { localStorage.setItem(storageKey, compact.checked); } catch {}
       apply();
     });
     apply();
-  } else {
-    sort();
   }
+  sort();
 })();
