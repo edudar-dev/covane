@@ -7,7 +7,7 @@
 :root {
   --bg: oklch(97.5% 0.010 245);
   --surface: oklch(100% 0 0);
-  --code-bg: oklch(99.5% 0.002 245);
+  --code-bg: oklch(94% 0.014 245);
   --fg: oklch(22% 0.020 245);
   --accent: oklch(45% 0.115 245);
   --hit: #167354; --partial: #905611; --miss: #ad4137;
@@ -35,7 +35,7 @@
   --line: color-mix(in oklch, var(--fg) 10%, color-mix(in oklch, var(--accent) 11%, var(--bg)));
   --rule: color-mix(in oklch, var(--fg) 64%, var(--bg));
   --neutral: color-mix(in oklch, var(--fg) 5%, var(--bg));
-  --gutter: var(--neutral);
+  --gutter: color-mix(in oklch, var(--fg) 8%, var(--code-bg));
   --accent-soft: color-mix(in oklch, var(--accent) 70%, var(--bg));
   --highlight: color-mix(in oklch, var(--accent) 9%, var(--bg));
   --selection: color-mix(in oklch, var(--accent) 28%, var(--bg));

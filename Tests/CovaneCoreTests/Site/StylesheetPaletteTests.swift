@@ -12,7 +12,7 @@ extension Site {
         private var lightBrandTokens: [String: String] {
             [
                 "--bg": "oklch(97.5% 0.010 245)", "--surface": "oklch(100% 0 0)",
-                "--code-bg": "oklch(99.5% 0.002 245)", "--fg": "oklch(22% 0.020 245)",
+                "--code-bg": "oklch(94% 0.014 245)", "--fg": "oklch(22% 0.020 245)",
                 "--accent": "oklch(45% 0.115 245)",
             ]
         }
@@ -47,7 +47,8 @@ extension Site {
 
         @Test func mutedTextRulesSelectionGutterAndHighlightFollowTheBrandColours() {
             for token in [
-                "--muted", "--line", "--rule", "--selection", "--neutral", "--highlight",
+                "--muted", "--line", "--rule", "--selection", "--neutral", "--gutter",
+                "--highlight",
             ] {
                 #expect(
                     css.contains("\(token): color-mix(in oklch,"),
@@ -56,7 +57,7 @@ extension Site {
         }
 
         @Test func codeTextIsPairedWithItsBackgroundOnSourcePages() {
-            #expect(css.contains("--gutter: var(--neutral);"))
+            #expect(css.contains("--gutter: color-mix(in oklch, var(--fg) 8%, var(--code-bg));"))
             #expect(css.contains("--code-fg: var(--fg);"))
             #expect(css.contains("background-color: var(--code-bg); color: var(--code-fg);"))
         }
