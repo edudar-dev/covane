@@ -90,6 +90,31 @@ extension Site {
                     #"<li class="skipped">onLinux() <span class="reason">Needs Linux</span></li>"#))
         }
 
+        @Test func theFirstStandaloneSuiteStartsOpenWhenAllPass() {
+            let html = page([
+                testCase("Zebra", "last()"), testCase("Alpha", "first()"),
+            ]).withCompactHTMLLayout
+
+            #expect(html.contains(#"<details class="suite" open><summary>Alpha"#))
+            #expect(html.contains(#"<details class="suite"><summary>Zebra"#))
+        }
+
+        @Test func theFirstNonemptyGroupSuppliesTheInitialPath() throws {
+            let empty = Data(#"<testsuite/>"#.utf8)
+            let first = Data(#"<testsuite name="First"><testcase name="passes"/></testsuite>"#.utf8)
+            let second = Data(
+                #"<testsuite name="Second"><testcase name="passes"/></testsuite>"#.utf8)
+            let results = try TestResults(merging: [
+                TestResults(junitXML: empty, label: "empty"),
+                TestResults(junitXML: first, label: "unit"),
+                TestResults(junitXML: second, label: "smoke"),
+            ])
+            let html = TestsPage(title: "Kit", results: results).html.withCompactHTMLLayout
+
+            #expect(html.contains(#"<details class="suite" open><summary>First"#))
+            #expect(html.contains(#"<details class="suite"><summary>Second"#))
+        }
+
         @Test func aSuiteWithAFailureStartsOpen() {
             #expect(
                 page([failing]).withCompactHTMLLayout.contains(
@@ -338,13 +363,13 @@ extension Site {
             let packageRange = try #require(
                 html.range(
                     of:
-                        #"<details class="package"><summary>WorkspaceKitTests <span class="count">3</span></summary>"#
+                        #"<details class="package" open><summary>WorkspaceKitTests <span class="count">3</span></summary>"#
                 )
             )
             let firstSuiteRange = try #require(
                 html.range(
                     of:
-                        #"<details class="suite"><summary>MainWindowTests <span class="count">2</span></summary>"#
+                        #"<details class="suite" open><summary>MainWindowTests <span class="count">2</span></summary>"#
                 )
             )
             let secondSuiteRange = try #require(
@@ -367,11 +392,11 @@ extension Site {
 
             #expect(
                 html.contains(
-                    #"<details class="package"><summary>agburn <span class="count">3</span></summary>"#
+                    #"<details class="package" open><summary>agburn <span class="count">3</span></summary>"#
                 ))
             #expect(
                 html.contains(
-                    #"<details class="suite"><summary>rust_aggregate <span class="count">1</span></summary>"#
+                    #"<details class="suite" open><summary>rust_aggregate <span class="count">1</span></summary>"#
                 ))
             #expect(
                 html.contains(
@@ -394,7 +419,7 @@ extension Site {
             let packageRange = try #require(
                 html.range(
                     of:
-                        #"<details class="package"><summary>WorkspaceKitTests <span class="count">1</span></summary>"#
+                        #"<details class="package" open><summary>WorkspaceKitTests <span class="count">1</span></summary>"#
                 )
             )
             #expect(packageRange.upperBound < smokeRange.lowerBound)
@@ -435,12 +460,12 @@ extension Site {
             let top = try #require(
                 html.range(
                     of:
-                        #"<details class="package"><summary>CovaneCoreTests <span class="count">4</span></summary>"#
+                        #"<details class="package" open><summary>CovaneCoreTests <span class="count">4</span></summary>"#
                 ))
             let coverage = try #require(
                 html.range(
                     of:
-                        #"<details class="package"><summary>Coverage <span class="count">3</span></summary>"#
+                        #"<details class="package" open><summary>Coverage <span class="count">3</span></summary>"#
                 ))
             let line = try #require(
                 html.range(
@@ -450,7 +475,7 @@ extension Site {
             let branch = try #require(
                 html.range(
                     of:
-                        #"<details class="suite"><summary>BranchCoverageTests <span class="count">1</span></summary>"#
+                        #"<details class="suite" open><summary>BranchCoverageTests <span class="count">1</span></summary>"#
                 ))
             let site = try #require(
                 html.range(
@@ -476,7 +501,7 @@ extension Site {
 
             #expect(
                 html.contains(
-                    #"<details class="package"><summary>agburn <span class="count">3</span></summary>"#
+                    #"<details class="package" open><summary>agburn <span class="count">3</span></summary>"#
                 ))
             #expect(
                 html.contains(
@@ -492,8 +517,9 @@ extension Site {
                 ))
             #expect(
                 html.contains(
-                    #"<details class="package"><summary>cli <span class="count">1</span></summary>"#
+                    #"<details class="package" open><summary>cli <span class="count">1</span></summary>"#
                 ))
+            #expect(html.contains(#"<details class="suite" open><summary>args"#))
         }
 
         @Test func failureInDeeplyNestedSuiteOpensOnlyAncestors() {
@@ -536,13 +562,13 @@ extension Site {
             let top = try #require(
                 html.range(
                     of:
-                        #"<details class="package"><summary>CovaneCoreTests <span class="count">2</span></summary>"#
+                        #"<details class="package" open><summary>CovaneCoreTests <span class="count">2</span></summary>"#
                 ))
             let topCase = try #require(html.range(of: #"<li class="passed">topLevel() "#))
             let nested = try #require(
                 html.range(
                     of:
-                        #"<details class="suite"><summary>Coverage <span class="count">1</span></summary>"#
+                        #"<details class="suite" open><summary>Coverage <span class="count">1</span></summary>"#
                 ))
             #expect(top.upperBound <= topCase.lowerBound)
             #expect(topCase.upperBound < nested.lowerBound)
@@ -560,7 +586,7 @@ extension Site {
             ]).withCompactHTMLLayout
 
             let agburn = try #require(
-                html.range(of: #"<details class="package"><summary>agburn"#))
+                html.range(of: #"<details class="package" open><summary>agburn"#))
             let covane = try #require(
                 html.range(of: #"<details class="package"><summary>CovaneCoreTests"#))
             let site = try #require(

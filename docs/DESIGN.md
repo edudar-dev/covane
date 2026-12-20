@@ -597,7 +597,10 @@ look below.
   and include runner wait, so they never supply aggregate runtime. Baselines add nonzero count
   deltas or `new` and compare elapsed time only when both scopes have measurements.
   Group measurements never imply a whole-run measurement. Failures appear before grouped
-  suites. Failure, skip and baseline count changes follow the passed figure; the elapsed
+  suites, with failed paths open. When every case passed, the first package/suite path
+  in the first nonempty group starts open, following the package-first alphabetical
+  tree order. Other paths remain collapsed. Failure, skip and baseline count changes
+  follow the passed figure; the elapsed
   comparison identifies faster or slower times below the duration.
   Empty runs, all passing and unmatched filters have distinct messages. The All groups
   summary and job summary show combined counts. Any failed group
