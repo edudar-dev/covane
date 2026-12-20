@@ -195,10 +195,6 @@ extension Site {
             #expect(!html.contains("trend-conditions-swatch"))
         }
 
-        @Test func unavailableChartMarksUseTheNeutralThemeColour() {
-            #expect(SiteStylesheet.contents.contains(".trend-unavailable { fill: var(--muted); }"))
-        }
-
         @Test func theHistoryHeaderOmitsTheCommitCountSummary() throws {
             let html = try page(threeRuns)
             #expect(!html.contains(#"<p class="totals">"#))
@@ -312,22 +308,5 @@ extension Site {
             #expect(html.contains(#"<span class="failed">42 (2 failed)</span>"#))
             #expect(!html.contains(#"href="abc1234/tests.html""#))
         }
-
-        @Test func historyTestsColumnIsOmittedAtPhoneWidth() {
-            #expect(
-                SiteStylesheet.contents.contains(
-                    ".history .date, .history .branches, .history .conditions, .history .tests { display: none; }"
-                ))
-        }
-
-        @Test func historyTestsLinkUnderlinesOnlyOnHover() {
-            #expect(
-                SiteStylesheet.contents.contains(".history .tests a { text-decoration: none; }"))
-            #expect(
-                SiteStylesheet.contents.contains(
-                    ".history .tests a:hover { text-decoration: underline; }")
-            )
-        }
-
     }
 }

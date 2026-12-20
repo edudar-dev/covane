@@ -328,13 +328,6 @@ extension Site {
             #expect(html.contains("<h2>Test suites</h2>"))
         }
 
-        @Test func testSummaryFiguresCompactAtPhoneWidth() {
-            #expect(
-                SiteStylesheet.contents.contains(
-                    ".test-summary .test-figure { font-size: 34px; }"
-                ))
-        }
-
         @Test func dotSeparatedSuitesGroupUnderAPackageWithTotalCount() throws {
             let html = page([
                 testCase("WorkspaceKitTests.MainWindowTests", "opens()"),

@@ -30,9 +30,7 @@
 
 /* The gap controls stay at the top of the window while the file scrolls beneath them. */
 .gap-bar {
-  position: sticky;
-  top: 0;
-  z-index: 2;
+  position: sticky; top: 0; z-index: 2;
   display: flex;
   align-items: center;
   gap: 8px;
