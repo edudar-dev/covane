@@ -46,9 +46,17 @@
   --code-target: color-mix(in oklch, var(--accent) 20%, var(--code-bg));
   --source-selection: color-mix(in oklab, var(--accent) 30%, transparent);
   --shadow: oklch(0% 0 0 / 0.2);
+
+  /* Typography & shared scale. */
   --serif: ui-serif, Georgia, "Times New Roman", serif;
   --sans: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --hero-size: clamp(38px, 6vw, 66px);
+  --hero-size-mobile: 36px;
+  --section-size: 26px;
+  --eyebrow-tracking: .07em;
+
+  /* Layout & spacing. */
   --page-width: 1200px;
   --page-padding: clamp(14px, 3.8vw, 48px);
   /* The gap bar sticks to the top of a source page; rows that a link or the n and p keys

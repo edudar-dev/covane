@@ -1,8 +1,11 @@
 .baseline-notice {
-  margin: 0 0 16px; padding: 10px 14px;
+  margin: 0 0 16px;
+  padding: 10px 14px;
   border-block: 1px solid var(--line);
-  background: var(--neutral); color: var(--muted);
-  font-size: 13px; overflow-wrap: anywhere;
+  background: var(--neutral);
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }
 .coverage-trend { display: block; width: 100%; max-width: 40rem; }
 .coverage-trend polyline { fill: none; stroke-width: 2; }
@@ -12,59 +15,81 @@
 .trend-conditions { stroke: var(--fg); fill: var(--fg); }
 .trend-gap { stroke-dasharray: 3 3; opacity: .6; }
 .trend-unavailable { fill: var(--muted); }
-.cards { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px 24px; margin-bottom: 20px; }
-.card { min-width: 0; padding: 12px 0; border-top: 1px solid var(--rule); }
-.card h2 { margin: 0 0 4px; font: 600 11px/1.5 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
-.card .value { margin: 0; font: 32px/1.2 var(--serif); letter-spacing: -.03em; }
-.card .detail { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
 
 /* Line and region coverage share one row, set apart by a fine rule. */
 .metrics { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .metric {
-  min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto 1fr auto; align-items: center; column-gap: 12px;
-  padding: 0 28px 0 0; margin-bottom: 24px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  column-gap: 12px;
+  padding: 0 28px 0 0;
+  margin-bottom: 24px;
 }
-.metric h2 { grid-column: 1 / -1; grid-row: 1; }
-.metric .value { grid-column: 1; grid-row: 2; }
+.metric h2 { grid-column: 1 / -1; grid-row: 1; margin: 0 0 4px; color: var(--accent); }
+.metric .value {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0 0 8px;
+  font: 400 var(--hero-size)/1.05 var(--serif);
+  letter-spacing: -.04em;
+}
 .metric .detail:last-of-type { grid-column: 1; grid-row: 3; }
 .metric .detail:has(.change) { grid-column: 2; grid-row: 3; text-align: right; }
-.metric .coverage-trend { grid-column: 2; grid-row: 2; }
+.metric .coverage-trend { grid-column: 2; grid-row: 2; width: 100%; max-width: none; }
+.metric .coverage-trend polyline { vector-effect: non-scaling-stroke; }
 .metric:not(:has(.coverage-trend)) .value { grid-column: 1 / -1; }
 .metric + .metric { padding-left: 28px; border-left: 1px solid var(--line); }
-.metric .value {
-  margin: 0 0 8px; font: 400 clamp(38px, 6vw, 66px)/1 var(--serif); letter-spacing: -.04em;
-}
 .metric .percent-unit { font-size: .7em; }
-.metric h2, .count h2 {
-  margin: 0 0 4px; font: 600 11px/1.5 var(--mono); letter-spacing: .07em;
-  text-transform: uppercase; color: var(--accent); overflow-wrap: anywhere;
-}
 .metric .detail, .count .detail { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
 .metric .change { font-weight: 400; }
 .count .change { font-weight: 600; }
-.metric .coverage-trend { width: 100%; max-width: none; }
-.metric .coverage-trend polyline { vector-effect: non-scaling-stroke; }
 .metrics.secondary { margin-bottom: 20px; }
 .metrics.secondary .value { font-size: 32px; }
 .metrics.secondary .metric { padding-bottom: 8px; }
+
 /* Missed counts and files sit in one strip between two rules. */
 .strip {
-  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
-  margin-bottom: 20px; border-block: 1px solid var(--rule);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin-bottom: 20px;
+  border-block: 1px solid var(--rule);
 }
-.count { position: relative; min-width: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 10px; padding: 12px 8px; }
+.count {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0 10px;
+  padding: 12px 8px;
+}
 .count + .count::before {
-  content: ""; position: absolute; inset-block: 12px; left: 0;
-  width: 1px; background: var(--line);
+  content: "";
+  position: absolute;
+  inset-block: 12px;
+  left: 0;
+  width: 1px;
+  background: var(--line);
 }
-.count h2 { order: 1; margin: 0; font: 400 14px var(--sans); text-transform: lowercase; letter-spacing: 0; color: var(--muted); }
+.count h2 {
+  order: 1;
+  margin: 0;
+  font: 400 14px var(--sans);
+  text-transform: lowercase;
+  letter-spacing: 0;
+  color: var(--muted);
+}
 .count .detail { order: 2; flex-basis: 100%; text-align: center; }
 .count .detail:empty { display: none; }
 .count .value { margin: 0; font: 600 18px/1.15 var(--mono); }
+
 /* The section heading, with the tier legend and the controls beside it. */
 .files-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; padding-bottom: 12px; }
-.files-head h2 { margin: 0; font: 600 26px/1.2 var(--serif); letter-spacing: -.02em; }
 .legend, .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .legend { margin: 0; color: var(--muted); font-size: 13px; }
 .legend .key { display: inline-block; width: 8px; height: 8px; margin-right: -8px; }
@@ -73,59 +98,121 @@
 .key.low, .fill.low { background: var(--miss); }
 .toolbar { margin-left: auto; }
 #filter {
-  width: 205px; max-width: 100%; padding: 8px 4px 8px 24px; font: inherit;
+  width: clamp(155px, 20vw, 218px);
+  max-width: 100%;
+  padding: 8px 4px 8px 24px;
+  font: inherit;
   color: var(--fg);
   background:
     radial-gradient(circle at 7px 50%, transparent 4px, var(--muted) 4px 5.5px, transparent 5.5px),
     linear-gradient(45deg, transparent 40%, var(--muted) 40% 60%, transparent 60%) 11px calc(50% + 5px) / 5px 5px no-repeat;
-  border: 0; border-bottom: 1px solid var(--rule); border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
 }
 #filter::placeholder { color: var(--muted); }
-#filter:focus-visible, .columns button:focus-visible, summary:focus-visible {
-  outline: 2px solid var(--accent); outline-offset: 1px;
+
+/* Optional columns are tracks only on the pages that have them; an unset one
+   is an empty fallback, so it adds no track and no gap. */
+.has-baseline { --change-column: 56px; }
+.has-regions {
+  --bar-column: clamp(100px, 16vw, 155px);
+  --share-column: 92px;
+  --regions-column: 92px;
+  --regions-missed-column: 64px;
 }
+.has-regions.has-baseline { --regions-change-column: 56px; }
+.has-branches { --branches-column: 112px; }
+.has-conditions { --conditions-column: 112px; }
+
+/* The change since the baseline: the sign carries the meaning, colour only echoes it. */
+.change.up { color: var(--hit); }
+.change.down { color: var(--miss); }
+.change.flat, .change.new { color: var(--muted); }
+/* A table's changes also carry an arrow, announced as nothing, so they read without colour. */
+.row .change.up::before { content: "↑"; content: "↑" / ""; margin-right: .3em; font-size: .7em; }
+.row .change.down::before { content: "↓"; content: "↓" / ""; margin-right: .3em; font-size: .7em; }
 
 /* One grid for the header, module and file rows, so their columns line up. */
 .row {
-  display: grid; align-items: center; gap: 12px;
+  display: grid;
+  align-items: center;
+  gap: 12px;
   grid-template-columns:
     minmax(0, 1fr) var(--bar-column, 100px) var(--share-column, 64px) 64px var(--change-column,)
     var(--regions-column,) var(--regions-missed-column,) var(--regions-change-column,)
     var(--branches-column,) var(--conditions-column,);
   --row-inset: 8px;
-  padding: var(--row-padding) var(--row-inset); font: 12.5px/1.5 var(--mono); font-variant-numeric: tabular-nums;
+  padding: var(--row-padding) var(--row-inset);
+  font: 12.5px/1.5 var(--mono);
+  font-variant-numeric: tabular-nums;
 }
 .row > :not(.name):not(.bar) { text-align: right; }
+/* Compact table mode hides missed counts and tucks each change beside its share. */
+.index-page.has-regions.compact .row {
+  grid-template-columns:
+    minmax(0, 1fr) var(--bar-column,) var(--share-column) var(--change-column,)
+    var(--regions-column,) var(--regions-change-column,)
+    var(--branches-column,) var(--conditions-column,);
+}
+.has-regions.compact .row .missed,
+.has-regions.compact .row .regions-missed,
+.has-regions.compact .columns [data-sort="missed"],
+.has-regions.compact .columns [data-sort="change"],
+.has-regions.compact .columns [data-sort="regionChange"] { display: none; }
+.has-regions.compact.has-baseline .columns [data-sort="percent"],
+.has-regions.compact.has-baseline .columns [data-sort="regionPercent"] {
+  grid-column: span 2;
+  justify-self: center;
+}
+.has-regions.compact .row .change,
+.has-regions.compact .row .regions-change { text-align: left; }
 .row .name { overflow-wrap: anywhere; font-family: var(--mono); font-size: 13px; }
 .columns {
-  position: sticky; top: 0; z-index: 1; background-color: var(--bg);
-  border-block: 1px solid var(--rule); color: var(--muted); font-size: 11px; text-transform: uppercase; font-weight: 600;
+  position: sticky; top: 0; z-index: 1;
+  background-color: var(--bg);
+  border-block: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: var(--eyebrow-tracking);
+  text-transform: uppercase;
+  font-weight: 600;
 }
 .columns button {
-  padding: 0; font: inherit; color: inherit; background: none; border: 0; cursor: pointer;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  justify-self: end;
+  white-space: nowrap;
+  text-transform: inherit;
+  letter-spacing: inherit;
 }
 /* Buttons keep their own width in a grid cell, so they are placed, not aligned. */
-.columns button { justify-self: end; white-space: nowrap; text-transform: inherit; }
-.columns button[data-direction="ascending"], .columns button[data-direction="descending"] { color: var(--accent); }
+.columns button[data-direction="ascending"],
+.columns button[data-direction="descending"] { color: var(--accent); }
 .columns button[data-sort="name"] { justify-self: start; }
 .columns button[data-direction="ascending"]::after { content: " ↑"; }
 .columns button[data-direction="descending"]::after { content: " ↓"; }
+
 .modules .row { border-bottom: 1px solid var(--line); }
 .module > summary {
-  cursor: pointer; list-style: none; font-weight: 400; background-color: var(--surface);
+  cursor: pointer;
+  list-style: none;
+  font-weight: 400;
+  background-color: var(--surface);
 }
-.module > summary .name { font-weight: 650; display: flex; align-items: center; padding-left: calc(1rem * var(--depth, 0)); }
+.module > summary .name { font-weight: 600; display: flex; align-items: center; padding-left: calc(1rem * var(--depth, 0)); }
 .module > summary::-webkit-details-marker { display: none; }
-/* The chevron is one rem wide with its margins, so names line up with and without one. */
-.module > summary .name::before {
-  content: ""; width: .375rem; height: .375rem; flex: none;
-  margin: 0 .7rem 0 .2rem; border: solid var(--accent); border-width: 0 1.6px 1.6px 0;
-  transform: rotate(-45deg);
-}
 .module[open] > summary .name { color: var(--accent); }
-.module[open] > summary .name::before { transform: rotate(45deg) translateY(-2px); }
 .row.file { color: var(--accent); text-decoration: none; }
-.modules .missed, .modules .regions-missed, .modules .regions, .modules .branches, .modules .conditions { color: var(--muted); }
+.modules .missed,
+.modules .regions-missed,
+.modules .regions,
+.modules .branches,
+.modules .conditions { color: var(--muted); }
 .row.file .name { position: relative; padding-left: calc(1rem + 1rem * var(--depth, 0)); }
 /* A file's guide joins its own parent, ending at the last child's branch. */
 .module > .row.file {
@@ -136,8 +223,13 @@
 }
 .module > .row.file:last-child { background-size: 1px 50%; }
 .module > .row.file .name::before {
-  content: ""; position: absolute; top: 50%; height: 1px; width: .75rem;
-  left: calc(1rem * var(--depth, 0) - .5rem); background: var(--line);
+  content: "";
+  position: absolute;
+  top: 50%;
+  height: 1px;
+  width: .75rem;
+  left: calc(1rem * var(--depth, 0) - .5rem);
+  background: var(--line);
 }
 .module > summary:hover, .row.file:hover { background-color: var(--highlight); }
 .bar { height: 6px; overflow: hidden; background: var(--line); }

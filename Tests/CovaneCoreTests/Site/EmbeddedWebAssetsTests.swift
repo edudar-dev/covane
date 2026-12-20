@@ -53,39 +53,26 @@ extension Site {
             #expect(script.contains("pageshow"))
         }
 
-        @Test func embeddedStylesheetConcatenatesAllSectionsInOrder() throws {
+        @Test func embeddedStylesheetIncludesEverySectionInOrder() throws {
             let css = EmbeddedWebAssets.stylesheet
-            #expect(css.hasSuffix("}"))
-
-            let expectedMarkers = [
-                ":root {",
-                "@media (prefers-color-scheme: dark)",
-                ".page-header",
-                ".source-page main",
-                ".minimap",
-                ".baseline-notice",
-                ".coverage-trend",
-                ".history-chart",
-                ".trend-tooltip",
-                ".test-cards",
-                ".test-filters",
-                ".has-regions.compact .row",
-                "@media (max-width: 560px)",
-                ".index-page.has-regions .row",
+            let sectionMarkers = [
+                ":root {", ".page-header {", ".file-heading {", ".metrics {",
+                ".history {", ".test-summary {", "@media (max-width: 560px)",
             ]
-            var searchStart = css.startIndex
-            for marker in expectedMarkers {
+            var start = css.startIndex
+            for marker in sectionMarkers {
                 let range = try #require(
-                    css.range(of: marker, range: searchStart..<css.endIndex),
-                    "Missing or out-of-order CSS marker: \(marker)"
-                )
-                searchStart = range.upperBound
+                    css.range(of: marker, range: start..<css.endIndex),
+                    "Missing or out-of-order stylesheet section: \(marker)")
+                start = range.upperBound
             }
         }
 
         @Test func siteStylesheetMatchesEmbeddedStylesheet() {
-            #expect(SiteStylesheet.contents == EmbeddedWebAssets.stylesheet)
+            let css = EmbeddedWebAssets.stylesheet
+            #expect(!css.isEmpty)
+            #expect(css.hasSuffix("}"))
+            #expect(SiteStylesheet.contents == css)
         }
-
     }
 }

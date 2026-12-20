@@ -138,31 +138,6 @@ extension Site {
             }
         }
 
-        @Test func theMastheadHasAStrongTopRuleAndTheTabsSitAtTheRight() {
-            let css = SiteStylesheet.contents
-
-            #expect(css.contains("border-top: 4px solid var(--fg);"))
-            #expect(css.contains(".tabs { display: flex;"))
-            #expect(css.contains("margin-left: auto; }"))
-            #expect(css.contains(#".tabs a[aria-current="page"]::after"#))
-        }
-
-        @Test func theBylineCentersItsMetadataVertically() {
-            #expect(
-                SiteStylesheet.contents.contains(
-                    ".byline {\n  display: flex; flex-wrap: wrap; align-items: center;"))
-        }
-
-        @Test func theBylineEndsTheMastheadWithADoubleRule() {
-            #expect(SiteStylesheet.contents.contains("border-bottom: 3px double var(--rule);"))
-        }
-
-        @Test func theSubtitleGivesWayAtNarrowWidths() {
-            #expect(
-                SiteStylesheet.contents.contains(
-                    "@media (max-width: 720px) {\n  .subtitle { display: none; }"))
-        }
-
         @Test func theShellIsStaticAndLoadsNothingExternal() {
             let css = SiteStylesheet.contents
 

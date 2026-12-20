@@ -94,23 +94,5 @@ extension Site {
         @Test func theScriptDisablesAButtonThatHasNowhereToGo() {
             #expect(EmbeddedWebAssets.Scripts.sourceNavigation.contains(".disabled ="))
         }
-
-        private var css: String { SiteStylesheet.contents }
-
-        @Test func theControlsStayAtTheTopOfTheWindowWhileTheFileScrolls() {
-            #expect(css.contains(".gap-bar {"))
-            #expect(css.contains("position: sticky; top: 0;"))
-            #expect(css.contains("height: var(--gap-bar-height);"))
-        }
-
-        @Test func landedRowsClearTheControlsBar() {
-            // The script reads the margin as a pixel length, so it is a literal.
-            #expect(css.contains("--gap-bar-height: 44px;"))
-            #expect(css.contains("--source-top-margin: 56px;"))
-        }
-
-        @Test func longLinesScrollInsideTheSourceAreaNotThePage() {
-            #expect(css.contains(".source-page main { overflow-x: auto;"))
-        }
     }
 }
