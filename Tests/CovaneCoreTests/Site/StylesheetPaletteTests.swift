@@ -101,6 +101,15 @@ extension Site {
             #expect(css.contains("padding-block: calc((var(--touch-target) - 1lh) / 2);"))
         }
 
+        @Test func serifFiguresUseExplicitFacesAndLiningTabularNumerals() {
+            #expect(css.contains(#"--serif: Georgia, "Times New Roman", serif;"#))
+            for selector in [".metric .value", ".test-figure"] {
+                let rule = css.components(separatedBy: "\(selector) {").dropFirst().first?
+                    .components(separatedBy: "}").first
+                #expect(rule?.contains("font-variant-numeric: lining-nums tabular-nums;") == true)
+            }
+        }
+
         @Test func headingsUseTheSerifAndCodeTheMonospaceFace() {
             #expect(css.contains("h1, h2, h3 { font-family: var(--serif); }"))
             #expect(css.contains("font: 12.5px/1.6 var(--mono);"))
