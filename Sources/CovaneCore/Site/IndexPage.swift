@@ -274,11 +274,23 @@ public struct IndexPage: Sendable {
                     conditions: CoverageCount(addingPresent: subFiles.map(\.conditions))))
         }
 
-        return folderNodes.sorted { $0.name < $1.name } + directFiles.sorted { $0.name < $1.name }
+        return folderNodes.sorted(by: namePrecedes) + directFiles.sorted(by: namePrecedes)
+    }
+
+    private static func namePrecedes(_ lhs: TreeNode, _ rhs: TreeNode) -> Bool {
+        // Match the browser's initial lowercase UTF-16 comparison, with a stable tie order.
+        let left = lhs.name.lowercased().utf16
+        let right = rhs.name.lowercased().utf16
+        if left.elementsEqual(right) {
+            return lhs.name.utf16.lexicographicallyPrecedes(rhs.name.utf16)
+        }
+        return left.lexicographicallyPrecedes(right)
     }
 
     private func renderNodes(_ nodes: [TreeNode], depth: Int) -> String {
-        let nodeValues = nodes.map { nodeValue($0, depth: depth) }
+        let nodeValues = nodes.enumerated().map { index, node in
+            nodeValue(node, depth: depth, startsOpen: depth == 0 && index == 0)
+        }
         return TemplateRenderer.embedded.renderEmbedded(
             "partials/index-node",
             with: .object([
@@ -291,7 +303,7 @@ public struct IndexPage: Sendable {
             ]))
     }
 
-    private func nodeValue(_ node: TreeNode, depth: Int) -> TemplateValue {
+    private func nodeValue(_ node: TreeNode, depth: Int, startsOpen: Bool) -> TemplateValue {
         var fields: [String: TemplateValue]
         switch node {
         case .file(let name, let file):
@@ -308,6 +320,8 @@ public struct IndexPage: Sendable {
                 branches: folder.branches, conditions: folder.conditions)
             fields = rowFields(values)
             fields["isFolder"] = .bool(true)
+            fields["folderPath"] = .string(folder.path)
+            fields["startsOpen"] = .bool(startsOpen)
             fields["childrenHtml"] = .string(renderNodes(folder.children, depth: depth + 1))
         }
         if depth > 0 {

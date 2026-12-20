@@ -572,6 +572,32 @@ extension Site {
                     #"<span class="regions-change"><span class="change new">new</span></span>"#))
         }
 
+        @Test func firstModuleStartsOpenAndFolderPathsAreDistinct() {
+            let lines = LineSummary(count: 10, covered: 9)
+            let files = [
+                FileTotals(relativePath: "Z/Nested/Z.swift", lines: lines),
+                FileTotals(relativePath: "A/Nested/A.swift", lines: lines),
+                FileTotals(relativePath: "Root.swift", lines: lines),
+            ]
+            let html = IndexPage(title: "Coverage", files: files, tests: nil, commit: nil).html
+                .withCompactHTMLLayout
+            #expect(html.contains(#"data-folder-path="A" open>"#))
+            #expect(html.contains(#"data-folder-path="Z">"#))
+            #expect(html.contains(#"data-folder-path="A/Nested">"#))
+            #expect(html.contains(#"data-folder-path="Z/Nested">"#))
+        }
+
+        @Test func firstModuleOpensInCaseInsensitiveNameOrder() {
+            let lines = LineSummary(count: 10, covered: 9)
+            let files = [
+                FileTotals(relativePath: "Zebra/Z.swift", lines: lines),
+                FileTotals(relativePath: "apple/A.swift", lines: lines),
+            ]
+            let html = IndexPage(title: "Coverage", files: files, tests: nil, commit: nil).html
+            #expect(html.contains(#"data-folder-path="apple" open>"#))
+            #expect(html.contains(#"data-folder-path="Zebra">"#))
+        }
+
         @Test func deeplyNestedDirectoriesExpandMultipleLevels() {
             let files = [
                 FileTotals(relativePath: "A/B/C/D.swift", lines: LineSummary(count: 10, covered: 9))
@@ -732,6 +758,62 @@ extension Site {
                 #expect(context.evaluateScript("moduleC.hidden").toBool() == false)
             }
 
+            @Test func indexSortFilterRestoresManualDisclosuresAcrossSearchAndNavigation() throws {
+                let context = try makeIndexSortFilterContext()
+                context.evaluateScript(
+                    """
+                    moduleA.open = true;
+                    moduleB.open = true;
+                    moduleB.dispatch('toggle');
+                    filterInput.value = 'C/D.swift';
+                    filterInput.dispatch('input');
+                    moduleC.dispatch('toggle');
+                    filterInput.value = '';
+                    filterInput.dispatch('input');
+                    """)
+                #expect(
+                    context.evaluateScript("moduleA.open && moduleB.open && !moduleC.open").toBool()
+                )
+                #expect(
+                    context.evaluateScript("JSON.parse(Object.values(storage)[0]).sort()").toArray()
+                        as? [String] == ["A", "A/B"])
+                // Reinitialize the page script with the same report's stored state.
+                context.evaluateScript("moduleA.open = moduleB.open = false")
+                context.evaluateScript(EmbeddedWebAssets.Scripts.indexSortFilter)
+                #expect(
+                    context.evaluateScript("moduleA.open && moduleB.open && !moduleC.open").toBool()
+                )
+            }
+
+            @Test func indexSortFilterKeepsDisclosuresSeparatePerReport() throws {
+                let context = try makeIndexSortFilterContext()
+                context.evaluateScript("moduleB.open = true; moduleB.dispatch('toggle')")
+                context.evaluateScript(
+                    """
+                    location.pathname = '/reports/two/index.html';
+                    moduleB.open = false;
+                    """)
+                context.evaluateScript(EmbeddedWebAssets.Scripts.indexSortFilter)
+                #expect(!context.evaluateScript("moduleB.open").toBool())
+            }
+
+            @Test func indexSortFilterRestoresDisclosuresWithoutStorage() throws {
+                let context = try makeIndexSortFilterContext(
+                    addingRows: """
+                        localStorage.getItem = () => { throw new Error('denied') };
+                        localStorage.setItem = () => { throw new Error('denied') };
+                        moduleA.open = true;
+                        """)
+                context.evaluateScript(
+                    """
+                    filterInput.value = 'A.swift';
+                    filterInput.dispatch('input');
+                    filterInput.value = '';
+                    filterInput.dispatch('input');
+                    """)
+                #expect(context.evaluateScript("moduleA.open && !moduleB.open").toBool())
+            }
+
             @Test func indexSortFilterReportsOnlyUnmatchedQueries() throws {
                 let context = try makeIndexSortFilterContext()
                 #expect(context.evaluateScript("status.textContent").toString() == "")
@@ -817,8 +899,9 @@ extension Site {
                           const walk = node => {
                             for (const child of node.children) {
                               const matchesBtn = sel === 'button[data-sort]' && child.tagName === 'BUTTON' && 'sort' in child.dataset;
+                              const matchesFolder = sel === 'details.module' && child.matches(sel);
                               const matchesScript = sel === '[data-needs-script]' && 'needsScript' in child.attributes;
-                              if (matchesBtn || matchesScript) out.push(child);
+                              if (matchesBtn || matchesScript || matchesFolder) out.push(child);
                               walk(child);
                             }
                           };
@@ -841,17 +924,23 @@ extension Site {
                     status.textContent = '';
                     const list = root.append(makeElement('div', ['modules'], {}, {}));
 
-                    const moduleA = list.append(makeElement('details', ['module'], { name: 'A', percent: '75' }, {}));
+                    const moduleA = list.append(makeElement('details', ['module'], { name: 'A', percent: '75', folderPath: 'A' }, {}));
                     moduleA.append(makeElement('summary', [], {}, {}));
-                    const moduleB = moduleA.append(makeElement('details', ['module'], { name: 'B', percent: '80' }, {}));
+                    const moduleB = moduleA.append(makeElement('details', ['module'], { name: 'B', percent: '80', folderPath: 'A/B' }, {}));
                     moduleB.append(makeElement('summary', [], {}, {}));
                     const fileZ = moduleB.append(makeElement('a', ['row', 'file'], { name: 'Z.swift', percent: '50' }, {}));
                     const fileA = moduleB.append(makeElement('a', ['row', 'file'], { name: 'A.swift', percent: '90' }, {}));
-                    const moduleC = moduleA.append(makeElement('details', ['module'], { name: 'C', percent: '60' }, {}));
+                    const moduleC = moduleA.append(makeElement('details', ['module'], { name: 'C', percent: '60', folderPath: 'A/C' }, {}));
                     moduleC.append(makeElement('summary', [], {}, {}));
                     moduleC.append(makeElement('a', ['row', 'file'], { name: 'D.swift', percent: '60' }, {}));
 
                     globalThis.window = makeElement('window', [], {}, {});
+                    globalThis.location = { pathname: '/reports/one/index.html' };
+                    const storage = {};
+                    globalThis.localStorage = {
+                      getItem: key => storage[key] ?? null,
+                      setItem: (key, value) => storage[key] = String(value)
+                    };
                     globalThis.getComputedStyle = el => ({ display: el.hidden ? 'none' : 'block' });
                     globalThis.document = {
                       querySelector: sel => root.querySelector(sel),

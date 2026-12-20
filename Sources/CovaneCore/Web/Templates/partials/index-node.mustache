@@ -1,6 +1,6 @@
 {{#nodes}}
   {{#isFolder}}
-    <details class="module"{{>partials/index-row-attributes}}{{#depth}} style="--depth: {{.}}"{{/depth}}>
+    <details class="module"{{>partials/index-row-attributes}}{{#depth}} style="--depth: {{.}}"{{/depth}} data-folder-path="{{folderPath}}"{{#startsOpen}} open{{/startsOpen}}>
       <summary class="row">{{>partials/index-row-cells}}</summary>
       {{{childrenHtml}}}
     </details>

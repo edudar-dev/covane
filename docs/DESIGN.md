@@ -154,7 +154,12 @@ look below.
   region, cleared when a path matches or the query is cleared. Rows without a value (a dash
   or `new`) sort last either way. Sorting by **File** keeps folders before files among
   siblings at each level, sorting each group by name in the selected direction. The
-  initial, script-free table also lists folders first. Other columns sort folders and
+  initial, script-free table also lists folders first and opens the first top-level
+  folder. Manual folder disclosure is remembered by full relative path in browser storage
+  scoped to the report directory. Search temporarily opens matching branches; clearing it
+  restores the manual disclosure state while retaining the sort and Compact choice.
+  With storage unavailable, disclosure still works for the current page.
+  Other columns sort folders and
   files together by value. At phone width retain name and percentage of lines and, where
   there are any, of regions. The legend is visually hidden at 710 px and below, but remains
   available to assistive technology. Only bars and percentages take the threshold
