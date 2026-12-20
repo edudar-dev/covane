@@ -11,7 +11,7 @@
 .coverage-trend polyline { fill: none; stroke-width: 2; }
 .trend-lines { stroke: var(--line-mark); fill: var(--line-mark); stop-color: var(--line-mark); }
 .trend-regions { stroke: var(--region-mark); fill: var(--region-mark); stop-color: var(--region-mark); }
-.trend-branches { stroke: var(--partial-mark); fill: var(--partial-mark); }
+.trend-branches { stroke: var(--partial); fill: var(--partial); }
 .trend-conditions { stroke: var(--fg); fill: var(--fg); }
 .trend-gap { stroke-dasharray: 3 3; opacity: .6; }
 .trend-unavailable { fill: var(--muted); }

@@ -90,6 +90,12 @@ extension Site {
             #expect(css.contains(".percent.high { color: var(--hit); }"))
         }
 
+        @Test func branchSeriesUsesHighContrastAmberForLineAndLegend() {
+            #expect(
+                css.contains(".trend-branches { stroke: var(--partial); fill: var(--partial); }"))
+            #expect(css.contains(".trend-branches-swatch { background: var(--partial); }"))
+        }
+
         @Test func colourValuesAreWrittenOnlyInTheTokensSection() throws {
             let afterTokens = try #require(css.range(of: "* { box-sizing"))
             let rest = css[afterTokens.lowerBound...]
