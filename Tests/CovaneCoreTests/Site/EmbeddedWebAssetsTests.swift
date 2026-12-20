@@ -53,12 +53,26 @@ extension Site {
             #expect(script.contains("pageshow"))
         }
 
+        @Test func embeddedStylesheetIncludesEverySectionInOrder() throws {
+            let css = EmbeddedWebAssets.stylesheet
+            let sectionMarkers = [
+                ":root {", ".page-header {", ".file-heading {", ".metrics {",
+                ".history {", ".test-summary {", "@media (max-width: 560px)",
+            ]
+            var start = css.startIndex
+            for marker in sectionMarkers {
+                let range = try #require(
+                    css.range(of: marker, range: start..<css.endIndex),
+                    "Missing or out-of-order stylesheet section: \(marker)")
+                start = range.upperBound
+            }
+        }
+
         @Test func siteStylesheetMatchesEmbeddedStylesheet() {
             let css = EmbeddedWebAssets.stylesheet
             #expect(!css.isEmpty)
             #expect(css.hasSuffix("}"))
             #expect(SiteStylesheet.contents == css)
         }
-
     }
 }
