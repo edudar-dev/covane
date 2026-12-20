@@ -42,7 +42,7 @@ extension Coverage {
 
         @Test func theHistoryListsRegionsAfterLines() throws {
             let html = try page([run(0, regions: half)])
-            #expect(html.contains(#"<th>Lines</th><th class="regions">Regions</th>"#))
+            #expect(html.contains(#"<th class="lines">Lines</th><th class="regions">Regions</th>"#))
             #expect(
                 html.contains(#"<td class="regions"><span class="percent low">50.0%</span></td>"#))
         }

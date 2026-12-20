@@ -8,7 +8,7 @@
     {{#axisValues}}
       <span class="trend-grid" style="top: {{top}}px"></span>
     {{/axisValues}}
-    <div class="trend-data" style="width: min(100%, {{naturalWidth}}px)">
+    <div class="trend-data" style="width: min(100%, {{naturalWidth}}px)" data-positions="{{positions}}">
       <svg
         class="coverage-trend"
         viewBox="0 0 {{width}} {{height}}"
@@ -25,15 +25,15 @@
               <polyline class="trend-{{name}}" points="{{.}}"/>
             {{/lines}}
             {{#dots}}
-              <path class="trend-{{name}} trend-dot" d="M{{x}},{{y}}h0"><title>{{title}}</title></path>
+              <path class="trend-{{name}} trend-dot" d="M{{x}},{{y}}h0" data-x="{{x}}"><title>{{title}}</title></path>
             {{/dots}}
             {{#noDataDots}}
-              <path class="trend-unavailable trend-dot" d="M{{x}},{{y}}h0"><title>{{title}}</title></path>
+              <path class="trend-unavailable trend-dot" d="M{{x}},{{y}}h0" data-x="{{x}}"><title>{{title}}</title></path>
             {{/noDataDots}}
           </g>
         {{/series}}
         {{#unmeasuredDots}}
-          <path class="trend-unavailable trend-dot" d="M{{x}},{{y}}h0"><title>{{title}}</title></path>
+          <path class="trend-unavailable trend-dot" d="M{{x}},{{y}}h0" data-x="{{x}}"><title>{{title}}</title></path>
         {{/unmeasuredDots}}
       </svg>
     </div>

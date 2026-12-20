@@ -6,13 +6,14 @@
     {{/legendToggles}}
     <li><span class="swatch no-data-swatch"></span>Grey marks: no data</li>
   </ul>
+  <div class="history-readout" hidden></div>
 </section>
-<table class="history">
+<table class="history" id="history-runs">
   <thead>
     <tr>
       <th>Commit</th>
       <th>Message</th>
-      <th>Lines</th>
+      <th class="lines">Lines</th>
       {{#optionalColumns}}<th class="{{name}}">{{label}}</th>{{/optionalColumns}}
       {{#hasTestsColumn}}<th class="tests">Tests</th>{{/hasTestsColumn}}
       <th class="date">Date</th>
@@ -31,3 +32,8 @@
     {{/rows}}
   </tbody>
 </table>
+<nav class="history-pagination" hidden aria-label="History pages">
+  <button type="button" data-direction="newer" aria-controls="history-runs">← Newer</button>
+  <span aria-live="polite"></span>
+  <button type="button" data-direction="older" aria-controls="history-runs">Older →</button>
+</nav>

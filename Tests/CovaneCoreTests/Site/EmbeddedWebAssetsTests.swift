@@ -36,13 +36,13 @@ extension Site {
             #expect(script.contains("time[datetime]"))
         }
 
-        @Test func embeddedChartTooltipScriptIsComplete() {
-            let script = EmbeddedWebAssets.Scripts.chartTooltip
+        @Test func embeddedHistorySelectionScriptIsComplete() {
+            let script = EmbeddedWebAssets.Scripts.historySelection
             #expect(script.hasPrefix("(() => {"))
             #expect(script.hasSuffix("})();"))
-            #expect(script.contains("trend-tooltip"))
-            #expect(script.contains("delayMilliseconds = 300"))
-            #expect(script.contains("gapPixels = 10"))
+            #expect(script.contains("history-readout"))
+            #expect(script.contains("aria-valuetext"))
+            #expect(script.contains("history-pagination"))
         }
 
         @Test func embeddedSeriesRescalingScriptIsComplete() {

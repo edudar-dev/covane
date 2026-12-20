@@ -110,6 +110,10 @@
   .total + .total { padding-left: 12px; }
   .total .value { font-size: 24px; }
   .history .date, .history .branches, .history .conditions, .history .tests { display: none; }
+  .history .change { display: none; }
+  .history :is(th, td) { padding-inline: 3px; }
+  .history td:not(.subject) { font-size: 11px; }
+  .trend-legend { margin-left: 0; }
   .trend-plot { font-size: 10px; }
   .trend-dot { stroke-width: 3.5; }
 }

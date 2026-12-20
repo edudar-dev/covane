@@ -342,10 +342,11 @@ look below.
   the chart every recorded value has a dot, titled with its short commit (the month and
   day for a run without one), metric, percentage and counts, then the commit's message on
   a second line. A dot grows under the pointer, to show which one the title belongs to.
-  Pages can't set how long a browser waits before showing a title, so a small inline
-  script shows the same text in its own tooltip after 0.3 s: soon, but not for a pointer
-  just crossing the chart. It sits above its dot, or below one too near the top of the window.
-  Without scripts the browser's titles remain. The vertical axis fits the plotted values
+  With scripts, a crosshair and readout identify the selected commit and its metrics.
+  The chart uses the reverse of the table’s order, including ties. Pointing to the chart,
+  tapping it or using its arrow keys selects a run and reveals its row; hovering or
+  focusing a row highlights the chart. Eight rows show at a time, with Newer and Older
+  controls. Without scripts the browser's titles and the full table remain. The vertical axis fits the plotted values
   (a sparkline's fits lines alone), with grid lines and percentages at its top, middle and
   bottom. The chart spans the table's width, as do its
   grid lines. Runs start at the left, 80 px apart, until they fill it; then they share

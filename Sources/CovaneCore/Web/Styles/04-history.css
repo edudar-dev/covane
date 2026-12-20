@@ -1,6 +1,11 @@
-.history { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.history th { padding: 4px 12px 6px 0; text-align: left; color: var(--muted); font: 12px var(--sans); }
-.history td { padding: var(--row-padding) 12px var(--row-padding) 0; border-top: 1px solid var(--line); vertical-align: top; }
+.history { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.history th { text-align: left; color: var(--muted); font: 600 11px/1.5 var(--mono); text-transform: uppercase; letter-spacing: var(--eyebrow-tracking); border-block: 1px solid var(--rule); }
+.history :is(th, td) { padding: var(--row-padding) 6px; vertical-align: baseline; }
+.history td { border-bottom: 1px solid var(--line); }
+.history td:not(.subject) { font: 12px var(--mono); }
+.history :is(.lines, .regions, .branches, .conditions) { text-align: right; }
+.history .change { display: inline-block; min-width: 49px; font-size: 11px; }
+.history tbody tr:is(.match, :hover, :focus-within) { background: var(--highlight); }
 .history .unavailable, .unavailable-page .reason { color: var(--muted); }
 .unavailable-card { max-width: 720px; padding: 24px 0; margin-top: 16px; }
 .unavailable-page .notice { margin: 0 0 4px; font-weight: 600; }
@@ -12,39 +17,47 @@
 .history .tests .failed { color: var(--miss); }
 .history .tests a { text-decoration: none; }
 .history .tests a:hover { text-decoration: underline; }
-.history .unavailable { white-space: normal; }
-.history-chart { margin-bottom: 24px; }
+.history .unavailable { white-space: normal; overflow-wrap: anywhere; }
+.history-chart { margin: 8px 0 14px; }
 /* The height matches the chart's viewBox, so only its width ever stretches. Visible
    overflow keeps a grown dot whole on the outermost values and runs. */
-.history-chart .coverage-trend { width: 100%; max-width: none; height: 160px; overflow: visible; }
+.history-chart .coverage-trend { width: 100%; max-width: none; display: block; height: 160px; overflow: visible; }
 .history-chart polyline, .trend-dot { vector-effect: non-scaling-stroke; }
-.trend-dot { fill: none; stroke-width: 5; stroke-linecap: round; transition: stroke-width .12s; }
+.trend-dot { fill: none; stroke-width: 4; stroke-linecap: round; transition: stroke-width .12s; }
 .trend-dot.trend-unavailable { stroke: var(--muted); stroke-width: 7; }
-.trend-dot:hover { stroke-width: 9; }
-.trend-dot.trend-unavailable:hover { stroke-width: 11; }
+.trend-dot:is(:hover, .match) { stroke-width: 9; }
+.trend-dot.trend-unavailable:is(:hover, .match) { stroke-width: 11; }
 .trend-plot {
-  display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 8px;
-  padding-top: 8px; color: var(--muted); font: 11px var(--mono);
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 12px; padding-right: 6px;
+  padding-top: 8px; color: var(--muted); font: 12px var(--mono);
 }
 .trend-values { position: relative; min-width: 6ch; }
 .trend-value { position: absolute; right: 0; transform: translateY(-50%); white-space: nowrap; }
 .trend-area { position: relative; }
 .trend-grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
 .trend-data { position: relative; }
-.trend-tooltip {
-  position: absolute; z-index: 1; width: max-content; max-width: 20rem; padding: 6px 8px;
-  border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg);
-  box-shadow: 0 4px 12px var(--shadow); font: 12px var(--mono); white-space: pre-line;
-  pointer-events: none;
+.trend-data[role="slider"] { cursor: crosshair; }
+.trend-data:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.trend-cross { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--muted); pointer-events: none; }
+.history-readout:not([hidden]), .history-pagination:not([hidden]) {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px;
 }
+.history-readout { padding: 9px 12px; background: var(--neutral); margin: 14px 0; font: 12px var(--mono); overflow-wrap: anywhere; }
+.history-readout a { font-weight: 600; }
+.history-readout .history-subject { flex: 1; min-width: 100px; overflow-wrap: anywhere; font: 13px var(--sans); }
+.history-pagination { justify-content: space-between; margin-top: 13px; color: var(--muted); font: 12px var(--mono); }
+.history-pagination button { border: 0; background: none; color: var(--accent); padding: 6px 0; font-weight: 550; cursor: pointer; }
+.history-pagination button:disabled { color: var(--muted); cursor: default; }
 .trend-legend {
-  display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; list-style: none;
+  display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 0; margin: 18px 0 12px calc(6ch + 12px); list-style: none;
   color: var(--muted); font-size: 12px;
 }
 .trend-legend li, .trend-legend label { display: flex; align-items: center; gap: 6px; }
 .trend-legend label { position: relative; cursor: pointer; user-select: none; }
-.trend-legend input { position: absolute; opacity: 0; pointer-events: none; }
+.trend-legend input { margin: 0; accent-color: var(--accent); }
 .trend-legend label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.trend-legend [data-toggle="lines"] { accent-color: var(--line-mark); }
+.trend-legend [data-toggle="regions"] { accent-color: var(--region-mark); }
 .trend-legend label:has(input:not(:checked)) { opacity: .5; text-decoration: line-through; }
 .history-chart:has([data-toggle="lines"]:not(:checked)) [data-series="lines"],
 .history-chart:has([data-toggle="regions"]:not(:checked)) [data-series="regions"],
