@@ -46,7 +46,7 @@
 .metric .percent-unit { font-size: .7em; }
 .metric .detail, .count .detail { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
 .metrics:not(.secondary) .metric {
-  grid-template-columns: minmax(min-content, max-content) minmax(0, 1fr);
+  grid-template-columns: minmax(min-content, max-content) minmax(38%, 1fr);
   grid-template-rows: auto auto 1fr;
   align-items: start;
   column-gap: 8px;
