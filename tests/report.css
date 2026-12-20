@@ -526,6 +526,8 @@ main { padding: 24px 0 8px; }
   border-radius: 0;
 }
 #filter::placeholder { color: var(--muted); }
+#file-filter-status { margin: 0; color: var(--muted); font-size: 13px; }
+#file-filter-status:not(:empty) { padding: 12px 8px; border-bottom: 1px solid var(--line); }
 
 /* Optional columns are tracks only on the pages that have them; an unset one
    is an empty fallback, so it adds no track and no gap. */
