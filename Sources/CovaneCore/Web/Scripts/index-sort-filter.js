@@ -39,6 +39,30 @@
       sort();
     });
   }
+  const folders = [...list.querySelectorAll("details.module")];
+  // Both the directory URL and its index.html identify the same report.
+  const expansionKey = "covane.expanded:" + location.pathname.replace(/[^/]*$/, "");
+  const expandedPaths = () => new Set(folders.filter(folder => folder.open).map(folder => folder.dataset.folderPath));
+  let manualExpansion = expandedPaths();
+  const restoreExpansion = () => {
+    for (const folder of folders) folder.open = manualExpansion.has(folder.dataset.folderPath);
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(expansionKey));
+    if (Array.isArray(saved) && saved.every(path => typeof path === "string")) {
+      manualExpansion = new Set(saved);
+      restoreExpansion();
+    }
+  } catch {} // Storage may be blocked or malformed; retain the HTML defaults.
+  let searching = false;
+  const rememberExpansion = () => {
+    if (searching) return;
+    manualExpansion = expandedPaths();
+    try { localStorage.setItem(expansionKey, JSON.stringify([...manualExpansion])); } catch {}
+  };
+  for (const folder of folders) folder.addEventListener("toggle", rememberExpansion);
+  // A navigation can happen before the asynchronously dispatched toggle event.
+  window.addEventListener("pagehide", rememberExpansion);
   const filterContainer = (container, prefix, query) => {
     let hasMatch = false;
     for (const child of container.children) {
@@ -48,7 +72,7 @@
       if (child.matches("details.module")) {
         const childMatches = filterContainer(child, path, query);
         child.hidden = !childMatches;
-        child.open = query !== "" && childMatches;
+        if (query !== "") child.open = childMatches;
         hasMatch = hasMatch || childMatches;
       } else {
         child.hidden = query !== "" && !path.toLowerCase().includes(query);
@@ -59,7 +83,10 @@
   };
   filter.addEventListener("input", () => {
     const query = filter.value.trim().toLowerCase();
+    if (!searching) rememberExpansion();
+    searching = query !== "";
     const hasMatch = filterContainer(list, "", query);
+    if (!searching) restoreExpansion();
     const message = query !== "" && !hasMatch ? "No matching files" : "";
     if (status.textContent !== message) status.textContent = message;
   });
