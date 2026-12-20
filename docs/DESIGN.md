@@ -150,7 +150,8 @@ look below.
   Then a row per module with a thin bar, line percentage, missed lines and
   optional change, each folding out its files with the same columns. Sortable name,
   percentage, missed and change columns and an underlined file filter with a search glyph;
-  rows without a value (a dash
+  a nonempty filter with no matching file paths displays “No matching files” in a status
+  region, cleared when a path matches or the query is cleared. Rows without a value (a dash
   or `new`) sort last either way. Sorting by **File** keeps folders before files among
   siblings at each level, sorting each group by name in the selected direction. The
   initial, script-free table also lists folders first. Other columns sort folders and
