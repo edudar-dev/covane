@@ -25,6 +25,7 @@ struct AppearanceArguments {
         }
         commandArguments = rest
         configPath = values.removeValue(forKey: "config")
+        try ReportAppearance.validateOptions(values)
         overrides = values
     }
 

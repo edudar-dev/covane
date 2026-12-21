@@ -59,12 +59,26 @@ public struct ReportAppearance: Sendable {
                   :root {
                 \(tokens)
                     --muted: color-mix(in oklab, var(--fg) 90%, var(--bg));
+                    --highlight: color-mix(in oklab, var(--accent) 4%, var(--bg));
+                    --neutral: color-mix(in oklab, var(--fg) 4%, var(--bg));
+                    --gutter: color-mix(in oklab, var(--fg) 4%, var(--code-bg));
+                    --selection: color-mix(in oklab, var(--accent) 6%, var(--bg));
+                    --code-hover: color-mix(in oklab, var(--accent) 4%, var(--code-bg));
+                    --code-target: color-mix(in oklab, var(--accent) 6%, var(--code-bg));
+                    --source-selection: color-mix(in oklab, var(--accent) 5%, transparent);
                   }
                 }
 
                 """
         }
         stylesheet = css
+    }
+
+    /// CLI colour and hue errors are usage errors; reading settings or icons happens later.
+    public static func validateOptions(_ overrides: [String: String]) throws {
+        _ = try hue(nil, override: overrides["hue"])
+        _ = try tokens([:], theme: "light", overrides: overrides)
+        _ = try tokens([:], theme: "dark", overrides: overrides)
     }
 
     private static func hue(_ file: Double?, override: String?) throws -> String? {
@@ -94,10 +108,16 @@ public struct ReportAppearance: Sendable {
             // Keep custom backgrounds and foregrounds within the contrast envelope of
             // the fixed semantic colours and the default tokens in each theme.
             let background = ["page", "surface", "code"].contains(role)
-            let readable =
-                theme == "light"
-                ? (background ? luminance >= 0.80 : luminance <= 0.10)
-                : (background ? luminance <= 0.045 : luminance >= 0.50)
+            // Text needs extra contrast over source target, missed and selection tints.
+            // Links are not drawn on those code backgrounds.
+            let readable: Bool
+            if background {
+                readable = theme == "light" ? luminance >= 0.90 : luminance <= 0.025
+            } else if role == "text" {
+                readable = theme == "light" ? luminance <= 0.045 : luminance >= 0.72
+            } else {
+                readable = theme == "light" ? luminance <= 0.10 : luminance >= 0.50
+            }
             guard readable else { throw AppearanceError.insufficientContrast("\(theme)-\(role)") }
             return "  --\(token): \(value);"
         }.joined(separator: "\n")
@@ -114,13 +134,15 @@ public struct ReportAppearance: Sendable {
     }
 }
 
-public enum AppearanceError: Error, LocalizedError {
+public enum AppearanceError: Error, LocalizedError, CustomStringConvertible {
     case invalidSVG
     case invalidHue
     case invalidColour(String)
     case insufficientContrast(String)
 
-    public var errorDescription: String? {
+    public var errorDescription: String? { description }
+
+    public var description: String {
         switch self {
         case .invalidSVG:
             "The report icon must be a well-formed UTF-8 SVG with an SVG namespace and no DOCTYPE."
