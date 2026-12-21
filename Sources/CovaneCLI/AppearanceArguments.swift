@@ -42,6 +42,14 @@ struct AppearanceArguments {
             throw CommandError(
                 message: "cannot read report settings: \(error.localizedDescription)")
         }
-        return try ReportAppearance(settings: settings, overrides: overrides)
+        return try ReportAppearance(settings: settings, overrides: overrides) { source in
+            let url: URL
+            switch source {
+            case .option(let path): url = URL(fileURLWithPath: path)
+            case .settings(let path):
+                url = URL(fileURLWithPath: path, relativeTo: configURL.deletingLastPathComponent())
+            }
+            return try Data(contentsOf: url)
+        }
     }
 }

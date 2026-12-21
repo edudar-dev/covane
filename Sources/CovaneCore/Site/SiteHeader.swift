@@ -71,6 +71,7 @@ struct SiteHeader {
             "title": .string(title),
             "tabs": .array(tabs),
         ]
+        if let icon = run.icon { fields["icon"] = .string(icon.dataURL) }
         if let byline = bylineValue {
             fields["byline"] = byline
         }

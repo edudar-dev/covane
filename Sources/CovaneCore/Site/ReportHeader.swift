@@ -7,16 +7,18 @@ public struct ReportHeader: Sendable {
     let subject: String?
     let date: Date?
     let historyPath: String?
+    let icon: ReportIcon?
 
     /// `date` is when the run was built, shown in UTC; `historyPath` is relative to the
     /// report root, including from source pages.
     public init(
         commit: String? = nil, subject: String? = nil, date: Date? = nil,
-        historyPath: String? = nil
+        historyPath: String? = nil, icon: ReportIcon? = nil
     ) {
         self.commit = commit
         self.subject = subject
         self.date = date
         self.historyPath = historyPath
+        self.icon = icon
     }
 }

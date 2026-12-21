@@ -30,7 +30,7 @@ public struct IndexPage: Sendable {
         title: String, files: [FileTotals], tests: TestRun?, commit: String?,
         baseline: RunTotals? = nil, baselineNotice: String? = nil, subject: String? = nil,
         date: Date? = nil, historyPath: String? = nil,
-        trend: CoverageTrend = CoverageTrend(runs: [])
+        trend: CoverageTrend = CoverageTrend(runs: []), icon: ReportIcon? = nil
     ) {
         self.trend = trend
         self.comparison = baseline.map(BaselineComparison.init)
@@ -43,7 +43,7 @@ public struct IndexPage: Sendable {
         self.hasConditions = files.contains { $0.conditions != nil }
         self.tests = tests
         self.run = ReportHeader(
-            commit: commit, subject: subject, date: date, historyPath: historyPath)
+            commit: commit, subject: subject, date: date, historyPath: historyPath, icon: icon)
     }
 
     public var html: String {

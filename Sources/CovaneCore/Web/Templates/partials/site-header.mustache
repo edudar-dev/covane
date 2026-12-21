@@ -1,5 +1,6 @@
 <div class="identity">
-  {{>partials/covane-logo}}
+  {{#icon}}<img class="covane-logo" src="{{icon}}" alt="" width="64" height="64">{{/icon}}
+  {{^icon}}{{>partials/covane-logo}}{{/icon}}
   <h1 class="site-title">{{title}}</h1>
   <span class="subtitle">Test &amp; coverage report</span>
 </div>

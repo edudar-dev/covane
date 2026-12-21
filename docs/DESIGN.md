@@ -118,8 +118,8 @@ look below.
   `--published` link to `../index.html`, the published history location (D9); standalone
   reports omit it. The current tab is underlined and has `aria-current`. Source pages mark
   Coverage and show the file path below the byline; there is no Source tab. Links are
-  relative to the page's folder (D3). The report writes no favicon, as before. Below the
-  masthead a narrow line gives the short commit in the link colour with a commit glyph,
+  relative to the page's folder (D3). The report writes a favicon only when a project icon
+  is supplied. Below the masthead a narrow line gives the short commit in the link colour with a commit glyph,
   subject and build time in UTC, vertically centered
   (`17 Dec 2026 · 04:26 UTC`), wraps, omits what is missing, and ends in a double rule;
   at 710 px and below tabs occupy their own distributed row and the subject follows
@@ -238,8 +238,10 @@ look below.
   and chart colours stay fixed. Tier text colours are dark enough to read in the light
   theme; graphical marks use separate colours, with green for lines and blue for regions.
   Projects can override the hue and any brand token per theme, using the settings file
-  and options described in the README. The CLI reads the settings and the core validates
-  them.
+  and options described in the README. The CLI reads the settings and SVG bytes, and
+  the core validates them. A custom icon is embedded as an SVG image data URL in the
+  masthead and favicon, keeping the SVG out of the document's markup. Its footer
+  retains the generator's logo.
   Coverage and Tests use fluid padding without a maximum page width; other views
   retain the 1200 px cap. Coverage and Tests section headings use regular 26–33 px
   serif type. Headings and prominent figures use Georgia, Times New Roman, then the system serif fallback.

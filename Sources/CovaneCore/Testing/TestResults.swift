@@ -54,7 +54,7 @@ public struct TestResults: Sendable, Equatable {
             throw TestResultsError.malformedXML(line: 1, column: 1)
         }
         var reader = JUnitReader()
-        var parser = JUnitXMLParser(xml: xml)
+        var parser = XMLDocumentParser(xml: xml)
         try parser.parse(into: &reader)
         cases = reader.cases
         groups = [Group(label: label, cases: reader.cases)]
@@ -99,10 +99,10 @@ public enum TestResultsError: Error, Equatable {
     case notJUnit(root: String)
 }
 
-/// Collects cases as `JUnitXMLParser` walks the document. A case is passed unless a
+/// Collects cases as `XMLDocumentParser` walks the document. A case is passed unless a
 /// `<failure>`, `<error>` or `<skipped>` inside it says otherwise; other elements, such
 /// as `<system-out>`, are ignored.
-private struct JUnitReader {
+private struct JUnitReader: XMLDocumentReader {
     static let roots: Set = ["testsuites", "testsuite"]
 
     private(set) var root: String?
@@ -170,9 +170,16 @@ private struct JUnitReader {
     }
 }
 
-/// Minimal, zero-dependency XML parser for JUnit XML documents. Tracks 1-based line and
+/// Receives events from the XML parser without depending on a platform XML framework.
+protocol XMLDocumentReader {
+    mutating func didStartElement(_ element: String, attributes: [String: String]) throws
+    mutating func foundCharacters(_ string: String)
+    mutating func didEndElement(_ element: String)
+}
+
+/// Minimal, zero-dependency XML parser. Tracks 1-based line and
 /// column numbers and validates tag nesting, attributes, comments, CDATA, and entities.
-private struct JUnitXMLParser {
+struct XMLDocumentParser {
     private static let utf8BOM = "\u{FEFF}"
     private static let cdataStart = "<![CDATA["
     private static let cdataEnd = "]]>"
@@ -189,20 +196,21 @@ private struct JUnitXMLParser {
         self.index = self.scalars.startIndex
     }
 
-    mutating func parse(into reader: inout JUnitReader) throws {
+    mutating func parse(into reader: inout some XMLDocumentReader) throws {
+        guard scalars.allSatisfy(Self.isXMLCharacter) else { throw malformedError() }
         var elementStack: [String] = []
         var sawRoot = false
 
         while let current = peek() {
             if current == "<" {
                 if starts(with: "<!--") {
-                    try skipSection(opening: "<!--", closing: "-->")
+                    try skipComment()
                 } else if starts(with: Self.cdataStart) {
                     guard !elementStack.isEmpty else { throw malformedError() }
                     let text = try readCDATA()
                     reader.foundCharacters(text)
                 } else if starts(with: "<?") {
-                    try skipSection(opening: "<?", closing: "?>")
+                    try skipProcessingInstruction()
                 } else if starts(with: "<!DOCTYPE") {
                     guard !sawRoot else { throw malformedError() }
                     try skipDoctype()
@@ -216,16 +224,11 @@ private struct JUnitXMLParser {
                     try parseStartTag(stack: &elementStack, into: &reader)
                 }
             } else {
-                let text = try readText()
                 if elementStack.isEmpty {
-                    let hasVisibleText = text.unicodeScalars.contains {
-                        !CharacterSet.whitespacesAndNewlines.contains($0)
-                    }
-                    if hasVisibleText {
-                        throw malformedError()
-                    }
+                    skipWhitespace()
+                    guard peek() == nil || peek() == "<" else { throw malformedError() }
                 } else {
-                    reader.foundCharacters(text)
+                    reader.foundCharacters(try readText())
                 }
             }
         }
@@ -236,7 +239,7 @@ private struct JUnitXMLParser {
     }
 
     private mutating func parseStartTag(
-        stack: inout [String], into reader: inout JUnitReader
+        stack: inout [String], into reader: inout some XMLDocumentReader
     ) throws {
         advance()  // '<'
         let name = try readName()
@@ -268,7 +271,7 @@ private struct JUnitXMLParser {
     }
 
     private mutating func parseEndTag(
-        stack: inout [String], into reader: inout JUnitReader
+        stack: inout [String], into reader: inout some XMLDocumentReader
     ) throws {
         let errorLine = line
         let errorColumn = column
@@ -285,7 +288,7 @@ private struct JUnitXMLParser {
 
     private mutating func readName() throws -> String {
         var result = ""
-        while let scalar = peek(), isNameScalar(scalar, isFirst: result.isEmpty) {
+        while let scalar = peek(), Self.isNameScalar(scalar, isFirst: result.isEmpty) {
             result.unicodeScalars.append(scalar)
             advance()
         }
@@ -320,6 +323,7 @@ private struct JUnitXMLParser {
     private mutating func readText() throws -> String {
         var result = ""
         while let scalar = peek(), scalar != "<" {
+            guard !starts(with: Self.cdataEnd) else { throw malformedError() }
             if scalar == "&" {
                 result.unicodeScalars.append(try readEntity())
             } else {
@@ -351,14 +355,18 @@ private struct JUnitXMLParser {
         case "apos": return "'"
         default:
             if entity.hasPrefix("#x") {
-                guard let code = UInt32(entity.dropFirst(2), radix: 16),
-                    let scalar = UnicodeScalar(code)
+                let digits = entity.dropFirst(2)
+                guard digits.allSatisfy({ $0.isASCII && $0.isHexDigit }),
+                    let code = UInt32(digits, radix: 16),
+                    let scalar = UnicodeScalar(code), Self.isXMLCharacter(scalar)
                 else { throw malformedError() }
                 return scalar
             }
             if entity.hasPrefix("#") {
-                guard let code = UInt32(entity.dropFirst(1), radix: 10),
-                    let scalar = UnicodeScalar(code)
+                let digits = entity.dropFirst()
+                guard digits.allSatisfy({ $0.isASCII && $0.isNumber }),
+                    let code = UInt32(digits, radix: 10),
+                    let scalar = UnicodeScalar(code), Self.isXMLCharacter(scalar)
                 else { throw malformedError() }
                 return scalar
             }
@@ -382,16 +390,54 @@ private struct JUnitXMLParser {
         throw malformedError()
     }
 
-    private mutating func skipSection(opening: String, closing: String) throws {
-        advance(by: opening.unicodeScalars.count)
+    private mutating func skipComment() throws {
+        advance(by: 4)  // '<!--'
         while peek() != nil {
-            if starts(with: closing) {
-                advance(by: closing.unicodeScalars.count)
+            if starts(with: "-->") {
+                advance(by: 3)
+                return
+            }
+            // XML forbids double hyphens anywhere in a comment body.
+            guard !starts(with: "--") else { throw malformedError() }
+            advance()
+        }
+        throw malformedError()
+    }
+
+    private mutating func skipProcessingInstruction() throws {
+        let start = index
+        advance(by: 2)  // '<?'
+        let target = try readName()
+        let hadWhitespace = skipWhitespace()
+        guard hadWhitespace || starts(with: "?>") else { throw malformedError() }
+        while peek() != nil {
+            if starts(with: "?>") {
+                advance(by: 2)
+                if target.lowercased() == "xml" {
+                    guard target == "xml", start == scalars.startIndex,
+                        Self.isXMLDeclaration(String(scalars[start..<index]))
+                    else { throw malformedError() }
+                }
                 return
             }
             advance()
         }
         throw malformedError()
+    }
+
+    private static func isXMLDeclaration(_ declaration: String) -> Bool {
+        // XML declarations require version first, then optional encoding and standalone.
+        let space = #"[ \t\r\n]"#
+        let equals = space + "*=" + space + "*"
+        let version = space + #"+version"# + equals + #"(?:"1\.[0-9]+"|'1\.[0-9]+')"#
+        let encoding =
+            space + #"+encoding"# + equals
+            + #"(?:"[A-Za-z][A-Za-z0-9._-]*"|'[A-Za-z][A-Za-z0-9._-]*')"#
+        let standalone = space + #"+standalone"# + equals + #"(?:"(?:yes|no)"|'(?:yes|no)')"#
+        let pattern =
+            #"^<\?xml"# + version + "(?:" + encoding + ")?(?:" + standalone + ")?" + space
+            + #"*\?>$"#
+        return declaration.range(of: pattern, options: .regularExpression) != nil
     }
 
     private mutating func skipDoctype() throws {
@@ -414,23 +460,39 @@ private struct JUnitXMLParser {
     @discardableResult
     private mutating func skipWhitespace() -> Bool {
         var skipped = false
-        while let scalar = peek(), CharacterSet.whitespacesAndNewlines.contains(scalar) {
+        while let scalar = peek(), [" ", "\t", "\r", "\n"].contains(scalar) {
             advance()
             skipped = true
         }
         return skipped
     }
 
-    private func isNameScalar(_ scalar: UnicodeScalar, isFirst: Bool) -> Bool {
-        switch scalar {
-        case "A"..."Z", "a"..."z", "_", ":":
-            return true
-        case _ where scalar.value >= 0x80:
-            return true
-        case "0"..."9", "-", ".":
-            return !isFirst
-        default:
-            return false
+    /// XML 1.0 permits only these Unicode scalar ranges, including in character references.
+    private static func isXMLCharacter(_ scalar: UnicodeScalar) -> Bool {
+        switch scalar.value {
+        case 0x9, 0xA, 0xD, 0x20...0xD7FF, 0xE000...0xFFFD, 0x10000...0x10FFFF: true
+        default: false
+        }
+    }
+
+    // XML 1.0 NameStartChar also applies to each part of a namespace-qualified name.
+    static func isNameStart(_ scalar: UnicodeScalar) -> Bool {
+        switch scalar.value {
+        case 0x3A, 0x41...0x5A, 0x5F, 0x61...0x7A, 0xC0...0xD6, 0xD8...0xF6,
+            0xF8...0x2FF, 0x370...0x37D, 0x37F...0x1FFF, 0x200C...0x200D, 0x2070...0x218F,
+            0x2C00...0x2FEF, 0x3001...0xD7FF, 0xF900...0xFDCF, 0xFDF0...0xFFFD,
+            0x10000...0xEFFFF:
+            true
+        default: false
+        }
+    }
+
+    private static func isNameScalar(_ scalar: UnicodeScalar, isFirst: Bool) -> Bool {
+        if isNameStart(scalar) { return true }
+        guard !isFirst else { return false }
+        return switch scalar.value {
+        case 0x2D, 0x2E, 0x30...0x39, 0xB7, 0x0300...0x036F, 0x203F...0x2040: true
+        default: false
         }
     }
 

@@ -4,6 +4,7 @@ import Foundation
 public struct ReportAppearance: Sendable {
     private struct Settings: Decodable {
         var hue: Double?
+        var icon: String?
         var light: [String: String]?
         var dark: [String: String]?
     }
@@ -13,7 +14,7 @@ public struct ReportAppearance: Sendable {
     ]
 
     public static let usage = """
-        Branding: [--config <file>] [--hue <degrees>]
+        Branding: [--config <file>] [--hue <degrees>] [--icon <svg file>]
                   [--light-page <#RRGGBB>] [--light-surface <#RRGGBB>] [--light-code <#RRGGBB>]
                   [--light-text <#RRGGBB>] [--light-link <#RRGGBB>]
                   [--dark-page <#RRGGBB>] [--dark-surface <#RRGGBB>] [--dark-code <#RRGGBB>]
@@ -21,15 +22,29 @@ public struct ReportAppearance: Sendable {
         """
 
     public static let optionKeys = Set(
-        ["hue"]
+        ["hue", "icon"]
             + ["light", "dark"].flatMap { theme in
                 roles.keys.map { "\(theme)-\($0)" }
             })
 
     public let stylesheet: String
 
-    public init(settings: Data? = nil, overrides: [String: String] = [:]) throws {
+    public let icon: ReportIcon?
+
+    public enum IconSource {
+        case option(String)
+        case settings(String)
+    }
+
+    /// The reader loads the effective icon relative to the source of its path.
+    public init(
+        settings: Data? = nil, overrides: [String: String] = [:],
+        readIcon: (IconSource) throws -> Data = { _ in throw AppearanceError.invalidSVG }
+    ) throws {
         let file = try settings.map { try JSONDecoder().decode(Settings.self, from: $0) }
+        let iconSource =
+            overrides["icon"].map(IconSource.option) ?? file?.icon.map(IconSource.settings)
+        icon = try iconSource.map { try ReportIcon(svg: readIcon($0)) }
         let hue = try Self.hue(file?.hue, override: overrides["hue"])
         let light = try Self.tokens(file?.light ?? [:], theme: "light", overrides: overrides)
         let dark = try Self.tokens(file?.dark ?? [:], theme: "dark", overrides: overrides)
@@ -133,6 +148,7 @@ public struct ReportAppearance: Sendable {
 }
 
 public enum AppearanceError: Error, LocalizedError, CustomStringConvertible {
+    case invalidSVG
     case invalidHue
     case invalidColour(String)
     case insufficientContrast(String)
@@ -141,6 +157,8 @@ public enum AppearanceError: Error, LocalizedError, CustomStringConvertible {
 
     public var description: String {
         switch self {
+        case .invalidSVG:
+            "The report icon must be a well-formed UTF-8 SVG with an SVG namespace and no DOCTYPE."
         case .invalidHue: "Hue must be a number from 0 up to 360 degrees."
         case .invalidColour(let role): "\(role) must be a six-digit hexadecimal colour (#RRGGBB)."
         case .insufficientContrast(let role):

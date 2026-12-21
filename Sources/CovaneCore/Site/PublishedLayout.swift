@@ -88,10 +88,12 @@ public enum UnavailableReason {
 public struct RootRedirectPage: Sendable {
     private let title: String
     private let latestRunFolder: String
+    private let icon: ReportIcon?
 
-    public init(title: String, latestRunFolder: String) {
+    public init(title: String, latestRunFolder: String, icon: ReportIcon? = nil) {
         self.title = title
         self.latestRunFolder = latestRunFolder
+        self.icon = icon
     }
 
     public var html: String {
@@ -99,6 +101,7 @@ public struct RootRedirectPage: Sendable {
             "root-redirect",
             with: [
                 "title": .string(title),
+                "icon": icon.map { .string($0.dataURL) } ?? .bool(false),
                 "targetURL": .string("\(PublishedLayout.runsFolder)/\(latestRunFolder)/index.html"),
             ]
         )

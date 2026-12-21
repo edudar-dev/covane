@@ -46,7 +46,8 @@ public struct CoverageSite: Sendable {
             if case .results(let results) = tests { results } else { nil }
         try timing?.validateGroups(in: results)
         let run = ReportHeader(
-            commit: commit, subject: subject, date: date, historyPath: historyPath)
+            commit: commit, subject: subject, date: date, historyPath: historyPath,
+            icon: appearance?.icon)
         for i in sourceRoots.indices {
             for j in sourceRoots.indices where j > i {
                 if sourceRoots[i].overlaps(sourceRoots[j]) {
@@ -111,7 +112,7 @@ public struct CoverageSite: Sendable {
                 contents: IndexPage(
                     title: title, files: totals, tests: tests, commit: commit, baseline: baseline,
                     baselineNotice: baselineNotice, subject: subject, date: date,
-                    historyPath: historyPath, trend: trend
+                    historyPath: historyPath, trend: trend, icon: appearance?.icon
                 ).html)
         )
         files.append(

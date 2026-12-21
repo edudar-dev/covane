@@ -36,6 +36,7 @@ public struct UnavailablePage: Sendable {
     private let subject: String?
     private let date: Date?
     private let hasTestResults: Bool
+    private let icon: ReportIcon?
 
     /// - Parameters:
     ///   - title: the project's name, shown as given.
@@ -45,7 +46,8 @@ public struct UnavailablePage: Sendable {
     ///   - date: when the run was built, shown in UTC below the heading.
     public init(
         title: String, reason: String, commit: String?, subject: String?, date: Date? = nil,
-        links: UnavailableLinks = UnavailableLinks(), hasTestResults: Bool = false
+        links: UnavailableLinks = UnavailableLinks(), hasTestResults: Bool = false,
+        icon: ReportIcon? = nil
     ) {
         self.links = links
         self.title = title
@@ -54,13 +56,15 @@ public struct UnavailablePage: Sendable {
         self.subject = subject
         self.date = date
         self.hasTestResults = hasTestResults
+        self.icon = icon
     }
 
     public var html: String {
         let header = SiteHeader(
             title: title, currentTab: .coverage, hasTestsPage: true, rootPath: "",
             run: ReportHeader(
-                commit: commit, subject: subject, date: date, historyPath: links.historyPath))
+                commit: commit, subject: subject, date: date, historyPath: links.historyPath,
+                icon: icon))
         return TemplateRenderer.embedded.renderEmbedded(
             "unavailable",
             with: [
