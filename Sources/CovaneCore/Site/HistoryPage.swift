@@ -25,15 +25,17 @@ public struct HistoryPage: Sendable {
     ///   - runs: in any order; each run's report is `<folder>/index.html` beside the page.
     /// - Throws: `HistoryPageError.noRuns` when `runs` is empty, since there is nothing
     ///   to display.
-    public init(title: String, runs: [HistoryRun]) throws {
+    public init(title: String, runs: [HistoryRun], icon: ReportIcon? = nil) throws {
         guard !runs.isEmpty else { throw HistoryPageError.noRuns }
         self.title = title
+        self.icon = icon
         self.newestFirst = runs.sorted {
             ($0.totals.date, $1.folder) > ($1.totals.date, $0.folder)
         }
     }
 
     private let title: String
+    private let icon: ReportIcon?
     private let newestFirst: [HistoryRun]
 
     /// The newest run, including unavailable runs, for the site root redirect.
@@ -44,7 +46,7 @@ public struct HistoryPage: Sendable {
         let header = SiteHeader(
             title: title, currentTab: .history, hasTestsPage: latest.totals.hasTestsPage == true,
             rootPath: String(Self.reportLink(latest).dropLast(IndexPage.sitePath.count)),
-            run: ReportHeader(historyPath: "../index.html"))
+            run: ReportHeader(historyPath: "../index.html", icon: icon))
         let optionalColumns = recordedOptionalColumns
         let trend = CoverageTrend(oldestFirst: newestFirst.reversed().map(\.totals))
         return TemplateRenderer.embedded.renderEmbedded(

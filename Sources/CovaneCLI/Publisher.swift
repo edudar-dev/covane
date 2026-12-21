@@ -272,7 +272,7 @@ struct Publisher {
             RootRedirectPage(
                 title: options.title,
                 latestRunFolder: try HistoryPage(title: options.title, runs: retainedRuns)
-                    .newestRunFolder
+                    .newestRunFolder, icon: appearance?.icon
             ).html.utf8
         ).write(
             to: root.appendingPathComponent(Self.redirectFileName))

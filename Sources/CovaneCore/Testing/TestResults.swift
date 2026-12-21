@@ -54,7 +54,7 @@ public struct TestResults: Sendable, Equatable {
             throw TestResultsError.malformedXML(line: 1, column: 1)
         }
         var reader = JUnitReader()
-        var parser = JUnitXMLParser(xml: xml)
+        var parser = XMLDocumentParser(xml: xml)
         try parser.parse(into: &reader)
         cases = reader.cases
         groups = [Group(label: label, cases: reader.cases)]
@@ -99,10 +99,10 @@ public enum TestResultsError: Error, Equatable {
     case notJUnit(root: String)
 }
 
-/// Collects cases as `JUnitXMLParser` walks the document. A case is passed unless a
+/// Collects cases as `XMLDocumentParser` walks the document. A case is passed unless a
 /// `<failure>`, `<error>` or `<skipped>` inside it says otherwise; other elements, such
 /// as `<system-out>`, are ignored.
-private struct JUnitReader {
+private struct JUnitReader: XMLDocumentReader {
     static let roots: Set = ["testsuites", "testsuite"]
 
     private(set) var root: String?
@@ -170,9 +170,16 @@ private struct JUnitReader {
     }
 }
 
-/// Minimal, zero-dependency XML parser for JUnit XML documents. Tracks 1-based line and
+/// Receives events from the XML parser without depending on a platform XML framework.
+protocol XMLDocumentReader {
+    mutating func didStartElement(_ element: String, attributes: [String: String]) throws
+    mutating func foundCharacters(_ string: String)
+    mutating func didEndElement(_ element: String)
+}
+
+/// Minimal, zero-dependency XML parser. Tracks 1-based line and
 /// column numbers and validates tag nesting, attributes, comments, CDATA, and entities.
-private struct JUnitXMLParser {
+struct XMLDocumentParser {
     private static let utf8BOM = "\u{FEFF}"
     private static let cdataStart = "<![CDATA["
     private static let cdataEnd = "]]>"
@@ -189,7 +196,7 @@ private struct JUnitXMLParser {
         self.index = self.scalars.startIndex
     }
 
-    mutating func parse(into reader: inout JUnitReader) throws {
+    mutating func parse(into reader: inout some XMLDocumentReader) throws {
         var elementStack: [String] = []
         var sawRoot = false
 
@@ -236,7 +243,7 @@ private struct JUnitXMLParser {
     }
 
     private mutating func parseStartTag(
-        stack: inout [String], into reader: inout JUnitReader
+        stack: inout [String], into reader: inout some XMLDocumentReader
     ) throws {
         advance()  // '<'
         let name = try readName()
@@ -268,7 +275,7 @@ private struct JUnitXMLParser {
     }
 
     private mutating func parseEndTag(
-        stack: inout [String], into reader: inout JUnitReader
+        stack: inout [String], into reader: inout some XMLDocumentReader
     ) throws {
         let errorLine = line
         let errorColumn = column
