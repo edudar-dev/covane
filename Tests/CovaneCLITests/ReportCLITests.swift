@@ -304,6 +304,20 @@ import Testing
         #expect(result.notice == nil)
     }
 
+    @Test func discoversBrandingSettingsInWorkingDirectory() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(
+            UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try Data(#"{"hue":320}"#.utf8).write(to: directory.appendingPathComponent(".covane.json"))
+        let result = try runCovane(
+            ["unavailable", "--output", "site", "--reason", "Tests failed"], in: directory)
+        #expect(result.status == 0)
+        let css = try String(
+            contentsOf: directory.appendingPathComponent("site/report.css"), encoding: .utf8)
+        #expect(css.contains("--brand-hue: 320;"))
+    }
+
     @Test(
         arguments: [
             ["--output", "site"],
