@@ -111,6 +111,14 @@ extension Site {
             }
         }
 
+        @Test func everyDatedPageFormatsItsTimestampInTheBrowser() throws {
+            for (name, html) in try pages {
+                let script = "<script>" + EmbeddedWebAssets.Scripts.localDates + "</script>"
+                #expect(
+                    html.components(separatedBy: script).count == 2, "\(name) local date script")
+            }
+        }
+
         @Test func theHistoryPageHasNoRunByline() throws {
             let html = try #require(try pages.first { $0.name == "history" }).html
 

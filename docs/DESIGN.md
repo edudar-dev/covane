@@ -120,8 +120,9 @@ look below.
   Coverage and show the file path below the byline; there is no Source tab. Links are
   relative to the page's folder (D3). The report writes a favicon only when a project icon
   is supplied. Below the masthead a narrow line gives the short commit in the link colour with a commit glyph,
-  subject and build time in UTC, vertically centered
-  (`17 Dec 2026 · 04:26 UTC`), wraps, omits what is missing, and ends in a double rule;
+  subject and build time, vertically centered. The time uses the viewer’s locale and time
+  zone, with deterministic UTC text (`17 Dec 2026 · 04:26 UTC`) when JavaScript is disabled.
+  The line wraps, omits what is missing, and ends in a double rule;
   at 710 px and below tabs occupy their own distributed row and the subject follows
   the revision and time. The subtitle hides from 571–710 px and at 405 px and below.
   The History page has no byline, since it covers many runs. Every page ends in a quiet

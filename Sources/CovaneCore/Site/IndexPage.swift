@@ -21,7 +21,7 @@ public struct IndexPage: Sendable {
     ///   - tests: results add the Tests tab; counts alone do not create a page.
     ///   - commit: the commit the report was built from, shortened in the header.
     ///   - subject: the commit's first message line.
-    ///   - date: when the report was built, shown in UTC below the heading.
+    ///   - date: when the report was built, shown in the viewer's time zone below the heading.
     ///   - historyPath: the History destination relative to the report root, if available.
     ///   - trend: the series drawn as sparklines beside the line and region metrics.
     ///   - baseline: an earlier run to compare with; with it, the table gets a change

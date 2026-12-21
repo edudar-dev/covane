@@ -97,6 +97,7 @@ struct SiteHeader {
             let iso = date.formatted(.iso8601)
             fields["time"] = .object([
                 "iso": .string(iso), "text": .string(Self.timestampText(iso: iso)),
+                "script": .string(EmbeddedWebAssets.Scripts.localDates),
             ])
         }
         return fields.isEmpty ? nil : .object(fields)
