@@ -5,11 +5,12 @@
    semantic coverage colours stay fixed, with distinct text and graphical colours
    for tiers and green line and blue region marks. */
 :root {
-  --bg: oklch(97.5% 0.010 245);
+  --brand-hue: 245;
+  --bg: oklch(97.5% 0.010 var(--brand-hue));
   --surface: oklch(100% 0 0);
-  --code-bg: oklch(94% 0.014 245);
-  --fg: oklch(22% 0.020 245);
-  --accent: oklch(45% 0.115 245);
+  --code-bg: oklch(94% 0.014 var(--brand-hue));
+  --fg: oklch(22% 0.020 var(--brand-hue));
+  --accent: oklch(45% 0.115 var(--brand-hue));
   --hit: #167354; --partial: #905611; --miss: #ad4137;
   --line-mark: #29946c; --region-mark: #3972ac;
   --series-check: #fff;
@@ -18,11 +19,11 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: oklch(15% 0.014 245);
-    --surface: oklch(20% 0.016 245);
-    --code-bg: oklch(12% 0.012 245);
-    --fg: oklch(93% 0.010 245);
-    --accent: oklch(76% 0.095 245);
+    --bg: oklch(15% 0.014 var(--brand-hue));
+    --surface: oklch(20% 0.016 var(--brand-hue));
+    --code-bg: oklch(12% 0.012 var(--brand-hue));
+    --fg: oklch(93% 0.010 var(--brand-hue));
+    --accent: oklch(76% 0.095 var(--brand-hue));
     --hit: #73cfaa; --partial: #eabb67; --miss: #ff9b8c;
     --line-mark: #6cd2a5; --region-mark: #85b8f1;
     --series-check: #111;
