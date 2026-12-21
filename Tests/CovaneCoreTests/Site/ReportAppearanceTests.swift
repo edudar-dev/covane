@@ -6,6 +6,49 @@ import Testing
 @Suite struct ReportAppearanceTests {
     @Test func defaultAppearanceKeepsTheEmbeddedStylesheet() throws {
         #expect(try ReportAppearance().stylesheet == SiteStylesheet.contents)
+        #expect(try ReportAppearance().thresholds.high == 90)
+        #expect(try ReportAppearance().thresholds.medium == 75)
+    }
+
+    @Test func customThresholdsUseExactBoundaries() throws {
+        let appearance = try ReportAppearance(
+            settings: Data(
+                #"{"coverageThresholds":{"high":80,"medium":60}}"#.utf8))
+        let thresholds = appearance.thresholds
+        #expect(thresholds.high == 80)
+        #expect(thresholds.medium == 60)
+        #expect(CoverageTier(covered: 80, total: 100, thresholds: thresholds) == .high)
+        #expect(CoverageTier(covered: 79, total: 100, thresholds: thresholds) == .medium)
+        #expect(CoverageTier(covered: 60, total: 100, thresholds: thresholds) == .medium)
+        #expect(CoverageTier(covered: 59, total: 100, thresholds: thresholds) == .low)
+        #expect(CoverageTier(percent: 80, thresholds: thresholds) == .high)
+        #expect(CoverageTier(percent: 60, thresholds: thresholds) == .medium)
+        #expect(CoverageTier(covered: 0, total: 0, thresholds: thresholds) == .high)
+    }
+
+    @Test(arguments: [(101, 75), (90, -1), (70, 75), (75, 75)])
+    func invalidThresholdsAreRejected(pair: (Int, Int)) {
+        let settings = Data(
+            #"{"coverageThresholds":{"high":\#(pair.0),"medium":\#(pair.1)}}"#.utf8)
+        #expect(throws: CoverageThresholds.InvalidThresholds.self) {
+            try ReportAppearance(settings: settings)
+        }
+    }
+
+    @Test func missingThresholdUsesItsDefault() throws {
+        let appearance = try ReportAppearance(
+            settings: Data(
+                #"{"coverageThresholds":{"medium":60}}"#.utf8))
+        #expect(appearance.thresholds.high == 90)
+        #expect(appearance.thresholds.medium == 60)
+    }
+
+    @Test(arguments: ["80.5", "true", "\"80\""])
+    func malformedThresholdValuesAreRejected(value: String) {
+        let settings = Data(#"{"coverageThresholds":{"high":\#(value)}}"#.utf8)
+        #expect(throws: CoverageThresholds.InvalidThresholds.self) {
+            try ReportAppearance(settings: settings)
+        }
     }
 
     @Test func hueChangesBothThemesAndPreservesSemanticColours() throws {

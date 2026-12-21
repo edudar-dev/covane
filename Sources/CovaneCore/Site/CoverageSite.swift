@@ -74,6 +74,7 @@ public struct CoverageSite: Sendable {
         guard !reported.isEmpty else {
             throw CoverageSiteError.noFilesInSources(folders: sourceRoots.map(\.folder))
         }
+        let thresholds = appearance?.thresholds ?? .defaults
         var files: [File] = []
         let hasTestsPage =
             if case .results = tests { true } else { false }
@@ -81,7 +82,8 @@ public struct CoverageSite: Sendable {
         for item in reported {
             let (page, lines) = try Self.sourcePage(
                 of: item.file, relativePath: item.relativePath, title: title,
-                hasTestsPage: hasTestsPage, run: run, readSource: readSource)
+                hasTestsPage: hasTestsPage, run: run, thresholds: thresholds, readSource: readSource
+            )
             files.append(File(path: page.sitePath, contents: page.html))
             totals.append(
                 FileTotals(
@@ -112,7 +114,8 @@ public struct CoverageSite: Sendable {
                 contents: IndexPage(
                     title: title, files: totals, tests: tests, commit: commit, baseline: baseline,
                     baselineNotice: baselineNotice, subject: subject, date: date,
-                    historyPath: historyPath, trend: trend, icon: appearance?.icon
+                    historyPath: historyPath, trend: trend, icon: appearance?.icon,
+                    thresholds: thresholds
                 ).html)
         )
         files.append(
@@ -142,7 +145,7 @@ public struct CoverageSite: Sendable {
 
     private static func sourcePage(
         of file: FileCoverage, relativePath: String, title: String, hasTestsPage: Bool,
-        run: ReportHeader, readSource: (String) throws -> String
+        run: ReportHeader, thresholds: CoverageThresholds, readSource: (String) throws -> String
     ) throws -> (SourcePage, [LineCoverage]) {
         let source = try readSource(file.path)
         let lineCount = SourcePage.lineCount(of: source)
@@ -155,7 +158,7 @@ public struct CoverageSite: Sendable {
         let page = SourcePage(
             relativePath: relativePath, siteTitle: title,
             hasTestsPage: hasTestsPage, source: source, coverage: lines,
-            regions: file.regionCount, run: run)
+            regions: file.regionCount, run: run, thresholds: thresholds)
         return (page, lines)
     }
 }

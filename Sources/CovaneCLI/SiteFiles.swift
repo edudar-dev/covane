@@ -53,7 +53,9 @@ func readRuns(in runsFolder: URL) throws -> [HistoryRun] {
 func writeHistoryPage(
     title: String, runs: [HistoryRun], to output: URL, appearance: ReportAppearance? = nil
 ) throws {
-    let page = try HistoryPage(title: title, runs: runs, icon: appearance?.icon)
+    let page = try HistoryPage(
+        title: title, runs: runs, icon: appearance?.icon,
+        thresholds: appearance?.thresholds ?? .defaults)
     let folder = output.deletingLastPathComponent()
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     try Data(page.html.utf8).write(to: output)

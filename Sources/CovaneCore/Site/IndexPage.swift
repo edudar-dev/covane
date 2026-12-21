@@ -3,6 +3,7 @@ import Foundation
 /// Coverage metrics and every module, each folding out its files.
 public struct IndexPage: Sendable {
     public static let sitePath = "index.html"
+    private let thresholds: CoverageThresholds
     private let title: String
     private let files: [FileTotals]
     private let nodes: [TreeNode]
@@ -30,8 +31,10 @@ public struct IndexPage: Sendable {
         title: String, files: [FileTotals], tests: TestRun?, commit: String?,
         baseline: RunTotals? = nil, baselineNotice: String? = nil, subject: String? = nil,
         date: Date? = nil, historyPath: String? = nil,
-        trend: CoverageTrend = CoverageTrend(runs: []), icon: ReportIcon? = nil
+        trend: CoverageTrend = CoverageTrend(runs: []), icon: ReportIcon? = nil,
+        thresholds: CoverageThresholds = .defaults
     ) {
+        self.thresholds = thresholds
         self.trend = trend
         self.comparison = baseline.map(BaselineComparison.init)
         self.baselineNotice = baselineNotice
@@ -67,6 +70,8 @@ public struct IndexPage: Sendable {
                 "hasOtherMetrics": .bool(hasOtherMetrics),
                 "hasBaseline": .bool(comparison != nil),
                 "baselineNotice": baselineNotice.map(TemplateValue.string) ?? .bool(false),
+                "highThreshold": .string(String(thresholds.high)),
+                "mediumThreshold": .string(String(thresholds.medium)),
                 "nodesHtml": .string(renderNodes(nodes, depth: 0)),
             ]
         )
@@ -374,9 +379,10 @@ public struct IndexPage: Sendable {
             "percentSort": .string(Self.sortNumber(row.lines.percent)),
             "missedSort": .string("\(row.lines.count - row.lines.covered)"),
             "linesSort": .string("\(row.lines.count)"),
-            "barTier": .string((overall?.tier ?? row.lines.tier).rawValue),
+            "barTier": .string(
+                (overall?.tier(using: thresholds) ?? row.lines.tier(using: thresholds)).rawValue),
             "barWidth": .string(overall?.percentText ?? row.lines.percentText),
-            "lineTier": .string(row.lines.tier.rawValue),
+            "lineTier": .string(row.lines.tier(using: thresholds).rawValue),
             "linePercentText": .string(row.lines.percentText),
             "missedLinesText": .string(groupingDigits(row.lines.count - row.lines.covered)),
             // Shadow parent module fields on the Mustache scope stack when a file lacks them.
@@ -399,7 +405,7 @@ public struct IndexPage: Sendable {
             fields["regionPercentSort"] = .string(Self.sortNumber(share.percent))
             fields["regionMissedSort"] = .string("\(regions.total - regions.covered)")
             fields["regionPercent"] = .object([
-                "tier": .string(regions.tier.rawValue),
+                "tier": .string(regions.tier(using: thresholds).rawValue),
                 "text": .string(regions.percentText),
             ])
             fields["regionMissedText"] = .string(groupingDigits(regions.total - regions.covered))
@@ -420,10 +426,10 @@ public struct IndexPage: Sendable {
             fields["regionChange"] = Self.changeValue(regionChange)
         }
         if let branches = row.branches {
-            fields["branches"] = Self.countValue(branches)
+            fields["branches"] = countValue(branches)
         }
         if let conditions = row.conditions {
-            fields["conditions"] = Self.countValue(conditions)
+            fields["conditions"] = countValue(conditions)
         }
         return fields
     }
@@ -437,9 +443,9 @@ public struct IndexPage: Sendable {
             conditions: row.conditions)
     }
 
-    private static func countValue(_ count: CoverageCount) -> TemplateValue {
+    private func countValue(_ count: CoverageCount) -> TemplateValue {
         .object([
-            "tier": .string(count.tier.rawValue),
+            "tier": .string(count.tier(using: thresholds).rawValue),
             "percentText": .string(count.percentText),
             "counts": .string("\(groupingDigits(count.covered))/\(groupingDigits(count.total))"),
         ])

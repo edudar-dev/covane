@@ -85,7 +85,7 @@ extension Coverage {
 
             #expect(sum == CoverageCount(total: 10, covered: 7))
             #expect(sum.percentText == "70.0%")
-            #expect(sum.tier == .low)
+            #expect(sum.tier() == .low)
         }
 
         @Test func theIndexShowsBranchAndConditionColumnsWhenTheExportHasThem() throws {

@@ -110,7 +110,9 @@ extension LineSummary {
         count == 0 ? 100 : Double(covered) * 100 / Double(count)
     }
 
-    var tier: CoverageTier { CoverageTier(covered: covered, total: count) }
+    func tier(using thresholds: CoverageThresholds = .defaults) -> CoverageTier {
+        CoverageTier(covered: covered, total: count, thresholds: thresholds)
+    }
 }
 
 /// `number` with commas between groups of three digits, such as `13,126`. Fixed rather

@@ -54,6 +54,51 @@ extension Site {
             (path: "/checkout/Sources/App/View.swift", lastLine: 2),
         ]
 
+        @Test func configuredThresholdsApplyAcrossReportPages() throws {
+            let json = """
+                {"type":"llvm.coverage.json.export","version":"3.0.1","data":[{"files":[{
+                "filename":"/checkout/Sources/Kit/A.c",
+                "segments":[[1,1,1,true,true,false],[3,1,0,true,true,false],[4,2,0,false,false,false]],
+                "summary":{"regions":{"count":4,"covered":3}},
+                "branches":[[1,1,1,2,1,0,0,0,6]],
+                "mcdc_records":[[1,1,1,2,1,0,0,0,5,[true,false,false,false]]]
+                }]}]}
+                """
+            let appearance = try ReportAppearance(
+                settings: Data(
+                    #"{"coverageThresholds":{"high":70,"medium":50}}"#.utf8))
+            let site = try CoverageSite(
+                export: CoverageExport(json: Data(json.utf8)),
+                sourceRoots: [SourceRoot(folder: "/checkout/Sources")], title: "Kit",
+                tests: nil, commit: nil, date: Date(timeIntervalSince1970: 0),
+                appearance: appearance,
+                readSource: { _ in "a\nb\nc\nd\n" })
+            let index = try #require(site.files.first { $0.path == "index.html" }).contents
+            #expect(index.contains("70% and up"))
+            #expect(index.contains("50% and up"))
+            #expect(index.contains("below 50%"))
+            #expect(index.contains(#"<span class="percent medium">50.0%</span>"#))
+            #expect(index.contains(#"<span class="percent high">75.0%</span>"#))
+            #expect(index.contains(#"<span class="conditions"><span class="percent low">25.0%"#))
+            #expect(index.contains(#"<span class="branches"><span class="percent medium">50.0%"#))
+            #expect(index.contains(#"<span class="fill medium" style="width: 56.2%">"#))
+            let source = try #require(site.files.first { $0.path == "coverage/Kit/A.c.html" })
+                .contents
+            #expect(
+                source.components(separatedBy: #"<p class="value percent high">75.0%</p>"#).count
+                    == 3)
+            let totals = try #require(site.files.first { $0.path == RunTotals.fileName }).contents
+            let history = try HistoryPage(
+                title: "Kit",
+                runs: [HistoryRun(folder: "run", totals: RunTotals(json: Data(totals.utf8)))],
+                thresholds: appearance.thresholds
+            ).html.withCompactHTMLLayout
+            #expect(
+                history.contains(#"<td class="lines"><span class="percent high">75.0%</span>"#))
+            #expect(
+                history.contains(#"<td class="regions"><span class="percent high">75.0%</span>"#))
+        }
+
         @Test func theSiteHasTheIndexTheStylesheetAndAPagePerFile() throws {
             let site = try site(bothFiles)
 

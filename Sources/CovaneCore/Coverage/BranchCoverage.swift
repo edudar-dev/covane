@@ -28,7 +28,9 @@ public struct CoverageCount: Sendable, Equatable {
         String(format: "%.1f%%", total == 0 ? 100 : Double(covered) * 100 / Double(total))
     }
 
-    var tier: CoverageTier { CoverageTier(covered: covered, total: total) }
+    func tier(using thresholds: CoverageThresholds = .defaults) -> CoverageTier {
+        CoverageTier(covered: covered, total: total, thresholds: thresholds)
+    }
 }
 
 /// One branch from `branches` in the export: a decision with two outcomes.

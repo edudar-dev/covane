@@ -523,6 +523,7 @@ Covane reads optional settings from `.covane.json` in the working directory:
 ```json
 {
   "hue": 320,
+  "coverageThresholds": {"high": 90, "medium": 75},
   "light": {"page": "#fffafa", "link": "#651a60"},
   "dark": {"page": "#181018"},
   "icon": "assets/project.svg"
@@ -532,6 +533,10 @@ Covane reads optional settings from `.covane.json` in the working directory:
 The hue (0 inclusive to 360 exclusive) sets the OKLCH palette in both themes.
 Override any `page`, `surface`, `code`, `text` or `link` colour in either theme with
 `#RRGGBB`; colours must provide enough contrast. Coverage tier colours stay fixed.
+Set `coverageThresholds.high` and `coverageThresholds.medium` to whole percentages
+with `0 <= medium < high <= 100`. Defaults are 90 and 75. High coverage is green,
+medium coverage is amber, and coverage below medium is red. These boundaries apply
+to all coverage metrics and the index legend.
 The UTF-8 SVG icon path is relative to the settings file. Its SVG namespace is
 required. It becomes the masthead icon and embedded favicon.
 
