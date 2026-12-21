@@ -1,8 +1,9 @@
 import Foundation
 
-/// Project branding supplied by a settings file and overridden by command-line options.
+/// Report appearance supplied by a settings file and overridden by command-line options.
 public struct ReportAppearance: Sendable {
     private struct Settings: Decodable {
+        var coverageThresholds: CoverageThresholds?
         var hue: Double?
         var icon: String?
         var light: [String: String]?
@@ -29,6 +30,8 @@ public struct ReportAppearance: Sendable {
 
     public let stylesheet: String
 
+    public let thresholds: CoverageThresholds
+
     public let icon: ReportIcon?
 
     public enum IconSource {
@@ -42,6 +45,7 @@ public struct ReportAppearance: Sendable {
         readIcon: (IconSource) throws -> Data = { _ in throw AppearanceError.invalidSVG }
     ) throws {
         let file = try settings.map { try JSONDecoder().decode(Settings.self, from: $0) }
+        thresholds = file?.coverageThresholds ?? .defaults
         let iconSource =
             overrides["icon"].map(IconSource.option) ?? file?.icon.map(IconSource.settings)
         icon = try iconSource.map { try ReportIcon(svg: readIcon($0)) }

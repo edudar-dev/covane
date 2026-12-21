@@ -31,7 +31,9 @@ struct OverallCoverage {
 
     var percentText: String { Self.text(of: percent) }
 
-    var tier: CoverageTier { CoverageTier(percent: percent) }
+    func tier(using thresholds: CoverageThresholds = .defaults) -> CoverageTier {
+        CoverageTier(percent: percent, thresholds: thresholds)
+    }
 
     private static func text(of percent: Double) -> String {
         String(format: "%.1f%%", percent)

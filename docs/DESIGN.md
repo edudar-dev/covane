@@ -227,8 +227,10 @@ look below.
   and has no buttons or minimap. Without scripts the buttons stay hidden and the count is
   static; the minimap and anchors still work. Long lines scroll inside the source area,
   not the page.
-- **Thresholds:** green at 90% and up, amber at 75% and up, red below, stated once in a
-  legend.
+- **Thresholds:** green at the high boundary and up, amber at the medium boundary and up, red
+  below. The defaults are 90% and 75%; projects may configure whole percentage boundaries
+  in the settings file (see the README). All coverage tiers use the same boundaries,
+  stated in the index legend.
 - **Theme:** light and dark from `prefers-color-scheme`. Every colour is a custom property
   in `00-tokens.css`, with project overrides appended to the site stylesheet. Five are
   brand colours in OKLCH at 245 degrees

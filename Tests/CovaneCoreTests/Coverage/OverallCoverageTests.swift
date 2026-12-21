@@ -27,11 +27,11 @@ extension Coverage {
         }
 
         @Test func anOverallMeanExactlyOnALimitReachesItsTier() {
-            #expect(overall(lines: count(29, of: 30), regions: count(5, of: 6)).tier == .high)
+            #expect(overall(lines: count(29, of: 30), regions: count(5, of: 6)).tier() == .high)
         }
 
         @Test func anOverallMeanJustUnderALimitStaysBelowIt() {
-            #expect(overall(lines: count(8_999, of: 10_000)).tier == .medium)
+            #expect(overall(lines: count(8_999, of: 10_000)).tier() == .medium)
         }
 
         @Test func theOverallBreakdownNamesEveryShare() {

@@ -25,8 +25,12 @@ public struct HistoryPage: Sendable {
     ///   - runs: in any order; each run's report is `<folder>/index.html` beside the page.
     /// - Throws: `HistoryPageError.noRuns` when `runs` is empty, since there is nothing
     ///   to display.
-    public init(title: String, runs: [HistoryRun], icon: ReportIcon? = nil) throws {
+    public init(
+        title: String, runs: [HistoryRun], icon: ReportIcon? = nil,
+        thresholds: CoverageThresholds = .defaults
+    ) throws {
         guard !runs.isEmpty else { throw HistoryPageError.noRuns }
+        self.thresholds = thresholds
         self.title = title
         self.icon = icon
         self.newestFirst = runs.sorted {
@@ -34,6 +38,7 @@ public struct HistoryPage: Sendable {
         }
     }
 
+    private let thresholds: CoverageThresholds
     private let title: String
     private let icon: ReportIcon?
     private let newestFirst: [HistoryRun]
@@ -152,7 +157,7 @@ public struct HistoryPage: Sendable {
             let before = previous.flatMap { column.value(in: $0) }
             return TemplateValue.object([
                 "name": .string(column.rawValue),
-                "metric": Self.metricValue(count, before: before),
+                "metric": metricValue(count, before: before),
             ])
         }
         let iso = totals.date.formatted(.iso8601)
@@ -169,18 +174,18 @@ public struct HistoryPage: Sendable {
         if let reason = totals.unavailable {
             fields["unavailableReason"] = .string(reason)
         } else {
-            fields["lines"] = Self.metricValue(totals.lines, before: previous?.lines)
+            fields["lines"] = metricValue(totals.lines, before: previous?.lines)
         }
         return .object(fields)
     }
 
-    private static func metricValue(
+    private func metricValue(
         _ count: RunTotals.Lines?, before: RunTotals.Lines?
     ) -> TemplateValue {
         guard let count else { return .bool(false) }
         let summary = LineSummary(count: count.total, covered: count.covered)
         var fields: [String: TemplateValue] = [
-            "percentTier": .string(summary.tier.rawValue),
+            "percentTier": .string(summary.tier(using: thresholds).rawValue),
             "percentText": .string(summary.percentText),
         ]
         if let before {

@@ -4,6 +4,7 @@ import Foundation
 public struct SourcePage: Sendable {
     /// The file's path below the sources folder, such as `Kit/File.swift`.
     public let relativePath: String
+    private let thresholds: CoverageThresholds
     private let run: ReportHeader
     private let siteTitle: String
     private let hasTestsPage: Bool
@@ -22,8 +23,10 @@ public struct SourcePage: Sendable {
     ///     with `SourcePage.lineCount(of: source)`. Lines without an entry show as not code.
     public init(
         relativePath: String, siteTitle: String, hasTestsPage: Bool, source: String,
-        coverage: [LineCoverage], regions: CoverageCount? = nil, run: ReportHeader = ReportHeader()
+        coverage: [LineCoverage], regions: CoverageCount? = nil, run: ReportHeader = ReportHeader(),
+        thresholds: CoverageThresholds = .defaults
     ) {
+        self.thresholds = thresholds
         self.run = run
         self.regions = regions
         self.relativePath = relativePath
@@ -94,7 +97,7 @@ public struct SourcePage: Sendable {
             "indexHref": .string(rootPath + IndexPage.sitePath),
             "directory": .string(directory),
             "fileName": .string(fileName),
-            "summaryTier": .string(summary.tier.rawValue),
+            "summaryTier": .string(summary.tier(using: thresholds).rawValue),
             "summaryPercentText": .string(summary.percentText),
             "summaryCovered": .string(groupingDigits(summary.covered)),
             "summaryTotal": .string(groupingDigits(summary.count)),
@@ -103,7 +106,7 @@ public struct SourcePage: Sendable {
         ]
         if let regions {
             context["regions"] = .object([
-                "tier": .string(regions.tier.rawValue),
+                "tier": .string(regions.tier(using: thresholds).rawValue),
                 "percentText": .string(regions.percentText),
                 "covered": .string(groupingDigits(regions.covered)),
                 "total": .string(groupingDigits(regions.total)),
