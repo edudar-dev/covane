@@ -118,8 +118,8 @@ look below.
   `--published` link to `../index.html`, the published history location (D9); standalone
   reports omit it. The current tab is underlined and has `aria-current`. Source pages mark
   Coverage and show the file path below the byline; there is no Source tab. Links are
-  relative to the page's folder (D3). The report writes no favicon, as before. Below the
-  masthead a narrow line gives the short commit in the link colour with a commit glyph,
+  relative to the page's folder (D3). The report writes a favicon only when a project icon
+  is supplied. Below the masthead a narrow line gives the short commit in the link colour with a commit glyph,
   subject and build time in UTC, vertically centered
   (`17 Dec 2026 · 04:26 UTC`), wraps, omits what is missing, and ends in a double rule;
   at 710 px and below tabs occupy their own distributed row and the subject follows

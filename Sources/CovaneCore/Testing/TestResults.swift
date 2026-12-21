@@ -197,6 +197,7 @@ struct XMLDocumentParser {
     }
 
     mutating func parse(into reader: inout some XMLDocumentReader) throws {
+        guard scalars.allSatisfy(Self.isXMLCharacter) else { throw malformedError() }
         var elementStack: [String] = []
         var sawRoot = false
 
@@ -359,13 +360,13 @@ struct XMLDocumentParser {
         default:
             if entity.hasPrefix("#x") {
                 guard let code = UInt32(entity.dropFirst(2), radix: 16),
-                    let scalar = UnicodeScalar(code)
+                    let scalar = UnicodeScalar(code), Self.isXMLCharacter(scalar)
                 else { throw malformedError() }
                 return scalar
             }
             if entity.hasPrefix("#") {
                 guard let code = UInt32(entity.dropFirst(1), radix: 10),
-                    let scalar = UnicodeScalar(code)
+                    let scalar = UnicodeScalar(code), Self.isXMLCharacter(scalar)
                 else { throw malformedError() }
                 return scalar
             }
@@ -426,6 +427,14 @@ struct XMLDocumentParser {
             skipped = true
         }
         return skipped
+    }
+
+    /// XML 1.0 permits only these Unicode scalar ranges, including in character references.
+    private static func isXMLCharacter(_ scalar: UnicodeScalar) -> Bool {
+        switch scalar.value {
+        case 0x9, 0xA, 0xD, 0x20...0xD7FF, 0xE000...0xFFFD, 0x10000...0x10FFFF: true
+        default: false
+        }
     }
 
     private func isNameScalar(_ scalar: UnicodeScalar, isFirst: Bool) -> Bool {
