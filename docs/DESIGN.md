@@ -342,10 +342,13 @@ look below.
   the chart every recorded value has a dot, titled with its short commit (the month and
   day for a run without one), metric, percentage and counts, then the commit's message on
   a second line. A dot grows under the pointer, to show which one the title belongs to.
-  Pages can't set how long a browser waits before showing a title, so a small inline
-  script shows the same text in its own tooltip after 0.3 s: soon, but not for a pointer
-  just crossing the chart. It sits above its dot, or below one too near the top of the window.
-  Without scripts the browser's titles remain. The vertical axis fits the plotted values
+  With scripts, a crosshair and readout identify the selected commit and its metrics.
+  The chart uses the reverse of the table’s order, including ties. Pointing to the chart,
+  tapping it or using its arrow keys selects a run and reveals its row; hovering or
+  focusing a row highlights the chart. The table shows ten rows at a time, with Newer
+  and Older controls. Column widths stay fixed across pages, the subject column uses
+  the remaining space, and History shares Coverage and Tests’ full-width layout. Without
+  scripts the browser’s titles and the full table remain. The vertical axis fits the plotted values
   (a sparkline's fits lines alone), with grid lines and percentages at its top, middle and
   bottom. The chart spans the table's width, as do its
   grid lines. Runs start at the left, 80 px apart, until they fill it; then they share
@@ -353,22 +356,25 @@ look below.
   under the chart: labels there couldn't line up with the outermost runs, and the dots'
   titles and the list name them. Axis labels are HTML and dots don't stretch, so both
   keep their shape when a narrow page squeezes the chart. A legend keys each recorded
-  metric and the no-data mark with a colour swatch; series lines stay solid, since dashes
+  metric with a coloured checkbox and the no-data mark with a grey dot. Series lines
+  stay solid, since dashes
   already mean a gap. Clicking a metric's key hides or shows its series, no-data dots
   included; the key is a checkbox that the stylesheet reads, so it works without scripts.
   A small inline script then refits the axis to the metrics still shown, using the
   transforms and labels Covane computed for each choice of them; without scripts the axis
   stays fitted to all. The dot at 0% belongs to no series and stays, so while it shows
   every axis reaches 0%. The list shows commit, subject (headed Message), coverage and
-  date, newest first; ties sort by folder. Each metric shows its change from the previous
+  date, newest first with a descending sort indicator; ties sort by folder. Each metric shows its change from the previous
   run with coverage. Unavailable runs show their escaped reason instead of line coverage.
   Region, branch, condition and `Tests` columns appear only when any run recorded them;
   runs recorded without one show a dash and no point. Each `Tests` cell shows compact
   per-group counts (highlighting failed groups) or aggregate test counts without groups,
-  and links to `<commit>/tests.html` when `hasTestsPage` is true. Phone layouts keep
-  lines and regions and omit date, branches, conditions and tests, headings included.
-  Dates are written in UTC, and a small inline script rewrites them in the viewer's time
-  zone, which a static build can't know.
+  and links to `<commit>/tests.html` when `hasTestsPage` is true. At narrower widths the
+  table hides the date, tests, deltas, and optional branch and condition columns in
+  stages, keeping both lines and regions at phone widths and showing unavailable reasons
+  in the message column.
+  Dates are written in UTC, and a small inline script formats them according to the
+  viewer’s locale and time zone.
 - Header tabs link to the newest run's Coverage and Tests (when `hasTestsPage` is true)
   and mark History current. Older totals omit `hasTestsPage`, so their Tests link is
   conservatively omitted. The optional field keeps format version 1 (D5).

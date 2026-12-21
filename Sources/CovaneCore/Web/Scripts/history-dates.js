@@ -1,8 +1,6 @@
 (() => {
-  const two = number => String(number).padStart(2, "0");
+  const format = new Intl.DateTimeFormat(undefined, { dateStyle: "short", timeStyle: "short" });
   for (const time of document.querySelectorAll("time[datetime]")) {
-    const date = new Date(time.dateTime);
-    time.textContent = `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())} `
-      + `${two(date.getHours())}:${two(date.getMinutes())}`;
+    time.textContent = format.format(new Date(time.dateTime));
   }
 })();

@@ -77,7 +77,13 @@ public struct CoverageTrend: Sendable {
 
     /// Accepts runs in any order; points are ordered by date, then commit.
     public init(runs: [RunTotals]) {
-        self.runs = runs.sorted { ($0.date, $0.commit ?? "") < ($1.date, $1.commit ?? "") }
+        self.init(
+            oldestFirst: runs.sorted { ($0.date, $0.commit ?? "") < ($1.date, $1.commit ?? "") })
+    }
+
+    /// Preserves the history page’s folder-based ordering for tied dates.
+    init(oldestFirst: [RunTotals]) {
+        self.runs = oldestFirst
     }
 
     /// A compact line-only chart; empty when no runs were supplied.
@@ -150,6 +156,8 @@ public struct CoverageTrend: Sendable {
         let context: TemplateValue = [
             "axisValues": .array(axis),
             "naturalWidth": .string(Self.number(naturalWidth)),
+            "positions": .string(
+                runs.indices.map { Self.number(plot.x(ofRun: $0)) }.joined(separator: " ")),
             "width": .string(Self.number(plot.width)),
             "height": .string(Self.number(plot.height)),
             "series": .array(series),

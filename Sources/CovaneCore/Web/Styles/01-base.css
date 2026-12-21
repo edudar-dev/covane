@@ -18,7 +18,7 @@ button, input { font-family: var(--sans); }
 }
 
 .page { max-width: var(--page-width); margin: 0 auto; padding: clamp(12px, 2.4vw, 28px) var(--page-padding) 18px; }
-.index-page .page, .tests-page .page { max-width: none; }
+.index-page .page, .tests-page .page, .history-page .page { max-width: none; }
 main { padding: 24px 0 8px; }
 
 /* The strong top rule, the project's name beside its logo, and the tabs at the right. */

@@ -3,6 +3,10 @@ import Testing
 
 @testable import CovaneCore
 
+#if canImport(JavaScriptCore)
+    import JavaScriptCore
+#endif
+
 extension Site {
     @Suite struct HistoryPageTests {
         /// 2026-12-01T08:30:00Z
@@ -41,11 +45,103 @@ extension Site {
             #expect(html.contains("<svg class=\"coverage-trend\""))
         }
 
+        @Test func theChartPositionsFollowTheRowsInReverseIncludingTiedRuns() throws {
+            let html = try page([run("bbbbbbb"), run("aaaaaaa"), run("older", daysAgo: 1)])
+            #expect(html.contains(#"data-positions="4.0 84.0 164.0""#))
+            let titles = html.matches(of: /<title>([^<]+) · Lines/).map { String($0.output.1) }
+            #expect(titles == ["older", "bbbbbbb", "aaaaaaa"])
+        }
+
+        @Test func historyHasScriptEnhancedControlsWithAllRowsPresent() throws {
+            let html = try page(threeRuns)
+            #expect(html.contains(#"class="history-readout" hidden"#))
+            #expect(html.contains(#"class="history-pagination" hidden"#))
+            #expect(html.contains(#"data-direction="older""#))
+            #expect(html.contains(#"data-direction="newer""#))
+            #expect(!html.contains("data-page-size"))
+        }
+
+        @Test func theDateHeadingIndicatesDescendingOrder() throws {
+            let html = try page(threeRuns)
+            #expect(
+                html.contains(
+                    #"<th class="date" aria-sort="descending">Date <span aria-hidden="true">↓</span></th>"#
+                ))
+        }
+
+        #if canImport(JavaScriptCore)
+            @Test(arguments: [
+                "plot.key('Home')", "plot.fire('click', {clientX: 4})", "older.fire('click')",
+            ])
+            func chartAndPaginationRevealAnOlderRun(action: String) throws {
+                let context = try #require(JSContext())
+                context.evaluateScript(
+                    #"""
+                    const Node = {TEXT_NODE: 3};
+                    const element = () => ({
+                      events: {}, style: {}, dataset: {}, attributes: {},
+                      classList: { toggle(name, selected) { this[name] = selected } },
+                      addEventListener(name, fn) { this.events[name] = fn },
+                      fire(name, event) { this.events[name](event) },
+                      setAttribute(name, value) { this.attributes[name] = value },
+                      append() {}, replaceChildren(...children) { this.children = children }
+                    });
+                    const rows = Array.from({length: 11}, (_, rank) => {
+                      const row = element();
+                      const link = {textContent: `run-${rank}`, cloneNode() { return this }};
+                      row.querySelector = selector => selector === '.commit a' ? link : {firstChild: {nodeType: Node.TEXT_NODE, textContent: ''}};
+                      row.querySelectorAll = () => [];
+                      return row;
+                    });
+                    const svg = {...element(), viewBox: {baseVal: {width: 808}},
+                      querySelectorAll: () => [], getBoundingClientRect: () => ({left: 0, width: 808})};
+                    const plot = {...element(), dataset: {positions: '4 84 164 244 324 404 484 564 644 724 804'},
+                      querySelector: () => svg, key(key) { this.fire('keydown', {key, preventDefault() {}}) }};
+                    const readout = element(), pages = element(), newer = element(), older = element();
+                    const count = element();
+                    pages.querySelector = selector => selector.includes('newer') ? newer :
+                      selector.includes('older') ? older : count;
+                    const document = {
+                      querySelector: selector => ({'.trend-data': plot,
+                        '.history-readout': readout, '.history-pagination': pages})[selector],
+                      querySelectorAll: () => rows, createElement: element
+                    };
+                    """#)
+                context.evaluateScript(EmbeddedWebAssets.Scripts.historySelection)
+                #expect(context.exception == nil)
+                #expect(
+                    context.evaluateScript("rows.filter(row => !row.hidden).length").toInt32() == 10
+                )
+                context.evaluateScript("const initialViews = readout.children")
+                context.evaluateScript(action)
+                #expect(context.exception == nil)
+                #expect(context.evaluateScript("readout.children === initialViews").toBool())
+                #expect(context.evaluateScript("readout.children.length").toInt32() == 11)
+                #expect(
+                    context.evaluateScript(
+                        "readout.children.find(view => view.classList.match).children[0].textContent"
+                    ).toString() == "run-10")
+                #expect(
+                    context.evaluateScript("rows.filter(row => !row.hidden).length").toInt32() == 1)
+                #expect(
+                    context.evaluateScript("plot.attributes['aria-valuenow']").toString() == "1")
+                context.evaluateScript("newer.fire('click'); rows[1].fire('focusin')")
+                #expect(context.exception == nil)
+                #expect(
+                    context.evaluateScript(
+                        "readout.children.find(view => view.classList.match).children[0].textContent"
+                    ).toString() == "run-1")
+                #expect(
+                    context.evaluateScript("plot.attributes['aria-valuenow']").toString() == "10")
+            }
+        #endif
+
         @Test func aScriptRewritesTheDatesInTheViewersTimeZone() throws {
             let html = try page(threeRuns)
 
             #expect(html.contains(#"querySelectorAll("time[datetime]")"#))
-            #expect(html.contains("getHours()"))
+            #expect(html.contains("Intl.DateTimeFormat(undefined"))
+            #expect(html.contains(#"dateStyle: "short", timeStyle: "short""#))
         }
 
         @Test func theListHoldsEveryRunNewestFirst() throws {
@@ -116,6 +212,10 @@ extension Site {
 
             #expect(html.contains(#"<td class="lines"><span class="unavailable">"#))
             #expect(html.contains("&lt;b&gt;Tests&lt;/b&gt; failed"))
+            #expect(
+                html.contains(
+                    #"<span class="history-missing-reason">&lt;b&gt;Tests&lt;/b&gt; failed</span>"#)
+            )
             #expect(!html.contains("%</span>"))
             #expect(html.contains(#"href="abc1234/index.html""#))
         }
@@ -216,19 +316,6 @@ extension Site {
             let html = try page(threeRuns)
 
             #expect(html.components(separatedBy: #"type="checkbox""#).count - 1 == 1)
-        }
-
-        @Test func theTooltipGoesBelowADotWithNoRoomAboveItInTheWindow() throws {
-            let html = try page(threeRuns)
-
-            #expect(html.contains("above < 0 ? at.y + gap : above"))
-        }
-
-        @Test func aScriptShowsTheDotsTitlesAfterAShortDelay() throws {
-            let html = try page(threeRuns)
-
-            #expect(html.contains(#"querySelectorAll(".trend-dot")"#))
-            #expect(html.contains("setTimeout"))
         }
 
         @Test func aScriptRescalesTheChartWhenTheLegendChanges() throws {

@@ -46,7 +46,7 @@ public struct HistoryPage: Sendable {
             rootPath: String(Self.reportLink(latest).dropLast(IndexPage.sitePath.count)),
             run: ReportHeader(historyPath: "../index.html"))
         let optionalColumns = recordedOptionalColumns
-        let trend = CoverageTrend(runs: newestFirst.map(\.totals))
+        let trend = CoverageTrend(oldestFirst: newestFirst.reversed().map(\.totals))
         return TemplateRenderer.embedded.renderEmbedded(
             "history",
             with: [
@@ -56,7 +56,7 @@ public struct HistoryPage: Sendable {
                 "header": header.templateValue,
                 "scripts": .array([
                     .string(EmbeddedWebAssets.Scripts.historyDates),
-                    .string(EmbeddedWebAssets.Scripts.chartTooltip),
+                    .string(EmbeddedWebAssets.Scripts.historySelection),
                     .string(SeriesRescaling.script),
                 ]),
                 "trendChart": .string(trend.chart),

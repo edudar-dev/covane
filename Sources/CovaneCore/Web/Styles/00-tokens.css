@@ -12,6 +12,7 @@
   --accent: oklch(45% 0.115 245);
   --hit: #167354; --partial: #905611; --miss: #ad4137;
   --line-mark: #29946c; --region-mark: #3972ac;
+  --series-check: #fff;
   --partial-mark: #ce9036; --miss-mark: #d36759;
   color-scheme: light;
 }
@@ -24,6 +25,7 @@
     --accent: oklch(76% 0.095 245);
     --hit: #73cfaa; --partial: #eabb67; --miss: #ff9b8c;
     --line-mark: #6cd2a5; --region-mark: #85b8f1;
+    --series-check: #111;
     --partial-mark: var(--partial); --miss-mark: var(--miss);
     color-scheme: dark;
   }
