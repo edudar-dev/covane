@@ -54,7 +54,8 @@
 @media (max-width: 1000px) {
   .history .date { display: none; }
   .history:has(th:is(.branches, .conditions)) .change { display: none; }
-  .history:where(:has(th:is(.branches, .conditions))) th:is(.lines, .regions, .branches, .conditions) { width: 10ch; }
+  .history:where(:has(th:is(.branches, .conditions))) th:is(.lines, .regions, .branches) { width: 10ch; }
+  .history th.conditions { width: 13ch; }
 }
 @media (max-width: 900px) {
   .index-page:is(.has-branches, .has-conditions) {
@@ -67,7 +68,7 @@
 }
 @media (max-width: 810px) {
   .history .tests, .history .change, .history .lines .unavailable { display: none; }
-  .history th:is(.lines, .regions, .branches, .conditions) { width: 10ch; }
+  .history th:is(.lines, .regions, .branches) { width: 10ch; }
   .history-missing-reason { display: block; }
   .history .lines:has(.unavailable)::before { content: "—"; }
   .index-page { --share-column: 64px; --indent: .75rem; --max-indent: 3rem; }
@@ -124,7 +125,8 @@
   .total + .total { padding-left: 12px; }
   .total .value { font-size: 24px; }
   .history th:first-child { width: 8ch; }
-  .history th:is(.lines, .regions) { width: 8ch; }
+  .history th.lines { width: 8ch; }
+  .history th.regions { width: 9ch; }
   .history :is(th, td) { padding-inline: 3px; }
   .history td:not(.subject) { font-size: 11px; }
   .trend-legend { margin-left: 0; }
