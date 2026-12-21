@@ -9,6 +9,7 @@ public struct ReportOptions: Sendable, Equatable {
                       [--remote <name>]
                       [--junit <[label=]file|folder>]... [--test-timing <file.json>]
                       | [--tests <n> --failed <n> --skipped <n>]
+        \(ReportAppearance.usage)
         """
 
     /// The `llvm-cov export` to report; nil makes one for the SwiftPM package in the

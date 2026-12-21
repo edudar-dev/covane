@@ -5,6 +5,7 @@ public struct HistoryOptions: Sendable, Equatable {
     public static let usage = """
         usage: covane history --runs <folder of <commit>/totals.json> --output <page.html>
                               [--title <text>]
+        \(ReportAppearance.usage)
         """
 
     /// The folder whose subfolders are one run each (DESIGN.md D7).

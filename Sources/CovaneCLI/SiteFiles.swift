@@ -50,12 +50,14 @@ func readRuns(in runsFolder: URL) throws -> [HistoryRun] {
 
 /// Writes the page above the runs and the stylesheet it links, beside it.
 /// - Throws: `HistoryPageError.noRuns` when `runs` is empty.
-func writeHistoryPage(title: String, runs: [HistoryRun], to output: URL) throws {
+func writeHistoryPage(
+    title: String, runs: [HistoryRun], to output: URL, appearance: ReportAppearance? = nil
+) throws {
     let page = try HistoryPage(title: title, runs: runs)
     let folder = output.deletingLastPathComponent()
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     try Data(page.html.utf8).write(to: output)
-    try Data(SiteStylesheet.contents.utf8).write(
+    try Data((appearance?.stylesheet ?? SiteStylesheet.contents).utf8).write(
         to: folder.appendingPathComponent(HistoryPage.stylesheetPath))
 }
 

@@ -33,15 +33,18 @@ func message(for error: any Error) -> String {
 /// the page that lists them. Stops with a message naming the folder at fault.
 func writeHistory(arguments: [String]) -> Never {
     let options: HistoryOptions
+    let appearanceArguments: AppearanceArguments
     do {
-        options = try HistoryOptions(arguments: arguments)
+        appearanceArguments = try AppearanceArguments(arguments)
+        options = try HistoryOptions(arguments: appearanceArguments.commandArguments)
     } catch {
         fail("covane history: \(error)\n\(HistoryOptions.usage)", status: 64)
     }
     do {
         let runs = try readRuns(in: URL(fileURLWithPath: options.runsFolder))
         try writeHistoryPage(
-            title: options.title, runs: runs, to: URL(fileURLWithPath: options.outputPath))
+            title: options.title, runs: runs, to: URL(fileURLWithPath: options.outputPath),
+            appearance: try appearanceArguments.load())
         print("Wrote the history of \(runs.count) runs to \(options.outputPath)")
         exitProcess(0)
     } catch HistoryPageError.noRuns {
@@ -55,8 +58,10 @@ func writeHistory(arguments: [String]) -> Never {
 /// no coverage.
 func writeUnavailable(arguments: [String]) -> Never {
     let options: UnavailableOptions
+    let appearanceArguments: AppearanceArguments
     do {
-        options = try UnavailableOptions(arguments: arguments)
+        appearanceArguments = try AppearanceArguments(arguments)
+        options = try UnavailableOptions(arguments: appearanceArguments.commandArguments)
     } catch {
         fail("covane unavailable: \(error)\n\(UnavailableOptions.usage)", status: 64)
     }
@@ -68,7 +73,8 @@ func writeUnavailable(arguments: [String]) -> Never {
             subject: options.subject, date: Date(),
             links: UnavailableLinks(runURL: runURL),
             results: readTestResults(availableJUnitFiles(options.junitInputs, note: note)),
-            timing: readTestTiming(options.testTimingPath))
+            timing: readTestTiming(options.testTimingPath),
+            appearance: try appearanceArguments.load())
         try write(site.files, to: URL(fileURLWithPath: options.outputFolder))
         print("Wrote \(site.files.count) files to \(options.outputFolder)")
         exitProcess(0)
@@ -111,8 +117,10 @@ func resolvePublishOptions(
 /// `covane publish`: puts the report on the Pages branch (DESIGN.md D9).
 func publish(arguments: [String]) -> Never {
     let parsed: PublishOptions
+    let appearanceArguments: AppearanceArguments
     do {
-        parsed = try PublishOptions(arguments: arguments)
+        appearanceArguments = try AppearanceArguments(arguments)
+        parsed = try PublishOptions(arguments: appearanceArguments.commandArguments)
     } catch {
         fail("covane publish: \(error)\n\(PublishOptions.usage)", status: 64)
     }
@@ -125,7 +133,7 @@ func publish(arguments: [String]) -> Never {
         fail("covane publish: \(message(for: error))", status: 1)
     }
     do {
-        print(try Publisher(options: options).publish())
+        print(try Publisher(options: options, appearance: try appearanceArguments.load()).publish())
         exitProcess(0)
     } catch {
         fail("covane publish: \(message(for: error))", status: 1)
@@ -172,17 +180,23 @@ struct CovaneCommand {
         }
 
         let options: ReportOptions
+        let appearanceArguments: AppearanceArguments
         do {
-            options = try ReportOptions(arguments: arguments)
+            appearanceArguments = try AppearanceArguments(arguments)
+            options = try ReportOptions(arguments: appearanceArguments.commandArguments)
         } catch {
             fail("covane: \(error)\n\(ReportOptions.usage)", status: 64)
         }
 
-        runReport(options: options)
+        do {
+            runReport(options: options, appearance: try appearanceArguments.load())
+        } catch {
+            fail("covane: \(message(for: error))", status: 1)
+        }
     }
 }
 
-func runReport(options: ReportOptions) {
+func runReport(options: ReportOptions, appearance: ReportAppearance) {
     do {
         let export = try CoverageExport(json: exportJSON(options))
         let reported = reportedCommit(options)
@@ -200,7 +214,8 @@ func runReport(options: ReportOptions) {
             baseline: try baseline(options, publishedRuns: published.runs),
             baselineNotice: published.notice,
             historyPath: hasPublishedSource ? "../index.html" : nil,
-            publishedRuns: published.runs, timing: readTestTiming(options.testTimingPath)
+            publishedRuns: published.runs, timing: readTestTiming(options.testTimingPath),
+            appearance: appearance
         ) { path in
             try String(contentsOfFile: path, encoding: .utf8)
         }
