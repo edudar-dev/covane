@@ -32,7 +32,8 @@
   // Grid-stacked views keep the table stationary as selections of different heights change.
   const readouts = rows.map(row => {
     const commit = row.querySelector(".commit a");
-    const subject = row.querySelector(".subject").textContent;
+    const text = row.querySelector(".subject").firstChild;
+    const subject = text?.nodeType === Node.TEXT_NODE ? text.textContent : "";
     const values = [...row.querySelectorAll(".lines, .regions, .branches, .conditions")]
       .map(cell => {
         const heading = row.closest("table").tHead.rows[0].cells[cell.cellIndex].textContent;

@@ -68,6 +68,7 @@ extension Site {
                 let context = try #require(JSContext())
                 context.evaluateScript(
                     #"""
+                    const Node = {TEXT_NODE: 3};
                     const element = () => ({
                       events: {}, style: {}, dataset: {}, attributes: {},
                       classList: { toggle(name, selected) { this[name] = selected } },
@@ -79,7 +80,7 @@ extension Site {
                     const rows = Array.from({length: 9}, (_, rank) => {
                       const row = element();
                       const link = {textContent: `run-${rank}`, cloneNode() { return this }};
-                      row.querySelector = selector => selector === '.commit a' ? link : {textContent: ''};
+                      row.querySelector = selector => selector === '.commit a' ? link : {firstChild: {nodeType: Node.TEXT_NODE, textContent: ''}};
                       row.querySelectorAll = () => [];
                       return row;
                     });
@@ -198,6 +199,10 @@ extension Site {
 
             #expect(html.contains(#"<td class="lines"><span class="unavailable">"#))
             #expect(html.contains("&lt;b&gt;Tests&lt;/b&gt; failed"))
+            #expect(
+                html.contains(
+                    #"<span class="history-missing-reason">&lt;b&gt;Tests&lt;/b&gt; failed</span>"#)
+            )
             #expect(!html.contains("%</span>"))
             #expect(html.contains(#"href="abc1234/index.html""#))
         }

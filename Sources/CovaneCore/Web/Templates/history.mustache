@@ -23,7 +23,7 @@
     {{#rows}}
       <tr>
         <td class="commit"><a href="{{reportLink}}">{{folder}}</a></td>
-        <td class="subject">{{subject}}</td>
+        <td class="subject">{{subject}}{{#unavailableReason}}<span class="history-missing-reason">{{.}}</span>{{/unavailableReason}}</td>
         <td class="lines">{{#unavailableReason}}<span class="unavailable">{{.}}</span>{{/unavailableReason}}{{^unavailableReason}}{{#lines}}<span class="percent {{percentTier}}">{{percentText}}</span>{{#change}} <span class="change {{styleName}}">{{text}}</span>{{/change}}{{/lines}}{{^lines}}—{{/lines}}{{/unavailableReason}}</td>
         {{#optionalMetrics}}<td class="{{name}}">{{#metric}}<span class="percent {{percentTier}}">{{percentText}}</span>{{#change}} <span class="change {{styleName}}">{{text}}</span>{{/change}}{{/metric}}{{^metric}}—{{/metric}}</td>{{/optionalMetrics}}
         {{#hasTestsColumn}}<td class="tests">{{#tests}}{{#link}}<a href="{{.}}">{{/link}}{{#items}}{{separator}}{{#failed}}<span class="failed">{{text}}</span>{{/failed}}{{^failed}}{{text}}{{/failed}}{{/items}}{{#link}}</a>{{/link}}{{/tests}}{{^tests}}—{{/tests}}</td>{{/hasTestsColumn}}

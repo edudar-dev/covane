@@ -13,7 +13,9 @@
 .history .commit { font-family: var(--mono); }
 .history .date { white-space: nowrap; color: var(--muted); }
 .history .subject { overflow-wrap: anywhere; }
-.history .lines, .history .regions, .history .branches, .history .conditions, .history .tests { white-space: nowrap; }
+.history-missing-reason { display: none; color: var(--muted); }
+.history .lines, .history .regions, .history .branches, .history .conditions { white-space: nowrap; }
+.history .tests { white-space: normal; overflow-wrap: anywhere; }
 .history .tests .failed { color: var(--miss); }
 .history .tests a { text-decoration: none; }
 .history .tests a:hover { text-decoration: underline; }

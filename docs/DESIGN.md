@@ -366,8 +366,10 @@ look below.
   Region, branch, condition and `Tests` columns appear only when any run recorded them;
   runs recorded without one show a dash and no point. Each `Tests` cell shows compact
   per-group counts (highlighting failed groups) or aggregate test counts without groups,
-  and links to `<commit>/tests.html` when `hasTestsPage` is true. Phone layouts keep
-  lines and regions and omit date, branches, conditions and tests, headings included.
+  and links to `<commit>/tests.html` when `hasTestsPage` is true. At narrower widths the
+  table hides the date, tests, deltas, and optional branch and condition columns in
+  stages, keeping both lines and regions at phone widths and showing unavailable reasons
+  in the message column.
   Dates are written in UTC, and a small inline script rewrites them in the viewer's time
   zone, which a static build can't know.
 - Header tabs link to the newest run's Coverage and Tests (when `hasTestsPage` is true)
