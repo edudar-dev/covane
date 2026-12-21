@@ -43,6 +43,30 @@ import Testing
         }
     }
 
+    @Test func boundaryPaletteDerivesReadablyTintedHoverTargetAndSelection() throws {
+        let appearance = try ReportAppearance(overrides: [
+            "light-page": "#f4f4f4", "light-code": "#f4f4f4", "light-text": "#383838",
+            "light-link": "#000000", "dark-page": "#282828", "dark-code": "#282828",
+            "dark-text": "#e0e0e0", "dark-link": "#ffffff",
+        ])
+        for declaration in [
+            "--selection: color-mix(in oklab, var(--accent) 6%, var(--bg));",
+            "--code-target: color-mix(in oklab, var(--accent) 6%, var(--code-bg));",
+            "--source-selection: color-mix(in oklab, var(--accent) 5%, transparent);",
+        ] {
+            #expect(appearance.stylesheet.components(separatedBy: declaration).count == 3)
+        }
+    }
+
+    @Test func lowContrastTextIsRejectedEvenWhenItContrastsWithThePage() {
+        #expect(throws: (any Error).self) {
+            try ReportAppearance(overrides: [
+                "light-page": "#f4f4f4", "light-code": "#f4f4f4",
+                "light-text": "#595959", "light-link": "#000000",
+            ])
+        }
+    }
+
     @Test func malformedSettingsFail() {
         #expect(throws: (any Error).self) {
             try ReportAppearance(settings: Data("no JSON".utf8))
