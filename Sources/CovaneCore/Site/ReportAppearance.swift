@@ -59,6 +59,13 @@ public struct ReportAppearance: Sendable {
         stylesheet = css
     }
 
+    /// CLI colour and hue errors are usage errors; reading settings or icons happens later.
+    public static func validateOptions(_ overrides: [String: String]) throws {
+        _ = try hue(nil, override: overrides["hue"])
+        _ = try tokens([:], theme: "light", overrides: overrides)
+        _ = try tokens([:], theme: "dark", overrides: overrides)
+    }
+
     private static func hue(_ file: Double?, override: String?) throws -> String? {
         let value: Double?
         if let override {
@@ -112,12 +119,14 @@ public struct ReportAppearance: Sendable {
     }
 }
 
-public enum AppearanceError: Error, LocalizedError {
+public enum AppearanceError: Error, LocalizedError, CustomStringConvertible {
     case invalidHue
     case invalidColour(String)
     case insufficientContrast(String)
 
-    public var errorDescription: String? {
+    public var errorDescription: String? { description }
+
+    public var description: String {
         switch self {
         case .invalidHue: "Hue must be a number from 0 up to 360 degrees."
         case .invalidColour(let role): "\(role) must be a six-digit hexadecimal colour (#RRGGBB)."
