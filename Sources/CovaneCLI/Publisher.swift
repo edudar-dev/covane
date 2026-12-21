@@ -9,6 +9,7 @@ struct Publisher {
     private static let disablesJekyllFileName = ".nojekyll"
 
     let options: PublishOptions
+    private let appearance: ReportAppearance?
     private let repository: Git
     private let directory: URL?
     private let cloudStorage: CloudStorage
@@ -16,11 +17,13 @@ struct Publisher {
 
     init(
         options: PublishOptions,
+        appearance: ReportAppearance? = nil,
         directory: URL? = nil,
         cloudStorage: CloudStorage = CloudStorage(),
         environment: [String: String] = ProcessInfo.processInfo.environment
     ) {
         self.options = options
+        self.appearance = appearance
         self.directory = directory
         self.repository = Git(directory: directory)
         self.cloudStorage = cloudStorage
@@ -263,7 +266,7 @@ struct Publisher {
         let retainedRuns = runs.filter { !pruned.contains($0.folder) }
         try writeHistoryPage(
             title: options.title, runs: retainedRuns,
-            to: runsFolder.appendingPathComponent("index.html"))
+            to: runsFolder.appendingPathComponent("index.html"), appearance: appearance)
 
         try Data(
             RootRedirectPage(
@@ -292,7 +295,7 @@ struct Publisher {
                 links: UnavailableLinks(runURL: runURL, publishedRuns: earlierRuns),
                 results: readTestResults(availableJUnitFiles(options.junitInputs, note: note)),
                 baseline: RunTotals.baseline(among: earlierRuns.map(\.totals)),
-                timing: readTestTiming(options.testTimingPath))
+                timing: readTestTiming(options.testTimingPath), appearance: appearance)
             try write(site.files, to: folder)
             note("publishing an unavailable page: \(reason)")
             return

@@ -39,6 +39,7 @@ public struct CoverageSite: Sendable {
         commit: String?, subject: String? = nil, date: Date, baseline: RunTotals? = nil,
         baselineNotice: String? = nil, historyPath: String? = nil,
         publishedRuns: [RunTotals] = [], timing: TestTiming? = nil,
+        appearance: ReportAppearance? = nil,
         readSource: (String) throws -> String
     ) throws {
         let results: TestResults? =
@@ -117,7 +118,10 @@ public struct CoverageSite: Sendable {
             File(
                 path: RunTotals.fileName,
                 contents: String(decoding: try runTotals.json(), as: UTF8.self)))
-        files.append(File(path: SiteStylesheet.fileName, contents: SiteStylesheet.contents))
+        files.append(
+            File(
+                path: SiteStylesheet.fileName,
+                contents: appearance?.stylesheet ?? SiteStylesheet.contents))
         if case .results(let results) = tests {
             files.append(
                 File(

@@ -11,17 +11,20 @@ extension Site {
         /// in the `prefers-color-scheme` block.
         private var lightBrandTokens: [String: String] {
             [
-                "--bg": "oklch(97.5% 0.010 245)", "--surface": "oklch(100% 0 0)",
-                "--code-bg": "oklch(94% 0.014 245)", "--fg": "oklch(22% 0.020 245)",
-                "--accent": "oklch(45% 0.115 245)",
+                "--bg": "oklch(97.5% 0.010 var(--brand-hue))", "--surface": "oklch(100% 0 0)",
+                "--code-bg": "oklch(94% 0.014 var(--brand-hue))",
+                "--fg": "oklch(22% 0.020 var(--brand-hue))",
+                "--accent": "oklch(45% 0.115 var(--brand-hue))",
             ]
         }
 
         private var darkBrandTokens: [String: String] {
             [
-                "--bg": "oklch(15% 0.014 245)", "--surface": "oklch(20% 0.016 245)",
-                "--code-bg": "oklch(12% 0.012 245)", "--fg": "oklch(93% 0.010 245)",
-                "--accent": "oklch(76% 0.095 245)",
+                "--bg": "oklch(15% 0.014 var(--brand-hue))",
+                "--surface": "oklch(20% 0.016 var(--brand-hue))",
+                "--code-bg": "oklch(12% 0.012 var(--brand-hue))",
+                "--fg": "oklch(93% 0.010 var(--brand-hue))",
+                "--accent": "oklch(76% 0.095 var(--brand-hue))",
             ]
         }
 
@@ -33,6 +36,7 @@ extension Site {
         }
 
         @Test func lightBrandColoursAreSlateBlueOKLCH() {
+            #expect(css.contains("--brand-hue: 245;"))
             for (token, value) in lightBrandTokens {
                 #expect(css.contains("\(token): \(value);"), "\(token) should be \(value)")
             }

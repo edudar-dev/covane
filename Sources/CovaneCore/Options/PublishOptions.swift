@@ -14,6 +14,7 @@ public struct PublishOptions: Sendable, Equatable {
                               [--tests-outcome success|failure|skipped|cancelled]
                               [--report-outcome success|failure|skipped|cancelled]
                               [--runs-to-keep <n>]
+        \(ReportAppearance.usage)
         """
 
     public static let defaultRemote = "origin"

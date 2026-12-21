@@ -8,6 +8,7 @@ public struct UnavailableOptions: Sendable, Equatable {
                                   [--title <text>] [--commit <sha>] [--subject <text>]
                                   [--run-url <https-url>] [--junit <[label=]file|folder>]...
                                   [--test-timing <file.json>]
+        \(ReportAppearance.usage)
         """
 
     /// The folder to write the run's files to, as `--output` of a normal run.

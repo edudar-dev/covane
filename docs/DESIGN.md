@@ -230,12 +230,16 @@ look below.
 - **Thresholds:** green at 90% and up, amber at 75% and up, red below, stated once in a
   legend.
 - **Theme:** light and dark from `prefers-color-scheme`. Every colour is a custom property
-  in `00-tokens.css` and nowhere else. Five are brand colours in OKLCH at 245 degrees
+  in `00-tokens.css`, with project overrides appended to the site stylesheet. Five are
+  brand colours in OKLCH at 245 degrees
   (slate blue): Page, Surface, Code, Text and Link, each with a light and a dark value.
   Muted text, rules, selection, gutter and highlight are mixed from them, so replacing
   the five re-colours the rest. Code text is paired with the Code background. Tier
   and chart colours stay fixed. Tier text colours are dark enough to read in the light
   theme; graphical marks use separate colours, with green for lines and blue for regions.
+  Projects can override the hue and any brand token per theme, using the settings file
+  and options described in the README. The CLI reads the settings and the core validates
+  them.
   Coverage and Tests use fluid padding without a maximum page width; other views
   retain the 1200 px cap. Coverage and Tests section headings use regular 26–33 px
   serif type. Headings and prominent figures use Georgia, Times New Roman, then the system serif fallback.
