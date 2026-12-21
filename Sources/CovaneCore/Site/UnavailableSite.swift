@@ -9,7 +9,7 @@ public struct UnavailableSite: Sendable {
     public init(
         title: String, reason: String, commit: String?, subject: String?, date: Date,
         links: UnavailableLinks = UnavailableLinks(), results: TestResults? = nil,
-        baseline: RunTotals? = nil, timing: TestTiming? = nil
+        baseline: RunTotals? = nil, timing: TestTiming? = nil, appearance: ReportAppearance? = nil
     ) throws {
         let page = UnavailablePage(
             title: title, reason: reason, commit: commit, subject: subject, date: date,
@@ -28,7 +28,9 @@ public struct UnavailableSite: Sendable {
             CoverageSite.File(
                 path: RunTotals.fileName,
                 contents: String(decoding: try totals.json(), as: UTF8.self)),
-            CoverageSite.File(path: SiteStylesheet.fileName, contents: SiteStylesheet.contents),
+            CoverageSite.File(
+                path: SiteStylesheet.fileName,
+                contents: appearance?.stylesheet ?? SiteStylesheet.contents),
             CoverageSite.File(
                 path: TestsPage.sitePath,
                 contents: TestsPage(
