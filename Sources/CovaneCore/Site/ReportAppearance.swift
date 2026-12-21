@@ -86,6 +86,12 @@ public struct ReportAppearance: Sendable {
         for role in roles.keys {
             if let value = overrides["\(theme)-\(role)"] { colours[role] = value }
         }
+        let minimumLightBackgroundLuminance = 0.90
+        let maximumDarkBackgroundLuminance = 0.025
+        let maximumLightTextLuminance = 0.045
+        let minimumDarkTextLuminance = 0.72
+        let maximumLightLinkLuminance = 0.10
+        let minimumDarkLinkLuminance = 0.50
         return try colours.sorted(by: { $0.key < $1.key }).map { role, value in
             guard let token = roles[role], let luminance = luminance(value) else {
                 throw AppearanceError.invalidColour("\(theme)-\(role)")
@@ -97,11 +103,18 @@ public struct ReportAppearance: Sendable {
             // Links are not drawn on those code backgrounds.
             let readable: Bool
             if background {
-                readable = theme == "light" ? luminance >= 0.90 : luminance <= 0.025
+                readable =
+                    theme == "light"
+                    ? luminance >= minimumLightBackgroundLuminance
+                    : luminance <= maximumDarkBackgroundLuminance
             } else if role == "text" {
-                readable = theme == "light" ? luminance <= 0.045 : luminance >= 0.72
+                readable =
+                    theme == "light"
+                    ? luminance <= maximumLightTextLuminance : luminance >= minimumDarkTextLuminance
             } else {
-                readable = theme == "light" ? luminance <= 0.10 : luminance >= 0.50
+                readable =
+                    theme == "light"
+                    ? luminance <= maximumLightLinkLuminance : luminance >= minimumDarkLinkLuminance
             }
             guard readable else { throw AppearanceError.insufficientContrast("\(theme)-\(role)") }
             return "  --\(token): \(value);"
