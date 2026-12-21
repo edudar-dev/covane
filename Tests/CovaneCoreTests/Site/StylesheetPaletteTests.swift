@@ -93,7 +93,13 @@ extension Site {
         @Test func branchSeriesUsesHighContrastAmberForLineAndLegend() {
             #expect(
                 css.contains(".trend-branches { stroke: var(--partial); fill: var(--partial); }"))
-            #expect(css.contains(".trend-branches-swatch { background: var(--partial); }"))
+            #expect(css.contains(".trend-branches-swatch { --series-color: var(--partial); }"))
+        }
+
+        @Test func historySeriesCheckboxUsesAThemeAppropriateCheckMark() throws {
+            #expect(css.contains("--series-check: #fff;"))
+            #expect(try darkBlock().contains("--series-check: #111;"))
+            #expect(css.contains("border: solid var(--series-check);"))
         }
 
         @Test func colourValuesAreWrittenOnlyInTheTokensSection() throws {

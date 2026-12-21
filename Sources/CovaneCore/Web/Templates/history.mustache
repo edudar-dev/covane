@@ -35,5 +35,13 @@
 <nav class="history-pagination" hidden aria-label="History pages">
   <button type="button" data-direction="newer" aria-controls="history-runs">← Newer</button>
   <span aria-live="polite"></span>
+  <label>Runs per page
+    <select data-page-size aria-controls="history-runs">
+      <option value="10" selected>10</option>
+      <option value="25">25</option>
+      <option value="50">50</option>
+      <option value="100">100</option>
+    </select>
+  </label>
   <button type="button" data-direction="older" aria-controls="history-runs">Older →</button>
 </nav>

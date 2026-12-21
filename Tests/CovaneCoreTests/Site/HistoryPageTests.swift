@@ -58,6 +58,10 @@ extension Site {
             #expect(html.contains(#"class="history-pagination" hidden"#))
             #expect(html.contains(#"data-direction="older""#))
             #expect(html.contains(#"data-direction="newer""#))
+            #expect(html.contains(#"<option value="10" selected>10</option>"#))
+            for size in [25, 50, 100] {
+                #expect(html.contains("<option value=\"\(size)\">\(size)</option>"))
+            }
         }
 
         #if canImport(JavaScriptCore)
@@ -77,21 +81,21 @@ extension Site {
                       setAttribute(name, value) { this.attributes[name] = value },
                       append() {}, replaceChildren(...children) { this.children = children }
                     });
-                    const rows = Array.from({length: 9}, (_, rank) => {
+                    const rows = Array.from({length: 11}, (_, rank) => {
                       const row = element();
                       const link = {textContent: `run-${rank}`, cloneNode() { return this }};
                       row.querySelector = selector => selector === '.commit a' ? link : {firstChild: {nodeType: Node.TEXT_NODE, textContent: ''}};
                       row.querySelectorAll = () => [];
                       return row;
                     });
-                    const svg = {...element(), viewBox: {baseVal: {width: 648}},
-                      querySelectorAll: () => [], getBoundingClientRect: () => ({left: 0, width: 648})};
-                    const plot = {...element(), dataset: {positions: '4 84 164 244 324 404 484 564 644'},
+                    const svg = {...element(), viewBox: {baseVal: {width: 808}},
+                      querySelectorAll: () => [], getBoundingClientRect: () => ({left: 0, width: 808})};
+                    const plot = {...element(), dataset: {positions: '4 84 164 244 324 404 484 564 644 724 804'},
                       querySelector: () => svg, key(key) { this.fire('keydown', {key, preventDefault() {}}) }};
                     const readout = element(), pages = element(), newer = element(), older = element();
-                    const count = element();
+                    const count = element(), size = {...element(), value: "10"};
                     pages.querySelector = selector => selector.includes('newer') ? newer :
-                      selector.includes('older') ? older : count;
+                      selector.includes('older') ? older : selector.includes('page-size') ? size : count;
                     const document = {
                       querySelector: selector => ({'.trend-data': plot,
                         '.history-readout': readout, '.history-pagination': pages})[selector],
@@ -100,15 +104,18 @@ extension Site {
                     """#)
                 context.evaluateScript(EmbeddedWebAssets.Scripts.historySelection)
                 #expect(context.exception == nil)
+                #expect(
+                    context.evaluateScript("rows.filter(row => !row.hidden).length").toInt32() == 10
+                )
                 context.evaluateScript("const initialViews = readout.children")
                 context.evaluateScript(action)
                 #expect(context.exception == nil)
                 #expect(context.evaluateScript("readout.children === initialViews").toBool())
-                #expect(context.evaluateScript("readout.children.length").toInt32() == 9)
+                #expect(context.evaluateScript("readout.children.length").toInt32() == 11)
                 #expect(
                     context.evaluateScript(
                         "readout.children.find(view => view.classList.match).children[0].textContent"
-                    ).toString() == "run-8")
+                    ).toString() == "run-10")
                 #expect(
                     context.evaluateScript("rows.filter(row => !row.hidden).length").toInt32() == 1)
                 #expect(
@@ -120,7 +127,17 @@ extension Site {
                         "readout.children.find(view => view.classList.match).children[0].textContent"
                     ).toString() == "run-1")
                 #expect(
-                    context.evaluateScript("plot.attributes['aria-valuenow']").toString() == "8")
+                    context.evaluateScript("plot.attributes['aria-valuenow']").toString() == "10")
+                for size in [25, 50, 100, 10] {
+                    context.evaluateScript("size.value = '\(size)'; size.fire('change')")
+                    #expect(context.exception == nil)
+                    #expect(
+                        context.evaluateScript("rows.filter(row => !row.hidden).length").toInt32()
+                            == min(size, 11))
+                    #expect(
+                        context.evaluateScript("plot.attributes['aria-valuenow']").toString()
+                            == "10")
+                }
             }
         #endif
 
@@ -128,7 +145,8 @@ extension Site {
             let html = try page(threeRuns)
 
             #expect(html.contains(#"querySelectorAll("time[datetime]")"#))
-            #expect(html.contains("getHours()"))
+            #expect(html.contains("Intl.DateTimeFormat(undefined"))
+            #expect(html.contains(#"dateStyle: "short", timeStyle: "short""#))
         }
 
         @Test func theListHoldsEveryRunNewestFirst() throws {

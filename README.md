@@ -43,7 +43,8 @@ Covane's own report is published on every push to `main`:
   sub-module or suite segment and folding out their cases.
 - **History page** with a coverage chart and per-run changes, including runs without
   data and links to each run's test results. Select a chart position or focus a commit
-  to highlight its matching run, and browse older runs with the pagination controls.
+  to highlight its matching run, and browse older runs with the pagination controls
+  (10, 25, 50 or 100 runs per page). Dates follow the viewer’s locale and time zone.
 - Every page has a masthead with the project, a commit line (short commit, subject and
   build time) and tabs linking the others. Standalone reports have no History tab, and the
   Tests tab appears when there is a results page.

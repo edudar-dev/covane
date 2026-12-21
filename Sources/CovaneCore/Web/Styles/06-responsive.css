@@ -62,6 +62,7 @@
 }
 @media (max-width: 810px) {
   .history .tests, .history .change, .history .lines .unavailable { display: none; }
+  .history th:is(.lines, .regions, .branches, .conditions) { width: 10ch; }
   .history-missing-reason { display: block; }
   .history .lines:has(.unavailable)::before { content: "—"; }
   .index-page { --share-column: 64px; --indent: .75rem; --max-indent: 3rem; }
@@ -117,10 +118,8 @@
   .total { padding-right: 10px; }
   .total + .total { padding-left: 12px; }
   .total .value { font-size: 24px; }
-  .history { table-layout: fixed; }
   .history th:first-child { width: 8ch; }
   .history th:is(.lines, .regions) { width: 8ch; }
-  .history .commit { overflow-wrap: anywhere; }
   .history :is(th, td) { padding-inline: 3px; }
   .history td:not(.subject) { font-size: 11px; }
   .trend-legend { margin-left: 0; }
@@ -135,5 +134,5 @@
   .package > summary, .suite > summary {
     padding-block: calc((var(--touch-target) - 1lh) / 2);
   }
-  input[type="search"], #test-search { font-size: 16px; }
+  input[type="search"], #test-search, .history-pagination select { font-size: 16px; }
 }

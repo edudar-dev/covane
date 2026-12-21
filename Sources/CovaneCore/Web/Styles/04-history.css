@@ -1,6 +1,12 @@
-.history { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+/* Reserve the scrollbar gutter so the last page cannot resize the table. */
+html:has(> .history-page) { scrollbar-gutter: stable; }
+.history { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 .history th { text-align: left; color: var(--muted); font: 600 11px/1.5 var(--mono); text-transform: uppercase; letter-spacing: var(--eyebrow-tracking); border-block: 1px solid var(--rule); }
 .history :is(th, td) { padding: var(--row-padding) 6px; vertical-align: baseline; }
+.history th:first-child { width: 10ch; }
+.history th:is(.lines, .regions, .branches, .conditions) { width: 17ch; }
+.history th.tests { width: clamp(14ch, 18%, 28ch); }
+.history th.date { width: 24ch; }
 .history td { border-bottom: 1px solid var(--line); }
 .history td:not(.subject) { font: 12px var(--mono); }
 .history :is(.lines, .regions, .branches, .conditions) { text-align: right; }
@@ -10,8 +16,8 @@
 .unavailable-card { max-width: 720px; padding: 24px 0; margin-top: 16px; }
 .unavailable-page .notice { margin: 0 0 4px; font-weight: 600; }
 .unavailable-page .reason { margin: 0; overflow-wrap: anywhere; }
-.history .commit { font-family: var(--mono); }
-.history .date { white-space: nowrap; color: var(--muted); }
+.history .commit { font-family: var(--mono); overflow-wrap: anywhere; }
+.history .date { overflow-wrap: anywhere; color: var(--muted); }
 .history .subject { overflow-wrap: anywhere; }
 .history-missing-reason { display: none; color: var(--muted); }
 .history .lines, .history .regions, .history .branches, .history .conditions { white-space: nowrap; }
@@ -52,6 +58,8 @@
 .history-readout .history-subject { flex: 1; min-width: 100px; overflow-wrap: anywhere; font: 13px var(--sans); }
 .history-pagination { justify-content: space-between; margin-top: 13px; color: var(--muted); font: 12px var(--mono); }
 .history-pagination button { border: 0; background: none; color: var(--accent); padding: 6px 0; font-weight: 550; cursor: pointer; }
+.history-pagination label { display: flex; align-items: center; gap: 6px; }
+.history-pagination select { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 3px; padding: 4px; }
 .history-pagination button:disabled { color: var(--muted); cursor: default; }
 .trend-legend {
   display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 0; margin: 18px 0 12px calc(6ch + 12px); list-style: none;
@@ -59,11 +67,15 @@
 }
 .trend-legend li, .trend-legend label { display: flex; align-items: center; gap: 6px; }
 .trend-legend label { position: relative; cursor: pointer; user-select: none; }
-.trend-legend input { margin: 0; accent-color: var(--accent); }
+.trend-legend input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .trend-legend label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
-.trend-legend [data-toggle="lines"] { accent-color: var(--line-mark); }
-.trend-legend [data-toggle="regions"] { accent-color: var(--region-mark); }
-.trend-legend label:has(input:not(:checked)) { opacity: .5; text-decoration: line-through; }
+.trend-legend input + .swatch { width: 14px; height: 14px; display: grid; place-items: center; border: 1px solid var(--series-color); }
+.trend-legend input:checked + .swatch { background: var(--series-color); }
+.trend-legend input:checked + .swatch::after { content: ""; width: 4px; height: 7px; border: solid var(--series-check); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+@media (forced-colors: active) {
+  .trend-legend input { position: static; opacity: 1; width: auto; height: auto; }
+  .trend-legend input + .swatch { display: none; }
+}
 .history-chart:has([data-toggle="lines"]:not(:checked)) [data-series="lines"],
 .history-chart:has([data-toggle="regions"]:not(:checked)) [data-series="regions"],
 .history-chart:has([data-toggle="branches"]:not(:checked)) [data-series="branches"],
@@ -71,8 +83,8 @@
   display: none;
 }
 .swatch { width: 10px; height: 10px; border-radius: 2px; }
-.trend-lines-swatch { background: var(--line-mark); }
-.trend-regions-swatch { background: var(--region-mark); }
-.trend-branches-swatch { background: var(--partial); }
-.trend-conditions-swatch { background: var(--fg); }
+.trend-lines-swatch { --series-color: var(--line-mark); }
+.trend-regions-swatch { --series-color: var(--region-mark); }
+.trend-branches-swatch { --series-color: var(--partial); }
+.trend-conditions-swatch { --series-color: var(--fg); }
 .no-data-swatch { border-radius: 50%; background: var(--muted); }

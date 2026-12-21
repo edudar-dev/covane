@@ -345,8 +345,10 @@ look below.
   With scripts, a crosshair and readout identify the selected commit and its metrics.
   The chart uses the reverse of the table’s order, including ties. Pointing to the chart,
   tapping it or using its arrow keys selects a run and reveals its row; hovering or
-  focusing a row highlights the chart. Eight rows show at a time, with Newer and Older
-  controls. Without scripts the browser's titles and the full table remain. The vertical axis fits the plotted values
+  focusing a row highlights the chart. The table shows ten rows by default, with a choice
+  of 10, 25, 50 or 100 and Newer and Older controls. Column widths stay fixed across
+  pages, and History shares Coverage and Tests’ full-width layout. Without scripts the
+  browser’s titles and the full table remain. The vertical axis fits the plotted values
   (a sparkline's fits lines alone), with grid lines and percentages at its top, middle and
   bottom. The chart spans the table's width, as do its
   grid lines. Runs start at the left, 80 px apart, until they fill it; then they share
@@ -354,7 +356,8 @@ look below.
   under the chart: labels there couldn't line up with the outermost runs, and the dots'
   titles and the list name them. Axis labels are HTML and dots don't stretch, so both
   keep their shape when a narrow page squeezes the chart. A legend keys each recorded
-  metric and the no-data mark with a colour swatch; series lines stay solid, since dashes
+  metric with a coloured checkbox and the no-data mark with a grey dot. Series lines
+  stay solid, since dashes
   already mean a gap. Clicking a metric's key hides or shows its series, no-data dots
   included; the key is a checkbox that the stylesheet reads, so it works without scripts.
   A small inline script then refits the axis to the metrics still shown, using the
@@ -370,8 +373,8 @@ look below.
   table hides the date, tests, deltas, and optional branch and condition columns in
   stages, keeping both lines and regions at phone widths and showing unavailable reasons
   in the message column.
-  Dates are written in UTC, and a small inline script rewrites them in the viewer's time
-  zone, which a static build can't know.
+  Dates are written in UTC, and a small inline script formats them according to the
+  viewer’s locale and time zone.
 - Header tabs link to the newest run's Coverage and Tests (when `hasTestsPage` is true)
   and mark History current. Older totals omit `hasTestsPage`, so their Tests link is
   conservatively omitted. The optional field keeps format version 1 (D5).
