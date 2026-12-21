@@ -32,14 +32,19 @@ import Testing
         let svg = Data(#"<svg xmlns="http://www.w3.org/2000/svg"/>"#.utf8)
         let other = folder.appendingPathComponent("other.svg")
         try svg.write(to: folder.appendingPathComponent("logo.svg"))
-        try Data(#"<svg xmlns="http://www.w3.org/2000/svg" width="42"/>"#.utf8).write(to: other)
+        let otherSVG = Data(#"<svg xmlns="http://www.w3.org/2000/svg" width="42"/>"#.utf8)
+        try otherSVG.write(to: other)
         try Data(#"{"icon":"logo.svg"}"#.utf8).write(to: config)
         let file = try AppearanceArguments(["--config", config.path]).load()
         #expect(file.icon?.dataURL == (try ReportIcon(svg: svg)).dataURL)
         let overridden = try AppearanceArguments(["--config", config.path, "--icon", other.path])
             .load()
-        #expect(overridden.icon?.dataURL != file.icon?.dataURL)
-        let missing = folder.appendingPathComponent("missing.svg")
+        #expect(overridden.icon?.dataURL == (try ReportIcon(svg: otherSVG)).dataURL)
+    }
+
+    @Test func missingIconFileFails() throws {
+        let missing = FileManager.default.temporaryDirectory.appendingPathComponent(
+            UUID().uuidString)
         #expect(throws: (any Error).self) {
             try AppearanceArguments(["--icon", missing.path]).load()
         }
