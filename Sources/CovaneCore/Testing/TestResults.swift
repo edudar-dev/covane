@@ -204,13 +204,13 @@ struct XMLDocumentParser {
         while let current = peek() {
             if current == "<" {
                 if starts(with: "<!--") {
-                    try skipSection(opening: "<!--", closing: "-->")
+                    try skipComment()
                 } else if starts(with: Self.cdataStart) {
                     guard !elementStack.isEmpty else { throw malformedError() }
                     let text = try readCDATA()
                     reader.foundCharacters(text)
                 } else if starts(with: "<?") {
-                    try skipSection(opening: "<?", closing: "?>")
+                    try skipProcessingInstruction()
                 } else if starts(with: "<!DOCTYPE") {
                     guard !sawRoot else { throw malformedError() }
                     try skipDoctype()
@@ -224,16 +224,11 @@ struct XMLDocumentParser {
                     try parseStartTag(stack: &elementStack, into: &reader)
                 }
             } else {
-                let text = try readText()
                 if elementStack.isEmpty {
-                    let hasVisibleText = text.unicodeScalars.contains {
-                        !CharacterSet.whitespacesAndNewlines.contains($0)
-                    }
-                    if hasVisibleText {
-                        throw malformedError()
-                    }
+                    skipWhitespace()
+                    guard peek() == nil || peek() == "<" else { throw malformedError() }
                 } else {
-                    reader.foundCharacters(text)
+                    reader.foundCharacters(try readText())
                 }
             }
         }
@@ -293,7 +288,7 @@ struct XMLDocumentParser {
 
     private mutating func readName() throws -> String {
         var result = ""
-        while let scalar = peek(), isNameScalar(scalar, isFirst: result.isEmpty) {
+        while let scalar = peek(), Self.isNameScalar(scalar, isFirst: result.isEmpty) {
             result.unicodeScalars.append(scalar)
             advance()
         }
@@ -328,6 +323,7 @@ struct XMLDocumentParser {
     private mutating func readText() throws -> String {
         var result = ""
         while let scalar = peek(), scalar != "<" {
+            guard !starts(with: Self.cdataEnd) else { throw malformedError() }
             if scalar == "&" {
                 result.unicodeScalars.append(try readEntity())
             } else {
@@ -359,13 +355,17 @@ struct XMLDocumentParser {
         case "apos": return "'"
         default:
             if entity.hasPrefix("#x") {
-                guard let code = UInt32(entity.dropFirst(2), radix: 16),
+                let digits = entity.dropFirst(2)
+                guard digits.allSatisfy({ $0.isASCII && $0.isHexDigit }),
+                    let code = UInt32(digits, radix: 16),
                     let scalar = UnicodeScalar(code), Self.isXMLCharacter(scalar)
                 else { throw malformedError() }
                 return scalar
             }
             if entity.hasPrefix("#") {
-                guard let code = UInt32(entity.dropFirst(1), radix: 10),
+                let digits = entity.dropFirst()
+                guard digits.allSatisfy({ $0.isASCII && $0.isNumber }),
+                    let code = UInt32(digits, radix: 10),
                     let scalar = UnicodeScalar(code), Self.isXMLCharacter(scalar)
                 else { throw malformedError() }
                 return scalar
@@ -390,16 +390,54 @@ struct XMLDocumentParser {
         throw malformedError()
     }
 
-    private mutating func skipSection(opening: String, closing: String) throws {
-        advance(by: opening.unicodeScalars.count)
+    private mutating func skipComment() throws {
+        advance(by: 4)  // '<!--'
         while peek() != nil {
-            if starts(with: closing) {
-                advance(by: closing.unicodeScalars.count)
+            if starts(with: "-->") {
+                advance(by: 3)
+                return
+            }
+            // XML forbids double hyphens anywhere in a comment body.
+            guard !starts(with: "--") else { throw malformedError() }
+            advance()
+        }
+        throw malformedError()
+    }
+
+    private mutating func skipProcessingInstruction() throws {
+        let start = index
+        advance(by: 2)  // '<?'
+        let target = try readName()
+        let hadWhitespace = skipWhitespace()
+        guard hadWhitespace || starts(with: "?>") else { throw malformedError() }
+        while peek() != nil {
+            if starts(with: "?>") {
+                advance(by: 2)
+                if target.lowercased() == "xml" {
+                    guard target == "xml", start == scalars.startIndex,
+                        Self.isXMLDeclaration(String(scalars[start..<index]))
+                    else { throw malformedError() }
+                }
                 return
             }
             advance()
         }
         throw malformedError()
+    }
+
+    private static func isXMLDeclaration(_ declaration: String) -> Bool {
+        // XML declarations require version first, then optional encoding and standalone.
+        let space = #"[ \t\r\n]"#
+        let equals = space + "*=" + space + "*"
+        let version = space + #"+version"# + equals + #"(?:"1\.[0-9]+"|'1\.[0-9]+')"#
+        let encoding =
+            space + #"+encoding"# + equals
+            + #"(?:"[A-Za-z][A-Za-z0-9._-]*"|'[A-Za-z][A-Za-z0-9._-]*')"#
+        let standalone = space + #"+standalone"# + equals + #"(?:"(?:yes|no)"|'(?:yes|no)')"#
+        let pattern =
+            #"^<\?xml"# + version + "(?:" + encoding + ")?(?:" + standalone + ")?" + space
+            + #"*\?>$"#
+        return declaration.range(of: pattern, options: .regularExpression) != nil
     }
 
     private mutating func skipDoctype() throws {
@@ -422,7 +460,7 @@ struct XMLDocumentParser {
     @discardableResult
     private mutating func skipWhitespace() -> Bool {
         var skipped = false
-        while let scalar = peek(), CharacterSet.whitespacesAndNewlines.contains(scalar) {
+        while let scalar = peek(), [" ", "\t", "\r", "\n"].contains(scalar) {
             advance()
             skipped = true
         }
@@ -437,16 +475,24 @@ struct XMLDocumentParser {
         }
     }
 
-    private func isNameScalar(_ scalar: UnicodeScalar, isFirst: Bool) -> Bool {
-        switch scalar {
-        case "A"..."Z", "a"..."z", "_", ":":
-            return true
-        case _ where scalar.value >= 0x80:
-            return true
-        case "0"..."9", "-", ".":
-            return !isFirst
-        default:
-            return false
+    // XML 1.0 NameStartChar also applies to each part of a namespace-qualified name.
+    static func isNameStart(_ scalar: UnicodeScalar) -> Bool {
+        switch scalar.value {
+        case 0x3A, 0x41...0x5A, 0x5F, 0x61...0x7A, 0xC0...0xD6, 0xD8...0xF6,
+            0xF8...0x2FF, 0x370...0x37D, 0x37F...0x1FFF, 0x200C...0x200D, 0x2070...0x218F,
+            0x2C00...0x2FEF, 0x3001...0xD7FF, 0xF900...0xFDCF, 0xFDF0...0xFFFD,
+            0x10000...0xEFFFF:
+            true
+        default: false
+        }
+    }
+
+    private static func isNameScalar(_ scalar: UnicodeScalar, isFirst: Bool) -> Bool {
+        if isNameStart(scalar) { return true }
+        guard !isFirst else { return false }
+        return switch scalar.value {
+        case 0x2D, 0x2E, 0x30...0x39, 0xB7, 0x0300...0x036F, 0x203F...0x2040: true
+        default: false
         }
     }
 

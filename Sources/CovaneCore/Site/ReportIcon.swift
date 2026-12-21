@@ -38,7 +38,8 @@ private struct SVGReader: XMLDocumentReader {
             guard !prefix.contains(":"), prefix != "xmlns", uri != Self.xmlnsNamespace,
                 (prefix == "xml") == (uri == Self.xmlNamespace),
                 prefix.isEmpty || !uri.isEmpty,
-                name == "xmlns" || !prefix.isEmpty
+                name == "xmlns"
+                    || prefix.unicodeScalars.first.map(XMLDocumentParser.isNameStart) == true
             else { throw AppearanceError.invalidSVG }
             bindings[prefix] = uri
         }
@@ -68,7 +69,8 @@ private struct SVGReader: XMLDocumentReader {
         if parts.count == 1 {
             return ExpandedName(namespace: defaultNamespace, localName: name)
         }
-        guard parts.count == 2, !parts[0].isEmpty, !parts[1].isEmpty,
+        guard parts.count == 2, !parts[0].isEmpty,
+            parts[1].unicodeScalars.first.map(XMLDocumentParser.isNameStart) == true,
             let namespace = bindings[String(parts[0])], !namespace.isEmpty
         else { throw AppearanceError.invalidSVG }
         return ExpandedName(namespace: namespace, localName: String(parts[1]))
