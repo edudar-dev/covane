@@ -58,10 +58,15 @@ extension Site {
             #expect(html.contains(#"class="history-pagination" hidden"#))
             #expect(html.contains(#"data-direction="older""#))
             #expect(html.contains(#"data-direction="newer""#))
-            #expect(html.contains(#"<option value="10" selected>10</option>"#))
-            for size in [25, 50, 100] {
-                #expect(html.contains("<option value=\"\(size)\">\(size)</option>"))
-            }
+            #expect(!html.contains("data-page-size"))
+        }
+
+        @Test func theDateHeadingIndicatesDescendingOrder() throws {
+            let html = try page(threeRuns)
+            #expect(
+                html.contains(
+                    #"<th class="date" aria-sort="descending">Date <span aria-hidden="true">↓</span></th>"#
+                ))
         }
 
         #if canImport(JavaScriptCore)
@@ -93,9 +98,9 @@ extension Site {
                     const plot = {...element(), dataset: {positions: '4 84 164 244 324 404 484 564 644 724 804'},
                       querySelector: () => svg, key(key) { this.fire('keydown', {key, preventDefault() {}}) }};
                     const readout = element(), pages = element(), newer = element(), older = element();
-                    const count = element(), size = {...element(), value: "10"};
+                    const count = element();
                     pages.querySelector = selector => selector.includes('newer') ? newer :
-                      selector.includes('older') ? older : selector.includes('page-size') ? size : count;
+                      selector.includes('older') ? older : count;
                     const document = {
                       querySelector: selector => ({'.trend-data': plot,
                         '.history-readout': readout, '.history-pagination': pages})[selector],
@@ -128,16 +133,6 @@ extension Site {
                     ).toString() == "run-1")
                 #expect(
                     context.evaluateScript("plot.attributes['aria-valuenow']").toString() == "10")
-                for size in [25, 50, 100, 10] {
-                    context.evaluateScript("size.value = '\(size)'; size.fire('change')")
-                    #expect(context.exception == nil)
-                    #expect(
-                        context.evaluateScript("rows.filter(row => !row.hidden).length").toInt32()
-                            == min(size, 11))
-                    #expect(
-                        context.evaluateScript("plot.attributes['aria-valuenow']").toString()
-                            == "10")
-                }
             }
         #endif
 

@@ -345,10 +345,10 @@ look below.
   With scripts, a crosshair and readout identify the selected commit and its metrics.
   The chart uses the reverse of the table’s order, including ties. Pointing to the chart,
   tapping it or using its arrow keys selects a run and reveals its row; hovering or
-  focusing a row highlights the chart. The table shows ten rows by default, with a choice
-  of 10, 25, 50 or 100 and Newer and Older controls. Column widths stay fixed across
-  pages, and History shares Coverage and Tests’ full-width layout. Without scripts the
-  browser’s titles and the full table remain. The vertical axis fits the plotted values
+  focusing a row highlights the chart. The table shows ten rows at a time, with Newer
+  and Older controls. Column widths stay fixed across pages, the subject column uses
+  the remaining space, and History shares Coverage and Tests’ full-width layout. Without
+  scripts the browser’s titles and the full table remain. The vertical axis fits the plotted values
   (a sparkline's fits lines alone), with grid lines and percentages at its top, middle and
   bottom. The chart spans the table's width, as do its
   grid lines. Runs start at the left, 80 px apart, until they fill it; then they share
@@ -364,7 +364,7 @@ look below.
   transforms and labels Covane computed for each choice of them; without scripts the axis
   stays fitted to all. The dot at 0% belongs to no series and stays, so while it shows
   every axis reaches 0%. The list shows commit, subject (headed Message), coverage and
-  date, newest first; ties sort by folder. Each metric shows its change from the previous
+  date, newest first with a descending sort indicator; ties sort by folder. Each metric shows its change from the previous
   run with coverage. Unavailable runs show their escaped reason instead of line coverage.
   Region, branch, condition and `Tests` columns appear only when any run recorded them;
   runs recorded without one show a dash and no point. Each `Tests` cell shows compact

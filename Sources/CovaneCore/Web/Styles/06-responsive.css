@@ -48,8 +48,13 @@
   .index-page.has-conditions { --conditions-column: 84px; }
   .index-page:is(.has-branches, .has-conditions) .row .bar { display: none; }
 }
+@media (max-width: 1200px) {
+  .history:has(th:is(.branches, .conditions)) .date { display: none; }
+}
 @media (max-width: 1000px) {
   .history .date { display: none; }
+  .history:has(th:is(.branches, .conditions)) .change { display: none; }
+  .history:where(:has(th:is(.branches, .conditions))) th:is(.lines, .regions, .branches, .conditions) { width: 10ch; }
 }
 @media (max-width: 900px) {
   .index-page:is(.has-branches, .has-conditions) {
@@ -134,5 +139,5 @@
   .package > summary, .suite > summary {
     padding-block: calc((var(--touch-target) - 1lh) / 2);
   }
-  input[type="search"], #test-search, .history-pagination select { font-size: 16px; }
+  input[type="search"], #test-search { font-size: 16px; }
 }

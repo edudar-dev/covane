@@ -1,4 +1,5 @@
 (() => {
+  const pageSize = 10;
   const plot = document.querySelector(".trend-data");
   const svg = plot.querySelector("svg");
   const positions = plot.dataset.positions.split(" ").map(Number);
@@ -7,8 +8,6 @@
   const dots = [...svg.querySelectorAll(".trend-dot")];
   const readout = document.querySelector(".history-readout");
   const pages = document.querySelector(".history-pagination");
-  const size = pages.querySelector("[data-page-size]");
-  let pageSize = Number(size.value);
   const newer = pages.querySelector('[data-direction="newer"]');
   const older = pages.querySelector('[data-direction="older"]');
   const cross = document.createElement("span");
@@ -99,12 +98,7 @@
   });
   newer.addEventListener("click", () => select(rows.length - 1 - offset + pageSize));
   older.addEventListener("click", () => select(rows.length - 1 - offset - pageSize));
-  size.addEventListener("change", () => {
-    pageSize = Number(size.value);
-    offset = -1;
-    showPage(selected);
-  });
   readout.hidden = false;
-  pages.hidden = false;
+  pages.hidden = rows.length <= pageSize;
   select(rows.length - 1);
 })();
