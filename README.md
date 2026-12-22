@@ -707,9 +707,9 @@ From a cloud bucket, using its public URL:
 ```
 
 The bucket (or container) has to let anyone read the badge, or the README shows a broken
-image; Covane does not change access settings. Publishing to a bucket with `--output` alone
-uploads the badges as `image/svg+xml` with `Cache-Control: max-age=300`. Hosts and GitHub
-cache images, so a new value can take a few minutes to show.
+image; Covane does not change access settings. Every publish to a bucket, with or without a
+Git ref, uploads the badges as `image/svg+xml` with `Cache-Control: max-age=300`. Hosts and
+GitHub cache images, so a new value can take a few minutes to show.
 
 `covane --help` (or `-h`) prints the usage and the other commands; each command takes it
 too. Exit status: 0 on success and for help, 64 for bad arguments, 1 for anything else.

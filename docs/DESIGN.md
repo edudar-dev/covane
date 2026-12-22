@@ -501,16 +501,16 @@ look below.
   secret or commit to `main`. All show the run the baseline rule picks (D6): the newest
   with coverage, so they keep their values while the newest run has none. A badge says "no
   data" when that run lacks its metric, or when no kept run has coverage. A cloud
-  `--output` on its own uploads them after the root `index.html`, as `image/svg+xml`,
-  named rather than left to each CLI's guess from the extension, with `Cache-Control:
-  max-age=300`, raw.githubusercontent.com's lifetime, since GitHub's image proxy follows
-  the origin's. With a Git ref too, the mirrored site includes them. Making them publicly
-  readable is left to the bucket's owner. Rejected: always showing the newest run, as the
-  redirect does, which a failed run would blank; a shields.io endpoint JSON, which makes
-  every view depend on a third party and needs a public HTTPS site; a badge route on the
-  website Worker (D12), a public service to run that could cover only public GitHub
-  repositories; and committing badges to `main` or a gist, which needs another token and
-  adds commits.
+  `--output` gets them as `image/svg+xml`, named rather than left to each CLI's guess from
+  the extension, with `Cache-Control: max-age=300`, raw.githubusercontent.com's lifetime,
+  since GitHub's image proxy follows the origin's. On its own it uploads them after the
+  root `index.html`; with a Git ref too, the mirrored site includes them but sets no cache
+  lifetime, so they are uploaded again after the mirror. Making them publicly readable is
+  left to the bucket's owner. Rejected: always showing the newest run, as the redirect
+  does, which a failed run would blank; a shields.io endpoint JSON, which makes every view
+  depend on a third party and needs a public HTTPS site; a badge route on the website
+  Worker (D12), a public service to run that could cover only public GitHub repositories;
+  and committing badges to `main` or a gist, which needs another token and adds commits.
 - `covane publish` targets `--pages-ref`/`--pages-branch` (with `--remote`, default
   `origin`), `--output <folder|url>`, or both (at least one is required). When `--output`
   is a local directory, it writes the assembled site there for `upload-pages-artifact` or

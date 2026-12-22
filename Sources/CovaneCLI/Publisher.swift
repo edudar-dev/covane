@@ -127,6 +127,8 @@ struct Publisher {
             }
             if let cloudTarget {
                 try self.cloudStorage.mirrorDirectory(from: worktree.directory, to: cloudTarget)
+                // The mirror sets no cache lifetime, so the badges go up again with theirs.
+                try self.uploadBadges(from: worktree.directory, to: cloudTarget)
             }
         }
         guard try stageAndCommit() else {
