@@ -8,7 +8,7 @@
   --brand-hue: 245;
   --bg: oklch(97.5% 0.010 var(--brand-hue));
   --surface: oklch(100% 0 0);
-  --code-bg: oklch(94% 0.014 var(--brand-hue));
+  --code-bg: oklch(99.5% 0.002 var(--brand-hue));
   --fg: oklch(22% 0.020 var(--brand-hue));
   --accent: oklch(45% 0.115 var(--brand-hue));
   --hit: #167354; --partial: #905611; --miss: #ad4137;
@@ -38,7 +38,7 @@
   --line: color-mix(in oklch, var(--fg) 10%, color-mix(in oklch, var(--accent) 11%, var(--bg)));
   --rule: color-mix(in oklch, var(--fg) 64%, var(--bg));
   --neutral: color-mix(in oklch, var(--fg) 5%, var(--bg));
-  --gutter: color-mix(in oklch, var(--fg) 8%, var(--code-bg));
+  --gutter: color-mix(in oklch, var(--fg) 5%, var(--bg));
   --accent-soft: color-mix(in oklch, var(--accent) 70%, var(--bg));
   --highlight: color-mix(in oklch, var(--accent) 9%, var(--bg));
   --selection: color-mix(in oklch, var(--accent) 28%, var(--bg));
@@ -80,6 +80,7 @@
     --muted: color-mix(in oklch, var(--fg) 64%, color-mix(in oklch, var(--accent) 30%, var(--bg)));
     --line: color-mix(in oklch, var(--fg) 13%, color-mix(in oklch, var(--accent) 15%, var(--bg)));
     --neutral: color-mix(in oklch, var(--fg) 9%, var(--bg));
+    --gutter: var(--neutral);
     --highlight: color-mix(in oklch, var(--accent) 13%, var(--bg));
   }
 }
@@ -97,13 +98,13 @@ a { color: var(--accent); }
 ::selection { background: var(--selection); color: var(--fg); }
 h1, h2, h3 { font-family: var(--serif); }
 button, input { font-family: var(--sans); }
-:is(button, summary, input[type="search"], .back, .source td.number a):focus-visible {
+:is(button, summary, input[type="search"], .back, .source td.number a, .minimap .mark):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 .page { max-width: var(--page-width); margin: 0 auto; padding: clamp(12px, 2.4vw, 28px) var(--page-padding) 18px; }
-.index-page .page, .tests-page .page, .history-page .page { max-width: none; }
+.index-page .page, .tests-page .page, .history-page .page, .source-page .page { max-width: none; }
 main { padding: 24px 0 8px; }
 
 /* The strong top rule, the project's name beside its logo, and the tabs at the right. */
@@ -202,7 +203,6 @@ main { padding: 24px 0 8px; }
 .page-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Shared typographic & UI primitives across migrated views. */
-.total h3,
 .metric h2,
 .test-summary h2,
 .test-group > h2 {
@@ -252,35 +252,32 @@ main { padding: 24px 0 8px; }
 .percent.high { color: var(--hit); }
 .percent.medium { color: var(--partial); }
 .percent.low { color: var(--miss); }
-/* The heading of a source page: the way back, the file's path and its totals. */
-.file-heading { padding-top: 6px; }
+/* The file heading uses the report's compact metadata typography. */
+.file-head { display: flex; align-items: center; gap: 16px; padding: 13px 0 6px; }
 .back {
+  flex: none;
   display: inline-flex;
   align-items: center;
   min-height: 32px;
-  font-size: 13px;
+  font-weight: 550;
+  text-decoration: none;
   text-underline-offset: 3px;
 }
+.back:hover { text-decoration: underline; }
 .file-heading .path {
+  min-width: 0;
   margin: 0;
-  padding: 4px 0 14px;
-  font: 600 clamp(15px, 2.4vw, 20px)/1.4 var(--mono);
+  font: 600 16px/1.5 var(--mono);
   overflow-wrap: anywhere;
 }
 .path .dir { color: var(--muted); font-weight: 400; }
-/* A long path breaks before the file's name rather than inside it. */
-.path .file { display: inline-block; }
-.file-totals {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  border-block: 1px solid var(--rule);
-}
-.total { min-width: 0; padding: 12px 16px 12px 0; }
-.total + .total { padding-left: 20px; border-left: 1px solid var(--line); }
-.total h3 { margin: 0 0 2px; color: var(--muted); }
-.total .value { margin: 0; font: 400 28px/1.15 var(--serif); letter-spacing: -.03em; }
-.total .detail { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+.path .file { display: inline-block; max-width: 100%; }
+.file-totals { display: flex; flex-wrap: wrap; gap: 4px 20px; padding-bottom: 16px; }
+.total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; min-width: 0; }
+.total h3, .total .value, .total .detail { margin: 0; font: 13px/1.8 var(--sans); }
+.total h3, .total .detail { color: var(--muted); }
+.total .value { font-weight: 600; white-space: nowrap; }
+.total .detail { overflow-wrap: anywhere; }
 
 /* The gap controls stay at the top of the window while the file scrolls beneath them. */
 .gap-bar {
@@ -290,12 +287,12 @@ main { padding: 24px 0 8px; }
   gap: 8px;
   height: var(--gap-bar-height);
   background: var(--bg);
-  border-bottom: 1px solid var(--line);
+  border-block: 1px solid var(--rule);
 }
 .gap-count {
   margin: 0 auto 0 0;
   color: var(--muted);
-  font: 600 13px var(--mono);
+  font: 13px var(--sans);
   font-variant-numeric: tabular-nums;
 }
 .gap-button {
@@ -303,33 +300,44 @@ main { padding: 24px 0 8px; }
   align-items: center;
   gap: 8px;
   height: 34px;
-  padding: 0 10px;
+  padding: 0 4px;
   color: var(--accent);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 0;
-  font: 500 13px var(--sans);
+  background: transparent;
+  border: 0;
+  font: 550 13px var(--sans);
   cursor: pointer;
 }
-.gap-button:hover:not(:disabled) { background: var(--highlight); border-color: var(--accent); }
+.gap-button:hover:not(:disabled) { text-decoration: underline; }
 .gap-button:disabled { color: var(--muted); opacity: .55; cursor: default; }
 .gap-button kbd {
-  padding: 0 5px;
+  padding: 1px 4px;
   color: var(--muted);
   background: var(--bg);
   border: 1px solid var(--line);
-  font: 600 11px/1.5 var(--mono);
+  border-radius: 3px;
+  font: 12px/1.5 var(--mono);
 }
 
-/* Wide lines scroll inside main, never the page; the right padding keeps code
-   clear of the minimap. */
-.source-page main { overflow-x: auto; padding-right: 12px; padding-top: 0; }
+/* Wide lines scroll inside main, with both gutter columns pinned in view. */
+.source-page main { overflow-x: auto; padding-top: 0; }
 /* With gaps, the last one can be scrolled up to where the others land. */
 .has-gaps main { padding-bottom: max(8px, calc(100vh - var(--source-top-margin) - 140px)); }
-.source { border-collapse: collapse; font: 12.5px/1.6 var(--mono); min-width: 100%; }
+.source {
+  --number-padding: 9px;
+  --number-width: max(47px, calc(var(--line-digits) * 1ch + 2 * var(--number-padding)));
+  border-collapse: separate;
+  border-spacing: 0;
+  border-bottom: 1px solid var(--rule);
+  font: 12.5px/1.75 var(--mono);
+  min-width: 100%;
+}
 .source td { padding: 0; vertical-align: top; }
+.source code { font: inherit; }
 .source td.number, .source td.count {
-  width: 1%;
+  position: sticky;
+  z-index: 1;
+  width: 1px;
+  padding-inline: var(--number-padding);
   text-align: right;
   white-space: nowrap;
   user-select: none;
@@ -337,24 +345,27 @@ main { padding: 24px 0 8px; }
   background: var(--gutter);
   font-variant-numeric: tabular-nums;
 }
-.source td.number { padding-left: 14px; padding-right: 10px; }
+.source td.number { left: 0; width: var(--number-width); min-width: var(--number-width); }
 .source td.number a { color: inherit; text-decoration: none; }
 .source td.number a:hover { color: var(--accent); text-decoration: underline; }
 .source td.number a:focus-visible { outline-offset: -2px; }
 /* Hits sit apart from the line numbers; the stripe on their right edge is the line's state. */
 .source td.count {
-  padding-right: 8px;
-  border-left: 1px solid var(--line);
-  border-right: 4px solid transparent;
+  /* The coverage index's `.count` is a flex box, which would collapse an empty hit cell. */
+  display: table-cell;
+  left: var(--number-width);
+  min-width: 54px;
+  border-right: 3px solid transparent;
 }
 .source td.code {
-  padding-left: 12px;
+  width: 100%;
+  padding-inline: 14px;
   white-space: pre;
   background-color: var(--code-bg); color: var(--code-fg);
 }
 /* Rows reached by a link or by n and p land a little below the gap bar. */
 .source tr { scroll-margin-top: var(--source-top-margin); }
-.source tr.covered td.count { border-right-color: var(--hit); }
+.source tr.covered td.count { border-right-color: var(--line-mark); }
 .source tr.partly td.count { border-right-color: var(--partial); }
 .source tr.missed td.count { border-right-color: var(--miss); color: var(--miss); font-weight: 600; }
 /* The tint is an image over the row's colour, so hovering or selecting a missed line
@@ -362,8 +373,8 @@ main { padding: 24px 0 8px; }
 .source tr.missed td.code { background-image: linear-gradient(var(--miss-tint), var(--miss-tint)); }
 .source tr:hover td.code { background-color: var(--code-hover); }
 .source tr:target td.code { background-color: var(--code-target); }
-.source tr:hover td.number, .source tr:target td.number { color: var(--fg); }
-.source tr:target td.number { box-shadow: inset 3px 0 0 var(--accent); }
+.source tr:hover td.number, .source tr:target td.number { color: var(--accent); }
+.source tr:target td.number { box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
 .unrun { background: var(--unrun-tint); border-radius: 2px; }
 .source ::selection { background: var(--source-selection); }
 
@@ -374,13 +385,30 @@ main { padding: 24px 0 8px; }
   bottom: 0;
   right: 0;
   z-index: 3;
-  width: 10px;
-  background: var(--surface);
+  width: 13px;
+  background: var(--gutter);
   border-left: 1px solid var(--line);
 }
-.minimap .mark { position: absolute; left: 1px; right: 1px; min-height: 3px; }
+.minimap .mark { position: absolute; left: 2px; right: 2px; min-height: 3px; }
 .minimap .mark.missed { background: var(--miss); }
 .minimap .mark.partly { background: var(--partial); }
+.minimap .mark:focus-visible { outline-offset: -1px; z-index: 1; }
+
+@media (max-width: 570px) {
+  .file-heading .path { font-size: 13px; }
+  .source { font-size: 11px; }
+}
+@media (max-width: 405px) {
+  .file-head { flex-wrap: wrap; gap: 0; }
+  .file-heading .path { flex-basis: 100%; }
+  .source { --number-padding: 6px; --number-width: max(32px, calc(var(--line-digits) * 1ch + 2 * var(--number-padding))); }
+  .source td.count { min-width: 38px; }
+  .source td.code { padding-inline: 8px; }
+}
+@media (pointer: coarse) {
+  :root { --gap-bar-height: 56px; --source-top-margin: 68px; }
+  .back, .gap-button { min-height: var(--touch-target); }
+}
 .baseline-notice {
   margin: 0 0 16px;
   padding: 10px 14px;
@@ -1013,9 +1041,6 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
 @media (max-width: 560px) {
   .metric { padding-right: 12px; }
   .metric + .metric { padding-left: 12px; }
-  .total { padding-right: 10px; }
-  .total + .total { padding-left: 12px; }
-  .total .value { font-size: 24px; }
   .history th:first-child { width: 8ch; }
   .history th.lines { width: 8ch; }
   .history th.regions { width: 9ch; }

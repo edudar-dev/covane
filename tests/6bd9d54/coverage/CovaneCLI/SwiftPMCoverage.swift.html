@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CovaneCLI/SwiftPMCoverage.swift · Coverage · 6bd9d54 · Match the source viewer to the report prototype (… · covane</title>
+    
+    <link rel="stylesheet" href="../../report.css">
+  </head>
+  <body class="source-page has-gaps">
+    <div class="page">
+      <header class="page-header">
+        
+          <div class="identity">
+  
+  
+<svg class="covane-logo" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="10" fill="#193043" />
+  <rect x="12" y="0" width="6" height="64" fill="#304556" />
+  <rect x="12" y="10" width="6" height="20" fill="#7DB1DD" />
+  <rect x="12" y="46" width="6" height="8" fill="#7DB1DD" />
+  <rect x="22" y="10" width="30" height="8" fill="#E6ECF1" />
+  <rect x="28" y="22" width="18" height="8" fill="#E6ECF1" />
+  <rect x="28" y="34" width="12" height="8" fill="#E6ECF1" />
+  <rect x="22" y="46" width="24" height="8" fill="#E6ECF1" />
+</svg>
+  <h1 class="site-title">covane</h1>
+  <span class="subtitle">Test &amp; coverage report</span>
+</div>
+<nav class="tabs" aria-label="Report">
+  <a href="../../index.html" aria-current="page">Coverage</a><a href="../../tests.html">Tests</a><a href="../../../index.html">History</a>
+</nav>
+        
+      </header>
+      
+        
+  <div class="byline">
+    <span class="revision">6bd9d54</span>
+    <span class="subject">Match the source viewer to the report prototype (#149)</span>
+    <time class="stamp" datetime="2026-12-22T02:28:49Z">22 Dec 2026 · 02:28 UTC</time>
+  </div>
+
+      
+      
+        <div class="file-heading">
+          <div class="file-head">
+  <a class="back" href="../../index.html">&larr; All files</a>
+  <h2 class="path"><span class="dir">CovaneCLI/</span><span class="file">SwiftPMCoverage.swift</span></h2>
+</div>
+<section class="file-totals" aria-label="File coverage">
+  <div class="total">
+    <h3>Lines</h3>
+    <p class="value percent low">57.7%</p>
+    <p class="detail">15 of 26 lines · 11 missed · 1 partly covered</p>
+  </div>
+  
+    <div class="total">
+      <h3>Regions</h3>
+      <p class="value percent low">53.3%</p>
+      <p class="detail">8 of 15 regions · 7 missed</p>
+    </div>
+  
+</section>
+        </div>
+      
+      
+        <div class="gap-bar" role="group" aria-label="Gaps in this file">
+  <p class="gap-count">3 gaps</p>
+  
+    <button type="button" class="gap-button" data-gap="previous" aria-keyshortcuts="p" hidden>Previous <kbd>P</kbd></button>
+    <button type="button" class="gap-button" data-gap="next" aria-keyshortcuts="n" hidden>Next <kbd>N</kbd></button>
+  
+</div>
+      
+      <main>
+        <table class="source" style="--line-digits: 2">
+  <tbody>
+    
+      <tr id="L1" class="plain">
+        <td class="number"><a href="#L1">1</a></td>
+        <td class="count"></td>
+        <td class="code"><code>import CovaneCore</code></td>
+      </tr>
+    
+      <tr id="L2" class="plain">
+        <td class="number"><a href="#L2">2</a></td>
+        <td class="count"></td>
+        <td class="code"><code>import Foundation</code></td>
+      </tr>
+    
+      <tr id="L3" class="plain">
+        <td class="number"><a href="#L3">3</a></td>
+        <td class="count"></td>
+        <td class="code"><code></code></td>
+      </tr>
+    
+      <tr id="L4" class="plain">
+        <td class="number"><a href="#L4">4</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// Makes the `llvm-cov export` of the SwiftPM package at `packagePath` (or the current</code></td>
+      </tr>
+    
+      <tr id="L5" class="plain">
+        <td class="number"><a href="#L5">5</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// folder when nil) from what its last test run with coverage left (D2). Passes on</code></td>
+      </tr>
+    
+      <tr id="L6" class="plain">
+        <td class="number"><a href="#L6">6</a></td>
+        <td class="count"></td>
+        <td class="code"><code>/// `llvm-cov`'s warnings.</code></td>
+      </tr>
+    
+      <tr id="L7" class="covered">
+        <td class="number"><a href="#L7">7</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>func exportSwiftPMCoverage(packagePath: String? = nil, note: (String) -&gt; Void) throws -&gt; Data {</code></td>
+      </tr>
+    
+      <tr id="L8" class="covered">
+        <td class="number"><a href="#L8">8</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    func swift(_ arguments: [String]) throws -&gt; String {</code></td>
+      </tr>
+    
+      <tr id="L9" class="covered">
+        <td class="number"><a href="#L9">9</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        let name = &quot;`swift \(arguments.joined(separator: &quot; &quot;))`&quot;</code></td>
+      </tr>
+    
+      <tr id="L10" class="covered">
+        <td class="number"><a href="#L10">10</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        let output = try runProgram([&quot;swift&quot;] + arguments, name: name).output</code></td>
+      </tr>
+    
+      <tr id="L11" class="covered">
+        <td class="number"><a href="#L11">11</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>        return String(decoding: output, as: UTF8.self)</code></td>
+      </tr>
+    
+      <tr id="L12" class="covered">
+        <td class="number"><a href="#L12">12</a></td>
+        <td class="count">3</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L13" class="covered">
+        <td class="number"><a href="#L13">13</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    let package = try SwiftPackage(</code></td>
+      </tr>
+    
+      <tr id="L14" class="covered">
+        <td class="number"><a href="#L14">14</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        describeJSON: Data(swift(SwiftPMCommand.describeArguments(packagePath: packagePath)).utf8))</code></td>
+      </tr>
+    
+      <tr id="L15" class="covered">
+        <td class="number"><a href="#L15">15</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    let build = try SwiftPMBuild(</code></td>
+      </tr>
+    
+      <tr id="L16" class="covered">
+        <td class="number"><a href="#L16">16</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        binPathOutput: swift(SwiftPMCommand.binPathArguments(packagePath: packagePath)),</code></td>
+      </tr>
+    
+      <tr id="L17" class="covered">
+        <td class="number"><a href="#L17">17</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        codecovPathOutput: swift(SwiftPMCommand.codecovPathArguments(packagePath: packagePath)))</code></td>
+      </tr>
+    
+      <tr id="L18" class="covered">
+        <td class="number"><a href="#L18">18</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    guard FileManager.default.fileExists(atPath: build.profilePath) else {</code></td>
+      </tr>
+    
+      <tr id="L19" class="covered">
+        <td class="number"><a href="#L19">19</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>        throw SwiftPMExportError.noProfile(path: build.profilePath)</code></td>
+      </tr>
+    
+      <tr id="L20" class="partly">
+        <td class="number"><a href="#L20">20</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>    }<span class="unrun"></span></code></td>
+      </tr>
+    
+      <tr id="L21" class="missed">
+        <td class="number"><a href="#L21">21</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    let export = try SwiftPMExport(</code></td>
+      </tr>
+    
+      <tr id="L22" class="missed">
+        <td class="number"><a href="#L22">22</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        package: package, build: build,</code></td>
+      </tr>
+    
+      <tr id="L23" class="missed">
+        <td class="number"><a href="#L23">23</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        binFolderEntries: FileManager.default.contentsOfDirectory(atPath: build.binFolder))</code></td>
+      </tr>
+    
+      <tr id="L24" class="missed">
+        <td class="number"><a href="#L24">24</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    if !export.ignoredBundles.isEmpty {</code></td>
+      </tr>
+    
+      <tr id="L25" class="missed">
+        <td class="number"><a href="#L25">25</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        let names = export.ignoredBundles.joined(separator: &quot;, &quot;)</code></td>
+      </tr>
+    
+      <tr id="L26" class="missed">
+        <td class="number"><a href="#L26">26</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        note(&quot;ignored test bundles that no declared test target builds: \(names)&quot;)</code></td>
+      </tr>
+    
+      <tr id="L27" class="missed">
+        <td class="number"><a href="#L27">27</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    }</code></td>
+      </tr>
+    
+      <tr id="L28" class="plain">
+        <td class="number"><a href="#L28">28</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    #if os(macOS)</code></td>
+      </tr>
+    
+      <tr id="L29" class="missed">
+        <td class="number"><a href="#L29">29</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>        let llvmCov = try runProgram(</code></td>
+      </tr>
+    
+      <tr id="L30" class="missed">
+        <td class="number"><a href="#L30">30</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>            [&quot;xcrun&quot;] + export.llvmCovArguments, name: &quot;`xcrun llvm-cov export`&quot;)</code></td>
+      </tr>
+    
+      <tr id="L31" class="plain">
+        <td class="number"><a href="#L31">31</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    #else</code></td>
+      </tr>
+    
+      <tr id="L32" class="plain">
+        <td class="number"><a href="#L32">32</a></td>
+        <td class="count"></td>
+        <td class="code"><code>        let llvmCov = try runProgram(</code></td>
+      </tr>
+    
+      <tr id="L33" class="plain">
+        <td class="number"><a href="#L33">33</a></td>
+        <td class="count"></td>
+        <td class="code"><code>            export.llvmCovArguments, name: &quot;`llvm-cov export`&quot;)</code></td>
+      </tr>
+    
+      <tr id="L34" class="plain">
+        <td class="number"><a href="#L34">34</a></td>
+        <td class="count"></td>
+        <td class="code"><code>    #endif</code></td>
+      </tr>
+    
+      <tr id="L35" class="missed">
+        <td class="number"><a href="#L35">35</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    try FileHandle.standardError.write(contentsOf: llvmCov.errors)</code></td>
+      </tr>
+    
+      <tr id="L36" class="missed">
+        <td class="number"><a href="#L36">36</a></td>
+        <td class="count">0</td>
+        <td class="code"><code>    return llvmCov.output</code></td>
+      </tr>
+    
+      <tr id="L37" class="covered">
+        <td class="number"><a href="#L37">37</a></td>
+        <td class="count">1</td>
+        <td class="code"><code>}</code></td>
+      </tr>
+    
+  </tbody>
+</table>
+      </main>
+      <footer class="page-footer">
+        <p>
+<svg class="covane-logo covane-logo-tight" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="4" y="4" width="8" height="56" fill="#263A4B" />
+  <rect x="4" y="4" width="8" height="26" class="logo-accent" fill="#76B1E3" />
+  <rect x="4" y="50" width="8" height="10" class="logo-accent" fill="#76B1E3" />
+  <rect x="18" y="4" width="42" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="26" y="19.3" width="26" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="26" y="34.7" width="18" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="18" y="50" width="34" height="10" class="logo-bars" fill="#E5ECF3" />
+</svg><span>Generated by <a href="https://github.com/edudar-dev/covane">covane</a></span></p>
+      </footer>
+    </div>
+    
+      <!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+    
+    <link rel="stylesheet" href="">
+  </head>
+  <body class="">
+    <div class="page">
+      <header class="page-header">
+        
+      </header>
+      
+      
+      
+      <main>
+        <nav class="minimap" aria-label="Missed lines">
+  
+    <a class="mark missed" href="#L20" aria-label="Jump to line 20" style="top: 51.35%; height: 21.62%"></a>
+  
+    <a class="mark missed" href="#L29" aria-label="Jump to line 29" style="top: 75.68%; height: 5.41%"></a>
+  
+    <a class="mark missed" href="#L35" aria-label="Jump to line 35" style="top: 91.89%; height: 5.41%"></a>
+  
+</nav>
+      </main>
+      <footer class="page-footer">
+        <p>
+<svg class="covane-logo covane-logo-tight" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="4" y="4" width="8" height="56" fill="#263A4B" />
+  <rect x="4" y="4" width="8" height="26" class="logo-accent" fill="#76B1E3" />
+  <rect x="4" y="50" width="8" height="10" class="logo-accent" fill="#76B1E3" />
+  <rect x="18" y="4" width="42" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="26" y="19.3" width="26" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="26" y="34.7" width="18" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="18" y="50" width="34" height="10" class="logo-bars" fill="#E5ECF3" />
+</svg><span>Generated by <a href="https://github.com/edudar-dev/covane">covane</a></span></p>
+      </footer>
+    </div>
+    
+    
+    
+  </body>
+</html>
+    
+    
+      <script>(() => {
+  const format = new Intl.DateTimeFormat(undefined, { dateStyle: "short", timeStyle: "short" });
+  for (const time of document.querySelectorAll("time[datetime]")) {
+    time.textContent = format.format(new Date(time.dateTime));
+  }
+})();</script>
+    
+    
+      <script>(() => {
+  // Where a row lands below the top of the window: the stylesheet's token, in pixels.
+  const topMargin = parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue("--source-top-margin"));
+  // Rows within this many pixels of the landing spot count as being on it.
+  const tolerance = 2;
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  const isMiss = row => row && (row.classList.contains("missed") || row.classList.contains("partly"));
+  // A gap is a run of missed or partly covered lines; its first row stands for it.
+  const gaps = [...document.querySelectorAll("tr.missed, tr.partly")]
+    .filter(row => !isMiss(row.previousElementSibling));
+  const count = document.querySelector(".gap-count");
+  const buttons = [...document.querySelectorAll("button[data-gap]")];
+  const top = row => row.getBoundingClientRect().top;
+  // "Next" means below the spot where rows land, so pressing n again moves on
+  // instead of finding the same row.
+  const find = direction => direction === "next"
+    ? gaps.find(row => top(row) > topMargin + tolerance)
+    : gaps.findLast(row => top(row) < topMargin - tolerance);
+  const jumpTo = row => {
+    window.scrollBy(0, top(row) - topMargin);
+    history.replaceState(null, "", "#" + row.id);
+    update();
+  };
+  const update = () => {
+    const position = gaps.filter(row => top(row) <= topMargin + tolerance).length;
+    if (count && gaps.length > 0) {
+      count.textContent = position > 0
+        ? `Gap ${position} of ${gaps.length}`
+        : `${gaps.length} ${gaps.length === 1 ? "gap" : "gaps"}`;
+    }
+    for (const button of buttons) button.disabled = !find(button.dataset.gap);
+  };
+  for (const button of buttons) {
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      const row = find(button.dataset.gap);
+      if (row) jumpTo(row);
+    });
+  }
+  document.addEventListener("keydown", event => {
+    const key = event.key.toLowerCase();
+    if (event.metaKey || event.ctrlKey || event.altKey || (key !== "n" && key !== "p")) return;
+    const row = find(key === "n" ? "next" : "previous");
+    if (!row) return;
+    event.preventDefault();
+    jumpTo(row);
+  });
+  let isUpdateQueued = false;
+  window.addEventListener("scroll", () => {
+    if (isUpdateQueued) return;
+    isUpdateQueued = true;
+    requestAnimationFrame(() => { isUpdateQueued = false; update(); });
+  }, { passive: true });
+  update();
+})();</script>
+    
+  </body>
+</html>
