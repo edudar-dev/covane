@@ -485,7 +485,7 @@ extension Site {
             #expect(html.contains(#"<td class="tests">—</td>"#))
         }
 
-        @Test func historyKeepsEachTestGroupAndItsSeparatorTogether() throws {
+        @Test func historyKeepsTheSeparatorOutsideEachTestGroup() throws {
             let counts = TestCounts(total: 12, failed: 1, skipped: 0)
             let grouped = HistoryRun(
                 folder: "abc1234",
@@ -500,7 +500,7 @@ extension Site {
 
             #expect(
                 html.contains(
-                    #"<span class="group"><span class="failed">unit 12</span>&nbsp;·</span> "#
+                    #"<span class="group"><span class="failed">unit 12</span></span>&nbsp;· "#
                         + #"<span class="group"><span class="failed">smoke 12</span></span>"#))
         }
 

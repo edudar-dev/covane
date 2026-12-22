@@ -430,8 +430,9 @@ look below.
   `Tests` columns appear only when any run recorded them; runs with coverage but without one
   show a dash and no point. Each `Tests` cell shows compact per-group counts (highlighting
   failed groups) or aggregate test counts without groups, and links to `<commit>/tests.html`
-  when `hasTestsPage` is true. A line breaks only between groups, after the separating dot;
-  a group too long for the column wraps within itself. At narrower
+  when `hasTestsPage` is true. A line breaks only between groups, and a group too long for
+  the column wraps within itself. The separating dot ends a line where it fits and otherwise
+  starts the next, so it never takes width from a group. At narrower
   widths the table hides the date, tests, deltas, and optional branch and condition columns
   in stages, keeping both
   lines and regions at phone widths and showing unavailable reasons in the message column.
