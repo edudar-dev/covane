@@ -744,7 +744,11 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
 .history .tests .failed { color: var(--miss); }
 .history .tests a { text-decoration: none; }
 .history .tests a:hover { text-decoration: underline; }
-.history .unavailable { white-space: normal; overflow-wrap: anywhere; }
+.history .unavailable { overflow-wrap: anywhere; }
+/* A column span cannot follow the columns narrow pages drop, so each layout has its own cells. */
+@media not all and (max-width: 810px) {
+  .history .unavailable-gap { display: none; }
+}
 .history-chart { margin: 8px 0 14px; }
 /* The height matches the chart's viewBox, so only its width ever stretches. Visible
    overflow keeps a grown dot whole on the outermost values and runs. */
@@ -1040,10 +1044,9 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
   }
 }
 @media (max-width: 810px) {
-  .history .tests, .history .change, .history .lines .unavailable { display: none; }
+  .history .tests, .history .change, .history .unavailable { display: none; }
   .history th:is(.lines, .regions, .branches) { width: 10ch; }
   .history-missing-reason { display: block; }
-  .history .lines:has(.unavailable)::before { content: "—"; }
   .index-page { --share-column: 64px; --indent: .75rem; --max-indent: 3rem; }
   .index-page.has-regions { --bar-column: initial; --regions-column: 64px; }
   .has-regions .row .bar { display: none; }
