@@ -1,7 +1,7 @@
 #!/bin/bash
-# Generate a fresh local Covane report into build/preview/, serve it, open the
-# default browser, and rebuild report.css whenever Sources/CovaneCore/Web/Styles/
-# changes.
+# Generate a fresh local Covane report (including the History page) into
+# build/preview/, serve it, open the default browser, and rebuild report.css
+# whenever Sources/CovaneCore/Web/Styles/ changes.
 #
 # Usage:
 #   ./scripts/preview-report.sh              # generate fresh report, port 8080
@@ -19,7 +19,7 @@ for arg in "$@"; do
             reuse=true
             ;;
         -h|--help)
-            sed -n '2,9p' "$0" | sed 's/^# \?//'
+            sed -n '2,10p' "$0" | sed 's/^# \?//'
             exit 0
             ;;
         *)
@@ -33,6 +33,7 @@ cd "$root"
 
 styles_dir="$root/Sources/CovaneCore/Web/Styles"
 out_dir="$root/build/preview"
+tests_dir="$out_dir/tests"
 work="$(mktemp -d)"
 server_pid=""
 
@@ -52,13 +53,22 @@ if [ ! -d "$styles_dir" ]; then
 fi
 
 build_css() {
-    cat "$styles_dir"/*.css > "$out_dir/report.css"
+    local tmp
+    tmp="$(mktemp)"
+    cat "$styles_dir"/*.css > "$tmp"
+    while IFS= read -r target; do
+        cp "$tmp" "$target"
+    done < <(find "$out_dir" -name report.css)
+    rm -f "$tmp"
     echo "[$(date +%H:%M:%S)] updated report.css"
 }
 
 css_signature() {
     cat "$styles_dir"/*.css | cksum
 }
+
+run_id="$(git rev-parse --short=7 HEAD 2>/dev/null || echo preview)"
+run_dir="$tests_dir/$run_id"
 
 if [ "$reuse" = false ]; then
     echo "Building covane..."
@@ -78,19 +88,39 @@ if [ "$reuse" = false ]; then
     if [ ! -f "$codecov_dir/default.profdata" ] && compgen -G "$codecov_dir/*.profraw" >/dev/null; then
         xcrun llvm-profdata merge -sparse "$codecov_dir"/*.profraw -o "$codecov_dir/default.profdata"
     fi
-    echo "Generating report into build/preview/..."
-    rm -rf "$out_dir"
-    mkdir -p "$out_dir"
+    echo "Seeding history runs from origin/covane-data (if available)..."
+    mkdir -p "$tests_dir"
+    if git rev-parse --verify origin/covane-data >/dev/null 2>&1; then
+        git ls-tree --name-only origin/covane-data tests/ \
+            | awk -F/ 'NF==2 && $2 != "index.html" && $2 != "report.css" { print $0 "/totals.json" }' \
+            | xargs git archive origin/covane-data -- 2>/dev/null \
+            | tar -x -C "$out_dir" || true
+    fi
+    echo "Generating report into build/preview/tests/$run_id/..."
+    rm -rf "$run_dir"
+    mkdir -p "$run_dir"
     if compgen -G "$results_dir/*.xml" >/dev/null; then
-        .build/release/covane --output "$out_dir" --title covane --junit "unit=$results_dir"
+        .build/release/covane --output "$run_dir" --title covane --published "$out_dir" --junit "unit=$results_dir"
     else
         echo "note: no JUnit XML written; skipping tests.html (tail of test log:)"
         tail -n 10 "$work/test.log"
-        .build/release/covane --output "$out_dir" --title covane
+        .build/release/covane --output "$run_dir" --title covane --published "$out_dir"
     fi
-elif [ ! -f "$out_dir/index.html" ]; then
-    echo "error: $out_dir/index.html not found; run without --reuse first" >&2
+    echo "Generating history page into build/preview/tests/index.html..."
+    .build/release/covane history --runs "$tests_dir" --output "$tests_dir/index.html" --title covane
+    printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=tests/%s/index.html"><title>covane</title>\n' "$run_id" > "$out_dir/index.html"
+elif [ ! -f "$tests_dir/index.html" ]; then
+    echo "error: $tests_dir/index.html not found; run without --reuse first" >&2
     exit 1
+else
+    # Pick the run directory to link to when reusing an existing preview.
+    if [ ! -f "$run_dir/index.html" ]; then
+        latest_dir="$(find "$tests_dir" -mindepth 1 -maxdepth 1 -type d | sort | tail -n 1 || true)"
+        if [ -n "$latest_dir" ]; then
+            run_id="$(basename "$latest_dir")"
+            run_dir="$latest_dir"
+        fi
+    fi
 fi
 
 build_css
@@ -127,19 +157,21 @@ while [ ! -s "$work/port" ]; do
 done
 
 preview_url="http://127.0.0.1:$(cat "$work/port")/"
+run_url="${preview_url}tests/$run_id/"
 cat <<EOF
 Preview server running at $preview_url
 
-  Coverage:  ${preview_url}index.html
-  Tests:     ${preview_url}tests.html
+  Coverage:  ${run_url}index.html
+  Tests:     ${run_url}tests.html
+  History:   ${preview_url}tests/index.html
 
 Watching Sources/CovaneCore/Web/Styles/*.css (Ctrl-C to stop)
 EOF
 
 if command -v open >/dev/null 2>&1; then
-    open "$preview_url" >/dev/null 2>&1 || true
+    open "${run_url}index.html" >/dev/null 2>&1 || true
 elif command -v xdg-open >/dev/null 2>&1; then
-    xdg-open "$preview_url" >/dev/null 2>&1 || true
+    xdg-open "${run_url}index.html" >/dev/null 2>&1 || true
 fi
 
 # Poll both the styles and the server so a failed server always stops the preview.
