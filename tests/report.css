@@ -742,8 +742,12 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
 .history .lines, .history .regions, .history .branches, .history .conditions { white-space: nowrap; }
 .history .tests { white-space: normal; overflow-wrap: anywhere; }
 .history .tests .failed { color: var(--miss); }
+/* A block per group leaves the gaps between groups as the only places to break a line,
+   short of a group wider than the column. The dot stays outside so it takes none of that
+   width. Link underlines do not reach into the block. */
+.history .tests .group { display: inline-block; }
 .history .tests a { text-decoration: none; }
-.history .tests a:hover { text-decoration: underline; }
+.history .tests a:hover .group { text-decoration: underline; }
 .history .unavailable { overflow-wrap: anywhere; }
 /* A column span cannot follow the columns narrow pages drop, so each layout has its own cells. */
 @media not all and (max-width: 810px) {
