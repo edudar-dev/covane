@@ -1,5 +1,7 @@
 # Covane
 
+[![Covane line and region coverage](https://edudar-dev.github.io/covane/badge.svg)](https://edudar-dev.github.io/covane/tests/)
+
 Covane turns the JSON from `llvm-cov export` into a static HTML coverage report and a
 Markdown summary for CI job pages. It works for any project whose coverage comes from
 llvm-cov: SwiftPM and Xcode projects, clang C and C++, Rust through `cargo llvm-cov`.
