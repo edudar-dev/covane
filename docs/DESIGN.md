@@ -415,9 +415,9 @@ look below.
   (headed Message), in that order at every width: only the message has free length, so
   spare width falls at the page edge. It is newest first with a descending sort indicator;
   ties sort by folder. Each metric shows its change from the previous run with coverage.
-  Unavailable runs show their escaped reason instead of line coverage. Region, branch,
-  condition and `Tests` columns appear only when any run recorded them; runs recorded
-  without one show a dash and no point. Each `Tests` cell shows compact per-group counts
+  Unavailable runs show their escaped reason in one cell spanning the coverage and `Tests`
+  columns. Region, branch, condition and `Tests` columns appear only when any run recorded
+  them; runs with coverage but without one show a dash and no point. Each `Tests` cell shows compact per-group counts
   (highlighting failed groups) or aggregate test counts without groups, and links to
   `<commit>/tests.html` when `hasTestsPage` is true. At narrower widths the table hides the
   date, tests, deltas, and optional branch and condition columns in stages, keeping both

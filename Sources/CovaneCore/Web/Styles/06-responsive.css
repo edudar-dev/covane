@@ -83,10 +83,9 @@
   }
 }
 @media (max-width: 810px) {
-  .history .tests, .history .change, .history .lines .unavailable { display: none; }
+  .history .tests, .history .change, .history .unavailable { display: none; }
   .history th:is(.lines, .regions, .branches) { width: 10ch; }
   .history-missing-reason { display: block; }
-  .history .lines:has(.unavailable)::before { content: "—"; }
   .index-page { --share-column: 64px; --indent: .75rem; --max-indent: 3rem; }
   .index-page.has-regions { --bar-column: initial; --regions-column: 64px; }
   .has-regions .row .bar { display: none; }

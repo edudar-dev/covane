@@ -28,7 +28,11 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
 .history .tests .failed { color: var(--miss); }
 .history .tests a { text-decoration: none; }
 .history .tests a:hover { text-decoration: underline; }
-.history .unavailable { white-space: normal; overflow-wrap: anywhere; }
+.history .unavailable { overflow-wrap: anywhere; }
+/* A column span cannot follow the columns narrow pages drop, so each layout has its own cells. */
+@media not all and (max-width: 810px) {
+  .history .unavailable-gap { display: none; }
+}
 .history-chart { margin: 8px 0 14px; }
 /* The height matches the chart's viewBox, so only its width ever stretches. Visible
    overflow keeps a grown dot whole on the outermost values and runs. */

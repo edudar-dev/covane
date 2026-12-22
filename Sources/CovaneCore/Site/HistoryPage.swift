@@ -70,6 +70,7 @@ public struct HistoryPage: Sendable {
                 "legendToggles": .array(Self.legendToggleValues(optionalColumns)),
                 "optionalColumns": .array(Self.optionalColumnValues(optionalColumns)),
                 "hasTestsColumn": .bool(hasTestsColumn),
+                "unavailableSpan": .string(String(reasonSpan(optionalColumns))),
                 "rows": .array(rowValues(optionalColumns: optionalColumns)),
             ]
         )
@@ -139,6 +140,11 @@ public struct HistoryPage: Sendable {
         newestFirst.contains {
             $0.totals.tests != nil || !($0.totals.testGroups ?? []).isEmpty
         }
+    }
+
+    /// Lines, the optional metrics and Tests: the columns a run without coverage leaves empty.
+    private func reasonSpan(_ optionalColumns: [MetricColumn]) -> Int {
+        1 + optionalColumns.count + (hasTestsColumn ? 1 : 0)
     }
 
     private func rowValues(optionalColumns: [MetricColumn]) -> [TemplateValue] {
