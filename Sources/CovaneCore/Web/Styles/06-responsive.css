@@ -3,6 +3,19 @@
   .count { justify-content: flex-start; padding-inline: 2.8vw 8px; }
   .count:first-child { padding-left: 0; }
   .count .detail { text-align: left; }
+  /* Test figures and rows keep their values beside what they describe. */
+  .test-summary:has(.duration) { grid-template-columns: repeat(2, minmax(0, max-content)); }
+  :is(.package, .suite) > summary .count { margin-left: 0; padding-left: 12px; }
+  /* Mark, time, name. The name is a bare text node, which only the others' order can
+     move past. */
+  :is(.package, .suite) li:has(.time) { grid-template-columns: max-content 7ch minmax(0, 1fr); }
+  :is(.package, .suite) li::before { order: -2; }
+  :is(.package, .suite) li .time { order: -1; white-space: nowrap; }
+  :is(.package, .suite) li:has(.time) .reason { grid-column: 3; }
+  :is(.package, .suite) li:not(:has(.time)):has(.reason) {
+    grid-template-columns: max-content fit-content(60%) minmax(0, 1fr);
+  }
+  :is(.package, .suite) li:not(:has(.time)) .reason { grid-column: auto; }
 }
 @media (max-width: 760px) {
   .metrics.secondary .metric { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto auto; }
@@ -195,10 +208,27 @@
   .rail .count + .count::before { content: none; }
   .rail .count .value { text-align: right; }
   .rail .count .detail { grid-column: 2; }
+
+  .rail.test-cards { border: 0; }
+  .rail .test-summary,
+  .rail .test-summary:has(.duration) { grid-template-columns: minmax(0, 1fr); padding: 0; }
+  .rail .test-summary > article { padding-right: 0; }
+  .rail .test-figure { font-size: 58px; }
+  .rail .test-summary > .duration {
+    margin-top: 18px;
+    padding: 18px 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .rail-body .test-suites-head { padding-top: 0; }
 }
 /* Sticky only while the whole rail fits the window. */
 @media (min-width: 1360px) and (min-height: 720px) {
-  .rail:not(:has(.secondary)) { position: sticky; top: 24px; }
+  /* Several group summaries, as without scripts, make the Tests rail too tall to stick. */
+  .rail:not(:has(.secondary), :has(.test-summary:not([hidden]) ~ .test-summary:not([hidden]))) {
+    position: sticky;
+    top: 24px;
+  }
 }
 /* Branch and condition columns need the bar's room until the page reaches its full width. */
 @media (min-width: 1360px) and (max-width: 1599px) {
