@@ -18,5 +18,13 @@ extension Site {
         @Test func theBaselineNoticeStaysAboveBothColumns() {
             #expect(html.contains(#"No baseline.</p><div class="with-rail">"#))
         }
+
+        // The sign is the direction indicator, so the stylesheet draws no second one.
+        @Test func changeValuesGetNoGeneratedMarks() {
+            let marks = SiteStylesheet.contents.split(whereSeparator: \.isNewline).filter {
+                $0.contains(".change") && ($0.contains("::before") || $0.contains("::after"))
+            }
+            #expect(marks == [])
+        }
     }
 }

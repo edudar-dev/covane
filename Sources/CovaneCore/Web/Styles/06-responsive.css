@@ -111,7 +111,6 @@
   .index-page.has-baseline:is(.has-branches, .has-conditions) { --change-column: initial; }
   .index-page.has-baseline.has-regions:is(.has-branches, .has-conditions) { --regions-change-column: initial; }
   .index-page:is(.has-branches, .has-conditions) .row :is(.change, .regions-change) { display: none; }
-  .row .change.up::before, .row .change.down::before { content: none; }
 }
 @media (max-width: 570px) {
   .index-page { --bar-column: initial; --indent: .5rem; }
