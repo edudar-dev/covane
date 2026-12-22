@@ -175,11 +175,12 @@ swift test
 ```
 
 ```bash
-swift build --build-system native --triple x86_64-apple-macosx12.0
+swift build --scratch-path .build/x86_64-check --build-system native --triple x86_64-apple-macosx12.0
 ```
 
 (`--build-system native` is a temporary stopgap while SwiftPM builds plugin tools for
-the target triple.)
+the target triple. The separate `--scratch-path` keeps `.build/debug` pointing at a
+binary that runs on this machine.)
 
 Reuse successful results when the reviewed change is unchanged: approval to commit
 does not itself require another run. Rerun only when code, tests, build settings or
