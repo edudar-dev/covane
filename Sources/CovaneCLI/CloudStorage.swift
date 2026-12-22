@@ -88,11 +88,13 @@ struct CloudStorage {
 
     /// Uploads a single file at `localFile` to `remoteRelativePath` under `target`.
     func uploadFile(
-        from localFile: URL, remoteRelativePath: String, to target: CloudStorageTarget
+        from localFile: URL, remoteRelativePath: String, to target: CloudStorageTarget,
+        headers: ObjectHeaders? = nil
     ) throws {
         _ = try runWithRetry(
             CloudStorageCommand.uploadFile(
-                from: localFile.path, remoteRelativePath: remoteRelativePath, to: target))
+                from: localFile.path, remoteRelativePath: remoteRelativePath, to: target,
+                headers: headers))
     }
 
     /// Deletes all objects under `tests/<folder>` from `target`.

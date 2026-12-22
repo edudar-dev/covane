@@ -79,6 +79,10 @@ look below.
   or an export with none inside stops the command.
   Rejected: stopping at the first file outside, which needed an
   `-ignore-filename-regex` for each repository.
+- **macOS system aliases:** on macOS `/private/tmp`, `/private/var` and `/private/etc`
+  match their short spellings in either the export or `--sources`, because Foundation
+  shortens the folder while the export keeps what the compiler recorded. Other symbolic
+  links are not followed.
 - **Sources must match the export.** A source file shorter than its segments reach
   changed after the tests ran, and the marks would land on the wrong lines, so the
   command fails, naming the file.
@@ -260,6 +264,19 @@ look below.
   or tabular alternatives. Controls use sans-serif, and code and numeric table cells
   use monospace. Thin rules and whitespace replace rounded cards. Default rows pad
   6 px vertically, and coarse pointers get 44 px targets. Usable at phone width.
+- **Coverage badges** (`badge.svg`, `badge-lines.svg` and `badge-regions.svg`, D9): the
+  report's masthead at 20 px, so a reader can tell where they come from. A navy plate with
+  rounded corners carries Covane's logo tile (the report's own artwork), then for a metric
+  its label in italic serif in the logo blue, a thin divider, and the run's percentage as
+  its card writes it, in bold serif over a rule along the bottom. `badge-lines.svg` is
+  labelled "line coverage", `badge-regions.svg` "region coverage", and `badge.svg` holds
+  both on one plate as "lines" and "regions", since their tiers may differ. Each figure
+  and rule takes the dark theme's tier colour (`--hit`, `--partial`, `--miss`, which a
+  test holds equal to the stylesheet's) at the configured thresholds, or a neutral grey
+  with "no data". They have this one look: no theme query, and custom palettes, hue and
+  icons do not change it. A table of bold Georgia's advance widths sizes the value, and
+  `textLength` scales another serif's glyphs into those widths. Rejected: a flat,
+  shields-style badge, which said nothing about Covane.
 - **Left out:** branch and condition counts in the Markdown summary, and per-line
   branch marks on source pages.
 
@@ -484,9 +501,24 @@ look below.
 - Layout of the published site (and `covane-data` / `--output`): `tests/<run>/` per run
   (40- or 64-character hex SHAs shortened to 7 characters; other valid IDs kept as-is),
   `tests/index.html` and `tests/report.css` from `covane history` (D7, titled covane),
-  and a root `index.html` that redirects to the newest run with a `<meta
-  http-equiv="refresh">` and no script. `.nojekyll` is written for Git refs and local
-  `--output` directories and omitted on cloud object-storage uploads.
+  a root `index.html` that redirects to the newest run with a `<meta
+  http-equiv="refresh">` and no script, and the root badges (D4). `.nojekyll` is written for
+  Git refs and local `--output` directories and omitted on cloud object-storage uploads.
+- **Badges:** every publish rewrites the badges (D4) from the kept runs, so a repository
+  can show its coverage in its README from a stable URL, with no third-party service,
+  secret or commit to `main`. All show the run the baseline rule picks (D6): the newest
+  with coverage, so they keep their values while the newest run has none. A badge says "no
+  data" when that run lacks its metric, or when no kept run has coverage. A cloud
+  `--output` gets them as `image/svg+xml`, named rather than left to each CLI's guess from
+  the extension, with `Cache-Control: max-age=300`, raw.githubusercontent.com's lifetime,
+  since GitHub's image proxy follows the origin's. On its own it uploads them after the
+  root `index.html`; with a Git ref too, the mirrored site includes them but sets no cache
+  lifetime, so they are uploaded again after the mirror. Making them publicly readable is
+  left to the bucket's owner. Rejected: always showing the newest run, as the redirect
+  does, which a failed run would blank; a shields.io endpoint JSON, which makes every view
+  depend on a third party and needs a public HTTPS site; a badge route on the website
+  Worker (D12), a public service to run that could cover only public GitHub repositories;
+  and committing badges to `main` or a gist, which needs another token and adds commits.
 - `covane publish` targets `--pages-ref`/`--pages-branch` (with `--remote`, default
   `origin`), `--output <folder|url>`, or both (at least one is required). When `--output`
   is a local directory, it writes the assembled site there for `upload-pages-artifact` or
@@ -516,9 +548,9 @@ look below.
   the page from the step outcomes, so a lint failure that skips the tests also publishes
   "did not run". A job that produced no outputs counts as skipped.
 - `covane publish` decides in `CovaneCore` (the run folder from the commit, which runs to
-  prune, the unavailable reason from the step outcomes, the root redirect); the command
-  does the git and file work in a temporary worktree of the repository it runs in, so
-  credentials already configured for `--remote` are used and the user's working tree and
+  prune, the unavailable reason from the step outcomes, the root redirect, the badges); the
+  command does the git and file work in a temporary worktree of the repository it runs in,
+  so credentials already configured for `--remote` are used and the user's working tree and
   branch are untouched. A missing ref starts as an orphan. The commit is `Publish
   <sha>: <subject>`, made with `GIT_AUTHOR_NAME`/`GIT_AUTHOR_EMAIL` and without hooks or
   signing. `--commit` must be a non-empty ASCII `[A-Za-z0-9._-]` identifier not starting

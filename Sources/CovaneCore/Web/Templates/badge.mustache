@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="{{width}}" height="20" role="img" aria-label="{{description}}">
+  <title>{{description}}</title>
+  <clipPath id="corners">
+    <rect width="{{width}}" height="20" rx="3"/>
+  </clipPath>
+  <g clip-path="url(#corners)">
+    <rect width="{{width}}" height="20" fill="#193043"/>
+    {{#parts}}
+    <rect x="{{dividerX}}" y="3" width="1" height="14" fill="#304556"/>
+    <rect x="{{ruleX}}" y="18" width="{{ruleWidth}}" height="2" fill="{{valueFill}}"/>
+    {{/parts}}
+  </g>
+  <g transform="translate(3 2) scale(0.25)">{{>partials/covane-logo}}</g>
+  <g font-family="Georgia,'Times New Roman',serif">
+    {{#parts}}
+    <text x="{{labelX}}" y="14" textLength="{{labelLength}}" lengthAdjust="spacingAndGlyphs" font-style="italic" font-size="12" fill="#7DB1DD">{{label}}</text>
+    <text x="{{valueX}}" y="14" textLength="{{valueLength}}" lengthAdjust="spacingAndGlyphs" font-weight="bold" font-size="13" fill="{{valueFill}}">{{value}}</text>
+    {{/parts}}
+  </g>
+</svg>

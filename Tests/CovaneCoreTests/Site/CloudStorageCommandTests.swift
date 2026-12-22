@@ -185,7 +185,31 @@ extension Site {
             ])
         }
 
-        @Test func neverPassesCacheControl() {
+        @Test func uploadingWithHeadersSetsContentTypeAndCacheLifetime() {
+            let headers = ObjectHeaders(contentType: "image/svg+xml", cacheControl: "max-age=60")
+            func upload(to target: CloudStorageTarget) -> Cmd {
+                Cmd.uploadFile(
+                    from: "/b.svg", remoteRelativePath: "badge.svg", to: target, headers: headers)
+            }
+            let flags = "--content-type image/svg+xml --cache-control max-age=60"
+            expectAll([
+                (upload(to: Self.s3Root), "aws", "s3 cp /b.svg s3://b/badge.svg \(flags)"),
+                (
+                    upload(to: Self.r2Prefixed), "aws",
+                    "s3 cp /b.svg s3://b/covane/site/badge.svg \(flags) --endpoint-url https://acct.r2.cloudflarestorage.com"
+                ),
+                (
+                    upload(to: Self.gcsPrefixed), "gcloud",
+                    "storage cp /b.svg gs://b/reports/main/badge.svg \(flags)"
+                ),
+                (
+                    upload(to: Self.azureGov), "az",
+                    "storage blob upload --file /b.svg --container-name site --name covane/docs/badge.svg --overwrite --content-type image/svg+xml --content-cache-control max-age=60 --account-name acct --blob-endpoint https://acct.blob.core.usgovcloudapi.net"
+                ),
+            ])
+        }
+
+        @Test func passesNoCacheControlWithoutHeaders() {
             for target in [Self.s3Root, Self.r2Prefixed, Self.gcsPrefixed, Self.azureGov] {
                 let commands = [
                     Cmd.reachabilityCheck(for: target),

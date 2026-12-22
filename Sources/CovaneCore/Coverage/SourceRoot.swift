@@ -43,11 +43,27 @@ public struct SourceRoot: Sendable, Equatable {
     }
 
     private static func normalizedPath(_ path: String) -> String {
-        let slashed = path.replacingOccurrences(of: "\\", with: "/")
+        let slashed = withoutPrivateAlias(path.replacingOccurrences(of: "\\", with: "/"))
         let chars = Array(slashed)
         guard chars.count >= 3, chars[0].isASCII, chars[0].isLetter,
             chars[1] == ":", chars[2] == "/"
         else { return slashed }
         return String(chars[0]).lowercased() + String(chars.dropFirst())
+    }
+
+    /// macOS links `/tmp`, `/var` and `/etc` into `/private`. The compiler records one
+    /// spelling and Foundation shortens the sources folder to the other, so both compare
+    /// as the short one. Elsewhere the two are different folders.
+    private static func withoutPrivateAlias(_ path: String) -> String {
+        #if os(macOS)
+            let privatePrefix = "/private"
+            for folder in ["/tmp", "/var", "/etc"] {
+                let aliased = privatePrefix + folder
+                if path == aliased || path.hasPrefix(aliased + "/") {
+                    return String(path.dropFirst(privatePrefix.count))
+                }
+            }
+        #endif
+        return path
     }
 }

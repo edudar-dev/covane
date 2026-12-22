@@ -127,6 +127,8 @@ struct Publisher {
             }
             if let cloudTarget {
                 try self.cloudStorage.mirrorDirectory(from: worktree.directory, to: cloudTarget)
+                // The mirror sets no cache lifetime, so the badges go up again with theirs.
+                try self.uploadBadges(from: worktree.directory, to: cloudTarget)
             }
         }
         guard try stageAndCommit() else {
@@ -230,9 +232,18 @@ struct Publisher {
             from: tempRoot.appendingPathComponent(Self.redirectFileName),
             remoteRelativePath: Self.redirectFileName,
             to: target)
+        try uploadBadges(from: tempRoot, to: target)
 
         for folder in pruned {
             try cloudStorage.deleteRunFolder(folder, from: target)
+        }
+    }
+
+    private func uploadBadges(from root: URL, to target: CloudStorageTarget) throws {
+        for path in CoverageBadge.paths {
+            try cloudStorage.uploadFile(
+                from: root.appendingPathComponent(path), remoteRelativePath: path, to: target,
+                headers: CoverageBadge.headers)
         }
     }
 
@@ -277,7 +288,17 @@ struct Publisher {
         ).write(
             to: root.appendingPathComponent(Self.redirectFileName))
         try Data().write(to: root.appendingPathComponent(Self.disablesJekyllFileName))
+        try writeBadges(for: retainedRuns, to: root)
         return pruned
+    }
+
+    /// Shows the run a new report would compare with, so a newest run without coverage
+    /// leaves the badge as it was.
+    private func writeBadges(for runs: [HistoryRun], to root: URL) throws {
+        let badges = CoverageBadge.files(
+            showing: RunTotals.baseline(among: runs.map(\.totals)),
+            thresholds: appearance?.thresholds ?? .defaults)
+        try write(badges, to: root)
     }
 
     /// The report folder as built, or the unavailable page when the outcomes say there is
