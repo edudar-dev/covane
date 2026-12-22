@@ -638,7 +638,7 @@ covane publish --site build/site --pages-ref covane-data --output build/pages \
   available test results when publishing a no-data run; a named `.xml` file must exist,
   so pass a folder when the tests may not have written it.
 - It rebuilds `tests/index.html` (the history above), writes a root `index.html` that
-  redirects directly to the newest run, `badge-lines.svg` (see
+  redirects directly to the newest run, the badges (see
   [Coverage badge](#coverage-badge)) and `.nojekyll`. Only the newest
   `--runs-to-keep` runs by date (default 100) are kept; a `totals.json` that can't be read
   stops the command, naming its folder.
@@ -674,11 +674,16 @@ Design: D9 in [docs/DESIGN.md](docs/DESIGN.md).
 
 ### Coverage badge
 
-`covane publish` writes `badge-lines.svg` at the root of what it publishes: a small version of
-the report's masthead, with Covane's logo, "line coverage" and the line percentage of the newest
-run that has coverage, in the report's dark theme tier colour (your `coverageThresholds`
-apply), or a grey "no data" when no kept run has any. Custom colours and icons do not change
-the badge. Put it in your README, linked to the report, replacing `<owner>` and `<repo>`.
+`covane publish` writes badges at the root of what it publishes, each a small version of
+the report's masthead with Covane's logo:
+
+- `badge-lines.svg`: "line coverage" and the line percentage.
+- `badge-regions.svg`: "region coverage" and the region percentage.
+
+They show the newest run that has coverage, each percentage in the report's dark theme tier
+colour (your `coverageThresholds` apply), or a grey "no data" when that run lacks the metric
+or no kept run has coverage. Custom colours and icons do not change them. Put one in your
+README, linked to the report, replacing `<owner>` and `<repo>`; these use the line badge.
 
 With GitHub Pages:
 
@@ -699,8 +704,8 @@ From a cloud bucket, using its public URL:
 [![line coverage](https://<bucket-url>/badge-lines.svg)](https://<bucket-url>/index.html)
 ```
 
-A bucket gets the badge when you publish to it together with `--pages-ref` or
-`--pages-branch`; a cloud `--output` on its own does not upload it yet. Hosts and GitHub
+A bucket gets the badges when you publish to it together with `--pages-ref` or
+`--pages-branch`; a cloud `--output` on its own does not upload them yet. Hosts and GitHub
 cache images, so a new value can take a few minutes to show.
 
 `covane --help` (or `-h`) prints the usage and the other commands; each command takes it

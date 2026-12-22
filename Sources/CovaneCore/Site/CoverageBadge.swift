@@ -1,17 +1,24 @@
-/// The line coverage badge of a published site: an SVG in the look of the report's
-/// masthead, with Covane's logo and dark colours whatever the report's (DESIGN.md D4, D9).
-public struct CoverageBadge: Sendable {
-    /// The badge's name at the site root.
-    public static let fileName = "badge-lines.svg"
+/// The coverage badges of a published site: SVGs in the look of the report's masthead,
+/// with Covane's logo and dark colours whatever the report's (DESIGN.md D4, D9).
+public enum CoverageBadge {
+    /// What a badge calls a metric, with that text's width in italic Georgia at 12 px.
+    private struct Label {
+        let text: String
+        let length: Int
+    }
 
-    private static let label = "line coverage"
-    private static let noDataText = "no data"
-    private static let noDataColour = "#a9b4be"
+    /// A metric's value as a badge writes it, in the colour it takes.
+    private struct Figure {
+        let value: String
+        let colour: String
+    }
+
+    private static let lineLabel = Label(text: "line coverage", length: 72)
+    private static let regionLabel = Label(text: "region coverage", length: 87)
+    private static let noData = Figure(value: "no data", colour: "#a9b4be")
 
     /// Where the label starts, right of the logo.
     private static let labelX = 23
-    /// The label's width in italic Georgia at 12 px.
-    private static let labelLength = 72
     private static let labelTrailingGap = 4
     private static let valuePadding = 7
     /// The advance widths of bold Georgia at 13 px, for every character a value can hold,
@@ -24,41 +31,50 @@ public struct CoverageBadge: Sendable {
     /// Only satisfies the lookup above; an unlisted character would get ample room.
     private static let widestAdvanceWidth = 11.43
 
-    private let value: String
-    private let valueColour: String
-
-    /// - Parameter run: the run whose line coverage the badge shows; with nil, or a run
-    ///   without coverage, it says "no data".
-    public init(showing run: RunTotals?, thresholds: CoverageThresholds = .defaults) {
-        guard let run, run.unavailable == nil else {
-            value = Self.noDataText
-            valueColour = Self.noDataColour
-            return
-        }
-        let lines = LineSummary(count: run.lines.total, covered: run.lines.covered)
-        value = lines.percentText
-        valueColour = Self.colour(for: lines.tier(using: thresholds))
+    /// The badges to write at the site root: `badge-lines.svg` for line coverage and
+    /// `badge-regions.svg` for region coverage.
+    ///
+    /// - Parameter run: the run whose coverage the badges show. A badge says "no data"
+    ///   with nil, a run without coverage, or a run that lacks its metric.
+    public static func files(
+        showing run: RunTotals?, thresholds: CoverageThresholds = .defaults
+    ) -> [CoverageSite.File] {
+        let measured = run.flatMap { $0.unavailable == nil ? $0 : nil }
+        let lines = figure(measured?.lines, thresholds: thresholds)
+        let regions = figure(measured?.regions, thresholds: thresholds)
+        return [
+            CoverageSite.File(path: "badge-lines.svg", contents: svg(lineLabel, lines)),
+            CoverageSite.File(path: "badge-regions.svg", contents: svg(regionLabel, regions)),
+        ]
     }
 
-    public var svg: String {
+    private static func figure(
+        _ count: RunTotals.Lines?, thresholds: CoverageThresholds
+    ) -> Figure {
+        guard let count else { return noData }
+        let share = CoverageCount(total: count.total, covered: count.covered)
+        return Figure(value: share.percentText, colour: colour(for: share.tier(using: thresholds)))
+    }
+
+    private static func svg(_ label: Label, _ figure: Figure) -> String {
         let valueLength = Int(
-            value.reduce(0) { $0 + Self.advanceWidths[$1, default: Self.widestAdvanceWidth] }
+            figure.value.reduce(0) { $0 + advanceWidths[$1, default: widestAdvanceWidth] }
                 .rounded())
-        let dividerX = Self.labelX + Self.labelLength + Self.labelTrailingGap
-        let width = dividerX + valueLength + 2 * Self.valuePadding
+        let dividerX = labelX + label.length + labelTrailingGap
+        let width = dividerX + valueLength + 2 * valuePadding
         return TemplateRenderer.embedded.renderEmbedded(
             "badge",
             with: .object([
-                "description": .string("\(Self.label): \(value)"),
+                "description": .string("\(label.text): \(figure.value)"),
                 "width": .string(String(width)),
-                "label": .string(Self.label),
-                "labelLength": .string(String(Self.labelLength)),
+                "label": .string(label.text),
+                "labelLength": .string(String(label.length)),
                 "dividerX": .string(String(dividerX)),
                 "ruleX": .string(String(dividerX + 1)),
                 "ruleWidth": .string(String(width - dividerX - 1)),
-                "value": .string(value),
-                "valueFill": .string(valueColour),
-                "valueX": .string(String(dividerX + Self.valuePadding)),
+                "value": .string(figure.value),
+                "valueFill": .string(figure.colour),
+                "valueX": .string(String(dividerX + valuePadding)),
                 "valueLength": .string(String(valueLength)),
             ])
         )

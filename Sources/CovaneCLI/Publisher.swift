@@ -277,17 +277,17 @@ struct Publisher {
         ).write(
             to: root.appendingPathComponent(Self.redirectFileName))
         try Data().write(to: root.appendingPathComponent(Self.disablesJekyllFileName))
-        try writeBadge(for: retainedRuns, to: root)
+        try writeBadges(for: retainedRuns, to: root)
         return pruned
     }
 
     /// Shows the run a new report would compare with, so a newest run without coverage
     /// leaves the badge as it was.
-    private func writeBadge(for runs: [HistoryRun], to root: URL) throws {
-        let badge = CoverageBadge(
+    private func writeBadges(for runs: [HistoryRun], to root: URL) throws {
+        let badges = CoverageBadge.files(
             showing: RunTotals.baseline(among: runs.map(\.totals)),
             thresholds: appearance?.thresholds ?? .defaults)
-        try Data(badge.svg.utf8).write(to: root.appendingPathComponent(CoverageBadge.fileName))
+        try write(badges, to: root)
     }
 
     /// The report folder as built, or the unavailable page when the outcomes say there is

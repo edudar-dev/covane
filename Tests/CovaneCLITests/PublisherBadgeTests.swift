@@ -76,6 +76,9 @@ private struct BadgeProject {
         try project.publishRun("1111111", covered: 934)
 
         #expect(try project.badge().contains("<title>line coverage: 93.4%</title>"))
+        #expect(
+            FileManager.default.fileExists(
+                atPath: project.output.appendingPathComponent("badge-regions.svg").path))
     }
 
     @Test func publishingToAGitRefWritesTheBadgeAtItsRoot() throws {
