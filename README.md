@@ -745,7 +745,7 @@ node --test site/worker.test.mjs
 CI also checks `packaging.toml` and smoke-tests the packages with
 [cli-pack](https://github.com/edudar-dev/cli-pack) `v1.1.1`.
 
-Covane reports on itself: the macOS 27 CI job builds Covane from the commit under test,
+Covane reports on itself: the macOS CI job builds Covane from the commit under test,
 records coverage and JUnit XML, builds the site with that build (the baseline comes from
 `--pages-branch covane-data`) and uploads it as the `test-report` artifact. The results
 folder is passed under the `unit` label. A separate `test-results` artifact preserves XML

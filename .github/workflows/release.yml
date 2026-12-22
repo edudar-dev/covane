@@ -42,7 +42,7 @@ jobs:
       matrix:
         include:
           - target: macos
-            runner: xcode-27
+            runner: macos-latest
           - target: linux-x64
             runner: ubuntu-24.04
           - target: linux-arm64
