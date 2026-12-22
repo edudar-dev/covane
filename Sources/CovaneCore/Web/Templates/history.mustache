@@ -12,22 +12,22 @@
   <thead>
     <tr>
       <th>Commit</th>
-      <th>Message</th>
+      <th class="date" aria-sort="descending">Date <span aria-hidden="true">↓</span></th>
       <th class="lines">Lines</th>
       {{#optionalColumns}}<th class="{{name}}">{{label}}</th>{{/optionalColumns}}
       {{#hasTestsColumn}}<th class="tests">Tests</th>{{/hasTestsColumn}}
-      <th class="date" aria-sort="descending">Date <span aria-hidden="true">↓</span></th>
+      <th class="message">Message</th>
     </tr>
   </thead>
   <tbody>
     {{#rows}}
       <tr>
         <td class="commit"><a href="{{reportLink}}">{{folder}}</a></td>
-        <td class="subject">{{subject}}{{#unavailableReason}}<span class="history-missing-reason">{{.}}</span>{{/unavailableReason}}</td>
+        <td class="date"><time datetime="{{dateISO}}">{{dateShown}} UTC</time></td>
         <td class="lines">{{#unavailableReason}}<span class="unavailable">{{.}}</span>{{/unavailableReason}}{{^unavailableReason}}{{#lines}}<span class="percent {{percentTier}}">{{percentText}}</span>{{#change}} <span class="change {{styleName}}">{{text}}</span>{{/change}}{{/lines}}{{^lines}}—{{/lines}}{{/unavailableReason}}</td>
         {{#optionalMetrics}}<td class="{{name}}">{{#metric}}<span class="percent {{percentTier}}">{{percentText}}</span>{{#change}} <span class="change {{styleName}}">{{text}}</span>{{/change}}{{/metric}}{{^metric}}—{{/metric}}</td>{{/optionalMetrics}}
         {{#hasTestsColumn}}<td class="tests">{{#tests}}{{#link}}<a href="{{.}}">{{/link}}{{#items}}{{separator}}{{#failed}}<span class="failed">{{text}}</span>{{/failed}}{{^failed}}{{text}}{{/failed}}{{/items}}{{#link}}</a>{{/link}}{{/tests}}{{^tests}}—{{/tests}}</td>{{/hasTestsColumn}}
-        <td class="date"><time datetime="{{dateISO}}">{{dateShown}} UTC</time></td>
+        <td class="subject">{{subject}}{{#unavailableReason}}<span class="history-missing-reason">{{.}}</span>{{/unavailableReason}}</td>
       </tr>
     {{/rows}}
   </tbody>

@@ -147,36 +147,48 @@ look below.
   show the line percentage-point change, missed-line count change and number of new file
   paths. The line metric puts its covered/total beneath the large value and a script-free SVG
   sparkline beside it, with baseline change beneath the chart. The 39–66 px figures and
-  sparklines share the card through 571 px; from 570 px the charts move below the metric
+  sparklines share the card down to 571 px, each sparkline beside its figure rather than at
+  the card's far edge; at 570 px and below the charts move below the metric
   text while line and region cards remain side by side. The sparkline shades each
   measured segment and marks its latest measured point. It includes published runs and the
   current run (or the named baseline and current run). Points are oldest first, equally
   spaced on a 0–100% scale; missing data breaks the line and gets a muted grey marker.
   Rebuilding a commit replaces its earlier point. No test counts on Coverage; the Tests tab
   opens results. The counts strip uses inline numeric values and labels, with baseline
-  changes below and vertical dividers inset from the horizontal rules. At 570 px and below
-  the strip keeps the same columns, with labels below the numeric values and long values
-  wrapping within their own columns.
-  Then a row per module with a thin bar, line percentage, missed lines and
-  optional change, each folding out its files with the same columns. Sortable name,
-  percentage, missed and change columns and an underlined file filter with a search glyph;
-  a nonempty filter with no matching file paths displays “No matching files” in a status
-  region, cleared when a path matches or the query is cleared. Rows without a value (a dash
-  or `new`) sort last either way. Sorting by **File** keeps folders before files among
-  siblings at each level, sorting each group by name in the selected direction. The
-  initial, script-free table also lists folders first and opens the first top-level
-  folder. Manual folder disclosure is remembered by full relative path in browser storage
-  scoped to the report directory. Search temporarily opens matching branches; clearing it
-  restores the manual disclosure state while retaining the sort and Compact choice.
-  With storage unavailable, disclosure still works for the current page.
-  Other columns sort folders and
-  files together by value. At phone width retain name and percentage of lines and, where
-  there are any, of regions. The legend is visually hidden at 710 px and below, but remains
-  available to assistive technology. Only bars and percentages take the threshold
-  colour, never rows. File links, open
-  module names and disclosure chevrons use the link colour. Each row has a bottom
-  rule, with tree guides and horizontal branches connecting file names. Rows have 8 px
-  block padding, or 4 px in Compact. Hover highlights the file row and underlines its name.
+  changes below and vertical dividers inset from the horizontal rules, each count starting
+  at the left of its share of the strip. At 570 px and below
+  the strip keeps the same columns, centred, with labels below the numeric values and long
+  values wrapping within their own columns. Then a row per module with a thin bar, line
+  percentage, missed lines and optional change, each folding out its files with the same
+  columns. Sortable name, percentage, missed and change columns and an underlined file
+  filter with a search glyph; a nonempty filter with no matching file paths displays “No
+  matching files” in a status region, cleared when a path matches or the query is cleared.
+  Rows without a value (a dash or `new`) sort last either way. Sorting by **File** keeps
+  folders before files among siblings at each level, sorting each group by name in the
+  selected direction. The initial, script-free table also lists folders first and opens the
+  first top-level folder. Manual folder disclosure is remembered by full relative path in
+  browser storage scoped to the report directory. Search temporarily opens matching
+  branches; clearing it restores the manual disclosure state while retaining the sort and
+  Compact choice. With storage unavailable, disclosure still works for the current page.
+  Other columns sort folders and files together by value. At phone width retain name and
+  percentage of lines and, where there are any, of regions. The legend is visually hidden at
+  710 px and below, but remains available to assistive technology. Only bars and percentages
+  take the threshold colour, never rows. File links, open module names and disclosure
+  chevrons use the link colour. Each row has a bottom rule, with tree guides and horizontal
+  branches connecting file names. Rows have 8 px block padding, or 4 px in Compact. Hover
+  highlights the file row and underlines its name.
+- **Side rail:** at 1360 px and up the summary is a 280 px rail beside the files, which
+  keep the rest of the width behind a fine rule; reading order is unchanged, and the
+  baseline notice stays above both. The rail holds line and region coverage (figure,
+  full-width sparkline, then covered of total and change on one row), the counts as a
+  list, and any branch and condition cards. The bar takes as much spare width as the file
+  name, or two thirds as much beside region Change, branch or condition columns, where an
+  equal split breaks file names mid-word. The rail stays in view while the table scrolls only when all of it fits: the
+  window is at least 720 px tall and there are no branch or condition cards. With branch
+  or condition columns the bars are hidden from 1360 to 1599 px, where they would break
+  file names mid-word. Rejected: the width limit alone, which leaves the summary pushing
+  the table down between wide margins; content-sized columns at full width, which leave
+  the right side empty.
 - **Regions:** where the export has region counts (D2), which includes Swift: the cards
   pair the two metrics: Line coverage beside a **Region coverage** card with its own
   sparkline of the same runs (none until a run recorded regions), then **Missed lines**,
@@ -202,6 +214,7 @@ look below.
   tables with lines and regions the bars disappear at 810 px, missed counts at 710 px,
   and change values at 570 px. Tables with branches or conditions hide bars at 1040 px,
   missed counts at 900 px, and changes at 710 px to keep those extra metrics visible.
+  From 1360 to 1599 px tables with branches or conditions also hide bars (see Side rail).
   At 710 px and below all tables omit missed counts. At 570 px and below all tables omit
   bars, changes, branches and conditions.
 - **Branches and Conditions:** a further card row, of one or two cards, and two columns,
@@ -257,18 +270,18 @@ look below.
   the core validates them. A custom icon is embedded as an SVG image data URL in the
   masthead and favicon, keeping the SVG out of the document's markup. Its footer
   retains the generator's logo.
-  Coverage, Tests, History and Source use fluid padding without a maximum page width;
-  the unavailable page retains the 1200 px cap. Coverage and Tests section headings use
-  regular 26–33 px serif type. Headings and prominent figures use Georgia, Times New Roman,
-  then the system serif fallback.
-  The former `ui-serif` resolved to New York in Safari and Georgia in Chrome on
-  macOS, producing different numeral shapes and widths. Coverage and Tests hero
-  figures request lining and tabular numerals where the face supports them, restoring
-  the numeric setting that their font shorthands reset.
-  Georgia on macOS retains its default old-style figures because it offers no lining
-  or tabular alternatives. Controls use sans-serif, and code and numeric table cells
-  use monospace. Thin rules and whitespace replace rounded cards. Default rows pad
-  6 px vertically, and coarse pointers get 44 px targets. Usable at phone width.
+  Every page uses fluid padding inside one centred 1600 px maximum width, so the masthead
+  keeps its place between tabs, source pages and runs without data. Rejected:
+  full-width pages, which left wide gaps between values and what they describe. Coverage and
+  Tests section headings use regular 26–33 px serif type. Headings and prominent figures use
+  Georgia, Times New Roman, then the system serif fallback. The former `ui-serif` resolved
+  to New York in Safari and Georgia in Chrome on macOS, producing different numeral shapes
+  and widths. Coverage and Tests hero figures request lining and tabular numerals where the
+  face supports them, restoring the numeric setting that their font shorthands reset.
+  Georgia on macOS retains its default old-style figures because it offers no lining or
+  tabular alternatives. Controls use sans-serif, and code and numeric table cells use
+  monospace. Thin rules and whitespace replace rounded cards. Default rows pad 6 px
+  vertically, and coarse pointers get 44 px targets. Usable at phone width.
 - **Coverage badges** (`badge.svg`, `badge-lines.svg` and `badge-regions.svg`, D9): the
   report's masthead at 20 px, so a reader can tell where they come from. A navy plate with
   rounded corners carries Covane's logo tile (the report's own artwork), then for a metric
@@ -382,7 +395,7 @@ look below.
   tapping it or using its arrow keys selects a run and reveals its row; hovering or
   focusing a row highlights the chart. The table shows ten rows at a time, with Newer
   and Older controls. Column widths stay fixed across pages, the subject column uses
-  the remaining space, and History shares Coverage and Tests’ full-width layout. Without
+  the remaining space, and History shares the other pages’ width limit (D4). Without
   scripts the browser’s titles and the full table remain. The vertical axis fits the plotted values
   (a sparkline's fits lines alone), with grid lines and percentages at its top, middle and
   bottom. The chart spans the table's width, as do its
@@ -398,18 +411,19 @@ look below.
   A small inline script then refits the axis to the metrics still shown, using the
   transforms and labels Covane computed for each choice of them; without scripts the axis
   stays fitted to all. The dot at 0% belongs to no series and stays, so while it shows
-  every axis reaches 0%. The list shows commit, subject (headed Message), coverage and
-  date, newest first with a descending sort indicator; ties sort by folder. Each metric shows its change from the previous
-  run with coverage. Unavailable runs show their escaped reason instead of line coverage.
-  Region, branch, condition and `Tests` columns appear only when any run recorded them;
-  runs recorded without one show a dash and no point. Each `Tests` cell shows compact
-  per-group counts (highlighting failed groups) or aggregate test counts without groups,
-  and links to `<commit>/tests.html` when `hasTestsPage` is true. At narrower widths the
-  table hides the date, tests, deltas, and optional branch and condition columns in
-  stages, keeping both lines and regions at phone widths and showing unavailable reasons
-  in the message column.
-  Dates are written in UTC, and a small inline script formats them according to the
-  viewer’s locale and time zone.
+  every axis reaches 0%. The list shows commit, date, coverage, tests and subject
+  (headed Message), in that order at every width: only the message has free length, so
+  spare width falls at the page edge. It is newest first with a descending sort indicator;
+  ties sort by folder. Each metric shows its change from the previous run with coverage.
+  Unavailable runs show their escaped reason instead of line coverage. Region, branch,
+  condition and `Tests` columns appear only when any run recorded them; runs recorded
+  without one show a dash and no point. Each `Tests` cell shows compact per-group counts
+  (highlighting failed groups) or aggregate test counts without groups, and links to
+  `<commit>/tests.html` when `hasTestsPage` is true. At narrower widths the table hides the
+  date, tests, deltas, and optional branch and condition columns in stages, keeping both
+  lines and regions at phone widths and showing unavailable reasons in the message column.
+  Dates are written in UTC, and a small inline script formats them according to the viewer’s
+  locale and time zone.
 - Header tabs link to the newest run's Coverage and Tests (when `hasTestsPage` is true)
   and mark History current. Older totals omit `hasTestsPage`, so their Tests link is
   conservatively omitted. The optional field keeps format version 1 (D5).
@@ -644,7 +658,11 @@ look below.
   The legacy group `seconds` sum remains readable, is omitted in new reports and is
   never compared with an elapsed measurement. Optional fields preserve D5's version 1.
 - Tests leads with the combined summary, pairing **Tests passed** (passed/total) and
-  **Elapsed test time** in two columns whenever both exist. The smaller total and time
+  **Elapsed test time** whenever both exist, in two columns sized to their figures.
+  From 1360 px they are stacked in the rail (D4) beside the suite heading, filters,
+  failures and suites; an empty run has no suites and no rail. The rail stays in view only
+  while it shows one summary, so not when scripts are off and every group's summary shows.
+  Rejected: figures and rows stretched across the page. The smaller total and time
   units follow the main Georgia figures at half size, with the main figures reduced at
   405 px and below. Totals and baseline changes can wrap. Selecting a group replaces
   the headline metrics with that group's summary. Without scripts all summaries remain
@@ -675,7 +693,10 @@ look below.
   The controls have 44 px touch targets and wrap at 570 px and below, where the
   underlined search occupies a full-width row. Suite and case rows use the Coverage
   page’s 8 px normal padding, subtle package surfaces, reduced phone indentation,
-  monospace names and times, fine separators and case hover highlighting.
+  monospace names and times, fine separators and case hover highlighting. At 571 px and up
+  a case row reads mark, time, name, and suite and package counts and skip reasons follow
+  the name, so no value sits across the page from what it describes; the reading order
+  stays name, then time. At 570 px and below time and counts sit at the right.
 - `covane time --output <file.json> [--group <label>] -- <command> [args...]`
   measures a command start to finish with a monotonic clock and inherited I/O. It writes
   D10's timing JSON on normal or failing exits, mapping signals to 128 plus the signal.
