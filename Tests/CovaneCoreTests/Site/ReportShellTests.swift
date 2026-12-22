@@ -119,6 +119,15 @@ extension Site {
             }
         }
 
+        @Test func everyPageFitsItsHeaderToItsWidthInTheBrowser() throws {
+            let script = EmbeddedWebAssets.Scripts.headerFit
+            try #require(!script.isEmpty)
+            for (name, html) in try pages {
+                let tag = "<script>" + script + "</script>"
+                #expect(html.components(separatedBy: tag).count == 2, "\(name) header script")
+            }
+        }
+
         @Test func theHistoryPageHasNoRunByline() throws {
             let html = try #require(try pages.first { $0.name == "history" }).html
 

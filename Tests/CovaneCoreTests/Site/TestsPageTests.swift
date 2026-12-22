@@ -46,8 +46,9 @@ extension Site {
         @Test func theHeaderShowsBothTabsWithTestsSelected() {
             let html = page([])
 
-            #expect(html.contains(#"<a href="index.html">Coverage</a>"#))
-            #expect(html.contains(#"<a href="tests.html" aria-current="page">Tests</a>"#))
+            #expect(html.withPlainTabs.contains(#"<a href="index.html">Coverage</a>"#))
+            #expect(
+                html.withPlainTabs.contains(#"<a href="tests.html" aria-current="page">Tests</a>"#))
         }
 
         @Test func failuresComeFirstWithTheirEscapedMessageAndDetails() throws {
@@ -277,7 +278,7 @@ extension Site {
 
             #expect(html.contains("abcdef1"))
             #expect(html.contains("Fix bug"))
-            #expect(html.contains(#"<a href="history.html">History</a>"#))
+            #expect(html.withPlainTabs.contains(#"<a href="history.html">History</a>"#))
         }
 
         @Test func cardsOmitDurationWhenOnlyCaseTimingsAreAvailable() throws {
