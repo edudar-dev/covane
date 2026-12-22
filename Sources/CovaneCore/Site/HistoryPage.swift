@@ -70,7 +70,6 @@ public struct HistoryPage: Sendable {
                 "legendToggles": .array(Self.legendToggleValues(optionalColumns)),
                 "optionalColumns": .array(Self.optionalColumnValues(optionalColumns)),
                 "hasTestsColumn": .bool(hasTestsColumn),
-                "unavailableSpan": .string(String(reasonSpan(optionalColumns))),
                 "rows": .array(rowValues(optionalColumns: optionalColumns)),
             ]
         )
@@ -142,9 +141,14 @@ public struct HistoryPage: Sendable {
         }
     }
 
-    /// Lines, the optional metrics and Tests: the columns a run without coverage leaves empty.
-    private func reasonSpan(_ optionalColumns: [MetricColumn]) -> Int {
-        1 + optionalColumns.count + (hasTestsColumn ? 1 : 0)
+    /// A run without coverage can still have test results, so the reason only covers
+    /// Tests when no test case ran.
+    private func reasonSpan(_ totals: RunTotals, optionalColumns: [MetricColumn]) -> Int {
+        1 + optionalColumns.count + (coversTests(totals) ? 1 : 0)
+    }
+
+    private func coversTests(_ totals: RunTotals) -> Bool {
+        hasTestsColumn && (totals.tests?.total ?? 0) == 0
     }
 
     private func rowValues(optionalColumns: [MetricColumn]) -> [TemplateValue] {
@@ -179,6 +183,9 @@ public struct HistoryPage: Sendable {
         ]
         if let reason = totals.unavailable {
             fields["unavailableReason"] = .string(reason)
+            fields["unavailableSpan"] = .string(
+                String(reasonSpan(totals, optionalColumns: optionalColumns)))
+            fields["coversTests"] = .bool(coversTests(totals))
         } else {
             fields["lines"] = metricValue(totals.lines, before: previous?.lines)
         }

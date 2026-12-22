@@ -267,8 +267,9 @@ extension Site {
 
             #expect(
                 html.contains(
-                    #"<td class="lines unavailable-gap">—</td><td class="regions unavailable-gap">—</td><td class="tests unavailable-gap">—</td><td class="unavailable" colspan="3">"#
+                    #"<td class="lines unavailable-gap">—</td><td class="regions unavailable-gap">—</td><td class="unavailable" colspan="3">"#
                 ))
+            #expect(html.contains(#"<td class="tests unavailable-gap">—</td><td class="subject">"#))
         }
 
         private func recordedRun(regions: Bool, tests: Bool) -> HistoryRun {
@@ -292,6 +293,33 @@ extension Site {
             let html = try page([unavailableRun(), recordedRun(regions: regions, tests: tests)])
 
             #expect(html.contains("<td class=\"unavailable\" colspan=\"\(span)\">"))
+        }
+
+        private func unavailableRunWithTests(total: Int, failed: Int) -> HistoryRun {
+            let counts = TestCounts(total: total, failed: failed, skipped: 0)
+            return HistoryRun(
+                folder: "abc1234",
+                totals: RunTotals(
+                    commit: "abc1234", date: newestDate, tests: counts, files: [],
+                    unavailable: "The package tests failed", hasTestsPage: true,
+                    testGroups: [RunTotals.TestGroup(label: "unit", counts: counts)]))
+        }
+
+        @Test func aRunWithoutCoverageKeepsItsRecordedTestResultsBesideTheReason() throws {
+            let html = try page([unavailableRunWithTests(total: 12, failed: 1)])
+
+            #expect(
+                html.contains(
+                    #"<td class="unavailable" colspan="1">The package tests failed</td><td class="tests">"#
+                ))
+            #expect(html.contains(#"<span class="failed">unit 12</span>"#))
+        }
+
+        @Test func theReasonCoversTheTestsColumnWhenNoTestsRan() throws {
+            let html = try page([unavailableRunWithTests(total: 0, failed: 0)])
+
+            #expect(html.contains(#"<td class="tests unavailable-gap">"#))
+            #expect(html.contains(#"<td class="unavailable" colspan="2">"#))
         }
 
         @Test func theHistoryPageListsTheNewestUnavailableRunWithoutRedirecting() throws {

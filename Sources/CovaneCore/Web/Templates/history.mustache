@@ -26,8 +26,8 @@
         <td class="date"><time datetime="{{dateISO}}">{{dateShown}} UTC</time></td>
         <td class="lines{{#unavailableReason}} unavailable-gap{{/unavailableReason}}">{{#lines}}<span class="percent {{percentTier}}">{{percentText}}</span>{{#change}} <span class="change {{styleName}}">{{text}}</span>{{/change}}{{/lines}}{{^lines}}—{{/lines}}</td>
         {{#optionalMetrics}}<td class="{{name}}{{#unavailableReason}} unavailable-gap{{/unavailableReason}}">{{#metric}}<span class="percent {{percentTier}}">{{percentText}}</span>{{#change}} <span class="change {{styleName}}">{{text}}</span>{{/change}}{{/metric}}{{^metric}}—{{/metric}}</td>{{/optionalMetrics}}
-        {{#hasTestsColumn}}<td class="tests{{#unavailableReason}} unavailable-gap{{/unavailableReason}}">{{#tests}}{{#link}}<a href="{{.}}">{{/link}}{{#items}}{{separator}}{{#failed}}<span class="failed">{{text}}</span>{{/failed}}{{^failed}}{{text}}{{/failed}}{{/items}}{{#link}}</a>{{/link}}{{/tests}}{{^tests}}—{{/tests}}</td>{{/hasTestsColumn}}
         {{#unavailableReason}}<td class="unavailable" colspan="{{unavailableSpan}}">{{.}}</td>{{/unavailableReason}}
+        {{#hasTestsColumn}}<td class="tests{{#coversTests}} unavailable-gap{{/coversTests}}">{{#tests}}{{#link}}<a href="{{.}}">{{/link}}{{#items}}{{separator}}{{#failed}}<span class="failed">{{text}}</span>{{/failed}}{{^failed}}{{text}}{{/failed}}{{/items}}{{#link}}</a>{{/link}}{{/tests}}{{^tests}}—{{/tests}}</td>{{/hasTestsColumn}}
         <td class="subject">{{subject}}{{#unavailableReason}}<span class="history-missing-reason">{{.}}</span>{{/unavailableReason}}</td>
       </tr>
     {{/rows}}
