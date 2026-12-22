@@ -184,7 +184,8 @@ look below.
   baseline notice stays above both. The rail holds line and region coverage (figure,
   full-width sparkline, then covered of total and change on one row), the counts as a
   list, and any branch and condition cards. The bar takes as much spare width as the file
-  name. The rail stays in view while the table scrolls only when all of it fits: the
+  name, or two thirds as much beside region Change, branch or condition columns, where an
+  equal split breaks file names mid-word. The rail stays in view while the table scrolls only when all of it fits: the
   window is at least 720 px tall and there are no branch or condition cards. With branch
   or condition columns the bars are hidden from 1360 to 1599 px, where they would break
   file names mid-word. Rejected: the width limit alone, which leaves the summary pushing

@@ -150,6 +150,10 @@
 /* The summary becomes a rail beside the table, which the reading order still follows. */
 @media (min-width: 1360px) {
   .index-page { --bar-column: minmax(56px, 3fr); }
+  /* Change, branch and condition columns leave too little for an equal split. */
+  .index-page:where(.has-regions.has-baseline, .has-branches, .has-conditions) {
+    --bar-column: minmax(56px, 2fr);
+  }
   /* The rail takes width from the table; narrower gaps keep file names whole. */
   .index-page .row { gap: 8px; }
   .with-rail {
