@@ -218,7 +218,7 @@ public struct HistoryPage: Sendable {
         if let groups = totals.testGroups, !groups.isEmpty {
             items = groups.enumerated().map { index, group in
                 .object([
-                    "separator": .string(index > 0 ? " · " : ""),
+                    "hasNext": .bool(index < groups.count - 1),
                     "text": .string(
                         "\(group.label ?? "tests") \(groupingDigits(group.counts.total))"),
                     "failed": .bool(group.counts.failed > 0),
@@ -232,7 +232,7 @@ public struct HistoryPage: Sendable {
                 : groupingDigits(tests.total)
             items = [
                 .object([
-                    "separator": .string(""),
+                    "hasNext": .bool(false),
                     "text": .string(text),
                     "failed": .bool(failed),
                 ])
