@@ -757,6 +757,11 @@ look below.
   trusted publishing, which needs npm 11.5.1 or newer (Node 24). The PyPI job builds the
   wheels with cli-pack and uploads them in its own step, because PyPI's upload action fails
   inside another composite action. The tap push needs the `HOMEBREW_TAP_TOKEN` secret.
+- Each of the six npm packages has its own trusted publisher, for `release.yml`, with
+  `npm publish` allowed. npm expires one that does not publish within two days of being
+  created, while `npm trust list` still shows it, and the publish then fails with E404.
+  Create publishers just before a release. A partly published release needs attention:
+  cli-pack's npm job stops at the first package that already has the version.
 - A manual run with no `release_tag` builds the assets as 0.0.0 and publishes nothing.
   With one, it publishes that existing release to the one channel it names, and only
   rehearses unless `dry_run` is off. That retries a failed channel and fills a channel
