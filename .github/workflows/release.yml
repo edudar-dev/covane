@@ -42,13 +42,13 @@ jobs:
       matrix:
         include:
           - target: macos
-            runner: xcode-27
+            runner: macos-latest
           - target: linux-x64
             runner: ubuntu-24.04
           - target: linux-arm64
             runner: ubuntu-24.04-arm
           - target: windows-x64
-            runner: windows-2025
+            runner: windows-latest
     steps:
       - uses: actions/checkout@v7
 
@@ -102,7 +102,7 @@ jobs:
   release:
     name: Release ${{ github.ref_name }}
     needs: build
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -157,7 +157,7 @@ jobs:
   existing-release:
     name: Check the existing release
     if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -187,7 +187,7 @@ jobs:
       vars.PUBLISH_NPM == 'true') ||
       (needs.existing-release.result == 'success' &&
       inputs.channel == 'npm'))
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
@@ -221,7 +221,7 @@ jobs:
       vars.PUBLISH_PYPI == 'true') ||
       (needs.existing-release.result == 'success' &&
       inputs.channel == 'pypi'))
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
@@ -255,7 +255,7 @@ jobs:
       vars.PUBLISH_HOMEBREW == 'true') ||
       (needs.existing-release.result == 'success' &&
       inputs.channel == 'homebrew'))
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read

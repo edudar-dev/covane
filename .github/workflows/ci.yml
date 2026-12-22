@@ -1,8 +1,9 @@
 # Lint on the newest image, so formatting rules come from one swift-format version.
-# Tests on macOS 27, Linux (x64, arm64), and Windows (x64) in one matrix (Swift 6.4).
+# Tests on macOS, Linux (x64, arm64), and Windows (x64) in one matrix. macOS uses the image's
+# default Swift; Linux and Windows use Swift 6.4.
 # The deployment target is lower (DESIGN.md D1).
-# GitHub serves macOS 27 as the `xcode-27` image; there is no `macos-27` label.
-# The macOS 27 leg uploads its step outcomes as an artifact for `publish`, avoiding
+# `macos-latest` rather than the macOS 27 image, whose runners are too scarce.
+# The macOS leg uploads its step outcomes as an artifact for `publish`, avoiding
 # matrix output races.
 
 name: CI
@@ -32,20 +33,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: macOS 27
-            runner: xcode-27
+          - name: macOS
+            runner: macos-latest
             publish_report: true
           - name: Linux x64
-            runner: ubuntu-24.04
+            runner: ubuntu-latest
             publish_report: false
           - name: Linux arm64
             runner: ubuntu-24.04-arm
             publish_report: false
           - name: Windows x64
-            runner: windows-2025
+            runner: windows-latest
             publish_report: false
     steps:
-      # The checkout's credentials let the macOS 27 leg fetch covane-data for its baseline.
+      # The checkout's credentials let the macOS leg fetch covane-data for its baseline.
       - uses: actions/checkout@v7
 
       - uses: SwiftyLab/setup-swift@v1
@@ -130,7 +131,7 @@ jobs:
     # The website Worker, and the installer and publishers on a stand-in binary; nothing
     # is published or deployed.
     name: Packaging
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -166,7 +167,7 @@ jobs:
     name: Publish report
     needs: test-cross-platform
     if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: write
@@ -230,7 +231,7 @@ jobs:
     name: Deploy to GitHub Pages
     needs: publish
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       pages: write
