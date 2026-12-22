@@ -24,6 +24,25 @@ extension Site {
                 coverage: coverage)
         }
 
+        @Test func theGutterReservesEnoughSpaceForEveryLineNumber() {
+            let lineCount = 1_001
+            let html = page(String(repeating: "x\n", count: lineCount), []).html
+
+            #expect(html.contains(#"<table class="source" style="--line-digits: 4">"#))
+        }
+
+        @Test func minimapLinksHaveAccessibleLineDestinations() {
+            let html = page(
+                "a\nb\n",
+                [
+                    LineCoverage(state: .covered, count: 1),
+                    LineCoverage(state: .missed, count: 0),
+                ]
+            ).html
+
+            #expect(html.contains(##"href="#L2" aria-label="Jump to line 2""##))
+        }
+
         @Test func thePageGoesUnderCoverageWithAnHTMLSuffix() {
             #expect(page("", []).sitePath == "coverage/Kit/File.swift.html")
         }
@@ -167,10 +186,12 @@ extension Site {
 
             #expect(
                 html.contains(
-                    ##"<a class="mark missed" href="#L3" style="top: 20.00%; height: 10.00%">"##))
+                    ##"<a class="mark missed" href="#L3" aria-label="Jump to line 3" style="top: 20.00%; height: 10.00%">"##
+                ))
             #expect(
                 html.contains(
-                    ##"<a class="mark missed" href="#L6" style="top: 50.00%; height: 20.00%">"##))
+                    ##"<a class="mark missed" href="#L6" aria-label="Jump to line 6" style="top: 50.00%; height: 20.00%">"##
+                ))
             #expect(html.components(separatedBy: #"class="mark"#).count == 3)
         }
 

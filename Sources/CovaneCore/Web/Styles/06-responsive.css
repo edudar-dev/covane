@@ -118,9 +118,6 @@
 @media (max-width: 560px) {
   .metric { padding-right: 12px; }
   .metric + .metric { padding-left: 12px; }
-  .total { padding-right: 10px; }
-  .total + .total { padding-left: 12px; }
-  .total .value { font-size: 24px; }
   .history th:first-child { width: 8ch; }
   .history th.lines { width: 8ch; }
   .history th.regions { width: 9ch; }

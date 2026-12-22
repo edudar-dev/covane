@@ -217,11 +217,12 @@ look below.
   and columns; clang (`-fcoverage-mcdc` for conditions) and Rust export them.
 - **Source page:** Coverage stays the active tab. Under the commit line come a return
   link (`← All files`, to the index), the file's path (folders muted, the file name bold)
-  and a ruled strip with the file's totals: lines, and regions where the export counts
-  them, each with its share, covered of total and missed count (partly covered counts
-  lines). In the gutter, line numbers (links, for anchors) and hit counts sit on their own
-  background, apart from the code; a 4 px stripe on the hits' right edge gives each code
-  line's state (green covered, amber partly covered, red missed), and a missed line's
+  and compact inline file totals: lines, and regions where the export counts them, each
+  with its share, covered of total and missed count (partly covered counts lines). The
+  path and totals wrap on narrow screens. In the gutter, line numbers (anchor links) and
+  hit counts stay visible during horizontal scrolling, on their own background apart from
+  the code. A 3 px stripe on the hits' right edge gives each code line's state (green
+  covered, amber partly covered, red missed), and a missed line's
   count is red. Missed lines have a pale red background and never-run regions inside a
   partly covered line a stronger one, so covered code stays plain to read. Both are
   translucent tints over the line's own colour: hovering a line, or selecting it (an
@@ -231,12 +232,13 @@ look below.
   with their `P` / `N` keys shown; the keys work without the buttons. The count reads
   `N gaps` until the reader passes the first one, then
   `Gap k of N` for the last gap whose first line is at or above where lines land (12 px
-  below the bar, 56 px from the window's top, the same spot for anchors, minimap links and
-  the keys). A button with nowhere to go is disabled. Pages with gaps leave room below
-  the code so even the last gap can reach that spot. A file with no gaps says `No gaps`
+  below the bar, 56 px from the window's top or 68 px for coarse pointers, the same spot
+  for anchors, minimap links and the keys). A button with nowhere to go is disabled. Pages
+  with gaps leave room below the code so even the last gap can reach that spot. A file with no gaps says `No gaps`
   and has no buttons or minimap. Without scripts the buttons stay hidden and the count is
   static; the minimap and anchors still work. Long lines scroll inside the source area,
-  not the page.
+  and the code uses 12.5 px monospace at 1.75 line height. At 570 px and below, the code
+  shrinks to 11 px and the path to 13 px.
 - **Thresholds:** green at the high boundary and up, amber at the medium boundary and up, red
   below. The defaults are 90% and 75%; projects may configure whole percentage boundaries
   in the settings file (see the README). All coverage tiers use the same boundaries,
@@ -249,14 +251,16 @@ look below.
   the five re-colours the rest. Code text is paired with the Code background. Tier
   and chart colours stay fixed. Tier text colours are dark enough to read in the light
   theme; graphical marks use separate colours, with green for lines and blue for regions.
+  The source editor uses light Code at 99.5% / 0.002 and dark Code at 12% / 0.012.
   Projects can override the hue and any brand token per theme, using the settings file
   and options described in the README. The CLI reads the settings and SVG bytes, and
   the core validates them. A custom icon is embedded as an SVG image data URL in the
   masthead and favicon, keeping the SVG out of the document's markup. Its footer
   retains the generator's logo.
-  Coverage and Tests use fluid padding without a maximum page width; other views
-  retain the 1200 px cap. Coverage and Tests section headings use regular 26–33 px
-  serif type. Headings and prominent figures use Georgia, Times New Roman, then the system serif fallback.
+  Coverage, Tests, History and Source use fluid padding without a maximum page width;
+  the unavailable page retains the 1200 px cap. Coverage and Tests section headings use
+  regular 26–33 px serif type. Headings and prominent figures use Georgia, Times New Roman,
+  then the system serif fallback.
   The former `ui-serif` resolved to New York in Safari and Georgia in Chrome on
   macOS, producing different numeral shapes and widths. Coverage and Tests hero
   figures request lining and tabular numerals where the face supports them, restoring

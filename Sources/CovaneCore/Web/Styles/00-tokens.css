@@ -8,7 +8,7 @@
   --brand-hue: 245;
   --bg: oklch(97.5% 0.010 var(--brand-hue));
   --surface: oklch(100% 0 0);
-  --code-bg: oklch(94% 0.014 var(--brand-hue));
+  --code-bg: oklch(99.5% 0.002 var(--brand-hue));
   --fg: oklch(22% 0.020 var(--brand-hue));
   --accent: oklch(45% 0.115 var(--brand-hue));
   --hit: #167354; --partial: #905611; --miss: #ad4137;
@@ -38,7 +38,7 @@
   --line: color-mix(in oklch, var(--fg) 10%, color-mix(in oklch, var(--accent) 11%, var(--bg)));
   --rule: color-mix(in oklch, var(--fg) 64%, var(--bg));
   --neutral: color-mix(in oklch, var(--fg) 5%, var(--bg));
-  --gutter: color-mix(in oklch, var(--fg) 8%, var(--code-bg));
+  --gutter: color-mix(in oklch, var(--fg) 5%, var(--bg));
   --accent-soft: color-mix(in oklch, var(--accent) 70%, var(--bg));
   --highlight: color-mix(in oklch, var(--accent) 9%, var(--bg));
   --selection: color-mix(in oklch, var(--accent) 28%, var(--bg));
@@ -81,6 +81,7 @@
     --muted: color-mix(in oklch, var(--fg) 64%, color-mix(in oklch, var(--accent) 30%, var(--bg)));
     --line: color-mix(in oklch, var(--fg) 13%, color-mix(in oklch, var(--accent) 15%, var(--bg)));
     --neutral: color-mix(in oklch, var(--fg) 9%, var(--bg));
+    --gutter: var(--neutral);
     --highlight: color-mix(in oklch, var(--accent) 13%, var(--bg));
   }
 }
