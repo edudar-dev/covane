@@ -743,7 +743,7 @@ node --test site/worker.test.mjs
 ```
 
 CI also checks `packaging.toml` and smoke-tests the packages with
-[cli-pack](https://github.com/edudar-dev/cli-pack) `v1.1.1`.
+[cli-pack](https://github.com/edudar-dev/cli-pack) `v1.1.2`.
 
 Covane reports on itself: the macOS 27 CI job builds Covane from the commit under test,
 records coverage and JUnit XML, builds the site with that build (the baseline comes from
@@ -783,15 +783,15 @@ Homebrew in that order and stops at the first failure; it takes `--only <channel
 `--skip-npm`, `--skip-pypi`, `--skip-homebrew` and `--dry-run`:
 
 ```bash
-uvx --from git+https://github.com/edudar-dev/cli-pack@v1.1.1 cli-pack publish --from-release vX.Y.Z
+uvx --from git+https://github.com/edudar-dev/cli-pack@v1.1.2 cli-pack publish --from-release vX.Y.Z
 ```
 
 Each channel also publishes on its own (`publish-homebrew`, `publish-npm`, `publish-pypi`):
 
 ```bash
-uvx --from git+https://github.com/edudar-dev/cli-pack@v1.1.1 cli-pack publish-homebrew --from-release vX.Y.Z
-uvx --from git+https://github.com/edudar-dev/cli-pack@v1.1.1 cli-pack publish-npm --from-release vX.Y.Z
-uvx --from git+https://github.com/edudar-dev/cli-pack@v1.1.1 cli-pack publish-pypi --from-release vX.Y.Z
+uvx --from git+https://github.com/edudar-dev/cli-pack@v1.1.2 cli-pack publish-homebrew --from-release vX.Y.Z
+uvx --from git+https://github.com/edudar-dev/cli-pack@v1.1.2 cli-pack publish-npm --from-release vX.Y.Z
+uvx --from git+https://github.com/edudar-dev/cli-pack@v1.1.2 cli-pack publish-pypi --from-release vX.Y.Z
 ```
 
 The release workflow can do this itself. Each channel's job runs only when its

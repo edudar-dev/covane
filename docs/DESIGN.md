@@ -735,7 +735,7 @@ look below.
   `-windows-x64.zip`, each with LICENSE and README), `SHA256SUMS.txt` for those archives,
   `release-meta.json` (each target's minimum macOS), `install.sh`, and `install.ps1`.
 - The installers and publishers come from `edudar-dev/cli-pack`, which the workflows pin at
-  `v1.1.1`, configured by `packaging.toml`; this repository holds no packaging code.
+  `v1.1.2`, configured by `packaging.toml`; this repository holds no packaging code.
   Rejected: our own publishers under `packaging/`, which duplicated what the shared tool
   does ([plan](plans/packaging.md), superseded).
 - Every channel enforces D1's macOS floor. cli-pack reads it from the binary's headers,
@@ -760,8 +760,7 @@ look below.
 - Each of the six npm packages has its own trusted publisher, for `release.yml`, with
   `npm publish` allowed. npm expires one that does not publish within two days of being
   created, while `npm trust list` still shows it, and the publish then fails with E404.
-  Create publishers just before a release. A partly published release needs attention:
-  cli-pack's npm job stops at the first package that already has the version.
+  Create publishers just before a release.
 - A manual run with no `release_tag` builds the assets as 0.0.0 and publishes nothing.
   With one, it publishes that existing release to the one channel it names, and only
   rehearses unless `dry_run` is off. That retries a failed channel and fills a channel
