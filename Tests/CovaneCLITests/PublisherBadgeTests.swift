@@ -57,16 +57,42 @@ private struct BadgeProject {
 
     func publish(
         _ commit: String, arguments: [String], directory: URL? = nil,
-        appearance: ReportAppearance? = nil
+        appearance: ReportAppearance? = nil, cloudStorage: CloudStorage = CloudStorage()
     ) throws {
         let options = try PublishOptions(
             arguments: ["--site", site.path, "--commit", commit, "--subject", "Run"] + arguments)
-        _ = try Publisher(options: options, appearance: appearance, directory: directory ?? root)
-            .publish()
+        _ = try Publisher(
+            options: options, appearance: appearance, directory: directory ?? root,
+            cloudStorage: cloudStorage
+        ).publish()
     }
 
     func badge() throws -> String {
         try String(contentsOf: output.appendingPathComponent("badge-lines.svg"), encoding: .utf8)
+    }
+}
+
+/// Stands in for `aws`, keeping what each `s3 cp` upload left at its destination.
+private final class FakeBucket {
+    struct Upload {
+        let contents: String
+        let flags: [String]
+    }
+
+    private(set) var uploads: [String: Upload] = [:]
+
+    var storage: CloudStorage {
+        CloudStorage(
+            runner: { arguments, _ in
+                if arguments.starts(with: ["aws", "s3", "cp"]) {
+                    self.uploads[arguments[4]] = Upload(
+                        contents: try String(
+                            contentsOf: URL(fileURLWithPath: arguments[3]), encoding: .utf8),
+                        flags: Array(arguments.dropFirst(5)))
+                }
+                return (Data(), Data())
+            },
+            sleep: { _ in })
     }
 }
 
@@ -104,6 +130,24 @@ private struct BadgeProject {
         try git.run(["fetch", "--quiet", "origin", "refs/heads/covane-data"])
         let rootFiles = try git.run(["ls-tree", "--name-only", "FETCH_HEAD"])
         #expect(Set(badgeNames).isSubset(of: rootFiles.split(separator: "\n").map(String.init)))
+    }
+
+    @Test func publishingToABucketUploadsEachBadgeAsAnImageWithAShortCacheLifetime() throws {
+        let project = try BadgeProject()
+        defer { project.remove() }
+        try project.writeSite(commit: "1111111", covered: 934, date: BadgeProject.earlier)
+        let bucket = FakeBucket()
+
+        try project.publish(
+            "1111111", arguments: ["--output", "s3://cov-bucket"], cloudStorage: bucket.storage)
+
+        for name in badgeNames {
+            let upload = try #require(bucket.uploads["s3://cov-bucket/\(name)"])
+            #expect(upload.contents.hasPrefix("<svg"))
+            #expect(
+                upload.flags
+                    == ["--content-type", "image/svg+xml", "--cache-control", "max-age=300"])
+        }
     }
 
     @Test func badgeKeepsTheNewestCoverageWhenTheNewestRunHasNone() throws {

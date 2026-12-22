@@ -706,8 +706,9 @@ From a cloud bucket, using its public URL:
 [![coverage](https://<bucket-url>/badge.svg)](https://<bucket-url>/index.html)
 ```
 
-A bucket gets the badges when you publish to it together with `--pages-ref` or
-`--pages-branch`; a cloud `--output` on its own does not upload them yet. Hosts and GitHub
+The bucket (or container) has to let anyone read the badge, or the README shows a broken
+image; Covane does not change access settings. Publishing to a bucket with `--output` alone
+uploads the badges as `image/svg+xml` with `Cache-Control: max-age=300`. Hosts and GitHub
 cache images, so a new value can take a few minutes to show.
 
 `covane --help` (or `-h`) prints the usage and the other commands; each command takes it

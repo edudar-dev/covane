@@ -11,6 +11,18 @@ public struct CloudStorageCommand: Sendable, Equatable {
     }
 }
 
+/// What a cloud store is told to serve an uploaded object with, in place of what its CLI
+/// would guess.
+public struct ObjectHeaders: Sendable, Equatable {
+    public let contentType: String
+    public let cacheControl: String
+
+    public init(contentType: String, cacheControl: String) {
+        self.contentType = contentType
+        self.cacheControl = cacheControl
+    }
+}
+
 /// Errors raised when converting a `PublishDestination` into a `CloudStorageTarget`.
 public enum CloudStorageCommandError: Error, Sendable, Equatable, CustomStringConvertible {
     case localDirectoryNotSupported(String)
@@ -141,15 +153,22 @@ extension CloudStorageCommand {
         }
     }
 
-    /// Uploads a single file at `localPath` to `remoteRelativePath`.
+    /// Uploads a single file at `localPath` to `remoteRelativePath`, served with `headers`
+    /// when given.
     public static func uploadFile(
-        from localPath: String, remoteRelativePath: String, to target: CloudStorageTarget
+        from localPath: String, remoteRelativePath: String, to target: CloudStorageTarget,
+        headers: ObjectHeaders? = nil
     ) -> CloudStorageCommand {
         switch target {
         case .s3(let bucket, let prefix, let endpoint):
-            aws(endpoint, ["s3", "cp", localPath, uri("s3", bucket, prefix, remoteRelativePath)])
+            aws(
+                endpoint,
+                ["s3", "cp", localPath, uri("s3", bucket, prefix, remoteRelativePath)]
+                    + headerFlags(headers))
         case .gcs(let bucket, let prefix):
-            gcloud(["storage", "cp", localPath, uri("gs", bucket, prefix, remoteRelativePath)])
+            gcloud(
+                ["storage", "cp", localPath, uri("gs", bucket, prefix, remoteRelativePath)]
+                    + headerFlags(headers))
         case .azureBlob(let acct, let container, let prefix, let suffix):
             az(
                 acct, suffix,
@@ -157,7 +176,7 @@ extension CloudStorageCommand {
                     "storage", "blob", "upload", "--file", localPath,
                     "--container-name", container, "--name", joined(prefix, remoteRelativePath),
                     "--overwrite",
-                ])
+                ] + headerFlags(headers, cacheControlFlag: "--content-cache-control"))
         }
     }
 
@@ -210,6 +229,13 @@ extension CloudStorageCommand {
                         "--delete-destination", "true", "--exclude-path", ".git;.nojekyll",
                     ])
         }
+    }
+
+    private static func headerFlags(
+        _ headers: ObjectHeaders?, cacheControlFlag: String = "--cache-control"
+    ) -> [String] {
+        guard let headers else { return [] }
+        return ["--content-type", headers.contentType, cacheControlFlag, headers.cacheControl]
     }
 
     private static func aws(_ endpoint: String?, _ args: [String]) -> CloudStorageCommand {

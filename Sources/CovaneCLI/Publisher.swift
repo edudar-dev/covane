@@ -230,9 +230,18 @@ struct Publisher {
             from: tempRoot.appendingPathComponent(Self.redirectFileName),
             remoteRelativePath: Self.redirectFileName,
             to: target)
+        try uploadBadges(from: tempRoot, to: target)
 
         for folder in pruned {
             try cloudStorage.deleteRunFolder(folder, from: target)
+        }
+    }
+
+    private func uploadBadges(from root: URL, to target: CloudStorageTarget) throws {
+        for path in CoverageBadge.paths {
+            try cloudStorage.uploadFile(
+                from: root.appendingPathComponent(path), remoteRelativePath: path, to: target,
+                headers: CoverageBadge.headers)
         }
     }
 
