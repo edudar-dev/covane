@@ -216,7 +216,7 @@
 
   .rail.test-cards { border: 0; }
   .rail .test-summary,
-  .rail .test-summary:has(.duration) { grid-template-columns: minmax(0, 1fr); padding: 0; }
+  .rail .test-summary:has(.duration) { grid-template-columns: minmax(0, 1fr); }
   .rail .test-summary > article { padding-right: 0; }
   .rail .test-figure { font-size: 58px; }
   .rail .test-summary > .duration {
