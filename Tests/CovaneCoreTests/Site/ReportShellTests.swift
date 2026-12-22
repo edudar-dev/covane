@@ -89,6 +89,16 @@ extension Site {
             }
         }
 
+        @Test func everyFooterCreditLinksToTheProjectWebsite() throws {
+            for (name, html) in try pages {
+                let footer = try #require(html.range(of: #"<footer class="page-footer">"#))
+                #expect(
+                    html[footer.upperBound...].contains(
+                        #"<a href="https://covane.edudar.dev">covane</a>"#),
+                    "\(name) footer link")
+            }
+        }
+
         @Test func everyPageNamesTheReportInItsMasthead() throws {
             for (name, html) in try pages {
                 #expect(html.contains("Test &amp; coverage report"), "\(name) subtitle")
