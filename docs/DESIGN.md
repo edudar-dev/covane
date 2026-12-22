@@ -157,28 +157,26 @@ look below.
   opens results. The counts strip uses inline numeric values and labels, with baseline
   changes below and vertical dividers inset from the horizontal rules, each count starting
   at the left of its share of the strip. At 570 px and below
-  the strip keeps the same columns, centred, with labels below the numeric values and long values
-  wrapping within their own columns.
-  Then a row per module with a thin bar, line percentage, missed lines and
-  optional change, each folding out its files with the same columns. Sortable name,
-  percentage, missed and change columns and an underlined file filter with a search glyph;
-  a nonempty filter with no matching file paths displays “No matching files” in a status
-  region, cleared when a path matches or the query is cleared. Rows without a value (a dash
-  or `new`) sort last either way. Sorting by **File** keeps folders before files among
-  siblings at each level, sorting each group by name in the selected direction. The
-  initial, script-free table also lists folders first and opens the first top-level
-  folder. Manual folder disclosure is remembered by full relative path in browser storage
-  scoped to the report directory. Search temporarily opens matching branches; clearing it
-  restores the manual disclosure state while retaining the sort and Compact choice.
-  With storage unavailable, disclosure still works for the current page.
-  Other columns sort folders and
-  files together by value. At phone width retain name and percentage of lines and, where
-  there are any, of regions. The legend is visually hidden at 710 px and below, but remains
-  available to assistive technology. Only bars and percentages take the threshold
-  colour, never rows. File links, open
-  module names and disclosure chevrons use the link colour. Each row has a bottom
-  rule, with tree guides and horizontal branches connecting file names. Rows have 8 px
-  block padding, or 4 px in Compact. Hover highlights the file row and underlines its name.
+  the strip keeps the same columns, centred, with labels below the numeric values and long
+  values wrapping within their own columns. Then a row per module with a thin bar, line
+  percentage, missed lines and optional change, each folding out its files with the same
+  columns. Sortable name, percentage, missed and change columns and an underlined file
+  filter with a search glyph; a nonempty filter with no matching file paths displays “No
+  matching files” in a status region, cleared when a path matches or the query is cleared.
+  Rows without a value (a dash or `new`) sort last either way. Sorting by **File** keeps
+  folders before files among siblings at each level, sorting each group by name in the
+  selected direction. The initial, script-free table also lists folders first and opens the
+  first top-level folder. Manual folder disclosure is remembered by full relative path in
+  browser storage scoped to the report directory. Search temporarily opens matching
+  branches; clearing it restores the manual disclosure state while retaining the sort and
+  Compact choice. With storage unavailable, disclosure still works for the current page.
+  Other columns sort folders and files together by value. At phone width retain name and
+  percentage of lines and, where there are any, of regions. The legend is visually hidden at
+  710 px and below, but remains available to assistive technology. Only bars and percentages
+  take the threshold colour, never rows. File links, open module names and disclosure
+  chevrons use the link colour. Each row has a bottom rule, with tree guides and horizontal
+  branches connecting file names. Rows have 8 px block padding, or 4 px in Compact. Hover
+  highlights the file row and underlines its name.
 - **Side rail:** at 1360 px and up the summary is a 280 px rail beside the files, which
   keep the rest of the width behind a fine rule; reading order is unchanged, and the
   baseline notice stays above both. The rail holds line and region coverage (figure,
@@ -274,17 +272,16 @@ look below.
   retains the generator's logo.
   Every page uses fluid padding inside one centred 1600 px maximum width, so the masthead
   keeps its place between tabs, source pages and runs without data. Rejected:
-  full-width pages, which left wide gaps between values and what they describe. Coverage and Tests section headings use
-  regular 26–33 px serif type. Headings and prominent figures use Georgia, Times New Roman,
-  then the system serif fallback.
-  The former `ui-serif` resolved to New York in Safari and Georgia in Chrome on
-  macOS, producing different numeral shapes and widths. Coverage and Tests hero
-  figures request lining and tabular numerals where the face supports them, restoring
-  the numeric setting that their font shorthands reset.
-  Georgia on macOS retains its default old-style figures because it offers no lining
-  or tabular alternatives. Controls use sans-serif, and code and numeric table cells
-  use monospace. Thin rules and whitespace replace rounded cards. Default rows pad
-  6 px vertically, and coarse pointers get 44 px targets. Usable at phone width.
+  full-width pages, which left wide gaps between values and what they describe. Coverage and
+  Tests section headings use regular 26–33 px serif type. Headings and prominent figures use
+  Georgia, Times New Roman, then the system serif fallback. The former `ui-serif` resolved
+  to New York in Safari and Georgia in Chrome on macOS, producing different numeral shapes
+  and widths. Coverage and Tests hero figures request lining and tabular numerals where the
+  face supports them, restoring the numeric setting that their font shorthands reset.
+  Georgia on macOS retains its default old-style figures because it offers no lining or
+  tabular alternatives. Controls use sans-serif, and code and numeric table cells use
+  monospace. Thin rules and whitespace replace rounded cards. Default rows pad 6 px
+  vertically, and coarse pointers get 44 px targets. Usable at phone width.
 - **Coverage badges** (`badge.svg`, `badge-lines.svg` and `badge-regions.svg`, D9): the
   report's masthead at 20 px, so a reader can tell where they come from. A navy plate with
   rounded corners carries Covane's logo tile (the report's own artwork), then for a metric
@@ -416,17 +413,17 @@ look below.
   stays fitted to all. The dot at 0% belongs to no series and stays, so while it shows
   every axis reaches 0%. The list shows commit, date, coverage, tests and subject
   (headed Message), in that order at every width: only the message has free length, so
-  spare width falls at the page edge. It is newest first with a descending sort indicator; ties sort by folder. Each metric shows its change from the previous
-  run with coverage. Unavailable runs show their escaped reason instead of line coverage.
-  Region, branch, condition and `Tests` columns appear only when any run recorded them;
-  runs recorded without one show a dash and no point. Each `Tests` cell shows compact
-  per-group counts (highlighting failed groups) or aggregate test counts without groups,
-  and links to `<commit>/tests.html` when `hasTestsPage` is true. At narrower widths the
-  table hides the date, tests, deltas, and optional branch and condition columns in
-  stages, keeping both lines and regions at phone widths and showing unavailable reasons
-  in the message column.
-  Dates are written in UTC, and a small inline script formats them according to the
-  viewer’s locale and time zone.
+  spare width falls at the page edge. It is newest first with a descending sort indicator;
+  ties sort by folder. Each metric shows its change from the previous run with coverage.
+  Unavailable runs show their escaped reason instead of line coverage. Region, branch,
+  condition and `Tests` columns appear only when any run recorded them; runs recorded
+  without one show a dash and no point. Each `Tests` cell shows compact per-group counts
+  (highlighting failed groups) or aggregate test counts without groups, and links to
+  `<commit>/tests.html` when `hasTestsPage` is true. At narrower widths the table hides the
+  date, tests, deltas, and optional branch and condition columns in stages, keeping both
+  lines and regions at phone widths and showing unavailable reasons in the message column.
+  Dates are written in UTC, and a small inline script formats them according to the viewer’s
+  locale and time zone.
 - Header tabs link to the newest run's Coverage and Tests (when `hasTestsPage` is true)
   and mark History current. Older totals omit `hasTestsPage`, so their Tests link is
   conservatively omitted. The optional field keeps format version 1 (D5).
