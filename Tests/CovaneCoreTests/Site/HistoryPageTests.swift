@@ -303,8 +303,15 @@ extension Site {
             #expect(html.contains("<title>History · Kit</title>"))
         }
 
-        @Test func theCommitMessageColumnIsHeadedMessage() throws {
-            #expect(try page(threeRuns).contains("<th>Commit</th><th>Message</th>"))
+        // Only the message has free length, so its spare width falls at the page edge.
+        @Test func theCommitMessageIsTheLastColumn() throws {
+            let html = try page(threeRuns)
+
+            #expect(html.contains(#"<th>Commit</th><th class="date""#))
+            #expect(html.contains(#"<th class="lines">Lines</th><th class="message">Message</th>"#))
+            #expect(html.contains(#"</time></td><td class="lines">"#))
+            #expect(html.contains(#"</td><td class="subject">"#))
+            #expect(html.contains(#"</td></tr>"#))
         }
 
         @Test func aRecordedSeriesHasALegendToggleThatStartsOn() throws {

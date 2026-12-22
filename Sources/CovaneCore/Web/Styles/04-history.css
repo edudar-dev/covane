@@ -5,8 +5,10 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
 .history :is(th, td) { padding: var(--row-padding) 6px; vertical-align: baseline; }
 .history th:first-child { width: 10ch; }
 .history th:is(.lines, .regions, .branches, .conditions) { width: 17ch; }
-.history th.tests { width: 30ch; }
-.history th.date { width: 24ch; }
+.history th.tests { width: 20ch; }
+.history th.date { width: 25ch; }
+/* The message follows right-aligned numbers. */
+.history :is(th.message, td.subject) { padding-left: 20px; }
 .history th[aria-sort="descending"] { color: var(--accent); }
 .history td { border-bottom: 1px solid var(--line); }
 .history td:not(.subject) { font: 12px var(--mono); }

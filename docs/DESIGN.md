@@ -413,8 +413,9 @@ look below.
   A small inline script then refits the axis to the metrics still shown, using the
   transforms and labels Covane computed for each choice of them; without scripts the axis
   stays fitted to all. The dot at 0% belongs to no series and stays, so while it shows
-  every axis reaches 0%. The list shows commit, subject (headed Message), coverage and
-  date, newest first with a descending sort indicator; ties sort by folder. Each metric shows its change from the previous
+  every axis reaches 0%. The list shows commit, date, coverage, tests and subject
+  (headed Message), in that order at every width: only the message has free length, so
+  spare width falls at the page edge. It is newest first with a descending sort indicator; ties sort by folder. Each metric shows its change from the previous
   run with coverage. Unavailable runs show their escaped reason instead of line coverage.
   Region, branch, condition and `Tests` columns appear only when any run recorded them;
   runs recorded without one show a dash and no point. Each `Tests` cell shows compact

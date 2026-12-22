@@ -95,6 +95,7 @@
 @media (max-width: 710px) {
   .history .branches, .history .conditions { display: none; }
   .history :is(th, td) { padding-inline: 4px; }
+  .history :is(th.message, td.subject) { padding-left: 12px; }
   .files-head .legend {
     position: absolute;
     width: 1px;
