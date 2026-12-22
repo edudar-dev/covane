@@ -623,9 +623,6 @@ main { padding: 24px 0 8px; }
 .change.up { color: var(--hit); }
 .change.down { color: var(--miss); }
 .change.flat, .change.new { color: var(--muted); }
-/* A table's changes also carry an arrow, announced as nothing, so they read without colour. */
-.row .change.up::before { content: "↑"; content: "↑" / ""; margin-right: .3em; font-size: .7em; }
-.row .change.down::before { content: "↓"; content: "↓" / ""; margin-right: .3em; font-size: .7em; }
 
 /* One grid for the header, module and file rows, so their columns line up. */
 .row {
@@ -1075,7 +1072,6 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
   .index-page.has-baseline:is(.has-branches, .has-conditions) { --change-column: initial; }
   .index-page.has-baseline.has-regions:is(.has-branches, .has-conditions) { --regions-change-column: initial; }
   .index-page:is(.has-branches, .has-conditions) .row :is(.change, .regions-change) { display: none; }
-  .row .change.up::before, .row .change.down::before { content: none; }
 }
 @media (max-width: 570px) {
   .index-page { --bar-column: initial; --indent: .5rem; }
