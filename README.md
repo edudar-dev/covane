@@ -11,17 +11,18 @@ Covane's own report is published on every push to `main`:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/coverage-dark.png">
-  <img alt="Coverage page: line and region cards with trend lines, missed counts, files,
-  and a table of files with Lines and Regions columns" src="docs/images/coverage-light.png">
+  <img alt="Coverage page: line and region coverage with trend lines and missed counts in
+  a side rail, beside a table of files with Lines and Regions columns"
+  src="docs/images/coverage-light.png">
 </picture>
 
 ## What you get
 
 - **Coverage page.** Line and region coverage are fully supported across all languages.
-  They sit side by side, each with baseline changes and a trend line, above missed line
-  and region counts and the files.
+  Each has a large figure, baseline change and trend line, with missed line and region
+  counts below. This summary stands above the files, or in a side rail on wide screens.
 - **File table.** A collapsible tree starting at each module (the first folder under the
-  sources folder), folding out nested subfolders and files with `+` / `-` toggles (top-level
+  sources folder), folding out nested subfolders and files with chevrons (top-level
   files render as plain rows). Under one row of headings, **Lines** and **Regions** each
   open their coverage, missed and change columns. The Overall bar averages the row's
   coverage percentages (with lines alone it is line coverage). Sorting by **File** keeps
@@ -30,8 +31,8 @@ Covane's own report is published on every push to `main`:
   report. A filter finds files by path and temporarily opens matching branches; clearing
   it restores manual expansion. A **Compact** checkbox hides missed counts and reduces
   row padding. On phones the table keeps the file name and primary coverage percentages.
-- **Branches and Conditions** (MC/DC) have partial support: columns and cards show
-  covered of total with a percentage when the export has that data. Phones leave the
+- **Branches and Conditions** (MC/DC) have partial support: columns and summary figures
+  show covered of total with a percentage when the export has that data. Phones leave the
   columns out.
 - **Source pages.** A way back to the files, the path, and line and region totals with
   missed counts. Line numbers, hit counts and a state stripe (covered, partly covered,
@@ -39,19 +40,21 @@ Covane's own report is published on every push to `main`:
   when hovered or selected. A minimap of gaps, and **Previous** / **Next** buttons (or
   `p` / `n`) that step through them while counting "Gap 3 of 12". Long lines scroll
   inside the page.
-- **Tests page** from labelled JUnit XML: cards (with **Elapsed test time** and baseline
-  changes when measured via `covane time` or `--test-timing`) and filters for each group,
-  search, failures first with their messages, then each group's suites nested by
-  sub-module or suite segment and folding out their cases.
+- **Tests page** from labelled JUnit XML: passed of total (with **Elapsed test time**
+  when measured via `covane time` or `--test-timing`, and baseline changes), a tab for
+  each group, search and **Failed only**, failures first with their messages, then each
+  group's suites nested by sub-module or suite segment and folding out their cases.
 - **History page** with a coverage chart and per-run changes, including runs without
   data and links to each run's test results. Select a chart position or focus a commit
   to highlight its matching run, and browse older runs ten at a time with the pagination
   controls. Dates follow the viewer’s locale and time zone.
-- Every page has a masthead with the project, a commit line (short commit, subject and
-  build time) and tabs linking the others. Build time follows the viewer’s locale and time
-  zone, falling back to UTC with scripts disabled. Standalone reports have no History tab,
-  and the Tests tab appears when there is a results page.
+- Every page has a masthead with the project and tabs linking the others, and every page
+  but History a commit line (short commit, subject and build time). Build time follows the
+  viewer’s locale and time zone, falling back to UTC with scripts disabled. Standalone
+  reports have no History tab, and the Tests tab appears when there is a results page.
 - Light and dark themes, usable at phone width, readable with scripts off.
+- Your own colour scheme and icon, from a settings file or options (see
+  [Personalise a report](#personalise-a-report)).
 - Relative paths only, so the site can go to GitHub Pages or a CI artifact as is. No
   checkout path appears in it.
 - A Markdown summary for the CI job page, and `totals.json` for comparing runs.
@@ -75,7 +78,8 @@ commits](docs/images/history.png)
 
 Test results, grouped by label:
 
-![Tests page: totals per group and a folded-out suite](docs/images/tests.png)
+![Tests page: passed tests and elapsed time beside a folded-out
+suite](docs/images/tests.png)
 
 On a phone:
 
@@ -357,8 +361,8 @@ smoke check with `covane record` into one folder and pass repeatable `--junit` g
 ```
 
 All `.xml` files in `build/results/smoke` merge under the `smoke` group, keeping coverage
-unit-only while tracking smoke pass/fail status across runs. The Tests cards
-omit aggregate runtime when only individual case timings are available.
+unit-only while tracking smoke pass/fail status across runs. The Tests page
+omits aggregate runtime when only individual case timings are available.
 
 To show actual runtime, use Covane's built-in timer after building the tests:
 
@@ -381,7 +385,7 @@ Runners that already measure elapsed time can supply the same JSON directly:
 {"elapsedSeconds":42.7,"groups":[{"label":"unit","elapsedSeconds":42.7}]}
 ```
 
-The All groups card uses `elapsedSeconds`; each named card uses its matching group
+The All groups summary uses `elapsedSeconds`; each named group uses its matching
 measurement. Both fields are optional. Omit or set `label` to null for unlabelled JUnit
 inputs. Supply a whole-run interval separately when groups overlap or run sequentially.
 Covane shows **Elapsed test time** and compares it only with measured baselines. The
@@ -465,10 +469,10 @@ Options:
   given is left out, with a note on stderr saying why.
 - `--baseline <totals.json>`: the `totals.json` of an earlier run. The coverage table
   gets Change columns for lines and regions (percentage points per module and file,
-  `new` for those the earlier run lacked). Coverage cards show line coverage, missed
+  `new` for those the earlier run lacked). The summary shows line coverage, missed
   lines and files, with baseline changes and new-file counts; region coverage and missed
-  regions cards join them, and branch and condition cards appear when recorded. The line
-  and region cards include sparklines from published runs (or the named baseline)
+  regions join them, and branch and condition coverage appear when recorded. The line
+  and region figures include sparklines from published runs (or the named baseline)
   through the current run. A run without data is a grey dot at the value before it.
   The Markdown summary also shows the line and region totals' and modules' changes.
   The command fails if the file can't be read or isn't a version this Covane reads.
@@ -502,8 +506,9 @@ Options:
   label (`--junit unit=tests.xml`) groups files; repeated labels merge, and unlabelled
   files share one group. Label both Swift framework XML files `unit` to combine them;
   use separate labels for separate test sets. Every supplied case counts: passing the
-  same results under two labels counts them twice. The Tests page adds group cards,
-  failures first, group/failed filters and search. Group counts are recorded in `totals.json`. Covane writes
+  same results under two labels counts them twice. The Tests page adds group tabs and
+  summaries, failures first, a failed-only filter and search. Group counts are recorded in
+  `totals.json`. Covane writes
   `tests.html` from them, with failures first and every suite folding out its cases,
   and a Tests tab links it. `swift test --xunit-output build/results/tests.xml`
   writes `tests-swift-testing.xml` for Swift Testing; XCTest's `tests.xml` was only seen
