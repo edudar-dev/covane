@@ -395,10 +395,11 @@ look below.
   with inline SVG that needs no script. A run without data gets a muted grey dot on each
   series, at the value that series last had, and the dashed line across the gap passes
   through it; with nothing measured before, one dot sits at 0%, and the axis reaches down
-  to it. The sparkline does the same, and draws its measured dots above the grey ones, so
-  a nearby run without data can't hide the latest point. Rejected: a strip under the
-  chart's scale, which put the dots apart from the lines they interrupt. Absent metrics
-  break their series. In
+  to it. The sparkline only breaks its line at a run without data, with no dot or dashed
+  line, and leaves that run out of its axis: at 100 runs a dot is wider than the space
+  between runs and looks larger than the latest point. Rejected: a strip under the chart's
+  scale, which put the dots apart from the lines they interrupt. Absent metrics break
+  their series. In
   the chart every recorded value has a dot, titled with its short commit (the month and
   day for a run without one), metric, percentage and counts, then the commit's message on
   a second line. A dot grows under the pointer, to show which one the title belongs to.
