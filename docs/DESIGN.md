@@ -487,9 +487,20 @@ look below.
 - Layout of the published site (and `covane-data` / `--output`): `tests/<run>/` per run
   (40- or 64-character hex SHAs shortened to 7 characters; other valid IDs kept as-is),
   `tests/index.html` and `tests/report.css` from `covane history` (D7, titled covane),
-  and a root `index.html` that redirects to the newest run with a `<meta
-  http-equiv="refresh">` and no script. `.nojekyll` is written for Git refs and local
-  `--output` directories and omitted on cloud object-storage uploads.
+  a root `index.html` that redirects to the newest run with a `<meta
+  http-equiv="refresh">` and no script, and a root `badge.svg`. `.nojekyll` is written for
+  Git refs and local `--output` directories and omitted on cloud object-storage uploads.
+- **Badge:** every publish rewrites `badge.svg` (D4) from the kept runs, so a repository
+  can show its line coverage in its README from a stable URL, with no third-party service,
+  secret or commit to `main`. It shows the run the baseline rule picks (D6): the newest
+  with coverage, so it keeps its value while the newest run has none and says "no data"
+  only when no kept run has coverage. A cloud `--output` on its own does not upload it
+  yet; with a Git ref too, the mirrored site includes it. Rejected: always showing the
+  newest run, as the redirect does, which a failed run would blank; a shields.io endpoint
+  JSON, which makes every view depend on a third party and needs a public HTTPS site; a
+  badge route on the website Worker (D12), a public service to run that could cover only
+  public GitHub repositories; and committing the badge to `main` or a gist, which needs another
+  token and adds commits.
 - `covane publish` targets `--pages-ref`/`--pages-branch` (with `--remote`, default
   `origin`), `--output <folder|url>`, or both (at least one is required). When `--output`
   is a local directory, it writes the assembled site there for `upload-pages-artifact` or
@@ -519,9 +530,9 @@ look below.
   the page from the step outcomes, so a lint failure that skips the tests also publishes
   "did not run". A job that produced no outputs counts as skipped.
 - `covane publish` decides in `CovaneCore` (the run folder from the commit, which runs to
-  prune, the unavailable reason from the step outcomes, the root redirect); the command
-  does the git and file work in a temporary worktree of the repository it runs in, so
-  credentials already configured for `--remote` are used and the user's working tree and
+  prune, the unavailable reason from the step outcomes, the root redirect, the badge); the
+  command does the git and file work in a temporary worktree of the repository it runs in,
+  so credentials already configured for `--remote` are used and the user's working tree and
   branch are untouched. A missing ref starts as an orphan. The commit is `Publish
   <sha>: <subject>`, made with `GIT_AUTHOR_NAME`/`GIT_AUTHOR_EMAIL` and without hooks or
   signing. `--commit` must be a non-empty ASCII `[A-Za-z0-9._-]` identifier not starting
