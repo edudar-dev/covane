@@ -674,10 +674,11 @@ Design: D9 in [docs/DESIGN.md](docs/DESIGN.md).
 
 ### Coverage badge
 
-`covane publish` writes `badge.svg` at the root of what it publishes: "coverage" and the
-line percentage of the newest run that has coverage, in the report's tier colour (your
-`coverageThresholds` apply), or a grey "no data" when no kept run has any. Put it in your
-README, linked to the report, replacing `<owner>` and `<repo>`.
+`covane publish` writes `badge.svg` at the root of what it publishes: a small version of
+the report's masthead, with Covane's logo, "coverage" and the line percentage of the newest
+run that has coverage, in the report's dark theme tier colour (your `coverageThresholds`
+apply), or a grey "no data" when no kept run has any. Custom colours and icons do not change
+the badge. Put it in your README, linked to the report, replacing `<owner>` and `<repo>`.
 
 With GitHub Pages:
 

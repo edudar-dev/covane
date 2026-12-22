@@ -129,6 +129,6 @@ private struct BadgeProject {
 
         try project.publishRun("1111111", covered: 934, appearance: appearance)
 
-        #expect(try project.badge().contains(##"fill="#ad4137""##))
+        #expect(try project.badge().contains(##"fill="#ff9b8c""##))
     }
 }

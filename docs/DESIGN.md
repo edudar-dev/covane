@@ -256,13 +256,16 @@ look below.
   or tabular alternatives. Controls use sans-serif, and code and numeric table cells
   use monospace. Thin rules and whitespace replace rounded cards. Default rows pad
   6 px vertically, and coarse pointers get 44 px targets. Usable at phone width.
-- **Coverage badge** (`badge.svg`, D9): a flat, shields-style SVG reading "coverage" and
-  the run's line percentage as the line coverage card writes it. The value box takes the
-  light theme's tier colour at the configured thresholds, or grey with "no data", with
-  white text; unlike the pages it does not follow the viewer's theme, since these colours
-  stand out on light and dark host pages alike. A table of Verdana 11 px advance widths
-  sizes it, and `textLength` keeps another font inside those widths. Appearance settings
-  other than the thresholds do not affect it.
+- **Coverage badge** (`badge.svg`, D9): the report's masthead at 20 px, so a reader can
+  tell where it comes from. A navy plate with rounded corners carries Covane's logo tile
+  (the report's own artwork), "coverage" in italic serif in the logo blue, a thin divider,
+  and the run's line percentage as the line coverage card writes it, in bold serif over a
+  rule along the bottom. Figure and rule take the dark theme's tier colour (`--hit`,
+  `--partial`, `--miss`, which a test holds equal to the stylesheet's) at the configured
+  thresholds, or a neutral grey with "no data". It has this one look: no theme query, and
+  custom palettes, hue and icons do not change it. A table of bold Georgia's advance
+  widths sizes it, and `textLength` scales another serif's glyphs into those widths.
+  Rejected: a flat, shields-style badge, which said nothing about Covane.
 - **Left out:** branch and condition counts in the Markdown summary, and per-line
   branch marks on source pages.
 

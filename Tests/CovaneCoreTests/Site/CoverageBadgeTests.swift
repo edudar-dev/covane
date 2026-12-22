@@ -3,10 +3,10 @@ import Testing
 
 @testable import CovaneCore
 
-private let highFill = "#167354"
-private let mediumFill = "#905611"
-private let lowFill = "#ad4137"
-private let noDataFill = "#6e6e6e"
+private let highFill = "#73cfaa"
+private let mediumFill = "#eabb67"
+private let lowFill = "#ff9b8c"
+private let noDataFill = "#a9b4be"
 
 private func run(covered: Int, total: Int) -> RunTotals {
     RunTotals(
@@ -16,6 +16,20 @@ private func run(covered: Int, total: Int) -> RunTotals {
                 relativePath: "Core/Model.swift",
                 lines: LineSummary(count: total, covered: covered))
         ])
+}
+
+/// The fills of the figure and of the rule under it.
+private func valueFills(of svg: String) -> [Substring] {
+    let pattern =
+        /<rect x="[0-9]+" y="18"[^>]* fill="(#[0-9a-f]+)"|font-weight="bold"[^>]* fill="(#[0-9a-f]+)"/
+    return svg.matches(of: pattern).compactMap { $0.1 ?? $0.2 }
+}
+
+/// The value of `token` in the stylesheet's dark theme.
+private func darkThemeColour(_ token: String) throws -> Substring {
+    let dark = try #require(SiteStylesheet.contents.firstRange(of: "(prefers-color-scheme: dark)"))
+    let declaration = try Regex("\(token):\\s*(#[0-9a-f]+);", as: (Substring, Substring).self)
+    return try #require(SiteStylesheet.contents[dark.upperBound...].firstMatch(of: declaration)).1
 }
 
 private func width(of svg: String) throws -> Int {
@@ -32,7 +46,7 @@ private func width(of svg: String) throws -> Int {
         let svg = CoverageBadge(showing: run(covered: covered, total: 1000)).svg
 
         #expect(svg.contains(">\(text)</text>"))
-        #expect(svg.contains(#"fill="\#(fill)""#))
+        #expect(valueFills(of: svg) == [fill[...], fill[...]])
     }
 
     @Test func badgeColourFollowsTheConfiguredThresholds() throws {
@@ -40,7 +54,7 @@ private func width(of svg: String) throws -> Int {
 
         let svg = CoverageBadge(showing: run(covered: 8, total: 10), thresholds: thresholds).svg
 
-        #expect(svg.contains(#"fill="\#(highFill)""#))
+        #expect(valueFills(of: svg) == [highFill[...], highFill[...]])
     }
 
     @Test func badgeCarriesItsFullTextForAssistiveTechnology() {
@@ -61,7 +75,7 @@ private func width(of svg: String) throws -> Int {
 
         #expect(svg.contains(">no data</text>"))
         #expect(svg.contains("<title>coverage: no data</title>"))
-        #expect(svg.contains(#"fill="\#(noDataFill)""#))
+        #expect(valueFills(of: svg) == [noDataFill[...], noDataFill[...]])
     }
 
     @Test func longerValueMakesAWiderBadge() throws {
@@ -71,11 +85,33 @@ private func width(of svg: String) throws -> Int {
         #expect(try width(of: long) > width(of: short))
     }
 
-    @Test func badgeSizesEachTextByItsVerdanaWidth() {
-        let svg = CoverageBadge(showing: run(covered: 934, total: 1000)).svg
+    @Test(arguments: [(900, "--hit"), (800, "--partial"), (100, "--miss")])
+    func badgeTierColoursAreTheStylesheetsDarkTheme(covered: Int, token: String) throws {
+        let svg = CoverageBadge(showing: run(covered: covered, total: 1000)).svg
+        let colour = try darkThemeColour(token)
 
-        #expect(svg.contains(#"textLength="50">coverage</text>"#))
-        #expect(svg.contains(#"textLength="37">93.4%</text>"#))
+        #expect(valueFills(of: svg) == [colour, colour])
+    }
+
+    @Test func badgeCarriesTheReportsLogo() throws {
+        let logo = try TemplateRenderer.embedded.render("partials/covane-logo", with: .object([:]))
+
+        #expect(CoverageBadge(showing: nil).svg.contains(logo))
+    }
+
+    @Test(arguments: [
+        (run(covered: 970, total: 1000), "97.0%", 40),
+        (run(covered: 111, total: 1000), "11.1%", 35),
+        (nil, "no data", 50),
+    ])
+    func badgeSizesEachTextByItsGeorgiaWidth(run: RunTotals?, value: String, length: Int) {
+        let svg = CoverageBadge(showing: run).svg
+
+        #expect(svg.contains(#"textLength="49" lengthAdjust="spacingAndGlyphs""#))
+        #expect(
+            svg.contains(
+                #"textLength="\#(length)" lengthAdjust="spacingAndGlyphs" font-weight="bold""#))
+        #expect(svg.contains(">\(value)</text>"))
     }
 
     @Test(arguments: [nil, run(covered: 934, total: 1000)])
