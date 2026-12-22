@@ -86,7 +86,7 @@ jobs:
 
       - name: Smoke test packaging
         if: matrix.target == 'macos'
-        uses: edudar-dev/cli-pack/actions/smoke-test@v1.1.1
+        uses: edudar-dev/cli-pack/actions/smoke-test@v1.1.2
         with:
           binary: build/smoke/covane
 
@@ -141,7 +141,7 @@ jobs:
         run: scripts/release/package-archives.sh "$RELEASE_VERSION" build/dist build/release
 
       - name: Prepare checksums and installers
-        uses: edudar-dev/cli-pack/actions/prepare-release@v1.1.1
+        uses: edudar-dev/cli-pack/actions/prepare-release@v1.1.2
         with:
           assets-dir: build/release
           version: ${{ env.RELEASE_TAG }}
@@ -205,7 +205,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - uses: edudar-dev/cli-pack/actions/publish-npm@v1.1.1
+      - uses: edudar-dev/cli-pack/actions/publish-npm@v1.1.2
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -234,7 +234,7 @@ jobs:
           python-version: "3.12"
 
       # Only builds the wheels: PyPI's upload action fails inside another composite action.
-      - uses: edudar-dev/cli-pack/actions/publish-pypi@v1.1.1
+      - uses: edudar-dev/cli-pack/actions/publish-pypi@v1.1.2
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -266,7 +266,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - uses: edudar-dev/cli-pack/actions/publish-homebrew@v1.1.1
+      - uses: edudar-dev/cli-pack/actions/publish-homebrew@v1.1.2
         env:
           GH_TOKEN: ${{ github.token }}
           HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
