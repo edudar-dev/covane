@@ -56,7 +56,7 @@ extension Site {
         @Test func embeddedStylesheetIncludesEverySectionInOrder() throws {
             let css = EmbeddedWebAssets.stylesheet
             let sectionMarkers = [
-                ":root {", ".page-header {", ".file-heading {", ".metrics {",
+                ":root {", ".page-header {", ".file-head {", ".metrics {",
                 ".history {", ".test-summary {", "@media (max-width: 560px)",
             ]
             var start = css.startIndex

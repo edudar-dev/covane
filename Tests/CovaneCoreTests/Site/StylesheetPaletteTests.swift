@@ -12,7 +12,7 @@ extension Site {
         private var lightBrandTokens: [String: String] {
             [
                 "--bg": "oklch(97.5% 0.010 var(--brand-hue))", "--surface": "oklch(100% 0 0)",
-                "--code-bg": "oklch(94% 0.014 var(--brand-hue))",
+                "--code-bg": "oklch(99.5% 0.002 var(--brand-hue))",
                 "--fg": "oklch(22% 0.020 var(--brand-hue))",
                 "--accent": "oklch(45% 0.115 var(--brand-hue))",
             ]
@@ -61,7 +61,7 @@ extension Site {
         }
 
         @Test func codeTextIsPairedWithItsBackgroundOnSourcePages() {
-            #expect(css.contains("--gutter: color-mix(in oklch, var(--fg) 8%, var(--code-bg));"))
+            #expect(css.contains("--gutter: color-mix(in oklch, var(--fg) 5%, var(--bg));"))
             #expect(css.contains("--code-fg: var(--fg);"))
             #expect(css.contains("background-color: var(--code-bg); color: var(--code-fg);"))
         }
@@ -139,7 +139,7 @@ extension Site {
 
         @Test func headingsUseTheSerifAndCodeTheMonospaceFace() {
             #expect(css.contains("h1, h2, h3 { font-family: var(--serif); }"))
-            #expect(css.contains("font: 12.5px/1.6 var(--mono);"))
+            #expect(css.contains("font: 12.5px/1.75 var(--mono);"))
         }
     }
 }
