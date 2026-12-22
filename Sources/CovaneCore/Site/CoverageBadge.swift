@@ -40,6 +40,20 @@ public enum CoverageBadge {
     /// Only satisfies the lookup above; an unlisted character would get ample room.
     private static let widestAdvanceWidth = 11.43
 
+    private static let combinedPath = "badge.svg"
+    private static let linesPath = "badge-lines.svg"
+    private static let regionsPath = "badge-regions.svg"
+    /// As long as raw.githubusercontent.com lets a badge be cached.
+    private static let cacheLifetimeInSeconds = 300
+
+    /// The paths of the badges, below the site root.
+    public static let paths = [combinedPath, linesPath, regionsPath]
+
+    /// What a cloud store serves a badge with. GitHub's image proxy follows the origin's
+    /// cache lifetime, so a short one lets a README show a new value soon.
+    public static let headers = ObjectHeaders(
+        contentType: "image/svg+xml", cacheControl: "max-age=\(cacheLifetimeInSeconds)")
+
     /// The badges to write at the site root: `badge.svg` for line and region coverage
     /// together, `badge-lines.svg` and `badge-regions.svg` for each alone.
     ///
@@ -57,17 +71,17 @@ public enum CoverageBadge {
         ]
         return [
             CoverageSite.File(
-                path: "badge.svg",
+                path: combinedPath,
                 contents: svg(
                     combined,
                     description: "coverage: lines \(lines.value), regions \(regions.value)")),
             CoverageSite.File(
-                path: "badge-lines.svg",
+                path: linesPath,
                 contents: svg(
                     [Part(label: lineLabel, figure: lines)],
                     description: "\(lineLabel.text): \(lines.value)")),
             CoverageSite.File(
-                path: "badge-regions.svg",
+                path: regionsPath,
                 contents: svg(
                     [Part(label: regionLabel, figure: regions)],
                     description: "\(regionLabel.text): \(regions.value)")),

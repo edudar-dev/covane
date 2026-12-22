@@ -127,6 +127,8 @@ struct Publisher {
             }
             if let cloudTarget {
                 try self.cloudStorage.mirrorDirectory(from: worktree.directory, to: cloudTarget)
+                // The mirror sets no cache lifetime, so the badges go up again with theirs.
+                try self.uploadBadges(from: worktree.directory, to: cloudTarget)
             }
         }
         guard try stageAndCommit() else {
@@ -230,9 +232,18 @@ struct Publisher {
             from: tempRoot.appendingPathComponent(Self.redirectFileName),
             remoteRelativePath: Self.redirectFileName,
             to: target)
+        try uploadBadges(from: tempRoot, to: target)
 
         for folder in pruned {
             try cloudStorage.deleteRunFolder(folder, from: target)
+        }
+    }
+
+    private func uploadBadges(from root: URL, to target: CloudStorageTarget) throws {
+        for path in CoverageBadge.paths {
+            try cloudStorage.uploadFile(
+                from: root.appendingPathComponent(path), remoteRelativePath: path, to: target,
+                headers: CoverageBadge.headers)
         }
     }
 
