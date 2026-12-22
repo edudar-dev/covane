@@ -60,7 +60,8 @@
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --hero-size: clamp(38px, 6vw, 66px);
   --hero-size-mobile: 36px;
-  --masthead-size: clamp(36px, 5vw, 51px);
+  /* Smaller on phones, and continuous so that narrowing never frees room in the header. */
+  --masthead-size: clamp(min(36px, max(28px, 8vw)), 5vw, 51px);
   --section-size: clamp(26px, 3.1vw, 33px);
   --eyebrow-tracking: .07em;
 
@@ -110,35 +111,38 @@ main { padding: 24px 0 8px; }
 /* The strong top rule, the project's name beside its logo, and the tabs at the right. */
 .page-header {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0 18px;
+  gap: 18px;
   border-top: 4px solid var(--fg);
   border-bottom: 1px solid var(--fg);
 }
-.identity { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 17px 0 19px; }
+.identity { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 18px 0; }
 .covane-logo { flex: none; height: auto; }
-.identity .covane-logo { width: clamp(39px, 5.5vw, 55px); }
+.identity .covane-logo { width: calc(var(--masthead-size) * 1.08); }
 .site-title {
   margin: 0;
   min-width: 0;
   font: 700 var(--masthead-size)/1 var(--serif);
   letter-spacing: -.053em;
   overflow-wrap: anywhere;
+  /* Room for the ascenders of a wrapped name, which the trimmed box leaves outside. */
+  padding-block: .25em;
 }
 .subtitle {
+  flex: none;
   margin-left: 6px;
-  padding-left: 18px;
+  padding: .6em 0 .6em 18px;
   border-left: 1px solid var(--line);
   color: var(--accent);
   font: italic clamp(15px, 1.95vw, 19px)/1.4 var(--serif);
   white-space: nowrap;
 }
-.tabs { display: flex; gap: clamp(15px, 2.7vw, 32px); margin-left: auto; }
+.tabs { display: flex; flex: none; gap: clamp(15px, 2.7vw, 32px); margin-left: auto; }
 .tabs a {
   position: relative;
   display: flex;
   align-items: center;
+  justify-content: center;
   min-height: var(--touch-target);
   color: var(--muted);
   font-size: 15px;
@@ -155,6 +159,36 @@ main { padding: 24px 0 8px; }
   bottom: -1px;
   height: 3px;
   background: currentColor;
+}
+
+/* Centre the lowercase letters rather than the line boxes, which would leave the large
+   name looking lower than the small text beside it. */
+.site-title, .subtitle, .tab-label { text-box: trim-both ex alphabetic; }
+@supports not (text-box: trim-both ex alphabetic) {
+  .site-title { position: relative; top: -.09em; }
+}
+.tab-icon {
+  display: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* What header-fit.js settled on. A word hidden here still names its link. */
+.page-header:is([data-fit="full"], [data-fit="compact"]) .site-title { white-space: nowrap; }
+.page-header:not([data-fit="full"])[data-fit] .subtitle { display: none; }
+.page-header[data-fit="wrapped"] .site-title { overflow-wrap: normal; }
+.page-header[data-fit="icons"] .tabs { gap: 0; }
+.page-header[data-fit="icons"] .tabs a { min-width: var(--touch-target); }
+.page-header[data-fit="icons"] .tab-icon { display: block; }
+.page-header[data-fit="icons"] .tab-label {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* The commit line is narrow, wraps, and ends the masthead with a double rule. */
@@ -925,10 +959,10 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
   .metrics.secondary .coverage-trend { grid-row: 4; margin-top: 8px; }
   .metrics.secondary .detail:has(.change) { grid-row: 5; text-align: left; }
 }
-/* The title and subtitle regain their own row on phones. */
 @media (max-width: 710px) {
-  .subtitle { display: none; }
-  .tabs { flex-basis: 100%; justify-content: space-between; margin-left: 0; }
+  /* Without scripts nothing measures the header. */
+  .page-header:not([data-fit]) { flex-wrap: wrap; }
+  .page-header:not([data-fit]) .subtitle { display: none; }
   .byline .subject { order: 1; flex-basis: 100%; }
 }
 @media (max-width: 810px) {
@@ -950,13 +984,10 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
   .count h2 { font-size: 12px; }
   .count .value { font-size: 16px; }
   .count .detail { flex-basis: auto; }
-  .identity { padding: 12px 0; gap: 8px; }
-  .subtitle { display: block; font-size: 14px; padding-left: 10px; }
-  .tabs a { font-size: 14px; }
+  .identity { padding-block: 12px; }
   .stamp { font-size: 11px; }
 }
 @media (max-width: 405px) {
-  .subtitle { display: none; }
   .byline .subject { font-size: 12px; }
   .count h2 { font-size: 11.5px; }
   .test-figure { font-size: 34px; }
