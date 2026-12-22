@@ -493,12 +493,12 @@ look below.
 - Two commands do the work (plan `docs/plans/publish-action.md`). The `macOS` job calls
   the `covane` it built, which makes the export itself (D2), with `--pages-branch
   covane-data` (D6) and the job summary's file as `--summary`. The `publish` job runs on
-  `ubuntu-24.04` (native Linux GNU `tar` for `actions/upload-pages-artifact`, lower runner
+  `ubuntu-latest` (native Linux GNU `tar` for `actions/upload-pages-artifact`, lower runner
   cost, and dogfooding the Linux build and `--output`), installs Swift 6.4, builds
   `covane`, downloads the `macOS` artifacts, and calls `covane publish --site ...
   --pages-branch covane-data --output build/pages --tests-outcome ... --report-outcome
   ...`, then uploads `build/pages` with `actions/upload-pages-artifact@v3`. A separate
-  `deploy` job on `ubuntu-24.04` (`needs: publish`, `permissions: pages: write, id-token:
+  `deploy` job on `ubuntu-latest` (`needs: publish`, `permissions: pages: write, id-token:
   write`, `environment: github-pages`, `concurrency: group: pages`) deploys via
   `actions/deploy-pages@v4`. No shell decides anything about runs. CI calls `covane` as an
   adopter would, so it exercises the same path. Rejected: a script wrapping the calls
@@ -512,11 +512,11 @@ look below.
   `gh-pages` without `--output` or `deploy-pages`) remains supported when Pages source is
   set to a branch.
 - `test-cross-platform` runs one matrix across `macOS` (`macos-latest`), `Linux x64`
-  (`ubuntu-24.04`), `Linux arm64` (`ubuntu-24.04-arm`), and `Windows x64`
-  (`windows-2025`). Linux and Windows use Swift 6.4 and macOS the image's default. Runner
-  labels name an OS version; macOS is the exception, since macOS 27 runners are too scarce.
-  Ubuntu jobs stay on 24.04: the release binaries link the builder's `glibc`, so a newer
-  image would raise the oldest distribution they run on. The `macOS` leg runs
+  (`ubuntu-latest`), `Linux arm64` (`ubuntu-24.04-arm`), and `Windows x64`
+  (`windows-latest`). Linux and Windows use Swift 6.4 and macOS the image's default. CI
+  uses `-latest` labels where GitHub offers them. The Linux release builds stay on 24.04:
+  the binaries link the builder's `glibc`, so a newer image would raise the oldest
+  distribution they run on. The `macOS` leg runs
   `swift-format` lint, checks the `x86_64` macOS 12 build, writes the `test-report` and
   `report-outcomes` artifacts (so `publish` does not depend on matrix job outputs), and
   uploads `test-results`; an absent artifact is tolerated, because `covane publish`

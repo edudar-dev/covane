@@ -188,7 +188,7 @@ the environment have changed since verification. A change that touches only
 documentation needs no builds or tests and does not invalidate earlier results.
 
 - CI tests on `macos-latest` with the image's default Swift (the deployment target remains
-  macOS 12, D1), and on `ubuntu-24.04`, `ubuntu-24.04-arm`, and `windows-2025` with Swift
+  macOS 12, D1), and on `ubuntu-latest`, `ubuntu-24.04-arm`, and `windows-latest` with Swift
   6.4: don't use APIs or language features that either toolchain or macOS 12 lacks.
 - CI lints with the newest image's swift-format. If your local version disagrees with
   CI, CI is right.
