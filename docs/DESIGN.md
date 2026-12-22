@@ -417,10 +417,11 @@ look below.
   ties sort by folder. Each metric shows its change from the previous run with coverage.
   Unavailable runs show their escaped reason in one cell spanning the coverage and `Tests`
   columns. Region, branch, condition and `Tests` columns appear only when any run recorded
-  them; runs with coverage but without one show a dash and no point. Each `Tests` cell shows compact per-group counts
-  (highlighting failed groups) or aggregate test counts without groups, and links to
-  `<commit>/tests.html` when `hasTestsPage` is true. At narrower widths the table hides the
-  date, tests, deltas, and optional branch and condition columns in stages, keeping both
+  them; runs with coverage but without one show a dash and no point. Each `Tests` cell
+  shows compact per-group counts (highlighting failed groups) or aggregate test counts
+  without groups, and links to `<commit>/tests.html` when `hasTestsPage` is true. At narrower
+  widths the table hides the date, tests, deltas, and optional branch and condition columns
+  in stages, keeping both
   lines and regions at phone widths and showing unavailable reasons in the message column.
   Dates are written in UTC, and a small inline script formats them according to the viewer’s
   locale and time zone.
