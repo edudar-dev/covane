@@ -485,6 +485,25 @@ extension Site {
             #expect(html.contains(#"<td class="tests">—</td>"#))
         }
 
+        @Test func historyKeepsTheSeparatorOutsideEachTestGroup() throws {
+            let counts = TestCounts(total: 12, failed: 1, skipped: 0)
+            let grouped = HistoryRun(
+                folder: "abc1234",
+                totals: RunTotals(
+                    commit: "abc1234", date: newestDate, tests: counts, files: [],
+                    testGroups: [
+                        RunTotals.TestGroup(label: "unit", counts: counts),
+                        RunTotals.TestGroup(label: "smoke", counts: counts),
+                    ]))
+
+            let html = try page([grouped])
+
+            #expect(
+                html.contains(
+                    #"<span class="group"><span class="failed">unit 12</span></span>&nbsp;· "#
+                        + #"<span class="group"><span class="failed">smoke 12</span></span>"#))
+        }
+
         @Test func historyShowsAggregateTestCountsWithoutGroupsAndOmitsLinkWithoutTestsPage() throws
         {
             let countsOnly = HistoryRun(
