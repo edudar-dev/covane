@@ -256,6 +256,13 @@ look below.
   or tabular alternatives. Controls use sans-serif, and code and numeric table cells
   use monospace. Thin rules and whitespace replace rounded cards. Default rows pad
   6 px vertically, and coarse pointers get 44 px targets. Usable at phone width.
+- **Coverage badge** (`badge.svg`, D9): a flat, shields-style SVG reading "coverage" and
+  the run's line percentage as the line coverage card writes it. The value box takes the
+  light theme's tier colour at the configured thresholds, or grey with "no data", with
+  white text; unlike the pages it does not follow the viewer's theme, since these colours
+  stand out on light and dark host pages alike. A table of Verdana 11 px advance widths
+  sizes it, and `textLength` keeps another font inside those widths. Appearance settings
+  other than the thresholds do not affect it.
 - **Left out:** branch and condition counts in the Markdown summary, and per-line
   branch marks on source pages.
 
