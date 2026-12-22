@@ -257,8 +257,9 @@ look below.
   the core validates them. A custom icon is embedded as an SVG image data URL in the
   masthead and favicon, keeping the SVG out of the document's markup. Its footer
   retains the generator's logo.
-  Coverage, Tests, History and Source use fluid padding without a maximum page width;
-  the unavailable page retains the 1200 px cap. Coverage and Tests section headings use
+  Every page uses fluid padding inside one centred 1600 px maximum width, so the masthead
+  keeps its place between tabs, source pages and runs without data. Rejected:
+  full-width pages, which left wide gaps between values and what they describe. Coverage and Tests section headings use
   regular 26–33 px serif type. Headings and prominent figures use Georgia, Times New Roman,
   then the system serif fallback.
   The former `ui-serif` resolved to New York in Safari and Georgia in Chrome on
@@ -382,7 +383,7 @@ look below.
   tapping it or using its arrow keys selects a run and reveals its row; hovering or
   focusing a row highlights the chart. The table shows ten rows at a time, with Newer
   and Older controls. Column widths stay fixed across pages, the subject column uses
-  the remaining space, and History shares Coverage and Tests’ full-width layout. Without
+  the remaining space, and History shares the other pages’ width limit (D4). Without
   scripts the browser’s titles and the full table remain. The vertical axis fits the plotted values
   (a sparkline's fits lines alone), with grid lines and percentages at its top, middle and
   bottom. The chart spans the table's width, as do its

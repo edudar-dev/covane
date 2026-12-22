@@ -66,7 +66,7 @@
   --eyebrow-tracking: .07em;
 
   /* Layout & spacing. */
-  --page-width: 1200px;
+  --page-width: 1600px;
   --page-padding: clamp(14px, 3.8vw, 48px);
   /* The gap bar sticks to the top of a source page; rows that a link or the n and p keys
      bring into view land 12px below it. The script reads the margin as pixels. */
