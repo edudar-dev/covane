@@ -4,6 +4,8 @@ import Testing
 
 @testable import CovaneCLI
 
+private let badgeNames = ["badge.svg", "badge-lines.svg", "badge-regions.svg"]
+
 /// A temporary folder holding the report to publish and what it is published to.
 private struct BadgeProject {
     /// Before any run these tests publish as unavailable, which is dated now.
@@ -69,16 +71,20 @@ private struct BadgeProject {
 }
 
 @Suite struct PublisherBadgeTests {
-    @Test func publishingToAFolderWritesTheBadgeAtItsRoot() throws {
+    @Test func publishingToAFolderWritesTheBadgesAtItsRoot() throws {
         let project = try BadgeProject()
         defer { project.remove() }
 
         try project.publishRun("1111111", covered: 934)
 
         #expect(try project.badge().contains("<title>line coverage: 93.4%</title>"))
+        for name in badgeNames {
+            let path = project.output.appendingPathComponent(name).path
+            #expect(FileManager.default.fileExists(atPath: path))
+        }
     }
 
-    @Test func publishingToAGitRefWritesTheBadgeAtItsRoot() throws {
+    @Test func publishingToAGitRefWritesTheBadgesAtItsRoot() throws {
         let project = try BadgeProject()
         defer { project.remove() }
         let origin = project.root.appendingPathComponent("origin.git")
@@ -96,8 +102,8 @@ private struct BadgeProject {
             "1111111", arguments: ["--pages-ref", "covane-data"], directory: repository)
 
         try git.run(["fetch", "--quiet", "origin", "refs/heads/covane-data"])
-        let badge = try git.run(["show", "FETCH_HEAD:badge-lines.svg"])
-        #expect(badge.contains("<title>line coverage: 93.4%</title>"))
+        let rootFiles = try git.run(["ls-tree", "--name-only", "FETCH_HEAD"])
+        #expect(Set(badgeNames).isSubset(of: rootFiles.split(separator: "\n").map(String.init)))
     }
 
     @Test func badgeKeepsTheNewestCoverageWhenTheNewestRunHasNone() throws {
