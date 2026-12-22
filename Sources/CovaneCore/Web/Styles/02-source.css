@@ -78,6 +78,7 @@
   min-width: 100%;
 }
 .source td { padding: 0; vertical-align: top; }
+.source code { font: inherit; }
 .source td.number, .source td.count {
   position: sticky;
   z-index: 1;

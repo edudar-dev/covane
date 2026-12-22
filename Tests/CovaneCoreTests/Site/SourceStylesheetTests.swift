@@ -18,5 +18,10 @@ extension Site {
         @Test func hitCellsKeepTheTableCellLayout() throws {
             #expect(try declarations(of: ".source td.count").contains("display: table-cell;"))
         }
+
+        // Browsers give `<code>` their own monospace face and size.
+        @Test func codeInheritsTheEditorTypography() {
+            #expect(css.contains(".source code { font: inherit; }"))
+        }
     }
 }
