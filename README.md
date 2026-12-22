@@ -677,31 +677,33 @@ Design: D9 in [docs/DESIGN.md](docs/DESIGN.md).
 `covane publish` writes badges at the root of what it publishes, each a small version of
 the report's masthead with Covane's logo:
 
+- `badge.svg`: line and region coverage side by side, each with its own colour.
 - `badge-lines.svg`: "line coverage" and the line percentage.
 - `badge-regions.svg`: "region coverage" and the region percentage.
 
 They show the newest run that has coverage, each percentage in the report's dark theme tier
 colour (your `coverageThresholds` apply), or a grey "no data" when that run lacks the metric
 or no kept run has coverage. Custom colours and icons do not change them. Put one in your
-README, linked to the report, replacing `<owner>` and `<repo>`; these use the line badge.
+README, linked to the report, replacing `<owner>` and `<repo>`; these use the combined badge,
+and the other two work the same way.
 
 With GitHub Pages:
 
 ```markdown
-[![line coverage](https://<owner>.github.io/<repo>/badge-lines.svg)](https://<owner>.github.io/<repo>/)
+[![coverage](https://<owner>.github.io/<repo>/badge.svg)](https://<owner>.github.io/<repo>/)
 ```
 
 From the `covane-data` branch of a public repository (or `gh-pages`), without Pages. Link
 to the report where you host it, or else to the branch:
 
 ```markdown
-[![line coverage](https://raw.githubusercontent.com/<owner>/<repo>/covane-data/badge-lines.svg)](https://github.com/<owner>/<repo>/tree/covane-data)
+[![coverage](https://raw.githubusercontent.com/<owner>/<repo>/covane-data/badge.svg)](https://github.com/<owner>/<repo>/tree/covane-data)
 ```
 
 From a cloud bucket, using its public URL:
 
 ```markdown
-[![line coverage](https://<bucket-url>/badge-lines.svg)](https://<bucket-url>/index.html)
+[![coverage](https://<bucket-url>/badge.svg)](https://<bucket-url>/index.html)
 ```
 
 A bucket gets the badges when you publish to it together with `--pages-ref` or

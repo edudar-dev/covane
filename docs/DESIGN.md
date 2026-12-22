@@ -256,15 +256,17 @@ look below.
   or tabular alternatives. Controls use sans-serif, and code and numeric table cells
   use monospace. Thin rules and whitespace replace rounded cards. Default rows pad
   6 px vertically, and coarse pointers get 44 px targets. Usable at phone width.
-- **Coverage badges** (`badge-lines.svg` and `badge-regions.svg`, D9): the report's
-  masthead at 20 px, so a reader can tell where they come from. A navy plate with rounded
-  corners carries Covane's logo tile (the report's own artwork), "line coverage" or
-  "region coverage" in italic serif in the logo blue, a thin divider, and the run's
-  percentage as its card writes it, in bold serif over a rule along the bottom. Figure and
-  rule take the dark theme's tier colour (`--hit`, `--partial`, `--miss`, which a test
-  holds equal to the stylesheet's) at the configured thresholds, or a neutral grey with
-  "no data". They have this one look: no theme query, and custom palettes, hue and icons
-  do not change it. A table of bold Georgia's advance widths sizes the value, and
+- **Coverage badges** (`badge.svg`, `badge-lines.svg` and `badge-regions.svg`, D9): the
+  report's masthead at 20 px, so a reader can tell where they come from. A navy plate with
+  rounded corners carries Covane's logo tile (the report's own artwork), then for a metric
+  its label in italic serif in the logo blue, a thin divider, and the run's percentage as
+  its card writes it, in bold serif over a rule along the bottom. `badge-lines.svg` is
+  labelled "line coverage", `badge-regions.svg` "region coverage", and `badge.svg` holds
+  both on one plate as "lines" and "regions", since their tiers may differ. Each figure
+  and rule takes the dark theme's tier colour (`--hit`, `--partial`, `--miss`, which a
+  test holds equal to the stylesheet's) at the configured thresholds, or a neutral grey
+  with "no data". They have this one look: no theme query, and custom palettes, hue and
+  icons do not change it. A table of bold Georgia's advance widths sizes the value, and
   `textLength` scales another serif's glyphs into those widths. Rejected: a flat,
   shields-style badge, which said nothing about Covane.
 - **Left out:** branch and condition counts in the Markdown summary, and per-line

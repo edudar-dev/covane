@@ -18,6 +18,7 @@ private func run(covered: Int, total: Int, regions: CoverageCount? = nil) -> Run
         ])
 }
 
+private let combinedBadge = "badge.svg"
 private let lineBadge = "badge-lines.svg"
 private let regionBadge = "badge-regions.svg"
 
@@ -42,16 +43,56 @@ private func darkThemeColour(_ token: String) throws -> Substring {
     return try #require(SiteStylesheet.contents[dark.upperBound...].firstMatch(of: declaration)).1
 }
 
+/// Where each text starts and ends, in the order they are drawn.
+private func textSpans(of svg: String) -> [Range<Int>] {
+    svg.matches(of: /<text x="([0-9]+)" y="14" textLength="([0-9]+)"/).compactMap {
+        guard let start = Int($0.1), let length = Int($0.2) else { return nil }
+        return start..<(start + length)
+    }
+}
+
 private func width(of svg: String) throws -> Int {
     let match = try #require(svg.firstMatch(of: /<svg[^>]* width="([0-9]+)"/))
     return try #require(Int(match.1))
 }
 
 @Suite struct CoverageBadgeTests {
-    @Test func eachMetricHasABadgeNamedForIt() {
+    @Test func thereIsACombinedBadgeAndOneForEachMetric() {
         let files = CoverageBadge.files(showing: nil)
 
-        #expect(files.map(\.path) == [lineBadge, regionBadge])
+        #expect(files.map(\.path) == [combinedBadge, lineBadge, regionBadge])
+    }
+
+    @Test func combinedBadgeColoursEachMetricByItsOwnTier() throws {
+        let totals = run(covered: 95, total: 100, regions: CoverageCount(total: 100, covered: 80))
+
+        let svg = try badge(combinedBadge, showing: totals)
+
+        #expect(svg.contains("<title>coverage: lines 95.0%, regions 80.0%</title>"))
+        // Both rules are drawn first, then both figures.
+        let fills = [highFill, mediumFill, highFill, mediumFill]
+        #expect(valueFills(of: svg) == fills.map { $0[...] })
+    }
+
+    @Test func combinedBadgeSaysNoDataOnlyForTheMetricTheRunLacks() throws {
+        let svg = try badge(combinedBadge, showing: run(covered: 95, total: 100))
+
+        #expect(svg.contains("<title>coverage: lines 95.0%, regions no data</title>"))
+        let fills = [highFill, noDataFill, highFill, noDataFill]
+        #expect(valueFills(of: svg) == fills.map { $0[...] })
+    }
+
+    @Test func combinedBadgeSetsItsTextsSideBySide() throws {
+        let totals = run(covered: 95, total: 100, regions: CoverageCount(total: 100, covered: 80))
+
+        let svg = try badge(combinedBadge, showing: totals)
+
+        let spans = textSpans(of: svg)
+        // "lines", "95.0%", "regions", "80.0%" at their Georgia widths.
+        #expect(spans.map(\.count) == [25, 41, 40, 43])
+        #expect(zip(spans, spans.dropFirst()).allSatisfy { $0.upperBound < $1.lowerBound })
+        let lastEnd = try #require(spans.last).upperBound
+        #expect(try width(of: svg) > lastEnd)
     }
 
     @Test func regionBadgeShowsTheRegionShareInItsOwnTierColour() throws {
