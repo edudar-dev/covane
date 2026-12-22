@@ -9,8 +9,8 @@ public struct ReportHeader: Sendable {
     let historyPath: String?
     let icon: ReportIcon?
 
-    /// `date` is when the run was built, shown in UTC; `historyPath` is relative to the
-    /// report root, including from source pages.
+    /// `date` is when the run was built, shown in the viewer's time zone;
+    /// `historyPath` is relative to the report root, including from source pages.
     public init(
         commit: String? = nil, subject: String? = nil, date: Date? = nil,
         historyPath: String? = nil, icon: ReportIcon? = nil

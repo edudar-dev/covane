@@ -46,8 +46,9 @@ Covane's own report is published on every push to `main`:
   to highlight its matching run, and browse older runs ten at a time with the pagination
   controls. Dates follow the viewer’s locale and time zone.
 - Every page has a masthead with the project, a commit line (short commit, subject and
-  build time) and tabs linking the others. Standalone reports have no History tab, and the
-  Tests tab appears when there is a results page.
+  build time) and tabs linking the others. Build time follows the viewer’s locale and time
+  zone, falling back to UTC with scripts disabled. Standalone reports have no History tab,
+  and the Tests tab appears when there is a results page.
 - Light and dark themes, usable at phone width, readable with scripts off.
 - Relative paths only, so the site can go to GitHub Pages or a CI artifact as is. No
   checkout path appears in it.

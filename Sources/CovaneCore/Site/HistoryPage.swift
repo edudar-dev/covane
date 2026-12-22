@@ -62,7 +62,7 @@ public struct HistoryPage: Sendable {
                 "bodyClass": .string("history-page"),
                 "header": header.templateValue,
                 "scripts": .array([
-                    .string(EmbeddedWebAssets.Scripts.historyDates),
+                    .string(EmbeddedWebAssets.Scripts.localDates),
                     .string(EmbeddedWebAssets.Scripts.historySelection),
                     .string(SeriesRescaling.script),
                 ]),

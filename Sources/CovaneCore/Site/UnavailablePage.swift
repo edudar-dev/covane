@@ -43,7 +43,7 @@ public struct UnavailablePage: Sendable {
     ///   - reason: why there is no coverage; escaped, since CI supplies it.
     ///   - commit: the commit the run was built from, shown shortened.
     ///   - subject: the commit's first message line.
-    ///   - date: when the run was built, shown in UTC below the heading.
+    ///   - date: when the run was built, shown in the viewer's time zone below the heading.
     public init(
         title: String, reason: String, commit: String?, subject: String?, date: Date? = nil,
         links: UnavailableLinks = UnavailableLinks(), hasTestResults: Bool = false,

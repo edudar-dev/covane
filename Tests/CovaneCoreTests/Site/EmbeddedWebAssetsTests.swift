@@ -29,8 +29,8 @@ extension Site {
             #expect(script.contains(".package"))
         }
 
-        @Test func embeddedHistoryDatesScriptIsComplete() {
-            let script = EmbeddedWebAssets.Scripts.historyDates
+        @Test func embeddedLocalDatesScriptIsComplete() {
+            let script = EmbeddedWebAssets.Scripts.localDates
             #expect(script.hasPrefix("(() => {"))
             #expect(script.hasSuffix("})();"))
             #expect(script.contains("time[datetime]"))
