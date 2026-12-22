@@ -62,7 +62,8 @@ extension Coverage {
             let change = comparison.change(
                 ofModule: "App", now: LineSummary(count: 20, covered: 17))
 
-            #expect(change == .points(17 * 100 / 20.0 - 70))
+            let gain: Double = 17 * 100 / 20.0 - 70
+            #expect(change == .points(gain))
         }
 
         @Test func aModuleMissingFromTheBaselineIsNew() {
@@ -125,7 +126,8 @@ extension Coverage {
 
             let change = nested.change(
                 ofFolder: "Kit/Sub", now: LineSummary(count: 20, covered: 17))
-            #expect(change == .points(17 * 100 / 20.0 - 70))
+            let gain: Double = 17 * 100 / 20.0 - 70
+            #expect(change == .points(gain))
         }
 
         @Test func aNestedFolderMissingFromTheBaselineIsNew() {
