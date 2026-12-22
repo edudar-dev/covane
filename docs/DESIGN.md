@@ -154,7 +154,7 @@ look below.
   each measured segment and marks its latest measured point; one run alone is a single dot.
   It includes published runs and the current run (or the named baseline and current run).
   Points are oldest first, equally spaced, on an axis fitted to that metric's values;
-  missing data breaks the line and gets a muted grey marker.
+  missing data only breaks the line (D7).
   Rebuilding a commit replaces its earlier point. No test counts on Coverage; the Tests tab
   opens results. The counts strip uses inline numeric values and labels, with baseline
   changes below and vertical dividers inset from the horizontal rules, each count starting

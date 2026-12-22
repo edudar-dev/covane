@@ -12,7 +12,6 @@ public struct CoverageTrend: Sendable {
     private static let widestRunSpacing = 80.0
     private static let chartHeight = 160.0
     private static let pointRadius = 2
-    private static let unavailableRadius = 3
     /// The least share of coverage the vertical axis spans, so a 0.1-point change isn't
     /// drawn as a cliff.
     private static let minimumSpan = 0.035

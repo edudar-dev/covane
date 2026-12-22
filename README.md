@@ -473,7 +473,7 @@ Options:
   lines and files, with baseline changes and new-file counts; region coverage and missed
   regions join them, and branch and condition coverage appear when recorded. The line
   and region figures include sparklines from published runs (or the named baseline)
-  through the current run. A run without data is a grey dot at the value before it.
+  through the current run. A run without data breaks the line.
   The Markdown summary also shows the line and region totals' and modules' changes.
   The command fails if the file can't be read or isn't a version this Covane reads.
 - `--pages-ref <name|ref>` / `--pages-branch <name|ref>`: instead of a file, compare with
