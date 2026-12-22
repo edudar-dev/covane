@@ -96,6 +96,8 @@
 .source td.number a:focus-visible { outline-offset: -2px; }
 /* Hits sit apart from the line numbers; the stripe on their right edge is the line's state. */
 .source td.count {
+  /* The coverage index's `.count` is a flex box, which would collapse an empty hit cell. */
+  display: table-cell;
   left: var(--number-width);
   min-width: 54px;
   border-right: 3px solid transparent;
