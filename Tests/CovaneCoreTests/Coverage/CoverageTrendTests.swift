@@ -247,11 +247,26 @@ extension Coverage {
             #expect(axisValues(in: chart) == ["100.0%", "50.0%", "0.0%"])
         }
 
-        @Test func theSparklinesNoDataDotKeepsThePriorValue() {
+        @Test func theSparklineBreaksItsLineAtARunWithoutData() {
             let sparkline = CoverageTrend(runs: [
                 trendRun(0, covered: 50), trendRun(1, covered: 100), failedRun(2),
+                trendRun(3, covered: 100), trendRun(4, covered: 50),
             ]).sparkline
-            #expect(sparkline.contains(#"<circle class="trend-unavailable" cx="116.0" cy="4.0""#))
+            #expect(sparkline.contains(#"points="4.0,28.0 32.0,4.0""#))
+            #expect(sparkline.contains(#"points="88.0,4.0 116.0,28.0""#))
+            #expect(!sparkline.contains("trend-gap"))
+        }
+
+        @Test func theSparklineDrawsNoMarkForARunWithoutData() {
+            let sparkline = CoverageTrend(runs: [trendRun(0, covered: 50), failedRun(1)]).sparkline
+            #expect(!sparkline.contains("trend-unavailable"))
+        }
+
+        @Test func theSparklinesScaleIgnoresARunWithNothingMeasuredBeforeIt() {
+            let sparkline = CoverageTrend(runs: [
+                failedRun(0), trendRun(1, covered: 50), trendRun(2, covered: 100),
+            ]).sparkline
+            #expect(sparkline.contains(#"points="60.0,28.0 116.0,4.0""#))
         }
 
         private func seriesGroup(_ name: String, in chart: String) -> String {
@@ -342,14 +357,6 @@ extension Coverage {
 
         @Test func theRegionSparklineIsEmptyWhenNoRunRecordedRegions() {
             #expect(CoverageTrend(runs: [trendRun(0, covered: 50)]).regionSparkline.isEmpty)
-        }
-
-        @Test func theSparklinesNoDataDotShortensAndEscapesItsCommit() {
-            let failed = RunTotals(
-                unavailableBecause: "Tests failed", commit: "<abcdefghij", subject: nil,
-                date: trendDate + trendDay)
-            let sparkline = CoverageTrend(runs: [trendRun(0, covered: 50), failed]).sparkline
-            #expect(sparkline.contains("<title>&lt;abcdef · No coverage data</title>"))
         }
 
         @Test func sparklineAndTrendChartTemplatesAreEmbedded() {

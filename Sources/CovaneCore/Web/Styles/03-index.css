@@ -14,7 +14,6 @@
 .trend-branches { stroke: var(--partial); fill: var(--partial); }
 .trend-conditions { stroke: var(--fg); fill: var(--fg); }
 .trend-gap { stroke-dasharray: 3 3; opacity: .6; }
-.trend-unavailable { fill: var(--muted); }
 
 /* Line and region coverage share one row, set apart by a fine rule. */
 .metrics { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }

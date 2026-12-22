@@ -13,18 +13,10 @@
   {{#areas}}
     <polygon class="trend-area" fill="url(#sparkline-{{metric}})" points="{{.}}"/>
   {{/areas}}
-  {{#bridges}}
-    <polyline class="trend-{{metric}} trend-gap" points="{{.}}"/>
-  {{/bridges}}
   {{#lines}}
     <polyline class="trend-{{metric}}" points="{{.}}"/>
   {{/lines}}
   {{#dots}}
     <circle class="trend-{{metric}}" cx="{{x}}" cy="{{y}}" r="{{pointRadius}}"/>
   {{/dots}}
-  {{#missingDots}}
-    <circle class="trend-unavailable" cx="{{x}}" cy="{{y}}" r="{{unavailableRadius}}">
-      <title>{{label}} · No coverage data</title>
-    </circle>
-  {{/missingDots}}
 </svg>

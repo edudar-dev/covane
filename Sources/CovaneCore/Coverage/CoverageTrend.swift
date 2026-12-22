@@ -12,7 +12,6 @@ public struct CoverageTrend: Sendable {
     private static let widestRunSpacing = 80.0
     private static let chartHeight = 160.0
     private static let pointRadius = 2
-    private static let unavailableRadius = 3
     /// The least share of coverage the vertical axis spans, so a 0.1-point change isn't
     /// drawn as a cliff.
     private static let minimumSpan = 0.035
@@ -99,8 +98,11 @@ public struct CoverageTrend: Sendable {
     }
 
     private func sparkline(of metric: Metric) -> String {
+        // Runs without data only break the line, so they don't widen the axis: a sparkline
+        // is too small for the chart's marks.
         let plot = plot(
-            width: Self.sparklineWidth, height: Self.sparklineHeight, fitting: [metric])
+            width: Self.sparklineWidth, height: Self.sparklineHeight,
+            axis: Self.axis(spanning: fractions(of: [metric])))
         let segments = segments(of: metric, in: plot)
         let highlightedPoints =
             segments.filter { $0.count == 1 }.flatMap { $0 }
@@ -111,27 +113,15 @@ public struct CoverageTrend: Sendable {
                 "y": .string(Self.number(point.y)),
             ])
         }
-        let noData = noDataDots(of: metric, in: plot)
-        let missingDots = noData.map { dot in
-            TemplateValue.object([
-                "x": .string(Self.number(dot.x)),
-                "y": .string(Self.number(dot.y)),
-                "label": .string(Self.label(of: dot.run)),
-            ])
-        }
         let context: TemplateValue = [
             "width": .string(Self.number(plot.width)),
             "height": .string(Self.number(plot.height)),
             "metric": .string(metric.name),
             "pointRadius": .string(String(Self.pointRadius)),
-            "unavailableRadius": .string(String(Self.unavailableRadius)),
-            "bridges": .array(
-                Self.bridgePoints(segments, through: noData).map(TemplateValue.string)),
             "lines": .array(Self.linePoints(segments).map(TemplateValue.string)),
             "dots": .array(dots),
             "areas": .array(
                 Self.areaPoints(segments, bottom: plot.height).map(TemplateValue.string)),
-            "missingDots": .array(missingDots),
         ]
         return TemplateRenderer.embedded.renderEmbedded("sparkline", with: context)
     }
@@ -142,7 +132,8 @@ public struct CoverageTrend: Sendable {
     public var chart: String {
         guard !runs.isEmpty else { return "" }
         let metrics = [Metric.lines, .regions, .branches, .conditions]
-        let plot = plot(width: chartWidth, height: Self.chartHeight, fitting: metrics)
+        let plot = plot(
+            width: chartWidth, height: Self.chartHeight, axis: axis(fitting: metrics))
         let axis = axisValues(in: plot).map { value in
             TemplateValue.object([
                 "top": .string(Self.number(plot.y(of: value))),
@@ -254,9 +245,8 @@ public struct CoverageTrend: Sendable {
         return lower...upper
     }
 
-    private func plot(width: Double, height: Double, fitting metrics: [Metric]) -> Plot {
-        let axis = axis(fitting: metrics)
-        return Plot(
+    private func plot(width: Double, height: Double, axis: ClosedRange<Double>?) -> Plot {
+        Plot(
             width: width, height: height, runCount: runs.count, axis: axis ?? 0...1,
             plotsValues: axis != nil)
     }
