@@ -140,29 +140,35 @@ look below.
   height. The source page's gap bar is sticky instead (see Source page). The Tests and
   History headers carry no summary sentence: the test summaries and the commit list already
   show those numbers.
-- **Index:** cards for line coverage (covered of total), missed lines and files. When
-  loading a discovered baseline fails (D6), a subtle status banner
-  (`<p class="baseline-notice" role="status">`) renders above the cards and the Markdown
-  summary includes a `Note:` line so callers see why deltas are absent. With a baseline,
-  show the line percentage-point change, missed-line count change and number of new file
-  paths. The line metric puts its covered/total beneath the large value and a script-free SVG
-  sparkline beside it, with baseline change beneath the chart. The 39–66 px figures and
-  sparklines share the card down to 571 px, each sparkline beside its figure rather than at
-  the card's far edge; at 570 px and below the charts move below the metric
-  text while line and region cards remain side by side. The sparkline shades each
-  measured segment and marks its latest measured point. It includes published runs and the
-  current run (or the named baseline and current run). Points are oldest first, equally
-  spaced on a 0–100% scale; missing data breaks the line and gets a muted grey marker.
+- **Coverage page:** line coverage as a large figure with covered of total (beside region
+  coverage, see Regions), then a ruled strip of missed lines and files. Rules and
+  whitespace set these apart; nothing is boxed. When loading a discovered baseline fails
+  (D6), a subtle status banner (`<p class="baseline-notice" role="status">`) renders above
+  them and the Markdown summary includes a `Note:` line so callers see why deltas are
+  absent. With a baseline, show the line percentage-point change, missed-line count change
+  and number of new file paths. The line metric puts its covered/total beneath the large
+  value and a script-free SVG sparkline beside it, with baseline change beneath the chart.
+  The 39–66 px figures and sparklines share a row down to 571 px, each sparkline beside its
+  figure rather than at the far edge of its half; at 570 px and below the charts move below
+  the metric text while line and region coverage remain side by side. The sparkline shades
+  each measured segment and marks its latest measured point; one run alone is a single dot.
+  It includes published runs and the current run (or the named baseline and current run).
+  Points are oldest first, equally spaced, on an axis fitted to that metric's values;
+  missing data breaks the line and gets a muted grey marker.
   Rebuilding a commit replaces its earlier point. No test counts on Coverage; the Tests tab
   opens results. The counts strip uses inline numeric values and labels, with baseline
   changes below and vertical dividers inset from the horizontal rules, each count starting
   at the left of its share of the strip. At 570 px and below
   the strip keeps the same columns, centred, with labels below the numeric values and long
-  values wrapping within their own columns. Then a row per module with a thin bar, line
-  percentage, missed lines and optional change, each folding out its files with the same
-  columns. Sortable name, percentage, missed and change columns and an underlined file
-  filter with a search glyph; a nonempty filter with no matching file paths displays “No
-  matching files” in a status region, cleared when a path matches or the query is cleared.
+  values wrapping within their own columns. Below, a **Files** heading shares its line with
+  the tier legend, the filter and Compact (see Regions), and wraps them on narrow screens.
+  Then a row per module with a thin bar, line percentage, missed lines and optional change,
+  each folding out its files with the same columns under headings that stick to the top of
+  the window while the table scrolls. Above 710 px a rise or fall in a row also has an
+  arrow, so it reads without colour. Sortable name, percentage, missed and change columns
+  and an underlined file filter with a search glyph; a nonempty filter with no matching
+  file paths displays “No matching files” in a status region, cleared when a path matches
+  or the query is cleared.
   Rows without a value (a dash or `new`) sort last either way. Sorting by **File** keeps
   folders before files among siblings at each level, sorting each group by name in the
   selected direction. The initial, script-free table also lists folders first and opens the
@@ -181,53 +187,52 @@ look below.
   keep the rest of the width behind a fine rule; reading order is unchanged, and the
   baseline notice stays above both. The rail holds line and region coverage (figure,
   full-width sparkline, then covered of total and change on one row), the counts as a
-  list, and any branch and condition cards. The bar takes as much spare width as the file
+  list, and any branch and condition figures. The bar takes as much spare width as the file
   name, or two thirds as much beside region Change, branch or condition columns, where an
   equal split breaks file names mid-word. The rail stays in view while the table scrolls only when all of it fits: the
-  window is at least 720 px tall and there are no branch or condition cards. With branch
+  window is at least 720 px tall and there is no branch or condition figure. With branch
   or condition columns the bars are hidden from 1360 to 1599 px, where they would break
   file names mid-word. Rejected: the width limit alone, which leaves the summary pushing
   the table down between wide margins; content-sized columns at full width, which leave
   the right side empty.
-- **Regions:** where the export has region counts (D2), which includes Swift: the cards
-  pair the two metrics: Line coverage beside a **Region coverage** card with its own
-  sparkline of the same runs (none until a run recorded regions), then **Missed lines**,
-  **Missed regions** (with its change since the baseline, `new` when that had no
+- **Regions:** where the export has region counts (D2), which includes Swift, the page pairs
+  the two metrics across a fine vertical rule: Line coverage beside **Region coverage** with
+  its own sparkline of the same runs (none until a run recorded regions), then **Missed
+  lines**, **Missed regions** (with its change since the baseline, `new` when that had no
   regions) and Files. After the line columns come the region share, Missed and, with a
   baseline, Change columns, all sortable and shown as lines' are; a file or module without
   region data shows a dash in each. One row of headings serves both: each metric's share
   column is headed **Lines** or **Regions**, stands out from the other headings and opens
-  that metric's columns, with room before it. Rejected: a second row of group headings
-  over share columns headed Cover, which crowded the header with rules and floating
-  labels. A **Compact** checkbox beside the filter hides missed counts and reduces row
-  padding, leaving the change beside the share when space permits. Compact is available
-  with any combination of metrics. An active sort hidden by Compact or the viewport falls back to the related
-  percentage (Lines for Overall). Normal is the default, the browser remembers the
+  that metric's columns, with room before it. Rejected: a second row of group headings over
+  share columns headed Cover, which crowded the header with rules and floating labels. A
+  **Compact** checkbox beside the filter hides missed counts and reduces row padding,
+  leaving the change beside the share when space permits. Compact is available with any
+  combination of metrics. An active sort hidden by Compact or the viewport falls back to the
+  related percentage (Lines for Overall). Normal is the default, the browser remembers the
   choice for later reports, and without scripts the table is normal. Where there are
-  regions, branches or conditions, the row's bar shows the module's or file's overall
-  state: the mean of the shares it has, so each metric counts equally, in that mean's
-  tier colour; pointing at it names the mean and each share, and an Overall heading
-  sorts by it. Rejected: pooling covered and total counts, which mixes units and lets
-  the metric with the most items decide; the worst metric, which hides how the others
-  stand. With lines alone the bar is their share, as before. On a phone the coverage
-  cards stay side by side, as do the missed counts, over a full-width Files card. In
-  tables with lines and regions the bars disappear at 810 px, missed counts at 710 px,
-  and change values at 570 px. Tables with branches or conditions hide bars at 1040 px,
-  missed counts at 900 px, and changes at 710 px to keep those extra metrics visible.
-  From 1360 to 1599 px tables with branches or conditions also hide bars (see Side rail).
-  At 710 px and below all tables omit missed counts. At 570 px and below all tables omit
-  bars, changes, branches and conditions.
-- **Branches and Conditions:** a further card row, of one or two cards, and two columns,
-  last, only when some file in the export has `branches` or `mcdc_records`; otherwise
-  the page has no trace of them. Each cell is the percentage in its tier colour and
-  `covered/total`; a file or module without data while others have it shows a dash. A
+  regions, branches or conditions, the row's bar shows the module's or file's overall state:
+  the mean of the shares it has, so each metric counts equally, in that mean's tier colour;
+  pointing at it names the mean and each share, and an Overall heading sorts by it.
+  Rejected: pooling covered and total counts, which mixes units and lets the metric with the
+  most items decide; the worst metric, which hides how the others stand. With lines alone
+  the bar is their share, as before. On a phone the two metrics stay side by side and the
+  counts keep one row. In tables with lines and regions the bars disappear at 810 px, missed
+  counts at 710 px, and change values at 570 px. Tables with branches or conditions hide
+  bars at 1040 px, missed counts at 900 px, and changes at 710 px to keep those extra
+  metrics visible. From 1360 to 1599 px tables with branches or conditions also hide bars
+  (see Side rail). At 710 px and below all tables omit missed counts. At 570 px and below
+  all tables omit bars, changes, branches and conditions.
+- **Branches and Conditions:** a further row of one or two figures, without sparklines, and
+  two columns, last, only when some file in the export has `branches` or `mcdc_records`;
+  otherwise the page has no trace of them. Each cell is the percentage in its tier colour
+  and `covered/total`; a file or module without data while others have it shows a dash. A
   branch has two outcomes (true and false), each covered when its count is above 0, so a
   decision's total is 2 per branch. Conditions are MC/DC: one per flag in a record's
-  condition array, covered when true. Sums are over files, as for lines. Cards show
-  covered of total and the percentage-point change against the baseline (`new` when it
-  had no matching metric). The columns aren't sortable and, like bars and missed lines,
-  are dropped at phone width. Swift exports have none, so their reports omit both cards
-  and columns; clang (`-fcoverage-mcdc` for conditions) and Rust export them.
+  condition array, covered when true. Sums are over files, as for lines. The figures show
+  covered of total and the percentage-point change against the baseline (`new` when it had
+  no matching metric). The columns aren't sortable and, like bars and missed lines, are
+  dropped at phone width. Swift exports have none, so their reports omit both figures and
+  columns; clang (`-fcoverage-mcdc` for conditions) and Rust export them.
 - **Source page:** Coverage stays the active tab. Under the commit line come a return
   link (`← All files`, to the index), the file's path (folders muted, the file name bold)
   and compact inline file totals: lines, and regions where the export counts them, each
@@ -252,6 +257,10 @@ look below.
   static; the minimap and anchors still work. Long lines scroll inside the source area,
   and the code uses 12.5 px monospace at 1.75 line height. At 570 px and below, the code
   shrinks to 11 px and the path to 13 px.
+- **No data:** a run without coverage (D8) keeps the masthead, commit line and footer. A
+  ruled **Coverage unavailable** section gives the reason, then links to the test results
+  and CI run where there are any, and to the last run with coverage or a line saying no
+  earlier run has data.
 - **Thresholds:** green at the high boundary and up, amber at the medium boundary and up, red
   below. The defaults are 90% and 75%; projects may configure whole percentage boundaries
   in the settings file (see the README). All coverage tiers use the same boundaries,
@@ -280,13 +289,14 @@ look below.
   face supports them, restoring the numeric setting that their font shorthands reset.
   Georgia on macOS retains its default old-style figures because it offers no lining or
   tabular alternatives. Controls use sans-serif, and code and numeric table cells use
-  monospace. Thin rules and whitespace replace rounded cards. Default rows pad 6 px
-  vertically, and coarse pointers get 44 px targets. Usable at phone width.
+  monospace. Thin rules and whitespace replace rounded cards. Coverage and Tests rows pad
+  8 px vertically and History rows 6 px, and coarse pointers get 44 px targets. Usable at
+  phone width.
 - **Coverage badges** (`badge.svg`, `badge-lines.svg` and `badge-regions.svg`, D9): the
   report's masthead at 20 px, so a reader can tell where they come from. A navy plate with
   rounded corners carries Covane's logo tile (the report's own artwork), then for a metric
   its label in italic serif in the logo blue, a thin divider, and the run's percentage as
-  its card writes it, in bold serif over a rule along the bottom. `badge-lines.svg` is
+  the report writes it, in bold serif over a rule along the bottom. `badge-lines.svg` is
   labelled "line coverage", `badge-regions.svg` "region coverage", and `badge.svg` holds
   both on one plate as "lines" and "regions", since their tiers may differ. Each figure
   and rule takes the dark theme's tier colour (`--hit`, `--partial`, `--miss`, which a
@@ -365,10 +375,10 @@ look below.
   listing the source fails, or when discovered runs exist but none can be read, does
   `covane` pass a fixed, generic `baselineNotice` string to `CoverageSite` (rendered on
   `index.html` and as `Note:` in the Markdown summary, D4) and build without deltas.
-- The region card shows its change the same way, `new` when the baseline recorded no
+- Region coverage shows its change the same way, `new` when the baseline recorded no
   regions. Table rows show changes for lines and regions, `new` for a row whose baseline
   recorded no regions.
-- The line coverage card shows the whole run's change beside the covered-line count, in
+- The line coverage figure shows the whole run's change beside the covered-line count, in
   the same style. The Markdown summary's line and region total lines end `, +0.4 since
   the baseline`, and its module table gets a Change column for lines, and one for
   regions where there are any, in the same text. The baseline's line total always
@@ -397,8 +407,8 @@ look below.
   and Older controls. Column widths stay fixed across pages, the subject column uses
   the remaining space, and History shares the other pages’ width limit (D4). Without
   scripts the browser’s titles and the full table remain. The vertical axis fits the plotted values
-  (a sparkline's fits lines alone), with grid lines and percentages at its top, middle and
-  bottom. The chart spans the table's width, as do its
+  (each sparkline's fits its own metric), with grid lines and percentages at its top,
+  middle and bottom. The chart spans the table's width, as do its
   grid lines. Runs start at the left, 80 px apart, until they fill it; then they share
   the width, which has to hold the 100 runs publishing keeps (D9). No commits are written
   under the chart: labels there couldn't line up with the outermost runs, and the dots'
