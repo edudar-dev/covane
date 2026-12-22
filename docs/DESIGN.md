@@ -79,6 +79,10 @@ look below.
   or an export with none inside stops the command.
   Rejected: stopping at the first file outside, which needed an
   `-ignore-filename-regex` for each repository.
+- **macOS system aliases:** on macOS `/private/tmp`, `/private/var` and `/private/etc`
+  match their short spellings in either the export or `--sources`, because Foundation
+  shortens the folder while the export keeps what the compiler recorded. Other symbolic
+  links are not followed.
 - **Sources must match the export.** A source file shorter than its segments reach
   changed after the tests ran, and the marks would land on the wrong lines, so the
   command fails, naming the file.
