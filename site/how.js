@@ -64,7 +64,7 @@ const STYLES = `
 }
 .history { border-top: 1px solid var(--border); margin-top: 1.8rem; padding-top: 1.3rem; }
 .history p { margin-top: .5rem; }
-.history pre { margin-bottom: .5rem; }
+#how .history pre { margin-bottom: .5rem; }
 .history .note { color: var(--muted); font-size: .85rem; margin: 0; }
 @media (max-width: 39rem) {
   .flow { grid-template-columns: 1fr 5% 1fr 5% 1fr; margin: 1.15rem 0; }
