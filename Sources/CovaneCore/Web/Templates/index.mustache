@@ -1,49 +1,55 @@
 {{#baselineNotice}}
   <p class="baseline-notice" role="status">{{baselineNotice}}</p>
 {{/baselineNotice}}
-<section class="metrics" aria-label="Coverage summary">
-  {{#metrics}}{{>partials/index-metric}}{{/metrics}}
-</section>
-<section class="strip" aria-label="Coverage counts">
-  {{#counts}}{{>partials/index-count}}{{/counts}}
-</section>
-{{#hasSecondaryMetrics}}
-  <section class="metrics secondary" aria-label="Additional coverage">
-    {{#secondaryMetrics}}{{>partials/index-metric}}{{/secondaryMetrics}}
-  </section>
-{{/hasSecondaryMetrics}}
-<section class="files" aria-labelledby="files-heading">
-  <div class="files-head">
-    <h2 id="files-heading">Files</h2>
-    <p class="legend"><span class="key high"></span>{{highThreshold}}% and up <span class="key medium"></span>{{mediumThreshold}}% and up <span class="key low"></span>below {{mediumThreshold}}%</p>
-    <div class="toolbar" data-needs-script hidden>
-      <input id="filter" type="search" placeholder="Filter files" aria-label="Filter files">
-      <label class="compact-toggle"><input id="compact" type="checkbox"> Compact</label>
-    </div>
+<div class="with-rail">
+  <div class="rail">
+    <section class="metrics" aria-label="Coverage summary">
+      {{#metrics}}{{>partials/index-metric}}{{/metrics}}
+    </section>
+    <section class="strip" aria-label="Coverage counts">
+      {{#counts}}{{>partials/index-count}}{{/counts}}
+    </section>
+    {{#hasSecondaryMetrics}}
+      <section class="metrics secondary" aria-label="Additional coverage">
+        {{#secondaryMetrics}}{{>partials/index-metric}}{{/secondaryMetrics}}
+      </section>
+    {{/hasSecondaryMetrics}}
   </div>
-  <div class="row columns" data-needs-script hidden>
-    <button type="button" data-sort="name" data-first="ascending">File</button>
-    {{#hasOtherMetrics}}
-      <button type="button" class="bar" data-sort="overall" data-first="ascending">Overall</button>
-    {{/hasOtherMetrics}}
-    {{^hasOtherMetrics}}<span class="bar"></span>{{/hasOtherMetrics}}
-    <button type="button" data-sort="percent" data-first="ascending">Lines</button>
-    <button type="button" data-sort="missed" data-first="descending">Missed</button>
-    {{#hasBaseline}}
-      <button type="button" class="change" data-sort="change" data-first="ascending">Change</button>
-    {{/hasBaseline}}
-    {{#hasRegions}}
-      <button type="button" class="regions" data-sort="regionPercent" data-first="ascending">Regions</button>
-      <button type="button" class="regions-missed" data-sort="regionMissed" data-first="descending">Missed</button>
-      {{#hasBaseline}}
-        <button type="button" class="regions-change" data-sort="regionChange" data-first="ascending">Change</button>
-      {{/hasBaseline}}
-    {{/hasRegions}}
-    {{#hasBranches}}<span class="branches">Branches</span>{{/hasBranches}}
-    {{#hasConditions}}<span class="conditions">Conditions</span>{{/hasConditions}}
+  <div class="rail-body">
+    <section class="files" aria-labelledby="files-heading">
+      <div class="files-head">
+        <h2 id="files-heading">Files</h2>
+        <p class="legend"><span class="key high"></span>{{highThreshold}}% and up <span class="key medium"></span>{{mediumThreshold}}% and up <span class="key low"></span>below {{mediumThreshold}}%</p>
+        <div class="toolbar" data-needs-script hidden>
+          <input id="filter" type="search" placeholder="Filter files" aria-label="Filter files">
+          <label class="compact-toggle"><input id="compact" type="checkbox"> Compact</label>
+        </div>
+      </div>
+      <div class="row columns" data-needs-script hidden>
+        <button type="button" data-sort="name" data-first="ascending">File</button>
+        {{#hasOtherMetrics}}
+          <button type="button" class="bar" data-sort="overall" data-first="ascending">Overall</button>
+        {{/hasOtherMetrics}}
+        {{^hasOtherMetrics}}<span class="bar"></span>{{/hasOtherMetrics}}
+        <button type="button" data-sort="percent" data-first="ascending">Lines</button>
+        <button type="button" data-sort="missed" data-first="descending">Missed</button>
+        {{#hasBaseline}}
+          <button type="button" class="change" data-sort="change" data-first="ascending">Change</button>
+        {{/hasBaseline}}
+        {{#hasRegions}}
+          <button type="button" class="regions" data-sort="regionPercent" data-first="ascending">Regions</button>
+          <button type="button" class="regions-missed" data-sort="regionMissed" data-first="descending">Missed</button>
+          {{#hasBaseline}}
+            <button type="button" class="regions-change" data-sort="regionChange" data-first="ascending">Change</button>
+          {{/hasBaseline}}
+        {{/hasRegions}}
+        {{#hasBranches}}<span class="branches">Branches</span>{{/hasBranches}}
+        {{#hasConditions}}<span class="conditions">Conditions</span>{{/hasConditions}}
+      </div>
+      <p id="file-filter-status" role="status"></p>
+      <div class="modules">
+        {{{nodesHtml}}}
+      </div>
+    </section>
   </div>
-  <p id="file-filter-status" role="status"></p>
-  <div class="modules">
-    {{{nodesHtml}}}
-  </div>
-</section>
+</div>

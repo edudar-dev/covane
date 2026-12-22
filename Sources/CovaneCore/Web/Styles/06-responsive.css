@@ -1,3 +1,9 @@
+/* Above phone width, each count sits at the start of its share of the strip. */
+@media (min-width: 571px) {
+  .count { justify-content: flex-start; padding-inline: 2.8vw 8px; }
+  .count:first-child { padding-left: 0; }
+  .count .detail { text-align: left; }
+}
 @media (max-width: 760px) {
   .metrics.secondary .metric { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto auto; }
   .metrics.secondary :is(h2, .value, .detail:has(.change), .coverage-trend) { grid-column: 1; }
@@ -126,6 +132,80 @@
   .trend-legend { margin-left: 0; }
   .trend-plot { font-size: 10px; }
   .trend-dot { stroke-width: 3.5; }
+}
+/* The summary becomes a rail beside the table, which the reading order still follows. */
+@media (min-width: 1360px) {
+  .index-page { --bar-column: minmax(56px, 3fr); }
+  /* The rail takes width from the table; narrower gaps keep file names whole. */
+  .index-page .row { gap: 8px; }
+  .with-rail {
+    display: grid;
+    grid-template-columns: var(--rail-width) minmax(0, 1fr);
+    column-gap: 22px;
+    align-items: start;
+  }
+  .rail-body { min-width: 0; padding-left: 22px; border-left: 1px solid var(--line); }
+
+  .rail .metrics { display: block; }
+  .rail .metrics:not(.secondary) .metric,
+  .rail .metrics.secondary .metric {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: none;
+    column-gap: 8px;
+    margin: 0 0 18px;
+    padding: 0 0 18px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .rail .metrics .metric:last-child { margin-bottom: 0; border-bottom: 0; }
+  .rail .metric > :is(h2, .value) { grid-column: 1 / -1; grid-row: auto; }
+  .rail .metrics:not(.secondary) .value { font-size: 58px; }
+  .rail .metrics:not(.secondary) .coverage-trend {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    max-width: none;
+    max-height: none;
+    margin-bottom: 8px;
+  }
+  .rail .metric .detail:last-of-type { grid-column: 1; grid-row: 4; }
+  .rail .metrics:not(.secondary) .detail { font-size: 12.5px; }
+  .rail .metrics:not(.secondary) .metric .detail:has(.change),
+  .rail .metrics.secondary .metric .detail:has(.change) {
+    grid-column: 2;
+    grid-row: 4;
+    text-align: right;
+  }
+  .rail .metrics.secondary { margin: 0; padding-top: 18px; }
+
+  /* One column of values across the counts, however long the longest is. */
+  .rail .strip {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(6ch, max-content) minmax(0, 1fr);
+    column-gap: 10px;
+    margin: 0;
+    padding: 6px 0;
+  }
+  .rail .count {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    gap: 0 10px;
+    padding: 7px 0;
+  }
+  .rail .count + .count::before { content: none; }
+  .rail .count .value { text-align: right; }
+  .rail .count .detail { grid-column: 2; }
+}
+/* Sticky only while the whole rail fits the window. */
+@media (min-width: 1360px) and (min-height: 720px) {
+  .rail:not(:has(.secondary)) { position: sticky; top: 24px; }
+}
+/* Branch and condition columns need the bar's room until the page reaches its full width. */
+@media (min-width: 1360px) and (max-width: 1599px) {
+  .index-page:is(.has-branches, .has-conditions) { --bar-column: initial; }
+  .index-page.has-branches { --branches-column: 104px; }
+  .index-page.has-conditions { --conditions-column: 104px; }
+  .index-page:is(.has-branches, .has-conditions) .row .bar { display: none; }
 }
 /* Fingers need more room than a pointer, and iOS zooms into fields under 16px. */
 @media (pointer: coarse) {

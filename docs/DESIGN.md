@@ -147,15 +147,17 @@ look below.
   show the line percentage-point change, missed-line count change and number of new file
   paths. The line metric puts its covered/total beneath the large value and a script-free SVG
   sparkline beside it, with baseline change beneath the chart. The 39–66 px figures and
-  sparklines share the card through 571 px; from 570 px the charts move below the metric
+  sparklines share the card down to 571 px, each sparkline beside its figure rather than at
+  the card's far edge; at 570 px and below the charts move below the metric
   text while line and region cards remain side by side. The sparkline shades each
   measured segment and marks its latest measured point. It includes published runs and the
   current run (or the named baseline and current run). Points are oldest first, equally
   spaced on a 0–100% scale; missing data breaks the line and gets a muted grey marker.
   Rebuilding a commit replaces its earlier point. No test counts on Coverage; the Tests tab
   opens results. The counts strip uses inline numeric values and labels, with baseline
-  changes below and vertical dividers inset from the horizontal rules. At 570 px and below
-  the strip keeps the same columns, with labels below the numeric values and long values
+  changes below and vertical dividers inset from the horizontal rules, each count starting
+  at the left of its share of the strip. At 570 px and below
+  the strip keeps the same columns, centred, with labels below the numeric values and long values
   wrapping within their own columns.
   Then a row per module with a thin bar, line percentage, missed lines and
   optional change, each folding out its files with the same columns. Sortable name,
@@ -177,6 +179,17 @@ look below.
   module names and disclosure chevrons use the link colour. Each row has a bottom
   rule, with tree guides and horizontal branches connecting file names. Rows have 8 px
   block padding, or 4 px in Compact. Hover highlights the file row and underlines its name.
+- **Side rail:** at 1360 px and up the summary is a 280 px rail beside the files, which
+  keep the rest of the width behind a fine rule; reading order is unchanged, and the
+  baseline notice stays above both. The rail holds line and region coverage (figure,
+  full-width sparkline, then covered of total and change on one row), the counts as a
+  list, and any branch and condition cards. The bar takes as much spare width as the file
+  name. The rail stays in view while the table scrolls only when all of it fits: the
+  window is at least 720 px tall and there are no branch or condition cards. With branch
+  or condition columns the bars are hidden from 1360 to 1599 px, where they would break
+  file names mid-word. Rejected: the width limit alone, which leaves the summary pushing
+  the table down between wide margins; content-sized columns at full width, which leave
+  the right side empty.
 - **Regions:** where the export has region counts (D2), which includes Swift: the cards
   pair the two metrics: Line coverage beside a **Region coverage** card with its own
   sparkline of the same runs (none until a run recorded regions), then **Missed lines**,
@@ -202,6 +215,7 @@ look below.
   tables with lines and regions the bars disappear at 810 px, missed counts at 710 px,
   and change values at 570 px. Tables with branches or conditions hide bars at 1040 px,
   missed counts at 900 px, and changes at 710 px to keep those extra metrics visible.
+  From 1360 to 1599 px tables with branches or conditions also hide bars (see Side rail).
   At 710 px and below all tables omit missed counts. At 570 px and below all tables omit
   bars, changes, branches and conditions.
 - **Branches and Conditions:** a further card row, of one or two cards, and two columns,
