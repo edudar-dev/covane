@@ -66,7 +66,8 @@
   --eyebrow-tracking: .07em;
 
   /* Layout & spacing. */
-  --page-width: 1200px;
+  --page-width: 1600px;
+  --rail-width: 280px;
   --page-padding: clamp(14px, 3.8vw, 48px);
   /* The gap bar sticks to the top of a source page; rows that a link or the n and p keys
      bring into view land 12px below it. The script reads the margin as pixels. */
@@ -105,7 +106,6 @@ button, input { font-family: var(--sans); }
 }
 
 .page { max-width: var(--page-width); margin: 0 auto; padding: clamp(12px, 2.4vw, 28px) var(--page-padding) 18px; }
-.index-page .page, .tests-page .page, .history-page .page, .source-page .page { max-width: none; }
 main { padding: 24px 0 8px; }
 
 /* The strong top rule, the project's name beside its logo, and the tabs at the right. */
@@ -491,10 +491,11 @@ main { padding: 24px 0 8px; }
 .metric .percent-unit { font-size: .7em; }
 .metric .detail, .count .detail { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
 .metrics:not(.secondary) .metric {
-  grid-template-columns: minmax(min-content, max-content) minmax(38%, 1fr);
+  /* The trend stays beside its figure rather than at the far edge of the card. */
+  grid-template-columns: minmax(min-content, max-content) minmax(0, 16rem);
   grid-template-rows: auto auto 1fr;
   align-items: start;
-  column-gap: 8px;
+  column-gap: 28px;
   margin-bottom: 22px;
   padding-right: 0;
 }
@@ -513,7 +514,7 @@ main { padding: 24px 0 8px; }
   max-width: 16rem;
   max-height: 70px;
   align-self: end;
-  justify-self: end;
+  justify-self: stretch;
 }
 .metrics:not(.secondary) .detail { font-size: 13px; overflow-wrap: anywhere; }
 .metrics:not(.secondary) .metric:not(:has(.coverage-trend)) .detail:has(.change) {
@@ -720,8 +721,10 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
 .history :is(th, td) { padding: var(--row-padding) 6px; vertical-align: baseline; }
 .history th:first-child { width: 10ch; }
 .history th:is(.lines, .regions, .branches, .conditions) { width: 17ch; }
-.history th.tests { width: 30ch; }
-.history th.date { width: 24ch; }
+.history th.tests { width: 20ch; }
+.history th.date { width: 25ch; }
+/* The message follows right-aligned numbers. */
+.history :is(th.message, td.subject) { padding-left: 20px; }
 .history th[aria-sort="descending"] { color: var(--accent); }
 .history td { border-bottom: 1px solid var(--line); }
 .history td:not(.subject) { font: 12px var(--mono); }
@@ -952,6 +955,25 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
 .package li.skipped::before, .suite li.skipped::before { content: "–"; color: var(--muted); }
 .package li.failed, .suite li.failed { color: var(--miss); }
 .package li.skipped, .suite li.skipped { color: var(--muted); }
+/* Above phone width, each count sits at the start of its share of the strip. */
+@media (min-width: 571px) {
+  .count { justify-content: flex-start; padding-inline: 2.8vw 8px; }
+  .count:first-child { padding-left: 0; }
+  .count .detail { text-align: left; }
+  /* Test figures and rows keep their values beside what they describe. */
+  .test-summary:has(.duration) { grid-template-columns: repeat(2, minmax(0, max-content)); }
+  :is(.package, .suite) > summary .count { margin-left: 0; padding-left: 12px; }
+  /* Mark, time, name. The name is a bare text node, which only the others' order can
+     move past. */
+  :is(.package, .suite) li:has(.time) { grid-template-columns: max-content 7ch minmax(0, 1fr); }
+  :is(.package, .suite) li::before { order: -2; }
+  :is(.package, .suite) li .time { order: -1; white-space: nowrap; }
+  :is(.package, .suite) li:has(.time) .reason { grid-column: 3; }
+  :is(.package, .suite) li:not(:has(.time)):has(.reason) {
+    grid-template-columns: max-content fit-content(60%) minmax(0, 1fr);
+  }
+  :is(.package, .suite) li:not(:has(.time)) .reason { grid-column: auto; }
+}
 @media (max-width: 760px) {
   .metrics.secondary .metric { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto auto; }
   .metrics.secondary :is(h2, .value, .detail:has(.change), .coverage-trend) { grid-column: 1; }
@@ -1030,6 +1052,7 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
 @media (max-width: 710px) {
   .history .branches, .history .conditions { display: none; }
   .history :is(th, td) { padding-inline: 4px; }
+  .history :is(th.message, td.subject) { padding-left: 12px; }
   .files-head .legend {
     position: absolute;
     width: 1px;
@@ -1080,6 +1103,101 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
   .trend-legend { margin-left: 0; }
   .trend-plot { font-size: 10px; }
   .trend-dot { stroke-width: 3.5; }
+}
+/* The summary becomes a rail beside the table, which the reading order still follows. */
+@media (min-width: 1360px) {
+  .index-page { --bar-column: minmax(56px, 3fr); }
+  /* Change, branch and condition columns leave too little for an equal split. */
+  .index-page:where(.has-regions.has-baseline, .has-branches, .has-conditions) {
+    --bar-column: minmax(56px, 2fr);
+  }
+  /* The rail takes width from the table; narrower gaps keep file names whole. */
+  .index-page .row { gap: 8px; }
+  .with-rail {
+    display: grid;
+    grid-template-columns: var(--rail-width) minmax(0, 1fr);
+    column-gap: 22px;
+    align-items: start;
+  }
+  .rail-body { min-width: 0; padding-left: 22px; border-left: 1px solid var(--line); }
+
+  .rail .metrics { display: block; }
+  .rail .metrics:not(.secondary) .metric,
+  .rail .metrics.secondary .metric {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: none;
+    column-gap: 8px;
+    margin: 0 0 18px;
+    padding: 0 0 18px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .rail .metrics .metric:last-child { margin-bottom: 0; border-bottom: 0; }
+  .rail .metric > :is(h2, .value) { grid-column: 1 / -1; grid-row: auto; }
+  .rail .metrics:not(.secondary) .value { font-size: 58px; }
+  .rail .metrics:not(.secondary) .coverage-trend {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    max-width: none;
+    max-height: none;
+    margin-bottom: 8px;
+  }
+  .rail .metric .detail:last-of-type { grid-column: 1; grid-row: 4; }
+  .rail .metrics:not(.secondary) .detail { font-size: 12.5px; }
+  .rail .metrics:not(.secondary) .metric .detail:has(.change),
+  .rail .metrics.secondary .metric .detail:has(.change) {
+    grid-column: 2;
+    grid-row: 4;
+    text-align: right;
+  }
+  .rail .metrics.secondary { margin: 0; padding-top: 18px; }
+
+  /* One column of values across the counts, however long the longest is. */
+  .rail .strip {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(6ch, max-content) minmax(0, 1fr);
+    column-gap: 10px;
+    margin: 0;
+    padding: 6px 0;
+  }
+  .rail .count {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    gap: 0 10px;
+    padding: 7px 0;
+  }
+  .rail .count + .count::before { content: none; }
+  .rail .count .value { text-align: right; }
+  .rail .count .detail { grid-column: 2; }
+
+  .rail.test-cards { border: 0; }
+  .rail .test-summary,
+  .rail .test-summary:has(.duration) { grid-template-columns: minmax(0, 1fr); }
+  .rail .test-summary > article { padding-right: 0; }
+  .rail .test-figure { font-size: 58px; }
+  .rail .test-summary > .duration {
+    margin-top: 18px;
+    padding: 18px 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .rail-body .test-suites-head { padding-top: 0; }
+}
+/* Sticky only while the whole rail fits the window. */
+@media (min-width: 1360px) and (min-height: 720px) {
+  /* Several group summaries, as without scripts, make the Tests rail too tall to stick. */
+  .rail:not(:has(.secondary), :has(.test-summary:not([hidden]) ~ .test-summary:not([hidden]))) {
+    position: sticky;
+    top: 24px;
+  }
+}
+/* Branch and condition columns need the bar's room until the page reaches its full width. */
+@media (min-width: 1360px) and (max-width: 1599px) {
+  .index-page:is(.has-branches, .has-conditions) { --bar-column: initial; }
+  .index-page.has-branches { --branches-column: 104px; }
+  .index-page.has-conditions { --conditions-column: 104px; }
+  .index-page:is(.has-branches, .has-conditions) .row .bar { display: none; }
 }
 /* Fingers need more room than a pointer, and iOS zooms into fields under 16px. */
 @media (pointer: coarse) {
