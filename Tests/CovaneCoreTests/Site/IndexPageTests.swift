@@ -291,7 +291,8 @@ extension Site {
                 .html.withCompactHTMLLayout
 
             // The page script names the change columns whether or not there are any.
-            let markup = html.components(separatedBy: "<script>")[0]
+            let markup = html.replacingOccurrences(
+                of: "(?s)<script>.*?</script>", with: "", options: .regularExpression)
             #expect(!markup.contains("change"))
             #expect(!markup.contains("has-baseline"))
         }

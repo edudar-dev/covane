@@ -15,6 +15,9 @@
         {{/header}}
       </header>
       {{#header}}
+        <script>{{{fitScript}}}</script>
+      {{/header}}
+      {{#header}}
         {{>partials/run-byline}}
       {{/header}}
       {{#headerExtra}}
@@ -35,9 +38,6 @@
     {{#afterMain}}
       {{{.}}}
     {{/afterMain}}
-    {{#header}}
-      <script>{{{fitScript}}}</script>
-    {{/header}}
     {{#header.byline.time}}
       <script>{{{script}}}</script>
     {{/header.byline.time}}

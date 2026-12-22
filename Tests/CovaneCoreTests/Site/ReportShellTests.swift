@@ -128,6 +128,14 @@ extension Site {
             }
         }
 
+        @Test func theHeaderIsFittedBeforeThePageBelowItIsParsed() throws {
+            let script = "<script>" + EmbeddedWebAssets.Scripts.headerFit + "</script>"
+            for (name, html) in try pages {
+                let compact = html.withCompactHTMLLayout
+                #expect(compact.contains("</header>" + script), "\(name) header script position")
+            }
+        }
+
         @Test func theHistoryPageHasNoRunByline() throws {
             let html = try #require(try pages.first { $0.name == "history" }).html
 
