@@ -46,6 +46,28 @@ extension Coverage {
             #expect(site.files.map(\.path).contains("coverage/App/Main.swift.html"))
         }
 
+        #if os(macOS)
+            @Test(arguments: ["tmp", "var", "etc"])
+            func matchesMacOSPrivateAliasInEitherSpelling(folder: String) throws {
+                let spellings = ["/\(folder)/repo/Sources", "/private/\(folder)/repo/Sources"]
+                for root in spellings {
+                    for file in spellings {
+                        let site = try CoverageSite(
+                            export: export(["\(file)/Core/File.swift"]),
+                            sourceRoots: [SourceRoot(folder: root)],
+                            title: "Covane",
+                            tests: nil,
+                            commit: nil,
+                            date: Date(timeIntervalSince1970: 0),
+                            readSource: { _ in "let x = 1" }
+                        )
+
+                        #expect(site.files.map(\.path).contains("coverage/Core/File.swift.html"))
+                    }
+                }
+            }
+        #endif
+
         @Test func detectsOverlappingWindowsSourceRootsAcrossSeparatorsAndDriveCase() throws {
             let parent = SourceRoot(folder: #"C:\repo\Sources"#)
             let child = SourceRoot(folder: #"c:/repo/Sources/Sub"#)

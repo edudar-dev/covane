@@ -304,6 +304,37 @@ import Testing
         #expect(result.notice == nil)
     }
 
+    #if os(macOS)
+        @Test func reportFindsSourcesUnderPrivateTmp() throws {
+            // The temporary directory is under /private/var, and Foundation shortens that
+            // too, but the reported failure is a checkout under /private/tmp.
+            let tempRoot = URL(fileURLWithPath: "/private/tmp")
+                .appendingPathComponent("covane-private-tmp-\(UUID().uuidString)")
+            let rootPath = "/private/tmp/\(tempRoot.lastPathComponent)"
+            try FileManager.default.createDirectory(
+                atPath: "\(rootPath)/Sources/Demo", withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(atPath: rootPath) }
+            let sourcePath = "\(rootPath)/Sources/Demo/Sample.swift"
+            try Data("func demo() {\n    _ = 1\n}\n".utf8).write(
+                to: URL(fileURLWithPath: sourcePath))
+            try Data(minimalExportJSON(filePath: sourcePath).utf8).write(
+                to: URL(fileURLWithPath: "\(rootPath)/export.json"))
+
+            let result = try runCovane(
+                [
+                    "--export", "export.json", "--sources", "\(rootPath)/Sources",
+                    "--output", "site",
+                ],
+                in: URL(fileURLWithPath: rootPath))
+
+            #expect(result.status == 0, "\(result.stderr)")
+            let page = try String(
+                contentsOfFile: "\(rootPath)/site/coverage/Demo/Sample.swift.html",
+                encoding: .utf8)
+            #expect(!page.contains(tempRoot.lastPathComponent))
+        }
+    #endif
+
     @Test func discoversBrandingSettingsInWorkingDirectory() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(
             UUID().uuidString)
