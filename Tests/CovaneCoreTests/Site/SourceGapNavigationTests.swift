@@ -65,7 +65,7 @@ extension Site {
 
             let totals = try #require(html.range(of: #"class="file-totals""#))
             let bar = try #require(html.range(of: #"<div class="gap-bar""#))
-            let source = try #require(html.range(of: #"<table class="source">"#))
+            let source = try #require(html.range(of: #"<table class="source""#))
             #expect(totals.lowerBound < bar.lowerBound)
             #expect(bar.lowerBound < source.lowerBound)
             #expect(try #require(html.range(of: "<main>")).lowerBound > bar.lowerBound)

@@ -79,6 +79,7 @@ public struct SourcePage: Sendable {
             "toolbar": .string(gapNavigationMarkup(gapCount: marks.count)),
             "scripts": .array([.string(EmbeddedWebAssets.Scripts.sourceNavigation)]),
             "rows": .array(rowValues),
+            "lineDigits": .string(String(String(sourceLines.count).count)),
         ]
         if !marks.isEmpty {
             context["afterMain"] = .string(
