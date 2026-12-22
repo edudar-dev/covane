@@ -228,7 +228,8 @@ look below.
   with gaps leave room below the code so even the last gap can reach that spot. A file with no gaps says `No gaps`
   and has no buttons or minimap. Without scripts the buttons stay hidden and the count is
   static; the minimap and anchors still work. Long lines scroll inside the source area,
-  and the code uses 12.5 px monospace at 1.75 line height (11 px on narrow screens).
+  and the code uses 12.5 px monospace at 1.75 line height. At 570 px and below, the code
+  shrinks to 11 px and the path to 13 px.
 - **Thresholds:** green at the high boundary and up, amber at the medium boundary and up, red
   below. The defaults are 90% and 75%; projects may configure whole percentage boundaries
   in the settings file (see the README). All coverage tiers use the same boundaries,

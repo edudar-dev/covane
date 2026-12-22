@@ -23,5 +23,16 @@ extension Site {
         @Test func codeInheritsTheEditorTypography() {
             #expect(css.contains(".source code { font: inherit; }"))
         }
+
+        @Test func thePathAndCodeShrinkOnlyAtThePrototypesPhoneWidth() {
+            #expect(
+                css.contains(
+                    """
+                    @media (max-width: 570px) {
+                      .file-heading .path { font-size: 13px; }
+                      .source { font-size: 11px; }
+                    }
+                    """))
+        }
     }
 }
