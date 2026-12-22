@@ -134,6 +134,44 @@ extension Site {
                 #expect(
                     context.evaluateScript("plot.attributes['aria-valuenow']").toString() == "10")
             }
+
+            @Test func theReadoutGivesTheReasonForARunWithoutCoverage() throws {
+                let context = try #require(JSContext())
+                context.evaluateScript(
+                    #"""
+                    const Node = {TEXT_NODE: 3};
+                    const element = () => ({
+                      style: {}, dataset: {}, classList: { toggle() {} },
+                      addEventListener() {}, setAttribute() {}, append() {},
+                      replaceChildren(...children) { this.children = children }
+                    });
+                    const cell = {cellIndex: 0, matches: selector => selector === '.lines',
+                      querySelector: () => null};
+                    const row = element();
+                    row.querySelector = selector => ({
+                      '.commit a': {textContent: 'abc1234', cloneNode() { return this }},
+                      '.unavailable': {textContent: 'Tests failed'}
+                    })[selector] ?? {firstChild: null};
+                    row.querySelectorAll = () => [cell];
+                    row.closest = () => ({tHead: {rows: [{cells: [{textContent: 'Lines'}]}]}});
+                    const svg = {...element(), viewBox: {baseVal: {width: 808}},
+                      querySelectorAll: () => []};
+                    const plot = {...element(), dataset: {positions: '4'}, querySelector: () => svg};
+                    const readout = element(), pages = element();
+                    pages.querySelector = () => element();
+                    const document = {
+                      querySelector: selector => ({'.trend-data': plot,
+                        '.history-readout': readout, '.history-pagination': pages})[selector],
+                      querySelectorAll: () => [row], createElement: element
+                    };
+                    """#)
+                context.evaluateScript(EmbeddedWebAssets.Scripts.historySelection)
+
+                #expect(context.exception == nil)
+                #expect(
+                    context.evaluateScript("readout.children[0].children[2].textContent")
+                        .toString() == "No coverage data · Tests failed")
+            }
         #endif
 
         @Test func aScriptRewritesTheDatesInTheViewersTimeZone() throws {
@@ -202,23 +240,86 @@ extension Site {
             }
         }
 
-        @Test func aRunWithoutCoverageShowsItsReasonEscapedInPlaceOfTheLineCoverage() throws {
-            let unavailable = HistoryRun(
+        private func unavailableRun(_ reason: String = "Tests failed") -> HistoryRun {
+            HistoryRun(
                 folder: "abc1234",
                 totals: RunTotals(
-                    unavailableBecause: "<b>Tests</b> failed", commit: "abc1234", subject: nil,
-                    date: newestDate))
+                    unavailableBecause: reason, commit: "abc1234", subject: nil, date: newestDate))
+        }
 
-            let html = try page([unavailable])
+        @Test func aRunWithoutCoverageShowsItsReasonEscaped() throws {
+            let html = try page([unavailableRun("<b>Tests</b> failed")])
 
-            #expect(html.contains(#"<td class="lines"><span class="unavailable">"#))
-            #expect(html.contains("&lt;b&gt;Tests&lt;/b&gt; failed"))
+            #expect(
+                html.contains(
+                    #"<td class="unavailable" colspan="1">&lt;b&gt;Tests&lt;/b&gt; failed</td>"#))
             #expect(
                 html.contains(
                     #"<span class="history-missing-reason">&lt;b&gt;Tests&lt;/b&gt; failed</span>"#)
             )
             #expect(!html.contains("%</span>"))
             #expect(html.contains(#"href="abc1234/index.html""#))
+        }
+
+        // The narrow layout hides the spanning cell and shows these instead.
+        @Test func aRunWithoutCoverageKeepsADashForEachColumnTheReasonSpans() throws {
+            let html = try page([unavailableRun(), recordedRun(regions: true, tests: true)])
+
+            #expect(
+                html.contains(
+                    #"<td class="lines unavailable-gap">—</td><td class="regions unavailable-gap">—</td><td class="unavailable" colspan="3">"#
+                ))
+            #expect(html.contains(#"<td class="tests unavailable-gap">—</td><td class="subject">"#))
+        }
+
+        private func recordedRun(regions: Bool, tests: Bool) -> HistoryRun {
+            HistoryRun(
+                folder: "recorded",
+                totals: RunTotals(
+                    commit: "recorded", date: newestDate - secondsPerDay,
+                    tests: tests ? TestCounts(total: 2, failed: 0, skipped: 0) : nil,
+                    files: [
+                        FileTotals(
+                            relativePath: "Core/a.c", lines: LineSummary(count: 10, covered: 9),
+                            regions: regions ? CoverageCount(total: 4, covered: 3) : nil)
+                    ]))
+        }
+
+        @Test(arguments: [
+            (regions: false, tests: false, span: 1), (regions: true, tests: false, span: 2),
+            (regions: false, tests: true, span: 2), (regions: true, tests: true, span: 3),
+        ])
+        func theReasonSpansTheShownColumns(regions: Bool, tests: Bool, span: Int) throws {
+            let html = try page([unavailableRun(), recordedRun(regions: regions, tests: tests)])
+
+            #expect(html.contains("<td class=\"unavailable\" colspan=\"\(span)\">"))
+        }
+
+        private func unavailableRunWithTests(total: Int, failed: Int) -> HistoryRun {
+            let counts = TestCounts(total: total, failed: failed, skipped: 0)
+            return HistoryRun(
+                folder: "abc1234",
+                totals: RunTotals(
+                    commit: "abc1234", date: newestDate, tests: counts, files: [],
+                    unavailable: "The package tests failed", hasTestsPage: true,
+                    testGroups: [RunTotals.TestGroup(label: "unit", counts: counts)]))
+        }
+
+        @Test func aRunWithoutCoverageKeepsItsRecordedTestResultsBesideTheReason() throws {
+            let html = try page([unavailableRunWithTests(total: 12, failed: 1)])
+
+            #expect(
+                html.contains(
+                    #"<td class="unavailable" colspan="1">The package tests failed</td><td class="tests">"#
+                ))
+            #expect(html.contains(#"<span class="failed">unit 12</span>"#))
+        }
+
+        @Test func theReasonCoversTheTestsColumnWhenNoTestsRan() throws {
+            let html = try page([unavailableRunWithTests(total: 0, failed: 0)])
+
+            #expect(html.contains(#"<td class="tests unavailable-gap">"#))
+            #expect(html.contains(#"<td class="unavailable" colspan="2">"#))
         }
 
         @Test func theHistoryPageListsTheNewestUnavailableRunWithoutRedirecting() throws {

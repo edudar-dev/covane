@@ -141,6 +141,16 @@ public struct HistoryPage: Sendable {
         }
     }
 
+    /// A run without coverage can still have test results, so the reason only covers
+    /// Tests when no test case ran.
+    private func reasonSpan(_ totals: RunTotals, optionalColumns: [MetricColumn]) -> Int {
+        1 + optionalColumns.count + (coversTests(totals) ? 1 : 0)
+    }
+
+    private func coversTests(_ totals: RunTotals) -> Bool {
+        hasTestsColumn && (totals.tests?.total ?? 0) == 0
+    }
+
     private func rowValues(optionalColumns: [MetricColumn]) -> [TemplateValue] {
         newestFirst.enumerated().map { index, run in
             let previous = newestFirst.dropFirst(index + 1).first { $0.totals.unavailable == nil }
@@ -173,6 +183,9 @@ public struct HistoryPage: Sendable {
         ]
         if let reason = totals.unavailable {
             fields["unavailableReason"] = .string(reason)
+            fields["unavailableSpan"] = .string(
+                String(reasonSpan(totals, optionalColumns: optionalColumns)))
+            fields["coversTests"] = .bool(coversTests(totals))
         } else {
             fields["lines"] = metricValue(totals.lines, before: previous?.lines)
         }

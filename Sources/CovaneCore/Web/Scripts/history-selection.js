@@ -37,7 +37,7 @@
     const values = [...row.querySelectorAll(".lines, .regions, .branches, .conditions")]
       .map(cell => {
         const heading = row.closest("table").tHead.rows[0].cells[cell.cellIndex].textContent;
-        const reason = cell.querySelector(".unavailable");
+        const reason = cell.matches(".lines") && row.querySelector(".unavailable");
         return reason ? `No coverage data · ${reason.textContent}` :
           `${heading} ${cell.querySelector(".percent")?.textContent ?? "—"}`;
       });
