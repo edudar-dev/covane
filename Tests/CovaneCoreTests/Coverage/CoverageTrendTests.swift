@@ -254,6 +254,16 @@ extension Coverage {
             #expect(sparkline.contains(#"<circle class="trend-unavailable" cx="116.0" cy="4.0""#))
         }
 
+        @Test func theSparklineDrawsMeasuredDotsAboveNoDataDots() throws {
+            let sparkline = CoverageTrend(runs: [
+                trendRun(0, covered: 50), failedRun(1), trendRun(2, covered: 100),
+            ]).sparkline
+            let noData = try #require(sparkline.range(of: #"<circle class="trend-unavailable""#))
+            let latest = try #require(
+                sparkline.range(of: #"<circle class="trend-lines" cx="116.0""#))
+            #expect(noData.upperBound < latest.lowerBound)
+        }
+
         private func seriesGroup(_ name: String, in chart: String) -> String {
             let after = chart.components(separatedBy: #"<g data-series="\#(name)">"#).dropFirst()
                 .first
