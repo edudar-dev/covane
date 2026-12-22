@@ -179,9 +179,6 @@
 .change.up { color: var(--hit); }
 .change.down { color: var(--miss); }
 .change.flat, .change.new { color: var(--muted); }
-/* A table's changes also carry an arrow, announced as nothing, so they read without colour. */
-.row .change.up::before { content: "↑"; content: "↑" / ""; margin-right: .3em; font-size: .7em; }
-.row .change.down::before { content: "↓"; content: "↓" / ""; margin-right: .3em; font-size: .7em; }
 
 /* One grid for the header, module and file rows, so their columns line up. */
 .row {

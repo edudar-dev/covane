@@ -164,8 +164,7 @@ look below.
   the tier legend, the filter and Compact (see Regions), and wraps them on narrow screens.
   Then a row per module with a thin bar, line percentage, missed lines and optional change,
   each folding out its files with the same columns under headings that stick to the top of
-  the window while the table scrolls. Above 710 px a rise or fall in a row also has an
-  arrow, so it reads without colour. Sortable name, percentage, missed and change columns
+  the window while the table scrolls. Sortable name, percentage, missed and change columns
   and an underlined file filter with a search glyph; a nonempty filter with no matching
   file paths displays “No matching files” in a status region, cleared when a path matches
   or the query is cleared.
