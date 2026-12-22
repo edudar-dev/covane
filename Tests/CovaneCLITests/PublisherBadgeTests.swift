@@ -64,7 +64,7 @@ private struct BadgeProject {
     }
 
     func badge() throws -> String {
-        try String(contentsOf: output.appendingPathComponent("badge.svg"), encoding: .utf8)
+        try String(contentsOf: output.appendingPathComponent("badge-lines.svg"), encoding: .utf8)
     }
 }
 
@@ -75,7 +75,7 @@ private struct BadgeProject {
 
         try project.publishRun("1111111", covered: 934)
 
-        #expect(try project.badge().contains("<title>coverage: 93.4%</title>"))
+        #expect(try project.badge().contains("<title>line coverage: 93.4%</title>"))
     }
 
     @Test func publishingToAGitRefWritesTheBadgeAtItsRoot() throws {
@@ -96,8 +96,8 @@ private struct BadgeProject {
             "1111111", arguments: ["--pages-ref", "covane-data"], directory: repository)
 
         try git.run(["fetch", "--quiet", "origin", "refs/heads/covane-data"])
-        let badge = try git.run(["show", "FETCH_HEAD:badge.svg"])
-        #expect(badge.contains("<title>coverage: 93.4%</title>"))
+        let badge = try git.run(["show", "FETCH_HEAD:badge-lines.svg"])
+        #expect(badge.contains("<title>line coverage: 93.4%</title>"))
     }
 
     @Test func badgeKeepsTheNewestCoverageWhenTheNewestRunHasNone() throws {
@@ -108,7 +108,7 @@ private struct BadgeProject {
 
         try project.publishUnavailableRun("3333333")
 
-        #expect(try project.badge().contains("<title>coverage: 93.4%</title>"))
+        #expect(try project.badge().contains("<title>line coverage: 93.4%</title>"))
     }
 
     @Test func badgeSaysNoDataOnceNoRetainedRunHasCoverage() throws {
@@ -118,7 +118,7 @@ private struct BadgeProject {
 
         try project.publishUnavailableRun("2222222", runsToKeep: 1)
 
-        #expect(try project.badge().contains("<title>coverage: no data</title>"))
+        #expect(try project.badge().contains("<title>line coverage: no data</title>"))
     }
 
     @Test func badgeColourFollowsTheReportsThresholds() throws {

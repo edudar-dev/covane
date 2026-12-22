@@ -638,7 +638,7 @@ covane publish --site build/site --pages-ref covane-data --output build/pages \
   available test results when publishing a no-data run; a named `.xml` file must exist,
   so pass a folder when the tests may not have written it.
 - It rebuilds `tests/index.html` (the history above), writes a root `index.html` that
-  redirects directly to the newest run, `badge.svg` (see
+  redirects directly to the newest run, `badge-lines.svg` (see
   [Coverage badge](#coverage-badge)) and `.nojekyll`. Only the newest
   `--runs-to-keep` runs by date (default 100) are kept; a `totals.json` that can't be read
   stops the command, naming its folder.
@@ -674,8 +674,8 @@ Design: D9 in [docs/DESIGN.md](docs/DESIGN.md).
 
 ### Coverage badge
 
-`covane publish` writes `badge.svg` at the root of what it publishes: a small version of
-the report's masthead, with Covane's logo, "coverage" and the line percentage of the newest
+`covane publish` writes `badge-lines.svg` at the root of what it publishes: a small version of
+the report's masthead, with Covane's logo, "line coverage" and the line percentage of the newest
 run that has coverage, in the report's dark theme tier colour (your `coverageThresholds`
 apply), or a grey "no data" when no kept run has any. Custom colours and icons do not change
 the badge. Put it in your README, linked to the report, replacing `<owner>` and `<repo>`.
@@ -683,20 +683,20 @@ the badge. Put it in your README, linked to the report, replacing `<owner>` and 
 With GitHub Pages:
 
 ```markdown
-[![coverage](https://<owner>.github.io/<repo>/badge.svg)](https://<owner>.github.io/<repo>/)
+[![line coverage](https://<owner>.github.io/<repo>/badge-lines.svg)](https://<owner>.github.io/<repo>/)
 ```
 
 From the `covane-data` branch of a public repository (or `gh-pages`), without Pages. Link
 to the report where you host it, or else to the branch:
 
 ```markdown
-[![coverage](https://raw.githubusercontent.com/<owner>/<repo>/covane-data/badge.svg)](https://github.com/<owner>/<repo>/tree/covane-data)
+[![line coverage](https://raw.githubusercontent.com/<owner>/<repo>/covane-data/badge-lines.svg)](https://github.com/<owner>/<repo>/tree/covane-data)
 ```
 
 From a cloud bucket, using its public URL:
 
 ```markdown
-[![coverage](https://<bucket-url>/badge.svg)](https://<bucket-url>/index.html)
+[![line coverage](https://<bucket-url>/badge-lines.svg)](https://<bucket-url>/index.html)
 ```
 
 A bucket gets the badge when you publish to it together with `--pages-ref` or

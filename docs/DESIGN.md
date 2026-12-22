@@ -256,9 +256,9 @@ look below.
   or tabular alternatives. Controls use sans-serif, and code and numeric table cells
   use monospace. Thin rules and whitespace replace rounded cards. Default rows pad
   6 px vertically, and coarse pointers get 44 px targets. Usable at phone width.
-- **Coverage badge** (`badge.svg`, D9): the report's masthead at 20 px, so a reader can
+- **Coverage badge** (`badge-lines.svg`, D9): the report's masthead at 20 px, so a reader can
   tell where it comes from. A navy plate with rounded corners carries Covane's logo tile
-  (the report's own artwork), "coverage" in italic serif in the logo blue, a thin divider,
+  (the report's own artwork), "line coverage" in italic serif in the logo blue, a thin divider,
   and the run's line percentage as the line coverage card writes it, in bold serif over a
   rule along the bottom. Figure and rule take the dark theme's tier colour (`--hit`,
   `--partial`, `--miss`, which a test holds equal to the stylesheet's) at the configured
@@ -491,9 +491,9 @@ look below.
   (40- or 64-character hex SHAs shortened to 7 characters; other valid IDs kept as-is),
   `tests/index.html` and `tests/report.css` from `covane history` (D7, titled covane),
   a root `index.html` that redirects to the newest run with a `<meta
-  http-equiv="refresh">` and no script, and a root `badge.svg`. `.nojekyll` is written for
+  http-equiv="refresh">` and no script, and a root `badge-lines.svg`. `.nojekyll` is written for
   Git refs and local `--output` directories and omitted on cloud object-storage uploads.
-- **Badge:** every publish rewrites `badge.svg` (D4) from the kept runs, so a repository
+- **Badge:** every publish rewrites `badge-lines.svg` (D4) from the kept runs, so a repository
   can show its line coverage in its README from a stable URL, with no third-party service,
   secret or commit to `main`. It shows the run the baseline rule picks (D6): the newest
   with coverage, so it keeps its value while the newest run has none and says "no data"

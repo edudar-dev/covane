@@ -2,16 +2,16 @@
 /// masthead, with Covane's logo and dark colours whatever the report's (DESIGN.md D4, D9).
 public struct CoverageBadge: Sendable {
     /// The badge's name at the site root.
-    public static let fileName = "badge.svg"
+    public static let fileName = "badge-lines.svg"
 
-    private static let label = "coverage"
+    private static let label = "line coverage"
     private static let noDataText = "no data"
     private static let noDataColour = "#a9b4be"
 
     /// Where the label starts, right of the logo.
     private static let labelX = 23
     /// The label's width in italic Georgia at 12 px.
-    private static let labelLength = 49
+    private static let labelLength = 72
     private static let labelTrailingGap = 4
     private static let valuePadding = 7
     /// The advance widths of bold Georgia at 13 px, for every character a value can hold,
@@ -51,6 +51,7 @@ public struct CoverageBadge: Sendable {
             with: .object([
                 "description": .string("\(Self.label): \(value)"),
                 "width": .string(String(width)),
+                "label": .string(Self.label),
                 "labelLength": .string(String(Self.labelLength)),
                 "dividerX": .string(String(dividerX)),
                 "ruleX": .string(String(dividerX + 1)),

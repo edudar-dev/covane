@@ -38,6 +38,10 @@ private func width(of svg: String) throws -> Int {
 }
 
 @Suite struct CoverageBadgeTests {
+    @Test func lineBadgeIsNamedForItsMetric() {
+        #expect(CoverageBadge.fileName == "badge-lines.svg")
+    }
+
     @Test(arguments: [
         (900, "90.0%", highFill), (899, "89.9%", mediumFill),
         (750, "75.0%", mediumFill), (749, "74.9%", lowFill),
@@ -60,8 +64,8 @@ private func width(of svg: String) throws -> Int {
     @Test func badgeCarriesItsFullTextForAssistiveTechnology() {
         let svg = CoverageBadge(showing: run(covered: 934, total: 1000)).svg
 
-        #expect(svg.contains(#"role="img" aria-label="coverage: 93.4%""#))
-        #expect(svg.contains("<title>coverage: 93.4%</title>"))
+        #expect(svg.contains(#"role="img" aria-label="line coverage: 93.4%""#))
+        #expect(svg.contains("<title>line coverage: 93.4%</title>"))
     }
 
     @Test(arguments: [
@@ -74,7 +78,7 @@ private func width(of svg: String) throws -> Int {
         let svg = CoverageBadge(showing: run).svg
 
         #expect(svg.contains(">no data</text>"))
-        #expect(svg.contains("<title>coverage: no data</title>"))
+        #expect(svg.contains("<title>line coverage: no data</title>"))
         #expect(valueFills(of: svg) == [noDataFill[...], noDataFill[...]])
     }
 
@@ -107,7 +111,7 @@ private func width(of svg: String) throws -> Int {
     func badgeSizesEachTextByItsGeorgiaWidth(run: RunTotals?, value: String, length: Int) {
         let svg = CoverageBadge(showing: run).svg
 
-        #expect(svg.contains(#"textLength="49" lengthAdjust="spacingAndGlyphs""#))
+        #expect(svg.contains(#"textLength="72" lengthAdjust="spacingAndGlyphs""#))
         #expect(
             svg.contains(
                 #"textLength="\#(length)" lengthAdjust="spacingAndGlyphs" font-weight="bold""#))
