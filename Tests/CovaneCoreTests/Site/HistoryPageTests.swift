@@ -185,8 +185,9 @@ extension Site {
             #expect(html.contains(#"<link rel="stylesheet" href="report.css">"#))
             #expect(html.contains(#"<h1 class="site-title">Kit &amp; Tools</h1>"#))
             #expect(html.contains("<title>History · Kit &amp; Tools</title>"))
-            #expect(html.contains(#"href="3333333/index.html">Coverage</a>"#))
-            #expect(html.contains(#"href="index.html" aria-current="page">History</a>"#))
+            #expect(html.withPlainTabs.contains(#"href="3333333/index.html">Coverage</a>"#))
+            #expect(
+                html.withPlainTabs.contains(#"href="index.html" aria-current="page">History</a>"#))
         }
 
         @Test func aFolderNameIsEncodedInTheLink() throws {
@@ -264,7 +265,8 @@ extension Site {
                 hasTestsPage: hasTestsPage)
             let html = try page([HistoryRun(folder: "abc1234", totals: totals)])
             #expect(
-                html.contains(#"href="abc1234/tests.html">Tests</a>"#) == (hasTestsPage == true))
+                html.withPlainTabs.contains(#"href="abc1234/tests.html">Tests</a>"#)
+                    == (hasTestsPage == true))
         }
 
         @Test func historyDeltasSkipUnavailableRuns() throws {

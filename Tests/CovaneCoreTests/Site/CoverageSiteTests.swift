@@ -249,7 +249,7 @@ extension Site {
                         run: ReportHeader(commit: "abc1234", date: Date(timeIntervalSince1970: 0))
                     ).html)
             let index = try #require(site.files.first { $0.path == "index.html" })
-            #expect(index.contents.contains(#"<a href="tests.html">Tests</a>"#))
+            #expect(index.contents.withPlainTabs.contains(#"<a href="tests.html">Tests</a>"#))
             #expect(site.jobSummary.contains("**1 test**"))
             let saved = try #require(site.files.first { $0.path == RunTotals.fileName })
             #expect(try RunTotals(json: Data(saved.contents.utf8)).hasTestsPage == true)
@@ -280,8 +280,9 @@ extension Site {
                     of: "/checkout/Sources/", with: "coverage/") + ".html"
             let withPage = try #require(withResults.files.first { $0.path == sourcePath })
             let withoutPage = try #require(withoutTests.files.first { $0.path == sourcePath })
-            #expect(withPage.contents.contains(#"<a href="../../tests.html">Tests</a>"#))
-            #expect(!withoutPage.contents.contains(">Tests</a>"))
+            #expect(
+                withPage.contents.withPlainTabs.contains(#"<a href="../../tests.html">Tests</a>"#))
+            #expect(!withoutPage.contents.withPlainTabs.contains(">Tests</a>"))
         }
 
         @Test func everyReportPageSharesRunDetailsAndHistoryDestination() throws {
@@ -298,7 +299,9 @@ extension Site {
                 #expect(page.contents.contains("abc1234 · Fix &lt;sorting&gt;"))
                 let root = String(
                     repeating: "../", count: page.path.split(separator: "/").count - 1)
-                #expect(page.contents.contains(#"href="\#(root)../index.html">History</a>"#))
+                #expect(
+                    page.contents.withPlainTabs.contains(
+                        #"href="\#(root)../index.html">History</a>"#))
             }
         }
 

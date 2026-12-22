@@ -20,15 +20,29 @@ extension Site {
 
         @Test func theCurrentTabIsMarkedAndTheOtherIsPlainLink() {
             #expect(
-                header(.coverage).contains(
+                header(.coverage).withPlainTabs.contains(
                     #"<a href="index.html" aria-current="page">Coverage</a><a href="tests.html">Tests</a>"#
                 )
             )
             #expect(
-                header(.tests).contains(
+                header(.tests).withPlainTabs.contains(
                     #"<a href="index.html">Coverage</a><a href="tests.html" aria-current="page">Tests</a>"#
                 )
             )
+        }
+
+        @Test func eachTabHasAWordAndADecorativeIconToStandInForIt() {
+            let html = SiteHeader(
+                title: "Kit", currentTab: .coverage, hasTestsPage: true, rootPath: "",
+                run: ReportHeader(historyPath: "../index.html")
+            ).html
+
+            for label in ["Coverage", "Tests", "History"] {
+                #expect(html.contains(#"<span class="tab-label">\#(label)</span></a>"#))
+            }
+            let icons = html.components(separatedBy: #"<svg class="tab-icon""#).dropFirst()
+            #expect(icons.count == 3)
+            #expect(icons.allSatisfy { $0.prefix { $0 != ">" }.contains(#"aria-hidden="true""#) })
         }
 
         @Test func theTabsLinkThroughTheRootPath() {
@@ -41,7 +55,7 @@ extension Site {
         @Test func withoutATestsPageOnlyTheCoverageTabShows() {
             let html = header(hasTestsPage: false)
 
-            #expect(html.contains(">Coverage</a>"))
+            #expect(html.withPlainTabs.contains(">Coverage</a>"))
             #expect(!html.contains("Tests"))
         }
 
@@ -59,7 +73,7 @@ extension Site {
                 title: "Kit", currentTab: .coverage, hasTestsPage: false, rootPath: "../../",
                 run: ReportHeader(historyPath: "../index.html")
             ).html
-            #expect(html.contains(#"<a href="../../../index.html">History</a>"#))
+            #expect(html.withPlainTabs.contains(#"<a href="../../../index.html">History</a>"#))
         }
 
         @Test func pageTitleUsesFirstLineAndSkipsBlankCommitSubject() {

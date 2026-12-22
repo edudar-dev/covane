@@ -16,6 +16,16 @@ struct SiteHeader {
             case .history: "History"
             }
         }
+
+        /// Path data on a 16 by 16 grid for the icon that replaces the word when the
+        /// header is too narrow for it.
+        var iconPath: String {
+            switch self {
+            case .coverage: "M8 2a6 6 0 1 0 6 6H8Z M10.5 1.8a5 5 0 0 1 3.7 3.7h-3.7Z"
+            case .tests: "M2 8a6 6 0 1 0 12 0a6 6 0 1 0-12 0Z M5.3 8.2l1.9 1.9 3.6-3.9"
+            case .history: "M2.5 8a5.5 5.5 0 1 0 1.8-4.1 M2.5 2v2.5H5 M8 5v3.2l2.2 1.4"
+            }
+        }
     }
 
     /// The project's name, shown as given.
@@ -70,6 +80,7 @@ struct SiteHeader {
         var fields: [String: TemplateValue] = [
             "title": .string(title),
             "tabs": .array(tabs),
+            "fitScript": .string(EmbeddedWebAssets.Scripts.headerFit),
         ]
         if let icon = run.icon { fields["icon"] = .string(icon.dataURL) }
         if let byline = bylineValue {
@@ -149,6 +160,7 @@ struct SiteHeader {
         .object([
             "href": .string(href),
             "label": .string(label),
+            "iconPath": .string(tab.iconPath),
             "isCurrent": .bool(tab == currentTab),
         ])
     }

@@ -33,7 +33,7 @@ extension Site {
             )
             .html.withCompactHTMLLayout
 
-            #expect(html.contains(#"<a href="tests.html">Tests</a>"#))
+            #expect(html.withPlainTabs.contains(#"<a href="tests.html">Tests</a>"#))
         }
 
         @Test func withoutTestCountsTheHeadlineLeavesTestsOut() {
@@ -221,7 +221,9 @@ extension Site {
             let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
                 .html.withCompactHTMLLayout
 
-            #expect(html.contains(#"<a href="index.html" aria-current="page">Coverage</a>"#))
+            #expect(
+                html.withPlainTabs.contains(
+                    #"<a href="index.html" aria-current="page">Coverage</a>"#))
         }
 
         @Test func theTestsTabAppearsOnlyWithATestsPage() {
@@ -234,8 +236,8 @@ extension Site {
                 tests: .counts(TestCounts(total: 1, failed: 0, skipped: 0)), commit: nil
             ).html.withCompactHTMLLayout
 
-            #expect(withPage.contains(#"<a href="tests.html">Tests</a>"#))
-            #expect(!withCountsOnly.contains(">Tests</a>"))
+            #expect(withPage.withPlainTabs.contains(#"<a href="tests.html">Tests</a>"#))
+            #expect(!withCountsOnly.withPlainTabs.contains(">Tests</a>"))
         }
 
         @Test func aSingleTestIsNotPluralInTheJobSummary() {
@@ -289,7 +291,8 @@ extension Site {
                 .html.withCompactHTMLLayout
 
             // The page script names the change columns whether or not there are any.
-            let markup = html.components(separatedBy: "<script>")[0]
+            let markup = html.replacingOccurrences(
+                of: "(?s)<script>.*?</script>", with: "", options: .regularExpression)
             #expect(!markup.contains("change"))
             #expect(!markup.contains("has-baseline"))
         }

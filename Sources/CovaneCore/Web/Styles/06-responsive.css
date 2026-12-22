@@ -5,10 +5,10 @@
   .metrics.secondary .coverage-trend { grid-row: 4; margin-top: 8px; }
   .metrics.secondary .detail:has(.change) { grid-row: 5; text-align: left; }
 }
-/* The title and subtitle regain their own row on phones. */
 @media (max-width: 710px) {
-  .subtitle { display: none; }
-  .tabs { flex-basis: 100%; justify-content: space-between; margin-left: 0; }
+  /* Without scripts nothing measures the header. */
+  .page-header:not([data-fit]) { flex-wrap: wrap; }
+  .page-header:not([data-fit]) .subtitle { display: none; }
   .byline .subject { order: 1; flex-basis: 100%; }
 }
 @media (max-width: 810px) {
@@ -30,13 +30,10 @@
   .count h2 { font-size: 12px; }
   .count .value { font-size: 16px; }
   .count .detail { flex-basis: auto; }
-  .identity { padding: 12px 0; gap: 8px; }
-  .subtitle { display: block; font-size: 14px; padding-left: 10px; }
-  .tabs a { font-size: 14px; }
+  .identity { padding-block: 12px; }
   .stamp { font-size: 11px; }
 }
 @media (max-width: 405px) {
-  .subtitle { display: none; }
   .byline .subject { font-size: 12px; }
   .count h2 { font-size: 11.5px; }
   .test-figure { font-size: 34px; }

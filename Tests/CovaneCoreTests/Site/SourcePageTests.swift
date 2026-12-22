@@ -242,8 +242,9 @@ extension Site {
 
             #expect(html.contains("<h1"))
             #expect(
-                html.contains(#"<a href="../../../index.html" aria-current="page">Coverage</a>"#))
-            #expect(html.contains(#"<a href="../../../tests.html">Tests</a>"#))
+                html.withPlainTabs.contains(
+                    #"<a href="../../../index.html" aria-current="page">Coverage</a>"#))
+            #expect(html.withPlainTabs.contains(#"<a href="../../../tests.html">Tests</a>"#))
         }
 
         @Test func theHeaderShowsThePagePathUnderTheTabsWithTheFileNameApart() throws {
@@ -276,7 +277,9 @@ extension Site {
         @Test func theCoverageTabStaysTheCurrentOneAlongsideTheReturnLink() {
             let html = page("x\n", []).html
 
-            #expect(html.contains(#"<a href="../../index.html" aria-current="page">Coverage</a>"#))
+            #expect(
+                html.withPlainTabs.contains(
+                    #"<a href="../../index.html" aria-current="page">Coverage</a>"#))
         }
 
         @Test func withoutATestsPageTheHeaderHasNoTestsTab() {

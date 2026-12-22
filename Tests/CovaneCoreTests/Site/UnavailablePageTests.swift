@@ -51,7 +51,7 @@ extension Site {
                 reason: "<script>alert(1)</script> & more", subject: "<b>x</b>", title: "<i>Kit</i>"
             )
 
-            #expect(!html.contains("<script"))
+            #expect(!html.contains("<script>alert"))
             #expect(html.contains("&lt;script&gt;alert(1)&lt;/script&gt; &amp; more"))
             #expect(html.contains("&lt;b&gt;x&lt;/b&gt;"))
             #expect(html.contains("&lt;i&gt;Kit&lt;/i&gt;"))
@@ -92,7 +92,7 @@ extension Site {
             ).html
             #expect(html.contains("https://ci.example/run?a=1&amp;b=2"))
             #expect(html.contains("../def5678/index.html"))
-            #expect(html.contains(">History</a>"))
+            #expect(html.withPlainTabs.contains(">History</a>"))
         }
 
         @Test func unavailableSaysWhenNoEarlierRunHasData() {

@@ -60,7 +60,8 @@
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --hero-size: clamp(38px, 6vw, 66px);
   --hero-size-mobile: 36px;
-  --masthead-size: clamp(36px, 5vw, 51px);
+  /* Smaller on phones, and continuous so that narrowing never frees room in the header. */
+  --masthead-size: clamp(min(36px, max(28px, 8vw)), 5vw, 51px);
   --section-size: clamp(26px, 3.1vw, 33px);
   --eyebrow-tracking: .07em;
 
