@@ -368,6 +368,86 @@ import Testing
         #expect(result.stderr.contains("usage: covane"))
     }
 
+    @Test func missingExportWritesASummaryWithTheTestResults() throws {
+        let run = try reportExpectingFailure(
+            files: ["results/tests.xml": Self.junitXML],
+            arguments: ["--junit", "unit=results", "--commit", "abc1234"])
+
+        #expect(run.status == 1)
+        #expect(run.summary.contains("### Coverage at abc1234"))
+        #expect(
+            run.summary.contains(
+                "**Coverage unavailable:** There is no coverage export at coverage.json."))
+        #expect(run.summary.contains("**2 tests**: 1 passed, 1 failed, 0 skipped."))
+        #expect(run.summary.contains("- unit: 1 passed, 1 failed, 0 skipped"))
+    }
+
+    @Test func missingExportWithoutJUnitResultsWritesOnlyTheReason() throws {
+        let run = try reportExpectingFailure(arguments: ["--junit", "unit=results"])
+
+        #expect(run.status == 1)
+        #expect(run.summary.contains("There is no coverage export at coverage.json."))
+        #expect(!run.summary.contains("passed"))
+    }
+
+    @Test func unreadableJUnitFileDoesNotHideTheReasonOrTheOtherResults() throws {
+        let run = try reportExpectingFailure(
+            files: [
+                "results/tests.xml": Self.junitXML, "results/truncated.xml": "<testsuites><",
+            ],
+            arguments: ["--junit", "results"])
+
+        #expect(run.status == 1)
+        #expect(run.summary.contains("There is no coverage export at coverage.json."))
+        #expect(run.summary.contains("**2 tests**"))
+        #expect(run.stderr.contains("truncated.xml"))
+    }
+
+    @Test func unreadableBaselineWritesASummary() throws {
+        let run = try reportExpectingFailure(
+            files: ["coverage.json": Self.emptyExportJSON],
+            arguments: ["--baseline", "earlier.json"])
+
+        #expect(run.status == 1)
+        #expect(
+            run.summary.contains("**Coverage unavailable:** cannot read baseline earlier.json"))
+    }
+
+    private static let emptyExportJSON = """
+        {"type": "llvm.coverage.json.export", "version": "2.0.1", "data": [{"files": []}]}
+        """
+
+    private static let junitXML = """
+        <testsuite name="Demo" tests="2">
+          <testcase classname="Demo" name="passes"/>
+          <testcase classname="Demo" name="fails"><failure message="no"/></testcase>
+        </testsuite>
+        """
+
+    /// Runs the report on `coverage.json`, which is there only if `files` writes it, in a
+    /// temporary folder of its own.
+    private func reportExpectingFailure(
+        files: [String: String] = [:], arguments: [String]
+    ) throws -> (status: Int32, stderr: String, summary: String) {
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("covane-report-unavailable-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        for (path, contents) in files {
+            let file = folder.appendingPathComponent(path)
+            try FileManager.default.createDirectory(
+                at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data(contents.utf8).write(to: file)
+        }
+        let result = try runCovane(
+            ["--export", "coverage.json", "--output", "site", "--summary", "summary.md"]
+                + arguments,
+            in: folder)
+        let summary = try String(
+            contentsOf: folder.appendingPathComponent("summary.md"), encoding: .utf8)
+        return (result.status, result.stderr, summary)
+    }
+
     private func runCovane(
         _ arguments: [String],
         in directory: URL,
