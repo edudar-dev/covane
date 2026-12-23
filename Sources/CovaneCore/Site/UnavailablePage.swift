@@ -65,7 +65,7 @@ public struct UnavailablePage: Sendable {
             run: ReportHeader(
                 commit: commit, subject: subject, date: date, historyPath: links.historyPath,
                 icon: icon))
-        return TemplateRenderer.embedded.renderEmbedded(
+        return TemplateRenderer.embedded.renderEmbeddedPage(
             "unavailable",
             with: [
                 "pageTitle": .string(header.pageTitle),

@@ -137,13 +137,14 @@ struct TemplateRenderer: Sendable {
         }
     }
 
-    /// Renders an embedded template inside `layoutName`, failing fast on template errors.
-    func renderEmbedded(
-        _ name: String, inLayout layoutName: String = "layout",
-        with context: [String: TemplateValue]
-    ) -> String {
+    /// Renders an embedded template as a whole page, inside the shared layout, failing fast
+    /// on template errors.
+    ///
+    /// Not an overload of `renderEmbedded`: a dictionary literal would pick this one and
+    /// wrap a fragment in the layout.
+    func renderEmbeddedPage(_ name: String, with context: [String: TemplateValue]) -> String {
         do {
-            return try render(name, inLayout: layoutName, with: context)
+            return try render(name, inLayout: "layout", with: context)
         } catch {
             preconditionFailure("Failed to render embedded template '\(name)': \(error)")
         }

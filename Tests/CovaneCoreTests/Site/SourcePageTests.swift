@@ -195,6 +195,13 @@ extension Site {
             #expect(html.components(separatedBy: #"class="mark"#).count == 3)
         }
 
+        @Test func thePageWithAMinimapIsOneDocument() {
+            let html = page("a\n", [LineCoverage(state: .missed, count: 0)]).html
+
+            #expect(html.contains(#"class="minimap""#))
+            #expect(html.components(separatedBy: "<!doctype html>").count == 2)
+        }
+
         @Test func aRunOfOnlyPartlyCoveredLinesIsMarkedPartly() {
             let html = page(
                 "x\n",
