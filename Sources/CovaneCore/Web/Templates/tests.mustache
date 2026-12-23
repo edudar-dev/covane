@@ -23,6 +23,17 @@
               {{#durationChange}}<p class="test-detail"><strong class="change {{style}}">{{text}}</strong> {{comparison}}</p>{{/durationChange}}
             </article>
           {{/duration}}
+          {{#slowest}}
+            <div class="slowest">
+              <h2>Slowest tests</h2>
+              <p class="test-detail">As reported; may include waiting for the test runner.</p>
+              <ol>
+                {{#entries}}
+                  <li><a href="#{{rowID}}"><span class="time">{{time}}</span> <span class="slowest-name">{{name}}</span> <span class="slowest-suite">{{suite}}</span></a></li>
+                {{/entries}}
+              </ol>
+            </div>
+          {{/slowest}}
         </section>
       {{/cards}}
     </div>

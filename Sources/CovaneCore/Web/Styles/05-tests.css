@@ -20,6 +20,25 @@
 .test-figure span { color: var(--muted); font-size: .5em; margin-left: .06em; letter-spacing: -.05em; }
 .test-detail { margin: 2px 0 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .all-passed { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Only the rail has room for the list; above the suites it would push them down. */
+.slowest { display: none; grid-column: 1 / -1; min-width: 0; }
+.test-summary h2 + .test-detail { margin-top: 4px; }
+.slowest ol { margin: 10px 0 0; padding: 0; list-style: none; font: 12px/1.5 var(--mono); }
+.slowest a {
+  display: grid;
+  grid-template-columns: 7ch minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 9px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.slowest a:hover { background: var(--highlight); }
+.slowest .time, .slowest-suite { color: var(--muted); }
+.slowest-name { color: var(--accent); }
+.slowest-suite { grid-column: 2; }
 .test-state { margin: 12px 0; padding: 8px 0; border-bottom: 1px solid var(--line); }
 
 /* A page or tab with nothing to show: what is missing, then why. */
@@ -146,6 +165,12 @@
   border-top: 1px solid var(--line);
 }
 .package li:hover, .suite li:hover { background: var(--highlight); }
+.package li, .suite li { scroll-margin-top: 24px; }
+.package li:target, .suite li:target {
+  background: var(--highlight);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 .package li .time, .suite li .time { padding: 0; white-space: normal; text-align: right; }
 .package li .reason, .suite li .reason { grid-column: 2 / -1; }
 .package li.passed::before, .suite li.passed::before { content: "✓"; color: var(--hit); }

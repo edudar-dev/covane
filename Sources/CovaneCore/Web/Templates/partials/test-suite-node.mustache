@@ -4,7 +4,7 @@
     {{#hasCases}}
       <ul>
         {{#cases}}
-          <li class="{{outcomeClass}}">{{#failureID}}<a href="#{{.}}">{{name}}</a>{{/failureID}}{{^failureID}}{{name}}{{/failureID}}{{#time}} <span class="time">{{.}}</span>{{/time}}{{#reason}} <span class="reason">{{.}}</span>{{/reason}}</li>
+          <li class="{{outcomeClass}}" id="{{rowID}}">{{#failureID}}<a href="#{{.}}">{{name}}</a>{{/failureID}}{{^failureID}}{{name}}{{/failureID}}{{#time}} <span class="time">{{.}}</span>{{/time}}{{#reason}} <span class="reason">{{.}}</span>{{/reason}}</li>
         {{/cases}}
       </ul>
     {{/hasCases}}
@@ -16,7 +16,7 @@
     <summary>{{name}} <span class="count">{{count}}</span></summary>
     <ul>
       {{#cases}}
-        <li class="{{outcomeClass}}">{{#failureID}}<a href="#{{.}}">{{name}}</a>{{/failureID}}{{^failureID}}{{name}}{{/failureID}}{{#time}} <span class="time">{{.}}</span>{{/time}}{{#reason}} <span class="reason">{{.}}</span>{{/reason}}</li>
+        <li class="{{outcomeClass}}" id="{{rowID}}">{{#failureID}}<a href="#{{.}}">{{name}}</a>{{/failureID}}{{^failureID}}{{name}}{{/failureID}}{{#time}} <span class="time">{{.}}</span>{{/time}}{{#reason}} <span class="reason">{{.}}</span>{{/reason}}</li>
       {{/cases}}
     </ul>
   </details>

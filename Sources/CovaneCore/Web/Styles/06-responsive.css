@@ -225,11 +225,20 @@
     border-top: 1px solid var(--line);
   }
   .rail-body .test-suites-head { padding-top: 0; }
+  .slowest { display: block; }
+  /* Folded suites can be shorter than the rail; the rule between them spans both. */
+  .tests-page .rail-body { align-self: stretch; }
+  .rail .slowest { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
 }
 /* Sticky only while the whole rail fits the window. */
 @media (min-width: 1360px) and (min-height: 720px) {
-  /* Several group summaries, as without scripts, make the Tests rail too tall to stick. */
-  .rail:not(:has(.secondary), :has(.test-summary:not([hidden]) ~ .test-summary:not([hidden]))) {
+  /* Several group summaries, as without scripts, make the Tests rail too tall to stick;
+     a script marks one that outgrows the window for any other reason. */
+  .rail:not(
+    .outgrows-window,
+    :has(.secondary),
+    :has(.test-summary:not([hidden]) ~ .test-summary:not([hidden]))
+  ) {
     position: sticky;
     top: 24px;
   }
