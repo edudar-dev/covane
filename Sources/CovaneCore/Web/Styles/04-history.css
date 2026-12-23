@@ -15,10 +15,7 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
 .history :is(.lines, .regions, .branches, .conditions) { text-align: right; }
 .history .change { display: inline-block; min-width: 49px; font-size: 11px; }
 .history tbody tr:is(.match, :hover, :focus-within) { background: var(--highlight); }
-.history .unavailable, .unavailable-page .reason { color: var(--muted); }
-.unavailable-card { max-width: 720px; padding: 24px 0; margin-top: 16px; }
-.unavailable-page .notice { margin: 0 0 4px; font-weight: 600; }
-.unavailable-page .reason { margin: 0; overflow-wrap: anywhere; }
+.history .unavailable { color: var(--muted); }
 .history .commit { font-family: var(--mono); overflow-wrap: anywhere; }
 .history .date { overflow-wrap: anywhere; color: var(--muted); }
 .history .subject { overflow-wrap: anywhere; }
