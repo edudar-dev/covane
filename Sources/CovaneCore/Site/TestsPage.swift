@@ -323,11 +323,17 @@ public struct TestsPage: Sendable {
         "failure-\(index)"
     }
 
+    /// Names a case's row in the suite list, by its position among all cases.
+    private static func rowID(at index: Int) -> String {
+        "test-\(index)"
+    }
+
     private static func caseValue(index: Int, testCase: TestResults.TestCase) -> TemplateValue {
         switch testCase.outcome {
         case .passed:
             return .object([
                 "outcomeClass": .string("passed"),
+                "rowID": .string(rowID(at: index)),
                 "name": .string(testCase.name),
                 "failureID": .bool(false),
                 "time": formattedTime(testCase.seconds).map(TemplateValue.string) ?? .bool(false),
@@ -336,6 +342,7 @@ public struct TestsPage: Sendable {
         case .failed:
             return .object([
                 "outcomeClass": .string("failed"),
+                "rowID": .string(rowID(at: index)),
                 "name": .string(testCase.name),
                 "failureID": .string(failureID(at: index)),
                 "time": formattedTime(testCase.seconds).map(TemplateValue.string) ?? .bool(false),
@@ -344,6 +351,7 @@ public struct TestsPage: Sendable {
         case .skipped(let message):
             return .object([
                 "outcomeClass": .string("skipped"),
+                "rowID": .string(rowID(at: index)),
                 "name": .string(testCase.name),
                 "failureID": .bool(false),
                 "time": .bool(false),

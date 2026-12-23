@@ -717,6 +717,8 @@ look below.
   Unavailable reports retain measurements only for groups with available JUnit files.
   A missing timing file is noted on stderr and leaves duration absent. Other read
   failures and malformed timing stop report generation.
+- Every case row has an `id` from its position in the run, `test-<n>`, so a link can lead
+  to it; the linked row is highlighted.
 - Mutually exclusive group tabs, a separate labelled failed-only checkbox and case/suite
   search progressively enhance the static results with a small inline script; without
   scripts every group remains readable. Tab labels capitalize the initial character of

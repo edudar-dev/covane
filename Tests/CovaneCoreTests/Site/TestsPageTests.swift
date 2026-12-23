@@ -66,7 +66,8 @@ extension Site {
 
             #expect(html.contains(#"<article class="failure" id="failure-1">"#))
             #expect(
-                html.contains(##"<li class="failed"><a href="#failure-1">rejectsEmpty()</a> "##))
+                html.contains(
+                    ##"<li class="failed" id="test-1"><a href="#failure-1">rejectsEmpty()</a> "##))
         }
 
         @Test func withoutFailuresThereIsNoFailureSection() {
@@ -84,11 +85,13 @@ extension Site {
 
             #expect(html.contains(#"<details class="suite"><summary>PathTests"#))
             #expect(
-                html.contains(#"<li class="passed">joins() <span class="time">2 ms</span></li>"#))
+                html.contains(
+                    #"<li class="passed" id="test-0">joins() <span class="time">2 ms</span></li>"#))
             #expect(html.contains(#"<span class="time">1.50 s</span>"#))
             #expect(
                 html.contains(
-                    #"<li class="skipped">onLinux() <span class="reason">Needs Linux</span></li>"#))
+                    #"<li class="skipped" id="test-2">onLinux() <span class="reason">Needs Linux</span></li>"#
+                ))
         }
 
         @Test func theFirstStandaloneSuiteStartsOpenWhenAllPass() {
@@ -593,7 +596,8 @@ extension Site {
                     of:
                         #"<details class="package" open><summary>CovaneCoreTests <span class="count">2</span></summary>"#
                 ))
-            let topCase = try #require(html.range(of: #"<li class="passed">topLevel() "#))
+            let topCase = try #require(
+                html.range(of: #"<li class="passed" id="test-0">topLevel() "#))
             let nested = try #require(
                 html.range(
                     of:
@@ -653,13 +657,15 @@ extension Site {
                 testCase("TemplateRendererTests", "alpha()"),
             ]).withCompactHTMLLayout
 
-            let alpha = try #require(html.range(of: #"<li class="passed">alpha() "#))
-            let boolean = try #require(html.range(of: #"<li class="passed">BooleanSection() "#))
+            let alpha = try #require(html.range(of: #"<li class="passed" id="test-4">alpha() "#))
+            let boolean = try #require(
+                html.range(of: #"<li class="passed" id="test-3">BooleanSection() "#))
             let embedded = try #require(
-                html.range(of: #"<li class="passed">embeddedTemplatesParse() "#))
-            let ignores = try #require(html.range(of: #"<li class="passed">IgnoresComments() "#))
+                html.range(of: #"<li class="passed" id="test-2">embeddedTemplatesParse() "#))
+            let ignores = try #require(
+                html.range(of: #"<li class="passed" id="test-1">IgnoresComments() "#))
             let throwsTest = try #require(
-                html.range(of: #"<li class="passed">throwsOnInvalidSyntax() "#))
+                html.range(of: #"<li class="passed" id="test-0">throwsOnInvalidSyntax() "#))
 
             #expect(alpha.upperBound < boolean.lowerBound)
             #expect(boolean.upperBound < embedded.lowerBound)
