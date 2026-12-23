@@ -729,7 +729,10 @@ look below.
   rail, from 1360 px; above the suites it would push them down. Rejected: choosing the
   entries in the browser.
 - Every case row has an `id` from its position in the run, `test-<n>`, so a link can lead
-  to it; the linked row is highlighted.
+  to it; the linked row is highlighted. A small script opens the folders above it and
+  focuses it, as not every browser opens them itself, and clears the search, **Failed
+  only** and the group selection only when they hide it. Without scripts the list and its
+  links stay, and the folders open where the browser does that.
 - Mutually exclusive group tabs, a separate labelled failed-only checkbox and case/suite
   search progressively enhance the static results with a small inline script; without
   scripts every group remains readable. Tab labels capitalize the initial character of

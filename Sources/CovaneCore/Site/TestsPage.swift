@@ -55,10 +55,14 @@ public struct TestsPage: Sendable {
         )
     }
 
-    /// An empty run has no rail to fit.
+    /// An empty run has no rail to fit and no rows to reach. Revealing a row relies on the
+    /// filters already listening.
     private var scripts: [String] {
         let filter = EmbeddedWebAssets.Scripts.testsFilter
-        return results.cases.isEmpty ? [filter] : [filter, EmbeddedWebAssets.Scripts.testsRailFit]
+        guard !results.cases.isEmpty else { return [filter] }
+        return [
+            filter, EmbeddedWebAssets.Scripts.testsRailFit, EmbeddedWebAssets.Scripts.testsReveal,
+        ]
     }
 
     private static let noCasesReason = "The run reported no test cases."
