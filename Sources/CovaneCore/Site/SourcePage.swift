@@ -86,7 +86,7 @@ public struct SourcePage: Sendable {
                 TemplateRenderer.embedded.renderEmbedded(
                     "partials/source-minimap", with: ["marks": .array(marks)]))
         }
-        return TemplateRenderer.embedded.renderEmbedded("source", with: context)
+        return TemplateRenderer.embedded.renderEmbeddedPage("source", with: context)
     }
 
     private func headerExtraMarkup(rootPath: String) -> String {

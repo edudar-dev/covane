@@ -52,7 +52,7 @@ public struct IndexPage: Sendable {
     public var html: String {
         let header = SiteHeader(
             title: title, currentTab: .coverage, hasTestsPage: hasTestsPage, rootPath: "", run: run)
-        return TemplateRenderer.embedded.renderEmbedded(
+        return TemplateRenderer.embedded.renderEmbeddedPage(
             "index",
             with: [
                 "pageTitle": .string(header.pageTitle),

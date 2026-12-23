@@ -370,6 +370,36 @@ import Testing
         #expect(cname == "covane.example.com")
     }
 
+    @Test func publisherWritesRootRedirectAsASingleDocument() throws {
+        let tempRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("covane-publisher-root-\(UUID().uuidString)")
+        let siteURL = tempRoot.appendingPathComponent("site")
+        let outputURL = tempRoot.appendingPathComponent("published")
+        try FileManager.default.createDirectory(at: siteURL, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+        let totals = RunTotals(
+            commit: "1111111", date: Date(timeIntervalSince1970: 1_796_000_000), tests: nil,
+            files: [])
+        try Data("<html></html>".utf8).write(to: siteURL.appendingPathComponent("index.html"))
+        try totals.json().write(to: siteURL.appendingPathComponent(RunTotals.fileName))
+
+        let options = try PublishOptions(arguments: [
+            "--site", siteURL.path,
+            "--output", outputURL.path,
+            "--title", "Covane",
+            "--commit", "1111111",
+        ])
+        _ = try Publisher(options: options, directory: tempRoot).publish()
+
+        let root = try String(
+            contentsOf: outputURL.appendingPathComponent("index.html"), encoding: .utf8)
+        #expect(root.components(separatedBy: "<!doctype html>").count == 2)
+        #expect(root.components(separatedBy: "<title>").count == 2)
+        #expect(!root.contains("href=\"\""))
+        #expect(root.contains("url=tests/1111111/index.html"))
+    }
+
     @Test func publisherExportsCustomRefAndUnchangedBranchToLocalOutput() throws {
         let tempRoot = FileManager.default.temporaryDirectory
             .appendingPathComponent("covane-publisher-ref-export-\(UUID().uuidString)")

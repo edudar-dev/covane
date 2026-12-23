@@ -36,7 +36,7 @@ public struct TestsPage: Sendable {
             title: title, currentTab: .tests, hasTestsPage: true, rootPath: "", run: run)
         let indexedCases = groupedCases
         let failures = Self.failureValues(from: indexedCases)
-        return TemplateRenderer.embedded.renderEmbedded(
+        return TemplateRenderer.embedded.renderEmbeddedPage(
             "tests",
             with: [
                 "pageTitle": .string(header.pageTitle),

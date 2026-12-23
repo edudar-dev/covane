@@ -54,7 +54,7 @@ public struct HistoryPage: Sendable {
             run: ReportHeader(historyPath: "../index.html", icon: icon))
         let optionalColumns = recordedOptionalColumns
         let trend = CoverageTrend(oldestFirst: newestFirst.reversed().map(\.totals))
-        return TemplateRenderer.embedded.renderEmbedded(
+        return TemplateRenderer.embedded.renderEmbeddedPage(
             "history",
             with: [
                 "pageTitle": .string(header.pageTitle),
