@@ -393,12 +393,21 @@ interval includes runner startup and shutdown. A missing timing file is noted an
 runtime unavailable, including when tests never started. Individual JUnit timers can
 include wait time and overlap, so they cannot supply aggregate runtime.
 
-For a Rust CLI using `cargo-llvm-cov` and `cargo-nextest` (with `[profile.ci.junit]` in
-`.config/nextest.toml`), export coverage and JUnit XML in one run, then pass
-`--export coverage.json --sources src`:
+For a Rust CLI using `cargo-llvm-cov` and `cargo-nextest` (with `[profile.ci.junit]` set in
+`.config/nextest.toml`), run the tests first and export coverage second. A single
+`cargo llvm-cov nextest --json` stops at a failing test without writing the export.
 
 ```bash
-cargo llvm-cov nextest --offline --locked --profile ci --json --output-path coverage.json
+cargo llvm-cov clean --workspace
+cargo llvm-cov nextest --offline --locked --profile ci --no-report
+```
+
+Then run these even when the tests failed (in GitHub Actions, as a separate step with
+`if: ${{ !cancelled() }}`), so the first step still reports the failure:
+
+```bash
+cargo llvm-cov report --json --output-path coverage.json
+mkdir -p build/results/unit
 find target -name junit.xml -exec cp {} build/results/unit/tests.xml \;
 covane --export coverage.json --sources src --output build/site \
   --junit unit=build/results/unit --junit smoke=build/results/smoke \
