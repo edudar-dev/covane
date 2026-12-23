@@ -11,20 +11,24 @@ public struct TestsPage: Sendable {
     private let results: TestResults
     private let baseline: RunTotals?
     private let timing: TestTiming?
+    private let missingResultsReason: String?
 
     /// - Parameters:
     ///   - title: the site's name, shown as given in the page's title.
     ///   - baseline: an earlier run's totals; group cards then show count deltas.
     ///   - run: shared commit, subject and optional History destination.
+    ///   - missingResultsReason: why there are no results; shown only when there are none.
     public init(
         title: String, results: TestResults, baseline: RunTotals? = nil,
-        run: ReportHeader = ReportHeader(), timing: TestTiming? = nil
+        run: ReportHeader = ReportHeader(), timing: TestTiming? = nil,
+        missingResultsReason: String? = nil
     ) {
         self.run = run
         self.title = title
         self.results = results
         self.baseline = baseline
         self.timing = timing
+        self.missingResultsReason = missingResultsReason
     }
 
     public var html: String {
@@ -41,6 +45,7 @@ public struct TestsPage: Sendable {
                 "header": header.templateValue,
                 "scripts": .array([.string(EmbeddedWebAssets.Scripts.testsFilter)]),
                 "isEmpty": .bool(results.cases.isEmpty),
+                "emptyReason": .string(missingResultsReason ?? Self.noCasesReason),
                 "cards": .array(cardValues),
                 "filterGroups": .array(filterGroupValues),
                 "hasFailures": .bool(!failures.isEmpty),
@@ -49,6 +54,8 @@ public struct TestsPage: Sendable {
             ]
         )
     }
+
+    private static let noCasesReason = "The run reported no test cases."
 
     private var cardValues: [TemplateValue] {
         let groupCards = results.groups.enumerated().map { index, group in

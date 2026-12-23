@@ -27,6 +27,10 @@
 .unavailable-card .notice { font-size: 17px; }
 .unavailable-card .reason { overflow-wrap: anywhere; border-left: 3px solid var(--rule); padding-left: 12px; }
 
+/* A page or tab with nothing to show: what is missing, then why. */
+.no-data h2 { font: 400 var(--section-size)/1.15 var(--serif); letter-spacing: -.04em; margin: 0 0 8px; }
+.no-data .reason { margin: 0; color: var(--muted); font-size: 16px; overflow-wrap: anywhere; }
+
 .test-suites-head {
   display: flex;
   flex-wrap: wrap;

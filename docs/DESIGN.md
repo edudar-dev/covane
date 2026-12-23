@@ -693,7 +693,8 @@ look below.
   tree order. Other paths remain collapsed. Failure, skip and baseline count changes
   follow the passed figure; the elapsed
   comparison identifies faster or slower times below the duration.
-  Empty runs, all passing and unmatched filters have distinct messages. The All groups
+  Empty runs, all passing and unmatched filters have distinct messages; an empty run without
+  coverage (D8) gives that run's reason. The All groups
   summary and job summary show combined counts. Any failed group
   fails the run.
 - `--test-timing <file>` accepts optional run `elapsedSeconds` and optional `groups`

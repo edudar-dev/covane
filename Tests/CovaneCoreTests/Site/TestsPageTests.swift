@@ -247,8 +247,20 @@ extension Site {
             }
         }
 
-        @Test func emptyResultsShowNoTestResultsMessage() {
-            #expect(page([]).contains("<p>No test results are available for this run.</p>"))
+        @Test func emptyResultsShowTheEmptyState() {
+            let html = page([])
+
+            #expect(html.contains("<h2>No test results</h2>"))
+            #expect(html.contains(#"<p class="reason">The run reported no test cases.</p>"#))
+        }
+
+        @Test func emptyResultsGiveTheEscapedReasonTheyAreMissing() {
+            let html = TestsPage(
+                title: "Kit", results: TestResults(cases: []),
+                missingResultsReason: "<Tests> did not run"
+            ).html
+
+            #expect(html.contains(#"<p class="reason">&lt;Tests&gt; did not run</p>"#))
         }
 
         @Test func emptyResultsShowNoSummary() {

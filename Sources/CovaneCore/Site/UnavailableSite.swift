@@ -38,7 +38,7 @@ public struct UnavailableSite: Sendable {
                     run: ReportHeader(
                         commit: commit, subject: subject, date: date,
                         historyPath: links.historyPath, icon: appearance?.icon),
-                    timing: timing
+                    timing: timing, missingResultsReason: reason
                 ).html),
         ]
     }

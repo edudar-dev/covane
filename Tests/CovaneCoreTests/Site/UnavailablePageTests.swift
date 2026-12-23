@@ -157,8 +157,7 @@ extension Site {
             let site = try UnavailableSite(
                 title: "Kit", reason: "Not run", commit: nil, subject: nil, date: buildDate)
             #expect(
-                site.files.last?.contents.contains("No test results are available for this run.")
-                    == true)
+                site.files.last?.contents.contains(#"<p class="reason">Not run</p>"#) == true)
         }
 
     }
