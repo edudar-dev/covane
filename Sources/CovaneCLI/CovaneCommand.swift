@@ -188,18 +188,15 @@ struct CovaneCommand {
             fail("covane: \(error)\n\(ReportOptions.usage)", status: 64)
         }
 
-        do {
-            runReport(options: options, appearance: try appearanceArguments.load())
-        } catch {
-            fail("covane: \(message(for: error))", status: 1)
-        }
+        runReport(options: options, appearanceArguments: appearanceArguments)
     }
 }
 
-func runReport(options: ReportOptions, appearance: ReportAppearance) {
+func runReport(options: ReportOptions, appearanceArguments: AppearanceArguments) {
+    let reported = reportedCommit(options)
     do {
+        let appearance = try appearanceArguments.load()
         let export = try CoverageExport(json: exportJSON(options))
-        let reported = reportedCommit(options)
         let published = loadPublishedBaseline(options)
         let hasPublishedSource = options.pagesRef != nil || options.publishedSource != nil
         let site = try CoverageSite(
@@ -230,6 +227,7 @@ func runReport(options: ReportOptions, appearance: ReportAppearance) {
         }
         print("Wrote \(site.files.count) files to \(options.outputFolder)")
     } catch {
+        writeUnavailableSummary(options, reason: message(for: error), commit: reported.commit)
         fail("covane: \(message(for: error))", status: 1)
     }
 }
@@ -373,7 +371,7 @@ private func decodePublishedRuns(
     return (runs, nil)
 }
 
-/// The earlier run to compare with; stops the command when it can't be used, since a
+/// The earlier run to compare with; throws when it can't be used, since a
 /// report silently built without its deltas would mislead.
 func baseline(_ options: ReportOptions, publishedRuns: [RunTotals]) throws -> RunTotals? {
     if options.pagesRef != nil || options.publishedSource != nil {
@@ -384,16 +382,17 @@ func baseline(_ options: ReportOptions, publishedRuns: [RunTotals]) throws -> Ru
     do {
         json = try Data(contentsOf: URL(fileURLWithPath: path))
     } catch {
-        fail("covane: cannot read baseline \(path): \(error.localizedDescription)", status: 1)
+        throw CommandError(
+            message: "cannot read baseline \(path): \(error.localizedDescription)")
     }
     do {
         let totals = try RunTotals(json: json)
         try totals.requireCoverage()
         return totals
     } catch let error as RunTotalsError {
-        fail("covane: baseline \(path): \(error)", status: 1)
+        throw CommandError(message: "baseline \(path): \(error)")
     } catch {
-        fail("covane: baseline \(path) is not a Covane totals.json.", status: 1)
+        throw CommandError(message: "baseline \(path) is not a Covane totals.json.")
     }
 }
 
@@ -402,6 +401,10 @@ func baseline(_ options: ReportOptions, publishedRuns: [RunTotals]) throws -> Ru
 func exportJSON(_ options: ReportOptions) throws -> Data {
     guard let path = options.exportPath else {
         return try exportSwiftPMCoverage(packagePath: options.packagePath, note: note)
+    }
+    // Foundation's own wording for this differs by platform, and the job summary quotes it.
+    guard FileManager.default.fileExists(atPath: path) else {
+        throw CommandError(message: "There is no coverage export at \(path).")
     }
     return try Data(contentsOf: URL(fileURLWithPath: path))
 }

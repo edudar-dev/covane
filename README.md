@@ -458,6 +458,9 @@ Options:
   deleted.
 - `--summary <file>`: write the Markdown summary there: totals and a table of modules,
   with the same coverage, missed and count columns for lines and, if counted, regions.
+  If the report can't be built (say the export is missing), the summary says that
+  coverage is unavailable and why, with the counts of any JUnit results that can be read,
+  and the command still fails.
 - `--title <text>`: the project's name, in every page's heading and title. Defaults to
   `Coverage`.
 - `--commit <sha>`: the commit in the headline, the summary and `totals.json`. Without

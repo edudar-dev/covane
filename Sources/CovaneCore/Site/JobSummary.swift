@@ -26,25 +26,32 @@ public struct JobSummary: Sendable {
         self.commit = commit
     }
 
+    static func heading(commit: String?) -> String {
+        commit.map { "### Coverage at \($0)" } ?? "### Coverage"
+    }
+
+    /// The run's test counts, then a line per group.
+    static func testLines(_ tests: TestCounts?, groups: [RunTotals.TestGroup]) -> [String] {
+        let total = tests.map {
+            "**\($0.totalText)**: \(groupingDigits($0.passed)) passed, "
+                + "\(groupingDigits($0.failed)) failed, \(groupingDigits($0.skipped)) skipped."
+        }
+        return (total.map { [$0] } ?? [])
+            + groups.map { group in
+                let counts = group.counts
+                let label = (group.label ?? "Tests").replacingOccurrences(of: "\n", with: " ")
+                return "- \(label): \(counts.passed) passed, \(counts.failed) failed, "
+                    + "\(counts.skipped) skipped"
+            }
+    }
+
     public var markdown: String {
         let total = LineSummary(adding: modules.map(\.lines))
-        var lines = [commit.map { "### Coverage at \($0)" } ?? "### Coverage", ""]
+        var lines = [Self.heading(commit: commit), ""]
         if let baselineNotice, !baselineNotice.isEmpty {
             lines += ["Note: \(baselineNotice.replacingOccurrences(of: "\n", with: " "))", ""]
         }
-        if let tests {
-            lines.append(
-                "**\(tests.totalText)**: \(groupingDigits(tests.passed)) passed, "
-                    + "\(groupingDigits(tests.failed)) failed, \(groupingDigits(tests.skipped)) skipped."
-            )
-        }
-        for group in testGroups {
-            let counts = group.counts
-            let label = (group.label ?? "Tests").replacingOccurrences(of: "\n", with: " ")
-            lines.append(
-                "- \(label): \(counts.passed) passed, \(counts.failed) failed, \(counts.skipped) skipped"
-            )
-        }
+        lines += Self.testLines(tests, groups: testGroups)
         let totalChange =
             comparison.map { ", \($0.changeOfTotal(now: total).text) since the baseline" } ?? ""
         lines.append(

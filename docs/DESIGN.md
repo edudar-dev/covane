@@ -479,6 +479,14 @@ look below.
 - `totals.json` keeps `formatVersion` 1: `unavailable` is an added field, and the zero
   `lines` and empty `modules` mean readers that ignore it still read the file (as 0 of 0).
   Rejected: making `lines` optional, which would change what version 1 files promise.
+- A report that can't be built still writes `--summary`, so the CI job page isn't empty:
+  the commit, "Coverage unavailable" with the command's error, and the counts of the JUnit
+  results (or `--tests` counts) that can be read. A missing or unreadable JUnit file is
+  noted on stderr and left out, never replacing that error. Paths in the reason are given
+  relative to the folder the command ran in. The exit status stays 1, so a CI check fails
+  as before; argument errors (64) write nothing. Rejected: `--summary` on `unavailable`,
+  run by the report script after a failure, which every caller would have to repeat and
+  which doesn't know the error.
 - Such a run is never a baseline: `--baseline` naming one stops the command with status 1
   (D6). The history (D7) lists it with the reason in place of coverage and links its
   folder; the site root still redirects to the newest run, even without coverage.
