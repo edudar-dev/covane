@@ -67,6 +67,10 @@ jobs:
     concurrency:
       group: covane-data
       cancel-in-progress: false
+    outputs:
+      # Re-running jobs adds artifacts to the same run, and deploy-pages rejects two
+      # with one name. Deploy reads the name from here, so re-running it alone works.
+      pages-artifact: github-pages-${{ github.run_attempt }}
     steps:
       # Credentials stay configured: covane publish pushes with them.
       - uses: actions/checkout@v7
@@ -220,6 +224,7 @@ jobs:
         if: ${{ inputs.deploy }}
         uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: ${{ runner.temp }}/covane-pages
 
   deploy:
@@ -241,3 +246,5 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.publish.outputs.pages-artifact }}

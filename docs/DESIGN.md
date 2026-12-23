@@ -500,7 +500,10 @@ look below.
   ...`, then uploads `build/pages` with `actions/upload-pages-artifact@v3`. A separate
   `deploy` job on `ubuntu-latest` (`needs: publish`, `permissions: pages: write, id-token:
   write`, `environment: github-pages`, `concurrency: group: pages`) deploys via
-  `actions/deploy-pages@v4`. No shell decides anything about runs. CI calls `covane` as an
+  `actions/deploy-pages@v4`. This workflow, `publish.yml` and `swift.yml` name the Pages
+  artifact after the run attempt and pass that name to `deploy` as a `publish` output:
+  a re-run adds artifacts to the same run, and `deploy-pages` rejects two with one name.
+  No shell decides anything about runs. CI calls `covane` as an
   adopter would, so it exercises the same path. Rejected: a script wrapping the calls
   (`scripts/test-report.sh`), whose export, results and subject handling every adopter
   would have had to copy (plan `docs/plans/setup-simplification.md`).
