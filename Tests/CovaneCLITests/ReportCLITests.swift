@@ -369,8 +369,8 @@ import Testing
     }
 
     @Test func missingExportWritesASummaryWithTheTestResults() throws {
-        let run = try reportWithoutExport(
-            junitFiles: ["results/tests.xml": Self.junitXML],
+        let run = try reportExpectingFailure(
+            files: ["results/tests.xml": Self.junitXML],
             arguments: ["--junit", "unit=results", "--commit", "abc1234"])
 
         #expect(run.status == 1)
@@ -383,7 +383,7 @@ import Testing
     }
 
     @Test func missingExportWithoutJUnitResultsWritesOnlyTheReason() throws {
-        let run = try reportWithoutExport(arguments: ["--junit", "unit=results"])
+        let run = try reportExpectingFailure(arguments: ["--junit", "unit=results"])
 
         #expect(run.status == 1)
         #expect(run.summary.contains("There is no coverage export at coverage.json."))
@@ -391,8 +391,8 @@ import Testing
     }
 
     @Test func unreadableJUnitFileDoesNotHideTheReasonOrTheOtherResults() throws {
-        let run = try reportWithoutExport(
-            junitFiles: [
+        let run = try reportExpectingFailure(
+            files: [
                 "results/tests.xml": Self.junitXML, "results/truncated.xml": "<testsuites><",
             ],
             arguments: ["--junit", "results"])
@@ -404,12 +404,18 @@ import Testing
     }
 
     @Test func unreadableBaselineWritesASummary() throws {
-        let run = try reportWithoutExport(
-            junitFiles: ["coverage.json": "{}"], arguments: ["--baseline", "earlier.json"])
+        let run = try reportExpectingFailure(
+            files: ["coverage.json": Self.emptyExportJSON],
+            arguments: ["--baseline", "earlier.json"])
 
         #expect(run.status == 1)
-        #expect(run.summary.contains("**Coverage unavailable:**"))
+        #expect(
+            run.summary.contains("**Coverage unavailable:** cannot read baseline earlier.json"))
     }
+
+    private static let emptyExportJSON = """
+        {"type": "llvm.coverage.json.export", "version": "2.0.1", "data": [{"files": []}]}
+        """
 
     private static let junitXML = """
         <testsuite name="Demo" tests="2">
@@ -418,16 +424,16 @@ import Testing
         </testsuite>
         """
 
-    /// Runs the report on `coverage.json`, which isn't there unless `junitFiles` writes it,
-    /// in a temporary folder of its own.
-    private func reportWithoutExport(
-        junitFiles: [String: String] = [:], arguments: [String]
+    /// Runs the report on `coverage.json`, which is there only if `files` writes it, in a
+    /// temporary folder of its own.
+    private func reportExpectingFailure(
+        files: [String: String] = [:], arguments: [String]
     ) throws -> (status: Int32, stderr: String, summary: String) {
         let folder = FileManager.default.temporaryDirectory
             .appendingPathComponent("covane-report-unavailable-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
-        for (path, contents) in junitFiles {
+        for (path, contents) in files {
             let file = folder.appendingPathComponent(path)
             try FileManager.default.createDirectory(
                 at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
