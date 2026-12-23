@@ -43,7 +43,7 @@ public struct TestsPage: Sendable {
                 "stylesheetHref": .string(SiteStylesheet.fileName),
                 "bodyClass": .string("tests-page"),
                 "header": header.templateValue,
-                "scripts": .array([.string(EmbeddedWebAssets.Scripts.testsFilter)]),
+                "scripts": .array(scripts.map(TemplateValue.string)),
                 "isEmpty": .bool(results.cases.isEmpty),
                 "emptyReason": .string(missingResultsReason ?? Self.noCasesReason),
                 "cards": .array(cardValues(from: indexedCases)),
@@ -53,6 +53,12 @@ public struct TestsPage: Sendable {
                 "groups": .array(groupValues(from: indexedCases)),
             ]
         )
+    }
+
+    /// An empty run has no rail to fit.
+    private var scripts: [String] {
+        let filter = EmbeddedWebAssets.Scripts.testsFilter
+        return results.cases.isEmpty ? [filter] : [filter, EmbeddedWebAssets.Scripts.testsRailFit]
     }
 
     private static let noCasesReason = "The run reported no test cases."

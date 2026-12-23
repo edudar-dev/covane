@@ -230,10 +230,10 @@
 }
 /* Sticky only while the whole rail fits the window. */
 @media (min-width: 1360px) and (min-height: 720px) {
-  /* Several group summaries, as without scripts, or a list of the slowest tests make the
-     Tests rail too tall to stick. */
+  /* Several group summaries, as without scripts, make the Tests rail too tall to stick;
+     a script marks one that outgrows the window for any other reason. */
   .rail:not(
-    :has(.slowest),
+    .outgrows-window,
     :has(.secondary),
     :has(.test-summary:not([hidden]) ~ .test-summary:not([hidden]))
   ) {

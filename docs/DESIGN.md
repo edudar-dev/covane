@@ -691,8 +691,9 @@ look below.
   **Elapsed test time** whenever both exist, in two columns sized to their figures.
   From 1360 px they are stacked in the rail (D4) beside the suite heading, filters,
   failures and suites; an empty run has no summary, comparison, suites or rail: "0 of 0" and a fall from the baseline would read as results. The rail stays in view only
-  while it shows one summary without the list below, so not when scripts are off and every
-  group's summary shows.
+  while it shows one summary, so not when scripts are off and every group's summary shows.
+  The list of slowest tests below makes its height depend on name lengths, so a script
+  measures it and lets a rail taller than the window scroll with the page.
   Rejected: figures and rows stretched across the page. The smaller total and time
   units follow the main Georgia figures at half size, with the main figures reduced at
   405 px and below. Totals and baseline changes can wrap. Selecting a group replaces
