@@ -52,6 +52,21 @@ import Testing
         #expect(text.contains(" a and b\n"))
     }
 
+    @Test func keepsPathsWhenTheCommandRanAtTheRoot() {
+        let text = UnavailableJobSummary(
+            reason: "No export at build/coverage.json or /tmp/a.", tests: nil, commit: nil,
+            checkoutFolders: ["/"]
+        ).markdown
+
+        #expect(text.contains(" No export at build/coverage.json or /tmp/a.\n"))
+    }
+
+    @Test func keepsASiblingFolderThatSharesTheCheckoutName() {
+        let reason = "\(Self.checkout)-cache and \(Self.checkout).old/a"
+
+        #expect(markdown(reason: reason).contains(reason))
+    }
+
     @Test func keepsAReasonOnOneLineWithoutHTML() {
         let text = markdown(reason: "`swift test` failed: <root>\n\n  error: no module")
 

@@ -16,19 +16,28 @@ public struct UnavailableJobSummary: Sendable {
         reason: String, tests: TestCounts?, testGroups: [RunTotals.TestGroup] = [],
         commit: String?, checkoutFolders: [String]
     ) {
-        // Longest first: a shorter name can be the tail of a longer one.
-        let longestFirst = checkoutFolders.sorted { $0.count > $1.count }
-        let relative = longestFirst.reduce(reason) { text, folder in
-            text.replacingOccurrences(of: folder + "/", with: "")
-                .replacingOccurrences(of: folder + "\\", with: "")
-                .replacingOccurrences(of: folder, with: ".")
-        }
+        let relative = checkoutFolders.reduce(reason, Self.leavingOut)
         self.reason = SecretRedactor.redact(relative)
             .split(whereSeparator: \.isWhitespace).joined(separator: " ")
             .replacingOccurrences(of: "<", with: "&lt;")
         self.tests = tests
         self.testGroups = testGroups
         self.commit = commit
+    }
+
+    /// Only whole paths count: not a sibling folder that shares the name, nor the same
+    /// name deeper in another path (`/tmp/kit` inside `/private/tmp/kit`). A root folder
+    /// is kept, since leaving it out would rewrite every separator.
+    private static func leavingOut(_ text: String, folder: String) -> String {
+        guard !folder.hasSuffix("/"), !folder.hasSuffix("\\") else { return text }
+        let start = #"(?<![\p{L}\p{N}_./\\-])"# + NSRegularExpression.escapedPattern(for: folder)
+        let end = #"(?![\p{L}\p{N}_-]|\.[\p{L}\p{N}])"#
+        return
+            text
+            .replacingOccurrences(
+                of: start + #"[/\\]"#, with: "", options: .regularExpression
+            )
+            .replacingOccurrences(of: start + end, with: ".", options: .regularExpression)
     }
 
     public var markdown: String {
