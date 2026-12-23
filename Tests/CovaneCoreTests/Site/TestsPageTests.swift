@@ -251,6 +251,22 @@ extension Site {
             #expect(page([]).contains("<p>No test results are available for this run.</p>"))
         }
 
+        @Test func emptyResultsShowNoSummary() {
+            #expect(!page([]).contains("Tests passed"))
+        }
+
+        @Test func emptyResultsAreNotComparedWithABaseline() {
+            let baselineTests = TestCounts(total: 3, failed: 0, skipped: 0)
+            let baseline = RunTotals(
+                commit: "abc1234", date: Date(timeIntervalSince1970: 0), tests: baselineTests,
+                files: [])
+            let html = TestsPage(
+                title: "Kit", results: TestResults(cases: []), baseline: baseline
+            ).html
+
+            #expect(!html.contains("since baseline"))
+        }
+
         @Test func failedCaseWithoutDetailsOmitsPreElement() {
             let html = page([
                 testCase("PathTests", "fails()", .failed(message: "Boom", details: ""))

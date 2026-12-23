@@ -677,7 +677,7 @@ look below.
 - Tests leads with the combined summary, pairing **Tests passed** (passed/total) and
   **Elapsed test time** whenever both exist, in two columns sized to their figures.
   From 1360 px they are stacked in the rail (D4) beside the suite heading, filters,
-  failures and suites; an empty run has no suites and no rail. The rail stays in view only
+  failures and suites; an empty run has no summary, comparison, suites or rail: "0 of 0" and a fall from the baseline would read as results. The rail stays in view only
   while it shows one summary, so not when scripts are off and every group's summary shows.
   Rejected: figures and rows stretched across the page. The smaller total and time
   units follow the main Georgia figures at half size, with the main figures reduced at
