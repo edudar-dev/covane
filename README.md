@@ -753,7 +753,7 @@ for failed/no-data runs; publishing passes those results and the Actions run URL
 Pushes to `main` run a `publish` job on `ubuntu-latest` that calls `covane publish
 --pages-branch covane-data --output build/pages`, updating history on `covane-data` and
 uploading `build/pages` via `actions/upload-pages-artifact@v3`, followed by a `deploy` job
-that publishes to GitHub Pages (`https://edudar.github.io/covane/tests/`) via
+that publishes to GitHub Pages (`https://edudar-dev.github.io/covane/tests/`) via
 `actions/deploy-pages@v4`. To build the report locally, from the repository root:
 
 ```bash
