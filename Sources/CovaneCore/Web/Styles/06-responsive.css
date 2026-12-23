@@ -226,6 +226,8 @@
   }
   .rail-body .test-suites-head { padding-top: 0; }
   .slowest { display: block; }
+  /* Folded suites can be shorter than the rail; the rule between them spans both. */
+  .tests-page .rail-body { align-self: stretch; }
   .rail .slowest { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
 }
 /* Sticky only while the whole rail fits the window. */
