@@ -1,17 +1,20 @@
-<section class="unavailable-card">
-  <h2>Coverage unavailable</h2>
-  <p class="notice">{{notice}}</p>
-  <p class="reason">{{reason}}</p>
-  {{#hasTestResults}}
-    <p><a href="tests.html">View test results</a></p>
-  {{/hasTestResults}}
-  {{#runURL}}
-    <p><a href="{{.}}">View CI run</a></p>
-  {{/runURL}}
-  {{#previousReportPath}}
-    <p><a href="{{.}}">Last run with coverage</a></p>
-  {{/previousReportPath}}
-  {{^previousReportPath}}
-    <p>No earlier run has data</p>
-  {{/previousReportPath}}
+<section class="no-data no-coverage">
+  <div>
+    <h2>Coverage unavailable</h2>
+    <p class="reason">{{reason}}</p>
+  </div>
+  <ul class="next-steps">
+    {{#hasTestResults}}
+      <li><a href="tests.html">View test results</a></li>
+    {{/hasTestResults}}
+    {{#runURL}}
+      <li><a href="{{.}}">View CI run</a></li>
+    {{/runURL}}
+    {{#previousReportPath}}
+      <li><a href="{{.}}">Last run with coverage</a></li>
+    {{/previousReportPath}}
+    {{^previousReportPath}}
+      <li>No earlier run has data</li>
+    {{/previousReportPath}}
+  </ul>
 </section>

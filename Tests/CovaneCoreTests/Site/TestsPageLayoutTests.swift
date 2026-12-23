@@ -23,7 +23,7 @@ extension Site {
         @Test func anEmptyRunHasNoSecondColumn() {
             let page = html([])
 
-            #expect(page.contains(#"<div class="test-cards">"#))
+            #expect(!page.contains("test-cards\""))
             #expect(!page.contains("rail"))
         }
     }

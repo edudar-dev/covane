@@ -27,7 +27,6 @@ public struct UnavailableLinks: Sendable {
 /// The reason coverage is missing and links to the available results.
 public struct UnavailablePage: Sendable {
     public static let sitePath = IndexPage.sitePath
-    public static let notice = "Coverage is not available for this commit."
 
     private let links: UnavailableLinks
     private let title: String
@@ -72,7 +71,6 @@ public struct UnavailablePage: Sendable {
                 "stylesheetHref": .string(SiteStylesheet.fileName),
                 "bodyClass": .string("unavailable-page"),
                 "header": header.templateValue,
-                "notice": .string(Self.notice),
                 "reason": .string(reason),
                 "hasTestResults": .bool(hasTestResults),
                 "runURL": links.runURL.map(TemplateValue.string) ?? .bool(false),
