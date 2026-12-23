@@ -15,11 +15,25 @@ extension Site {
             UnavailablePage(title: title, reason: reason, commit: commit, subject: subject).html
         }
 
-        @Test func thePageSaysCoverageIsNotAvailableAndGivesTheReason() {
+        @Test func thePageSaysOnceThatCoverageIsUnavailableAndGivesTheReason() {
             let html = page()
 
-            #expect(html.contains("Coverage is not available for this commit."))
-            #expect(html.contains("Package tests failed"))
+            #expect(html.contains("<h2>Coverage unavailable</h2>"))
+            #expect(!html.contains("Coverage is not available"))
+            #expect(html.contains(#"<p class="reason">Package tests failed</p>"#))
+        }
+
+        @Test func thePageListsWhereToGoNext() {
+            let html = UnavailablePage(
+                title: "Kit", reason: "Failed", commit: nil, subject: nil,
+                links: UnavailableLinks(runURL: "https://ci.example/run"), hasTestResults: true
+            ).html.withCompactHTMLLayout
+
+            #expect(
+                html.contains(
+                    #"<ul class="next-steps"><li><a href="tests.html">View test results</a></li>"#
+                        + #"<li><a href="https://ci.example/run">View CI run</a></li>"#
+                        + #"<li>No earlier run has data</li></ul>"#))
         }
 
         @Test func thePageShowsTheProjectTheCommitAndTheSubject() {
@@ -157,8 +171,7 @@ extension Site {
             let site = try UnavailableSite(
                 title: "Kit", reason: "Not run", commit: nil, subject: nil, date: buildDate)
             #expect(
-                site.files.last?.contents.contains("No test results are available for this run.")
-                    == true)
+                site.files.last?.contents.contains(#"<p class="reason">Not run</p>"#) == true)
         }
 
     }

@@ -92,6 +92,7 @@
   .index-page .row { gap: 8px; }
 }
 @media (max-width: 710px) {
+  .no-coverage { grid-template-columns: minmax(0, 1fr); }
   .history .branches, .history .conditions { display: none; }
   .history :is(th, td) { padding-inline: 4px; }
   .history :is(th.message, td.subject) { padding-left: 12px; }

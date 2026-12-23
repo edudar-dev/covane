@@ -257,9 +257,11 @@ look below.
   and the code uses 12.5 px monospace at 1.75 line height. At 570 px and below, the code
   shrinks to 11 px and the path to 13 px.
 - **No data:** a run without coverage (D8) keeps the masthead, commit line and footer. A
-  ruled **Coverage unavailable** section gives the reason, then links to the test results
-  and CI run where there are any, and to the last run with coverage or a line saying no
-  earlier run has data.
+  **Coverage unavailable** heading and the reason sit beside a ruled list of next steps
+  as wide as the page's rail: the test results and CI run where there are any, and the
+  last run with coverage or a line saying no earlier run has data. At narrow widths the
+  list follows the reason. Rejected: a bordered card narrower than the page, and a
+  sentence restating the heading.
 - **Thresholds:** green at the high boundary and up, amber at the medium boundary and up, red
   below. The defaults are 90% and 75%; projects may configure whole percentage boundaries
   in the settings file (see the README). All coverage tiers use the same boundaries,
@@ -465,8 +467,8 @@ look below.
 - `covane unavailable --output <folder> --reason <text> [--title <text>] [--commit <sha>]
   [--subject <text>] [--run-url <https-url>] [--junit <[label=]file|folder>]...` lets CI
   publish a commit whose tests failed or left no profile data. Earlier runs stay.
-- It writes `index.html` (the project's name, "Coverage is not available for this
-  commit.", the reason, commit details and shared tabs), `tests.html` (grouped results
+- It writes `index.html` (the project's name, "Coverage unavailable", the reason, commit
+  details and shared tabs), `tests.html` (grouped results
   or an empty state), `report.css` and `totals.json` (D5) with `unavailable` set.
   The reason is CI's text and is HTML-escaped wherever it appears.
 - Both `unavailable` and `publish` accept `--run-url` (HTTP or HTTPS only) and labelled
@@ -680,7 +682,7 @@ look below.
 - Tests leads with the combined summary, pairing **Tests passed** (passed/total) and
   **Elapsed test time** whenever both exist, in two columns sized to their figures.
   From 1360 px they are stacked in the rail (D4) beside the suite heading, filters,
-  failures and suites; an empty run has no suites and no rail. The rail stays in view only
+  failures and suites; an empty run has no summary, comparison, suites or rail: "0 of 0" and a fall from the baseline would read as results. The rail stays in view only
   while it shows one summary, so not when scripts are off and every group's summary shows.
   Rejected: figures and rows stretched across the page. The smaller total and time
   units follow the main Georgia figures at half size, with the main figures reduced at
@@ -696,7 +698,8 @@ look below.
   tree order. Other paths remain collapsed. Failure, skip and baseline count changes
   follow the passed figure; the elapsed
   comparison identifies faster or slower times below the duration.
-  Empty runs, all passing and unmatched filters have distinct messages. The All groups
+  Empty runs, all passing and unmatched filters have distinct messages; an empty run without
+  coverage (D8) gives that run's reason. The All groups
   summary and job summary show combined counts. Any failed group
   fails the run.
 - `--test-timing <file>` accepts optional run `elapsedSeconds` and optional `groups`

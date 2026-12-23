@@ -1,8 +1,11 @@
 {{#isEmpty}}
-  <p>No test results are available for this run.</p>
+  <section class="no-data">
+    <h2>No test results</h2>
+    <p class="reason">{{emptyReason}}</p>
+  </section>
 {{/isEmpty}}
-{{^isEmpty}}<div class="with-rail">{{/isEmpty}}
-    <div class="test-cards{{^isEmpty}} rail{{/isEmpty}}">
+{{^isEmpty}}<div class="with-rail">
+    <div class="test-cards rail">
       {{#cards}}
         <section class="test-summary" data-summary-group="{{groupIndex}}" aria-label="{{label}}">
           <h2 class="summary-scope">{{label}}</h2>
@@ -23,7 +26,6 @@
         </section>
       {{/cards}}
     </div>
-{{^isEmpty}}
   <div class="rail-body">
     <div class="test-suites-head">
       <h2>Test suites</h2>
