@@ -51,7 +51,11 @@ public struct JobSummary: Sendable {
         if let baselineNotice, !baselineNotice.isEmpty {
             lines += ["Note: \(baselineNotice.replacingOccurrences(of: "\n", with: " "))", ""]
         }
-        lines += Self.testLines(tests, groups: testGroups)
+        let testLines = Self.testLines(tests, groups: testGroups)
+        // Without the blank line, Markdown runs the next line into the last of these.
+        if !testLines.isEmpty {
+            lines += testLines + [""]
+        }
         let totalChange =
             comparison.map { ", \($0.changeOfTotal(now: total).text) since the baseline" } ?? ""
         lines.append(

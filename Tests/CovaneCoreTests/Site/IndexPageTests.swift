@@ -100,6 +100,7 @@ extension Site {
                     ### Coverage at abc1234
 
                     **905 tests**: 902 passed, 2 failed, 1 skipped.
+
                     Line coverage: **76.4%** (107 of 140 lines).
 
                     | Module | Line coverage | Missed | Lines |
