@@ -42,7 +42,8 @@ Covane's own report is published on every push to `main`:
   inside the page.
 - **Tests page** from labelled JUnit XML: passed of total (with **Elapsed test time**
   when measured via `covane time` or `--test-timing`, and baseline changes), a tab for
-  each group, search and **Failed only**, failures first with their messages, then each
+  each group, the five slowest tests beside them on wide screens, search and **Failed
+  only**, failures first with their messages, then each
   group's suites nested by sub-module or suite segment and folding out their cases.
 - **History page** with a coverage chart and per-run changes, including runs without
   data and links to each run's test results. Select a chart position or focus a commit

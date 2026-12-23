@@ -46,7 +46,7 @@ public struct TestsPage: Sendable {
                 "scripts": .array([.string(EmbeddedWebAssets.Scripts.testsFilter)]),
                 "isEmpty": .bool(results.cases.isEmpty),
                 "emptyReason": .string(missingResultsReason ?? Self.noCasesReason),
-                "cards": .array(cardValues),
+                "cards": .array(cardValues(from: indexedCases)),
                 "filterGroups": .array(filterGroupValues),
                 "hasFailures": .bool(!failures.isEmpty),
                 "failures": .array(failures),
@@ -57,11 +57,12 @@ public struct TestsPage: Sendable {
 
     private static let noCasesReason = "The run reported no test cases."
 
-    private var cardValues: [TemplateValue] {
+    private func cardValues(from indexedCases: [GroupedCase]) -> [TemplateValue] {
         let groupCards = results.groups.enumerated().map { index, group in
             let baselineGroup = baseline?.testGroups?.first { $0.label == group.label }
             return Self.cardValue(
-                label: group.label ?? "Tests", groupIndex: "\(index)", counts: group.counts,
+                label: group.label ?? "Tests", groupIndex: "\(index)",
+                cases: Self.cases(inGroup: index, of: indexedCases),
                 seconds: timing?.elapsedSeconds(for: group.label),
                 hasBaseline: baseline != nil,
                 baselineCount: baselineGroup?.counts.total,
@@ -69,7 +70,8 @@ public struct TestsPage: Sendable {
         }
         return [
             Self.cardValue(
-                label: "All groups", groupIndex: "all", counts: results.counts,
+                label: "All groups", groupIndex: "all",
+                cases: indexedCases.map { ($0.index, $0.testCase) },
                 seconds: timing?.elapsedSeconds,
                 hasBaseline: baseline != nil,
                 baselineCount: baseline?.tests?.total,
@@ -78,9 +80,10 @@ public struct TestsPage: Sendable {
     }
 
     private static func cardValue(
-        label: String, groupIndex: String, counts: TestCounts, seconds: Double?, hasBaseline: Bool,
-        baselineCount: Int?, baselineSeconds: Double?
+        label: String, groupIndex: String, cases: [IndexedCase], seconds: Double?,
+        hasBaseline: Bool, baselineCount: Int?, baselineSeconds: Double?
     ) -> TemplateValue {
+        let counts = TestResults(cases: cases.map(\.testCase)).counts
         let isNew = hasBaseline && baselineCount == nil
         let countChange = baselineCount.flatMap { previous in
             previous == counts.total ? nil : countDeltaValue(counts.total - previous)
@@ -102,7 +105,53 @@ public struct TestsPage: Sendable {
             "isNew": .bool(isNew),
             "countChange": countChange ?? .bool(false),
             "durationChange": durationChange ?? .bool(false),
+            "slowest": slowestValue(among: cases),
         ])
+    }
+
+    private static let slowestLimit = 5
+
+    private static func slowestValue(among cases: [IndexedCase]) -> TemplateValue {
+        let entries = slowestCases(among: cases).map { index, testCase, _, time in
+            TemplateValue.object([
+                "rowID": .string(rowID(at: index)),
+                "time": .string(time),
+                "name": .string(testCase.name),
+                "suite": .string(testCase.suite),
+            ])
+        }
+        return entries.isEmpty ? .bool(false) : .object(["entries": .array(entries)])
+    }
+
+    private typealias TimedCase = (
+        index: Int, testCase: TestResults.TestCase, seconds: Double, time: String
+    )
+
+    /// Longest first; equal times by suite, name and position. Skipped cases did not run,
+    /// and a time that is not a finite number cannot be ranked.
+    private static func slowestCases(among cases: [IndexedCase]) -> [TimedCase] {
+        let timed = cases.compactMap { index, testCase -> TimedCase? in
+            if case .skipped = testCase.outcome { return nil }
+            guard let seconds = testCase.seconds, seconds.isFinite,
+                let time = formattedTime(seconds)
+            else { return nil }
+            return (index, testCase, seconds, time)
+        }
+        let ranked = timed.sorted {
+            if $0.seconds != $1.seconds { return $0.seconds > $1.seconds }
+            return tieOrder($0.testCase, at: $0.index) < tieOrder($1.testCase, at: $1.index)
+        }
+        return Array(ranked.prefix(slowestLimit))
+    }
+
+    /// The suite list's order: names regardless of case, then as written.
+    private static func tieOrder(
+        _ testCase: TestResults.TestCase, at index: Int
+    ) -> (String, String, String, String, Int) {
+        (
+            testCase.suite.lowercased(), testCase.suite,
+            testCase.name.lowercased(), testCase.name, index
+        )
     }
 
     private static func countDeltaValue(_ difference: Int) -> TemplateValue {
@@ -163,7 +212,9 @@ public struct TestsPage: Sendable {
         }
     }
 
-    private var groupedCases: [(group: Int, index: Int, testCase: TestResults.TestCase)] {
+    private typealias GroupedCase = (group: Int, index: Int, testCase: TestResults.TestCase)
+
+    private var groupedCases: [GroupedCase] {
         var index = 0
         return results.groups.enumerated().flatMap { group, results in
             results.cases.map { testCase in
@@ -173,9 +224,13 @@ public struct TestsPage: Sendable {
         }
     }
 
+    private static func cases(inGroup group: Int, of cases: [GroupedCase]) -> [IndexedCase] {
+        cases.filter { $0.group == group }.map { ($0.index, $0.testCase) }
+    }
+
     /// Empty when nothing failed.
     private static func failureValues(
-        from indexedCases: [(group: Int, index: Int, testCase: TestResults.TestCase)]
+        from indexedCases: [GroupedCase]
     ) -> [TemplateValue] {
         indexedCases.compactMap { group, index, testCase in
             guard case .failed(let message, let details) = testCase.outcome else { return nil }
@@ -192,18 +247,13 @@ public struct TestsPage: Sendable {
 
     /// Packages precede suites, sorted alphabetically at each level. Open the failed
     /// paths or, in an all-passing run, one representative path in the first nonempty group.
-    private func groupValues(
-        from indexedCases: [(group: Int, index: Int, testCase: TestResults.TestCase)]
-    ) -> [TemplateValue] {
+    private func groupValues(from indexedCases: [GroupedCase]) -> [TemplateValue] {
         let counts = results.counts
         let representativeGroup =
             counts.passed == counts.total
             ? results.groups.firstIndex { !$0.cases.isEmpty } : nil
         return results.groups.enumerated().map { index, group in
-            let groupCases = indexedCases.filter { $0.group == index }.map {
-                ($0.index, $0.testCase)
-            }
-            let root = Self.suiteTree(from: groupCases)
+            let root = Self.suiteTree(from: Self.cases(inGroup: index, of: indexedCases))
             if index == representativeGroup {
                 root.sortedChildren.first?.openFirstPath()
             }

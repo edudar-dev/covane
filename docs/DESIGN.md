@@ -691,7 +691,8 @@ look below.
   **Elapsed test time** whenever both exist, in two columns sized to their figures.
   From 1360 px they are stacked in the rail (D4) beside the suite heading, filters,
   failures and suites; an empty run has no summary, comparison, suites or rail: "0 of 0" and a fall from the baseline would read as results. The rail stays in view only
-  while it shows one summary, so not when scripts are off and every group's summary shows.
+  while it shows one summary without the list below, so not when scripts are off and every
+  group's summary shows.
   Rejected: figures and rows stretched across the page. The smaller total and time
   units follow the main Georgia figures at half size, with the main figures reduced at
   405 px and below. Totals and baseline changes can wrap. Selecting a group replaces
@@ -717,6 +718,15 @@ look below.
   Unavailable reports retain measurements only for groups with available JUnit files.
   A missing timing file is noted on stderr and leaves duration absent. Other read
   failures and malformed timing stop report generation.
+- Below its figures, each summary lists its scope's five longest test times as time, name
+  and suite, each leading to its row: a reader sees where test time goes without opening
+  every suite. Equal times order by suite, name and position. Skipped cases, which did not
+  run, and cases without a finite time are left out; without any, the list is too. A note
+  under the heading says the times are as reported and may include waiting for the runner:
+  parallel Swift Testing reports many tests of a suite at nearly the same large value, and
+  the XML does not say so (#15), so the note always shows. The list appears only with the
+  rail, from 1360 px; above the suites it would push them down. Rejected: choosing the
+  entries in the browser.
 - Every case row has an `id` from its position in the run, `test-<n>`, so a link can lead
   to it; the linked row is highlighted.
 - Mutually exclusive group tabs, a separate labelled failed-only checkbox and case/suite
