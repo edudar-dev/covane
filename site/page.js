@@ -138,7 +138,7 @@ add this as <code>.github/workflows/ci.yml</code>:</p>
 <pre><code>on: { push: { branches: [main] }, pull_request: {} }
 jobs:
   ci:
-    uses: edudar-dev/covane/.github/workflows/swift.yml@v0.11.0
+    uses: edudar-dev/covane/.github/workflows/swift.yml@v0.11.1
     permissions: { contents: write, pages: write, id-token: write }</code></pre>
 <p>It builds and tests, writes the report, and publishes it on pushes to the default branch.
 The <a href="${REPOSITORY}#use-in-ci">README</a> covers other
