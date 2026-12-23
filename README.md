@@ -750,7 +750,7 @@ records coverage and JUnit XML, builds the site with that build (the baseline co
 `--pages-branch covane-data`) and uploads it as the `test-report` artifact. The results
 folder is passed under the `unit` label. A separate `test-results` artifact preserves XML
 for failed/no-data runs; publishing passes those results and the Actions run URL.
-Pushes to `main` run a `publish` job on `ubuntu-24.04` that calls `covane publish
+Pushes to `main` run a `publish` job on `ubuntu-latest` that calls `covane publish
 --pages-branch covane-data --output build/pages`, updating history on `covane-data` and
 uploading `build/pages` via `actions/upload-pages-artifact@v3`, followed by a `deploy` job
 that publishes to GitHub Pages (`https://edudar.github.io/covane/tests/`) via
