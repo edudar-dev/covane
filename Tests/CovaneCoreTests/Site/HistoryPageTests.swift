@@ -74,40 +74,7 @@ extension Site {
                 "plot.key('Home')", "plot.fire('click', {clientX: 4})", "older.fire('click')",
             ])
             func chartAndPaginationRevealAnOlderRun(action: String) throws {
-                let context = try #require(JSContext())
-                context.evaluateScript(
-                    #"""
-                    const Node = {TEXT_NODE: 3};
-                    const element = () => ({
-                      events: {}, style: {}, dataset: {}, attributes: {},
-                      classList: { toggle(name, selected) { this[name] = selected } },
-                      addEventListener(name, fn) { this.events[name] = fn },
-                      fire(name, event) { this.events[name](event) },
-                      setAttribute(name, value) { this.attributes[name] = value },
-                      append() {}, replaceChildren(...children) { this.children = children }
-                    });
-                    const rows = Array.from({length: 11}, (_, rank) => {
-                      const row = element();
-                      const link = {textContent: `run-${rank}`, cloneNode() { return this }};
-                      row.querySelector = selector => selector === '.commit a' ? link : {firstChild: {nodeType: Node.TEXT_NODE, textContent: ''}};
-                      row.querySelectorAll = () => [];
-                      return row;
-                    });
-                    const svg = {...element(), viewBox: {baseVal: {width: 808}},
-                      querySelectorAll: () => [], getBoundingClientRect: () => ({left: 0, width: 808})};
-                    const plot = {...element(), dataset: {positions: '4 84 164 244 324 404 484 564 644 724 804'},
-                      querySelector: () => svg, key(key) { this.fire('keydown', {key, preventDefault() {}}) }};
-                    const readout = element(), pages = element(), newer = element(), older = element();
-                    const count = element();
-                    pages.querySelector = selector => selector.includes('newer') ? newer :
-                      selector.includes('older') ? older : count;
-                    const document = {
-                      querySelector: selector => ({'.trend-data': plot,
-                        '.history-readout': readout, '.history-pagination': pages})[selector],
-                      querySelectorAll: () => rows, createElement: element
-                    };
-                    """#)
-                context.evaluateScript(EmbeddedWebAssets.Scripts.historySelection)
+                let context = try FakeHistoryPage.load()
                 #expect(context.exception == nil)
                 #expect(
                     context.evaluateScript("rows.filter(row => !row.hidden).length").toInt32() == 10

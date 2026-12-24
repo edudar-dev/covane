@@ -409,9 +409,14 @@ look below.
   day for a run without one), metric, percentage and counts, then the commit's message on
   a second line. A dot grows under the pointer, to show which one the title belongs to.
   With scripts, a crosshair and readout identify the selected commit and its metrics.
-  The chart uses the reverse of the table’s order, including ties. Pointing to the chart,
-  tapping it or using its arrow keys selects a run and reveals its row; hovering or
-  focusing a row highlights the chart. The table shows ten rows at a time, with Newer
+  The chart uses the reverse of the table’s order, including ties. Clicking or tapping the
+  chart or using its arrow keys selects a run and reveals its row; hovering or focusing a
+  row highlights the chart. A pointer moving across the chart moves only the crosshair and
+  readout, so crossing it on the way to a commit link keeps the table's page. Once it rests
+  about 200 ms (within about 4 px), or clicks, the chart is engaged and the table follows
+  the pointer until it leaves. Leaving an engaged chart keeps the selection; leaving before
+  that restores the previous one. Rejected: turning the page on every move, which lost the
+  commit a reader was heading for. The table shows ten rows at a time, with Newer
   and Older controls. Column widths stay fixed across pages, the subject column uses
   the remaining space, and History shares the other pages’ width limit (D4). Without
   scripts the browser’s titles and the full table remain. The vertical axis fits the plotted values

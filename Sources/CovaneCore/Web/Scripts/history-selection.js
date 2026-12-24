@@ -1,5 +1,8 @@
 (() => {
   const pageSize = 10;
+  // How long, and how still, a pointer must rest on the chart before the table follows it.
+  const restDelayMs = 200;
+  const restTolerancePx = 4;
   const plot = document.querySelector(".trend-data");
   const svg = plot.querySelector("svg");
   const positions = plot.dataset.positions.split(" ").map(Number);
@@ -13,8 +16,11 @@
   const cross = document.createElement("span");
   cross.className = "trend-cross";
   plot.append(cross);
-  let selected = -1;
+  let selected = -1; // the run the table follows
+  let shown = -1; // the run the crosshair and readout name
   let offset = -1;
+  let engaged = false;
+  let rest = null;
 
   const showPage = index => {
     const next = Math.floor((rows.length - 1 - index) / pageSize) * pageSize;
@@ -56,19 +62,33 @@
     return { view, label: [commit.textContent, subject, ...values].join(" · ") };
   });
   readout.replaceChildren(...readouts.map(entry => entry.view));
+  const show = index => {
+    if (index === shown) return;
+    shown = index;
+    const x = positions[shown];
+    cross.style.left = `${x / width * 100}%`;
+    dots.forEach(dot => dot.classList.toggle("match", Number(dot.dataset.x) === x));
+    readouts.forEach((entry, i) => entry.view.classList.toggle("match", i === shown));
+    plot.setAttribute("aria-valuenow", String(shown + 1));
+    plot.setAttribute("aria-valuetext", readouts[shown].label);
+  };
+  const cancelRest = () => {
+    if (rest) clearTimeout(rest.timer);
+    rest = null;
+  };
   const select = index => {
     index = Math.max(0, Math.min(index, rows.length - 1));
+    cancelRest();
+    show(index);
     if (index === selected) return;
     selected = index;
     showPage(selected);
     const row = rows[selected];
     rows.forEach(candidate => candidate.classList.toggle("match", candidate === row));
-    const x = positions[selected];
-    cross.style.left = `${x / width * 100}%`;
-    dots.forEach(dot => dot.classList.toggle("match", Number(dot.dataset.x) === x));
-    readouts.forEach((entry, i) => entry.view.classList.toggle("match", i === selected));
-    plot.setAttribute("aria-valuenow", String(selected + 1));
-    plot.setAttribute("aria-valuetext", readouts[selected].label);
+  };
+  const engage = index => {
+    engaged = true;
+    select(index);
   };
   const point = event => {
     const rect = svg.getBoundingClientRect();
@@ -81,13 +101,28 @@
   plot.setAttribute("aria-label", "Coverage history run");
   plot.setAttribute("aria-valuemin", "1");
   plot.setAttribute("aria-valuemax", String(rows.length));
+  // A pointer crossing the chart, say towards a commit link, must not turn the table's page.
+  const hover = event => {
+    const index = point(event);
+    if (engaged) return select(index);
+    show(index);
+    const { clientX: x, clientY: y } = event;
+    if (rest && Math.hypot(x - rest.x, y - rest.y) <= restTolerancePx) return;
+    cancelRest();
+    rest = { x, y, timer: setTimeout(() => engage(shown), restDelayMs) };
+  };
+  plot.addEventListener("pointerenter", () => { engaged = false; });
   plot.addEventListener("pointermove", event => {
-    if (event.pointerType !== "touch") select(point(event));
+    if (event.pointerType !== "touch") hover(event);
   });
-  plot.addEventListener("click", event => select(point(event)));
+  plot.addEventListener("pointerleave", () => {
+    cancelRest();
+    show(selected);
+  });
+  plot.addEventListener("click", event => engage(point(event)));
   plot.addEventListener("keydown", event => {
-    const keys = { ArrowLeft: selected - 1, ArrowDown: selected - 1,
-      ArrowRight: selected + 1, ArrowUp: selected + 1, Home: 0, End: rows.length - 1 };
+    const keys = { ArrowLeft: shown - 1, ArrowDown: shown - 1,
+      ArrowRight: shown + 1, ArrowUp: shown + 1, Home: 0, End: rows.length - 1 };
     if (!Object.hasOwn(keys, event.key)) return;
     event.preventDefault();
     select(keys[event.key]);

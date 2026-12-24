@@ -46,9 +46,10 @@ Covane's own report is published on every push to `main`:
   only**, failures first with their messages, then each
   group's suites nested by sub-module or suite segment and folding out their cases.
 - **History page** with a coverage chart and per-run changes, including runs without
-  data and links to each run's test results. Select a chart position or focus a commit
-  to highlight its matching run, and browse older runs ten at a time with the pagination
-  controls. Dates follow the viewer’s locale and time zone.
+  data and links to each run's test results. Rest the pointer on the chart, or click or
+  tap it, to turn the table to that run (just passing over it leaves the table alone), or
+  focus a commit to highlight it in the chart. Older runs are ten to a page. Dates follow
+  the viewer’s locale and time zone.
 - Every page has a masthead with the project and tabs linking the others, and every page
   but History a commit line (short commit, subject and build time). Build time follows the
   viewer’s locale and time zone, falling back to UTC with scripts disabled. Standalone
