@@ -371,15 +371,17 @@ look below.
   page's fitted tiers differ between numbers and bars, so a `covane: note:` line names
   both colours instead. Also left out: brand colours the project didn't set, since setting
   one re-mixes the colours derived from it; the stylesheet's own tier colours, whose
-  numbers and bars differ except for dark amber and red; and `increase`, `decrease` and `conditions`, which follow other colours
-  unless set. The warnings are a build's, on stderr, with every series taken as recorded:
-  the command reads no run, and only the series warnings depend on what runs record, not
-  the colours. Rejected: separate number and bar settings, a new form for one case;
-  printing only the series that published runs record.
-  A colour pasted from the block counts as the project's: it is no longer chosen or fitted
-  when the page changes, and it is checked as `Project colours` says, without the
-  colour-blind simulation, so a series warning about it goes away. Rejected: leaving a
-  warned-about series out of the block, which would hide the colour the warning is about.
+  numbers and bars differ except for dark amber and red; and `increase`, `decrease` and
+  `conditions`, which follow other colours unless set. The warnings are a build's, on
+  stderr, with every series taken as recorded: the command reads no run, and only the
+  series warnings depend on what runs record, not the colours. Rejected: separate number
+  and bar settings, a new form for one case; printing only the series that published runs
+  record. A colour pasted from the block counts as the project's: it is no longer chosen
+  or fitted when the page changes, and it is checked as `Project colours` says, without
+  the colour-blind simulation. So warnings can change although colours do not: a series
+  warning may go away or become a `too alike` one, and a pasted fitted tier or series
+  colour may be warned about for the first time. Rejected: leaving a warned-about series
+  out of the block, which would hide the colour the warning is about.
 - **Coverage badges** (`badge.svg`, `badge-lines.svg` and `badge-regions.svg`, D9): the
   report's masthead at 20 px, so a reader can tell where they come from. A navy plate with
   rounded corners carries Covane's logo tile (the report's own artwork), then for a metric

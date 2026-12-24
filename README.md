@@ -612,9 +612,12 @@ instead.
 
 A colour in the block is one you set from then on: Covane no longer chooses it when you
 change the page, and checks it as it checks your others, without the colour-blind
-simulation. So a warning about a series colour Covane chose goes away once you paste it,
-though the colour is the same. The command's warnings are those of a build, except that
-every series counts as recorded, so one may name Branches that your runs don't have.
+simulation. So the warnings can change once you paste it, though the colours are the same:
+one about a series colour Covane chose may go away or be reworded, and a pasted colour that
+is close to another may be named for the first time, such as a tier close to the link.
+
+The command's warnings are those of a build, except that every series counts as recorded,
+so one may name Branches that your runs don't have.
 
 Set `coverageThresholds.high` and `coverageThresholds.medium` to whole percentages
 with `0 <= medium < high <= 100`. Defaults are 90 and 75. High coverage is green,

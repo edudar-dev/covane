@@ -130,6 +130,14 @@ import Testing
         }
     }
 
+    /// Fitted tiers are not checked until a settings file names them.
+    @Test func aPastedFittedTierTooLikeTheLinkIsWarnedAboutForTheFirstTime() throws {
+        let original = try ReportAppearance(overrides: ["hue": "40", "dark-page": "#281f29"])
+        let pasted = try ReportAppearance(settings: Data(original.settingsBlock.utf8))
+        #expect(original.warnings.isEmpty)
+        #expect(pasted.warnings == ["dark-link and dark-low are too alike to tell apart."])
+    }
+
     @Test func everySeriesIsTakenAsRecordedForWarnings() throws {
         let appearance = try ReportAppearance(overrides: [
             "light-high": "#1668dc", "light-low": "#c84b9b",
