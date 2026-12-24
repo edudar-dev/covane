@@ -10,14 +10,13 @@
             private static let page = """
                 const element = fields => Object.assign({ style: {}, attributes: {},
                   setAttribute(name, value) { this.attributes[name] = value; } }, fields);
-                const series = element({}), end = element({ style: { top: '7.0px' } });
+                const series = element({});
                 const axis = element({});
                 const scales = { textContent: JSON.stringify(
-                  { lines: { transform: 'matrix(2)', values: ['90%'], ends: { lines: '42.0' } } }) };
+                  { lines: { transform: 'matrix(2)', values: ['90%'] } }) };
                 const events = {};
                 const chart = {
-                  querySelector: selector => selector === '.trend-scales' ? scales :
-                    selector === '.trend-end[data-series="lines"]' ? end : series,
+                  querySelector: selector => selector === '.trend-scales' ? scales : series,
                   querySelectorAll: selector =>
                     selector === '.trend-value' ? [axis] :
                     selector === '[data-toggle]:checked' ? [{ dataset: { toggle: 'lines' } }] :
@@ -28,14 +27,14 @@
                 const addEventListener = () => {};
                 """
 
-            @Test func choosingSeriesMovesTheirNamesToTheRefittedAxis() throws {
+            @Test func choosingSeriesRefitsTheAxisAndMovesLines() throws {
                 let context = try #require(JSContext())
                 context.evaluateScript(Self.page)
                 context.evaluateScript(SeriesRescaling.script)
                 context.evaluateScript("events.change()")
 
                 #expect(context.exception == nil)
-                #expect(context.evaluateScript("end.style.top")?.toString() == "42.0px")
+                #expect(context.evaluateScript("axis.textContent")?.toString() == "90%")
                 #expect(
                     context.evaluateScript("series.attributes.transform")?.toString() == "matrix(2)"
                 )

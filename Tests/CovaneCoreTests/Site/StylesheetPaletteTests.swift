@@ -136,21 +136,6 @@ extension Site {
             #expect(drawn.contains("stop-color: var(--series-\(series));"))
         }
 
-        @Test func aLineEndNameCarriesASwatchFilledWithItsSeriesColour() throws {
-            let swatch = try #require(rule(".trend-end .swatch"))
-            #expect(swatch.contains("background: var(--series-color);"))
-        }
-
-        @Test func lineEndNamesAreSpacedByTheHeightTheyAreSet() {
-            let lineHeight = Int(SeriesEndLabels.lineHeight)
-            #expect(css.contains("font: 11px/\(lineHeight)px var(--sans);"))
-        }
-
-        @Test func lineEndRoomMatchesTheStylesheet() {
-            let room = Int(SeriesEndLabels.labelRoom)
-            #expect(css.contains("--end-label-room: \(room)px;"))
-        }
-
         @Test func historySeriesCheckboxUsesAThemeAppropriateCheckMark() throws {
             #expect(css.contains("--series-check: #fff;"))
             #expect(try darkBlock().contains("--series-check: #111;"))
