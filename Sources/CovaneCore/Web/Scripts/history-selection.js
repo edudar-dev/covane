@@ -26,6 +26,8 @@
   let starts = [0]; // each table page's first place in the list
   let page = -1; // the table page shown
   let engaged = false;
+  // Set by a flag, whose scroll can slide another row under a pointer that has not moved.
+  let pinned = false;
   let rest = null;
 
   // The band reaches halfway to the neighbouring runs, so the page's dots sit inside it.
@@ -172,9 +174,16 @@
     select(keys[event.key]);
   });
   rows.forEach((row, i) => {
-    row.addEventListener("pointerenter", () => select(i));
+    row.addEventListener("pointerenter", event => {
+      if (!pinned || event.pointerType === "touch") select(i);
+    });
     row.addEventListener("focusin", () => select(i));
+    row.addEventListener("run-select", () => { // from the run's chart flag
+      pinned = true;
+      select(i);
+    });
   });
+  addEventListener("pointermove", () => { pinned = false; });
   newer.addEventListener("click", () => select(rows.length - 1 - starts[page - 1]));
   older.addEventListener("click", () => select(rows.length - 1 - starts[page + 1]));
   readout.hidden = false;

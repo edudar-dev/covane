@@ -601,7 +601,9 @@ covane history --runs site/tests --output site/tests/index.html --title "Kit"
 The History page stays open and charts coverage over time without scripts; with them,
 dates show in the viewer's time zone rather than UTC. Pointing at a dot in the chart names
 its commit, value and message; a run without data is a grey dot at the value before it, or
-at 0% when nothing was measured before. Clicking a metric in the legend hides or shows its
+at 0% when nothing was measured before. With scripts, a flag above the chart marks each run
+whose line coverage moved by 1 point or more; pointing at it shows the commit message and
+selecting it shows the run's row. Clicking a metric in the legend hides or shows its
 line, and the chart rescales to the lines shown. It lists every commit with its subject,
 line coverage, changes and date, newest first. Region, branch and condition columns appear
 when recorded (phones keep lines and regions); runs without data show their reason. It reads each folder's `totals.json`

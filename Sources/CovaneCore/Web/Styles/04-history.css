@@ -47,6 +47,14 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
   display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 12px; padding-right: 6px;
   padding-top: 8px; color: var(--muted); font: 12px var(--mono);
 }
+/* Above the data column: history-flags.js places the flags and sets the strip's height. */
+.trend-flags { grid-column: 2; position: relative; margin-bottom: 6px; }
+.trend-flag {
+  position: absolute; border: 0; border-radius: 2px; background: none; padding: 0 2px;
+  font: 11px/22px var(--mono); white-space: nowrap; cursor: pointer;
+}
+.trend-flag:hover { background: var(--highlight); }
+.trend-flag:focus-visible { outline: 2px solid var(--accent); }
 .trend-values { position: relative; min-width: 6ch; }
 .trend-value { position: absolute; right: 0; transform: translateY(-50%); white-space: nowrap; }
 .trend-area { position: relative; }

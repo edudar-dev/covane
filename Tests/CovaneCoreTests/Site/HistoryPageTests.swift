@@ -159,6 +159,15 @@ extension Site {
             #expect(html.contains(EmbeddedWebAssets.Scripts.historyDateLabels))
         }
 
+        // The table's page size is measured from the room left beside the flags.
+        @Test func theFlagsAreInPlaceBeforeTheTableIsMeasured() throws {
+            let html = try HistoryPage(title: "Kit", runs: threeRuns).html
+
+            let flags = try #require(html.range(of: EmbeddedWebAssets.Scripts.historyFlags))
+            let table = try #require(html.range(of: EmbeddedWebAssets.Scripts.historySelection))
+            #expect(flags.upperBound < table.lowerBound)
+        }
+
         @Test func theListHoldsEveryRunNewestFirst() throws {
             let html = try page(threeRuns)
 

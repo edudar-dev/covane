@@ -210,6 +210,42 @@
                 #expect(tablePage(context) == oldestPage)
             }
 
+            @Test func aChartFlagTurnsTheTableToItsRun() throws {
+                let context = try page(after: "rows[10].fire('run-select')")
+
+                #expect(tablePage(context) == oldestPage)
+                #expect(readoutRun(context) == "run-10")
+                #expect(context.evaluateScript("rows[10].classList.match").toBool())
+            }
+
+            private let enterNewestRow = "rows[0].fire('pointerenter', {pointerType: 'mouse'});"
+
+            // Scrolling to the flagged row slides others under a pointer that has not moved.
+            @Test func aRowSlidUnderAStillPointerDoesNotTakeAFlagsSelection() throws {
+                let context = try page(after: "rows[10].fire('run-select'); \(enterNewestRow)")
+
+                #expect(readoutRun(context) == "run-10")
+            }
+
+            @Test func rowsTakeTheSelectionAgainOnceThePointerMoves() throws {
+                let context = try page(
+                    after: """
+                        rows[10].fire('run-select'); listeners.pointermove(); \(enterNewestRow)
+                        """)
+
+                #expect(readoutRun(context) == "run-0")
+            }
+
+            @Test func aTappedRowTakesTheSelectionFromAFlag() throws {
+                let context = try page(
+                    after: """
+                        rows[10].fire('run-select');
+                        rows[0].fire('pointerenter', {pointerType: 'touch'})
+                        """)
+
+                #expect(readoutRun(context) == "run-0")
+            }
+
             @Test(arguments: ["plot.key('End')", "rows[0].fire('focusin')"])
             func aSelectionMadeElsewhereIsNotOverriddenByAPendingRest(action: String) throws {
                 let context = try page(
