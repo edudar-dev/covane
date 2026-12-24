@@ -13,9 +13,17 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 
 case "$target" in
     macos)
-        swift build -c release --arch arm64 --arch x86_64 --product covane --package-path "$root"
-        bin_path=$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path --package-path "$root")
-        binary="$bin_path/covane"
+        # One build per architecture with the native build system: a universal build
+        # fails to resolve the build tool plugin on the runner's Swift 6.3.
+        slices=()
+        for arch in arm64 x86_64; do
+            flags=(-c release --build-system native --triple "$arch-apple-macosx12.0"
+                --scratch-path "$root/.build/release-$arch" --package-path "$root")
+            swift build "${flags[@]}" --product covane
+            slices+=("$(swift build "${flags[@]}" --show-bin-path)/covane")
+        done
+        binary="$root/.build/covane-universal"
+        lipo -create "${slices[@]}" -output "$binary"
         archs=$(lipo -archs "$binary")
         [[ "$archs" == *arm64* && "$archs" == *x86_64* ]] || { echo "archs: $archs" >&2; exit 1; }
         binary_name="covane"
