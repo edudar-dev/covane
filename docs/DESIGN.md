@@ -448,7 +448,17 @@ look below.
   also as the window resizes. No commits are written under the chart: there is no room
   for one per run, and the dots' titles and the list name them. Axis labels are HTML and
   dots don't stretch, so both keep their shape when a narrow page squeezes the chart.
-  A legend keys each recorded
+  With scripts, flags above the chart mark each run whose line coverage moved by 1 point
+  or more from the previous run with coverage: a triangle and the amount, read from the
+  table's change and drawn in its colours, so a flag and its row agree. Pointing at a flag
+  shows the commit's message; selecting one selects its run and scrolls to the row if
+  needed, and rows that the scroll slides under a still mouse pointer don't take the
+  selection. Each flag is centred over its run, kept inside the chart's column, and one
+  that would collide with another goes in a row further up, with as many rows as it takes,
+  so no move goes unmarked and none overlap. A few moves take a few rows, more on a phone,
+  where touch targets are 44 px (D4); a history where most runs move stacks many. Rejected:
+  leaving out what doesn't fit two rows, which hid moves. Hiding Lines with its legend key
+  leaves the flags, which mark runs rather than belong to a series. A legend keys each recorded
   metric with a coloured checkbox and the no-data mark with a grey dot. A chart of two
   or more metrics also names each line beside its end (past any no-data dots), with names
   moved apart where lines end together, so lines can be told apart without their colours

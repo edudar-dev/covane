@@ -253,7 +253,7 @@
 /* Fingers need more room than a pointer, and iOS zooms into fields under 16px. */
 @media (pointer: coarse) {
   button, .row, label, .back, #filter { min-height: var(--touch-target); }
-  .index-page .columns button { min-width: var(--touch-target); }
+  .index-page .columns button, .trend-flag { min-width: var(--touch-target); }
   .index-page .columns button[data-sort="name"] { text-align: left; }
   .package > summary, .suite > summary {
     padding-block: calc((var(--touch-target) - 1lh) / 2);
