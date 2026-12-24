@@ -162,6 +162,21 @@ private func width(of svg: String) throws -> Int {
         #expect(valueFills(of: svg) == [noDataFill[...], noDataFill[...]])
     }
 
+    @Test func badgeForIncompleteRunSaysNoDataInGrey() throws {
+        let incomplete = RunTotals(
+            commit: "abc1234", date: Date(timeIntervalSince1970: 1_796_000_000), tests: nil,
+            files: [
+                FileTotals(
+                    relativePath: "Core/Model.swift", lines: LineSummary(count: 100, covered: 95))
+            ], incompleteCoverage: true)
+
+        let svg = try badge(lineBadge, showing: incomplete)
+
+        #expect(svg.contains(">no data</text>"))
+        #expect(svg.contains("<title>line coverage: no data</title>"))
+        #expect(valueFills(of: svg) == [noDataFill[...], noDataFill[...]])
+    }
+
     @Test func longerValueMakesAWiderBadge() throws {
         let short = try badge(lineBadge, showing: run(covered: 5, total: 100))
         let long = try badge(lineBadge, showing: run(covered: 100, total: 100))

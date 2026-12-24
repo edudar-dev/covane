@@ -48,9 +48,33 @@ extension Site {
             #expect(RunTotals.baseline(among: []) == nil)
         }
 
+        private func incompleteRun(commit: String, daysAgo: Int) -> RunTotals {
+            RunTotals(
+                commit: commit, date: newestDate - Double(daysAgo) * oneDay, tests: nil,
+                files: coveredFiles, incompleteCoverage: true)
+        }
+
         @Test func baselineIsNilWhenNoRunHasCoverage() {
             let runs = [
                 runWithoutCoverage(commit: "a", daysAgo: 0),
+                runWithoutCoverage(commit: "b", daysAgo: 1),
+            ]
+
+            #expect(RunTotals.baseline(among: runs) == nil)
+        }
+
+        @Test func baselineSkipsNewerIncompleteRuns() {
+            let runs = [
+                incompleteRun(commit: "partial", daysAgo: 0), run(commit: "good", daysAgo: 1),
+                run(commit: "older", daysAgo: 2),
+            ]
+
+            #expect(RunTotals.baseline(among: runs)?.commit == "good")
+        }
+
+        @Test func baselineIsNilWhenOnlyIncompleteRunsExist() {
+            let runs = [
+                incompleteRun(commit: "a", daysAgo: 0),
                 runWithoutCoverage(commit: "b", daysAgo: 1),
             ]
 

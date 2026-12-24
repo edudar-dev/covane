@@ -228,6 +228,8 @@ extension RunTotalsError: CustomStringConvertible {
                 + "\(RunTotals.currentFormatVersion)."
         case .noCoverage(let reason):
             "The run has no coverage (\(reason)), so there is nothing to compare with."
+        case .incompleteCoverage:
+            "The run has incomplete coverage from a failed test run, so it cannot be used as a baseline."
         }
     }
 }

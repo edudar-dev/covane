@@ -95,11 +95,18 @@ public struct RunTotals: Sendable, Equatable, Codable {
     /// Why the run has no coverage; nil for a run with coverage. Then `lines` is zero of
     /// zero and there are no modules. Added after version 1 shipped.
     public let unavailable: String?
+    /// True when coverage was recovered from raw profiles after a test failure; nil for
+    /// complete runs and older version 1 files. Added after version 1 shipped.
+    public let incompleteCoverage: Bool?
+
+    /// Whether the run has complete coverage and can serve as a baseline or badge source.
+    public var hasCompleteCoverage: Bool { unavailable == nil && incompleteCoverage != true }
 
     public init(
         commit: String?, subject: String? = nil, date: Date, tests: TestCounts?,
         files: [FileTotals], unavailable: String? = nil, hasTestsPage: Bool? = nil,
-        testGroups: [TestGroup]? = nil, elapsedTestSeconds: Double? = nil
+        testGroups: [TestGroup]? = nil, elapsedTestSeconds: Double? = nil,
+        incompleteCoverage: Bool = false
     ) {
         let modules = ModuleTotals.grouping(files)
         self.formatVersion = Self.currentFormatVersion
@@ -115,6 +122,7 @@ public struct RunTotals: Sendable, Equatable, Codable {
         self.branches = Lines(CoverageCount(addingPresent: files.map(\.branches)))
         self.conditions = Lines(CoverageCount(addingPresent: files.map(\.conditions)))
         self.unavailable = unavailable
+        self.incompleteCoverage = incompleteCoverage ? true : nil
         self.modules = modules.map { module in
             Module(
                 name: module.name, lines: Lines(module.lines), regions: Lines(module.regions),
@@ -137,9 +145,11 @@ public struct RunTotals: Sendable, Equatable, Codable {
     }
 
     /// For readers that compare with this run.
-    /// - Throws: `RunTotalsError.noCoverage` when the run has no coverage.
+    /// - Throws: `RunTotalsError.noCoverage` when the run has no coverage, or
+    ///   `RunTotalsError.incompleteCoverage` when its coverage was recovered after a failure.
     public func requireCoverage() throws {
         if let unavailable { throw RunTotalsError.noCoverage(reason: unavailable) }
+        if incompleteCoverage == true { throw RunTotalsError.incompleteCoverage }
     }
 
     /// The file's text: pretty-printed with sorted keys, so equal runs give equal bytes.
@@ -167,6 +177,9 @@ public enum RunTotalsError: Error, Equatable {
     case unsupportedVersion(Int)
     /// The run has no coverage, so there is nothing to compare with.
     case noCoverage(reason: String)
+    /// The run's coverage came from raw profiles after a test failure, so it cannot be
+    /// compared against.
+    case incompleteCoverage
 }
 
 extension TestCounts: Codable {
