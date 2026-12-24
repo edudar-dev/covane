@@ -155,7 +155,7 @@ public struct HistoryPage: Sendable {
 
     private func rowValues(optionalColumns: [MetricColumn]) -> [TemplateValue] {
         newestFirst.enumerated().map { index, run in
-            let previous = newestFirst.dropFirst(index + 1).first { $0.totals.unavailable == nil }
+            let previous = newestFirst.dropFirst(index + 1).first { $0.totals.hasCompleteCoverage }
             return rowValue(run, previous: previous?.totals, optionalColumns: optionalColumns)
         }
     }
@@ -164,12 +164,13 @@ public struct HistoryPage: Sendable {
         _ run: HistoryRun, previous: RunTotals?, optionalColumns: [MetricColumn]
     ) -> TemplateValue {
         let totals = run.totals
+        let isIncomplete = totals.incompleteCoverage == true
         let optionalMetrics = optionalColumns.map { column in
             let count = totals.unavailable == nil ? column.value(in: totals) : nil
             let before = previous.flatMap { column.value(in: $0) }
             return TemplateValue.object([
                 "name": .string(column.rawValue),
-                "metric": metricValue(count, before: before),
+                "metric": metricValue(count, before: before, isIncomplete: isIncomplete),
             ])
         }
         let iso = totals.date.formatted(.iso8601)
@@ -189,13 +190,17 @@ public struct HistoryPage: Sendable {
                 String(reasonSpan(totals, optionalColumns: optionalColumns)))
             fields["coversTests"] = .bool(coversTests(totals))
         } else {
-            fields["lines"] = metricValue(totals.lines, before: previous?.lines)
+            fields["lines"] = metricValue(
+                totals.lines, before: previous?.lines, isIncomplete: isIncomplete)
+            if isIncomplete {
+                fields["partialNote"] = .string("Tests failed: partial coverage")
+            }
         }
         return .object(fields)
     }
 
     private func metricValue(
-        _ count: RunTotals.Lines?, before: RunTotals.Lines?
+        _ count: RunTotals.Lines?, before: RunTotals.Lines?, isIncomplete: Bool = false
     ) -> TemplateValue {
         guard let count else { return .bool(false) }
         let summary = LineSummary(count: count.total, covered: count.covered)
@@ -203,7 +208,13 @@ public struct HistoryPage: Sendable {
             "percentTier": .string(summary.tier(using: thresholds).rawValue),
             "percentText": .string(summary.percentText),
         ]
-        if let before {
+        if isIncomplete {
+            fields["change"] = .object([
+                "styleName": .string("partial"),
+                "text": .string("partial"),
+                "title": .string("Tests failed: coverage may be incomplete"),
+            ])
+        } else if let before {
             let previous = LineSummary(count: before.total, covered: before.covered)
             let change = CoverageChange.points(summary.percent - previous.percent)
             fields["change"] = .object([

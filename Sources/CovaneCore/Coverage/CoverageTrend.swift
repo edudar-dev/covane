@@ -202,7 +202,7 @@ public struct CoverageTrend: Sendable {
     }
 
     private var unavailableRuns: [(index: Int, run: RunTotals)] {
-        runs.enumerated().filter { $0.element.unavailable != nil }.map { ($0.offset, $0.element) }
+        runs.enumerated().filter { !$0.element.hasCompleteCoverage }.map { ($0.offset, $0.element) }
     }
 
     /// The metric's value at its last measurement before a run; nil if it had none.
@@ -212,7 +212,7 @@ public struct CoverageTrend: Sendable {
     }
 
     private static func recorded(_ metric: Metric, in run: RunTotals) -> RunTotals.Lines? {
-        guard run.unavailable == nil, let count = metric.count(run), count.total > 0 else {
+        guard run.hasCompleteCoverage, let count = metric.count(run), count.total > 0 else {
             return nil
         }
         return count

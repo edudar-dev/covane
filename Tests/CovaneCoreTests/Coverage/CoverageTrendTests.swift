@@ -28,6 +28,25 @@ extension Coverage {
             #expect(trend.sparkline.contains(#"points="4.0,28.0 116.0,4.0"#))
         }
 
+        @Test func trendLeavesIncompleteRunsOutLikeUnavailableRuns() {
+            let incomplete = RunTotals(
+                commit: "run1", date: trendDate + trendDay, tests: nil,
+                files: [
+                    FileTotals(
+                        relativePath: "Core/File.swift",
+                        lines: LineSummary(count: 100, covered: 10))
+                ], incompleteCoverage: true)
+            let trend = CoverageTrend(runs: [
+                trendRun(0, covered: 80), incomplete, trendRun(2, covered: 90),
+            ])
+
+            #expect(trend.chart.contains(#"class="trend-unavailable trend-dot""#))
+            #expect(trend.chart.contains("run1 · No coverage data"))
+            #expect(!trend.chart.contains("run1 · Lines"))
+            #expect(trend.chart.contains("trend-gap"))
+            #expect(axisValues(in: trend.chart) == ["90.0%", "85.0%", "80.0%"])
+        }
+
         @Test func trendBreaksLinesAtUnavailableRunsAndMarksThem() {
             let trend = CoverageTrend(runs: [
                 trendRun(0, covered: 50), trendRun(1, covered: 0, unavailable: "Tests failed"),

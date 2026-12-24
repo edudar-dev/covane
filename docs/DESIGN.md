@@ -495,7 +495,8 @@ look below.
   `totals.json` (D5); the page is written beside them, as `tests/index.html` in a site
   that keeps `tests/<commit>/`. Files in the runs folder and hidden folders are ignored.
 - The page stays open and charts lines plus recorded regions, branches and conditions
-  with inline SVG that needs no script. A run without data gets a muted grey dot on each
+  with inline SVG that needs no script. A run without data (or with incomplete coverage
+  recovered after a test failure, D5) gets a muted grey dot on each
   series, at the value that series last had, and the dashed line across the gap passes
   through it; with nothing measured before, one dot sits at 0%, and the axis reaches down
   to it. The sparkline only breaks its line at a run without data, with no dot or dashed
@@ -561,8 +562,10 @@ look below.
   every axis reaches 0%. The list shows commit, date, coverage, tests and subject
   (headed Message), in that order at every width: only the message has free length, so
   spare width falls at the page edge. It is newest first with a descending sort indicator;
-  ties sort by folder. Each metric shows its change from the previous run with coverage.
-  Unavailable runs show their escaped reason in one cell spanning the coverage columns, and
+  ties sort by folder. Each metric shows its change from the previous run with complete
+  coverage. An incomplete run (D5) shows its percentages with red `partial` in each
+  change slot, and "Tests failed: partial coverage" under the commit message on narrow
+  pages that drop the change column. Unavailable runs show their escaped reason in one cell spanning the coverage columns, and
   the `Tests` column too when the run has no test results. Region, branch, condition and
   `Tests` columns appear only when any run recorded them; runs with coverage but without one
   show a dash and no point. Each `Tests` cell shows compact per-group counts (highlighting

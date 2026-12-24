@@ -38,6 +38,66 @@ extension Site {
             ]
         }
 
+        @Test func incompleteRunShowsPartialAndIsSkippedByLaterDeltas() throws {
+            let oldest = HistoryRun(
+                folder: "1111111",
+                totals: RunTotals(
+                    commit: "1111111", subject: "Complete", date: newestDate - 2 * secondsPerDay,
+                    tests: nil,
+                    files: [
+                        FileTotals(
+                            relativePath: "Core/Model.swift",
+                            lines: LineSummary(count: 100, covered: 80),
+                            regions: CoverageCount(total: 100, covered: 70))
+                    ]))
+            let partial = HistoryRun(
+                folder: "2222222",
+                totals: RunTotals(
+                    commit: "2222222", subject: "Failing commit",
+                    date: newestDate - 1 * secondsPerDay, tests: nil,
+                    files: [
+                        FileTotals(
+                            relativePath: "Core/Model.swift",
+                            lines: LineSummary(count: 100, covered: 50),
+                            regions: CoverageCount(total: 100, covered: 40))
+                    ], incompleteCoverage: true))
+            let newest = HistoryRun(
+                folder: "3333333",
+                totals: RunTotals(
+                    commit: "3333333", subject: "Fixed", date: newestDate, tests: nil,
+                    files: [
+                        FileTotals(
+                            relativePath: "Core/Model.swift",
+                            lines: LineSummary(count: 100, covered: 90),
+                            regions: CoverageCount(total: 100, covered: 75))
+                    ]))
+
+            let html = try page([oldest, partial, newest])
+
+            #expect(
+                html.contains(
+                    #"<td class="lines"><span class="percent low">50.0%</span> "#
+                        + #"<span class="change partial" title="Tests failed: coverage may be incomplete">partial</span></td>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<td class="regions"><span class="percent low">40.0%</span> "#
+                        + #"<span class="change partial" title="Tests failed: coverage may be incomplete">partial</span></td>"#
+                ))
+            #expect(
+                html.contains(
+                    #"Failing commit<span class="history-missing-reason history-partial-note">Tests failed: partial coverage</span>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<td class="lines"><span class="percent high">90.0%</span> <span class="change up">+10.0</span></td>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<td class="regions"><span class="percent medium">75.0%</span> <span class="change up">+5.0</span></td>"#
+                ))
+        }
+
         @Test func theHistoryPageStaysOpenAndChartsCoverageInTheMarkup() throws {
             let html = try page(threeRuns)
 
