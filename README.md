@@ -584,6 +584,43 @@ that colour yourself.
 A colour in this list that is too faint on the page, or too like another that means
 something else, is reported as a `covane: warning:` line and the report is still built.
 
+`covane colors` prints the colours a report would get, including those Covane chooses.
+Run it where you build the report, with the same branding options; it takes no others.
+It prints a block for `.covane.json`. With no settings of your own, that is:
+
+```json
+{
+  "light": {
+    "branches": "#088298",
+    "lines": "#6a4fc0",
+    "regions": "#c84b9b"
+  },
+  "dark": {
+    "branches": "#3dd2f1",
+    "lines": "#8f7ae6",
+    "regions": "#e06aae"
+  }
+}
+```
+
+Paste its `hue`, `light` and `dark` in place of those in your file, keep the other keys,
+then edit what you like. Don't redirect the command into `.covane.json`: the shell empties
+the file before Covane reads it. Pasted unchanged, the block keeps the report's colours.
+
+The block holds the colours you set, the series colours and, on a tinted dark page, the
+tier colours. The other colours stay as they are without being named. Tier colours fitted
+to a tinted light page differ between numbers and bars, so `covane: note:` lines name both
+instead.
+
+A colour in the block is one you set from then on: Covane no longer chooses it when you
+change the page, and checks it as it checks your others, without the colour-blind
+simulation. So the warnings can change once you paste it, though the colours are the same:
+one about a series colour Covane chose may go away or be reworded, and a pasted colour that
+is close to another may be named for the first time, such as a tier close to the link.
+
+The command's warnings are those of a build, except that every series counts as recorded,
+so one may name Branches that your runs don't have.
+
 Set `coverageThresholds.high` and `coverageThresholds.medium` to whole percentages
 with `0 <= medium < high <= 100`. Defaults are 90 and 75. High coverage is green,
 medium coverage is amber, and coverage below medium is red. These boundaries apply

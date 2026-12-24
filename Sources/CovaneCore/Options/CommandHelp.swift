@@ -35,6 +35,9 @@ public enum CommandHelp {
         Command(
             word: UnavailableOptions.commandWord, summary: "Write a run that has no coverage",
             usage: UnavailableOptions.usage),
+        Command(
+            word: ColorsOptions.commandWord, summary: "Print a report's colours as settings",
+            usage: ColorsOptions.usage),
     ]
 
     private static var reportHelp: String {

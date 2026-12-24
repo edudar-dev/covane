@@ -7,7 +7,7 @@ struct ThemePalette {
 
     private static let tiers = ["high", "partial", "low"]
     private static let changes = ["increase", "decrease"]
-    private static let series = ["lines", "regions", "branches", "conditions"]
+    static let series = ["lines", "regions", "branches", "conditions"]
 
     /// WCAG's minimum for small text, which tiers and changes colour.
     private static let minimumNumberContrast = 4.5
@@ -117,6 +117,24 @@ struct ThemePalette {
         let isChosen = [first, second].contains { $0 != "link" && chosen[$0] != nil }
         guard isChosen, let one = shown[first], let other = shown[second] else { return false }
         return one.difference(from: other) < SeriesColourChoice.minimumDifference
+    }
+
+    /// The colours a settings file can name without changing the theme: the project's, the
+    /// automatic series and the fitted tiers whose numbers and bars share one colour.
+    var settable: [String: String] {
+        let shared = fitted.filter { $0.value.text.hex == $0.value.mark.hex }
+        return chosen.merging(automatic.mapValues(\.hex)) { own, _ in own }
+            .merging(shared.mapValues(\.text.hex)) { own, _ in own }
+    }
+
+    /// Says which fitted tiers `settable` leaves out, with the colours they have.
+    var unsettableNotes: [String] {
+        Self.tiers.compactMap { tier in
+            guard let colour = fitted[tier], colour.text.hex != colour.mark.hex else { return nil }
+            return "\(theme)-\(tier) is fitted to the page and left out of the block, as its "
+                + "numbers (\(colour.text.hex)) and bars (\(colour.mark.hex)) differ; "
+                + "setting \(theme)-\(tier) colours both."
+        }
     }
 
     /// Where a colour in `automatic` is still not apart from the link, a tier or another

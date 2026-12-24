@@ -11,6 +11,7 @@ extension Options {
             (PublishOptions.commandWord, PublishOptions.usage),
             (RecordOptions.commandWord, RecordOptions.usage),
             (UnavailableOptions.commandWord, UnavailableOptions.usage),
+            (ColorsOptions.commandWord, ColorsOptions.usage),
         ]
 
         @Test(arguments: ["--help", "-h"])
