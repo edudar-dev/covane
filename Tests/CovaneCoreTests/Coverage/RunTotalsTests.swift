@@ -128,6 +128,48 @@ extension Coverage {
             try totals().requireCoverage()
         }
 
+        @Test func incompleteCoverageTotalsRoundTripWithoutChangingFormatVersion() throws {
+            let written = RunTotals(
+                commit: "abc1234", date: buildDate, tests: nil, files: files,
+                incompleteCoverage: true)
+
+            let read = try RunTotals(json: written.json())
+
+            #expect(read == written)
+            #expect(read.incompleteCoverage == true)
+            #expect(!read.hasCompleteCoverage)
+            #expect(read.formatVersion == RunTotals.currentFormatVersion)
+        }
+
+        @Test func completeRunTotalsLeaveOutTheIncompleteCoverageKey() throws {
+            let text = String(decoding: try totals().json(), as: UTF8.self)
+
+            #expect(!text.contains("incompleteCoverage"))
+        }
+
+        @Test func olderTotalsWithoutIncompleteCoverageDecodeAsComplete() throws {
+            let json = #"""
+                {"formatVersion": 1, "commit": "abc1234", "date": "2026-12-01T08:30:00Z",
+                 "lines": {"covered": 1, "total": 2}, "modules": []}
+                """#
+
+            let read = try RunTotals(json: Data(json.utf8))
+
+            #expect(read.incompleteCoverage == nil)
+            #expect(read.hasCompleteCoverage)
+            try read.requireCoverage()
+        }
+
+        @Test func anIncompleteRunCannotBeComparedWith() {
+            let incomplete = RunTotals(
+                commit: "abc1234", date: buildDate, tests: nil, files: files,
+                incompleteCoverage: true)
+
+            #expect(throws: RunTotalsError.incompleteCoverage) {
+                try incomplete.requireCoverage()
+            }
+        }
+
         @Test func groupedTestCountsRoundTripWithoutChangingFormatVersion() throws {
             let groups = [
                 RunTotals.TestGroup(

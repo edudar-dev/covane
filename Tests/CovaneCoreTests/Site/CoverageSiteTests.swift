@@ -54,6 +54,18 @@ extension Site {
             (path: "/checkout/Sources/App/View.swift", lastLine: 2),
         ]
 
+        @Test func incompleteCoverageIsRecordedInTotalsJSON() throws {
+            let site = try CoverageSite(
+                export: export(bothFiles),
+                sourceRoots: [SourceRoot(folder: "/checkout/Sources")], title: "Kit coverage",
+                tests: nil, commit: "abc1234", date: Date(timeIntervalSince1970: 0),
+                incompleteCoverage: true, readSource: readSource)
+
+            let totalsFile = try #require(site.files.first { $0.path == RunTotals.fileName })
+            let totals = try RunTotals(json: Data(totalsFile.contents.utf8))
+            #expect(totals.incompleteCoverage == true)
+        }
+
         @Test func configuredThresholdsApplyAcrossReportPages() throws {
             let json = """
                 {"type":"llvm.coverage.json.export","version":"3.0.1","data":[{"files":[{

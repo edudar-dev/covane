@@ -58,11 +58,11 @@ public enum CoverageBadge {
     /// together, `badge-lines.svg` and `badge-regions.svg` for each alone.
     ///
     /// - Parameter run: the run whose coverage the badges show. A badge says "no data"
-    ///   for a metric when `run` is nil, has no coverage, or lacks that metric.
+    ///   for a metric when `run` is nil, has no complete coverage, or lacks that metric.
     public static func files(
         showing run: RunTotals?, thresholds: CoverageThresholds = .defaults
     ) -> [CoverageSite.File] {
-        let measured = run.flatMap { $0.unavailable == nil ? $0 : nil }
+        let measured = run.flatMap { $0.hasCompleteCoverage ? $0 : nil }
         let lines = figure(measured?.lines, thresholds: thresholds)
         let regions = figure(measured?.regions, thresholds: thresholds)
         let combined = [

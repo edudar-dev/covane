@@ -453,9 +453,11 @@ Options:
 - `--export <file>`: the `llvm-cov export` JSON (format version 2 or 3). Without it, Covane
   makes one for the SwiftPM package in the current folder (or `--package-path`) from its
   last `swift test --enable-code-coverage`, ignoring (with a note) bundles of removed or
-  renamed test targets; it fails if the profile or a test target's bundle is missing.
-  Pass `--export` for builds with their own `--scratch-path` or configuration. Not
-  together with `--package-path`.
+  renamed test targets; if `default.profdata` is missing after a failed test run but
+  `*.profraw` files exist, Covane merges them into a temporary folder automatically, notes
+  the recovery on stderr, and marks the run as having incomplete coverage. It fails if no
+  profile or a test target's bundle is missing. Pass `--export` for builds with their own
+  `--scratch-path` or configuration. Not together with `--package-path`.
 - `--package-path <folder>`: inspect a SwiftPM package in another folder instead of the
   current one (passes `--package-path` to `swift package`, `swift build` and
   `swift test`, and defaults `--sources` to `<folder>/Sources`). Not together with

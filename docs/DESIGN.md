@@ -41,7 +41,11 @@ look below.
   `swift package`, `swift build` and `swift test`; not together with `--export`):
   `xcrun llvm-cov export -skip-functions` on macOS (or `llvm-cov export -skip-functions`
   directly on Linux and Windows) with the `default.profdata` beside
-  `swift test --show-codecov-path`. The objects, in `swift build --show-bin-path`, are the
+  `swift test --show-codecov-path`. When `default.profdata` is absent after a failing test
+  run but `*.profraw` files exist in that folder, Covane merges them with `llvm-profdata
+  merge -sparse` (via `xcrun` on macOS) into a temporary folder without modifying `.build`,
+  notes the recovery on stderr, and marks the run's `totals.json` with
+  `incompleteCoverage: true` (D5); `--export` runs are never marked. The objects, in `swift build --show-bin-path`, are the
   bundles of the test targets `swift package describe` declares (`<target>.xctest`),
   the native build system's one `<package>PackageTests.xctest` (a flat executable on
   Linux and Windows), or Swift 6.4 Swift Build test targets (`lib<target>.so`,
@@ -416,8 +420,10 @@ look below.
   guessing from test counts. Both fields were added without changing version 1; old
   files omit them and `seconds` when absent.
 - A run without coverage (D8) also holds `unavailable`, the reason as text, with `lines`
-  at 0 of 0 and no modules; every other run lacks the key. It came after version 1
-  shipped, and files without it still read.
+  at 0 of 0 and no modules; every other run lacks the key. A run whose coverage was
+  recovered from raw profiles after a test failure (D2) holds `incompleteCoverage: true`;
+  complete runs omit it. Both came after version 1 shipped, and files without them still
+  read.
 - Line counts are the report's own (D2), not llvm-cov's summaries. Modules are ordered
   by name and files by path.
 - `formatVersion` goes up only when a field changes meaning or goes away; readers
@@ -439,10 +445,11 @@ look below.
   sorting works.
 - A baseline that can't be read, isn't a `totals.json` or has another `formatVersion`
   stops the command with a message and status 1; a report without the deltas the caller
-  asked for would mislead. So does a baseline with `unavailable` (D8): it has no numbers
-  to compare with.
+  asked for would mislead. So does a baseline with `unavailable` (D8) or
+  `incompleteCoverage` (D5): it has no complete numbers to compare with.
 - `--pages-ref <name|ref>` (with alias `--pages-branch <name|ref>`) finds the baseline
-  itself: the newest run by `date` whose `totals.json` has no `unavailable`, under
+  itself: the newest run by `date` whose `totals.json` has complete coverage (no
+  `unavailable` and no `incompleteCoverage`), under
   `tests/<commit>/totals.json` on that Git ref of the repository the command runs in. Bare
   names resolve to `refs/heads/<name>` while `refs/...` values are used verbatim
   (`GitRef`). The command runs `git fetch --quiet <remote> <fullRef>` (where `--remote`
@@ -705,7 +712,8 @@ look below.
   pruned, whatever its date, and counts toward `--runs-to-keep`. Runs without coverage
   count like any other.
 - Baseline: `--pages-branch` / `--pages-ref` (D6) takes the newest published run whose
-  `totals.json` has no `unavailable` (D5, D8). Pull requests read the ref too (the
+  `totals.json` has complete coverage (no `unavailable` and no `incompleteCoverage`, D5,
+  D8). Pull requests read the ref too (the
   checkout's token can read it), so they get deltas against `main`. With no ref or no such
   run, the report has no deltas; a published file `covane` refuses (another
   `formatVersion`) is skipped with a note.

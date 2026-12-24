@@ -222,7 +222,8 @@ func runReport(options: ReportOptions, appearanceArguments: AppearanceArguments)
     let reported = reportedCommit(options)
     do {
         let appearance = try appearanceArguments.load()
-        let export = try CoverageExport(json: exportJSON(options))
+        let loadedExport = try exportJSON(options)
+        let export = try CoverageExport(json: loadedExport.json)
         let published = loadPublishedBaseline(options)
         let hasPublishedSource = options.pagesRef != nil || options.publishedSource != nil
         let site = try CoverageSite(
@@ -238,7 +239,8 @@ func runReport(options: ReportOptions, appearanceArguments: AppearanceArguments)
             baselineNotice: published.notice,
             historyPath: hasPublishedSource ? "../index.html" : nil,
             publishedRuns: published.runs, timing: readTestTiming(options.testTimingPath),
-            appearance: appearance
+            appearance: appearance,
+            incompleteCoverage: loadedExport.incompleteCoverage
         ) { path in
             try String(contentsOfFile: path, encoding: .utf8)
         }
@@ -431,7 +433,7 @@ func baseline(_ options: ReportOptions, publishedRuns: [RunTotals]) throws -> Ru
 
 /// The export `--export` names, or without it one made for the package here or at
 /// `--package-path` (D2).
-func exportJSON(_ options: ReportOptions) throws -> Data {
+func exportJSON(_ options: ReportOptions) throws -> SwiftPMCoverageExport {
     guard let path = options.exportPath else {
         return try exportSwiftPMCoverage(packagePath: options.packagePath, note: note)
     }
@@ -439,7 +441,8 @@ func exportJSON(_ options: ReportOptions) throws -> Data {
     guard FileManager.default.fileExists(atPath: path) else {
         throw CommandError(message: "There is no coverage export at \(path).")
     }
-    return try Data(contentsOf: URL(fileURLWithPath: path))
+    return SwiftPMCoverageExport(
+        json: try Data(contentsOf: URL(fileURLWithPath: path)), incompleteCoverage: false)
 }
 
 /// The commit and subject to record, from the options or the repository here (D7).
