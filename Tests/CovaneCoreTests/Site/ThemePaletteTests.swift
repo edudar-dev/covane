@@ -66,7 +66,7 @@ import Testing
     @Test(arguments: [
         (["light-low": "#167354"], "light-high and light-low"),
         (["light-increase": "#ad4137"], "light-increase and light-decrease"),
-        (["light-lines": "#c84b9b"], "light-lines and light-regions"),
+        (["light-lines": "#c84b9b", "light-regions": "#c84b9b"], "light-lines and light-regions"),
         (["light-branches": "#167354"], "light-high and light-branches"),
         (["light-link": "#651a60", "light-regions": "#651a60"], "light-link and light-regions"),
         (["dark-partial": "#ff9b8c"], "dark-partial and dark-low"),
@@ -75,6 +75,11 @@ import Testing
         overrides: [String: String], pair: String
     ) throws {
         #expect(try warnings(overrides) == ["\(pair) are too alike to tell apart."])
+    }
+
+    /// The unset series move away from the colour taken, rather than clash with it.
+    @Test func aSeriesColourTakingAnUnsetSeriesDefaultWarnsOfNothing() throws {
+        #expect(try warnings(["light-lines": "#c84b9b"]).isEmpty)
     }
 
     @Test func aChangeColourFollowingATierIsComparedAsThatTier() throws {

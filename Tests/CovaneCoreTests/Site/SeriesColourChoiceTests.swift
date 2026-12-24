@@ -5,6 +5,32 @@ import Testing
 @Suite struct SeriesColourChoiceTests {
     private static let themes = ["light", "dark"]
     private static let series = SeriesColourChoice.roles
+    private static let tiers = ["high", "partial", "low"]
+
+    /// Schemes as options, each changing something a series colour could collide with.
+    private static let schemes: [[String: String]] = [
+        ["hue": "100"], ["hue": "200"], ["hue": "320"],
+        ["light-page": "#fff8c5", "dark-page": "#002b36"],
+        ["light-page": "#e6ffe6", "dark-page": "#2a0f1c"],
+        ["light-link": "#651a60", "dark-link": "#e9a8e4"],
+        ["light-high": "#1668dc", "dark-high": "#4f9dff"],
+    ]
+
+    private func palette(_ overrides: [String: String], theme: String) -> ThemePalette {
+        let chosen = Dictionary(
+            uniqueKeysWithValues: overrides.compactMap { key, value in
+                key.hasPrefix("\(theme)-")
+                    ? (String(key.dropFirst(theme.count + 1)), value) : nil
+            })
+        let hue = overrides["hue"].flatMap(Double.init) ?? ThemePalette.defaultHue
+        return ThemePalette(theme: theme, hue: hue, chosen: chosen)
+    }
+
+    /// What the appearance appends to the report's stylesheet.
+    private func additions(_ overrides: [String: String]) throws -> String {
+        let stylesheet = try ReportAppearance(overrides: overrides).stylesheet
+        return String(stylesheet.dropFirst(SiteStylesheet.contents.count))
+    }
 
     @Test(arguments: themes)
     func theColoursChosenStandApartFromThoseGivenAndEachOther(theme: String) {
@@ -41,6 +67,65 @@ import Testing
         let defaults = ThemePalette.defaults(for: theme)
         for role in Self.series {
             #expect(chosen[role]?.hex == defaults[role], "\(role)")
+        }
+    }
+
+    @Test(arguments: [
+        [:], ["hue": "100"], ["light-surface": "#fefefe", "dark-code": "#000000"],
+        ["light-page": "#fff8c5"], ["light-link": "#651a60"],
+    ])
+    func theDefaultSeriesColoursStayWhileNothingComesNearThem(
+        overrides: [String: String]
+    ) throws {
+        #expect(try !additions(overrides).contains("--series-"))
+    }
+
+    @Test(arguments: themes, schemes)
+    func theSeriesStandApartFromTheSchemeAndEachOther(
+        theme: String, overrides: [String: String]
+    ) throws {
+        let shown = palette(overrides, theme: theme).shown
+        let others = ["page", "link", "conditions"] + Self.tiers
+        for (index, role) in Self.series.enumerated() {
+            for other in others + Self.series.dropFirst(index + 1) {
+                let apart = SeriesColourChoice.separation(
+                    try #require(shown[role]), try #require(shown[other]))
+                #expect(apart >= 1, "\(theme) \(role) and \(other)")
+            }
+        }
+    }
+
+    @Test(arguments: schemes)
+    func theSameSettingsAlwaysGiveTheSameColours(overrides: [String: String]) throws {
+        #expect(try additions(overrides) == additions(overrides))
+    }
+
+    /// Pinned, so that a platform or a change that picks differently shows.
+    @Test func aLinkTakingTheLinesColourMovesOnlyLines() throws {
+        let chosen = try additions(["light-link": "#5b3fb0"])
+        #expect(chosen.contains("--series-lines: #27408b;"))
+        #expect(!chosen.contains("--series-regions"))
+        #expect(!chosen.contains("--series-branches"))
+    }
+
+    @Test func onlyTheChangedThemeGetsNewSeriesColours() throws {
+        let chosen = try additions(["dark-link": "#e9a8e4"])
+        #expect(chosen.contains("(prefers-color-scheme: dark)"))
+        #expect(!chosen.contains("(prefers-color-scheme: light)"))
+    }
+
+    @Test(arguments: themes, series)
+    func aSeriesColourTheProjectSetsWinsAndTheOthersAvoidIt(
+        theme: String, role: String
+    ) throws {
+        // The first candidate that is no series' default.
+        let taken = SeriesColourChoice.candidates(for: theme)[Self.series.count]
+        let palette = palette(["\(theme)-\(role)": taken.hex], theme: theme)
+        #expect(palette.shown[role]?.hex == taken.hex)
+        #expect(palette.automatic[role] == nil)
+        for other in Self.series where other != role {
+            let colour = try #require(palette.automatic[other])
+            #expect(SeriesColourChoice.separation(colour, taken) >= 1, "\(other)")
         }
     }
 

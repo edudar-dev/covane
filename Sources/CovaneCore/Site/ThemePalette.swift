@@ -20,9 +20,14 @@ struct ThemePalette {
         + tiers.flatMap { tier in series.map { (tier, $0) } }
         + (tiers + changes + series).map { ("link", $0) }
 
-    private let theme: String
-    private let chosen: [String: String]
-    private let shown: [String: ReportColour]
+    let theme: String
+    /// The project's colours by role.
+    let chosen: [String: String]
+    /// Every colour by role, as the report's pages show it.
+    let shown: [String: ReportColour]
+
+    /// The colours chosen for the series the project left unset, by role.
+    let automatic: [String: ReportColour]
 
     /// The tier colours of a tinted page, for the tiers the project left unset.
     let fitted: [String: FittedTierColour]
@@ -38,13 +43,25 @@ struct ThemePalette {
             Self.defaults(for: theme).merging(chosen) { _, own in own }
                 .compactMapValues { ReportColour(hex: $0) }
         ) { _, own in own }
+        shown["conditions"] = shown["conditions"] ?? shown["text"]
         let tinted = shown["page"].map { FittedTierColour.tiers(on: $0, theme: theme) } ?? [:]
         fitted = tinted.filter { chosen[$0.key] == nil }
         shown.merge(fitted.mapValues(\.text)) { _, fitted in fitted }
+        automatic = Self.automaticSeries(beside: shown, theme: theme, chosen: chosen)
+        shown.merge(automatic) { _, automatic in automatic }
         shown["increase"] = shown["increase"] ?? shown["high"]
         shown["decrease"] = shown["decrease"] ?? shown["low"]
-        shown["conditions"] = shown["conditions"] ?? shown["text"]
         self.shown = shown
+    }
+
+    private static func automaticSeries(
+        beside shown: [String: ReportColour], theme: String, chosen: [String: String]
+    ) -> [String: ReportColour] {
+        let unset = SeriesColourChoice.roles.filter { chosen[$0] == nil }
+        let taken = SeriesColourChoice.roles.filter { chosen[$0] != nil }
+        return SeriesColourChoice.colours(
+            for: unset, theme: theme,
+            apartFrom: (["page", "link", "conditions"] + tiers + taken).compactMap { shown[$0] })
     }
 
     /// The brand colours the warnings measure against, which the stylesheet writes in OKLCH

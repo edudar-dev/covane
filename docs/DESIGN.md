@@ -299,14 +299,31 @@ look below.
   8 px vertically and History rows 6 px, and coarse pointers get 44 px targets. Usable at
   phone width.
 - **Series colours:** each metric has one colour everywhere it is drawn (History chart,
-  legend and Coverage sparklines), in tokens of its own (light / dark): Lines violet
-  (`#6a4fc0` / `#8f7ae6`), Regions pink (`#c84b9b` / `#e06aae`), Branches cyan
+  legend and Coverage sparklines), in tokens of its own (light / dark). By default Lines
+  are violet (`#6a4fc0` / `#8f7ae6`), Regions pink (`#c84b9b` / `#e06aae`), Branches cyan
   (`#088298` / `#3dd2f1`) and Conditions the text colour. None is a tier colour or the
   link colour. Lines and Regions stay apart under simulated colour blindness; the four do
   not all do so in the light theme, where Regions and Branches come closest, so the
   History chart also names its line ends (D7). Rejected:
   green lines and blue regions, which read as increases, coverage and links; amber
   branches, which read as partial coverage.
+- **Chosen series colours:** the default series colours can collide with a project's own.
+  So those of Lines, Regions and Branches that a project leaves unset are chosen for each
+  theme when the report is built, from a hand-picked list: the three defaults, blue
+  (`#1668dc` / `#4f9dff`), indigo (`#27408b` / `#a9c1ff`), plum (`#86207e` / `#e3a1ee`)
+  and brown (`#7d5538` / `#c4a187`), each at 3:1 or more on any page a theme accepts. A
+  colour is apart from another when their distance in OKLab is at least 0.07 in normal
+  vision and 0.04 in simulated protanopia, deuteranopia and tritanopia (Machado et al.
+  2009, full severity), just under the closest of the default series and link. The set
+  taken is the first, in list order, that keeps every chosen colour apart from the page,
+  link, tiers, Conditions, the project's series colours and the other chosen ones. So the
+  default report keeps its colours, a default gives way only to a colour that comes near
+  it, and the same settings give the same colours. Where no set is apart, the one whose
+  closest pair is farthest apart is taken, then by the next closest pair. A series keeps
+  its default where that is among those taken. Rejected: choosing from every hue, which
+  gave unpleasant olives and two near-identical purples; greens or ambers in the list,
+  which read as coverage; and the farthest set even where the defaults are apart, which
+  gave up violet for a second blue, or cyan for a lavender beside violet.
 - **Project colours:** beside the five brand colours, a project may set `high`, `partial`,
   `low`, `increase`, `decrease`, `lines`, `regions`, `branches` and `conditions` for each
   theme, in the settings file or by `--light-<role>` and `--dark-<role>`, with the same
@@ -321,8 +338,8 @@ look below.
   `decrease`, which colour small text, and under 3:1 for the series. Too alike is closer
   than 0.07 in OKLab for two colours that mean different things: two tiers, increase and
   decrease, two series, a tier and a series, or any of these and the link colour. Only pairs
-  with a chosen role are checked, so the defaults, and a custom link alone, warn of
-  nothing. The check doesn't simulate colour blindness. Rejected: stopping the command, as
+  with a role the project set are checked, so the defaults, and a custom link alone, warn
+  of nothing. This check doesn't simulate colour blindness. Rejected: stopping the command, as
   the brand colours do, since a poor tier or series colour spoils some marks, not the page.
 - **Tinted pages:** the fixed green, amber and red look muddy on a strongly tinted page,
   though they pass contrast. Where a theme's page has an OKLCH chroma above 0.02, which
