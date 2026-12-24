@@ -23,6 +23,16 @@ import Testing
         #expect(css.contains("--bg: #181018"))
     }
 
+    @Test func reportColourOptionsAreTakenFromTheCommandArguments() throws {
+        let arguments = try AppearanceArguments([
+            "--dark-increase", "#123456", "--output", "site", "--light-conditions", "#654321",
+        ])
+        #expect(arguments.commandArguments == ["--output", "site"])
+        let css = try arguments.load().stylesheet
+        #expect(css.contains("--increase: #123456;"))
+        #expect(css.contains("--series-conditions: #654321;"))
+    }
+
     @Test func fileIconIsRelativeToSettingsAndCLIIconWins() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
             UUID().uuidString)

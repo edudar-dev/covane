@@ -4,6 +4,82 @@ import Testing
 @testable import CovaneCore
 
 @Suite struct ReportAppearanceTests {
+    private static let chosen = "#123456"
+
+    /// The custom properties each role a project may set replaces.
+    private static let reportRoles: [(role: String, tokens: [String])] = [
+        ("high", ["hit", "hit-mark"]), ("partial", ["partial", "partial-mark"]),
+        ("low", ["miss", "miss-mark"]), ("increase", ["increase"]), ("decrease", ["decrease"]),
+        ("lines", ["series-lines"]), ("regions", ["series-regions"]),
+        ("branches", ["series-branches"]), ("conditions", ["series-conditions"]),
+    ]
+
+    /// What the appearance appends to the report's stylesheet.
+    private func additions(_ appearance: ReportAppearance) -> String {
+        String(appearance.stylesheet.dropFirst(SiteStylesheet.contents.count))
+    }
+
+    @Test(arguments: ["light", "dark"], reportRoles)
+    func aReportRoleReplacesItsColoursInItsThemeOnly(
+        theme: String, entry: (role: String, tokens: [String])
+    ) throws {
+        let appearance = try ReportAppearance(overrides: ["\(theme)-\(entry.role)": Self.chosen])
+        let declarations = entry.tokens.map { "  --\($0): \(Self.chosen);\n" }.joined()
+        #expect(
+            additions(appearance)
+                == "\n@media (prefers-color-scheme: \(theme)) {\n  :root {\n\(declarations)  }\n}\n"
+        )
+    }
+
+    @Test(arguments: ["light", "dark"], reportRoles.map(\.role))
+    func anOptionWinsOverTheSettingsFileForAReportRole(theme: String, role: String) throws {
+        let settings = Data(##"{"\##(theme)":{"\##(role)":"#654321"}}"##.utf8)
+        let fromFile = try ReportAppearance(settings: settings)
+        #expect(additions(fromFile).contains("#654321"))
+        let overridden = try ReportAppearance(
+            settings: settings, overrides: ["\(theme)-\(role)": Self.chosen])
+        #expect(additions(overridden).contains(Self.chosen))
+        #expect(!additions(overridden).contains("#654321"))
+    }
+
+    @Test(
+        arguments: ["light", "dark"].flatMap { theme in
+            reportRoles.map { "\(theme)-\($0.role)" }
+        })
+    func aMalformedReportColourIsRejected(key: String) throws {
+        #expect(throws: AppearanceError.self) {
+            try ReportAppearance(overrides: [key: "red;}"])
+        }
+        #expect(throws: AppearanceError.self) {
+            try ReportAppearance.validateOptions([key: "#00"])
+        }
+        let parts = key.split(separator: "-")
+        let settings = Data(#"{"\#(parts[0])":{"\#(parts[1])":"url(x)"}}"#.utf8)
+        #expect(throws: AppearanceError.self) {
+            try ReportAppearance(settings: settings)
+        }
+    }
+
+    @Test func anUnknownRoleInTheSettingsFileIsRejected() {
+        #expect(throws: AppearanceError.self) {
+            try ReportAppearance(settings: Data(##"{"light":{"medium":"#123456"}}"##.utf8))
+        }
+    }
+
+    @Test func aReportColourIsNotHeldToTheBrandColoursContrastLimits() throws {
+        let appearance = try ReportAppearance(overrides: ["light-high": "#ffffff"])
+        #expect(additions(appearance).contains("--hit: #ffffff;"))
+    }
+
+    @Test func aBrandColourKeepsItsDerivedColoursBesideAReportColour() throws {
+        let appearance = try ReportAppearance(overrides: [
+            "light-link": "#651a60", "light-high": Self.chosen,
+        ])
+        #expect(additions(appearance).contains("--accent: #651a60;"))
+        #expect(additions(appearance).contains("--hit: #123456;"))
+        #expect(additions(appearance).contains("--muted: color-mix("))
+    }
+
     @Test func defaultAppearanceKeepsTheEmbeddedStylesheet() throws {
         #expect(try ReportAppearance().stylesheet == SiteStylesheet.contents)
         #expect(try ReportAppearance().thresholds.high == 90)

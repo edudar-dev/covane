@@ -275,10 +275,10 @@ look below.
   brand colours in OKLCH at 245 degrees
   (slate blue): Page, Surface, Code, Text and Link, each with a light and a dark value.
   Muted text, rules, selection, gutter and highlight are mixed from them, so replacing
-  the five re-colours the rest. Code text is paired with the Code background. Tier
-  and chart colours stay fixed. Tier text colours are dark enough to read in the light
-  theme; the graphical marks of coverage bars and source gutters use separate tier
-  colours.
+  the five re-colours the rest. Code text is paired with the Code background. Tier,
+  change and chart colours are not mixed from the five (see Project colours). Tier text
+  colours are dark enough to read in the light theme; the graphical marks of coverage bars
+  and source gutters use separate tier colours.
   The source editor uses light Code at 99.5% / 0.002 and dark Code at 12% / 0.012.
   Projects can override the hue and any brand token per theme, using the settings file
   and options described in the README. The CLI reads the settings and SVG bytes, and
@@ -307,6 +307,15 @@ look below.
   History chart also names its line ends (D7). Rejected:
   green lines and blue regions, which read as increases, coverage and links; amber
   branches, which read as partial coverage.
+- **Project colours:** beside the five brand colours, a project may set `high`, `partial`,
+  `low`, `increase`, `decrease`, `lines`, `regions`, `branches` and `conditions` for each
+  theme, in the settings file or by `--light-<role>` and `--dark-<role>`, with the same
+  `#RRGGBB` form and the option winning. A tier colour replaces both its text and its
+  graphical colour, so bars and numbers stay one colour, and with it what else takes the
+  token: missed source tints and the Tests page's pass and fail marks. `increase` colours a
+  change for the better (coverage up, fewer missed lines, a shorter run) and `decrease` one
+  for the worse; they follow `high` and `low` unless set. The brand colours' contrast
+  limits, which keep fixed colours readable, don't apply to these roles.
 - **Coverage badges** (`badge.svg`, `badge-lines.svg` and `badge-regions.svg`, D9): the
   report's masthead at 20 px, so a reader can tell where they come from. A navy plate with
   rounded corners carries Covane's logo tile (the report's own artwork), then for a metric

@@ -115,6 +115,13 @@ extension Site {
             #expect(css.contains("--series-conditions: var(--fg);"))
         }
 
+        @Test func changeColoursFollowTheHighAndLowTiersUnlessSet() {
+            #expect(css.contains("--increase: var(--hit);"))
+            #expect(css.contains("--decrease: var(--miss);"))
+            #expect(css.contains(".change.up { color: var(--increase); }"))
+            #expect(css.contains(".change.down { color: var(--decrease); }"))
+        }
+
         @Test(arguments: ["lines", "regions", "branches", "conditions"])
         func aSeriesIsDrawnAndKeyedInItsOwnColour(series: String) throws {
             let colour = "var(--series-\(series))"
