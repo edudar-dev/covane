@@ -44,6 +44,8 @@ public struct ReportAppearance: Sendable {
 
     public let thresholds: CoverageThresholds
 
+    private let palettes: [ThemePalette]
+
     public let icon: ReportIcon?
 
     public enum IconSource {
@@ -69,15 +71,19 @@ public struct ReportAppearance: Sendable {
             let degrees = hue.rounded() == hue ? String(Int(hue)) : String(hue)
             css += "\n:root { --brand-hue: \(degrees); }\n"
         }
-        var warnings: [String] = []
-        for (theme, colours) in [("light", light), ("dark", dark)] {
-            let palette = ThemePalette(
-                theme: theme, hue: hue ?? ThemePalette.defaultHue, chosen: colours)
-            css += Self.rule(for: palette)
-            warnings += palette.warnings
+        palettes = [("light", light), ("dark", dark)].map { theme, colours in
+            ThemePalette(theme: theme, hue: hue ?? ThemePalette.defaultHue, chosen: colours)
         }
-        self.warnings = warnings
+        css += palettes.map(Self.rule(for:)).joined()
+        warnings = palettes.flatMap(\.warnings)
         stylesheet = css
+    }
+
+    /// Where no series colour Covane can choose is apart from everything, for the series
+    /// these runs record. Empty otherwise, and for colours the project set.
+    public func seriesWarnings(for runs: [RunTotals]) -> [String] {
+        let recorded = CoverageTrend(runs: runs).recordedSeries
+        return palettes.flatMap { $0.seriesWarnings(recorded: recorded) }
     }
 
     /// CLI colour and hue errors are usage errors; reading settings or icons happens later.

@@ -320,10 +320,14 @@ look below.
   default report keeps its colours, a default gives way only to a colour that comes near
   it, and the same settings give the same colours. Where no set is apart, the one whose
   closest pair is farthest apart is taken, then by the next closest pair. A series keeps
-  its default where that is among those taken. Rejected: choosing from every hue, which
-  gave unpleasant olives and two near-identical purples; greens or ambers in the list,
-  which read as coverage; and the farthest set even where the defaults are apart, which
-  gave up violet for a second blue, or cyan for a lavender beside violet.
+  its default where that is among those taken. Where even that set leaves a chosen colour
+  not apart from the link, a tier or another series that the runs record, the command that
+  builds the report or History writes a `covane: warning:` line naming the pair. Rejected:
+  choosing from every hue, which gave unpleasant olives and two near-identical purples;
+  greens or ambers in the list, which read as coverage; the farthest set even where the
+  defaults are apart, which gave up violet for a second blue, or cyan for a lavender beside
+  violet; and choosing only among the series the runs record, which would recolour a series
+  when another first appeared.
 - **Project colours:** beside the five brand colours, a project may set `high`, `partial`,
   `low`, `increase`, `decrease`, `lines`, `regions`, `branches` and `conditions` for each
   theme, in the settings file or by `--light-<role>` and `--dark-<role>`, with the same

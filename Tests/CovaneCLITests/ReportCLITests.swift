@@ -368,6 +368,32 @@ import Testing
         #expect(result.stderr.contains("usage: covane"))
     }
 
+    @Test func historyWarnsOfARecordedSeriesThatNoChosenColourSetsApart() throws {
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("covane-history-warning-\(UUID().uuidString)")
+        let runFolder = folder.appendingPathComponent("runs/1111111")
+        try FileManager.default.createDirectory(at: runFolder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let count = LineSummary(count: 4, covered: 2)
+        let totals = RunTotals(
+            commit: "1111111", date: Date(timeIntervalSince1970: 0), tests: nil,
+            files: [
+                FileTotals(
+                    relativePath: "Demo.swift", lines: count,
+                    branches: CoverageCount(total: 4, covered: 2))
+            ])
+        try totals.json().write(to: runFolder.appendingPathComponent(RunTotals.fileName))
+
+        let result = try runCovane(
+            [
+                "history", "--runs", "runs", "--output", "runs/index.html",
+                "--light-high", "#1668dc", "--light-low", "#c84b9b",
+            ], in: folder)
+
+        #expect(result.status == 0)
+        #expect(result.stderr.contains("covane: warning: no automatic colour keeps light-branches"))
+    }
+
     @Test func missingExportWritesASummaryWithTheTestResults() throws {
         let run = try reportExpectingFailure(
             files: ["results/tests.xml": Self.junitXML],

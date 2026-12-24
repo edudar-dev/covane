@@ -107,12 +107,34 @@ struct ThemePalette {
 
     private var alikeColours: [String] {
         Self.distinctPairs.compactMap { first, second in
-            // A project's link colour alone is no reason to warn about the defaults.
-            let isChosen = [first, second].contains { $0 != "link" && chosen[$0] != nil }
-            guard isChosen, let one = shown[first], let other = shown[second],
-                one.difference(from: other) < SeriesColourChoice.minimumDifference
-            else { return nil }
+            guard isAlikeByChoice(first, second) else { return nil }
             return "\(theme)-\(first) and \(theme)-\(second) are too alike to tell apart."
+        }
+    }
+
+    private func isAlikeByChoice(_ first: String, _ second: String) -> Bool {
+        // A project's link colour alone is no reason to warn about the defaults.
+        let isChosen = [first, second].contains { $0 != "link" && chosen[$0] != nil }
+        guard isChosen, let one = shown[first], let other = shown[second] else { return false }
+        return one.difference(from: other) < SeriesColourChoice.minimumDifference
+    }
+
+    /// Where a colour in `automatic` is still not apart from the link, a tier or another
+    /// of the recorded series. Pairs that `warnings` names are left out.
+    func seriesWarnings(recorded: Set<String>) -> [String] {
+        let drawn = Self.series.filter(recorded.contains)
+        return drawn.enumerated().flatMap { index, series in
+            (["link"] + Self.tiers + drawn[..<index]).compactMap { neighbour in
+                // The one Covane chose is the one for the project to set.
+                let pair =
+                    automatic[series] != nil ? (series, neighbour) : (neighbour, series)
+                guard let colour = automatic[pair.0], let other = shown[pair.1],
+                    SeriesColourChoice.separation(colour, other) < SeriesColourChoice.separated,
+                    !isAlikeByChoice(pair.0, pair.1)
+                else { return nil }
+                return "no automatic colour keeps \(theme)-\(pair.0) apart from "
+                    + "\(theme)-\(pair.1), counting colour-blind vision; set \(theme)-\(pair.0)."
+            }
         }
     }
 
