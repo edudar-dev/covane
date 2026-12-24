@@ -456,8 +456,8 @@ Options:
   renamed test targets; if `default.profdata` is missing after a failed test run but
   `*.profraw` files exist, Covane merges them into a temporary folder automatically, notes
   the recovery on stderr, and marks the run as having incomplete coverage. It fails if no
-  profile or a test target's bundle is missing. Pass `--export` for builds with their own
-  `--scratch-path` or configuration. Not together with `--package-path`.
+  profile exists or a test target's bundle is missing. Pass `--export` for builds with
+  their own `--scratch-path` or configuration. Not together with `--package-path`.
 - `--package-path <folder>`: inspect a SwiftPM package in another folder instead of the
   current one (passes `--package-path` to `swift package`, `swift build` and
   `swift test`, and defaults `--sources` to `<folder>/Sources`). Not together with
