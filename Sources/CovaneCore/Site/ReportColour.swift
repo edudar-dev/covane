@@ -3,6 +3,10 @@ import Foundation
 /// An sRGB colour, measured for how it reads beside others.
 struct ReportColour {
     private static let hexLength = 7
+    /// Room for the error of the matrices where a channel is exactly 0 or 1.
+    private static let gamutTolerance = 0.0001
+    /// Halvings that narrow a chroma far below one step of an eight-bit channel.
+    private static let chromaHalvings = 20
 
     private let red: Double
     private let green: Double
@@ -14,6 +18,10 @@ struct ReportColour {
             hex.dropFirst().allSatisfy({ $0.isASCII && $0.isHexDigit }),
             let packed = UInt32(hex.dropFirst(), radix: 16)
         else { return nil }
+        self.init(packed: packed)
+    }
+
+    private init(packed: UInt32) {
         let linear = [16, 8, 0].map { shift in
             let channel = Double((packed >> shift) & 255) / 255
             return channel <= 0.04045 ? channel / 12.92 : pow((channel + 0.055) / 1.055, 2.4)
@@ -23,6 +31,43 @@ struct ReportColour {
 
     /// An OKLCH colour, as the stylesheet writes the brand colours, clipped to sRGB.
     init(lightness: Double, chroma: Double, hue: Double) {
+        let channels = Self.linearChannels(lightness: lightness, chroma: chroma, hue: hue)
+        func clipped(_ channel: Double) -> Double { min(max(channel, 0), 1) }
+        (red, green, blue) = (clipped(channels.0), clipped(channels.1), clipped(channels.2))
+    }
+
+    /// The OKLCH colour with as much of `chroma` as sRGB holds at this lightness and hue,
+    /// rounded to what `#RRGGBB` can write, so that it measures as a page shows it.
+    static func mostSaturated(lightness: Double, hue: Double, upTo chroma: Double) -> ReportColour {
+        func fits(_ chroma: Double) -> Bool {
+            let channels = linearChannels(lightness: lightness, chroma: chroma, hue: hue)
+            return [channels.0, channels.1, channels.2].allSatisfy {
+                (-gamutTolerance...1 + gamutTolerance).contains($0)
+            }
+        }
+        var (held, refused) = fits(chroma) ? (chroma, chroma) : (0, chroma)
+        for _ in 0..<chromaHalvings {
+            let middle = (held + refused) / 2
+            if fits(middle) { held = middle } else { refused = middle }
+        }
+        return ReportColour(
+            packed: ReportColour(lightness: lightness, chroma: held, hue: hue).packed)
+    }
+
+    /// `#rrggbb`.
+    var hex: String { String(format: "#%06x", packed) }
+
+    private var packed: UInt32 {
+        [red, green, blue].reduce(0) { packed, linear in
+            let channel =
+                linear <= 0.0031308 ? linear * 12.92 : 1.055 * pow(linear, 1 / 2.4) - 0.055
+            return packed << 8 | UInt32((channel * 255).rounded())
+        }
+    }
+
+    private static func linearChannels(
+        lightness: Double, chroma: Double, hue: Double
+    ) -> (Double, Double, Double) {
         let radians = hue * .pi / 180
         let a = chroma * cos(radians)
         let b = chroma * sin(radians)
@@ -30,10 +75,20 @@ struct ReportColour {
         let l = pow(lightness + 0.3963377774 * a + 0.2158037573 * b, 3)
         let m = pow(lightness - 0.1055613458 * a - 0.0638541728 * b, 3)
         let s = pow(lightness - 0.0894841775 * a - 1.2914855480 * b, 3)
-        func clipped(_ channel: Double) -> Double { min(max(channel, 0), 1) }
-        red = clipped(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s)
-        green = clipped(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s)
-        blue = clipped(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+        return (
+            4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+            -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+            -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
+        )
+    }
+
+    /// The OKLCH chroma: 0 for a grey.
+    var chroma: Double { hypot(oklab.a, oklab.b) }
+
+    /// The OKLCH hue in degrees, from 0 up to 360; meaningless for a grey.
+    var hue: Double {
+        let degrees = atan2(oklab.b, oklab.a) * 180 / .pi
+        return degrees < 0 ? degrees + 360 : degrees
     }
 
     /// WCAG relative luminance, 0 for black to 1 for white.

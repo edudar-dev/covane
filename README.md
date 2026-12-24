@@ -568,6 +568,10 @@ The coverage, change and series colours are set the same way, for example
 
 Badges keep their fixed colours, so a badge looks the same everywhere.
 
+On a clearly tinted `page`, such as light yellow or dark green, the coverage tiers are
+shifted within their green, amber and red families to stand apart from it, with numbers
+and bars still readable. A tier colour you set is used as it is.
+
 A colour in this list that is too faint on the page, or too like another that means
 something else, is reported as a `covane: warning:` line and the report is still built.
 

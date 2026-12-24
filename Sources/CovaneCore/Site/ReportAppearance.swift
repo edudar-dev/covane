@@ -16,7 +16,7 @@ public struct ReportAppearance: Sendable {
     ]
 
     /// The coverage, change and series colours, each with the custom properties it replaces:
-    /// a tier colours its numbers and its bars alike.
+    /// a tier's are the one for its numbers, then the one for its bars.
     private static let reportRoles = [
         "high": ["hit", "hit-mark"], "partial": ["partial", "partial-mark"],
         "low": ["miss", "miss-mark"], "increase": ["increase"], "decrease": ["decrease"],
@@ -69,11 +69,14 @@ public struct ReportAppearance: Sendable {
             let degrees = hue.rounded() == hue ? String(Int(hue)) : String(hue)
             css += "\n:root { --brand-hue: \(degrees); }\n"
         }
-        css += Self.rule(light, theme: "light") + Self.rule(dark, theme: "dark")
-        warnings = [("light", light), ("dark", dark)].flatMap { theme, colours in
-            ThemePalette(theme: theme, hue: hue ?? ThemePalette.defaultHue, chosen: colours)
-                .warnings
+        var warnings: [String] = []
+        for (theme, colours) in [("light", light), ("dark", dark)] {
+            let palette = ThemePalette(
+                theme: theme, hue: hue ?? ThemePalette.defaultHue, chosen: colours)
+            css += Self.rule(colours, fitted: palette.fitted, theme: theme)
+            warnings += palette.warnings
         }
+        self.warnings = warnings
         stylesheet = css
     }
 
@@ -146,11 +149,18 @@ public struct ReportAppearance: Sendable {
     }
 
     /// The rule that puts a theme's colours over the stylesheet's, or nothing without any.
-    private static func rule(_ colours: [String: String], theme: String) -> String {
+    private static func rule(
+        _ colours: [String: String], fitted: [String: FittedTierColour], theme: String
+    ) -> String {
         guard !colours.isEmpty else { return "" }
         var declarations = colours.sorted(by: { $0.key < $1.key }).flatMap { role, value in
             let tokens = brandRoles[role].map { [$0] } ?? reportRoles[role] ?? []
             return tokens.map { "  --\($0): \(value);" }
+        }
+        declarations += fitted.sorted(by: { $0.key < $1.key }).flatMap { role, colour in
+            zip(reportRoles[role] ?? [], [colour.text, colour.mark]).map {
+                "  --\($0): \($1.hex);"
+            }
         }
         // Mixes of the brand colours, kept closer to them than the defaults are so that a
         // custom scheme stays readable.
