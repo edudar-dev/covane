@@ -60,9 +60,20 @@ import Testing
         }
     }
 
-    @Test func anUnknownRoleInTheSettingsFileIsRejected() {
-        #expect(throws: AppearanceError.self) {
-            try ReportAppearance(settings: Data(##"{"light":{"medium":"#123456"}}"##.utf8))
+    @Test(arguments: ["light", "dark"])
+    func anUnknownRoleInTheSettingsFileNamesTheKeyAndValidRoles(theme: String) {
+        let settings = Data(##"{"\##(theme)":{"medium":"#123456"}}"##.utf8)
+        let error = #expect(throws: AppearanceError.self) {
+            try ReportAppearance(settings: settings)
+        }
+        #expect(error == .unknownRole("\(theme)-medium"))
+        let message = error?.description ?? ""
+        #expect(message.contains("\(theme)-medium"))
+        for role in [
+            "page", "surface", "code", "text", "link", "high", "partial", "low", "increase",
+            "decrease", "lines", "regions", "branches", "conditions",
+        ] {
+            #expect(message.contains(role))
         }
     }
 
