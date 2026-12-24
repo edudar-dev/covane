@@ -111,7 +111,7 @@
 }
 /* Rows reached by a link or by n and p land a little below the gap bar. */
 .source tr { scroll-margin-top: var(--source-top-margin); }
-.source tr.covered td.count { border-right-color: var(--line-mark); }
+.source tr.covered td.count { border-right-color: var(--hit-mark); }
 .source tr.partly td.count { border-right-color: var(--partial); }
 .source tr.missed td.count { border-right-color: var(--miss); color: var(--miss); font-weight: 600; }
 /* The tint is an image over the row's colour, so hovering or selecting a missed line

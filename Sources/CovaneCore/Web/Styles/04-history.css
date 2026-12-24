@@ -52,6 +52,13 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
 .trend-area { position: relative; }
 .trend-grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
 .trend-data { position: relative; }
+/* Room beside the data for each line's name, which colour alone may not tell apart. */
+.trend-data:has(.trend-end) { max-width: calc(100% - var(--end-label-room)); }
+.trend-end {
+  position: absolute; transform: translateY(-50%); margin-left: 8px; display: flex; align-items: center; gap: 4px;
+  font: 11px/14px var(--sans); white-space: nowrap; pointer-events: none;
+}
+.trend-end .swatch { width: 8px; height: 8px; background: var(--series-color); }
 .trend-data[role="slider"] { cursor: crosshair; }
 .trend-data:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .trend-cross { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--muted); pointer-events: none; }
@@ -89,8 +96,8 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
   display: none;
 }
 .swatch { width: 10px; height: 10px; border-radius: 2px; }
-.trend-lines-swatch { --series-color: var(--line-mark); }
-.trend-regions-swatch { --series-color: var(--region-mark); }
-.trend-branches-swatch { --series-color: var(--partial); }
-.trend-conditions-swatch { --series-color: var(--fg); }
+.trend-lines-swatch { --series-color: var(--series-lines); }
+.trend-regions-swatch { --series-color: var(--series-regions); }
+.trend-branches-swatch { --series-color: var(--series-branches); }
+.trend-conditions-swatch { --series-color: var(--series-conditions); }
 .no-data-swatch { border-radius: 50%; background: var(--muted); }

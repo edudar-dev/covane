@@ -36,6 +36,9 @@
           <path class="trend-unavailable trend-dot" d="M{{x}},{{y}}h0" data-x="{{x}}"><title>{{title}}</title></path>
         {{/unmeasuredDots}}
       </svg>
+      {{#endLabels}}
+        <span class="trend-end" data-series="{{name}}" aria-hidden="true" style="left: {{left}}%; top: {{top}}px"><span class="swatch trend-{{name}}-swatch"></span>{{label}}</span>
+      {{/endLabels}}
     </div>
   </div>
 </div>

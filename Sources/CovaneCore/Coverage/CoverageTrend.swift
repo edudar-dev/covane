@@ -51,6 +51,13 @@ public struct CoverageTrend: Sendable {
         }
     }
 
+    /// A series' name and where it is written: beside its line's end, at `top`.
+    private struct EndLabel {
+        let metric: Metric
+        let x: Double
+        let top: Double
+    }
+
     /// Where runs and fractions covered fall inside an SVG of a given size.
     private struct Plot {
         let width: Double
@@ -129,6 +136,7 @@ public struct CoverageTrend: Sendable {
     /// Lines and any recorded region, branch and condition series, with a percentage axis, a
     /// marker on every recorded value and no-data markers; empty when no runs were
     /// supplied. Runs sit a fixed distance apart until they fill the width available.
+    /// Two or more series are also named where their lines end.
     public var chart: String {
         guard !runs.isEmpty else { return "" }
         let metrics = [Metric.lines, .regions, .branches, .conditions]
@@ -141,6 +149,9 @@ public struct CoverageTrend: Sendable {
             ])
         }
         let series = metrics.compactMap { seriesContext($0, in: plot) }
+        let recorded = metrics.filter { !fractions(of: [$0]).isEmpty }
+        // A lone series needs no name to be told from another.
+        let labels = recorded.count > 1 ? endLabels(of: recorded, in: plot) : []
         let unmeasured = unmeasuredDots(among: metrics, in: plot).map(Self.noDataDotContext)
         // Stretched only when the page is narrower than the runs need; strokes and dots
         // don't scale, so they keep their shape.
@@ -152,6 +163,7 @@ public struct CoverageTrend: Sendable {
             "width": .string(Self.number(plot.width)),
             "height": .string(Self.number(plot.height)),
             "series": .array(series),
+            "endLabels": .array(labels.map { Self.endLabelContext($0, in: plot) }),
             "unmeasuredDots": .array(unmeasured),
             "scalesMarkup": .string(scalesMarkup(of: metrics, from: plot)),
         ]
@@ -340,6 +352,28 @@ public struct CoverageTrend: Sendable {
         return [plot.axis.upperBound, middle, plot.axis.lowerBound]
     }
 
+    /// Each series' name at its last value, clear of the no-data dots that follow it, with
+    /// names that would overlap moved apart.
+    private func endLabels(of metrics: [Metric], in plot: Plot) -> [EndLabel] {
+        let ends = metrics.compactMap { metric in
+            segments(of: metric, in: plot).last?.last.map { last in
+                let trailing = noDataDots(of: metric, in: plot).last?.x ?? last.x
+                return (metric: metric, x: max(last.x, trailing), y: last.y)
+            }
+        }
+        let tops = SeriesEndLabels.spread(ends.map(\.y), within: plot.height)
+        return zip(ends, tops).map { EndLabel(metric: $0.metric, x: $0.x, top: $1) }
+    }
+
+    private static func endLabelContext(_ label: EndLabel, in plot: Plot) -> TemplateValue {
+        .object([
+            "name": .string(label.metric.name),
+            "label": .string(label.metric.title),
+            "left": .string(number(label.x / plot.width * 100)),
+            "top": .string(number(label.top)),
+        ])
+    }
+
     /// Every choice of the recorded series, keyed by their names in order, for the
     /// legend's script; empty with fewer than two, when there is nothing to refit.
     private func scalesMarkup(of metrics: [Metric], from drawn: Plot) -> String {
@@ -358,7 +392,11 @@ public struct CoverageTrend: Sendable {
             refitted.axis = axis
             let scale = SeriesRescaling.Scale(
                 transform: Self.transform(from: drawn, to: refitted),
-                values: axisValues(in: refitted).map(Self.percent))
+                values: axisValues(in: refitted).map(Self.percent),
+                ends: Dictionary(
+                    uniqueKeysWithValues: endLabels(of: shown, in: refitted).map {
+                        ($0.metric.name, Self.number($0.top))
+                    }))
             return (shown.map(\.name).joined(separator: " "), scale)
         }
         return SeriesRescaling.markup(Dictionary(uniqueKeysWithValues: scales))

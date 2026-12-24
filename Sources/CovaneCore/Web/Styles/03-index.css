@@ -9,10 +9,10 @@
 }
 .coverage-trend { display: block; width: 100%; max-width: 40rem; }
 .coverage-trend polyline { fill: none; stroke-width: 2; }
-.trend-lines { stroke: var(--line-mark); fill: var(--line-mark); stop-color: var(--line-mark); }
-.trend-regions { stroke: var(--region-mark); fill: var(--region-mark); stop-color: var(--region-mark); }
-.trend-branches { stroke: var(--partial); fill: var(--partial); }
-.trend-conditions { stroke: var(--fg); fill: var(--fg); }
+.trend-lines { stroke: var(--series-lines); fill: var(--series-lines); stop-color: var(--series-lines); }
+.trend-regions { stroke: var(--series-regions); fill: var(--series-regions); stop-color: var(--series-regions); }
+.trend-branches { stroke: var(--series-branches); fill: var(--series-branches); }
+.trend-conditions { stroke: var(--series-conditions); fill: var(--series-conditions); }
 .trend-gap { stroke-dasharray: 3 3; opacity: .6; }
 
 /* Line and region coverage share one row, set apart by a fine rule. */
@@ -126,7 +126,7 @@
 .legend, .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .legend { margin: 0; color: var(--muted); font-size: 13px; }
 .legend .key { display: inline-block; width: 8px; height: 8px; margin-right: -8px; }
-.key.high, .fill.high { background: var(--line-mark); }
+.key.high, .fill.high { background: var(--hit-mark); }
 .key.medium, .fill.medium { background: var(--partial-mark); }
 .key.low, .fill.low { background: var(--miss-mark); }
 .toolbar { margin-left: auto; flex-wrap: nowrap; }
