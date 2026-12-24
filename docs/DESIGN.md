@@ -315,8 +315,9 @@ look below.
   colour is apart from another when their distance in OKLab is at least 0.07 in normal
   vision and 0.04 in simulated protanopia, deuteranopia and tritanopia (Machado et al.
   2009, full severity), just under the closest of the default series and link. The set
-  taken is the first, in list order, that keeps every chosen colour apart from the page,
-  link, tiers, Conditions, the project's series colours and the other chosen ones. So the
+  taken is the first that keeps every chosen colour apart from the page, link, tiers,
+  Conditions, the project's series colours and the other chosen ones, trying the defaults
+  of the series left unset before the rest of the list, in list order. So the
   default report keeps its colours, a default gives way only to a colour that comes near
   it, and the same settings give the same colours. Where no set is apart, the one whose
   closest pair is farthest apart is taken, then by the next closest pair. A series keeps

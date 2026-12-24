@@ -129,6 +129,19 @@ import Testing
         }
     }
 
+    @Test(arguments: themes, series)
+    func settingASeriesToAColourNearNoDefaultLeavesTheOthersTheirs(
+        theme: String, role: String
+    ) throws {
+        // The last candidate, brown, is near none of the defaults.
+        let taken = try #require(SeriesColourChoice.candidates(for: theme).last)
+        let palette = palette(["\(theme)-\(role)": taken.hex], theme: theme)
+        let defaults = ThemePalette.defaults(for: theme)
+        for other in Self.series where other != role {
+            #expect(palette.automatic[other]?.hex == defaults[other], "\(other)")
+        }
+    }
+
     /// The least contrasting pages a theme accepts.
     @Test(arguments: [("light", "#f4f4f4", "#ffffff"), ("dark", "#2b2b2b", "#111111")])
     func everyCandidateStandsOutFromAnyPageAndItsCheckMark(
