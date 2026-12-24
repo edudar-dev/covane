@@ -399,5 +399,43 @@ extension Coverage {
             #expect(scales["lines branches"]?.ends == ["lines": "7.0", "branches": "153.0"])
         }
 
+        private func wideRun(
+            _ day: Int, lines: Int, regions: Int, branches: Int? = nil
+        ) -> RunTotals {
+            RunTotals(
+                commit: "run\(day)", date: trendDate + Double(day) * trendDay, tests: nil,
+                files: [
+                    FileTotals(
+                        relativePath: "Core/File.c",
+                        lines: LineSummary(count: 100, covered: lines),
+                        regions: CoverageCount(total: 100, covered: regions),
+                        branches: branches.map { CoverageCount(total: 100, covered: $0) })
+                ])
+        }
+
+        @Test func aSeriesStoppedMidChartDoesNotPushLabelsAtTheRightEdge() {
+            // 20 runs fill the 1000 px chart. Branches stops at run 9 (~48% width) at the
+            // same 50% height as Regions at the right edge; even at phone width they cannot
+            // overlap horizontally.
+            let runs = (0..<20).map { day in
+                wideRun(day, lines: 100, regions: 50, branches: day <= 9 ? 50 : nil)
+            }
+            let chart = CoverageTrend(runs: runs).chart
+            #expect(chart.contains(endLabel("regions", "Regions", left: "99.6", top: "153.0")))
+            #expect(chart.contains(endLabel("branches", "Branches", left: "47.4", top: "153.0")))
+        }
+
+        @Test func aSeriesStoppedNearTheRightEdgeStillSpreadsForPhoneWidth() {
+            // Branches stops at run 13 (~68% width) at the same 50% height as Regions at
+            // the right edge. On a 1000 px chart they sit ~310 px apart, but at phone width
+            // they are within labelRoom and must still move apart.
+            let runs = (0..<20).map { day in
+                wideRun(day, lines: 100, regions: 50, branches: day <= 13 ? 50 : nil)
+            }
+            let chart = CoverageTrend(runs: runs).chart
+            #expect(chart.contains(endLabel("regions", "Regions", left: "99.6", top: "139.0")))
+            #expect(chart.contains(endLabel("branches", "Branches", left: "68.3", top: "153.0")))
+        }
+
     }
 }
