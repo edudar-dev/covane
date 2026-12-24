@@ -13,8 +13,6 @@ struct ThemePalette {
     private static let minimumNumberContrast = 4.5
     /// WCAG's minimum for graphical objects, which series lines and dots are.
     private static let minimumSeriesContrast = 3.0
-    /// In OKLab. Below the closest pair of default colours that mean different things.
-    private static let minimumDifference = 0.07
 
     /// Colours that mean different things, so a reader has to tell them apart.
     private static let distinctPairs: [(String, String)] =
@@ -95,7 +93,7 @@ struct ThemePalette {
             // A project's link colour alone is no reason to warn about the defaults.
             let isChosen = [first, second].contains { $0 != "link" && chosen[$0] != nil }
             guard isChosen, let one = shown[first], let other = shown[second],
-                one.difference(from: other) < Self.minimumDifference
+                one.difference(from: other) < SeriesColourChoice.minimumDifference
             else { return nil }
             return "\(theme)-\(first) and \(theme)-\(second) are too alike to tell apart."
         }

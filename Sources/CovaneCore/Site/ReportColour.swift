@@ -1,5 +1,32 @@
 import Foundation
 
+/// A colour-blindness to simulate.
+enum ColourDeficiency: CaseIterable {
+    case protanopia, deuteranopia, tritanopia
+
+    /// Rows of the linear sRGB matrix of Machado, Oliveira and Fernandes (2009) at full
+    /// severity.
+    fileprivate var matrix: [(Double, Double, Double)] {
+        switch self {
+        case .protanopia:
+            [
+                (0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216),
+                (-0.003882, -0.048116, 1.051998),
+            ]
+        case .deuteranopia:
+            [
+                (0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413),
+                (-0.011820, 0.042940, 0.968881),
+            ]
+        case .tritanopia:
+            [
+                (1.255528, -0.076749, -0.178779), (-0.078411, 0.930809, 0.147602),
+                (0.004733, 0.691367, 0.303900),
+            ]
+        }
+    }
+}
+
 /// An sRGB colour, measured for how it reads beside others.
 struct ReportColour {
     private static let hexLength = 7
@@ -31,7 +58,10 @@ struct ReportColour {
 
     /// An OKLCH colour, as the stylesheet writes the brand colours, clipped to sRGB.
     init(lightness: Double, chroma: Double, hue: Double) {
-        let channels = Self.linearChannels(lightness: lightness, chroma: chroma, hue: hue)
+        self.init(clipping: Self.linearChannels(lightness: lightness, chroma: chroma, hue: hue))
+    }
+
+    private init(clipping channels: (Double, Double, Double)) {
         func clipped(_ channel: Double) -> Double { min(max(channel, 0), 1) }
         (red, green, blue) = (clipped(channels.0), clipped(channels.1), clipped(channels.2))
     }
@@ -80,6 +110,14 @@ struct ReportColour {
             -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
             -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
         )
+    }
+
+    /// The colour as a reader with the deficiency sees it.
+    func seen(with deficiency: ColourDeficiency) -> ReportColour {
+        let channels = deficiency.matrix.map { row in
+            row.0 * red + row.1 * green + row.2 * blue
+        }
+        return ReportColour(clipping: (channels[0], channels[1], channels[2]))
     }
 
     /// The OKLCH chroma: 0 for a grey.

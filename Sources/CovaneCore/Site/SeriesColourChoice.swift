@@ -1,0 +1,86 @@
+/// Chooses the series colours a project left unset, from a hand-picked list, for a scheme
+/// that the default ones may collide with (docs/DESIGN.md, D4).
+enum SeriesColourChoice {
+    /// The series with a colour of their own; conditions are drawn in the text colour.
+    static let roles = ["lines", "regions", "branches"]
+
+    /// The least OKLab difference that separates two colours in normal vision.
+    static let minimumDifference = 0.07
+    /// The same as a colour-blind reader sees them, whose colours lie closer: just under
+    /// the closest of the default series and link.
+    private static let minimumSimulatedDifference = 0.04
+    /// The `separation` from which two colours are told apart.
+    static let separated = 1.0
+
+    /// Blue, indigo, plum and brown, beside the defaults. No greens or ambers, which read
+    /// as coverage.
+    private static let alternatives = [
+        "light": ["#1668dc", "#27408b", "#86207e", "#7d5538"],
+        "dark": ["#4f9dff", "#a9c1ff", "#e3a1ee", "#c4a187"],
+    ]
+
+    /// The colours a theme's series are chosen from: each role's default in the order of
+    /// `roles`, then the alternatives.
+    static func candidates(for theme: String) -> [ReportColour] {
+        let defaults = ThemePalette.defaults(for: theme)
+        return (roles.compactMap { defaults[$0] } + (alternatives[theme] ?? []))
+            .compactMap { ReportColour(hex: $0) }
+    }
+
+    /// How far apart two colours are, as a multiple of the least that separates them, in
+    /// whichever of normal and colour-blind vision brings them closest.
+    static func separation(_ one: ReportColour, _ other: ReportColour) -> Double {
+        ColourDeficiency.allCases.reduce(one.difference(from: other) / minimumDifference) {
+            closest, deficiency in
+            let seen = one.seen(with: deficiency).difference(from: other.seen(with: deficiency))
+            return min(closest, seen / minimumSimulatedDifference)
+        }
+    }
+
+    /// Colours for `roles` that are apart from `others` and from each other: the first such
+    /// set in candidate order, or where there is none, the one that comes farthest. A role
+    /// takes its default where that is among those chosen.
+    static func colours(
+        for roles: [String], theme: String, apartFrom others: [ReportColour]
+    ) -> [String: ReportColour] {
+        let candidates = candidates(for: theme)
+        // The closest pair decides, then the next closest, so that one unavoidable clash
+        // still leaves the other colours apart. Distance past `separated` is not counted:
+        // it helps no reader, and would trade a default for one of two alike blues.
+        var best: (indices: [Int], separations: [Double]) = ([], [])
+        for indices in choices(of: roles.count, from: candidates.indices) {
+            let picked = indices.map { candidates[$0] }
+            let separations = picked.enumerated().flatMap { offset, colour in
+                (others + picked.dropFirst(offset + 1)).map {
+                    min(separation(colour, $0), separated)
+                }
+            }.sorted()
+            if best.indices.isEmpty || best.separations.lexicographicallyPrecedes(separations) {
+                best = (indices, separations)
+            }
+        }
+        return assignment(of: best.indices, to: roles).mapValues { candidates[$0] }
+    }
+
+    /// Every way to take `count` of the indices, in ascending order.
+    private static func choices(of count: Int, from indices: Range<Int>) -> [[Int]] {
+        guard count > 0 else { return [[]] }
+        return indices.flatMap { first in
+            choices(of: count - 1, from: (first + 1)..<indices.upperBound).map { [first] + $0 }
+        }
+    }
+
+    private static func assignment(of indices: [Int], to roles: [String]) -> [String: Int] {
+        var assigned: [String: Int] = [:]
+        for role in roles {
+            if let preferred = Self.roles.firstIndex(of: role), indices.contains(preferred) {
+                assigned[role] = preferred
+            }
+        }
+        var spare = indices.filter { !assigned.values.contains($0) }.makeIterator()
+        for role in roles where assigned[role] == nil {
+            assigned[role] = spare.next()
+        }
+        return assigned
+    }
+}
