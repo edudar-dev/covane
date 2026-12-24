@@ -1,0 +1,23 @@
+{
+  "commit" : "e27a093",
+  "date" : "2026-12-24T22:27:49Z",
+  "formatVersion" : 1,
+  "hasTestsPage" : true,
+  "lines" : {
+    "covered" : 0,
+    "total" : 0
+  },
+  "modules" : [
+
+  ],
+  "subject" : "Use the report rail layout and Tests failure blocks on the no-coverage page (#229)",
+  "testGroups" : [
+
+  ],
+  "tests" : {
+    "failed" : 0,
+    "skipped" : 0,
+    "total" : 0
+  },
+  "unavailable" : "The package tests did not run"
+}
