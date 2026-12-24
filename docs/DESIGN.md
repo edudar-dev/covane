@@ -279,15 +279,6 @@ look below.
   and chart colours stay fixed. Tier text colours are dark enough to read in the light
   theme; the graphical marks of coverage bars and source gutters use separate tier
   colours.
-- **Series colours:** each metric has one colour everywhere it is drawn (History chart,
-  legend and Coverage sparklines), in tokens of its own (light / dark): Lines violet
-  (`#6a4fc0` / `#8f7ae6`), Regions pink (`#c84b9b` / `#e06aae`), Branches cyan
-  (`#088298` / `#3dd2f1`) and Conditions the text colour. None is a tier colour or the
-  link colour. Lines and Regions stay apart under simulated colour blindness; the four do
-  not all do so in the light theme, where Regions and Branches come closest, so the
-  History chart also names its line ends (D7). Rejected:
-  green lines and blue regions, which read as increases, coverage and links; amber
-  branches, which read as partial coverage.
   The source editor uses light Code at 99.5% / 0.002 and dark Code at 12% / 0.012.
   Projects can override the hue and any brand token per theme, using the settings file
   and options described in the README. The CLI reads the settings and SVG bytes, and
@@ -307,6 +298,15 @@ look below.
   monospace. Thin rules and whitespace replace rounded cards. Coverage and Tests rows pad
   8 px vertically and History rows 6 px, and coarse pointers get 44 px targets. Usable at
   phone width.
+- **Series colours:** each metric has one colour everywhere it is drawn (History chart,
+  legend and Coverage sparklines), in tokens of its own (light / dark): Lines violet
+  (`#6a4fc0` / `#8f7ae6`), Regions pink (`#c84b9b` / `#e06aae`), Branches cyan
+  (`#088298` / `#3dd2f1`) and Conditions the text colour. None is a tier colour or the
+  link colour. Lines and Regions stay apart under simulated colour blindness; the four do
+  not all do so in the light theme, where Regions and Branches come closest, so the
+  History chart also names its line ends (D7). Rejected:
+  green lines and blue regions, which read as increases, coverage and links; amber
+  branches, which read as partial coverage.
 - **Coverage badges** (`badge.svg`, `badge-lines.svg` and `badge-regions.svg`, D9): the
   report's masthead at 20 px, so a reader can tell where they come from. A navy plate with
   rounded corners carries Covane's logo tile (the report's own artwork), then for a metric
@@ -445,8 +445,9 @@ look below.
   already mean a gap. Clicking a metric's key hides or shows its series, no-data dots
   included; the key is a checkbox that the stylesheet reads, so it works without scripts.
   A small inline script then refits the axis to the metrics still shown, using the
-  transforms, axis labels and name positions Covane computed for each choice of them; without scripts the axis
-  stays fitted to all. The dot at 0% belongs to no series and stays, so while it shows
+  transforms, axis labels and name positions Covane computed for each choice of them;
+  without scripts the axis stays fitted to all. The dot at 0% belongs to no series and
+  stays, so while it shows
   every axis reaches 0%. The list shows commit, date, coverage, tests and subject
   (headed Message), in that order at every width: only the message has free length, so
   spare width falls at the page edge. It is newest first with a descending sort indicator;
