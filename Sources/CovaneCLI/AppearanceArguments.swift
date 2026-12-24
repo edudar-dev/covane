@@ -29,7 +29,7 @@ struct AppearanceArguments {
         overrides = values
     }
 
-    func load() throws -> ReportAppearance {
+    func load(warn: (String) -> Void = warn) throws -> ReportAppearance {
         let path = configPath ?? ".covane.json"
         let configURL = URL(fileURLWithPath: path)
         let settings: Data?
@@ -42,7 +42,8 @@ struct AppearanceArguments {
             throw CommandError(
                 message: "cannot read report settings: \(error.localizedDescription)")
         }
-        return try ReportAppearance(settings: settings, overrides: overrides) { source in
+        let appearance = try ReportAppearance(settings: settings, overrides: overrides) {
+            source in
             let url: URL
             switch source {
             case .option(let path): url = URL(fileURLWithPath: path)
@@ -51,5 +52,7 @@ struct AppearanceArguments {
             }
             return try Data(contentsOf: url)
         }
+        appearance.warnings.forEach(warn)
+        return appearance
     }
 }

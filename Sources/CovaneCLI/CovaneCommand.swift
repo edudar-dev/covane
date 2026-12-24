@@ -245,6 +245,12 @@ func note(_ text: String) {
     FileHandle.standardError.write(Data("covane: note: \(SecretRedactor.redact(text))\n".utf8))
 }
 
+/// Says on stderr what will be hard to read in the report that is being built.
+func warn(_ text: String) {
+    FileHandle.standardError.write(
+        Data("covane: warning: \(SecretRedactor.redact(text))\n".utf8))
+}
+
 /// Loads published runs and an optional safe UI notice from `--pages-ref` or `--published`.
 func loadPublishedBaseline(_ options: ReportOptions) -> (runs: [RunTotals], notice: String?) {
     if let pagesRef = options.pagesRef {

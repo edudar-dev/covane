@@ -33,6 +33,17 @@ import Testing
         #expect(css.contains("--series-conditions: #654321;"))
     }
 
+    @Test func loadingSettingsReportsEveryColourWarning() throws {
+        let arguments = try AppearanceArguments([
+            "--light-high", "#ffffff", "--dark-low", "#000000",
+        ])
+        var reported: [String] = []
+        let appearance = try arguments.load { reported.append($0) }
+        #expect(reported == appearance.warnings)
+        #expect(reported.contains { $0.hasPrefix("light-high is too faint") })
+        #expect(reported.contains { $0.hasPrefix("dark-low is too faint") })
+    }
+
     @Test func fileIconIsRelativeToSettingsAndCLIIconWins() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
             UUID().uuidString)

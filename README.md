@@ -570,6 +570,9 @@ The coverage, change and series colours are set the same way, for example
 
 Badges keep their fixed colours, so a badge looks the same everywhere.
 
+A colour in this list that is too faint on the page, or too like another that means
+something else, is reported as a `covane: warning:` line and the report is still built.
+
 Set `coverageThresholds.high` and `coverageThresholds.medium` to whole percentages
 with `0 <= medium < high <= 100`. Defaults are 90 and 75. High coverage is green,
 medium coverage is amber, and coverage below medium is red. These boundaries apply

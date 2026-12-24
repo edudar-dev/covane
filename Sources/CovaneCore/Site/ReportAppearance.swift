@@ -39,6 +39,9 @@ public struct ReportAppearance: Sendable {
 
     public let stylesheet: String
 
+    /// Colours the project chose that will be hard to read; the report is built anyway.
+    public let warnings: [String]
+
     public let thresholds: CoverageThresholds
 
     public let icon: ReportIcon?
@@ -63,9 +66,14 @@ public struct ReportAppearance: Sendable {
         let dark = try Self.colours(file?.dark ?? [:], theme: "dark", overrides: overrides)
         var css = SiteStylesheet.contents
         if let hue {
-            css += "\n:root { --brand-hue: \(hue); }\n"
+            let degrees = hue.rounded() == hue ? String(Int(hue)) : String(hue)
+            css += "\n:root { --brand-hue: \(degrees); }\n"
         }
         css += Self.rule(light, theme: "light") + Self.rule(dark, theme: "dark")
+        warnings = [("light", light), ("dark", dark)].flatMap { theme, colours in
+            ThemePalette(theme: theme, hue: hue ?? ThemePalette.defaultHue, chosen: colours)
+                .warnings
+        }
         stylesheet = css
     }
 
@@ -76,7 +84,7 @@ public struct ReportAppearance: Sendable {
         _ = try colours([:], theme: "dark", overrides: overrides)
     }
 
-    private static func hue(_ file: Double?, override: String?) throws -> String? {
+    private static func hue(_ file: Double?, override: String?) throws -> Double? {
         let value: Double?
         if let override {
             guard let parsed = Double(override) else { throw AppearanceError.invalidHue }
@@ -86,7 +94,7 @@ public struct ReportAppearance: Sendable {
         }
         guard let value else { return nil }
         guard value.isFinite, (0..<360).contains(value) else { throw AppearanceError.invalidHue }
-        return value.rounded() == value ? String(Int(value)) : String(value)
+        return value
     }
 
     /// The theme's colours by role, with options over the settings file, once all are valid.
@@ -99,7 +107,9 @@ public struct ReportAppearance: Sendable {
         }
         for (role, value) in colours.sorted(by: { $0.key < $1.key }) {
             let isBrand = brandRoles[role] != nil
-            guard isBrand || reportRoles[role] != nil, let luminance = luminance(value) else {
+            guard isBrand || reportRoles[role] != nil,
+                let luminance = ReportColour(hex: value)?.luminance
+            else {
                 throw AppearanceError.invalidColour("\(theme)-\(role)")
             }
             guard !isBrand || isReadable(luminance, as: role, theme: theme) else {
@@ -165,16 +175,6 @@ public struct ReportAppearance: Sendable {
             }
 
             """
-    }
-
-    private static func luminance(_ hex: String) -> Double? {
-        guard hex.count == 7, hex.first == "#",
-            hex.dropFirst().allSatisfy({ $0.isASCII && $0.isHexDigit }),
-            let packed = UInt32(hex.dropFirst(), radix: 16)
-        else { return nil }
-        let channels = [16, 8, 0].map { shift in Double((packed >> shift) & 255) / 255 }
-        let linear = channels.map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
-        return zip(linear, [0.2126, 0.7152, 0.0722]).reduce(0) { $0 + $1.0 * $1.1 }
     }
 }
 

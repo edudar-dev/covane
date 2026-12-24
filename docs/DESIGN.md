@@ -315,7 +315,15 @@ look below.
   token: missed source tints and the Tests page's pass and fail marks. `increase` colours a
   change for the better (coverage up, fewer missed lines, a shorter run) and `decrease` one
   for the worse; they follow `high` and `low` unless set. The brand colours' contrast
-  limits, which keep fixed colours readable, don't apply to these roles.
+  limits, which keep fixed colours readable, don't apply to these roles. Instead the command
+  writes a `covane: warning:` line for each problem and still builds the report. Too faint
+  is under 4.5:1 against the theme's page for `high`, `partial`, `low`, `increase` and
+  `decrease`, which colour small text, and under 3:1 for the series. Too alike is closer
+  than 0.07 in OKLab for two colours that mean different things: two tiers, increase and
+  decrease, two series, a tier and a series, or any of these and the link colour. Only pairs
+  with a chosen role are checked, so the defaults, and a custom link alone, warn of
+  nothing. The check doesn't simulate colour blindness. Rejected: stopping the command, as
+  the brand colours do, since a poor tier or series colour spoils some marks, not the page.
 - **Coverage badges** (`badge.svg`, `badge-lines.svg` and `badge-regions.svg`, D9): the
   report's masthead at 20 px, so a reader can tell where they come from. A navy plate with
   rounded corners carries Covane's logo tile (the report's own artwork), then for a metric
