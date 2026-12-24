@@ -38,9 +38,10 @@ enum SeriesColourChoice {
     }
 
     /// Colours for `roles` that are apart from `others` and from each other: the first such
-    /// set, trying these roles' own defaults before the other candidates, or where there is
-    /// none, the one that comes farthest. A role takes its default where that is among
-    /// those chosen.
+    /// set, trying these roles' own defaults before the other candidates. Where there is
+    /// none, the last role takes the clash and the earlier ones are chosen without it, so
+    /// list `roles` from the one most often drawn. A role takes its default where that is
+    /// among those chosen.
     static func colours(
         for roles: [String], theme: String, apartFrom others: [ReportColour]
     ) -> [String: ReportColour] {
@@ -62,6 +63,14 @@ enum SeriesColourChoice {
             if best.indices.isEmpty || best.separations.lexicographicallyPrecedes(separations) {
                 best = (indices, separations)
             }
+        }
+        // Not every run records Branches: a clash there may never be drawn.
+        if roles.count > 1, let last = roles.last,
+            best.separations.contains(where: { $0 < separated })
+        {
+            let earlier = colours(for: Array(roles.dropLast()), theme: theme, apartFrom: others)
+            let later = colours(for: [last], theme: theme, apartFrom: others + earlier.values)
+            return earlier.merging(later) { kept, _ in kept }
         }
         return assignment(of: best.indices, to: roles).mapValues { candidates[$0] }
     }

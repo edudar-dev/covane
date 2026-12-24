@@ -26,6 +26,7 @@ public struct CoverageTrend: Sendable {
         static let branches = Metric(name: "branches", title: "Branches", count: { $0.branches })
         static let conditions = Metric(
             name: "conditions", title: "Conditions", count: { $0.conditions })
+        static let all = [lines, regions, branches, conditions]
     }
 
     /// One recorded value and where it is drawn.
@@ -92,6 +93,11 @@ public struct CoverageTrend: Sendable {
         self.runs = oldestFirst
     }
 
+    /// The names of the series that any run has a value for.
+    var recordedSeries: Set<String> {
+        Set(Metric.all.filter { !fractions(of: [$0]).isEmpty }.map(\.name))
+    }
+
     /// A compact line-only chart; empty when no runs were supplied.
     public var sparkline: String {
         guard !runs.isEmpty else { return "" }
@@ -139,7 +145,7 @@ public struct CoverageTrend: Sendable {
     /// Two or more series are also named where their lines end.
     public var chart: String {
         guard !runs.isEmpty else { return "" }
-        let metrics = [Metric.lines, .regions, .branches, .conditions]
+        let metrics = Metric.all
         let plot = plot(
             width: chartWidth, height: Self.chartHeight, axis: axis(fitting: metrics))
         let axis = axisValues(in: plot).map { value in

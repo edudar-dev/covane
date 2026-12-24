@@ -12,6 +12,8 @@ public struct CoverageSite: Sendable {
 
     public let files: [File]
     public let jobSummary: String
+    /// The appearance's `seriesWarnings` for the runs the site charts.
+    public let seriesWarnings: [String]
     /// How many of the export's files lie outside the sources folder, so aren't reported.
     public let filesOutsideSources: Int
 
@@ -104,10 +106,9 @@ public struct CoverageSite: Sendable {
             hasTestsPage: hasTestsPage, testGroups: testGroups,
             elapsedTestSeconds: timing?.elapsedSeconds)
         let previousRuns = publishedRuns.isEmpty ? baseline.map { [$0] } ?? [] : publishedRuns
-        let trend = CoverageTrend(
-            runs: previousRuns.filter {
-                commit == nil || $0.commit != commit
-            } + [runTotals])
+        let trendRuns =
+            previousRuns.filter { commit == nil || $0.commit != commit } + [runTotals]
+        let trend = CoverageTrend(runs: trendRuns)
         files.append(
             File(
                 path: IndexPage.sitePath,
@@ -135,6 +136,7 @@ public struct CoverageSite: Sendable {
                     ).html))
         }
         self.files = files
+        self.seriesWarnings = appearance?.seriesWarnings(for: trendRuns) ?? []
         self.filesOutsideSources = export.files.count - reported.count
         self.jobSummary =
             JobSummary(

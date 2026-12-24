@@ -275,6 +275,7 @@ struct Publisher {
             try FileManager.default.removeItem(at: runsFolder.appendingPathComponent(folder))
         }
         let retainedRuns = runs.filter { !pruned.contains($0.folder) }
+        appearance?.seriesWarnings(for: retainedRuns.map(\.totals)).forEach { warn($0) }
         try writeHistoryPage(
             title: options.title, runs: retainedRuns,
             to: runsFolder.appendingPathComponent("index.html"), appearance: appearance)

@@ -42,9 +42,11 @@ func writeHistory(arguments: [String]) -> Never {
     }
     do {
         let runs = try readRuns(in: URL(fileURLWithPath: options.runsFolder))
+        let appearance = try appearanceArguments.load()
+        appearance.seriesWarnings(for: runs.map(\.totals)).forEach(warn)
         try writeHistoryPage(
             title: options.title, runs: runs, to: URL(fileURLWithPath: options.outputPath),
-            appearance: try appearanceArguments.load())
+            appearance: appearance)
         print("Wrote the history of \(runs.count) runs to \(options.outputPath)")
         exitProcess(0)
     } catch HistoryPageError.noRuns {
@@ -216,6 +218,7 @@ func runReport(options: ReportOptions, appearanceArguments: AppearanceArguments)
         ) { path in
             try String(contentsOfFile: path, encoding: .utf8)
         }
+        site.seriesWarnings.forEach(warn)
         if site.filesOutsideSources > 0 {
             let folders = options.sourceRoots.map(\.folder).joined(separator: ", ")
             note("left out \(site.filesOutsideSources) files outside \(folders)")
