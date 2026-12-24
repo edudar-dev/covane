@@ -4,6 +4,7 @@ import Foundation
 public struct UnavailableLinks: Sendable {
     let runURL: String?
     let previousReportPath: String?
+    let previousRunLabel: String?
     let historyPath: String?
 
     /// Links only to an available run that publishing will retain.
@@ -12,14 +13,16 @@ public struct UnavailableLinks: Sendable {
             .max { $0.totals.date < $1.totals.date }
         self.init(
             runURL: runURL, previousReportPath: previous.map { "../" + $0.folder + "/index.html" },
-            historyPath: "../index.html")
+            previousRunLabel: previous?.folder, historyPath: "../index.html")
     }
 
     public init(
-        runURL: String? = nil, previousReportPath: String? = nil, historyPath: String? = nil
+        runURL: String? = nil, previousReportPath: String? = nil, previousRunLabel: String? = nil,
+        historyPath: String? = nil
     ) {
         self.runURL = runURL
         self.previousReportPath = previousReportPath
+        self.previousRunLabel = previousRunLabel
         self.historyPath = historyPath
     }
 }
@@ -35,6 +38,7 @@ public struct UnavailablePage: Sendable {
     private let subject: String?
     private let date: Date?
     private let hasTestResults: Bool
+    private let results: TestResults?
     private let icon: ReportIcon?
 
     /// - Parameters:
@@ -46,7 +50,7 @@ public struct UnavailablePage: Sendable {
     public init(
         title: String, reason: String, commit: String?, subject: String?, date: Date? = nil,
         links: UnavailableLinks = UnavailableLinks(), hasTestResults: Bool = false,
-        icon: ReportIcon? = nil
+        results: TestResults? = nil, icon: ReportIcon? = nil
     ) {
         self.links = links
         self.title = title
@@ -54,7 +58,8 @@ public struct UnavailablePage: Sendable {
         self.commit = commit
         self.subject = subject
         self.date = date
-        self.hasTestResults = hasTestResults
+        self.hasTestResults = hasTestResults || !(results?.cases.isEmpty ?? true)
+        self.results = results
         self.icon = icon
     }
 
@@ -64,6 +69,7 @@ public struct UnavailablePage: Sendable {
             run: ReportHeader(
                 commit: commit, subject: subject, date: date, historyPath: links.historyPath,
                 icon: icon))
+        let failures = results.map(TestsPage.failureValues(for:)) ?? []
         return TemplateRenderer.embedded.renderEmbeddedPage(
             "unavailable",
             with: [
@@ -72,9 +78,13 @@ public struct UnavailablePage: Sendable {
                 "bodyClass": .string("unavailable-page"),
                 "header": header.templateValue,
                 "reason": .string(reason),
+                "hasFailures": .bool(!failures.isEmpty),
+                "failures": .array(failures),
                 "hasTestResults": .bool(hasTestResults),
                 "runURL": links.runURL.map(TemplateValue.string) ?? .bool(false),
                 "previousReportPath": links.previousReportPath.map(TemplateValue.string)
+                    ?? .bool(false),
+                "previousRunLabel": links.previousRunLabel.map(TemplateValue.string)
                     ?? .bool(false),
             ]
         )
