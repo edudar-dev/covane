@@ -99,7 +99,9 @@ public struct ReportAppearance: Sendable {
         }
         for (role, value) in colours.sorted(by: { $0.key < $1.key }) {
             let isBrand = brandRoles[role] != nil
-            guard isBrand || reportRoles[role] != nil, let luminance = luminance(value) else {
+            guard isBrand || reportRoles[role] != nil,
+                let luminance = ReportColour(hex: value)?.luminance
+            else {
                 throw AppearanceError.invalidColour("\(theme)-\(role)")
             }
             guard !isBrand || isReadable(luminance, as: role, theme: theme) else {
@@ -165,16 +167,6 @@ public struct ReportAppearance: Sendable {
             }
 
             """
-    }
-
-    private static func luminance(_ hex: String) -> Double? {
-        guard hex.count == 7, hex.first == "#",
-            hex.dropFirst().allSatisfy({ $0.isASCII && $0.isHexDigit }),
-            let packed = UInt32(hex.dropFirst(), radix: 16)
-        else { return nil }
-        let channels = [16, 8, 0].map { shift in Double((packed >> shift) & 255) / 255 }
-        let linear = channels.map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
-        return zip(linear, [0.2126, 0.7152, 0.0722]).reduce(0) { $0 + $1.0 * $1.1 }
     }
 }
 
