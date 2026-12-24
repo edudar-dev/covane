@@ -3,7 +3,8 @@
    (--accent), all OKLCH at the slate blue hue of 245 degrees. Every other colour is
    mixed from them, so a scheme that replaces these five keeps the rest in step. The
    semantic coverage colours stay fixed, with distinct text and graphical colours
-   for tiers and green line and blue region marks. */
+   for tiers. Each charted metric has a series colour that is neither a tier colour
+   nor the link's. */
 :root {
   --brand-hue: 245;
   --bg: oklch(97.5% 0.010 var(--brand-hue));
@@ -12,9 +13,9 @@
   --fg: oklch(22% 0.020 var(--brand-hue));
   --accent: oklch(45% 0.115 var(--brand-hue));
   --hit: #167354; --partial: #905611; --miss: #ad4137;
-  --line-mark: #29946c; --region-mark: #3972ac;
+  --hit-mark: #29946c; --partial-mark: #ce9036; --miss-mark: #d36759;
+  --series-lines: #6a4fc0; --series-regions: #c84b9b; --series-branches: #088298;
   --series-check: #fff;
-  --partial-mark: #ce9036; --miss-mark: #d36759;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -25,15 +26,17 @@
     --fg: oklch(93% 0.010 var(--brand-hue));
     --accent: oklch(76% 0.095 var(--brand-hue));
     --hit: #73cfaa; --partial: #eabb67; --miss: #ff9b8c;
-    --line-mark: #6cd2a5; --region-mark: #85b8f1;
+    --hit-mark: #6cd2a5; --partial-mark: var(--partial); --miss-mark: var(--miss);
+    --series-lines: #8f7ae6; --series-regions: #e06aae; --series-branches: #3dd2f1;
     --series-check: #111;
-    --partial-mark: var(--partial); --miss-mark: var(--miss);
     color-scheme: dark;
   }
 }
 :root {
   /* Code text is the page's text, named so a scheme can set the pair together. */
   --code-fg: var(--fg);
+  /* Conditions are drawn in the text colour, which a scheme's text replaces. */
+  --series-conditions: var(--fg);
   --muted: color-mix(in oklch, var(--fg) 58%, color-mix(in oklch, var(--accent) 30%, var(--bg)));
   --line: color-mix(in oklch, var(--fg) 10%, color-mix(in oklch, var(--accent) 11%, var(--bg)));
   --rule: color-mix(in oklch, var(--fg) 64%, var(--bg));
@@ -68,6 +71,7 @@
   /* Layout & spacing. */
   --page-width: 1600px;
   --rail-width: 280px;
+  --end-label-room: 80px;
   --page-padding: clamp(14px, 3.8vw, 48px);
   /* The gap bar sticks to the top of a source page; rows that a link or the n and p keys
      bring into view land 12px below it. The script reads the margin as pixels. */
@@ -399,7 +403,7 @@ main { padding: 24px 0 8px; }
 }
 /* Rows reached by a link or by n and p land a little below the gap bar. */
 .source tr { scroll-margin-top: var(--source-top-margin); }
-.source tr.covered td.count { border-right-color: var(--line-mark); }
+.source tr.covered td.count { border-right-color: var(--hit-mark); }
 .source tr.partly td.count { border-right-color: var(--partial); }
 .source tr.missed td.count { border-right-color: var(--miss); color: var(--miss); font-weight: 600; }
 /* The tint is an image over the row's colour, so hovering or selecting a missed line
@@ -454,10 +458,10 @@ main { padding: 24px 0 8px; }
 }
 .coverage-trend { display: block; width: 100%; max-width: 40rem; }
 .coverage-trend polyline { fill: none; stroke-width: 2; }
-.trend-lines { stroke: var(--line-mark); fill: var(--line-mark); stop-color: var(--line-mark); }
-.trend-regions { stroke: var(--region-mark); fill: var(--region-mark); stop-color: var(--region-mark); }
-.trend-branches { stroke: var(--partial); fill: var(--partial); }
-.trend-conditions { stroke: var(--fg); fill: var(--fg); }
+.trend-lines { stroke: var(--series-lines); fill: var(--series-lines); stop-color: var(--series-lines); }
+.trend-regions { stroke: var(--series-regions); fill: var(--series-regions); stop-color: var(--series-regions); }
+.trend-branches { stroke: var(--series-branches); fill: var(--series-branches); }
+.trend-conditions { stroke: var(--series-conditions); fill: var(--series-conditions); }
 .trend-gap { stroke-dasharray: 3 3; opacity: .6; }
 
 /* Line and region coverage share one row, set apart by a fine rule. */
@@ -571,7 +575,7 @@ main { padding: 24px 0 8px; }
 .legend, .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .legend { margin: 0; color: var(--muted); font-size: 13px; }
 .legend .key { display: inline-block; width: 8px; height: 8px; margin-right: -8px; }
-.key.high, .fill.high { background: var(--line-mark); }
+.key.high, .fill.high { background: var(--hit-mark); }
 .key.medium, .fill.medium { background: var(--partial-mark); }
 .key.low, .fill.low { background: var(--miss-mark); }
 .toolbar { margin-left: auto; flex-wrap: nowrap; }
@@ -764,6 +768,13 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
 .trend-area { position: relative; }
 .trend-grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
 .trend-data { position: relative; }
+/* Room beside the data for each line's name, which colour alone may not tell apart. */
+.trend-data:has(.trend-end) { max-width: calc(100% - var(--end-label-room)); }
+.trend-end {
+  position: absolute; transform: translateY(-50%); margin-left: 8px; display: flex; align-items: center; gap: 4px;
+  font: 11px/14px var(--sans); white-space: nowrap; pointer-events: none;
+}
+.trend-end .swatch { width: 8px; height: 8px; background: var(--series-color); }
 .trend-data[role="slider"] { cursor: crosshair; }
 .trend-data:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .trend-cross { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--muted); pointer-events: none; }
@@ -801,10 +812,10 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
   display: none;
 }
 .swatch { width: 10px; height: 10px; border-radius: 2px; }
-.trend-lines-swatch { --series-color: var(--line-mark); }
-.trend-regions-swatch { --series-color: var(--region-mark); }
-.trend-branches-swatch { --series-color: var(--partial); }
-.trend-conditions-swatch { --series-color: var(--fg); }
+.trend-lines-swatch { --series-color: var(--series-lines); }
+.trend-regions-swatch { --series-color: var(--series-regions); }
+.trend-branches-swatch { --series-color: var(--series-branches); }
+.trend-conditions-swatch { --series-color: var(--series-conditions); }
 .no-data-swatch { border-radius: 50%; background: var(--muted); }
 .tests-page { --row-padding: 8px; --suite-indent: 20px; }
 .test-cards { border-bottom: 1px solid var(--rule); }
