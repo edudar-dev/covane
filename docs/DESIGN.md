@@ -423,7 +423,10 @@ look below.
   (each sparkline's fits its own metric), with grid lines and percentages at its top,
   middle and bottom. The chart spans the table's width, as do its
   grid lines. Runs start at the left, 80 px apart, until they fill it; then they share
-  the width, which has to hold the 100 runs publishing keeps (D9). No commits are written
+  the width, which has to hold the 100 runs publishing keeps (D9). With scripts, a neutral
+  grey band behind the lines covers the runs on the table's page, reaching halfway to the
+  runs on either side; when one page holds every run there is none. Grey keeps it apart
+  from every series and from the link-tinted row highlight. No commits are written
   under the chart: labels there couldn't line up with the outermost runs, and the dots'
   titles and the list name them. Axis labels are HTML and dots don't stretch, so both
   keep their shape when a narrow page squeezes the chart. A legend keys each recorded

@@ -16,12 +16,23 @@
   const cross = document.createElement("span");
   cross.className = "trend-cross";
   plot.append(cross);
+  const band = document.createElement("span");
+  band.className = "trend-band";
+  plot.prepend(band);
   let selected = -1; // the run the table follows
   let shown = -1; // the run the crosshair and readout name
   let offset = -1;
   let engaged = false;
   let rest = null;
 
+  // The band reaches halfway to the neighbouring runs, so the page's dots sit inside it.
+  const coverRuns = (first, last) => {
+    const from = first === 0 ? 0 : (positions[first - 1] + positions[first]) / 2;
+    const to = last === positions.length - 1 ? width :
+      (positions[last] + positions[last + 1]) / 2;
+    band.style.left = `${from / width * 100}%`;
+    band.style.width = `${(to - from) / width * 100}%`;
+  };
   const showPage = index => {
     const next = Math.floor((rows.length - 1 - index) / pageSize) * pageSize;
     if (next === offset) return;
@@ -31,6 +42,7 @@
       const rank = rows.length - 1 - i;
       row.hidden = rank < offset || rank >= end;
     });
+    coverRuns(rows.length - end, rows.length - 1 - offset);
     pages.querySelector("span").textContent = `${offset + 1}–${end} of ${rows.length}`;
     newer.disabled = offset === 0;
     older.disabled = end === rows.length;
@@ -134,6 +146,7 @@
   newer.addEventListener("click", () => select(rows.length - 1 - offset + pageSize));
   older.addEventListener("click", () => select(rows.length - 1 - offset - pageSize));
   readout.hidden = false;
-  pages.hidden = rows.length <= pageSize;
+  // With every run on one page there is nothing to page through or to mark.
+  band.hidden = pages.hidden = rows.length <= pageSize;
   select(rows.length - 1);
 })();

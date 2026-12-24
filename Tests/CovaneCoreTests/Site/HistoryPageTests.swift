@@ -109,7 +109,7 @@ extension Site {
                     const Node = {TEXT_NODE: 3};
                     const element = () => ({
                       style: {}, dataset: {}, classList: { toggle() {} },
-                      addEventListener() {}, setAttribute() {}, append() {},
+                      addEventListener() {}, setAttribute() {}, append() {}, prepend() {},
                       replaceChildren(...children) { this.children = children }
                     });
                     const cell = {cellIndex: 0, matches: selector => selector === '.lines',
