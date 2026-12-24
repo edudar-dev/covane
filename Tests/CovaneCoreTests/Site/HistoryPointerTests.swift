@@ -4,12 +4,17 @@
 
     @testable import CovaneCore
 
-    /// The History script running on a stand-in for its page: by default eleven runs, so two
-    /// table pages, charted 80 px apart from x = 4 (`run-10`) to x = 804 (`run-0`, the
-    /// newest). Time passes only through `advance`, so rests are deterministic.
+    /// The History script running on a stand-in for its page: by default eleven runs, charted
+    /// 80 px apart from x = 4 (`run-10`) to x = 804 (`run-0`, the newest), in a window too
+    /// short for more than the ten runs a page always holds. Time passes only through
+    /// `advance`, so rests are deterministic. `resize` changes the window's height.
     enum FakeHistoryPage {
         static let runSpacing = 80
         static let chartPadding = 4
+        static let rowHeight = 20
+        /// Everything on the page but the rows and the paging controls.
+        static let chromeHeight = 300
+        static let pagerHeight = 30
 
         static func load(runCount: Int = 11) throws -> JSContext {
             let context = try #require(JSContext())
@@ -18,6 +23,9 @@
             context.evaluateScript(
                 "const runCount = \(runCount), chartWidth = \(width), "
                     + "runPositions = '\(positions.map(String.init).joined(separator: " "))';")
+            context.evaluateScript(
+                "const rowHeight = \(rowHeight), pagerHeight = \(pagerHeight); "
+                    + "let chromeHeight = \(chromeHeight);")
             context.evaluateScript(
                 #"""
                 const Node = {TEXT_NODE: 3};
@@ -46,6 +54,8 @@
                 });
                 const rows = Array.from({length: runCount}, (_, rank) => {
                   const row = element();
+                  row.height = rowHeight;
+                  row.getBoundingClientRect = () => ({height: row.hidden ? 0 : row.height});
                   const link = {textContent: `run-${rank}`, cloneNode() { return this }};
                   row.querySelector = selector => selector === '.commit a' ? link : {firstChild: {nodeType: Node.TEXT_NODE, textContent: ''}};
                   row.querySelectorAll = () => [];
@@ -62,10 +72,20 @@
                 const count = element();
                 pages.querySelector = selector => selector.includes('newer') ? newer :
                   selector.includes('older') ? older : count;
+                const listeners = {};
+                const addEventListener = (name, fn) => { listeners[name] = fn };
                 const document = {
                   querySelector: selector => ({'.trend-data': plot,
                     '.history-readout': readout, '.history-pagination': pages})[selector],
-                  querySelectorAll: () => rows, createElement: element
+                  querySelectorAll: () => rows, createElement: element,
+                  documentElement: {clientHeight: chromeHeight},
+                  body: {getBoundingClientRect: () => ({height: rows.reduce(
+                    (height, row) => height + row.getBoundingClientRect().height,
+                    chromeHeight + (pages.hidden ? 0 : pagerHeight))})}
+                };
+                const resize = height => {
+                  document.documentElement.clientHeight = height;
+                  listeners.resize();
                 };
                 """#)
             context.evaluateScript(EmbeddedWebAssets.Scripts.historySelection)

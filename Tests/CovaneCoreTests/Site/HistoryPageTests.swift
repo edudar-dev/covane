@@ -120,16 +120,20 @@ extension Site {
                       '.unavailable': {textContent: 'Tests failed'}
                     })[selector] ?? {firstChild: null};
                     row.querySelectorAll = () => [cell];
+                    row.getBoundingClientRect = () => ({height: 0});
                     row.closest = () => ({tHead: {rows: [{cells: [{textContent: 'Lines'}]}]}});
                     const svg = {...element(), viewBox: {baseVal: {width: 808}},
                       querySelectorAll: () => []};
                     const plot = {...element(), dataset: {positions: '4'}, querySelector: () => svg};
                     const readout = element(), pages = element();
                     pages.querySelector = () => element();
+                    const addEventListener = () => {};
                     const document = {
                       querySelector: selector => ({'.trend-data': plot,
                         '.history-readout': readout, '.history-pagination': pages})[selector],
-                      querySelectorAll: () => [row], createElement: element
+                      querySelectorAll: () => [row], createElement: element,
+                      documentElement: {clientHeight: 0},
+                      body: {getBoundingClientRect: () => ({height: 0})}
                     };
                     """#)
                 context.evaluateScript(EmbeddedWebAssets.Scripts.historySelection)

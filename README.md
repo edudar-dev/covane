@@ -49,8 +49,9 @@ Covane's own report is published on every push to `main`:
   data and links to each run's test results. The chart dates the first run of each day and
   shades the runs the table is showing. Rest the pointer on the chart, or click or
   tap it, to turn the table to that run (just passing over it leaves the table alone), or
-  focus a commit to highlight it in the chart. Older runs are ten to a page. Dates follow
-  the viewer’s locale and time zone.
+  focus a commit to highlight it in the chart. Older runs are on further pages, each as
+  long as fits the window and at least ten runs. Dates follow the viewer’s locale and time
+  zone.
 - Every page has a masthead with the project and tabs linking the others, and every page
   but History a commit line (short commit, subject and build time). Build time follows the
   viewer’s locale and time zone, falling back to UTC with scripts disabled. Standalone

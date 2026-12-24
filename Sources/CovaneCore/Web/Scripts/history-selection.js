@@ -1,5 +1,6 @@
 (() => {
-  const pageSize = 10;
+  // The fewest runs a table page holds, however short the window.
+  const minPageSize = 10;
   // How long, and how still, a pointer must rest on the chart before the table follows it.
   const restDelayMs = 200;
   const restTolerancePx = 4;
@@ -7,7 +8,8 @@
   const svg = plot.querySelector("svg");
   const positions = plot.dataset.positions.split(" ").map(Number);
   const width = svg.viewBox.baseVal.width;
-  const rows = [...document.querySelectorAll(".history tbody tr")].reverse();
+  const listed = [...document.querySelectorAll(".history tbody tr")]; // newest first
+  const rows = [...listed].reverse(); // oldest first, as charted
   const dots = [...svg.querySelectorAll(".trend-dot")];
   const readout = document.querySelector(".history-readout");
   const pages = document.querySelector(".history-pagination");
@@ -21,7 +23,8 @@
   plot.prepend(band);
   let selected = -1; // the run the table follows
   let shown = -1; // the run the crosshair and readout name
-  let offset = -1;
+  let starts = [0]; // each table page's first place in the list
+  let page = -1; // the table page shown
   let engaged = false;
   let rest = null;
 
@@ -34,18 +37,47 @@
     band.style.width = `${(to - from) / width * 100}%`;
   };
   const showPage = index => {
-    const next = Math.floor((rows.length - 1 - index) / pageSize) * pageSize;
-    if (next === offset) return;
-    offset = next;
-    const end = Math.min(offset + pageSize, rows.length);
-    rows.forEach((row, i) => {
-      const rank = rows.length - 1 - i;
-      row.hidden = rank < offset || rank >= end;
-    });
+    const next = starts.filter(start => start <= rows.length - 1 - index).length - 1;
+    if (next === page) return;
+    page = next;
+    const offset = starts[page];
+    const end = starts[page + 1] ?? rows.length;
+    listed.forEach((row, place) => { row.hidden = place < offset || place >= end; });
     coverRuns(rows.length - end, rows.length - 1 - offset);
     pages.querySelector("span").textContent = `${offset + 1}–${end} of ${rows.length}`;
     newer.disabled = offset === 0;
     older.disabled = end === rows.length;
+  };
+  // Rows differ in height where they wrap, so each page takes what its own rows leave room for.
+  const pageStarts = (heights, room) => {
+    const found = [0];
+    let taken = 0;
+    heights.forEach((height, place) => {
+      if (place - found[found.length - 1] >= minPageSize && taken + height > room) {
+        found.push(place);
+        taken = 0;
+      }
+      taken += height;
+    });
+    return found;
+  };
+  const fitPages = () => {
+    listed.forEach(row => { row.hidden = false; });
+    const heights = listed.map(row => row.getBoundingClientRect().height);
+    const listHeight = heights.reduce((sum, height) => sum + height, 0);
+    // What the window leaves for rows once everything else on the page has its space.
+    const room = () => document.documentElement.clientHeight -
+      (document.body.getBoundingClientRect().height - listHeight);
+    pages.hidden = true;
+    starts = pageStarts(heights, room());
+    if (starts.length > 1) {
+      pages.hidden = false; // the paging controls need room too
+      starts = pageStarts(heights, room());
+    }
+    // With every run on one page there is nothing to mark.
+    band.hidden = starts.length === 1;
+    page = -1;
+    showPage(selected);
   };
   // Grid-stacked views keep the table stationary as selections of different heights change.
   const readouts = rows.map(row => {
@@ -143,10 +175,12 @@
     row.addEventListener("pointerenter", () => select(i));
     row.addEventListener("focusin", () => select(i));
   });
-  newer.addEventListener("click", () => select(rows.length - 1 - offset + pageSize));
-  older.addEventListener("click", () => select(rows.length - 1 - offset - pageSize));
+  newer.addEventListener("click", () => select(rows.length - 1 - starts[page - 1]));
+  older.addEventListener("click", () => select(rows.length - 1 - starts[page + 1]));
   readout.hidden = false;
-  // With every run on one page there is nothing to page through or to mark.
-  band.hidden = pages.hidden = rows.length <= pageSize;
   select(rows.length - 1);
+  fitPages();
+  addEventListener("resize", fitPages);
+  // Also once every script has run, and on a return from the back/forward cache.
+  addEventListener("pageshow", fitPages);
 })();
