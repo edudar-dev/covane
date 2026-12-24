@@ -1,6 +1,7 @@
 import Foundation
 
-/// One theme's colours as a page shows them: the project's where set, else the defaults.
+/// One theme's colours as a page shows them: the project's where set, else the defaults,
+/// with the tiers fitted to a tinted page.
 struct ThemePalette {
     static let defaultHue = 245.0
 
@@ -25,6 +26,9 @@ struct ThemePalette {
     private let chosen: [String: String]
     private let shown: [String: ReportColour]
 
+    /// The tier colours of a tinted page, for the tiers the project left unset.
+    let fitted: [String: FittedTierColour]
+
     /// `chosen` holds the project's colours by role, already validated as `#RRGGBB`.
     init(theme: String, hue: Double, chosen: [String: String]) {
         self.theme = theme
@@ -36,6 +40,9 @@ struct ThemePalette {
             Self.defaults(for: theme).merging(chosen) { _, own in own }
                 .compactMapValues { ReportColour(hex: $0) }
         ) { _, own in own }
+        let tinted = shown["page"].map { FittedTierColour.tiers(on: $0, theme: theme) } ?? [:]
+        fitted = tinted.filter { chosen[$0.key] == nil }
+        shown.merge(fitted.mapValues(\.text)) { _, fitted in fitted }
         shown["increase"] = shown["increase"] ?? shown["high"]
         shown["decrease"] = shown["decrease"] ?? shown["low"]
         shown["conditions"] = shown["conditions"] ?? shown["text"]

@@ -276,9 +276,9 @@ look below.
   (slate blue): Page, Surface, Code, Text and Link, each with a light and a dark value.
   Muted text, rules, selection, gutter and highlight are mixed from them, so replacing
   the five re-colours the rest. Code text is paired with the Code background. Tier,
-  change and chart colours are not mixed from the five (see Project colours). Tier text
-  colours are dark enough to read in the light theme; the graphical marks of coverage bars
-  and source gutters use separate tier colours.
+  change and chart colours are not mixed from the five (see Project colours and Tinted
+  pages). Tier text colours are dark enough to read in the light theme; the graphical
+  marks of coverage bars and source gutters use separate tier colours.
   The source editor uses light Code at 99.5% / 0.002 and dark Code at 12% / 0.012.
   Projects can override the hue and any brand token per theme, using the settings file
   and options described in the README. The CLI reads the settings and SVG bytes, and
@@ -324,6 +324,21 @@ look below.
   with a chosen role are checked, so the defaults, and a custom link alone, warn of
   nothing. The check doesn't simulate colour blindness. Rejected: stopping the command, as
   the brand colours do, since a poor tier or series colour spoils some marks, not the page.
+- **Tinted pages:** the fixed green, amber and red look muddy on a strongly tinted page,
+  though they pass contrast. Where a theme's page has an OKLCH chroma above 0.02, which
+  Slate Blue's own pages stay below, the tiers the project leaves unset are fitted to it,
+  and the other theme and every untinted report keep the colours above. Each tier takes
+  the end of its own hue family farther from the page's hue: green 145 or 180 degrees,
+  amber 60 or 80, red 15 or 30. On a light page numbers and bars are fitted separately,
+  each the lightest shade, at up to 0.17 chroma, that reaches its contrast with the page:
+  6:1 for numbers, leaving room for the darker backgrounds they also sit on, and 3:1 for
+  bars, so that amber bars stay orange. On a dark page only the hue turns, at about the
+  default numbers' lightness and chroma (red a little darker, to stay apart from amber),
+  and bars reuse the number colours. `increase`, `decrease` and the warnings follow the
+  fitted colours. Rejected: dots, plain text or a panel behind the numbers in place of
+  coloured numbers. Known limits: fitted amber text on a light page is rust, closer to red
+  than the default amber, and light pages can be only so tinted within their contrast
+  limit, so the threshold is mostly passed by yellow, green and cyan ones.
 - **Coverage badges** (`badge.svg`, `badge-lines.svg` and `badge-regions.svg`, D9): the
   report's masthead at 20 px, so a reader can tell where they come from. A navy plate with
   rounded corners carries Covane's logo tile (the report's own artwork), then for a metric
