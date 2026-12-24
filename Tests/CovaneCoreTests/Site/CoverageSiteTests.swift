@@ -54,6 +54,36 @@ extension Site {
             (path: "/checkout/Sources/App/View.swift", lastLine: 2),
         ]
 
+        @Test func incompleteCoverageSitePropagatesBannerAndSuppressesDeltas() throws {
+            let baseline = RunTotals(
+                commit: "old1234", date: Date(timeIntervalSince1970: 0), tests: nil,
+                files: [
+                    FileTotals(
+                        relativePath: "Core/Model.swift", lines: LineSummary(count: 3, covered: 1))
+                ])
+            let results = TestResults(cases: [
+                TestResults.TestCase(
+                    suite: "KitTests", name: "a()", seconds: nil,
+                    outcome: .failed(message: "boom", details: ""))
+            ])
+            let site = try CoverageSite(
+                export: export(bothFiles),
+                sourceRoots: [SourceRoot(folder: "/checkout/Sources")], title: "Kit coverage",
+                tests: .results(results), commit: "abc1234", date: Date(timeIntervalSince1970: 10),
+                baseline: baseline, incompleteCoverage: true, readSource: readSource)
+
+            let index = try #require(site.files.first { $0.path == IndexPage.sitePath }).contents
+            let source = try #require(
+                site.files.first { $0.path == "coverage/Core/Model.swift.html" }
+            ).contents
+            #expect(index.contains("Tests failed: coverage may be incomplete."))
+            #expect(!index.contains("has-baseline"))
+            #expect(source.contains("Tests failed: coverage may be incomplete."))
+            #expect(source.contains(#"<a href="../../tests.html">View test results</a>"#))
+            #expect(site.jobSummary.contains("Tests failed: coverage may be incomplete."))
+            #expect(!site.jobSummary.contains("since the baseline"))
+        }
+
         @Test func incompleteCoverageIsRecordedInTotalsJSON() throws {
             let site = try CoverageSite(
                 export: export(bothFiles),

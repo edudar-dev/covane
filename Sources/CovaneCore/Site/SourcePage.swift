@@ -8,6 +8,7 @@ public struct SourcePage: Sendable {
     private let run: ReportHeader
     private let siteTitle: String
     private let hasTestsPage: Bool
+    private let incompleteCoverage: Bool
     private let sourceLines: [Substring]
     private let coverage: [LineCoverage]
     private let regions: CoverageCount?
@@ -24,7 +25,7 @@ public struct SourcePage: Sendable {
     public init(
         relativePath: String, siteTitle: String, hasTestsPage: Bool, source: String,
         coverage: [LineCoverage], regions: CoverageCount? = nil, run: ReportHeader = ReportHeader(),
-        thresholds: CoverageThresholds = .defaults
+        thresholds: CoverageThresholds = .defaults, incompleteCoverage: Bool = false
     ) {
         self.thresholds = thresholds
         self.run = run
@@ -32,6 +33,7 @@ public struct SourcePage: Sendable {
         self.relativePath = relativePath
         self.siteTitle = siteTitle
         self.hasTestsPage = hasTestsPage
+        self.incompleteCoverage = incompleteCoverage
         self.sourceLines = Self.lines(of: source)
         self.coverage = coverage
     }
@@ -105,6 +107,13 @@ public struct SourcePage: Sendable {
             "missedLines": .string(groupingDigits(missed)),
             "partlyLines": .string(groupingDigits(partly)),
         ]
+        if incompleteCoverage {
+            var notice: [String: TemplateValue] = [:]
+            if hasTestsPage {
+                notice["testsHref"] = .string(rootPath + TestsPage.sitePath)
+            }
+            context["incompleteNotice"] = .object(notice)
+        }
         if let regions {
             context["regions"] = .object([
                 "tier": .string(regions.tier(using: thresholds).rawValue),
