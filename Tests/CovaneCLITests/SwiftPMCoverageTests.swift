@@ -29,4 +29,75 @@ import Testing
         }
     }
 
+    @Test func exportSwiftPMCoverageRecoversFromRawProfilesAfterAFailingTest() throws {
+        let tempRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("covane-swiftpm-recover-\(UUID().uuidString)")
+        let sourcesDir = tempRoot.appendingPathComponent("Sources/Sample")
+        let testsDir = tempRoot.appendingPathComponent("Tests/SampleTests")
+        try FileManager.default.createDirectory(at: sourcesDir, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: testsDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempRoot) }
+
+        let manifest = """
+            // swift-tools-version: 6.0
+            import PackageDescription
+            let package = Package(
+                name: "Sample",
+                targets: [
+                    .target(name: "Sample"),
+                    .testTarget(name: "SampleTests", dependencies: ["Sample"]),
+                ]
+            )
+            """
+        try Data(manifest.utf8).write(to: tempRoot.appendingPathComponent("Package.swift"))
+        try Data("public func add(_ a: Int, _ b: Int) -> Int { a + b }\n".utf8)
+            .write(to: sourcesDir.appendingPathComponent("Sample.swift"))
+        let testSource = """
+            import Sample
+            import Testing
+
+            @Test func failingExpectation() {
+                #expect(add(1, 2) == 4)
+            }
+            """
+        try Data(testSource.utf8).write(to: testsDir.appendingPathComponent("SampleTests.swift"))
+
+        let testRun = try runSwift(
+            ["test", "--package-path", tempRoot.path, "--enable-code-coverage"])
+        #expect(testRun.exitCode != 0)
+
+        let codecovPathOutput = try runProgram(
+            ["swift"] + SwiftPMCommand.codecovPathArguments(packagePath: tempRoot.path),
+            name: "`swift test --show-codecov-path`"
+        ).output
+        let build = SwiftPMBuild(
+            binPathOutput: "",
+            codecovPathOutput: String(decoding: codecovPathOutput, as: UTF8.self))
+        #expect(!FileManager.default.fileExists(atPath: build.profilePath))
+
+        var notes: [String] = []
+        let exported = try exportSwiftPMCoverage(
+            packagePath: tempRoot.path, note: { notes.append($0) })
+
+        #expect(exported.incompleteCoverage)
+        #expect(!FileManager.default.fileExists(atPath: build.profilePath))
+        #expect(notes.contains { $0.contains("raw profile") })
+        let decoded = try CoverageExport(json: exported.json)
+        #expect(decoded.files.contains { $0.path.hasSuffix("Sample.swift") })
+    }
+
+    private func runSwift(_ arguments: [String]) throws -> (exitCode: Int32, stderr: String) {
+        let swiftURL = try #require(resolveExecutable("swift"))
+        let process = Process()
+        process.executableURL = swiftURL
+        process.arguments = arguments
+        let stderrPipe = Pipe()
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = stderrPipe
+        try process.run()
+        let errorData = stderrPipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        return (process.terminationStatus, String(decoding: errorData, as: UTF8.self))
+    }
+
 }

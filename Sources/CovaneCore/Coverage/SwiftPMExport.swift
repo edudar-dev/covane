@@ -27,6 +27,8 @@ public struct SwiftPackage: Sendable, Equatable {
 /// Where SwiftPM puts what a test run with coverage leaves.
 public struct SwiftPMBuild: Sendable, Equatable {
     public let binFolder: String
+    /// The folder holding `default.profdata` and any unmerged `*.profraw` files.
+    public let codecovFolder: String
     public let profilePath: String
 
     /// Takes what `swift build --show-bin-path` and `swift test --show-codecov-path`
@@ -34,9 +36,17 @@ public struct SwiftPMBuild: Sendable, Equatable {
     public init(binPathOutput: String, codecovPathOutput: String) {
         binFolder = binPathOutput.trimmingCharacters(in: .whitespacesAndNewlines)
         let codecovPath = codecovPathOutput.trimmingCharacters(in: .whitespacesAndNewlines)
-        profilePath =
-            URL(fileURLWithPath: codecovPath).deletingLastPathComponent()
-            .appendingPathComponent("default.profdata").path
+        let codecovURL = URL(fileURLWithPath: codecovPath).deletingLastPathComponent()
+        codecovFolder = codecovURL.path
+        profilePath = codecovURL.appendingPathComponent("default.profdata").path
+    }
+
+    /// The `*.profraw` files in `codecovFolder`, sorted by name for deterministic merges.
+    public func rawProfilePaths(in entries: [String]) -> [String] {
+        let codecovURL = URL(fileURLWithPath: codecovFolder)
+        return entries.filter { $0.hasSuffix(".profraw") }.sorted().map {
+            codecovURL.appendingPathComponent($0).path
+        }
     }
 }
 
@@ -65,12 +75,16 @@ public struct SwiftPMExport: Sendable, Equatable {
 
     /// Takes the declared test targets' bundles, or under SwiftPM's native build system
     /// the one `<package>PackageTests.xctest` that holds them all.
+    /// - Parameters:
+    ///   - profilePath: an alternate merged profile path (for example, recovered into a
+    ///     temporary folder from raw profiles); defaults to `build.profilePath`.
     /// - Throws: `SwiftPMExportError.noTestBundles` when neither is there, or
     ///   `missingTestBundles` when only some declared targets have a bundle.
     public init(
         package: SwiftPackage,
         build: SwiftPMBuild,
         binFolderEntries: [String],
+        profilePath: String? = nil,
         platform: SwiftPMPlatform = .current
     ) throws {
         let found = Set(binFolderEntries.filter { $0.hasSuffix(Self.bundleSuffix) })
@@ -103,9 +117,17 @@ public struct SwiftPMExport: Sendable, Equatable {
             }
         }
         let objects = objectPaths.flatMap { ["-object", $0] }
+        let resolvedProfilePath = profilePath ?? build.profilePath
         llvmCovArguments =
             ["llvm-cov", "export"] + objects
-            + ["-instr-profile=\(build.profilePath)", "-skip-functions"]
+            + ["-instr-profile=\(resolvedProfilePath)", "-skip-functions"]
+    }
+
+    /// The arguments `llvm-profdata` takes to merge raw profiles into `outputPath`.
+    public static func llvmProfdataMergeArguments(
+        rawProfiles: [String], outputPath: String
+    ) -> [String] {
+        ["llvm-profdata", "merge", "-sparse"] + rawProfiles + ["-o", outputPath]
     }
 
     private static let bundleSuffix = ".xctest"

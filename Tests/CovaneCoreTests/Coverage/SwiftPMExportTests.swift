@@ -38,7 +38,37 @@ extension Coverage {
 
         @Test func theProfileIsBesideTheCodecovPath() {
             #expect(build.binFolder == "/p/bin")
+            #expect(build.codecovFolder == "/p/bin/codecov")
             #expect(build.profilePath == "/p/bin/codecov/default.profdata")
+        }
+
+        @Test func rawProfilePathsSelectsAndSortsProfrawFiles() {
+            let paths = build.rawProfilePaths(
+                in: ["b.profraw", "default.profdata", "a.profraw", "notes.txt"])
+
+            #expect(paths == ["/p/bin/codecov/a.profraw", "/p/bin/codecov/b.profraw"])
+        }
+
+        @Test func exportUsesCustomProfilePathWhenProvided() throws {
+            let made = try SwiftPMExport(
+                package: myKit, build: build, binFolderEntries: targetBundles,
+                profilePath: "/tmp/recovered/default.profdata", platform: .macOS)
+
+            #expect(
+                made.llvmCovArguments.contains("-instr-profile=/tmp/recovered/default.profdata"))
+        }
+
+        @Test func llvmProfdataMergeArgumentsBuildsSparseMergeCommand() {
+            let args = SwiftPMExport.llvmProfdataMergeArguments(
+                rawProfiles: ["/p/bin/codecov/a.profraw", "/p/bin/codecov/b.profraw"],
+                outputPath: "/tmp/recovered/default.profdata")
+
+            #expect(
+                args == [
+                    "llvm-profdata", "merge", "-sparse",
+                    "/p/bin/codecov/a.profraw", "/p/bin/codecov/b.profraw",
+                    "-o", "/tmp/recovered/default.profdata",
+                ])
         }
 
         @Test func exportsEveryDeclaredTestTargetsBundle() throws {

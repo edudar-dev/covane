@@ -41,7 +41,11 @@ look below.
   `swift package`, `swift build` and `swift test`; not together with `--export`):
   `xcrun llvm-cov export -skip-functions` on macOS (or `llvm-cov export -skip-functions`
   directly on Linux and Windows) with the `default.profdata` beside
-  `swift test --show-codecov-path`. The objects, in `swift build --show-bin-path`, are the
+  `swift test --show-codecov-path`. When `default.profdata` is absent after a failing test
+  run but `*.profraw` files exist in that folder, Covane merges them with `llvm-profdata
+  merge -sparse` (via `xcrun` on macOS) into a temporary folder without modifying `.build`,
+  notes the recovery on stderr, and marks the run's `totals.json` with
+  `incompleteCoverage: true` (D5); `--export` runs are never marked. The objects, in `swift build --show-bin-path`, are the
   bundles of the test targets `swift package describe` declares (`<target>.xctest`),
   the native build system's one `<package>PackageTests.xctest` (a flat executable on
   Linux and Windows), or Swift 6.4 Swift Build test targets (`lib<target>.so`,

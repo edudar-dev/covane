@@ -42,6 +42,7 @@ public struct CoverageSite: Sendable {
         baselineNotice: String? = nil, historyPath: String? = nil,
         publishedRuns: [RunTotals] = [], timing: TestTiming? = nil,
         appearance: ReportAppearance? = nil,
+        incompleteCoverage: Bool = false,
         readSource: (String) throws -> String
     ) throws {
         let results: TestResults? =
@@ -104,7 +105,7 @@ public struct CoverageSite: Sendable {
         let runTotals = RunTotals(
             commit: commit, subject: subject, date: date, tests: tests?.counts, files: totals,
             hasTestsPage: hasTestsPage, testGroups: testGroups,
-            elapsedTestSeconds: timing?.elapsedSeconds)
+            elapsedTestSeconds: timing?.elapsedSeconds, incompleteCoverage: incompleteCoverage)
         let previousRuns = publishedRuns.isEmpty ? baseline.map { [$0] } ?? [] : publishedRuns
         let trendRuns =
             previousRuns.filter { commit == nil || $0.commit != commit } + [runTotals]
