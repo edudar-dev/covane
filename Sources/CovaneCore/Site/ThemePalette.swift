@@ -119,6 +119,14 @@ struct ThemePalette {
         return one.difference(from: other) < SeriesColourChoice.minimumDifference
     }
 
+    /// The colours a settings file can name without changing the theme: the project's, the
+    /// automatic series and the fitted tiers whose numbers and bars share one colour.
+    var settable: [String: String] {
+        let shared = fitted.filter { $0.value.text.hex == $0.value.mark.hex }
+        return chosen.merging(automatic.mapValues(\.hex)) { own, _ in own }
+            .merging(shared.mapValues(\.text.hex)) { own, _ in own }
+    }
+
     /// Where a colour in `automatic` is still not apart from the link, a tier or another
     /// of the recorded series. Pairs that `warnings` names are left out.
     func seriesWarnings(recorded: Set<String>) -> [String] {

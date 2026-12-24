@@ -44,6 +44,9 @@ public struct ReportAppearance: Sendable {
 
     public let thresholds: CoverageThresholds
 
+    /// The project's hue as CSS and JSON write it.
+    private let degrees: String?
+
     private let palettes: [ThemePalette]
 
     public let icon: ReportIcon?
@@ -66,9 +69,9 @@ public struct ReportAppearance: Sendable {
         let hue = try Self.hue(file?.hue, override: overrides["hue"])
         let light = try Self.colours(file?.light ?? [:], theme: "light", overrides: overrides)
         let dark = try Self.colours(file?.dark ?? [:], theme: "dark", overrides: overrides)
+        degrees = hue.map { $0.rounded() == $0 ? String(Int($0)) : String($0) }
         var css = SiteStylesheet.contents
-        if let hue {
-            let degrees = hue.rounded() == hue ? String(Int(hue)) : String(hue)
+        if let degrees {
             css += "\n:root { --brand-hue: \(degrees); }\n"
         }
         palettes = [("light", light), ("dark", dark)].map { theme, colours in
@@ -84,6 +87,18 @@ public struct ReportAppearance: Sendable {
     public func seriesWarnings(for runs: [RunTotals]) -> [String] {
         let recorded = CoverageTrend(runs: runs).recordedSeries
         return palettes.flatMap { $0.seriesWarnings(recorded: recorded) }
+    }
+
+    /// A settings file of `hue`, `light` and `dark` that gives this stylesheet's colours.
+    public var settingsBlock: String {
+        let hueMember = degrees.map { ["  \"hue\": \($0)"] } ?? []
+        // Roles are known names and colours validated `#RRGGBB`, so nothing needs escaping.
+        let themes = palettes.map { palette in
+            let colours = palette.settable.sorted(by: { $0.key < $1.key })
+                .map { "    \"\($0.key)\": \"\($0.value)\"" }
+            return "  \"\(palette.theme)\": {\n\(colours.joined(separator: ",\n"))\n  }"
+        }
+        return "{\n\((hueMember + themes).joined(separator: ",\n"))\n}"
     }
 
     /// CLI colour and hue errors are usage errors; reading settings or icons happens later.

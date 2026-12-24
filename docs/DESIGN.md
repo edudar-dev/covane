@@ -363,6 +363,16 @@ look below.
   coloured numbers. Known limits: fitted amber text on a light page is rust, closer to red
   than the default amber, and light pages can be only so tinted within their contrast
   limit, so the threshold is mostly passed by yellow, green and cyan ones.
+- **Printing the palette:** `covane colors` takes a report's settings file and branding
+  options, no others, and prints on stdout a settings file of `hue` (when set), `light`
+  and `dark`. Pasted unchanged it gives the same colours, so it holds only what a setting
+  can pin without changing them: the project's colours as written, the series colours of
+  Lines, Regions and Branches, and the fitted tiers of a tinted dark page. Left out: a
+  tinted light page's fitted tiers, whose numbers and bars differ; brand colours the
+  project didn't set, since setting one re-mixes the colours derived from it; the fixed
+  tier colours, whose light numbers and bars differ; and `increase`, `decrease` and
+  `conditions`, which follow other colours unless set. Rejected: separate number and bar
+  settings, a new form for one case.
 - **Coverage badges** (`badge.svg`, `badge-lines.svg` and `badge-regions.svg`, D9): the
   report's masthead at 20 px, so a reader can tell where they come from. A navy plate with
   rounded corners carries Covane's logo tile (the report's own artwork), then for a metric

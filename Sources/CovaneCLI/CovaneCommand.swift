@@ -85,6 +85,24 @@ func writeUnavailable(arguments: [String]) -> Never {
     }
 }
 
+/// `covane colors`: prints the colours a report would be built with, as settings (D4).
+func printColours(arguments: [String]) -> Never {
+    let appearanceArguments: AppearanceArguments
+    do {
+        appearanceArguments = try AppearanceArguments(arguments)
+        _ = try ColorsOptions(arguments: appearanceArguments.commandArguments)
+    } catch {
+        fail("covane colors: \(error)\n\(ColorsOptions.usage)", status: 64)
+    }
+    do {
+        let appearance = try appearanceArguments.load()
+        print(appearance.settingsBlock)
+        exitProcess(0)
+    } catch {
+        fail("covane colors: \(message(for: error))", status: 1)
+    }
+}
+
 /// `covane record`: runs a command, writes JUnit XML, and exits with its status.
 func record(arguments: [String]) -> Never {
     let options: RecordOptions
@@ -171,6 +189,10 @@ struct CovaneCommand {
             } catch {
                 fail("covane time: \(message(for: error))", status: 1)
             }
+        }
+
+        if arguments.first == ColorsOptions.commandWord {
+            printColours(arguments: Array(arguments.dropFirst()))
         }
 
         if arguments.first == RecordOptions.commandWord {
