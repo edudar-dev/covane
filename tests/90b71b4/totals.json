@@ -1,0 +1,23 @@
+{
+  "commit" : "90b71b4",
+  "date" : "2026-12-24T00:31:49Z",
+  "formatVersion" : 1,
+  "hasTestsPage" : true,
+  "lines" : {
+    "covered" : 0,
+    "total" : 0
+  },
+  "modules" : [
+
+  ],
+  "subject" : "Release: build each macOS architecture separately",
+  "testGroups" : [
+
+  ],
+  "tests" : {
+    "failed" : 0,
+    "skipped" : 0,
+    "total" : 0
+  },
+  "unavailable" : "The package tests did not run"
+}
