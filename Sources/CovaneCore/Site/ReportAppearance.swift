@@ -89,6 +89,12 @@ public struct ReportAppearance: Sendable {
         return palettes.flatMap { $0.seriesWarnings(recorded: recorded) }
     }
 
+    /// `seriesWarnings` as runs that record every series would get them, for `covane colors`,
+    /// which reads no run.
+    public var seriesWarningsIfAllRecorded: [String] {
+        palettes.flatMap { $0.seriesWarnings(recorded: Set(ThemePalette.series)) }
+    }
+
     /// A settings file of `hue`, `light` and `dark` that gives this stylesheet's colours.
     public var settingsBlock: String {
         let hueMember = degrees.map { ["  \"hue\": \($0)"] } ?? []
@@ -100,6 +106,9 @@ public struct ReportAppearance: Sendable {
         }
         return "{\n\((hueMember + themes).joined(separator: ",\n"))\n}"
     }
+
+    /// Says which fitted colours `settingsBlock` cannot hold.
+    public var settingsBlockNotes: [String] { palettes.flatMap(\.unsettableNotes) }
 
     /// CLI colour and hue errors are usage errors; reading settings or icons happens later.
     public static func validateOptions(_ overrides: [String: String]) throws {

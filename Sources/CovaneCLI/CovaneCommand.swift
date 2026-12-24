@@ -96,6 +96,8 @@ func printColours(arguments: [String]) -> Never {
     }
     do {
         let appearance = try appearanceArguments.load()
+        appearance.seriesWarningsIfAllRecorded.forEach(warn)
+        appearance.settingsBlockNotes.forEach(note)
         print(appearance.settingsBlock)
         exitProcess(0)
     } catch {

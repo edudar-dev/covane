@@ -96,11 +96,21 @@ import Testing
         #expect(dark["high"] == properties["--hit"])
         #expect(dark["partial"] == properties["--partial"])
         #expect(dark["low"] == properties["--miss"])
+        #expect(appearance.settingsBlockNotes.isEmpty)
     }
 
-    @Test func aTintedLightPagesFittedTiersAreLeftOut() throws {
-        let light = try block(ReportAppearance(overrides: ["light-page": Self.lightTint])).light
+    @Test func aTintedLightPagesFittedTiersAreNotedWithBothTheirColours() throws {
+        let appearance = try ReportAppearance(overrides: ["light-page": Self.lightTint])
+        let light = try block(appearance).light
         #expect(light["high"] == nil && light["partial"] == nil && light["low"] == nil)
+        let properties = properties(appearance, theme: "light")
+        let numbers = try #require(properties["--hit"])
+        let bars = try #require(properties["--hit-mark"])
+        #expect(appearance.settingsBlockNotes.count == 3)
+        #expect(
+            appearance.settingsBlockNotes.first
+                == "light-high is fitted to the page and left out of the block, as its numbers "
+                + "(\(numbers)) and bars (\(bars)) differ; setting light-high colours both.")
     }
 
     @Test(arguments: [
@@ -118,5 +128,16 @@ import Testing
         for theme in ["light", "dark"] {
             #expect(properties(pasted, theme: theme) == properties(original, theme: theme))
         }
+    }
+
+    @Test func everySeriesIsTakenAsRecordedForWarnings() throws {
+        let appearance = try ReportAppearance(overrides: [
+            "light-high": "#1668dc", "light-low": "#c84b9b",
+        ])
+        #expect(
+            appearance.seriesWarningsIfAllRecorded == [
+                "the automatic light-branches is too like light-high, "
+                    + "counting colour-blind vision; set light-branches."
+            ])
     }
 }

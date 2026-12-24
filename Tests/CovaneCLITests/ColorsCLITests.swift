@@ -47,18 +47,30 @@ import Testing
         #expect(second.stdout == first.stdout)
     }
 
-    @Test func warningsStayOutOfTheBlock() throws {
+    @Test func warningsAndNotesStayOutOfTheBlock() throws {
         let folder = try temporaryFolder()
         defer { try? FileManager.default.removeItem(at: folder) }
         let result = try colors(
             [
-                "--light-lines", "#ffffff", "--dark-high", "#ff9b8c",
+                "--light-page", "#fff8c5", "--light-lines", "#ffffff",
+                "--dark-high", "#ff9b8c",
             ], in: folder)
         #expect(result.status == 0)
         #expect(result.stderr.contains("covane: warning: light-lines is too faint"))
         #expect(result.stderr.contains("covane: warning: dark-high and dark-low are too alike"))
+        #expect(result.stderr.contains("covane: note: light-high is fitted"))
         #expect(result.stdout.hasPrefix("{"))
         #expect(!result.stdout.contains("covane:"))
+    }
+
+    @Test func aBuildsSeriesWarningIsListed() throws {
+        let folder = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let result = try colors(
+            ["--light-high", "#1668dc", "--light-low", "#c84b9b"], in: folder)
+        #expect(
+            result.stderr.contains(
+                "covane: warning: the automatic light-branches is too like light-high"))
     }
 
     @Test func anOptionOfAReportIsAUsageError() throws {

@@ -6,7 +6,7 @@ public struct ColorsOptions: Sendable, Equatable {
         usage: covane colors
         \(ReportAppearance.usage)
         Prints on stdout a block for .covane.json that keeps a report's colours, and on
-        stderr the warnings about colours you set.
+        stderr its colour warnings, taking every series as recorded.
         """
 
     /// - Throws: `ReportOptionsError` for any argument left once the branding is read.
