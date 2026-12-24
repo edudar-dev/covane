@@ -284,7 +284,8 @@ look below.
   (`#6a4fc0` / `#8f7ae6`), Regions pink (`#c84b9b` / `#e06aae`), Branches cyan
   (`#088298` / `#3dd2f1`) and Conditions the text colour. None is a tier colour or the
   link colour. Lines and Regions stay apart under simulated colour blindness; the four do
-  not all do so in the light theme, where Regions and Branches come closest. Rejected:
+  not all do so in the light theme, where Regions and Branches come closest, so the
+  History chart also names its line ends (D7). Rejected:
   green lines and blue regions, which read as increases, coverage and links; amber
   branches, which read as partial coverage.
   The source editor uses light Code at 99.5% / 0.002 and dark Code at 12% / 0.012.
@@ -436,12 +437,15 @@ look below.
   under the chart: labels there couldn't line up with the outermost runs, and the dots'
   titles and the list name them. Axis labels are HTML and dots don't stretch, so both
   keep their shape when a narrow page squeezes the chart. A legend keys each recorded
-  metric with a coloured checkbox and the no-data mark with a grey dot. Series lines
+  metric with a coloured checkbox and the no-data mark with a grey dot. A chart of two
+  or more metrics also names each line beside its end (past any no-data dots), with names
+  moved apart where lines end together, so lines can be told apart without their colours
+  (D4). Series lines
   stay solid, since dashes
   already mean a gap. Clicking a metric's key hides or shows its series, no-data dots
   included; the key is a checkbox that the stylesheet reads, so it works without scripts.
   A small inline script then refits the axis to the metrics still shown, using the
-  transforms and labels Covane computed for each choice of them; without scripts the axis
+  transforms, axis labels and name positions Covane computed for each choice of them; without scripts the axis
   stays fitted to all. The dot at 0% belongs to no series and stays, so while it shows
   every axis reaches 0%. The list shows commit, date, coverage, tests and subject
   (headed Message), in that order at every width: only the message has free length, so
