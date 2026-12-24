@@ -22,10 +22,14 @@ look below.
   `covane record`, D10), nothing else.
 - No dependencies beyond Foundation; argument parsing is hand-written, and HTML pages
   render through an in-repo Mustache-subset `TemplateRenderer`.
-- The deployment target is macOS 12, the lowest the release toolchain (Swift 6.4) builds
-  for. CI tests on `macos-latest` with its default Swift, and on Linux (x64, arm64) and
-  Windows (x64) with Swift 6.4, so on macOS versions other than the runner's only the compiler's availability checks vouch for the binary. Releases
-  before 0.4.0 need macOS 15.
+- The deployment target is macOS 12, the lowest Swift 6.4 builds for. CI tests and builds
+  releases on `macos-latest` with its default Swift, and on Linux (x64, arm64) and Windows
+  (x64) with Swift 6.4, so on macOS versions other than the runner's only the compiler's
+  availability checks vouch for the binary. Releases before 0.4.0 need macOS 15.
+- The release builds arm64 and x86_64 one at a time with SwiftPM's native build system and
+  joins them with `lipo`: with the runner's Swift 6.3.3, one build of both architectures
+  cannot resolve `EmbedWebAssetsPlugin`. The native build system is deprecated, so this
+  holds until the default one can build the release there.
 - `--help` or `-h` where an option is expected prints that command's usage on stdout and
   exits 0; `covane`'s own help also lists the other commands. In a value's place they are
   the value. Bad arguments, including none, still print the usage on stderr and exit 64.
