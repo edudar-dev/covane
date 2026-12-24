@@ -25,10 +25,10 @@ import Testing
     ) throws {
         let appearance = try ReportAppearance(overrides: ["\(theme)-\(entry.role)": Self.chosen])
         let declarations = entry.tokens.map { "  --\($0): \(Self.chosen);\n" }.joined()
-        #expect(
-            additions(appearance)
-                == "\n@media (prefers-color-scheme: \(theme)) {\n  :root {\n\(declarations)  }\n}\n"
-        )
+        let added = additions(appearance)
+        // Series colours chosen to suit the change may follow.
+        #expect(added.contains("(prefers-color-scheme: \(theme)) {\n  :root {\n\(declarations)"))
+        #expect(added.components(separatedBy: "@media").count == 2)
     }
 
     @Test(arguments: ["light", "dark"], reportRoles.map(\.role))

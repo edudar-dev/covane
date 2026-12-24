@@ -574,6 +574,11 @@ On a clearly tinted `page`, such as light yellow or dark green, the coverage tie
 shifted within their green, amber and red families to stand apart from it, with numbers
 and bars still readable. A tier colour you set is used as it is.
 
+The series lines are violet (lines), pink (regions) and cyan (branches). Where one of
+these comes too near your theme's page, link, text, coverage or series colours, also as
+colour-blind readers see them, Covane picks another from a short list for the series you
+left unset in that theme. The same settings always give the same colours.
+
 A colour in this list that is too faint on the page, or too like another that means
 something else, is reported as a `covane: warning:` line and the report is still built.
 

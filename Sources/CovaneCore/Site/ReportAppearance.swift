@@ -73,7 +73,7 @@ public struct ReportAppearance: Sendable {
         for (theme, colours) in [("light", light), ("dark", dark)] {
             let palette = ThemePalette(
                 theme: theme, hue: hue ?? ThemePalette.defaultHue, chosen: colours)
-            css += Self.rule(colours, fitted: palette.fitted, theme: theme)
+            css += Self.rule(for: palette)
             warnings += palette.warnings
         }
         self.warnings = warnings
@@ -149,19 +149,23 @@ public struct ReportAppearance: Sendable {
     }
 
     /// The rule that puts a theme's colours over the stylesheet's, or nothing without any.
-    private static func rule(
-        _ colours: [String: String], fitted: [String: FittedTierColour], theme: String
-    ) -> String {
-        guard !colours.isEmpty else { return "" }
+    private static func rule(for palette: ThemePalette) -> String {
+        let colours = palette.chosen
         var declarations = colours.sorted(by: { $0.key < $1.key }).flatMap { role, value in
             let tokens = brandRoles[role].map { [$0] } ?? reportRoles[role] ?? []
             return tokens.map { "  --\($0): \(value);" }
         }
-        declarations += fitted.sorted(by: { $0.key < $1.key }).flatMap { role, colour in
+        declarations += palette.fitted.sorted(by: { $0.key < $1.key }).flatMap { role, colour in
             zip(reportRoles[role] ?? [], [colour.text, colour.mark]).map {
                 "  --\($0): \($1.hex);"
             }
         }
+        let defaults = ThemePalette.defaults(for: palette.theme)
+        let replaced = palette.automatic.filter { $0.value.hex != defaults[$0.key] }
+        declarations += replaced.sorted(by: { $0.key < $1.key }).flatMap { role, colour in
+            (reportRoles[role] ?? []).map { "  --\($0): \(colour.hex);" }
+        }
+        guard !declarations.isEmpty else { return "" }
         // Mixes of the brand colours, kept closer to them than the defaults are so that a
         // custom scheme stays readable.
         if colours.keys.contains(where: { brandRoles[$0] != nil }) {
@@ -178,7 +182,7 @@ public struct ReportAppearance: Sendable {
         }
         return """
 
-            @media (prefers-color-scheme: \(theme)) {
+            @media (prefers-color-scheme: \(palette.theme)) {
               :root {
             \(declarations.joined(separator: "\n"))
               }
