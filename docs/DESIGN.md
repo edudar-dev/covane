@@ -277,7 +277,16 @@ look below.
   Muted text, rules, selection, gutter and highlight are mixed from them, so replacing
   the five re-colours the rest. Code text is paired with the Code background. Tier
   and chart colours stay fixed. Tier text colours are dark enough to read in the light
-  theme; graphical marks use separate colours, with green for lines and blue for regions.
+  theme; the graphical marks of coverage bars and source gutters use separate tier
+  colours.
+- **Series colours:** each metric has one colour everywhere it is drawn (History chart,
+  legend and Coverage sparklines), in tokens of its own (light / dark): Lines violet
+  (`#6a4fc0` / `#8f7ae6`), Regions pink (`#c84b9b` / `#e06aae`), Branches cyan
+  (`#088298` / `#3dd2f1`) and Conditions the text colour. None is a tier colour or the
+  link colour. Lines and Regions stay apart under simulated colour blindness; the four do
+  not all do so in the light theme, where Regions and Branches come closest. Rejected:
+  green lines and blue regions, which read as increases, coverage and links; amber
+  branches, which read as partial coverage.
   The source editor uses light Code at 99.5% / 0.002 and dark Code at 12% / 0.012.
   Projects can override the hue and any brand token per theme, using the settings file
   and options described in the README. The CLI reads the settings and SVG bytes, and

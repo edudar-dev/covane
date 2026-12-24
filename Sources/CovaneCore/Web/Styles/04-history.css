@@ -89,8 +89,8 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
   display: none;
 }
 .swatch { width: 10px; height: 10px; border-radius: 2px; }
-.trend-lines-swatch { --series-color: var(--line-mark); }
-.trend-regions-swatch { --series-color: var(--region-mark); }
-.trend-branches-swatch { --series-color: var(--partial); }
-.trend-conditions-swatch { --series-color: var(--fg); }
+.trend-lines-swatch { --series-color: var(--series-lines); }
+.trend-regions-swatch { --series-color: var(--series-regions); }
+.trend-branches-swatch { --series-color: var(--series-branches); }
+.trend-conditions-swatch { --series-color: var(--series-conditions); }
 .no-data-swatch { border-radius: 50%; background: var(--muted); }

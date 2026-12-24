@@ -35,6 +35,14 @@ extension Site {
             return css[start..<end]
         }
 
+        /// The body of the first rule whose selector is exactly `selector`.
+        private func rule(_ selector: String) -> Substring? {
+            guard let start = css.range(of: "\n\(selector) {")?.upperBound,
+                let end = css[start...].firstIndex(of: "}")
+            else { return nil }
+            return css[start..<end]
+        }
+
         @Test func lightBrandColoursAreSlateBlueOKLCH() {
             #expect(css.contains("--brand-hue: 245;"))
             for (token, value) in lightBrandTokens {
@@ -86,18 +94,39 @@ extension Site {
         }
 
         @Test func coverageMarksUseSeparateColoursFromPercentageText() throws {
-            #expect(css.contains("--line-mark: #29946c;"))
-            #expect(css.contains("--region-mark: #3972ac;"))
-            #expect(try darkBlock().contains("--line-mark: #6cd2a5;"))
-            #expect(try darkBlock().contains("--region-mark: #85b8f1;"))
-            #expect(css.contains(".key.high, .fill.high { background: var(--line-mark); }"))
+            #expect(css.contains("--hit-mark: #29946c;"))
+            #expect(try darkBlock().contains("--hit-mark: #6cd2a5;"))
+            #expect(css.contains(".key.high, .fill.high { background: var(--hit-mark); }"))
+            #expect(
+                css.contains(".source tr.covered td.count { border-right-color: var(--hit-mark); }")
+            )
             #expect(css.contains(".percent.high { color: var(--hit); }"))
         }
 
-        @Test func branchSeriesUsesHighContrastAmberForLineAndLegend() {
+        @Test func seriesColoursHaveTheirOwnValuesInBothThemes() throws {
             #expect(
-                css.contains(".trend-branches { stroke: var(--partial); fill: var(--partial); }"))
-            #expect(css.contains(".trend-branches-swatch { --series-color: var(--partial); }"))
+                css.contains(
+                    "--series-lines: #6a4fc0; --series-regions: #c84b9b; --series-branches: #088298;"
+                ))
+            #expect(
+                try darkBlock().contains(
+                    "--series-lines: #8f7ae6; --series-regions: #e06aae; --series-branches: #3dd2f1;"
+                ))
+            #expect(css.contains("--series-conditions: var(--fg);"))
+        }
+
+        @Test(arguments: ["lines", "regions", "branches", "conditions"])
+        func aSeriesIsDrawnAndKeyedInItsOwnColour(series: String) throws {
+            let colour = "var(--series-\(series))"
+            let drawn = try #require(rule(".trend-\(series)"))
+            #expect(drawn.contains("stroke: \(colour); fill: \(colour);"))
+            #expect(css.contains(".trend-\(series)-swatch { --series-color: \(colour); }"))
+        }
+
+        @Test(arguments: ["lines", "regions"])
+        func aSparklineShadesInItsSeriesColour(series: String) throws {
+            let drawn = try #require(rule(".trend-\(series)"))
+            #expect(drawn.contains("stop-color: var(--series-\(series));"))
         }
 
         @Test func historySeriesCheckboxUsesAThemeAppropriateCheckMark() throws {
