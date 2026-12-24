@@ -2,7 +2,7 @@
 # Tests on macOS, Linux (x64, arm64), and Windows (x64) in one matrix. macOS uses the image's
 # default Swift; Linux and Windows use Swift 6.4.
 # The deployment target is lower (DESIGN.md D1).
-# `macos-latest` rather than the macOS 27 image, whose runners are too scarce.
+# GitHub serves macOS 27 as the `xcode-27` image; there is no `macos-27` label.
 # The macOS leg uploads its step outcomes as an artifact for `publish`, avoiding
 # matrix output races.
 
@@ -34,7 +34,7 @@ jobs:
       matrix:
         include:
           - name: macOS
-            runner: macos-latest
+            runner: xcode-27
             publish_report: true
           - name: Linux x64
             runner: ubuntu-latest

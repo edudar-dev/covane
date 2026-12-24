@@ -14,7 +14,7 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 case "$target" in
     macos)
         # One build per architecture with the native build system: a universal build
-        # fails to resolve the build tool plugin on the runner's Swift 6.3.
+        # fails to resolve the build tool plugin on Swift 6.3.
         slices=()
         for arch in arm64 x86_64; do
             flags=(-c release --build-system native --triple "$arch-apple-macosx12.0"
