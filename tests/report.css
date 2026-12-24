@@ -41,6 +41,9 @@
   --line: color-mix(in oklch, var(--fg) 10%, color-mix(in oklch, var(--accent) 11%, var(--bg)));
   --rule: color-mix(in oklch, var(--fg) 64%, var(--bg));
   --neutral: color-mix(in oklch, var(--fg) 5%, var(--bg));
+  /* Grey, without the accent the highlight has, and translucent so grid lines show
+     through. */
+  --band: color-mix(in oklab, var(--fg) 8%, transparent);
   --gutter: color-mix(in oklch, var(--fg) 5%, var(--bg));
   --accent-soft: color-mix(in oklch, var(--accent) 70%, var(--bg));
   --highlight: color-mix(in oklch, var(--accent) 9%, var(--bg));
@@ -753,7 +756,7 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
 .history-chart { margin: 8px 0 14px; }
 /* The height matches the chart's viewBox, so only its width ever stretches. Visible
    overflow keeps a grown dot whole on the outermost values and runs. */
-.history-chart .coverage-trend { width: 100%; max-width: none; display: block; height: 160px; overflow: visible; }
+.history-chart .coverage-trend { position: relative; width: 100%; max-width: none; display: block; height: 160px; overflow: visible; }
 .history-chart polyline, .trend-dot { vector-effect: non-scaling-stroke; }
 .trend-dot { fill: none; stroke-width: 4; stroke-linecap: round; transition: stroke-width .12s; }
 .trend-dot.trend-unavailable { stroke: var(--muted); stroke-width: 7; }
@@ -775,6 +778,10 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
   font: 11px/14px var(--sans); white-space: nowrap; pointer-events: none;
 }
 .trend-end .swatch { width: 8px; height: 8px; background: var(--series-color); }
+/* Behind the lines, which are positioned to paint over it. */
+.trend-band { position: absolute; top: 0; bottom: 0; background: var(--band); pointer-events: none; }
+.trend-dates { position: relative; height: 1.5em; margin-top: 6px; }
+.trend-dates span { position: absolute; white-space: nowrap; }
 .trend-data[role="slider"] { cursor: crosshair; }
 .trend-data:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .trend-cross { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--muted); pointer-events: none; }
