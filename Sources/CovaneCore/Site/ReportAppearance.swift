@@ -24,6 +24,14 @@ public struct ReportAppearance: Sendable {
         "branches": ["series-branches"], "conditions": ["series-conditions"],
     ]
 
+    /// Valid colour roles in display order (brand, coverage tier, change, series).
+    static let roleNames = [
+        "page", "surface", "code", "text", "link",
+        "high", "partial", "low",
+        "increase", "decrease",
+        "lines", "regions", "branches", "conditions",
+    ]
+
     public static let usage = """
         Branding: [--config <file>] [--hue <degrees>] [--icon <svg file>]
                   [--light-<role> <#RRGGBB>] [--dark-<role> <#RRGGBB>]
@@ -34,7 +42,7 @@ public struct ReportAppearance: Sendable {
     public static let optionKeys = Set(
         ["hue", "icon"]
             + ["light", "dark"].flatMap { theme in
-                (Array(brandRoles.keys) + reportRoles.keys).map { "\(theme)-\($0)" }
+                roleNames.map { "\(theme)-\($0)" }
             })
 
     public let stylesheet: String
@@ -135,14 +143,15 @@ public struct ReportAppearance: Sendable {
         _ file: [String: String], theme: String, overrides: [String: String]
     ) throws -> [String: String] {
         var colours = file
-        for role in Array(brandRoles.keys) + reportRoles.keys {
+        for role in roleNames {
             if let value = overrides["\(theme)-\(role)"] { colours[role] = value }
         }
         for (role, value) in colours.sorted(by: { $0.key < $1.key }) {
             let isBrand = brandRoles[role] != nil
-            guard isBrand || reportRoles[role] != nil,
-                let luminance = ReportColour(hex: value)?.luminance
-            else {
+            guard isBrand || reportRoles[role] != nil else {
+                throw AppearanceError.unknownRole("\(theme)-\(role)")
+            }
+            guard let luminance = ReportColour(hex: value)?.luminance else {
                 throw AppearanceError.invalidColour("\(theme)-\(role)")
             }
             guard !isBrand || isReadable(luminance, as: role, theme: theme) else {
@@ -222,9 +231,10 @@ public struct ReportAppearance: Sendable {
     }
 }
 
-public enum AppearanceError: Error, LocalizedError, CustomStringConvertible {
+public enum AppearanceError: Error, Equatable, LocalizedError, CustomStringConvertible {
     case invalidSVG
     case invalidHue
+    case unknownRole(String)
     case invalidColour(String)
     case insufficientContrast(String)
 
@@ -235,6 +245,8 @@ public enum AppearanceError: Error, LocalizedError, CustomStringConvertible {
         case .invalidSVG:
             "The report icon must be a well-formed UTF-8 SVG with an SVG namespace and no DOCTYPE."
         case .invalidHue: "Hue must be a number from 0 up to 360 degrees."
+        case .unknownRole(let role):
+            "Unknown colour role \(role). Valid roles are \(ReportAppearance.roleNames.joined(separator: ", "))."
         case .invalidColour(let role): "\(role) must be a six-digit hexadecimal colour (#RRGGBB)."
         case .insufficientContrast(let role):
             "\(role) does not provide enough contrast in its theme."
