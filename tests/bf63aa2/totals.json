@@ -1,0 +1,23 @@
+{
+  "commit" : "bf63aa2",
+  "date" : "2026-12-24T22:47:43Z",
+  "formatVersion" : 1,
+  "hasTestsPage" : true,
+  "lines" : {
+    "covered" : 0,
+    "total" : 0
+  },
+  "modules" : [
+
+  ],
+  "subject" : "Clarify README --export wording for missing profiles (#232)",
+  "testGroups" : [
+
+  ],
+  "tests" : {
+    "failed" : 0,
+    "skipped" : 0,
+    "total" : 0
+  },
+  "unavailable" : "The package tests did not run"
+}
