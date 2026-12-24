@@ -1,20 +1,30 @@
-<section class="no-data no-coverage">
-  <div>
-    <h2>Coverage unavailable</h2>
-    <p class="reason">{{reason}}</p>
+<div class="with-rail">
+  <div class="rail">
+    <section class="metrics" aria-label="Coverage summary">
+      <article class="metric">
+        <h2>Line coverage</h2>
+        <p class="value">—</p>
+        <p class="detail">No data for this run</p>
+      </article>
+      <article class="metric">
+        <h2>Region coverage</h2>
+        <p class="value">—</p>
+        <p class="detail">No data for this run</p>
+      </article>
+    </section>
   </div>
-  <ul class="next-steps">
-    {{#hasTestResults}}
-      <li><a href="tests.html">View test results</a></li>
-    {{/hasTestResults}}
-    {{#runURL}}
-      <li><a href="{{.}}">View CI run</a></li>
-    {{/runURL}}
-    {{#previousReportPath}}
-      <li><a href="{{.}}">Last run with coverage</a></li>
-    {{/previousReportPath}}
-    {{^previousReportPath}}
-      <li>No earlier run has data</li>
-    {{/previousReportPath}}
-  </ul>
-</section>
+  <div class="rail-body">
+    <section class="no-data">
+      <h2>{{reason}}</h2>
+      {{#hasFailures}}
+        {{>partials/test-failures}}
+      {{/hasFailures}}
+      <p class="nodata-links">
+        {{#hasTestResults}}<a href="tests.html">All test results</a>{{/hasTestResults}}
+        {{#runURL}}<a href="{{.}}">View CI run</a>{{/runURL}}
+        {{#previousReportPath}}<a href="{{.}}">Last run with coverage{{#previousRunLabel}}: {{.}}{{/previousRunLabel}}</a>{{/previousReportPath}}
+        {{^previousReportPath}}<span>No earlier run has data</span>{{/previousReportPath}}
+      </p>
+    </section>
+  </div>
+</div>

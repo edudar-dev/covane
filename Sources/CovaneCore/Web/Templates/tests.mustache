@@ -54,18 +54,7 @@
     <p id="no-test-matches" class="test-state" role="status" hidden>No tests match the filters.</p>
 {{/isEmpty}}
     {{#hasFailures}}
-      <section class="failures">
-        <h2>Failures</h2>
-        {{#failures}}
-          <div data-test-group="{{groupIndex}}" data-outcome="failed">
-            <article class="failure" id="{{id}}">
-              <h3>{{suite}} · {{name}}</h3>
-              <p>{{message}}</p>
-              {{#details}}<pre>{{.}}</pre>{{/details}}
-            </article>
-          </div>
-        {{/failures}}
-      </section>
+      {{>partials/test-failures}}
     {{/hasFailures}}
     {{#groups}}
       <section class="test-group" data-test-group="{{index}}">

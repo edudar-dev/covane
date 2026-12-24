@@ -15,12 +15,21 @@ extension Site {
             UnavailablePage(title: title, reason: reason, commit: commit, subject: subject).html
         }
 
-        @Test func thePageSaysOnceThatCoverageIsUnavailableAndGivesTheReason() {
-            let html = page()
+        @Test func thePageUsesTheReportLayoutWithMetricCardsAndReasonHeading() {
+            let html = page().withCompactHTMLLayout
 
-            #expect(html.contains("<h2>Coverage unavailable</h2>"))
-            #expect(!html.contains("Coverage is not available"))
-            #expect(html.contains(#"<p class="reason">Package tests failed</p>"#))
+            #expect(html.contains(#"<div class="with-rail"><div class="rail">"#))
+            #expect(
+                html.contains(
+                    #"<article class="metric"><h2>Line coverage</h2><p class="value">—</p><p class="detail">No data for this run</p></article>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<article class="metric"><h2>Region coverage</h2><p class="value">—</p><p class="detail">No data for this run</p></article>"#
+                ))
+            #expect(html.contains("<h2>Package tests failed</h2>"))
+            #expect(!html.contains("Coverage unavailable"))
+            #expect(!html.contains(#"<p class="reason">"#))
         }
 
         @Test func thePageListsWhereToGoNext() {
@@ -31,9 +40,9 @@ extension Site {
 
             #expect(
                 html.contains(
-                    #"<ul class="next-steps"><li><a href="tests.html">View test results</a></li>"#
-                        + #"<li><a href="https://ci.example/run">View CI run</a></li>"#
-                        + #"<li>No earlier run has data</li></ul>"#))
+                    #"<p class="nodata-links"><a href="tests.html">All test results</a>"#
+                        + #"<a href="https://ci.example/run">View CI run</a>"#
+                        + #"<span>No earlier run has data</span></p>"#))
         }
 
         @Test func thePageShowsTheProjectTheCommitAndTheSubject() {
@@ -116,15 +125,19 @@ extension Site {
         @Test func unavailableWritesGroupedTestsAndTheirTotals() throws {
             let results = try TestResults(
                 junitXML: Data(
-                    #"<testsuite><testcase name="broken"><failure message="Oops"/></testcase></testsuite>"#
+                    #"<testsuite name="KitTests"><testcase name="broken"><failure message="Oops"/></testcase></testsuite>"#
                         .utf8), label: "unit")
             let site = try UnavailableSite(
                 title: "Kit", reason: "Tests failed", commit: nil,
                 subject: nil, date: buildDate, results: results)
+            let index = site.files[0].contents.withCompactHTMLLayout
             let tests = site.files.first { $0.path == "tests.html" }?.contents ?? ""
             let totals = try RunTotals(json: Data(site.files[1].contents.utf8))
             #expect(tests.contains("unit"))
-            #expect(site.files[0].contents.contains(#"<a href="tests.html">View test results</a>"#))
+            #expect(index.contains(#"<section class="failures"><h2>Failures</h2>"#))
+            #expect(index.contains(#"<article class="failure" id="failure-0">"#))
+            #expect(index.contains("<h3>KitTests · broken</h3><p>Oops</p>"))
+            #expect(index.contains(#"<a href="tests.html">All test results</a>"#))
             #expect(totals.tests == results.counts)
             #expect(totals.hasTestsPage == true)
             #expect(totals.testGroups?.first?.label == "unit")
@@ -165,6 +178,13 @@ extension Site {
                     HistoryRun(folder: "def5678", totals: missing),
                 ])
             #expect(links.previousReportPath == "../abc1234/index.html")
+            #expect(links.previousRunLabel == "abc1234")
+            let html = UnavailablePage(
+                title: "Kit", reason: "Failed", commit: "def5678", subject: nil, links: links
+            ).html
+            #expect(
+                html.contains(
+                    #"<a href="../abc1234/index.html">Last run with coverage: abc1234</a>"#))
         }
 
         @Test func unavailableHasAnEmptyTestsPageWithoutResults() throws {

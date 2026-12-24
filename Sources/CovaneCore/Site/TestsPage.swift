@@ -225,6 +225,10 @@ public struct TestsPage: Sendable {
     private typealias GroupedCase = (group: Int, index: Int, testCase: TestResults.TestCase)
 
     private var groupedCases: [GroupedCase] {
+        Self.groupedCases(in: results)
+    }
+
+    private static func groupedCases(in results: TestResults) -> [GroupedCase] {
         var index = 0
         return results.groups.enumerated().flatMap { group, results in
             results.cases.map { testCase in
@@ -232,6 +236,12 @@ public struct TestsPage: Sendable {
                 return (group, index, testCase)
             }
         }
+    }
+
+    /// Template values for failed test cases, shared with `UnavailablePage` so both pages
+    /// render identical failure blocks (D8).
+    static func failureValues(for results: TestResults) -> [TemplateValue] {
+        failureValues(from: groupedCases(in: results))
     }
 
     private static func cases(inGroup group: Int, of cases: [GroupedCase]) -> [IndexedCase] {

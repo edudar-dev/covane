@@ -270,11 +270,13 @@ look below.
   static; the minimap and anchors still work. Long lines scroll inside the source area,
   and the code uses 12.5 px monospace at 1.75 line height. At 570 px and below, the code
   shrinks to 11 px and the path to 13 px.
-- **No data:** a run without coverage (D8) keeps the masthead, commit line and footer. A
-  **Coverage unavailable** heading and the reason sit beside a ruled list of next steps
-  as wide as the page's rail: the test results and CI run where there are any, and the
-  last run with coverage or a line saying no earlier run has data. At narrow widths the
-  list follows the reason. Rejected: a bordered card narrower than the page, and a
+- **No data:** a run without coverage (D8) keeps the masthead, commit line, footer and
+  the report's rail layout. The rail holds the Line and Region coverage metric cards with
+  a dash and "No data for this run". Beside them, the reason is the single heading (no
+  second line restating it), followed by any test failures rendered with the Tests page's
+  own `Failures` markup, and a row of links to all test results, the CI run and the last
+  run with coverage (naming its commit) or "No earlier run has data". At narrow widths
+  the body follows the cards. Rejected: a bordered card narrower than the page, and a
   sentence restating the heading.
 - **Thresholds:** green at the high boundary and up, amber at the medium boundary and up, red
   below. The defaults are 90% and 75%; projects may configure whole percentage boundaries
@@ -603,8 +605,9 @@ look below.
 - `covane unavailable --output <folder> --reason <text> [--title <text>] [--commit <sha>]
   [--subject <text>] [--run-url <https-url>] [--junit <[label=]file|folder>]...` lets CI
   publish a commit whose tests failed or left no profile data. Earlier runs stay.
-- It writes `index.html` (the project's name, "Coverage unavailable", the reason, commit
-  details and shared tabs), `tests.html` (grouped results
+- It writes `index.html` (the project's name, the report's metric cards showing no data,
+  the reason as the single heading, any failed test blocks in the Tests page's markup,
+  links, commit details and shared tabs), `tests.html` (grouped results
   or an empty state), `report.css` and `totals.json` (D5) with `unavailable` set.
   The reason is CI's text and is HTML-escaped wherever it appears.
 - Both `unavailable` and `publish` accept `--run-url` (HTTP or HTTPS only) and labelled

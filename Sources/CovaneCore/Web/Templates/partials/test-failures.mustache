@@ -1,0 +1,12 @@
+<section class="failures">
+  <h2>Failures</h2>
+  {{#failures}}
+    <div data-test-group="{{groupIndex}}" data-outcome="failed">
+      <article class="failure" id="{{id}}">
+        <h3>{{suite}} · {{name}}</h3>
+        <p>{{message}}</p>
+        {{#details}}<pre>{{.}}</pre>{{/details}}
+      </article>
+    </div>
+  {{/failures}}
+</section>
