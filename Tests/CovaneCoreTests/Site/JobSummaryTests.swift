@@ -21,4 +21,24 @@ import Testing
 
         #expect(markdown.contains("0 skipped.\n\nLine coverage:"))
     }
+
+    @Test func incompleteCoverageIncludesNoticeAndOmitsBaselineDeltas() {
+        let files = [
+            FileTotals(relativePath: "Core/Model.swift", lines: LineSummary(count: 10, covered: 8))
+        ]
+        let baseline = RunTotals(
+            commit: "old1234", date: .init(timeIntervalSince1970: 0), tests: nil,
+            files: [
+                FileTotals(
+                    relativePath: "Core/Model.swift", lines: LineSummary(count: 10, covered: 10))
+            ])
+        let markdown = JobSummary(
+            files: files, tests: TestCounts(total: 5, failed: 1, skipped: 0), commit: "abc1234",
+            baseline: baseline, incompleteCoverage: true
+        ).markdown
+
+        #expect(markdown.contains("Tests failed: coverage may be incomplete."))
+        #expect(!markdown.contains("since the baseline"))
+        #expect(!markdown.contains("| Change |"))
+    }
 }

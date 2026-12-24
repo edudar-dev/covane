@@ -9,6 +9,7 @@ public struct JobSummary: Sendable {
     private let commit: String?
     private let comparison: BaselineComparison?
     private let baselineNotice: String?
+    private let incompleteCoverage: Bool
 
     /// - Parameters:
     ///   - baseline: an earlier run to compare with; with it, the total line and
@@ -16,10 +17,12 @@ public struct JobSummary: Sendable {
     ///   - baselineNotice: an optional one-line note shown when loading the baseline failed.
     public init(
         files: [FileTotals], tests: TestCounts?, commit: String?, baseline: RunTotals? = nil,
-        baselineNotice: String? = nil, testGroups: [RunTotals.TestGroup] = []
+        baselineNotice: String? = nil, testGroups: [RunTotals.TestGroup] = [],
+        incompleteCoverage: Bool = false
     ) {
-        self.comparison = baseline.map(BaselineComparison.init)
-        self.baselineNotice = baselineNotice
+        self.incompleteCoverage = incompleteCoverage
+        self.comparison = incompleteCoverage ? nil : baseline.map(BaselineComparison.init)
+        self.baselineNotice = incompleteCoverage ? nil : baselineNotice
         self.modules = ModuleTotals.grouping(files)
         self.tests = tests
         self.testGroups = testGroups
@@ -48,6 +51,9 @@ public struct JobSummary: Sendable {
     public var markdown: String {
         let total = LineSummary(adding: modules.map(\.lines))
         var lines = [Self.heading(commit: commit), ""]
+        if incompleteCoverage {
+            lines += ["**Tests failed: coverage may be incomplete.**", ""]
+        }
         if let baselineNotice, !baselineNotice.isEmpty {
             lines += ["Note: \(baselineNotice.replacingOccurrences(of: "\n", with: " "))", ""]
         }

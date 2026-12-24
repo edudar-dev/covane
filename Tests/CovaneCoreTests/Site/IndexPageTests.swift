@@ -9,6 +9,44 @@ import Testing
 
 extension Site {
     @Suite struct IndexPageTests {
+        @Test func incompleteCoverageShowsBannerWithFailedCountAndTestsLinkAndOmitsDeltas() {
+            let results = TestResults(cases: [
+                TestResults.TestCase(
+                    suite: "KitTests", name: "a()", seconds: nil,
+                    outcome: .failed(message: "bad", details: "")),
+                TestResults.TestCase(
+                    suite: "KitTests", name: "b()", seconds: nil,
+                    outcome: .failed(message: "bad", details: "")),
+            ])
+            let baseline = RunTotals(
+                commit: "old1234", date: Date(timeIntervalSince1970: 0), tests: nil,
+                files: sampleFiles)
+            let html = IndexPage(
+                title: "Coverage", files: sampleFiles, tests: .results(results), commit: "abc1234",
+                baseline: baseline, incompleteCoverage: true
+            ).html.withCompactHTMLLayout
+
+            #expect(html.contains(#"<p class="incomplete-notice" role="status">"#))
+            #expect(html.contains("Tests failed: coverage may be incomplete."))
+            #expect(html.contains("2 tests failed. No comparison with earlier runs."))
+            #expect(html.contains(#"<a href="tests.html">View test results</a>"#))
+            #expect(!html.contains("has-baseline"))
+            #expect(!html.contains(#"data-sort="change""#))
+            #expect(!html.contains("new since baseline"))
+        }
+
+        @Test func incompleteCoverageWithoutTestsOmitsLinkAndFailedCount() {
+            let html = IndexPage(
+                title: "Coverage", files: sampleFiles, tests: nil, commit: "abc1234",
+                incompleteCoverage: true
+            ).html.withCompactHTMLLayout
+
+            #expect(html.contains("Tests failed: coverage may be incomplete."))
+            #expect(html.contains("No comparison with earlier runs."))
+            #expect(!html.contains("View test results"))
+            #expect(!html.contains("tests failed."))
+        }
+
         @Test func coverageCardsShowLineTotalsAndTheHeaderShowsTheCommit() {
             let html = IndexPage(
                 title: "Coverage", files: sampleFiles,

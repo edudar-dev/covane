@@ -85,7 +85,8 @@ public struct CoverageSite: Sendable {
         for item in reported {
             let (page, lines) = try Self.sourcePage(
                 of: item.file, relativePath: item.relativePath, title: title,
-                hasTestsPage: hasTestsPage, run: run, thresholds: thresholds, readSource: readSource
+                hasTestsPage: hasTestsPage, run: run, thresholds: thresholds,
+                incompleteCoverage: incompleteCoverage, readSource: readSource
             )
             files.append(File(path: page.sitePath, contents: page.html))
             totals.append(
@@ -117,7 +118,7 @@ public struct CoverageSite: Sendable {
                     title: title, files: totals, tests: tests, commit: commit, baseline: baseline,
                     baselineNotice: baselineNotice, subject: subject, date: date,
                     historyPath: historyPath, trend: trend, icon: appearance?.icon,
-                    thresholds: thresholds
+                    thresholds: thresholds, incompleteCoverage: incompleteCoverage
                 ).html)
         )
         files.append(
@@ -133,7 +134,8 @@ public struct CoverageSite: Sendable {
                 File(
                     path: TestsPage.sitePath,
                     contents: TestsPage(
-                        title: title, results: results, baseline: baseline, run: run, timing: timing
+                        title: title, results: results,
+                        baseline: incompleteCoverage ? nil : baseline, run: run, timing: timing
                     ).html))
         }
         self.files = files
@@ -142,13 +144,15 @@ public struct CoverageSite: Sendable {
         self.jobSummary =
             JobSummary(
                 files: totals, tests: tests?.counts, commit: commit, baseline: baseline,
-                baselineNotice: baselineNotice, testGroups: testGroups ?? []
+                baselineNotice: baselineNotice, testGroups: testGroups ?? [],
+                incompleteCoverage: incompleteCoverage
             ).markdown
     }
 
     private static func sourcePage(
         of file: FileCoverage, relativePath: String, title: String, hasTestsPage: Bool,
-        run: ReportHeader, thresholds: CoverageThresholds, readSource: (String) throws -> String
+        run: ReportHeader, thresholds: CoverageThresholds, incompleteCoverage: Bool,
+        readSource: (String) throws -> String
     ) throws -> (SourcePage, [LineCoverage]) {
         let source = try readSource(file.path)
         let lineCount = SourcePage.lineCount(of: source)
@@ -161,7 +165,8 @@ public struct CoverageSite: Sendable {
         let page = SourcePage(
             relativePath: relativePath, siteTitle: title,
             hasTestsPage: hasTestsPage, source: source, coverage: lines,
-            regions: file.regionCount, run: run, thresholds: thresholds)
+            regions: file.regionCount, run: run, thresholds: thresholds,
+            incompleteCoverage: incompleteCoverage)
         return (page, lines)
     }
 }

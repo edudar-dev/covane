@@ -11,6 +11,7 @@ public struct IndexPage: Sendable {
     private let run: ReportHeader
     private let comparison: BaselineComparison?
     private let baselineNotice: String?
+    private let incompleteCoverage: Bool
     private let hasRegions: Bool
     private let hasBranches: Bool
     private let trend: CoverageTrend
@@ -32,12 +33,13 @@ public struct IndexPage: Sendable {
         baseline: RunTotals? = nil, baselineNotice: String? = nil, subject: String? = nil,
         date: Date? = nil, historyPath: String? = nil,
         trend: CoverageTrend = CoverageTrend(runs: []), icon: ReportIcon? = nil,
-        thresholds: CoverageThresholds = .defaults
+        thresholds: CoverageThresholds = .defaults, incompleteCoverage: Bool = false
     ) {
         self.thresholds = thresholds
         self.trend = trend
-        self.comparison = baseline.map(BaselineComparison.init)
-        self.baselineNotice = baselineNotice
+        self.incompleteCoverage = incompleteCoverage
+        self.comparison = incompleteCoverage ? nil : baseline.map(BaselineComparison.init)
+        self.baselineNotice = incompleteCoverage ? nil : baselineNotice
         self.title = title
         self.files = files
         self.nodes = Self.buildTree(files)
@@ -70,6 +72,7 @@ public struct IndexPage: Sendable {
                 "hasOtherMetrics": .bool(hasOtherMetrics),
                 "hasBaseline": .bool(comparison != nil),
                 "baselineNotice": baselineNotice.map(TemplateValue.string) ?? .bool(false),
+                "incompleteNotice": incompleteNoticeValue,
                 "highThreshold": .string(String(thresholds.high)),
                 "mediumThreshold": .string(String(thresholds.medium)),
                 "nodesHtml": .string(renderNodes(nodes, depth: 0)),
@@ -92,6 +95,24 @@ public struct IndexPage: Sendable {
 
     private var hasTestsPage: Bool {
         if case .results = tests { true } else { false }
+    }
+
+    private var incompleteNoticeValue: TemplateValue {
+        guard incompleteCoverage else { return .bool(false) }
+        let failed = tests?.counts.failed ?? 0
+        let detail: String
+        if failed == 1 {
+            detail = "1 test failed. No comparison with earlier runs."
+        } else if failed > 1 {
+            detail = "\(groupingDigits(failed)) tests failed. No comparison with earlier runs."
+        } else {
+            detail = "No comparison with earlier runs."
+        }
+        var notice: [String: TemplateValue] = ["detail": .string(detail)]
+        if hasTestsPage {
+            notice["testsHref"] = .string(TestsPage.sitePath)
+        }
+        return .object(notice)
     }
 
     /// Line coverage, and region coverage beside it when the export has regions.

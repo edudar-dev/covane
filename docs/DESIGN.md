@@ -118,7 +118,9 @@ look below.
 - A Markdown summary with the same totals and a table of modules, for CI job pages.
   With region data (D2) it has a region total on its own line, and the table gives
   regions the same columns as lines, after them: `Region coverage`, `Missed` and the
-  `Regions` count, with dashes for a module without region data.
+  `Regions` count, with dashes for a module without region data. For an incomplete run
+  recovered from raw profiles (D2), the summary states "Tests failed: coverage may be
+  incomplete." and omits baseline deltas.
 
 ## D4: the look
 
@@ -153,7 +155,11 @@ look below.
   whitespace set these apart; nothing is boxed. When loading a discovered baseline fails
   (D6), a subtle status banner (`<p class="baseline-notice" role="status">`) renders above
   them and the Markdown summary includes a `Note:` line so callers see why deltas are
-  absent. With a baseline, show the line percentage-point change, missed-line count change
+  absent. For an incomplete run recovered from raw profiles (D2), a red-bordered banner
+  (`<p class="incomplete-notice" role="status">`) renders above the metrics on the index
+  page and above the file header on source pages, reading "Tests failed: coverage may be
+  incomplete." with the failed count (on the index) and a link to `tests.html` when
+  present; its pages omit all baseline deltas. With a baseline, show the line percentage-point change, missed-line count change
   and number of new file paths. The line metric puts its covered/total beneath the large
   value and a script-free SVG sparkline beside it, with baseline change beneath the chart.
   The 39–66 px figures and sparklines share a row down to 571 px, each sparkline beside its

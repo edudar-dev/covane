@@ -24,6 +24,29 @@ extension Site {
                 coverage: coverage)
         }
 
+        @Test func incompleteCoverageShowsBannerWithRelativeTestsLink() {
+            let html = SourcePage(
+                relativePath: "Kit/Sub/File.swift", siteTitle: "Coverage", hasTestsPage: true,
+                source: "let a = 1\n", coverage: [LineCoverage(state: .covered, count: 1)],
+                incompleteCoverage: true
+            ).html
+
+            #expect(html.contains(#"<p class="incomplete-notice" role="status">"#))
+            #expect(html.contains("Tests failed: coverage may be incomplete."))
+            #expect(html.contains(#"<a href="../../../tests.html">View test results</a>"#))
+        }
+
+        @Test func incompleteCoverageWithoutTestsPageOmitsTestsLink() {
+            let html = SourcePage(
+                relativePath: "Kit/File.swift", siteTitle: "Coverage", hasTestsPage: false,
+                source: "let a = 1\n", coverage: [LineCoverage(state: .covered, count: 1)],
+                incompleteCoverage: true
+            ).html
+
+            #expect(html.contains("Tests failed: coverage may be incomplete."))
+            #expect(!html.contains("View test results"))
+        }
+
         @Test func theGutterReservesEnoughSpaceForEveryLineNumber() {
             let lineCount = 1_001
             let html = page(String(repeating: "x\n", count: lineCount), []).html
