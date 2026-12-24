@@ -167,7 +167,7 @@ establish this failing baseline. After implementing, run all of these before
 committing; CI runs them too:
 
 ```bash
-swift format lint --strict --recursive Package.swift Sources Tests
+swift format lint --strict --recursive Package.swift Plugins Sources Tests
 ```
 
 ```bash
@@ -228,8 +228,8 @@ documentation needs no builds or tests and does not invalidate earlier results.
   belonging to your change (`git add <paths>`); never use `git add -A` or
   `git commit -a`, so unrelated or parallel work in the tree is left untouched.
 - **Releases:** tagging a release publishes it; tag only when the maintainer says so.
-  Because commits land directly on `main` without pull requests, `--generate-notes` in
-  `release.yml` only emits a compare link; after the release workflow creates a GitHub
+  `--generate-notes` in `release.yml` lists merged pull request titles and a compare link,
+  and misses commits pushed straight to `main`; after the release workflow creates a GitHub
   Release, update its notes (`gh release edit <tag> --notes ...`) with a concise,
   human-readable summary of the changes since the previous tag.
 - **Handoff summary:** when handing back a change or stopping for approval, briefly
