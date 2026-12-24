@@ -7,6 +7,10 @@ public struct CoverageTrend: Sendable {
     private static let sparklineWidth = 120.0
     private static let sparklineHeight = 32.0
     private static let widestChartWidth = 1000.0
+    /// The narrowest width the plot shrinks to on a phone (320 px viewport minus page
+    /// padding, axis column, gap and `--end-label-room`), so labels that could overlap
+    /// there are still moved apart.
+    private static let narrowestPlotWidth = 160.0
     /// The distance between runs until the chart is full: close, but with each run's dots
     /// easy to point at.
     private static let widestRunSpacing = 80.0
@@ -367,7 +371,9 @@ public struct CoverageTrend: Sendable {
                 return (metric: metric, x: max(last.x, trailing), y: last.y)
             }
         }
-        let tops = SeriesEndLabels.spread(ends.map(\.y), within: plot.height)
+        let scale = min(1.0, Self.narrowestPlotWidth / plot.width)
+        let tops = SeriesEndLabels.spread(
+            ends.map { SeriesEndLabels.End(x: $0.x * scale, y: $0.y) }, within: plot.height)
         return zip(ends, tops).map { EndLabel(metric: $0.metric, x: $0.x, top: $1) }
     }
 
