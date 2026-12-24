@@ -41,6 +41,9 @@
   --line: color-mix(in oklch, var(--fg) 10%, color-mix(in oklch, var(--accent) 11%, var(--bg)));
   --rule: color-mix(in oklch, var(--fg) 64%, var(--bg));
   --neutral: color-mix(in oklch, var(--fg) 5%, var(--bg));
+  /* Grey, without the accent the highlight has, and translucent so grid lines show
+     through. */
+  --band: color-mix(in oklab, var(--fg) 8%, transparent);
   --gutter: color-mix(in oklch, var(--fg) 5%, var(--bg));
   --accent-soft: color-mix(in oklch, var(--accent) 70%, var(--bg));
   --highlight: color-mix(in oklch, var(--accent) 9%, var(--bg));

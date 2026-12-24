@@ -109,7 +109,7 @@ extension Site {
                     const Node = {TEXT_NODE: 3};
                     const element = () => ({
                       style: {}, dataset: {}, classList: { toggle() {} },
-                      addEventListener() {}, setAttribute() {}, append() {},
+                      addEventListener() {}, setAttribute() {}, append() {}, prepend() {},
                       replaceChildren(...children) { this.children = children }
                     });
                     const cell = {cellIndex: 0, matches: selector => selector === '.lines',
@@ -147,6 +147,12 @@ extension Site {
             #expect(html.contains(#"querySelectorAll("time[datetime]")"#))
             #expect(html.contains("Intl.DateTimeFormat(undefined"))
             #expect(html.contains(#"dateStyle: "short", timeStyle: "short""#))
+        }
+
+        @Test func theHistoryPageCarriesTheScriptThatDatesTheChart() throws {
+            let html = try HistoryPage(title: "Kit", runs: threeRuns).html
+
+            #expect(html.contains(EmbeddedWebAssets.Scripts.historyDateLabels))
         }
 
         @Test func theListHoldsEveryRunNewestFirst() throws {

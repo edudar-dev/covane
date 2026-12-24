@@ -4,12 +4,20 @@
 
     @testable import CovaneCore
 
-    /// The History script running on a stand-in for its page: eleven runs, so two table
-    /// pages, charted 80 px apart from x = 4 (`run-10`) to x = 804 (`run-0`, the newest).
-    /// Time passes only through `advance`, so rests are deterministic.
+    /// The History script running on a stand-in for its page: by default eleven runs, so two
+    /// table pages, charted 80 px apart from x = 4 (`run-10`) to x = 804 (`run-0`, the
+    /// newest). Time passes only through `advance`, so rests are deterministic.
     enum FakeHistoryPage {
-        static func load() throws -> JSContext {
+        static let runSpacing = 80
+        static let chartPadding = 4
+
+        static func load(runCount: Int = 11) throws -> JSContext {
             let context = try #require(JSContext())
+            let positions = (0..<runCount).map { chartPadding + $0 * runSpacing }
+            let width = chartPadding * 2 + (runCount - 1) * runSpacing
+            context.evaluateScript(
+                "const runCount = \(runCount), chartWidth = \(width), "
+                    + "runPositions = '\(positions.map(String.init).joined(separator: " "))';")
             context.evaluateScript(
                 #"""
                 const Node = {TEXT_NODE: 3};
@@ -33,18 +41,20 @@
                   fire(name, event) { this.events[name]?.(event) },
                   setAttribute(name, value) { this.attributes[name] = value },
                   append(child) { this.appended = child },
+                  prepend(child) { this.prepended = child },
                   replaceChildren(...children) { this.children = children }
                 });
-                const rows = Array.from({length: 11}, (_, rank) => {
+                const rows = Array.from({length: runCount}, (_, rank) => {
                   const row = element();
                   const link = {textContent: `run-${rank}`, cloneNode() { return this }};
                   row.querySelector = selector => selector === '.commit a' ? link : {firstChild: {nodeType: Node.TEXT_NODE, textContent: ''}};
                   row.querySelectorAll = () => [];
                   return row;
                 });
-                const svg = {...element(), viewBox: {baseVal: {width: 808}},
-                  querySelectorAll: () => [], getBoundingClientRect: () => ({left: 0, width: 808})};
-                const plot = {...element(), dataset: {positions: '4 84 164 244 324 404 484 564 644 724 804'},
+                const svg = {...element(), viewBox: {baseVal: {width: chartWidth}},
+                  querySelectorAll: () => [],
+                  getBoundingClientRect: () => ({left: 0, width: chartWidth})};
+                const plot = {...element(), dataset: {positions: runPositions},
                   querySelector: () => svg, key(key) { this.fire('keydown', {key, preventDefault() {}}) },
                   move(x, y = 0) { this.fire('pointermove', {clientX: x, clientY: y, pointerType: 'mouse'}) },
                   click(x) { this.fire('click', {clientX: x}) }};
