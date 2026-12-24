@@ -426,10 +426,14 @@ look below.
   the width, which has to hold the 100 runs publishing keeps (D9). With scripts, a neutral
   grey band behind the lines covers the runs on the table's page, reaching halfway to the
   runs on either side; when one page holds every run there is none. Grey keeps it apart
-  from every series and from the link-tinted row highlight. No commits are written
-  under the chart: labels there couldn't line up with the outermost runs, and the dots'
-  titles and the list name them. Axis labels are HTML and dots don't stretch, so both
-  keep their shape when a narrow page squeezes the chart. A legend keys each recorded
+  from every series and from the link-tinted row highlight. Dates under the chart mark the
+  first run of each day, in the viewer's locale and time zone, which is why a script
+  writes them. Each is centred under its run, except where that would take it past the
+  chart's edge, and one that would collide with the date shown before it is left out,
+  also as the window resizes. No commits are written under the chart: there is no room
+  for one per run, and the dots' titles and the list name them. Axis labels are HTML and
+  dots don't stretch, so both keep their shape when a narrow page squeezes the chart.
+  A legend keys each recorded
   metric with a coloured checkbox and the no-data mark with a grey dot. Series lines
   stay solid, since dashes
   already mean a gap. Clicking a metric's key hides or shows its series, no-data dots

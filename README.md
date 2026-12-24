@@ -46,8 +46,8 @@ Covane's own report is published on every push to `main`:
   only**, failures first with their messages, then each
   group's suites nested by sub-module or suite segment and folding out their cases.
 - **History page** with a coverage chart and per-run changes, including runs without
-  data and links to each run's test results. The chart shades the runs the table is
-  showing. Rest the pointer on the chart, or click or
+  data and links to each run's test results. The chart dates the first run of each day and
+  shades the runs the table is showing. Rest the pointer on the chart, or click or
   tap it, to turn the table to that run (just passing over it leaves the table alone), or
   focus a commit to highlight it in the chart. Older runs are ten to a page. Dates follow
   the viewer’s locale and time zone.

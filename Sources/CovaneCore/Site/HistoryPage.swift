@@ -64,6 +64,7 @@ public struct HistoryPage: Sendable {
                 "scripts": .array([
                     .string(EmbeddedWebAssets.Scripts.localDates),
                     .string(EmbeddedWebAssets.Scripts.historySelection),
+                    .string(EmbeddedWebAssets.Scripts.historyDateLabels),
                     .string(SeriesRescaling.script),
                 ]),
                 "trendChart": .string(trend.chart),

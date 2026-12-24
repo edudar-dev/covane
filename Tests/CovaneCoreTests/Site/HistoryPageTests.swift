@@ -149,6 +149,12 @@ extension Site {
             #expect(html.contains(#"dateStyle: "short", timeStyle: "short""#))
         }
 
+        @Test func theHistoryPageCarriesTheScriptThatDatesTheChart() throws {
+            let html = try HistoryPage(title: "Kit", runs: threeRuns).html
+
+            #expect(html.contains(EmbeddedWebAssets.Scripts.historyDateLabels))
+        }
+
         @Test func theListHoldsEveryRunNewestFirst() throws {
             let html = try page(threeRuns)
 

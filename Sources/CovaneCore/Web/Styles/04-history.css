@@ -54,6 +54,8 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
 .trend-data { position: relative; }
 /* Behind the lines, which are positioned to paint over it. */
 .trend-band { position: absolute; top: 0; bottom: 0; background: var(--band); pointer-events: none; }
+.trend-dates { position: relative; height: 1.5em; margin-top: 6px; }
+.trend-dates span { position: absolute; white-space: nowrap; }
 .trend-data[role="slider"] { cursor: crosshair; }
 .trend-data:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .trend-cross { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--muted); pointer-events: none; }
