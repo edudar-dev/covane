@@ -175,8 +175,8 @@
 .compact .row :is(.missed, .regions-missed, [data-sort="missed"]) { display: none; }
 
 /* The change since the baseline: the sign carries the meaning, colour only echoes it. */
-.change.up { color: var(--hit); }
-.change.down { color: var(--miss); }
+.change.up { color: var(--increase); }
+.change.down { color: var(--decrease); }
 .change.flat, .change.new { color: var(--muted); }
 
 /* One grid for the header, module and file rows, so their columns line up. */

@@ -2,8 +2,8 @@
    brand colours are Page (--bg), Surface, Code (--code-bg), Text (--fg) and Link
    (--accent), all OKLCH at the slate blue hue of 245 degrees. Every other colour is
    mixed from them, so a scheme that replaces these five keeps the rest in step. The
-   semantic coverage colours stay fixed, with distinct text and graphical colours
-   for tiers. Each charted metric has a series colour that is neither a tier colour
+   semantic coverage colours are not mixed from them, with distinct text and graphical
+   colours for tiers unless a project sets its own. Each charted metric has a series colour that is neither a tier colour
    nor the link's. */
 :root {
   --brand-hue: 245;
@@ -37,6 +37,9 @@
   --code-fg: var(--fg);
   /* Conditions are drawn in the text colour, which a scheme's text replaces. */
   --series-conditions: var(--fg);
+  /* Changes for the better and the worse, following the tiers unless a project sets them. */
+  --increase: var(--hit);
+  --decrease: var(--miss);
   --muted: color-mix(in oklch, var(--fg) 58%, color-mix(in oklch, var(--accent) 30%, var(--bg)));
   --line: color-mix(in oklch, var(--fg) 10%, color-mix(in oklch, var(--accent) 11%, var(--bg)));
   --rule: color-mix(in oklch, var(--fg) 64%, var(--bg));

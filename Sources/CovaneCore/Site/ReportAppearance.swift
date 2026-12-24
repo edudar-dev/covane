@@ -10,22 +10,31 @@ public struct ReportAppearance: Sendable {
         var dark: [String: String]?
     }
 
-    private static let roles = [
+    /// The colours the rest of the palette is mixed from, each with its custom property.
+    private static let brandRoles = [
         "page": "bg", "surface": "surface", "code": "code-bg", "text": "fg", "link": "accent",
+    ]
+
+    /// The coverage, change and series colours, each with the custom properties it replaces:
+    /// a tier colours its numbers and its bars alike.
+    private static let reportRoles = [
+        "high": ["hit", "hit-mark"], "partial": ["partial", "partial-mark"],
+        "low": ["miss", "miss-mark"], "increase": ["increase"], "decrease": ["decrease"],
+        "lines": ["series-lines"], "regions": ["series-regions"],
+        "branches": ["series-branches"], "conditions": ["series-conditions"],
     ]
 
     public static let usage = """
         Branding: [--config <file>] [--hue <degrees>] [--icon <svg file>]
-                  [--light-page <#RRGGBB>] [--light-surface <#RRGGBB>] [--light-code <#RRGGBB>]
-                  [--light-text <#RRGGBB>] [--light-link <#RRGGBB>]
-                  [--dark-page <#RRGGBB>] [--dark-surface <#RRGGBB>] [--dark-code <#RRGGBB>]
-                  [--dark-text <#RRGGBB>] [--dark-link <#RRGGBB>]
+                  [--light-<role> <#RRGGBB>] [--dark-<role> <#RRGGBB>]
+                  <role> is page, surface, code, text, link, high, partial, low,
+                  increase, decrease, lines, regions, branches or conditions
         """
 
     public static let optionKeys = Set(
         ["hue", "icon"]
             + ["light", "dark"].flatMap { theme in
-                roles.keys.map { "\(theme)-\($0)" }
+                (Array(brandRoles.keys) + reportRoles.keys).map { "\(theme)-\($0)" }
             })
 
     public let stylesheet: String
@@ -50,39 +59,21 @@ public struct ReportAppearance: Sendable {
             overrides["icon"].map(IconSource.option) ?? file?.icon.map(IconSource.settings)
         icon = try iconSource.map { try ReportIcon(svg: readIcon($0)) }
         let hue = try Self.hue(file?.hue, override: overrides["hue"])
-        let light = try Self.tokens(file?.light ?? [:], theme: "light", overrides: overrides)
-        let dark = try Self.tokens(file?.dark ?? [:], theme: "dark", overrides: overrides)
+        let light = try Self.colours(file?.light ?? [:], theme: "light", overrides: overrides)
+        let dark = try Self.colours(file?.dark ?? [:], theme: "dark", overrides: overrides)
         var css = SiteStylesheet.contents
         if let hue {
             css += "\n:root { --brand-hue: \(hue); }\n"
         }
-        for (theme, tokens) in [("light", light), ("dark", dark)] where !tokens.isEmpty {
-            css += """
-
-                @media (prefers-color-scheme: \(theme)) {
-                  :root {
-                \(tokens)
-                    --muted: color-mix(in oklab, var(--fg) 90%, var(--bg));
-                    --highlight: color-mix(in oklab, var(--accent) 4%, var(--bg));
-                    --neutral: color-mix(in oklab, var(--fg) 4%, var(--bg));
-                    --gutter: color-mix(in oklab, var(--fg) 4%, var(--code-bg));
-                    --selection: color-mix(in oklab, var(--accent) 6%, var(--bg));
-                    --code-hover: color-mix(in oklab, var(--accent) 4%, var(--code-bg));
-                    --code-target: color-mix(in oklab, var(--accent) 6%, var(--code-bg));
-                    --source-selection: color-mix(in oklab, var(--accent) 5%, transparent);
-                  }
-                }
-
-                """
-        }
+        css += Self.rule(light, theme: "light") + Self.rule(dark, theme: "dark")
         stylesheet = css
     }
 
     /// CLI colour and hue errors are usage errors; reading settings or icons happens later.
     public static func validateOptions(_ overrides: [String: String]) throws {
         _ = try hue(nil, override: overrides["hue"])
-        _ = try tokens([:], theme: "light", overrides: overrides)
-        _ = try tokens([:], theme: "dark", overrides: overrides)
+        _ = try colours([:], theme: "light", overrides: overrides)
+        _ = try colours([:], theme: "dark", overrides: overrides)
     }
 
     private static func hue(_ file: Double?, override: String?) throws -> String? {
@@ -98,46 +89,82 @@ public struct ReportAppearance: Sendable {
         return value.rounded() == value ? String(Int(value)) : String(value)
     }
 
-    private static func tokens(
+    /// The theme's colours by role, with options over the settings file, once all are valid.
+    private static func colours(
         _ file: [String: String], theme: String, overrides: [String: String]
-    ) throws -> String {
+    ) throws -> [String: String] {
         var colours = file
-        for role in roles.keys {
+        for role in Array(brandRoles.keys) + reportRoles.keys {
             if let value = overrides["\(theme)-\(role)"] { colours[role] = value }
         }
+        for (role, value) in colours.sorted(by: { $0.key < $1.key }) {
+            let isBrand = brandRoles[role] != nil
+            guard isBrand || reportRoles[role] != nil, let luminance = luminance(value) else {
+                throw AppearanceError.invalidColour("\(theme)-\(role)")
+            }
+            guard !isBrand || isReadable(luminance, as: role, theme: theme) else {
+                throw AppearanceError.insufficientContrast("\(theme)-\(role)")
+            }
+        }
+        return colours
+    }
+
+    /// Keeps custom backgrounds and foregrounds within the contrast envelope of the fixed
+    /// semantic colours and the default tokens in each theme.
+    private static func isReadable(_ luminance: Double, as role: String, theme: String) -> Bool {
         let minimumLightBackgroundLuminance = 0.90
         let maximumDarkBackgroundLuminance = 0.025
         let maximumLightTextLuminance = 0.045
         let minimumDarkTextLuminance = 0.72
         let maximumLightLinkLuminance = 0.10
         let minimumDarkLinkLuminance = 0.50
-        return try colours.sorted(by: { $0.key < $1.key }).map { role, value in
-            guard let token = roles[role], let luminance = luminance(value) else {
-                throw AppearanceError.invalidColour("\(theme)-\(role)")
+        let isLight = theme == "light"
+        // Text needs extra contrast over source target, missed and selection tints.
+        // Links are not drawn on those code backgrounds.
+        switch role {
+        case "text":
+            return isLight
+                ? luminance <= maximumLightTextLuminance : luminance >= minimumDarkTextLuminance
+        case "link":
+            return isLight
+                ? luminance <= maximumLightLinkLuminance : luminance >= minimumDarkLinkLuminance
+        default:
+            return isLight
+                ? luminance >= minimumLightBackgroundLuminance
+                : luminance <= maximumDarkBackgroundLuminance
+        }
+    }
+
+    /// The rule that puts a theme's colours over the stylesheet's, or nothing without any.
+    private static func rule(_ colours: [String: String], theme: String) -> String {
+        guard !colours.isEmpty else { return "" }
+        var declarations = colours.sorted(by: { $0.key < $1.key }).flatMap { role, value in
+            let tokens = brandRoles[role].map { [$0] } ?? reportRoles[role] ?? []
+            return tokens.map { "  --\($0): \(value);" }
+        }
+        // Mixes of the brand colours, kept closer to them than the defaults are so that a
+        // custom scheme stays readable.
+        if colours.keys.contains(where: { brandRoles[$0] != nil }) {
+            declarations += [
+                "    --muted: color-mix(in oklab, var(--fg) 90%, var(--bg));",
+                "    --highlight: color-mix(in oklab, var(--accent) 4%, var(--bg));",
+                "    --neutral: color-mix(in oklab, var(--fg) 4%, var(--bg));",
+                "    --gutter: color-mix(in oklab, var(--fg) 4%, var(--code-bg));",
+                "    --selection: color-mix(in oklab, var(--accent) 6%, var(--bg));",
+                "    --code-hover: color-mix(in oklab, var(--accent) 4%, var(--code-bg));",
+                "    --code-target: color-mix(in oklab, var(--accent) 6%, var(--code-bg));",
+                "    --source-selection: color-mix(in oklab, var(--accent) 5%, transparent);",
+            ]
+        }
+        return """
+
+            @media (prefers-color-scheme: \(theme)) {
+              :root {
+            \(declarations.joined(separator: "\n"))
+              }
             }
-            // Keep custom backgrounds and foregrounds within the contrast envelope of
-            // the fixed semantic colours and the default tokens in each theme.
-            let background = ["page", "surface", "code"].contains(role)
-            // Text needs extra contrast over source target, missed and selection tints.
-            // Links are not drawn on those code backgrounds.
-            let readable: Bool
-            if background {
-                readable =
-                    theme == "light"
-                    ? luminance >= minimumLightBackgroundLuminance
-                    : luminance <= maximumDarkBackgroundLuminance
-            } else if role == "text" {
-                readable =
-                    theme == "light"
-                    ? luminance <= maximumLightTextLuminance : luminance >= minimumDarkTextLuminance
-            } else {
-                readable =
-                    theme == "light"
-                    ? luminance <= maximumLightLinkLuminance : luminance >= minimumDarkLinkLuminance
-            }
-            guard readable else { throw AppearanceError.insufficientContrast("\(theme)-\(role)") }
-            return "  --\(token): \(value);"
-        }.joined(separator: "\n")
+
+            """
     }
 
     private static func luminance(_ hex: String) -> Double? {
