@@ -7,7 +7,7 @@ import Testing
     /// Blue and pink tiers leave no set of candidates apart from them in the light theme.
     private static let crowded = ["light-high": "#1668dc", "light-low": "#c84b9b"]
     private static let unsolved =
-        "no automatic colour keeps light-branches apart from light-high, "
+        "the automatic light-branches is too like light-high, "
         + "counting colour-blind vision; set light-branches."
 
     private func run(branches: Int, unavailable: String? = nil) -> RunTotals {
@@ -36,6 +36,12 @@ import Testing
         #expect(try warnings(Self.crowded, runs: [run(branches: 0)]).isEmpty)
         #expect(
             try warnings(Self.crowded, runs: [run(branches: 2, unavailable: "failed")]).isEmpty)
+    }
+
+    /// Violet conditions and a teal tier leave one blue that suits Lines.
+    @Test func aClashFallsOnASeriesNoRunRecordsBeforeOneThatIsDrawn() throws {
+        let overrides = ["light-conditions": "#6a4fc0", "light-high": "#088298"]
+        #expect(try warnings(overrides, runs: [run(branches: 0)]).isEmpty)
     }
 
     @Test(arguments: [[:], ["hue": "100"], ["light-page": "#fff8c5", "dark-link": "#e9a8e4"]])

@@ -132,8 +132,8 @@ struct ThemePalette {
                     SeriesColourChoice.separation(colour, other) < SeriesColourChoice.separated,
                     !isAlikeByChoice(pair.0, pair.1)
                 else { return nil }
-                return "no automatic colour keeps \(theme)-\(pair.0) apart from "
-                    + "\(theme)-\(pair.1), counting colour-blind vision; set \(theme)-\(pair.0)."
+                return "the automatic \(theme)-\(pair.0) is too like \(theme)-\(pair.1), "
+                    + "counting colour-blind vision; set \(theme)-\(pair.0)."
             }
         }
     }

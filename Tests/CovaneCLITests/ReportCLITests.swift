@@ -391,7 +391,7 @@ import Testing
             ], in: folder)
 
         #expect(result.status == 0)
-        #expect(result.stderr.contains("covane: warning: no automatic colour keeps light-branches"))
+        #expect(result.stderr.contains("covane: warning: the automatic light-branches is too like"))
     }
 
     @Test func missingExportWritesASummaryWithTheTestResults() throws {
