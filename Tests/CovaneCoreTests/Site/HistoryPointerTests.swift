@@ -1,0 +1,196 @@
+#if canImport(JavaScriptCore)
+    import JavaScriptCore
+    import Testing
+
+    @testable import CovaneCore
+
+    /// The History script running on a stand-in for its page: eleven runs, so two table
+    /// pages, charted 80 px apart from x = 4 (`run-10`) to x = 804 (`run-0`, the newest).
+    /// Time passes only through `advance`, so rests are deterministic.
+    enum FakeHistoryPage {
+        static func load() throws -> JSContext {
+            let context = try #require(JSContext())
+            context.evaluateScript(
+                #"""
+                const Node = {TEXT_NODE: 3};
+                const timers = new Map();
+                let now = 0, lastTimer = 0;
+                const setTimeout = (fn, delay) => {
+                  timers.set(++lastTimer, {due: now + delay, fn});
+                  return lastTimer;
+                };
+                const clearTimeout = timer => timers.delete(timer);
+                const advance = milliseconds => {
+                  now += milliseconds;
+                  for (const [timer, {due, fn}] of timers) {
+                    if (due <= now) { timers.delete(timer); fn(); }
+                  }
+                };
+                const element = () => ({
+                  events: {}, style: {}, dataset: {}, attributes: {},
+                  classList: { toggle(name, selected) { this[name] = selected } },
+                  addEventListener(name, fn) { this.events[name] = fn },
+                  fire(name, event) { this.events[name]?.(event) },
+                  setAttribute(name, value) { this.attributes[name] = value },
+                  append(child) { this.appended = child },
+                  replaceChildren(...children) { this.children = children }
+                });
+                const rows = Array.from({length: 11}, (_, rank) => {
+                  const row = element();
+                  const link = {textContent: `run-${rank}`, cloneNode() { return this }};
+                  row.querySelector = selector => selector === '.commit a' ? link : {firstChild: {nodeType: Node.TEXT_NODE, textContent: ''}};
+                  row.querySelectorAll = () => [];
+                  return row;
+                });
+                const svg = {...element(), viewBox: {baseVal: {width: 808}},
+                  querySelectorAll: () => [], getBoundingClientRect: () => ({left: 0, width: 808})};
+                const plot = {...element(), dataset: {positions: '4 84 164 244 324 404 484 564 644 724 804'},
+                  querySelector: () => svg, key(key) { this.fire('keydown', {key, preventDefault() {}}) },
+                  move(x, y = 0) { this.fire('pointermove', {clientX: x, clientY: y, pointerType: 'mouse'}) },
+                  click(x) { this.fire('click', {clientX: x}) }};
+                const readout = element(), pages = element(), newer = element(), older = element();
+                const count = element();
+                pages.querySelector = selector => selector.includes('newer') ? newer :
+                  selector.includes('older') ? older : count;
+                const document = {
+                  querySelector: selector => ({'.trend-data': plot,
+                    '.history-readout': readout, '.history-pagination': pages})[selector],
+                  querySelectorAll: () => rows, createElement: element
+                };
+                """#)
+            context.evaluateScript(EmbeddedWebAssets.Scripts.historySelection)
+            #expect(context.exception == nil)
+            return context
+        }
+    }
+
+    extension Site {
+        @Suite struct HistoryPointerTests {
+            private let newestPage = "1–10 of 11"
+            private let oldestPage = "11–11 of 11"
+            /// Matches the script's `restDelayMs`.
+            private let restDelay = 200
+
+            private func page(after actions: String) throws -> JSContext {
+                let context = try FakeHistoryPage.load()
+                context.evaluateScript(actions)
+                #expect(context.exception == nil)
+                return context
+            }
+
+            private func tablePage(_ context: JSContext) -> String {
+                context.evaluateScript("count.textContent").toString()
+            }
+
+            private func readoutRun(_ context: JSContext) -> String {
+                context.evaluateScript(
+                    "readout.children.find(view => view.classList.match).children[0].textContent"
+                ).toString()
+            }
+
+            @Test func aPassingPointerMovesTheReadoutButNotTheTablePage() throws {
+                let step = restDelay - 1
+                let context = try page(
+                    after: """
+                        plot.fire('pointerenter');
+                        for (const x of [724, 484, 244, 4]) { plot.move(x); advance(\(step)); }
+                        """)
+
+                #expect(readoutRun(context) == "run-10")
+                #expect(
+                    context.evaluateScript("plot.appended.style.left === `${4 / 808 * 100}%`")
+                        .toBool())
+                #expect(tablePage(context) == newestPage)
+            }
+
+            @Test func aRestingPointerTurnsTheTableToItsRun() throws {
+                let context = try page(
+                    after: "plot.fire('pointerenter'); plot.move(4); advance(\(restDelay))")
+
+                #expect(tablePage(context) == oldestPage)
+                #expect(context.evaluateScript("rows[10].classList.match").toBool())
+            }
+
+            @Test func anEngagedChartFollowsThePointerWithoutAnotherRest() throws {
+                let context = try page(
+                    after: """
+                        plot.fire('pointerenter'); plot.move(4); advance(\(restDelay));
+                        plot.move(804)
+                        """)
+
+                #expect(tablePage(context) == newestPage)
+            }
+
+            @Test func jitterWithinTheToleranceDoesNotPostponeTheRest() throws {
+                let context = try page(
+                    after: """
+                        plot.fire('pointerenter'); plot.move(4, 10); advance(\(restDelay - 1));
+                        plot.move(6, 12); advance(1)
+                        """)
+
+                #expect(tablePage(context) == oldestPage)
+            }
+
+            @Test func leavingBeforeRestingRestoresTheSelection() throws {
+                let context = try page(
+                    after: """
+                        plot.fire('pointerenter'); plot.move(4); plot.fire('pointerleave');
+                        advance(\(restDelay))
+                        """)
+
+                #expect(readoutRun(context) == "run-0")
+                #expect(
+                    context.evaluateScript("plot.attributes['aria-valuenow']").toString() == "11")
+                #expect(tablePage(context) == newestPage)
+            }
+
+            @Test func leavingAnEngagedChartKeepsThePageAndTheSelection() throws {
+                let context = try page(
+                    after: """
+                        plot.fire('pointerenter'); plot.move(4); advance(\(restDelay));
+                        plot.fire('pointerleave')
+                        """)
+
+                #expect(readoutRun(context) == "run-10")
+                #expect(tablePage(context) == oldestPage)
+            }
+
+            @Test func theNextVisitHasToRestAgain() throws {
+                let context = try page(
+                    after: """
+                        plot.fire('pointerenter'); plot.move(4); advance(\(restDelay));
+                        plot.fire('pointerleave'); plot.fire('pointerenter'); plot.move(804)
+                        """)
+
+                #expect(tablePage(context) == oldestPage)
+            }
+
+            @Test func aClickEngagesAtOnce() throws {
+                let context = try page(
+                    after: "plot.fire('pointerenter'); plot.click(4); plot.move(804)")
+
+                #expect(tablePage(context) == newestPage)
+            }
+
+            @Test func arrowKeysStepFromThePointedRun() throws {
+                let context = try page(
+                    after: "plot.fire('pointerenter'); plot.move(84); plot.key('ArrowLeft')")
+
+                #expect(readoutRun(context) == "run-10")
+                #expect(tablePage(context) == oldestPage)
+            }
+
+            @Test(arguments: ["plot.key('End')", "rows[0].fire('focusin')"])
+            func aSelectionMadeElsewhereIsNotOverriddenByAPendingRest(action: String) throws {
+                let context = try page(
+                    after: """
+                        plot.fire('pointerenter'); plot.move(4); \(action);
+                        advance(\(restDelay))
+                        """)
+
+                #expect(readoutRun(context) == "run-0")
+                #expect(tablePage(context) == newestPage)
+            }
+        }
+    }
+#endif
