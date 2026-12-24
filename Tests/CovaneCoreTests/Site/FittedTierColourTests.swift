@@ -143,8 +143,20 @@ import Testing
     }
 
     @Test(arguments: tints)
-    func fittedColoursWarnOfNothing(theme: String, page: String) throws {
-        #expect(try ReportAppearance(overrides: ["\(theme)-page": page]).warnings.isEmpty)
+    func fittedTiersStayApartFromTheDefaultSeriesAndLink(theme: String, page: String) throws {
+        let fitted = try colours(page, theme: theme)
+        let link = try #require(ThemePalette.brandDefaults(for: theme)["link"])
+        var others = ThemePalette.defaults(for: theme)
+            .filter { !Self.tiers.contains($0.key) }
+            .compactMapValues { ReportColour(hex: $0) }
+        others["link"] = ReportColour(
+            lightness: link.lightness, chroma: link.chroma, hue: ThemePalette.defaultHue)
+        for token in Self.textTokens + Self.markTokens {
+            for (role, other) in others {
+                let difference = try #require(fitted[token]).difference(from: other)
+                #expect(difference >= Self.minimumDifference, "\(token) and \(role)")
+            }
+        }
     }
 
     @Test func warningsCompareWithTheFittedColours() throws {

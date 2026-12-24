@@ -332,13 +332,13 @@ look below.
   amber 60 or 80, red 15 or 30. On a light page numbers and bars are fitted separately,
   each the lightest shade, at up to 0.17 chroma, that reaches its contrast with the page:
   6:1 for numbers, leaving room for the darker backgrounds they also sit on, and 3:1 for
-  bars, so that amber bars stay orange. A dark page turns only the hue of the default
-  numbers' lightness and chroma (red a little darker, to stay apart from amber), and bars
-  reuse it. `increase`, `decrease` and the warnings follow the fitted colours. Rejected:
-  dots, plain text or a panel behind the numbers in place of coloured numbers. Known
-  limits: fitted amber text on a light page is rust, closer to red than the default amber,
-  and light pages can be only so tinted within their contrast limit, so the threshold is
-  mostly passed by yellow, green and cyan ones.
+  bars, so that amber bars stay orange. On a dark page only the hue turns, at about the
+  default numbers' lightness and chroma (red a little darker, to stay apart from amber),
+  and bars reuse the number colours. `increase`, `decrease` and the warnings follow the
+  fitted colours. Rejected: dots, plain text or a panel behind the numbers in place of
+  coloured numbers. Known limits: fitted amber text on a light page is rust, closer to red
+  than the default amber, and light pages can be only so tinted within their contrast
+  limit, so the threshold is mostly passed by yellow, green and cyan ones.
 - **Coverage badges** (`badge.svg`, `badge-lines.svg` and `badge-regions.svg`, D9): the
   report's masthead at 20 px, so a reader can tell where they come from. A navy plate with
   rounded corners carries Covane's logo tile (the report's own artwork), then for a metric
