@@ -426,10 +426,15 @@ look below.
   about 200 ms (within about 4 px), or clicks, the chart is engaged and the table follows
   the pointer until it leaves. Leaving an engaged chart keeps the selection; leaving before
   that restores the previous one. Rejected: turning the page on every move, which lost the
-  commit a reader was heading for. The table shows ten rows at a time, with Newer
-  and Older controls. Column widths stay fixed across pages, the subject column uses
-  the remaining space, and History shares the other pages’ width limit (D4). Without
-  scripts the browser’s titles and the full table remain. The vertical axis fits the plotted values
+  commit a reader was heading for. A table page holds as many runs as the window has room
+  for beside everything else on the page, Newer, Older and the footer included, and never
+  fewer than ten, so a short window scrolls. Each page is filled by its own rows' heights,
+  so where rows wrap, pages differ in length. A change of window size refits the pages and
+  keeps the selected run on the one shown; when every run fits there are no controls.
+  Rejected: a fixed ten rows, which left a tall window mostly empty, and one size from the
+  tallest row, which left room unused. Column widths stay fixed across pages, the subject
+  column uses the remaining space, and History shares the other pages’ width limit (D4).
+  Without scripts the browser’s titles and the full table remain. The vertical axis fits the plotted values
   (each sparkline's fits its own metric), with grid lines and percentages at its top,
   middle and bottom. The chart spans the table's width, as do its
   grid lines. Runs start at the left, 80 px apart, until they fill it; then they share
