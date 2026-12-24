@@ -38,8 +38,9 @@ enum SeriesColourChoice {
     }
 
     /// Colours for `roles` that are apart from `others` and from each other: the first such
-    /// set in candidate order, or where there is none, the one that comes farthest. A role
-    /// takes its default where that is among those chosen.
+    /// set, trying these roles' own defaults before the other candidates, or where there is
+    /// none, the one that comes farthest. A role takes its default where that is among
+    /// those chosen.
     static func colours(
         for roles: [String], theme: String, apartFrom others: [ReportColour]
     ) -> [String: ReportColour] {
@@ -47,8 +48,11 @@ enum SeriesColourChoice {
         // The closest pair decides, then the next closest, so that one unavoidable clash
         // still leaves the other colours apart. Distance past `separated` is not counted:
         // it helps no reader, and would trade a default for one of two alike blues.
+        // The default of a series the project set has no claim ahead of another's.
+        let own = Self.roles.indices.filter { roles.contains(Self.roles[$0]) }
+        let order = own + candidates.indices.filter { !own.contains($0) }
         var best: (indices: [Int], separations: [Double]) = ([], [])
-        for indices in choices(of: roles.count, from: candidates.indices) {
+        for indices in choices(of: roles.count, from: order[...]) {
             let picked = indices.map { candidates[$0] }
             let separations = picked.enumerated().flatMap { offset, colour in
                 (others + picked.dropFirst(offset + 1)).map {
@@ -62,11 +66,13 @@ enum SeriesColourChoice {
         return assignment(of: best.indices, to: roles).mapValues { candidates[$0] }
     }
 
-    /// Every way to take `count` of the indices, in ascending order.
-    private static func choices(of count: Int, from indices: Range<Int>) -> [[Int]] {
+    /// Every way to take `count` of the indices, keeping their order.
+    private static func choices(of count: Int, from indices: ArraySlice<Int>) -> [[Int]] {
         guard count > 0 else { return [[]] }
-        return indices.flatMap { first in
-            choices(of: count - 1, from: (first + 1)..<indices.upperBound).map { [first] + $0 }
+        return indices.indices.flatMap { position in
+            choices(of: count - 1, from: indices[(position + 1)...]).map {
+                [indices[position]] + $0
+            }
         }
     }
 
