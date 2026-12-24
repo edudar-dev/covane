@@ -14,6 +14,7 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
 .history td:not(.subject) { font: 12px var(--mono); }
 .history :is(.lines, .regions, .branches, .conditions) { text-align: right; }
 .history .change { display: inline-block; min-width: 49px; font-size: 11px; }
+.history .change.partial { color: var(--miss); }
 .history tbody tr:is(.match, :hover, :focus-within) { background: var(--highlight); }
 .history .unavailable { color: var(--muted); }
 .history .commit { font-family: var(--mono); overflow-wrap: anywhere; }

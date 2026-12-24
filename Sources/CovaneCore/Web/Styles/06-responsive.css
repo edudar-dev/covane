@@ -70,6 +70,7 @@
 @media (max-width: 1000px) {
   .history .date { display: none; }
   .history:has(th:is(.branches, .conditions)) .change { display: none; }
+  .history:has(th:is(.branches, .conditions)) .history-partial-note { display: block; }
   .history:where(:has(th:is(.branches, .conditions))) th:is(.lines, .regions, .branches) { width: 10ch; }
   .history th.conditions { width: 13ch; }
 }
