@@ -893,7 +893,7 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
 .test-state { margin: 12px 0; padding: 8px 0; border-bottom: 1px solid var(--line); }
 
 /* A page or tab with nothing to show: what is missing, then why. */
-.no-data h2 { font: 400 var(--section-size)/1.15 var(--serif); letter-spacing: -.04em; margin: 0 0 8px; }
+.no-data > h2 { font: 400 var(--section-size)/1.15 var(--serif); letter-spacing: -.04em; margin: 0 0 8px; }
 .no-data .reason { margin: 0; color: var(--muted); font-size: 16px; overflow-wrap: anywhere; }
 .no-data .failures { margin: 28px 0; }
 .nodata-links { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 20px 0 0; }
