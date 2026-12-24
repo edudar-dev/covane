@@ -194,5 +194,14 @@ extension Site {
                 site.files.last?.contents.contains(#"<p class="reason">Not run</p>"#) == true)
         }
 
+        // Nested `.failures h2` inside `<section class="no-data">` must keep the same
+        // heading typography as on `tests.html` instead of inheriting `.no-data`'s display
+        // line-height and letter-spacing.
+        @Test func theNoDataHeadingStyleTargetsOnlyTheDirectHeading() {
+            let css = SiteStylesheet.contents
+            #expect(css.contains("\n.no-data > h2 {"))
+            #expect(!css.contains("\n.no-data h2 {"))
+        }
+
     }
 }
