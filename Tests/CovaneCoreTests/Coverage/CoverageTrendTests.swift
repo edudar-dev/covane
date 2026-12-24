@@ -364,5 +364,40 @@ extension Coverage {
             #expect(EmbeddedWebAssets.templates["trend-chart"] != nil)
         }
 
+        private func endLabel(_ series: String, _ name: String, left: String, top: String) -> String
+        {
+            #"<span class="trend-end" data-series="\#(series)" aria-hidden="true" "#
+                + #"style="left: \#(left)%; top: \#(top)px">"#
+                + #"<span class="swatch trend-\#(series)-swatch"></span>\#(name)</span>"#
+        }
+
+        @Test func everySeriesIsNamedBesideItsLastValue() {
+            let chart = CoverageTrend(runs: twoSeries).chart
+            #expect(chart.contains(endLabel("lines", "Lines", left: "95.5", top: "7.0")))
+            #expect(chart.contains(endLabel("branches", "Branches", left: "95.5", top: "153.0")))
+        }
+
+        @Test func aChartOfOneSeriesNamesNoLineEnd() {
+            let chart = CoverageTrend(runs: [trendRun(0, covered: 50)]).chart
+            #expect(!chart.contains("trend-end"))
+        }
+
+        @Test func aSeriesThatStopsBeingRecordedIsNamedWhereItsLineStops() {
+            let chart = CoverageTrend(runs: twoSeries + [trendRun(2, covered: 100)]).chart
+            #expect(chart.contains(endLabel("branches", "Branches", left: "50.0", top: "153.0")))
+        }
+
+        @Test func aNameClearsTheNoDataDotsAfterItsLine() {
+            let chart = CoverageTrend(runs: twoSeries + [failedRun(2)]).chart
+            #expect(chart.contains(#"left: 97.6%; top: 7.0px"><span class="swatch trend-lines"#))
+        }
+
+        @Test func aRefittedAxisMovesTheNamesWithTheirLines() throws {
+            let scales = try scales(in: CoverageTrend(runs: twoSeries).chart)
+            #expect(scales["lines"]?.ends == ["lines": "7.0"])
+            #expect(scales["branches"]?.ends == ["branches": "80.0"])
+            #expect(scales["lines branches"]?.ends == ["lines": "7.0", "branches": "153.0"])
+        }
+
     }
 }

@@ -3,7 +3,8 @@
    (--accent), all OKLCH at the slate blue hue of 245 degrees. Every other colour is
    mixed from them, so a scheme that replaces these five keeps the rest in step. The
    semantic coverage colours stay fixed, with distinct text and graphical colours
-   for tiers and green line and blue region marks. */
+   for tiers. Each charted metric has a series colour that is neither a tier colour
+   nor the link's. */
 :root {
   --brand-hue: 245;
   --bg: oklch(97.5% 0.010 var(--brand-hue));
@@ -12,9 +13,9 @@
   --fg: oklch(22% 0.020 var(--brand-hue));
   --accent: oklch(45% 0.115 var(--brand-hue));
   --hit: #167354; --partial: #905611; --miss: #ad4137;
-  --line-mark: #29946c; --region-mark: #3972ac;
+  --hit-mark: #29946c; --partial-mark: #ce9036; --miss-mark: #d36759;
+  --series-lines: #6a4fc0; --series-regions: #c84b9b; --series-branches: #088298;
   --series-check: #fff;
-  --partial-mark: #ce9036; --miss-mark: #d36759;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -25,15 +26,17 @@
     --fg: oklch(93% 0.010 var(--brand-hue));
     --accent: oklch(76% 0.095 var(--brand-hue));
     --hit: #73cfaa; --partial: #eabb67; --miss: #ff9b8c;
-    --line-mark: #6cd2a5; --region-mark: #85b8f1;
+    --hit-mark: #6cd2a5; --partial-mark: var(--partial); --miss-mark: var(--miss);
+    --series-lines: #8f7ae6; --series-regions: #e06aae; --series-branches: #3dd2f1;
     --series-check: #111;
-    --partial-mark: var(--partial); --miss-mark: var(--miss);
     color-scheme: dark;
   }
 }
 :root {
   /* Code text is the page's text, named so a scheme can set the pair together. */
   --code-fg: var(--fg);
+  /* Conditions are drawn in the text colour, which a scheme's text replaces. */
+  --series-conditions: var(--fg);
   --muted: color-mix(in oklch, var(--fg) 58%, color-mix(in oklch, var(--accent) 30%, var(--bg)));
   --line: color-mix(in oklch, var(--fg) 10%, color-mix(in oklch, var(--accent) 11%, var(--bg)));
   --rule: color-mix(in oklch, var(--fg) 64%, var(--bg));
@@ -71,6 +74,7 @@
   /* Layout & spacing. */
   --page-width: 1600px;
   --rail-width: 280px;
+  --end-label-room: 80px;
   --page-padding: clamp(14px, 3.8vw, 48px);
   /* The gap bar sticks to the top of a source page; rows that a link or the n and p keys
      bring into view land 12px below it. The script reads the margin as pixels. */
