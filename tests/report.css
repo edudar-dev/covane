@@ -219,6 +219,20 @@ main { padding: 24px 0 8px; }
 }
 .incomplete-notice strong { color: var(--miss); }
 .file-heading .incomplete-notice { margin: 16px 0 4px; }
+.not-latest-notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: baseline;
+  margin: 0 0 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--partial-mark);
+  border-left-width: 5px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.not-latest-notice strong { color: var(--partial); }
+.not-latest-notice .notice-links { display: inline-flex; flex-wrap: wrap; gap: 6px 14px; }
 .revision {
   display: inline-flex;
   align-items: center;
