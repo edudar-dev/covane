@@ -168,20 +168,33 @@ extension Site {
                     #"""
                     const Node = {TEXT_NODE: 3};
                     const element = () => ({
-                      style: {}, dataset: {}, classList: { toggle() {} },
-                      addEventListener() {}, setAttribute() {}, append() {}, prepend() {},
+                      style: {}, dataset: {}, attributes: {}, classList: { toggle() {} },
+                      addEventListener() {},
+                      setAttribute(name, value) { this.attributes[name] = value },
+                      append() {}, prepend() {},
                       replaceChildren(...children) { this.children = children }
                     });
-                    const cell = {cellIndex: 0, matches: selector => selector === '.lines',
-                      querySelector: () => null};
+                    const cells = [
+                      {cellIndex: 0, matches: selector => selector === '.lines',
+                        querySelector: () => null},
+                      {cellIndex: 1, matches: selector => selector === '.regions',
+                        querySelector: () => null},
+                      {cellIndex: 2, matches: selector => selector === '.branches',
+                        querySelector: () => null},
+                      {cellIndex: 3, matches: selector => selector === '.conditions',
+                        querySelector: () => null}
+                    ];
                     const row = element();
                     row.querySelector = selector => ({
                       '.commit a': {textContent: 'abc1234', cloneNode() { return this }},
                       '.unavailable': {textContent: 'Tests failed'}
                     })[selector] ?? {firstChild: null};
-                    row.querySelectorAll = () => [cell];
+                    row.querySelectorAll = () => cells;
                     row.getBoundingClientRect = () => ({height: 0});
-                    row.closest = () => ({tHead: {rows: [{cells: [{textContent: 'Lines'}]}]}});
+                    row.closest = () => ({tHead: {rows: [{cells: [
+                      {textContent: 'Lines'}, {textContent: 'Regions'},
+                      {textContent: 'Branches'}, {textContent: 'Conditions'}
+                    ]}]}});
                     const svg = {...element(), viewBox: {baseVal: {width: 808}},
                       querySelectorAll: () => []};
                     const plot = {...element(), dataset: {positions: '4'}, querySelector: () => svg};
@@ -200,8 +213,13 @@ extension Site {
 
                 #expect(context.exception == nil)
                 #expect(
+                    context.evaluateScript("readout.children[0].children.length").toInt32() == 3)
+                #expect(
                     context.evaluateScript("readout.children[0].children[2].textContent")
                         .toString() == "No coverage data · Tests failed")
+                #expect(
+                    context.evaluateScript("plot.attributes['aria-valuetext']").toString()
+                        == "abc1234 ·  · No coverage data · Tests failed")
             }
         #endif
 
