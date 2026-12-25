@@ -122,7 +122,7 @@ def check_markdown_links(root: pathlib.Path, files: list[pathlib.Path]) -> list[
     anchor_cache: dict[pathlib.Path, set[str]] = {}
     resolved_root = root.resolve()
     for doc_path in files:
-        rel_doc = doc_path.relative_to(root)
+        rel_doc = doc_path.relative_to(root).as_posix()
         for block in _iter_prose_blocks(doc_path.read_text(encoding="utf-8")):
             line_starts: list[int] = []
             offset = 0
@@ -160,9 +160,12 @@ def check_markdown_links(root: pathlib.Path, files: list[pathlib.Path]) -> list[
                             f"{rel_doc}:{lineno}: anchor '#{anchor}' requires a Markdown target: {target}"
                         )
                         continue
-                    anchors = anchor_cache.setdefault(target_path, _extract_anchors(target_path))
+                    anchors = anchor_cache.get(target_path)
+                    if anchors is None:
+                        anchors = _extract_anchors(target_path)
+                        anchor_cache[target_path] = anchors
                     if anchor not in anchors:
-                        rel_target = target_path.relative_to(resolved_root)
+                        rel_target = target_path.relative_to(resolved_root).as_posix()
                         errors.append(
                             f"{rel_doc}:{lineno}: missing heading anchor '#{anchor}' in {rel_target}"
                         )
@@ -170,7 +173,9 @@ def check_markdown_links(root: pathlib.Path, files: list[pathlib.Path]) -> list[
 
 
 def _git(root: pathlib.Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=False)
+    return subprocess.run(
+        ["git", "-C", str(root), *args], capture_output=True, text=True, encoding="utf-8", check=False
+    )
 
 
 def _is_git_worktree_root(root: pathlib.Path) -> bool:
@@ -204,7 +209,7 @@ def check_retired_paths(root: pathlib.Path) -> list[str]:
         errors.append("docs/DESIGN.md: retired file must not exist outside docs/archive/")
     retired_plans = root / "docs" / "plans"
     if retired_plans.exists():
-        for item in sorted(p.relative_to(root) for p in retired_plans.rglob("*") if p.is_file()):
+        for item in sorted(p.relative_to(root).as_posix() for p in retired_plans.rglob("*") if p.is_file()):
             errors.append(
                 f"{item}: file exists under retired directory docs/plans/ (move to docs/archive/plans/)"
             )
