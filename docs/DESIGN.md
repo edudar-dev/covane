@@ -159,7 +159,12 @@ look below.
   (`<p class="incomplete-notice" role="status">`) renders above the metrics on the index
   page and above the file header on source pages, reading "Tests failed: coverage may be
   incomplete." with the failed count (on the index) and a link to `tests.html` when
-  present; its pages omit all baseline deltas. With a baseline, show the line percentage-point change, missed-line count change
+  present; its pages omit all baseline deltas. On published Coverage and Tests pages, an
+  amber-bordered banner (`<p class="not-latest-notice" role="status" hidden>`) is revealed
+  by a small inline script whenever `../latest.json` names a different newest published run
+  folder, stating that the viewer is not on the latest commit (and why, when the newest run
+  has no coverage) with links to the latest commit and History; standalone reports omit it.
+  With a baseline, show the line percentage-point change, missed-line count change
   and number of new file paths. The line metric puts its covered/total beneath the large
   value and a script-free SVG sparkline beside it, with baseline change beneath the chart.
   The 39–66 px figures and sparklines share a row down to 571 px, each sparkline beside its
@@ -576,10 +581,13 @@ look below.
   lines and regions at phone widths and showing unavailable reasons in the message column.
   Dates are written in UTC, and a small inline script formats them according to the viewer’s
   locale and time zone.
-- Header tabs link to the newest run's Coverage and Tests (when `hasTestsPage` is true)
-  and mark History current. Older totals omit `hasTestsPage`, so their Tests link is
-  conservatively omitted. The optional field keeps format version 1 (D5).
-  The command writes `report.css` beside the page.
+- Header tabs link Coverage to the newest run with coverage (complete or partial, falling
+  back to the newest run when none has coverage) and Tests to the newest run with recorded
+  test results (falling back to the default Coverage run's or newest run's `tests.html` when
+  present), and mark History current. Older totals omit `hasTestsPage`, so their Tests link
+  is conservatively omitted. The optional field keeps format version 1 (D5).
+  The command writes `report.css` and `latest.json` (newest published run folder, short
+  commit and optional `unavailable` reason) beside the page.
 - The subject is the commit's first message line, kept in `totals.json` (D5); without
   it the cell stays empty. A report takes it, and the commit, from HEAD of the repository
   it runs in, as `publish` does (D9), so a workflow needs no git calls of its own.
@@ -624,7 +632,9 @@ look below.
   which doesn't know the error.
 - Such a run is never a baseline: `--baseline` naming one stops the command with status 1
   (D6). The history (D7) lists it with the reason in place of coverage and links its
-  folder; the site root still redirects to the newest run, even without coverage.
+  folder; direct visits still open its no-data page, while the site root redirects to the
+  newest run with coverage (complete or partial), falling back to the newest run only when
+  no retained run has coverage.
 - Exit status as the other commands: 64 for bad arguments, 1 for anything else.
 
 ## D9: CI publishes every commit's report to `covane-data` and GitHub Pages
@@ -685,10 +695,12 @@ look below.
   checkout keeps the token, which `covane publish` pushes with.
 - Layout of the published site (and `covane-data` / `--output`): `tests/<run>/` per run
   (40- or 64-character hex SHAs shortened to 7 characters; other valid IDs kept as-is),
-  `tests/index.html` and `tests/report.css` from `covane history` (D7, titled covane),
-  a root `index.html` that redirects to the newest run with a `<meta
-  http-equiv="refresh">` and no script, and the root badges (D4). `.nojekyll` is written for
-  Git refs and local `--output` directories and omitted on cloud object-storage uploads.
+  `tests/index.html`, `tests/report.css` and `tests/latest.json` from `covane history`
+  (D7, titled covane), a root `index.html` that redirects to the newest run with coverage
+  (complete or partial, falling back to the newest run when none has coverage) with a
+  `<meta http-equiv="refresh">` and no script, and the root badges (D4). `.nojekyll` is
+  written for Git refs and local `--output` directories and omitted on cloud object-storage
+  uploads.
 - **Badges:** every publish rewrites the badges (D4) from the kept runs, so a repository
   can show its coverage in its README from a stable URL, with no third-party service,
   secret or commit to `main`. All show the run the baseline rule picks (D6): the newest

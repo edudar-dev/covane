@@ -36,6 +36,9 @@ struct SiteHeader {
     /// The path from the page's folder back to the site's root: empty beside the index,
     /// `../` one folder down.
     let rootPath: String
+    /// Overrides the Tests tab destination when it points to a different run folder than
+    /// `rootPath` (for example, on History when the latest tests and coverage runs differ).
+    var testsHref: String?
 
     var run = ReportHeader()
 
@@ -71,7 +74,9 @@ struct SiteHeader {
         ]
         if hasTestsPage {
             tabs.append(
-                tabValue(.tests, label: Tab.tests.label, href: rootPath + TestsPage.sitePath))
+                tabValue(
+                    .tests, label: Tab.tests.label,
+                    href: testsHref ?? (rootPath + TestsPage.sitePath)))
         }
         if let historyPath = run.historyPath {
             let href = currentTab == .history ? "index.html" : rootPath + historyPath

@@ -48,11 +48,12 @@ func readRuns(in runsFolder: URL) throws -> [HistoryRun] {
     }
 }
 
-/// Writes the page above the runs and the stylesheet it links, beside it.
+/// Writes the page above the runs, the stylesheet it links, and `latest.json` beside it.
 /// - Throws: `HistoryPageError.noRuns` when `runs` is empty.
+@discardableResult
 func writeHistoryPage(
     title: String, runs: [HistoryRun], to output: URL, appearance: ReportAppearance? = nil
-) throws {
+) throws -> HistoryPage {
     let page = try HistoryPage(
         title: title, runs: runs, icon: appearance?.icon,
         thresholds: appearance?.thresholds ?? .defaults)
@@ -61,6 +62,9 @@ func writeHistoryPage(
     try Data(page.html.utf8).write(to: output)
     try Data((appearance?.stylesheet ?? SiteStylesheet.contents).utf8).write(
         to: folder.appendingPathComponent(HistoryPage.stylesheetPath))
+    try page.latestRun.json().write(
+        to: folder.appendingPathComponent(LatestRun.fileName))
+    return page
 }
 
 /// The JUnit files the inputs name, in argument order, listing the folders among them.

@@ -68,6 +68,16 @@ import Testing
         let history = try repoGit.run(["show", "FETCH_HEAD:tests/index.html"])
         #expect(history.contains("1111111"))
         #expect(history.contains("2222222"))
+        let rootRedirect = try repoGit.run(["show", "FETCH_HEAD:index.html"])
+        #expect(rootRedirect.contains("url=tests/1111111/index.html"))
+        let latestJSON = try repoGit.run(["show", "FETCH_HEAD:tests/latest.json"])
+        #expect(
+            try LatestRun(json: Data(latestJSON.utf8))
+                == LatestRun(
+                    folder: "2222222", commit: "2222222",
+                    unavailable: "The package tests failed"))
+        let unavailablePage = try repoGit.run(["show", "FETCH_HEAD:tests/2222222/index.html"])
+        #expect(unavailablePage.contains("The package tests failed"))
     }
 
     @Test func publisherPublishesBuiltSiteWhenTestsFailedAndReportSucceeded() throws {
@@ -174,9 +184,10 @@ import Testing
         // Verify exact safe upload order:
         // 0: reachability check, 1: fetchTotalsBatch,
         // 2: uploadRunFolder (tests/3333333),
-        // 3: uploadFile (tests/index.html), 4: uploadFile (tests/report.css), 5: uploadFile (index.html),
-        // 6-8: uploadFile (the badges), 9: deleteRunFolder (tests/1111111).
-        try #require(recordedCommands.count == 10)
+        // 3: uploadFile (tests/index.html), 4: uploadFile (tests/report.css),
+        // 5: uploadFile (tests/latest.json), 6: uploadFile (index.html),
+        // 7-9: uploadFile (the badges), 10: deleteRunFolder (tests/1111111).
+        try #require(recordedCommands.count == 11)
         #expect(recordedCommands[2].starts(with: ["aws", "s3", "sync"]))
         #expect(recordedCommands[2].contains("s3://cov-bucket/covane/tests/3333333"))
         #expect(recordedCommands[2].contains("--delete"))
@@ -185,16 +196,18 @@ import Testing
         #expect(recordedCommands[4].starts(with: ["aws", "s3", "cp"]))
         #expect(recordedCommands[4].contains("s3://cov-bucket/covane/tests/report.css"))
         #expect(recordedCommands[5].starts(with: ["aws", "s3", "cp"]))
-        #expect(recordedCommands[5].contains("s3://cov-bucket/covane/index.html"))
+        #expect(recordedCommands[5].contains("s3://cov-bucket/covane/tests/latest.json"))
+        #expect(recordedCommands[6].starts(with: ["aws", "s3", "cp"]))
+        #expect(recordedCommands[6].contains("s3://cov-bucket/covane/index.html"))
         #expect(!recordedCommands.flatMap { $0 }.contains { $0.hasSuffix(".nojekyll") })
         #expect(
-            recordedCommands[6...8].map { $0[4] } == [
+            recordedCommands[7...9].map { $0[4] } == [
                 "s3://cov-bucket/covane/badge.svg",
                 "s3://cov-bucket/covane/badge-lines.svg",
                 "s3://cov-bucket/covane/badge-regions.svg",
             ])
-        #expect(recordedCommands[9].starts(with: ["aws", "s3", "rm"]))
-        #expect(recordedCommands[9].contains("s3://cov-bucket/covane/tests/1111111"))
+        #expect(recordedCommands[10].starts(with: ["aws", "s3", "rm"]))
+        #expect(recordedCommands[10].contains("s3://cov-bucket/covane/tests/1111111"))
     }
 
     @Test func publisherMirrorsPushedAndUnchangedBranchToCloudOutput() throws {
@@ -764,7 +777,7 @@ import Testing
         let logged = try String(contentsOf: commandLog, encoding: .utf8)
             .split(whereSeparator: \.isNewline)
             .map(String.init)
-        try #require(logged.count == 9)
+        try #require(logged.count == 10)
         #expect(logged[0].contains("storage container exists"))
         #expect(logged[1].contains("storage blob download-batch"))
         #expect(logged[2].contains("storage blob sync"))
@@ -774,9 +787,11 @@ import Testing
         #expect(logged[4].contains("storage blob upload"))
         #expect(logged[4].contains("covane/tests/report.css"))
         #expect(logged[5].contains("storage blob upload"))
-        #expect(logged[5].contains("covane/index.html"))
+        #expect(logged[5].contains("covane/tests/latest.json"))
+        #expect(logged[6].contains("storage blob upload"))
+        #expect(logged[6].contains("covane/index.html"))
         for (command, badge) in zip(
-            logged[6...], ["badge.svg", "badge-lines.svg", "badge-regions.svg"])
+            logged[7...], ["badge.svg", "badge-lines.svg", "badge-regions.svg"])
         {
             #expect(command.contains("covane/\(badge)"))
             #expect(command.contains("--content-cache-control"))

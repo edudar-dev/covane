@@ -86,6 +86,10 @@ import Testing
         let stylesheetURL = outputURL.deletingLastPathComponent()
             .appendingPathComponent(HistoryPage.stylesheetPath)
         #expect(FileManager.default.fileExists(atPath: stylesheetURL.path))
+        let latestURL = outputURL.deletingLastPathComponent()
+            .appendingPathComponent(LatestRun.fileName)
+        let latest = try LatestRun(json: Data(contentsOf: latestURL))
+        #expect(latest == LatestRun(folder: "abc1234", commit: "abc1234", unavailable: nil))
     }
 
     @Test func junitFilesAndReadTestResultsLoadFolderAndNoteMissing() throws {
