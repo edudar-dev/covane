@@ -1,0 +1,183 @@
+# Tests and History
+
+Contracts for JUnit test groups, timing capture, recording non-JUnit commands, the Tests
+page, and `covane history` (D7, D10).
+
+## JUnit inputs and test groups
+
+- `--junit` accepts an optional label: `--junit <label>=<file|folder>`. The first `=`
+  splits label and path; both sides must be nonempty.
+- Files sharing the same label merge in first-seen group order; unlabelled files share one
+  group. Flattened cases keep input order, and run-level counts aggregate across groups.
+- A folder expands to `.xml` files directly inside it (non-recursive), sorted by name,
+  each under that input's label.
+- On a complete coverage report, a missing folder or a folder without `.xml` files fails
+  with status `1`. On `unavailable` and `publish`, it emits a stderr note and continues;
+  any missing path not ending in `.xml` is treated as a missing folder. A missing `.xml`
+  file or malformed XML fails with status `1` on every command.
+- `totals.json` records optional `testGroups` (label, counts, optional `elapsedSeconds`)
+  and optional run-level `elapsedTestSeconds` (runner-measured intervals). Legacy group
+  `seconds` sums remain readable on input, are omitted from new output, and are never
+  compared with elapsed measurements (see
+  [coverage-and-data.md](coverage-and-data.md#run-totals-totalsjson)).
+
+## Timing input (`--test-timing`)
+
+- `--test-timing <file>` is accepted on report, `unavailable`, and `publish`.
+- Expects JSON with optional run `elapsedSeconds` and optional `groups` entries (`label`,
+  `elapsedSeconds`). Missing or `null` labels match unlabelled JUnit inputs.
+- Durations must be finite and nonnegative, with unique group labels.
+- Complete reports reject unknown group labels. Unavailable reports retain timings only
+  for groups with available JUnit files.
+- A missing timing file emits a stderr note and leaves durations absent; other read
+  failures and malformed JSON stop the command with status `1`.
+
+## Measuring runs (`covane time`)
+
+- Command signature:
+  `covane time --output <file.json> [--group <label>] -- <command> [args...]`
+- Measures the wrapped command from start to finish with a monotonic clock and inherited
+  standard I/O.
+- Writes the timing JSON on normal or failing exits, mapping signal termination to
+  `128 + signal`. With `--group`, records the interval for that group as well as the run;
+  without it, records only the run interval.
+- Writes an empty timing object before launching the child to clear stale measurements and
+  validate the output path. Launch or write failures exit with status `1`.
+- Compile test binaries before timing the test command so build time stays outside the
+  measured interval.
+
+## Recording non-JUnit commands (`covane record`)
+
+- Command signature:
+  `covane record --output <file.xml> --suite <name> --name <case> [--classname <name>] -- <command> [args...]`
+- Wraps any non-JUnit command into a single-case JUnit XML file, streaming stdout and
+  stderr live while buffering them, measuring elapsed time, recording failure details and
+  captured output on non-zero exit, and exiting with the command's own exit code.
+- Multiple XML files written into one folder merge automatically under
+  `--junit <label>=<folder>`.
+
+## Tests page
+
+- **Summary and rail:** leads with the combined summary pairing **Tests passed**
+  (`passed/total`) and **Elapsed test time** (when measured) in two columns sized to their
+  figures. At `1360 px` and up, they sit in the side rail beside the suite heading,
+  filters, failures, and suites.
+  - Empty runs omit the summary, comparison, suites, and rail.
+  - The rail stays sticky only while showing a single summary (not when scripts are off
+    and every group's summary displays). An inline script measures rail height so a rail
+    taller than the viewport scrolls with the page.
+  - Total and time units render at half the size of the Georgia hero figures, which scale
+    down at `405 px` and below. Totals and baseline changes wrap when needed.
+- **Scopes and baselines:** selecting a group tab replaces the headline summary with that
+  group's summary; without scripts, every group's summary remains visible. Elapsed test
+  time renders only when measured for that scope (individual case timings never supply
+  aggregate runtime, because parallel execution overlaps and includes runner wait).
+  Baselines show nonzero count deltas or `new`, and compare elapsed duration only when
+  both scopes have measurements. Group measurements never imply a whole-run measurement.
+  Failure, skip, and baseline deltas follow the passed figure; elapsed comparisons show
+  faster or slower text below the duration.
+- **Suites and failures:** failures render before grouped suites, open, with message and
+  output. Suites nest by `::` or `.` segments, listing packages before suites and sorted
+  alphabetically at every level; cases inside each suite sort alphabetically with outcome
+  and time. When all cases pass, the first package/suite path in the first nonempty group
+  starts open and others start collapsed. Any failed group fails the run.
+- **Empty and status states:** empty runs, all-passing runs, and unmatched filters display
+  distinct messages; an empty run without coverage displays that run's `unavailable`
+  reason. The All groups summary and Markdown job summary show combined counts.
+- **Slowest tests list:** inside the rail (`1360 px` and up), each summary lists up to
+  five longest test times (time, name, suite) linking to `#test-<n>`. Ties sort by suite,
+  name, and position. Skipped cases and cases without finite time are excluded; when none
+  qualify, the list is omitted. A permanent note states that times are as reported and may
+  include runner wait (parallel Swift Testing can report nearly identical inflated values
+  across a suite).
+- **Row IDs and deep linking:** every case row carries `id="test-<n>"` from its position
+  in the run and highlights when targeted. A script opens ancestor folders, focuses the
+  row, and clears search, **Failed only**, or group selection only when they hide the
+  target. Without scripts, links remain valid.
+- **Controls and responsive rows:** mutually exclusive group tabs (capitalizing the first
+  character of the display label while preserving the original group identity), a labelled
+  **Failed only** checkbox, and case/suite search progressively enhance the static page.
+  Controls have `44 px` touch targets and wrap at `570 px` and below, where the underlined
+  search takes a full row. Rows use `8 px` vertical padding, subtle package surfaces,
+  reduced phone indentation, monospace names and times, fine separators, and hover
+  highlighting. At `571 px` and up, rows display mark, time, name, then counts/skip
+  reasons (reading order stays name, then time); at `570 px` and below, time and counts
+  align right.
+
+## History (`covane history`)
+
+- Command signature:
+  `covane history --runs <folder> --output <page.html> [--title <text>]`
+- Reads one subfolder per commit (`tests/<commit>/totals.json`) inside `<folder>`; files
+  and hidden folders are ignored. Writes the HTML page, `report.css`, and `latest.json`
+  (newest published run folder, short commit, and optional `unavailable` reason) beside
+  it.
+- **Unreadable runs:** an unreadable runs folder, an empty runs folder, or any run folder
+  with a missing, invalid, or wrong-`formatVersion` `totals.json` stops the command with
+  status `1`, naming the offending file. Pruning old runs belongs to publishing, not
+  `covane history`.
+- **Inline SVG chart:** plots lines plus any recorded regions, branches, and conditions in
+  reverse table order (including ties), requiring no script for base rendering.
+  - Vertical axis fits plotted values, with grid lines and percentages at top, middle, and
+    bottom. Runs start `80 px` apart from the left until filling the chart width, then
+    share the width evenly across up to `100` retained runs. Axis labels are HTML and dots
+    stay circular when narrow viewports squeeze the chart.
+  - Runs without coverage or with `incompleteCoverage: true` render a muted grey dot on
+    each series at its previous value, joined by a dashed line across the gap (if no
+    earlier run measured that series, one dot sits at `0%` and the axis includes `0%`).
+    Absent metrics break their series without a dot.
+  - Every recorded point has a hover title with short commit (month and day if absent),
+    metric, percentage, counts, and commit subject on a second line. Dots grow on hover.
+- **Interactive chart and legend:**
+  - Moving the pointer displays a crosshair and readout without turning the table page.
+    Resting about `200 ms` within about `4 px`, clicking/tapping, or pressing arrow keys
+    engages the chart so the table follows and reveals the selected row. Leaving an
+    engaged chart keeps the selection; leaving before engagement restores the previous
+    selection. Hovering or focusing a table row highlights the chart.
+  - A neutral grey band behind chart lines highlights runs visible on the current table
+    page (omitted when all runs fit on one page).
+  - Dates beneath the chart mark the first run of each day in the viewer's locale and
+    time zone, centered under the run (clamped to chart edges) and omitting labels that
+    would collide on load or resize. No commit hashes render beneath the chart.
+  - Flags above the chart mark runs whose line coverage moved by `1` percentage point or
+    more from the previous run with coverage, showing a triangle and change matching the
+    table's value and colour. Hovering shows the message; selecting scrolls to the row
+    without letting rows passing beneath a still pointer steal selection. Colliding flags
+    stack upward into as many rows as needed (including `44 px` touch targets on phones).
+    Hiding Lines leaves flags visible.
+  - A checkbox legend keys each recorded metric and the no-data mark. Series lines stay
+    solid. Unchecking a metric hides its series and no-data dots via CSS even without
+    scripts; with scripts, the vertical axis refits to visible series using precomputed
+    transforms and labels (keeping `0%` while the standalone `0%` dot is visible).
+- **Paginated runs table:** newest first with a descending sort indicator; ties sort by
+  folder name. Columns appear in fixed order: commit, date, coverage metrics, tests, and
+  message. Column widths stay fixed across pages, with message taking remaining space
+  inside the shared `1600 px` container.
+  - Each page holds as many rows as fit the viewport beside the header, Newer/Older
+    controls, and footer, with a minimum of `10` rows. Pages fill by actual row height and
+    refit on resize while keeping the selected run visible. Controls hide when all runs
+    fit on one page.
+  - Metrics show deltas against the previous run with complete coverage. Incomplete runs
+    show percentages with red `partial` in each change slot, and "Tests failed: partial
+    coverage" under the commit message on narrow viewports that hide change columns.
+  - Unavailable runs show their escaped reason spanning coverage columns (and `Tests` when
+    no test results exist).
+  - Region, branch, condition, and `Tests` columns appear only when at least one run
+    records them; runs lacking an optional metric show a dash and no chart point.
+  - `Tests` cells show compact per-group counts (highlighting failed groups) or aggregate
+    counts when ungrouped, linking to `<commit>/tests.html` when `hasTestsPage` is `true`.
+    Lines break only between groups (long groups wrap internally), and separating dots
+    stay at line end or start the next line without taking group width.
+  - Narrow viewports hide date, tests, deltas, branches, and conditions in stages, keeping
+    lines and regions on phones and displaying unavailable reasons in the message column.
+  - Dates are emitted in UTC and formatted to the viewer's locale and time zone by script.
+- **Header tabs:** link **Coverage** to the newest run with coverage (complete or
+  partial, falling back to the newest run when none has coverage), **Tests** to the
+  newest run with recorded test results (falling back to the default Coverage run's or
+  newest run's `tests.html` when present; older totals omitting `hasTestsPage` omit the
+  link), and mark **History** active.
+- **Git HEAD metadata:** `covane history` and report commands read HEAD's 7-character
+  short commit and first subject line when `--commit` or `--subject` is omitted. Passing
+  both skips invoking `git`. When `git` cannot read HEAD, omitted values are left out
+  with a `covane: note:` on stderr and the command continues. `covane unavailable` records
+  only explicitly supplied values.
