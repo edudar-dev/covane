@@ -207,6 +207,17 @@ swift test
 swift build --scratch-path .build/x86_64-check --build-system native --triple x86_64-apple-macosx12.0
 ```
 
+For documentation changes (links, anchors, retired-doc references, frozen
+`docs/archive/plans/`, decision statuses, and `docs/spec/` drift markers), run:
+
+```bash
+python3 scripts/check-docs.py
+```
+
+```bash
+python3 -m unittest scripts/test-check-docs.py
+```
+
 (`--build-system native` is a temporary stopgap while SwiftPM builds plugin tools for
 the target triple. The separate `--scratch-path` keeps `.build/debug` pointing at a
 binary that runs on this machine.)
