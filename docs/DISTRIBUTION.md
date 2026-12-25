@@ -17,13 +17,20 @@ How Covane reaches its users (D11, D12, D14). User-facing install commands live 
     `-linux-x64.tar.gz`, `-linux-arm64.tar.gz`, and `-windows-x64.zip`, each containing
     `LICENSE` and `README.md`);
   - `SHA256SUMS.txt` for those archives;
-  - `release-meta.json` (each target's minimum macOS);
+  - `release-meta.json` (each target's compatibility metadata: macOS floor and Linux static
+    ABI);
   - `install.sh` and `install.ps1` (defaulting to the release they are attached to).
 - Every channel enforces the macOS 12 deployment floor (D1). `cli-pack` reads the floor
   from the Mach-O headers, and `[platform.macos] min_version = "12"` in `packaging.toml`
   guards it: wheels are tagged for it, the Homebrew formula and npm launcher check it,
   and `install.sh` refuses older systems. Changing the deployment target requires updating
   `packaging.toml` as well.
+- Linux release binaries (`linux-x64`, `linux-arm64`) are statically linked with the Swift
+  Static Linux SDK (musl), so they carry no host `glibc` or `libstdc++` dependency and run
+  on both glibc distributions and Alpine Linux. `[platform.linux] abi = "static"` in
+  `packaging.toml` guards this in `cli-pack`, `build-release-binary.sh` checks that no
+  `PT_INTERP` or `DT_NEEDED` entries are present, and `release.yml` verifies each binary
+  end to end in Alpine and Ubuntu containers.
 - CI and the release workflow run `cli-pack`'s smoke test against a stand-in script
   rather than the built binary, so the release workflow checks the real binary's
   architectures and `--help` output directly while asset preparation verifies its macOS

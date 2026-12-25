@@ -25,3 +25,6 @@ env_prefix = "COVANE"
 
 [platform.macos]
 min_version = "12"
+
+[platform.linux]
+abi = "static"

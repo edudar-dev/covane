@@ -227,6 +227,12 @@ for (const command of [
   });
 }
 
+test("the Linux platform note describes the static musl build", async () => {
+  const html = await page();
+  assert.match(html, /<b>Linux<\/b>\s+Statically linked with musl[\s\S]*?Alpine/);
+  assert.doesNotMatch(html, /Alpine is not supported|no musl build/);
+});
+
 test("the CI workflow pins the same release as the README", async () => {
   const workflow = /edudar-dev\/covane\/\.github\/workflows\/swift\.yml@v[\d.]+/;
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");

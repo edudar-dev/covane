@@ -56,6 +56,7 @@ jobs:
         if: runner.os != 'macOS'
         with:
           swift-version: "6.4"
+          sdks: ${{ startsWith(matrix.target, 'linux-') && 'static-linux' || '' }}
 
       - uses: actions/setup-node@v4
         if: matrix.target == 'macos'
@@ -92,6 +93,10 @@ jobs:
 
       - name: Build release binary
         run: scripts/release/build-release-binary.sh "${{ matrix.target }}" build/dist
+
+      - name: Verify Linux binary on Alpine and Ubuntu
+        if: startsWith(matrix.target, 'linux-')
+        run: scripts/release/verify-linux-binary.sh build/dist/covane
 
       - name: Upload ${{ matrix.target }} binary
         uses: actions/upload-artifact@v7
