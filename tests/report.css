@@ -77,7 +77,6 @@
   /* Layout & spacing. */
   --page-width: 1600px;
   --rail-width: 280px;
-  --end-label-room: 80px;
   --page-padding: clamp(14px, 3.8vw, 48px);
   /* The gap bar sticks to the top of a source page; rows that a link or the n and p keys
      bring into view land 12px below it. The script reads the margin as pixels. */
@@ -796,13 +795,6 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
 .trend-area { position: relative; }
 .trend-grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
 .trend-data { position: relative; }
-/* Room beside the data for each line's name, which colour alone may not tell apart. */
-.trend-data:has(.trend-end) { max-width: calc(100% - var(--end-label-room)); }
-.trend-end {
-  position: absolute; transform: translateY(-50%); margin-left: 8px; display: flex; align-items: center; gap: 4px;
-  font: 11px/14px var(--sans); white-space: nowrap; pointer-events: none;
-}
-.trend-end .swatch { width: 8px; height: 8px; background: var(--series-color); }
 /* Behind the lines, which are positioned to paint over it. */
 .trend-band { position: absolute; top: 0; bottom: 0; background: var(--band); pointer-events: none; }
 .trend-dates { position: relative; height: 1.5em; margin-top: 6px; }
