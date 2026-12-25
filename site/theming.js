@@ -29,7 +29,7 @@ const PALETTES = [
     label: "Forest",
     hue: 150,
     page: "light-dark(oklch(97.5% 0.010 150), #0f1713)",
-    link: "light-dark(oklch(45% 0.115 150), oklch(76% 0.095 150))",
+    link: "light-dark(#244c8c, #9ec4ff)",
     high: "light-dark(#0b6b50, #4fd1a5)",
     partial: "light-dark(#9a5b04, #eab308)",
     low: "light-dark(#b91c1c, #f87171)",
@@ -39,9 +39,13 @@ const PALETTES = [
     "high": 85,
     "medium": 65
   },
-  "light": {"high": "#0b6b50"},
+  "light": {
+    "link": "#244c8c",
+    "high": "#0b6b50"
+  },
   "dark": {
     "page": "#0f1713",
+    "link": "#9ec4ff",
     "high": "#4fd1a5"
   },
   "icon": "assets/project.svg"
@@ -52,7 +56,7 @@ const PALETTES = [
     label: "Slate",
     hue: 245,
     page: "light-dark(oklch(97.5% 0.010 245), oklch(15% 0.014 245))",
-    link: "light-dark(#2b5b84, #7db1dd)",
+    link: "light-dark(#2b5b84, #8ec8f8)",
     high: "light-dark(#1c7c54, #5fd19a)",
     partial: "light-dark(#9a5b04, #eab308)",
     low: "light-dark(#b91c1c, #f87171)",
@@ -63,7 +67,7 @@ const PALETTES = [
     "medium": 75
   },
   "light": {"link": "#2b5b84"},
-  "dark": {"link": "#7db1dd"},
+  "dark": {"link": "#8ec8f8"},
   "icon": "assets/project.svg"
 }`
   }
@@ -89,10 +93,8 @@ const STYLES = `
 #theming p code, #theming li code { white-space: nowrap; }
 .theme-list { margin-bottom: .9rem; }
 .theme-sample {
-  --sw-surface: light-dark(oklch(100% 0 var(--sw-hue)), oklch(20% 0.016 var(--sw-hue)));
   --sw-border: light-dark(oklch(87% 0.016 var(--sw-hue)), oklch(29% 0.020 var(--sw-hue)));
   --sw-text: light-dark(oklch(22% 0.020 var(--sw-hue)), oklch(93% 0.010 var(--sw-hue)));
-  --sw-track: light-dark(oklch(92% 0.012 var(--sw-hue)), oklch(26% 0.016 var(--sw-hue)));
   margin: 0 0 .7rem; padding: .65rem .8rem; border-radius: .35rem;
   background: var(--sw-page); color: var(--sw-text); border: 1px solid var(--sw-border);
   forced-color-adjust: none;

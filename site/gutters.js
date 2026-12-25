@@ -237,7 +237,7 @@ const gutterSource = `function renderGutters(leftSpecs, rightSpecs) {
     const a0Y = rowY(0, 0.28);
     const a1Y = rowY(0, 0.68);
     const a2Y = rowY(1, 0.42);
-    const a3Y = rowY(2, 0.18);
+    const a3Y = rowY(rowRects.length - 1, 0.18);
     const a4Y = Math.min(frameHeight - 24, footY + 12);
 
     // Minimap leaf coordinates (inner edge of each highlighted line).
