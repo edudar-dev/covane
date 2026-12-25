@@ -1,4 +1,4 @@
-/* Every colour and measure the report uses, in one place (docs/DESIGN.md, D4). The five
+/* Every colour and measure the report uses, in one place (docs/DECISIONS.md, D4). The five
    brand colours are Page (--bg), Surface, Code (--code-bg), Text (--fg) and Link
    (--accent), all OKLCH at the slate blue hue of 245 degrees. Every other colour is
    mixed from them, so a scheme that replaces these five keeps the rest in step. The
