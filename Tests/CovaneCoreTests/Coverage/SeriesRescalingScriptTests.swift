@@ -20,7 +20,7 @@
                   querySelectorAll: selector =>
                     selector === '.trend-value' ? [axis] :
                     selector === '[data-toggle]:checked' ? [{ dataset: { toggle: 'lines' } }] :
-                    selector === 'g[data-series]' ? [series] : [],
+                    selector === '.trend-scalable' ? [series] : [],
                   addEventListener: (type, run) => events[type] = run
                 };
                 const document = { querySelector: () => chart };

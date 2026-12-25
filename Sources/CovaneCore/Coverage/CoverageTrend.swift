@@ -7,13 +7,15 @@ public struct CoverageTrend: Sendable {
     private static let sparklineWidth = 120.0
     private static let sparklineHeight = 32.0
     private static let widestChartWidth = 1000.0
-    /// The distance between runs until the chart is full: close, but with each run's dots
+    /// The distance between runs until the chart is full: close, but with each run's column
     /// easy to point at.
     private static let widestRunSpacing = 80.0
     private static let chartHeight = 160.0
-    /// The least share of coverage the vertical axis spans, so a 0.1-point change isn't
-    /// drawn as a cliff.
-    private static let minimumSpan = 0.035
+    /// The least share of coverage the vertical axis spans (5 percentage points), so
+    /// sub-0.1% jitter does not dominate the curve shape.
+    private static let minimumSpan = 0.05
+    /// Padding around `<mask>` bounds so strokes near the chart edges are never clipped.
+    private static let maskPad = 10.0
 
     private struct Metric: Sendable {
         let name: String
@@ -25,30 +27,41 @@ public struct CoverageTrend: Sendable {
         static let branches = Metric(name: "branches", title: "Branches", count: { $0.branches })
         static let conditions = Metric(
             name: "conditions", title: "Conditions", count: { $0.conditions })
+        /// Priority order: `lines` sits on top and masks lower series at crossings.
         static let all = [lines, regions, branches, conditions]
     }
 
     /// One recorded value and where it is drawn.
     private struct Point {
+        let runIndex: Int
         let run: RunTotals
         let count: RunTotals.Lines
         let x: Double
         let y: Double
-
-        var coordinates: String {
-            "\(CoverageTrend.number(x)),\(CoverageTrend.number(y))"
-        }
     }
 
-    /// Where a run without data is marked.
-    private struct NoDataDot {
-        let run: RunTotals
-        let x: Double
-        let y: Double
+    /// A straight dashed bridge across a contiguous gap between two measured segments.
+    private struct Bridge {
+        let from: Point
+        let to: Point
+    }
 
-        var coordinates: String {
-            "\(CoverageTrend.number(x)),\(CoverageTrend.number(y))"
-        }
+    /// Precomputed per-commit Y lookup data serialized for interactive hover/selection markers.
+    private struct SeriesPointData: Encodable {
+        let name: String
+        let ys: [Double?]
+        let measured: [Bool]
+    }
+
+    /// Prepared geometry for one recorded series in the history chart.
+    private struct SeriesGeometry {
+        let metric: Metric
+        let segments: [[Point]]
+        let linePaths: [String]
+        let bridges: [Bridge]
+        let islands: [Point]
+        let anchor: Point?
+        let pointData: SeriesPointData
     }
 
     /// Where runs and fractions covered fall inside an SVG of a given size.
@@ -121,9 +134,9 @@ public struct CoverageTrend: Sendable {
         return TemplateRenderer.embedded.renderEmbedded("sparkline", with: context)
     }
 
-    /// Lines and any recorded region, branch and condition series, with a percentage axis, a
-    /// marker on every recorded value and no-data markers; empty when no runs were
-    /// supplied. Runs sit a fixed distance apart until they fill the width available.
+    /// Lines and any recorded region, branch and condition series, rendered as monotone
+    /// cubic splines with dashed gap bridges, crossing masks, and a bottom commit rail.
+    /// Empty when no runs were supplied.
     public var chart: String {
         guard !runs.isEmpty else { return "" }
         let metrics = Metric.all
@@ -135,38 +148,146 @@ public struct CoverageTrend: Sendable {
                 "label": .string(Self.percent(value)),
             ])
         }
-        let series = metrics.compactMap { seriesContext($0, in: plot) }
-        let unmeasured = unmeasuredDots(among: metrics, in: plot).map(Self.noDataDotContext)
-        // Stretched only when the page is narrower than the runs need; strokes and dots
-        // don't scale, so they keep their shape.
+        // Build in priority order (lines first), then reverse for bottom-to-top SVG painting.
+        let prioritized = metrics.compactMap { seriesGeometry($0, in: plot) }
+        let masks = Self.masksContext(for: prioritized, in: plot)
+        let maskedNames = Set(masks.compactMap { $0["name"] })
+        let painted = prioritized.reversed().map {
+            Self.seriesTemplateValue($0, hasMask: maskedNames.contains($0.metric.name))
+        }
         let context: TemplateValue = [
             "axisValues": .array(axis),
             "naturalWidth": .string(Self.number(naturalWidth)),
             "positions": .string(
-                runs.indices.map { Self.number(plot.x(ofRun: $0)) }.joined(separator: " ")),
+                runs.indices.map { MonotoneSpline.coordinate(plot.x(ofRun: $0)) }
+                    .joined(separator: " ")),
             "width": .string(Self.number(plot.width)),
             "height": .string(Self.number(plot.height)),
-            "series": .array(series),
-            "unmeasuredDots": .array(unmeasured),
+            "masks": .array(masks.map(\.templateValue)),
+            "series": .array(painted),
+            "pointsMarkup": .string(Self.pointsMarkup(for: prioritized.map(\.pointData))),
             "scalesMarkup": .string(scalesMarkup(of: metrics, from: plot)),
         ]
         return TemplateRenderer.embedded.renderEmbedded("trend-chart", with: context)
     }
 
-    /// The metric's lines and dots, grouped so the legend can hide them together; nil
-    /// when it was never measured.
-    private func seriesContext(_ metric: Metric, in plot: Plot) -> TemplateValue? {
+    private func seriesGeometry(_ metric: Metric, in plot: Plot) -> SeriesGeometry? {
         let segments = segments(of: metric, in: plot)
         guard !segments.isEmpty else { return nil }
-        let noData = noDataDots(of: metric, in: plot)
+        let bridges = Self.bridges(between: segments)
+        let anchor = segments.last?.last
+        let islands = segments.compactMap { segment -> Point? in
+            guard segment.count == 1, let only = segment.first else { return nil }
+            // Avoid duplicating the rightmost endpoint anchor when it is also an island.
+            return only.runIndex == anchor?.runIndex ? nil : only
+        }
+        let pointData = buildPointData(
+            for: metric, segments: segments, bridges: bridges, in: plot)
+        return SeriesGeometry(
+            metric: metric,
+            segments: segments,
+            linePaths: Self.splinePaths(segments),
+            bridges: bridges,
+            islands: islands,
+            anchor: anchor,
+            pointData: pointData)
+    }
+
+    private func buildPointData(
+        for metric: Metric, segments: [[Point]], bridges: [Bridge], in plot: Plot
+    ) -> SeriesPointData {
+        var ys = [Double?](repeating: nil, count: runs.count)
+        var measured = [Bool](repeating: false, count: runs.count)
+        for point in segments.joined() {
+            ys[point.runIndex] = Self.roundTwo(point.y)
+            measured[point.runIndex] = true
+        }
+        for bridge in bridges {
+            let xSpan = bridge.to.x - bridge.from.x
+            guard xSpan > 0 else { continue }
+            for index in (bridge.from.runIndex + 1)..<bridge.to.runIndex {
+                let ratio = (plot.x(ofRun: index) - bridge.from.x) / xSpan
+                let interpolatedY = bridge.from.y + ratio * (bridge.to.y - bridge.from.y)
+                ys[index] = Self.roundTwo(interpolatedY)
+            }
+        }
+        return SeriesPointData(name: metric.name, ys: ys, measured: measured)
+    }
+
+    private struct MaskContext {
+        let name: String
+        let templateValue: TemplateValue
+        subscript(key: String) -> String? { key == "name" ? name : nil }
+    }
+
+    /// Builds `<mask>` definitions so each lower series is knocked out cleanly where any
+    /// higher-priority series' solid path crosses it.
+    private static func masksContext(
+        for prioritized: [SeriesGeometry], in plot: Plot
+    )
+        -> [MaskContext]
+    {
+        let maskOrigin = MonotoneSpline.coordinate(-maskPad)
+        let maskWidth = MonotoneSpline.coordinate(plot.width + maskPad * 2)
+        let maskHeight = MonotoneSpline.coordinate(plot.height + maskPad * 2)
+        var masks: [MaskContext] = []
+        for index in prioritized.indices {
+            let lower = prioritized[index]
+            guard !lower.linePaths.isEmpty else { continue }
+            let upperCutouts = prioritized[..<index].compactMap { upper -> TemplateValue? in
+                guard !upper.linePaths.isEmpty else { return nil }
+                return .object([
+                    "name": .string(upper.metric.name),
+                    "paths": .array(upper.linePaths.map(TemplateValue.string)),
+                ])
+            }
+            guard !upperCutouts.isEmpty else { continue }
+            masks.append(
+                MaskContext(
+                    name: lower.metric.name,
+                    templateValue: .object([
+                        "name": .string(lower.metric.name),
+                        "x": .string(maskOrigin),
+                        "y": .string(maskOrigin),
+                        "width": .string(maskWidth),
+                        "height": .string(maskHeight),
+                        "cutouts": .array(upperCutouts),
+                    ])))
+        }
+        return masks
+    }
+
+    private static func seriesTemplateValue(
+        _ geometry: SeriesGeometry, hasMask: Bool
+    )
+        -> TemplateValue
+    {
+        let bridges = geometry.bridges.map { bridge in
+            TemplateValue.object([
+                "x1": .string(MonotoneSpline.coordinate(bridge.from.x)),
+                "y1": .string(MonotoneSpline.coordinate(bridge.from.y)),
+                "x2": .string(MonotoneSpline.coordinate(bridge.to.x)),
+                "y2": .string(MonotoneSpline.coordinate(bridge.to.y)),
+            ])
+        }
+        let islands = geometry.islands.map { dotContext($0, of: geometry.metric) }
+        let anchors = geometry.anchor.map { [dotContext($0, of: geometry.metric)] } ?? []
         return .object([
-            "name": .string(metric.name),
-            "bridges": .array(
-                Self.bridgePoints(segments, through: noData).map(TemplateValue.string)),
-            "lines": .array(Self.linePoints(segments).map(TemplateValue.string)),
-            "dots": .array(segments.joined().map { Self.dotContext($0, of: metric) }),
-            "noDataDots": .array(noData.map(Self.noDataDotContext)),
+            "name": .string(geometry.metric.name),
+            "maskId": .string(hasMask ? "trend-mask-\(geometry.metric.name)" : ""),
+            "bridges": .array(bridges),
+            "lines": .array(geometry.linePaths.map(TemplateValue.string)),
+            "islands": .array(islands),
+            "anchors": .array(anchors),
         ])
+    }
+
+    private static func pointsMarkup(for series: [SeriesPointData]) -> String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        guard let json = try? encoder.encode(series) else { return "" }
+        return
+            #"<script type="application/json" class="trend-points">\#(String(decoding: json, as: UTF8.self))</script>"#
     }
 
     /// The width at which runs sit `widestRunSpacing` apart; a lone run gets one space.
@@ -178,16 +299,6 @@ public struct CoverageTrend: Sendable {
         min(naturalWidth, Self.widestChartWidth)
     }
 
-    private var unavailableRuns: [(index: Int, run: RunTotals)] {
-        runs.enumerated().filter { !$0.element.hasCompleteCoverage }.map { ($0.offset, $0.element) }
-    }
-
-    /// The metric's value at its last measurement before a run; nil if it had none.
-    private func fraction(of metric: Metric, before index: Int) -> Double? {
-        runs[..<index].reversed().lazy.compactMap { Self.recorded(metric, in: $0) }.first
-            .map(Self.fraction)
-    }
-
     private static func recorded(_ metric: Metric, in run: RunTotals) -> RunTotals.Lines? {
         guard run.hasCompleteCoverage, let count = metric.count(run), count.total > 0 else {
             return nil
@@ -195,35 +306,10 @@ public struct CoverageTrend: Sendable {
         return count
     }
 
-    /// The runs without data that none of the metrics was measured before.
-    private func unmeasuredRuns(among metrics: [Metric]) -> [(index: Int, run: RunTotals)] {
-        unavailableRuns.filter { index, _ in
-            metrics.allSatisfy { fraction(of: $0, before: index) == nil }
-        }
-    }
-
-    /// A run without data keeps the metric where it was last measured.
-    private func noDataDots(of metric: Metric, in plot: Plot) -> [NoDataDot] {
-        unavailableRuns.compactMap { index, run in
-            fraction(of: metric, before: index).map { prior in
-                NoDataDot(run: run, x: plot.x(ofRun: index), y: plot.y(of: prior))
-            }
-        }
-    }
-
-    /// Runs without data and with nothing measured before them sit at zero.
-    private func unmeasuredDots(among metrics: [Metric], in plot: Plot) -> [NoDataDot] {
-        unmeasuredRuns(among: metrics).map { index, run in
-            NoDataDot(run: run, x: plot.x(ofRun: index), y: plot.y(of: 0))
-        }
-    }
-
     /// Fractions covered that the metrics plot, widened to the minimum span and kept
     /// inside 0...1; nil when they plot nothing.
     private func axis(fitting metrics: [Metric]) -> ClosedRange<Double>? {
-        var fractions = fractions(of: metrics)
-        if !fractions.isEmpty, !unmeasuredRuns(among: metrics).isEmpty { fractions.append(0) }
-        return Self.axis(spanning: fractions)
+        Self.axis(spanning: fractions(of: metrics))
     }
 
     private func fractions(of metrics: [Metric]) -> [Double] {
@@ -254,7 +340,7 @@ public struct CoverageTrend: Sendable {
             if let count = Self.recorded(metric, in: run) {
                 points.append(
                     Point(
-                        run: run, count: count, x: plot.x(ofRun: index),
+                        runIndex: index, run: run, count: count, x: plot.x(ofRun: index),
                         y: plot.y(of: Self.fraction(count))))
             } else if !points.isEmpty {
                 segments.append(points)
@@ -265,18 +351,11 @@ public struct CoverageTrend: Sendable {
         return segments
     }
 
-    /// A dashed bridge across each gap between two segments, passing through the gap's
-    /// no-data dots.
-    private static func bridgePoints(_ segments: [[Point]], through noData: [NoDataDot]) -> [String]
-    {
+    /// A single straight dashed bridge across each contiguous gap between two segments.
+    private static func bridges(between segments: [[Point]]) -> [Bridge] {
         zip(segments, segments.dropFirst()).compactMap { earlier, later in
-            earlier.last.flatMap { from in
-                later.first.map { to in
-                    let between = noData.filter { $0.x > from.x && $0.x < to.x }
-                    let points = [from.coordinates] + between.map(\.coordinates) + [to.coordinates]
-                    return points.joined(separator: " ")
-                }
-            }
+            guard let from = earlier.last, let to = later.first else { return nil }
+            return Bridge(from: from, to: to)
         }
     }
 
@@ -296,12 +375,6 @@ public struct CoverageTrend: Sendable {
         }
     }
 
-    private static func linePoints(_ segments: [[Point]]) -> [String] {
-        segments.filter { $0.count > 1 }.map { segment in
-            segment.map(\.coordinates).joined(separator: " ")
-        }
-    }
-
     /// A dot whose title names the run and the value, for pointers and screen readers.
     private static func dotContext(_ point: Point, of metric: Metric) -> TemplateValue {
         let summary = LineSummary(count: point.count.total, covered: point.count.covered)
@@ -309,17 +382,9 @@ public struct CoverageTrend: Sendable {
             "\(metric.title) \(summary.percentText) "
             + "(\(groupingDigits(summary.covered)) of \(groupingDigits(summary.count)))"
         return .object([
-            "x": .string(number(point.x)),
-            "y": .string(number(point.y)),
+            "x": .string(MonotoneSpline.coordinate(point.x)),
+            "y": .string(MonotoneSpline.coordinate(point.y)),
             "title": .string(title(of: point.run, showing: value)),
-        ])
-    }
-
-    private static func noDataDotContext(_ noData: NoDataDot) -> TemplateValue {
-        .object([
-            "x": .string(number(noData.x)),
-            "y": .string(number(noData.y)),
-            "title": .string(title(of: noData.run, showing: "No coverage data")),
         ])
     }
 
@@ -342,14 +407,12 @@ public struct CoverageTrend: Sendable {
     private func scalesMarkup(of metrics: [Metric], from drawn: Plot) -> String {
         let recorded = metrics.filter { !fractions(of: [$0]).isEmpty }
         guard recorded.count > 1 else { return "" }
-        // The dots at zero stay whichever series show, so every axis has to reach them.
-        let zeroDots: [Double] = unmeasuredRuns(among: metrics).isEmpty ? [] : [0]
         let choices = recorded.reduce([[Metric]]([[]])) { choices, metric in
             choices + choices.map { $0 + [metric] }
         }
         let scales = choices.compactMap { shown -> (String, SeriesRescaling.Scale)? in
             guard !shown.isEmpty,
-                let axis = Self.axis(spanning: fractions(of: shown) + zeroDots)
+                let axis = Self.axis(spanning: fractions(of: shown))
             else { return nil }
             var refitted = drawn
             refitted.axis = axis
@@ -401,5 +464,9 @@ public struct CoverageTrend: Sendable {
 
     private static func number(_ value: Double) -> String {
         String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), value)
+    }
+
+    private static func roundTwo(_ value: Double) -> Double {
+        (value * 100).rounded() / 100
     }
 }

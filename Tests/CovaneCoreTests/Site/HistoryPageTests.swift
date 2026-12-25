@@ -106,10 +106,13 @@ extension Site {
         }
 
         @Test func theChartPositionsFollowTheRowsInReverseIncludingTiedRuns() throws {
-            let html = try page([run("bbbbbbb"), run("aaaaaaa"), run("older", daysAgo: 1)])
-            #expect(html.contains(#"data-positions="4.0 84.0 164.0""#))
-            let titles = html.matches(of: /<title>([^<]+) · Lines/).map { String($0.output.1) }
-            #expect(titles == ["older", "bbbbbbb", "aaaaaaa"])
+            let html = try page([
+                run("bbbbbbb", covered: 7), run("aaaaaaa", covered: 9),
+                run("older", daysAgo: 1, covered: 5),
+            ])
+            #expect(html.contains(#"data-positions="4.00 84.00 164.00""#))
+            #expect(html.contains("<title>aaaaaaa · Lines 90.0%"))
+            #expect(html.contains(#""ys":[156,80,4]"#))
         }
 
         @Test func historyHasScriptEnhancedControlsWithAllRowsPresent() throws {
@@ -444,13 +447,13 @@ extension Site {
                 run("old", daysAgo: 2, covered: 7), unavailable, run("new", covered: 9),
             ])
             #expect(html.contains(#"<span class="change up">+20.0</span>"#))
-            #expect(html.contains(#"class="trend-unavailable trend-dot""#))
+            #expect(html.contains(#"class="trend-lines trend-gap""#))
         }
 
-        @Test func historyLegendDescribesMissingCoverageAsGrey() throws {
+        @Test func historyLegendDescribesMissingCoverageAsDashed() throws {
             let html = try page(threeRuns)
 
-            #expect(html.contains("Grey marks: no data"))
+            #expect(html.contains("Dashed: no data"))
             #expect(!html.contains("Red marks: no data"))
         }
 
