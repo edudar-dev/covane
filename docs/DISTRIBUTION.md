@@ -31,6 +31,15 @@ How Covane reaches its users (D11, D12, D14). User-facing install commands live 
   `packaging.toml` guards this in `cli-pack`, `build-release-binary.sh` checks that no
   `PT_INTERP` or `DT_NEEDED` entries are present, and `release.yml` verifies each binary
   end to end in Alpine and Ubuntu containers.
+- Windows release binaries (`windows-x64`) are built with `--static-swift-stdlib` so they
+  carry no Swift runtime DLLs, and `build-release-binary.sh` checks their COFF imports
+  with `llvm-readobj --coff-imports`. They still require the Microsoft Visual C++
+  Redistributable (`vcruntime*.dll`, `msvcp*.dll`) on the host: Swift 6.4's official
+  Windows SDK ships `swift_static` libraries compiled with `/MD` (`MD_DynamicRelease`),
+  which causes `lld-link` to reject static CRT (`/MT`) linking with a `RuntimeLibrary`
+  mismatch. App-local bundling of the Microsoft runtime DLLs is not used because
+  `cli-pack` packages single executables without companion runtime files and bundling
+  proprietary Visual C++ binaries would add Microsoft redistribution constraints.
 - CI and the release workflow run `cli-pack`'s smoke test against a stand-in script
   rather than the built binary, so the release workflow checks the real binary's
   architectures and `--help` output directly while asset preparation verifies its macOS
