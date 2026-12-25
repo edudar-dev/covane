@@ -46,7 +46,7 @@ public struct CoverageThresholds: Sendable, Decodable {
     }
 }
 
-/// The colour band a coverage percentage falls in (docs/DESIGN.md, D4).
+/// The colour band a coverage percentage falls in (docs/DECISIONS.md, D4).
 public enum CoverageTier: String, Sendable {
     case high
     case medium

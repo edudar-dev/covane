@@ -3,7 +3,7 @@ import Testing
 @testable import CovaneCore
 
 extension Site {
-    /// The previous and next gap controls of a source page (docs/DESIGN.md, D4), their
+    /// The previous and next gap controls of a source page (docs/DECISIONS.md, D4), their
     /// script and the stylesheet that keeps gaps visible while the reader moves about.
     @Suite struct SourceGapNavigationTests {
         private let covered = LineCoverage(state: .covered, count: 1)

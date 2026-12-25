@@ -1,7 +1,7 @@
 import Foundation
 
 /// How many branch outcomes or MC/DC conditions a file, module or run has and how many
-/// were covered (DESIGN.md D4).
+/// were covered (DECISIONS.md D4).
 public struct CoverageCount: Sendable, Equatable {
     public let total: Int
     public let covered: Int

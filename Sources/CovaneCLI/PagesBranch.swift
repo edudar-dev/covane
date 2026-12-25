@@ -1,7 +1,7 @@
 import CovaneCore
 import Foundation
 
-/// The runs published on a Git ref of the repository the command runs in (DESIGN.md D6,
+/// The runs published on a Git ref of the repository the command runs in (DECISIONS.md D6,
 /// D9), read with `git` from the configured remote. Anything that stops a run from being
 /// read is reported on stderr as a note and the run is left out.
 struct PagesBranch {

@@ -15,7 +15,7 @@ public enum HistoryPageError: Error, Equatable {
     case noRuns
 }
 
-/// Coverage history above the published runs (DESIGN.md D7), newest first.
+/// Coverage history above the published runs (DECISIONS.md D7), newest first.
 public struct HistoryPage: Sendable {
     /// The stylesheet's name; it sits beside the page.
     public static let stylesheetPath = SiteStylesheet.fileName
@@ -47,7 +47,7 @@ public struct HistoryPage: Sendable {
     public var newestRunFolder: String { newestFirst[0].folder }
 
     /// The newest run with coverage (complete or partial), falling back to the newest run
-    /// when no retained run has coverage (DESIGN.md D7, D9).
+    /// when no retained run has coverage (DECISIONS.md D7, D9).
     public var defaultCoverageRunFolder: String { defaultCoverageRun.folder }
 
     /// Metadata for the newest published run, written as `latest.json` beside History.

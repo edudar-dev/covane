@@ -1,7 +1,7 @@
 import Foundation
 
 /// How a module or file stands across every metric it has: the mean of their shares, so
-/// each metric counts equally however many items it has (DESIGN.md D4).
+/// each metric counts equally however many items it has (DECISIONS.md D4).
 struct OverallCoverage {
     /// 0 to 100.
     let percent: Double

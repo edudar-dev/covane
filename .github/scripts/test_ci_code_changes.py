@@ -47,7 +47,7 @@ class CodeChangeTests(unittest.TestCase):
         return ci.changes_code(self.root, self.base)
 
     def test_documentation_and_website_need_no_build(self) -> None:
-        for path in ["docs/DESIGN.md", "site/worker.js", "AGENTS.md", "docs/é.md"]:
+        for path in ["docs/DECISIONS.md", "site/worker.js", "AGENTS.md", "docs/é.md"]:
             self.commit(path)
         self.assertFalse(self.needs_build())
 
@@ -77,7 +77,7 @@ class CodeChangeTests(unittest.TestCase):
 
     def test_code_followed_by_documentation_needs_a_build(self) -> None:
         self.commit("Sources/CovaneCLI/Program.swift")
-        self.commit("docs/DESIGN.md")
+        self.commit("docs/DECISIONS.md")
         self.assertTrue(self.needs_build())
 
     def test_reverted_code_needs_a_build(self) -> None:
@@ -94,13 +94,13 @@ class CodeChangeTests(unittest.TestCase):
 
     def test_code_moved_into_documentation_needs_a_build(self) -> None:
         self.commit("Sources/CovaneCLI/Program.swift")
-        self.base = self.commit("docs/DESIGN.md")
+        self.base = self.commit("docs/DECISIONS.md")
         self.git("mv", "Sources/CovaneCLI/Program.swift", "docs/Program.swift")
         self.git("commit", "-q", "-m", "move")
         self.assertTrue(self.needs_build())
 
     def test_unknown_base_needs_a_build(self) -> None:
-        self.commit("docs/DESIGN.md")
+        self.commit("docs/DECISIONS.md")
         for base in ["", "0" * 40]:
             with self.subTest(base=base):
                 self.base = base
@@ -110,7 +110,7 @@ class CodeChangeTests(unittest.TestCase):
         self.git("switch", "-q", "-c", "other")
         self.base = self.commit("docs/other.md")
         self.git("switch", "-q", "main")
-        self.commit("docs/DESIGN.md")
+        self.commit("docs/DECISIONS.md")
         self.assertTrue(self.needs_build())
 
 

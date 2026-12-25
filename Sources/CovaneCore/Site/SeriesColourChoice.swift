@@ -1,5 +1,5 @@
 /// Chooses the series colours a project left unset, from a hand-picked list, for a scheme
-/// that the default ones may collide with (docs/DESIGN.md, D4).
+/// that the default ones may collide with (docs/DECISIONS.md, D4).
 enum SeriesColourChoice {
     /// The series with a colour of their own; conditions are drawn in the text colour.
     static let roles = ["lines", "regions", "branches"]

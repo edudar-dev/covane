@@ -1,7 +1,7 @@
 import CovaneCore
 import Foundation
 
-/// Publishes one commit's report on the Pages branch (DESIGN.md D9): the site goes to
+/// Publishes one commit's report on the Pages branch (DECISIONS.md D9): the site goes to
 /// `tests/<commit>/`, the history and the root redirect are rebuilt, and the result is
 /// pushed. `CovaneCore` decides what goes where; this does the files and git.
 struct Publisher {

@@ -7,12 +7,29 @@ directly. Don't copy these rules into other files; point to this one. The proces
 code design rules are copied from Twin Panes, where Covane started; the two
 repositories can't share one file, so changes to the rules are made here on their own.
 
-Background: [README.md](README.md) (what Covane does and how to run it),
-[docs/DESIGN.md](docs/DESIGN.md) (decisions and backlog). Read the relevant parts of
-DESIGN.md before changing behaviour.
+## Documentation map and reading order
+
+Give each fact one authoritative home and link to it instead of paraphrasing elsewhere:
+
+| Document | Owns |
+|---|---|
+| [README.md](README.md) | User-facing overview, installation, CLI options, and CI setup |
+| `AGENTS.md` | Agent and contributor process, code design, review, and verification rules |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Compact decision ledger (`D1`–`D17`, settled and superseded choices) |
+| [docs/spec/](docs/spec/README.md) | Current behavioural contracts (architecture, coverage, UI, tests/history, publishing/CI) |
+| [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md) | Releases, `cli-pack` channels, and the Cloudflare Worker website |
+| [docs/archive/](docs/archive/README.md) | Frozen historical plans and legacy `D1`–`D12` lookup (read-only) |
+| [GitHub issues](https://github.com/edudar-dev/covane/issues) | Open plans, multi-part work, review fix lists, and backlog items |
+
+Before changing behaviour, read the relevant [docs/spec/](docs/spec/README.md) file (or
+[docs/DISTRIBUTION.md](docs/DISTRIBUTION.md) for releases/website) and any decision IDs
+it cites in [docs/DECISIONS.md](docs/DECISIONS.md). Use [README.md](README.md) for the
+user-facing contract and [docs/archive/](docs/archive/README.md) only for historical
+context.
 
 When instructions conflict, the maintainer's instruction in the current task wins, then
-this file, then [docs/DESIGN.md](docs/DESIGN.md), then the patterns in existing code.
+this file, then [docs/DECISIONS.md](docs/DECISIONS.md), [docs/spec/](docs/spec/README.md),
+and [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md), then the patterns in existing code.
 
 ## Task modes and scope
 
@@ -27,11 +44,12 @@ this file, then [docs/DESIGN.md](docs/DESIGN.md), then the patterns in existing 
   refactor nearby code; note pre-existing issues in your summary instead. Ask before
   adding dependencies beyond Foundation, changing the output format others may depend on
   (page layout, paths, the Markdown summary, command-line options), or changing
-  behaviour not covered by [docs/DESIGN.md](docs/DESIGN.md).
+  behaviour not covered by [docs/spec/](docs/spec/README.md) or
+  [docs/DECISIONS.md](docs/DECISIONS.md).
 - **Ambiguity:** stop and ask when instructions conflict, scope is unclear, or a change
-  alters user-visible behaviour not settled in [docs/DESIGN.md](docs/DESIGN.md). For
-  minor implementation choices within the design, pick the plain option and state the
-  assumption in your handoff.
+  alters user-visible behaviour not settled in [docs/spec/](docs/spec/README.md) or
+  [docs/DECISIONS.md](docs/DECISIONS.md). For minor implementation choices within the
+  spec, pick the plain option and state the assumption in your handoff.
 
 ## How to write code
 
@@ -46,17 +64,19 @@ this file, then [docs/DESIGN.md](docs/DESIGN.md), then the patterns in existing 
    errors lands after the fix that handles them). See "Commits" for when to stop for
    approval.
 3. **Plan before big work.** For multi-part work, write a plan with severity or
-   priority, get it reviewed, then implement.
+   priority on a GitHub issue (using sub-issues when increments ship separately), get it
+   reviewed, then implement.
    - Order the commits so each one leaves something the maintainer can run: an option
      or output that works end to end early, extended by later commits, rather than a
      feature that is reachable only in its final step.
-   - A larger plan is saved as `docs/plans/<topic>.md`: context, decisions, behaviour,
-     the commit sequence and how it's verified. A review's fix list is saved as
-     `docs/reviews/<topic>.md`: the findings, their severity (P0–P3, defined in "Code
-     review" below), and the commit sequence that fixes them.
-   - Keep the file true while the work is in progress (status line, changed steps).
-     Once the work is done the file is frozen; the decisions it settled move into
-     [docs/DESIGN.md](docs/DESIGN.md).
+   - Do not add new plan or review files to the repository. Record larger plans,
+     review fix lists (with P0–P3 severities defined in "Code review" below), and
+     deferred backlog items in [GitHub issues](https://github.com/edudar-dev/covane/issues).
+   - Keep the issue updated while the work is in progress (status and changed steps).
+     Once settled, move decisions into [docs/DECISIONS.md](docs/DECISIONS.md) and current
+     behaviour into [docs/spec/](docs/spec/README.md) or
+     [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md). Historical plans under
+     [docs/archive/plans/](docs/archive/README.md) are frozen; never edit them.
 4. **Prove it on real input.** A feature isn't done because unit tests pass: run the
    built `covane` on a real `llvm-cov export` (this package's own coverage will do) and
    look at the pages it writes, in both themes and at phone width when the look
@@ -70,7 +90,7 @@ this file, then [docs/DESIGN.md](docs/DESIGN.md), then the patterns in existing 
 
 These rules apply to code you write or change. Existing code may not follow them:
 don't copy its violations into new code, and don't refactor code outside your task to
-fix them. Note what you saw in the summary instead (or in the DESIGN.md backlog if it's
+fix them. Note what you saw in the summary instead (or in a GitHub issue if it's
 worth scheduling). Where the rules conflict, the earlier one wins.
 
 The rules govern the project's own code and logic. Where the language, a framework or
@@ -91,7 +111,8 @@ shape (`popFirst()` both changes state and returns a value).
    reach a line count.
 4. **Dependencies point inward.** The `CovaneCore` library takes values and closures
    and does no file I/O; the `covane` command parses arguments and reads and writes
-   files (DESIGN.md D1). Pass dependencies in; don't reach for globals or singletons
+   files (D1 in [docs/spec/README.md](docs/spec/README.md#package-architecture)). Pass
+   dependencies in; don't reach for globals or singletons
    from inside the logic. Where a test needs to stand in for the outer side, cross the
    boundary with a closure or a small protocol owned by the inner side.
 5. **No speculative abstraction.** Add a protocol, generic, layer or extension point
@@ -120,7 +141,8 @@ shape (`popFirst()` both changes state and returns a value).
     Delete it, or improve the names until it isn't needed.
     - Keep a comment only when it says something the code can't: why it's done this
       way, a constraint or invariant, a trade-off or rejected alternative, a workaround
-      and what it works around, or a reference (a DESIGN.md decision, a bug, a spec).
+      and what it works around, or a reference (a decision ID in `docs/DECISIONS.md`, a
+      bug, a spec).
     - Public declarations whose contract isn't obvious from the signature get a doc
       comment stating it: what it promises, what it expects, what it throws. `public`
       marks the boundary between `CovaneCore` and the command, not an API for outside
@@ -143,10 +165,17 @@ the plan or commit message.
 
 ## Code review
 
-Judge changes against "Code design", [docs/DESIGN.md](docs/DESIGN.md) decisions, and
-test coverage.
+Judge changes against "Code design", [docs/DECISIONS.md](docs/DECISIONS.md), the
+relevant [docs/spec/](docs/spec/README.md) or
+[docs/DISTRIBUTION.md](docs/DISTRIBUTION.md) contracts, and test coverage.
 
-- **Severity scale** (also used in `docs/reviews/<topic>.md` and fix plans):
+- **Doc-sync gate:** whenever a change alters behaviour, decisions, CLI options, output
+  layout, release/website setup, or architecture, verify that the owning document in
+  the documentation map is updated in the same change and that links and decision IDs
+  still match. Treat missing or contradictory updates to owning docs as actionable
+  findings.
+
+- **Severity scale** (also used in review fix-list issues):
   - **P0 (Critical):** wrong coverage numbers, data loss, crash, or security issue
     (such as a checkout path or other private detail leaking into the output). Blocks
     commit/merge.
@@ -240,13 +269,20 @@ documentation needs no builds or tests and does not invalidate earlier results.
 ## Documentation
 
 - **When to update docs:**
-  - [docs/DESIGN.md](docs/DESIGN.md): in the same piece of work whenever code changes
-    a decision or behaviour it describes; log deferred items in its backlog.
+  - Follow the documentation map at the top of this file: update
+    [docs/DECISIONS.md](docs/DECISIONS.md), the owning file under
+    [docs/spec/](docs/spec/README.md), or [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md)
+    in the same piece of work whenever code changes a decision, contract, or release /
+    website setup.
   - [README.md](README.md): for user-facing changes (options, output, installing).
-- **When to create docs:** a plan in `docs/plans/` and a review's fix list in
-  `docs/reviews/`, as described in "Plan before big work". Don't create other side
-  documents for decisions; fold them into DESIGN.md.
+  - Do not edit files under [docs/archive/](docs/archive/README.md); they are frozen.
+- **When to create docs:** don't add new plan or review files under `docs/`. Track new
+  plans, review fix lists, and backlog items in
+  [GitHub issues](https://github.com/edudar-dev/covane/issues). Don't create side
+  documents for decisions; fold them into [docs/DECISIONS.md](docs/DECISIONS.md) and
+  the owning spec.
 - **Public repository hygiene:** never include personal file names, checkout paths or
   other private details in docs, fixtures or commits.
 - **Style:** keep prose concise and plain (no emoji), wrap Markdown lines at ~90–95
-  characters, and cite DESIGN.md decisions by ID (for example `D3`).
+  characters, and cite decisions by ID from [docs/DECISIONS.md](docs/DECISIONS.md) (for
+  example `D3`).

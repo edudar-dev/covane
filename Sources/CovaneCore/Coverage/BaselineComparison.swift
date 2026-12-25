@@ -1,6 +1,6 @@
 import Foundation
 
-/// How a coverage percentage moved since the baseline run (DESIGN.md D6).
+/// How a coverage percentage moved since the baseline run (DECISIONS.md D6).
 enum CoverageChange: Equatable {
     /// Not in the baseline.
     case new

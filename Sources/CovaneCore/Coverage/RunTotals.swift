@@ -1,7 +1,7 @@
 import Foundation
 
 /// The numbers of one run, kept as `totals.json` beside `index.html` so a later run can
-/// compare itself with this one (DESIGN.md D5).
+/// compare itself with this one (DECISIONS.md D5).
 public struct RunTotals: Sendable, Equatable, Codable {
     /// Covered and total lines of a module or file, as written to the file.
     public struct Lines: Sendable, Equatable, Codable {

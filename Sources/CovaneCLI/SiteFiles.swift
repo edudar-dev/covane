@@ -18,7 +18,7 @@ func write(_ files: [CoverageSite.File], to folder: URL) throws {
     }
 }
 
-/// Every `<commit>/totals.json` below the runs folder (DESIGN.md D7).
+/// Every `<commit>/totals.json` below the runs folder (DECISIONS.md D7).
 /// - Throws: `CommandError` naming the folder that can't be read or the file that isn't a
 ///   Covane `totals.json`.
 func readRuns(in runsFolder: URL) throws -> [HistoryRun] {

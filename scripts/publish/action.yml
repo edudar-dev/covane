@@ -1,5 +1,5 @@
 # Composite Action that downloads a Covane report bundle and publishes it via
-# `covane publish --bundle` (DESIGN.md D9).
+# `covane publish --bundle` (DECISIONS.md D9).
 #
 # When to use:
 #   Use this for Classic `gh-pages` branches, local folders, or cloud object storage

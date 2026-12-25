@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installs the Covane release for a version, verifies its SHA-256 checksum, and puts
-# `covane` on PATH for subsequent steps in a GitHub Actions job (DESIGN.md D9).
+# `covane` on PATH for subsequent steps in a GitHub Actions job (DECISIONS.md D9).
 #
 # When to use:
 #   Called by `scripts/setup/action.yml`, `scripts/publish/action.yml`, and the root `action.yml`. Not

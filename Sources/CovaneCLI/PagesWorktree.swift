@@ -3,7 +3,7 @@ import Foundation
 
 /// A scratch checkout of the Pages ref in a temporary git worktree of the repository
 /// the command runs in, so the user's working tree and branch are never touched and the
-/// repository's own remote credentials are used (DESIGN.md D9). A ref that doesn't
+/// repository's own remote credentials are used (DECISIONS.md D9). A ref that doesn't
 /// exist yet starts empty, as an orphan.
 struct PagesWorktree {
     let directory: URL

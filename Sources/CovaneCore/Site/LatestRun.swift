@@ -2,7 +2,7 @@ import Foundation
 
 /// Metadata for the newest published run, written beside the History page as `latest.json`
 /// so older Coverage and Tests pages can show a notice when they are not the latest commit
-/// (DESIGN.md D7, D9).
+/// (DECISIONS.md D7, D9).
 public struct LatestRun: Sendable, Equatable, Codable {
     public static let fileName = "latest.json"
 
