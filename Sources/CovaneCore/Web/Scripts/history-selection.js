@@ -86,13 +86,14 @@
     const commit = row.querySelector(".commit a");
     const text = row.querySelector(".subject").firstChild;
     const subject = text?.nodeType === Node.TEXT_NODE ? text.textContent : "";
-    const values = [...row.querySelectorAll(".lines, .regions, .branches, .conditions")]
-      .map(cell => {
-        const heading = row.closest("table").tHead.rows[0].cells[cell.cellIndex].textContent;
-        const reason = cell.matches(".lines") && row.querySelector(".unavailable");
-        return reason ? `No coverage data · ${reason.textContent}` :
-          `${heading} ${cell.querySelector(".percent")?.textContent ?? "—"}`;
-      });
+    const unavailable = row.querySelector(".unavailable");
+    const values = unavailable
+      ? [`No coverage data · ${unavailable.textContent}`]
+      : [...row.querySelectorAll(".lines, .regions, .branches, .conditions")]
+          .map(cell => {
+            const heading = row.closest("table").tHead.rows[0].cells[cell.cellIndex].textContent;
+            return `${heading} ${cell.querySelector(".percent")?.textContent ?? "—"}`;
+          });
     const link = commit.cloneNode(true);
     const message = document.createElement("span");
     message.textContent = subject;
