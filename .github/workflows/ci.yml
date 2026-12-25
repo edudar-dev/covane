@@ -42,6 +42,12 @@ jobs:
       - name: Test the CI change check
         run: python3 -B -m unittest discover -s .github/scripts -p "test_ci_code_changes.py"
 
+      - name: Test the documentation check
+        run: python3 -B -m unittest scripts/test-check-docs.py
+
+      - name: Documentation check
+        run: python3 scripts/check-docs.py
+
       # A push compares with the last successful run, not the previous push: a failed run, or a
       # queued one that a newer push replaced, leaves its code changes unbuilt. A run that
       # skipped is a success too, and only skipped commits that needed no build. A re-run

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for Covane documentation link and retired-reference guardrails."""
+"""Unit tests for Covane documentation and archive-freeze guardrails."""
 from __future__ import annotations
 
 import importlib.util
@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 _SPEC = importlib.util.spec_from_file_location("check_docs", pathlib.Path(__file__).with_name("check-docs.py"))
 assert _SPEC is not None and _SPEC.loader is not None
@@ -147,6 +148,85 @@ class CheckDocsTests(unittest.TestCase):
             check_docs.run_checks(nested),
             ["README.md:1: retired 'DESIGN.md' reference outside docs/archive/"],
         )
+
+    def test_frozen_archive_allows_pure_rename_and_blocks_edits_and_additions(self) -> None:
+        (self.root / "docs" / "plans").mkdir()
+        (self.root / "docs" / "plans" / "moved—plan.md").write_text("# Moved\n", encoding="utf-8")
+        (self.root / "docs" / "archive" / "plans" / "old.md").write_text("# Old\n", encoding="utf-8")
+        base = self._init_git_repo()
+
+        self._git("mv", "docs/plans/moved—plan.md", "docs/archive/plans/moved—plan.md")
+        self.assertEqual(check_docs.run_checks(self.root, base=base), [])
+
+        (self.root / "docs" / "archive" / "plans" / "old.md").write_text("# Tampered\n", encoding="utf-8")
+        errors = check_docs.run_checks(self.root, base=base)
+        self.assertTrue(any("docs/archive/plans/old.md" in e for e in errors))
+        self.assertEqual(check_docs.run_checks(self.root, base=base, allow_archive_edits=True), [])
+
+        (self.root / "docs" / "archive" / "plans" / "old.md").write_text("# Old\n", encoding="utf-8")
+        (self.root / "docs" / "archive" / "plans" / "new—untracked.md").write_text("# New\n", encoding="utf-8")
+        errors = check_docs.run_checks(self.root, base=base)
+        self.assertTrue(any("docs/archive/plans/new—untracked.md" in e for e in errors))
+
+    def test_pull_request_merge_commit_diffs_against_first_parent(self) -> None:
+        (self.root / "docs" / "archive" / "plans" / "old.md").write_text("# Old\n", encoding="utf-8")
+        self._init_git_repo()
+        self._git("checkout", "-q", "-b", "topic")
+        (self.root / "docs" / "archive" / "plans" / "old.md").write_text("# Edited\n", encoding="utf-8")
+        self._git("commit", "-q", "-am", "edit archive")
+        self._git("checkout", "-q", "main")
+        self._git("merge", "-q", "--no-ff", "topic", "-m", "merge")
+        with mock.patch.dict(os.environ, {"GITHUB_EVENT_NAME": "pull_request"}, clear=False):
+            errors = check_docs.run_checks(self.root)
+        self.assertTrue(any("docs/archive/plans/old.md" in e for e in errors))
+
+    def test_spec_drift_markers(self) -> None:
+        (self.root / "docs" / "spec" / "coverage.md").write_text(
+            "# Coverage\n\n"
+            "- As built: stale phrasing.\n"
+            "- TODO: unlinked item.\n"
+            "- TODO (#123): linked item.\n"
+            "- TODO: https://github.com/edudar-dev/covane/issues/124.\n"
+            "- `As built` and `TODO` in inline code are ignored.\n"
+            "```\nAs built\nTODO\n```\n",
+            encoding="utf-8",
+        )
+        errors = check_docs.run_checks(self.root)
+        self.assertEqual(len(errors), 2)
+        self.assertIn("As built", errors[0])
+        self.assertIn("unlinked TODO", errors[1])
+
+    def test_decisions_table_validation(self) -> None:
+        (self.root / "docs" / "DECISIONS.md").write_text(
+            "# Decisions\n\n| ID | Choice | Status |\n|---|---|---|\n"
+            "| D1 | Core | Active |\n"
+            "| D2 | Old | Superseded by D1 |\n"
+            "| D3 | Linked | Superseded by [D1](#decisions) |\n"
+            "| D4 | Next | Accepted (unimplemented — #42) |\n"
+            "| D5 | Escaped \\| cell \\\\ | Active |\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(check_docs.run_checks(self.root), [])
+
+        (self.root / "docs" / "DECISIONS.md").write_text(
+            "# Decisions\n\n| ID | Choice | Status |\n|---|---|---|\n"
+            "| D1 | First | Active |\n"
+            "| D1 | Duplicate | Active |\n"
+            "| D2 | Missing | Superseded by D99 |\n"
+            "| D3 | Self | Superseded by D3 |\n"
+            "| D4 | Bad | Pending |\n"
+            "| D5 | Unlinked | Accepted (unimplemented) |\n"
+            "| D6 | Empty | |\n",
+            encoding="utf-8",
+        )
+        errors = check_docs.run_checks(self.root)
+        self.assertEqual(len(errors), 6)
+        self.assertTrue(any("duplicate decision ID D1" in e for e in errors))
+        self.assertTrue(any("unknown target 'D99'" in e for e in errors))
+        self.assertTrue(any("cannot supersede itself" in e for e in errors))
+        self.assertTrue(any("D4 has invalid Status" in e for e in errors))
+        self.assertTrue(any("D5 has invalid Status" in e for e in errors))
+        self.assertTrue(any("D6 is missing a Status value" in e for e in errors))
 
     def test_real_repo_cli_passes(self) -> None:
         repo_root = pathlib.Path(__file__).resolve().parent.parent
