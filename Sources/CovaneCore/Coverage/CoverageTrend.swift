@@ -108,7 +108,7 @@ public struct CoverageTrend: Sendable {
             width: Self.sparklineWidth, height: Self.sparklineHeight,
             axis: Self.axis(spanning: fractions(of: [metric])))
         let segments = segments(of: metric, in: plot)
-        let lines = Self.linePoints(segments)
+        let lines = Self.splinePaths(segments)
         guard !lines.isEmpty else { return "" }
         let context: TemplateValue = [
             "width": .string(Self.number(plot.width)),
@@ -116,7 +116,7 @@ public struct CoverageTrend: Sendable {
             "metric": .string(metric.name),
             "lines": .array(lines.map(TemplateValue.string)),
             "areas": .array(
-                Self.areaPoints(segments, bottom: plot.height).map(TemplateValue.string)),
+                Self.splineAreaPaths(segments, bottom: plot.height).map(TemplateValue.string)),
         ]
         return TemplateRenderer.embedded.renderEmbedded("sparkline", with: context)
     }
@@ -280,23 +280,25 @@ public struct CoverageTrend: Sendable {
         }
     }
 
-    private static func linePoints(_ segments: [[Point]]) -> [String] {
-        segments.filter { $0.count > 1 }.map { segment in
-            segment.map(\.coordinates).joined(separator: " ")
+    private static func splinePaths(_ segments: [[Point]]) -> [String] {
+        segments.compactMap { segment in
+            let path = MonotoneSpline.path(through: segment.map { .init(x: $0.x, y: $0.y) })
+            return path.isEmpty ? nil : path
         }
     }
 
     /// Close each measured segment independently so missing runs never acquire a fill.
-    private static func areaPoints(_ segments: [[Point]], bottom: Double) -> [String] {
+    private static func splineAreaPaths(_ segments: [[Point]], bottom: Double) -> [String] {
         segments.compactMap { segment in
-            guard segment.count > 1, let first = segment.first, let last = segment.last else {
-                return nil
-            }
-            let base = number(bottom)
-            return
-                (segment.map(\.coordinates)
-                + ["\(number(last.x)),\(base)", "\(number(first.x)),\(base)"])
-                .joined(separator: " ")
+            let path = MonotoneSpline.areaPath(
+                through: segment.map { .init(x: $0.x, y: $0.y) }, bottom: bottom)
+            return path.isEmpty ? nil : path
+        }
+    }
+
+    private static func linePoints(_ segments: [[Point]]) -> [String] {
+        segments.filter { $0.count > 1 }.map { segment in
+            segment.map(\.coordinates).joined(separator: " ")
         }
     }
 

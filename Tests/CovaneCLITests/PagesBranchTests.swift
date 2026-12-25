@@ -81,7 +81,7 @@ import Testing
         let indexHTML = try String(
             contentsOf: siteDir.appendingPathComponent("index.html"), encoding: .utf8)
         #expect(indexHTML.contains(">Change<"))
-        #expect(indexHTML.contains("<polyline"))
+        #expect(indexHTML.contains(#"<path class="trend-lines trend-line""#))
     }
 
     private func minimalExportJSON(filePath: String) -> String {

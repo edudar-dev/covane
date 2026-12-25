@@ -65,10 +65,10 @@ palettes, `covane colors`, and coverage badges (D3, D4).
 - **Sparklines:** plot oldest first, equally spaced, on an axis fitted to that metric's
   values across published runs plus the current run (or the named baseline plus the
   current run). Rebuilding a commit replaces its earlier point. Each measured segment of
-  two or more consecutive runs is drawn as a shaded polyline without point dots; single
-  runs and isolated single-point segments are not drawn, and a sparkline with no
-  multi-point segments is omitted. Missing data breaks the line without a dot or dashed
-  connector.
+  two or more consecutive runs is drawn as a shaded Fritsch–Carlson monotone cubic curve
+  without point dots; single runs and isolated single-point segments are not drawn, and a
+  sparkline with no multi-point segments is omitted. Missing data breaks the line without
+  a dot or dashed connector.
 - **Counts strip:** shows inline numeric values and labels for missed lines (and missed
   regions when present) and files, with baseline changes below and vertical dividers inset
   from horizontal rules. At `570 px` and below, columns stay side by side, centered, with

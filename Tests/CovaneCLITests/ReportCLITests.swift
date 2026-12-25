@@ -82,7 +82,7 @@ import Testing
         let indexHTML = try String(
             contentsOf: siteDir.appendingPathComponent("index.html"), encoding: .utf8)
         #expect(indexHTML.contains(">Change<"))
-        #expect(indexHTML.contains("<polyline"))
+        #expect(indexHTML.contains(#"<path class="trend-lines trend-line""#))
         #expect(indexHTML.contains("href=\"../index.html\""))
         #expect(!indexHTML.contains("Published baseline could not be loaded."))
     }
@@ -189,7 +189,7 @@ import Testing
         let indexHTML = try String(
             contentsOf: siteDir.appendingPathComponent("index.html"), encoding: .utf8)
         #expect(indexHTML.contains(">Change<"))
-        #expect(indexHTML.contains("<polyline"))
+        #expect(indexHTML.contains(#"<path class="trend-lines trend-line""#))
         #expect(indexHTML.contains("href=\"../index.html\""))
         #expect(!indexHTML.contains("Published baseline could not be loaded."))
     }
