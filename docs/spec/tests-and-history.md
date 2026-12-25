@@ -176,8 +176,10 @@ page, and `covane history` (D7, D10).
   newest run with recorded test results (falling back to the default Coverage run's or
   newest run's `tests.html` when present; older totals omitting `hasTestsPage` omit the
   link), and mark **History** active.
-- **Git HEAD metadata:** `covane history` and report commands read HEAD's 7-character
-  short commit and first subject line when `--commit` or `--subject` is omitted. Passing
-  both skips invoking `git`. When `git` cannot read HEAD, omitted values are left out
-  with a `covane: note:` on stderr and the command continues. `covane unavailable` records
-  only explicitly supplied values.
+- **Git HEAD metadata:** `covane history` never invokes `git` and reads commit metadata
+  from each run's `totals.json`. Report generation reads HEAD's 7-character short commit
+  and first subject line when `--commit` or `--subject` is omitted; passing both skips
+  invoking `git`, and if `git` cannot read HEAD, omitted values are left out with a
+  `covane: note:` on stderr while the command continues. `covane publish` also defaults
+  to HEAD (failing if `--commit` cannot be read from HEAD, and falling back to an empty
+  subject with a note). `covane unavailable` records only explicitly supplied values.

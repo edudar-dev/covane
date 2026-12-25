@@ -301,7 +301,8 @@ palettes, `covane colors`, and coverage badges (D3, D4).
 - For tinted light pages (where number and bar tiers differ), emits a `covane: note:` line
   on stderr naming both colours instead of pinning one.
 - Omits unset brand colours (pinning one re-mixes derived tokens), default stylesheet tier
-  colours, and `increase`, `decrease`, and `conditions`.
+  colours, and unset `increase`, `decrease`, and `conditions` (which follow other
+  tokens).
 - Emits build warnings on stderr assuming every series is recorded, since the command reads
   no runs.
 - Colours pasted from `covane colors` count as project-set colours: they are no longer

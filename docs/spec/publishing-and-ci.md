@@ -152,7 +152,7 @@ storage) contains:
   - `deploy` runs on `ubuntu-latest` (`needs: publish`, `permissions: pages: write,
     id-token: write`, `environment: github-pages`, concurrency group `pages`) via
     `actions/deploy-pages@v4`.
-  - This workflow, `publish.yml`, and `swift.yml` name the Pages artifact after the run
+  - `ci.yml`, `publish.yml`, and `swift.yml` name the Pages artifact after the run
     attempt and pass it to `deploy` as an output so re-runs do not collide on artifact
     name.
   - Classic branch deployment directly to `gh-pages` (without `--output` or

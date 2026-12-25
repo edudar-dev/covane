@@ -9,7 +9,7 @@ How Covane reaches its users (D11, D12, D14). User-facing install commands live 
 
 - GitHub Releases is the source of truth. `packaging.toml` configures `edudar-dev/cli-pack`
   (pinned at `v1.1.2` in the workflows), which generates the installers and feeds every
-  package channel. This repository holds no packaging scripts of its own.
+  package channel; this repository holds no channel publisher or installer code.
 - A tag release attaches:
   - the SwiftPM artifact bundle (macOS universal + Linux `x64` and `arm64`) and its
     `.sha256`;
@@ -68,7 +68,7 @@ named channel (retrying a failed channel or populating a newly added channel).
 | Input | Default | Meaning |
 |---|---|---|
 | `release_tag` | empty | Existing stable release tag; empty builds `0.0.0` only |
-| `channel` | `pypi` | `npm`, `pypi`, or `homebrew` |
+| `channel` | `npm` | `npm`, `pypi`, or `homebrew` |
 | `dry_run` | `true` | Rehearse packaging without uploading |
 
 Before the channel job runs, `.github/scripts/validate_release.py` rejects:
