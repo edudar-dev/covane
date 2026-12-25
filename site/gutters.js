@@ -220,7 +220,7 @@ const gutterSource = `function renderGutters(leftSpecs, rightSpecs) {
 
     const rowAt = idx => rowRects[Math.min(idx, rowRects.length - 1)];
     const rowY = (idx, frac) => Math.round(rowAt(idx).top - frameTop + rowAt(idx).height * frac);
-    const footY = Math.round(rowAt(2).bottom - frameTop);
+    const footY = Math.round(rowRects.at(-1).bottom - frameTop);
 
     // Virtual minimum layout span ensures narrow gutters project outward away from content.
     const layoutW = Math.max(width, 540);
@@ -315,7 +315,7 @@ const gutterSource = `function renderGutters(leftSpecs, rightSpecs) {
     const rowAt = idx => rowRects[Math.min(idx, rowRects.length - 1)];
     const rowY = (idx, frac) => Math.round(rowAt(idx).top - frameTop + rowAt(idx).height * frac);
     const div1Y = Math.round(rowAt(1).top - frameTop);
-    const footY = Math.round(rowAt(2).bottom - frameTop);
+    const footY = Math.round(rowRects.at(-1).bottom - frameTop);
 
     const layoutW = Math.max(width, 540);
     const k = Math.max(0.62, Math.min(1.0, layoutW / 960));

@@ -104,6 +104,8 @@ One Cloudflare Worker (`covane-site`, entry point `site/worker.js`) serves
   - `site/page.js`: copy, install instructions, and interactive pickers.
   - `site/how.js`: flow artwork and report-history picker.
   - `site/preview.js`: live report preview frame.
+  - `site/theming.js`: report theming overview, `.covane.json` palette picker, and CLI
+    override summary.
   - `site/edition.js`: shared Edition layout.
   - `site/banner.js` and `site/circuits.js`: pixel landscape, owl, and paired coverage
     traces.
@@ -124,8 +126,8 @@ One Cloudflare Worker (`covane-site`, entry point `site/worker.js`) serves
   rail icon, latest release link (resolved via GitHub redirect with a two-second timeout,
   omitted on failure), mobile icon navigation, pixel landscape with an owl tracking the
   12-second banner coverage sweep before returning to neutral, and numbered section index.
-  How it works sits beside the report preview, install beside quick start, and supported
-  targets beside platform notes.
+  How it works sits beside the report preview, install beside quick start, report theming
+  beside `.covane.json` palette examples, and supported targets beside platform notes.
   - Banner traces float over the pine foreground with a left-edge fade mask and hollow
     commit markers kept inside the chart bounds.
   - Above `64rem` (outside print), full-height side gutters display ambient radial
@@ -138,8 +140,8 @@ One Cloudflare Worker (`covane-site`, entry point `site/worker.js`) serves
     static.
 - **Theme, pickers, and scripts:** follows `prefers-color-scheme` and inlines CSS, JS,
   and icons (from `assets/icons/`). Radio-button pickers switch SwiftPM/LLVM export
-  examples together and select the `covane publish` command for each destination. Lists
-  only working install methods.
+  examples together, select the `covane publish` command for each destination, and preview
+  `.covane.json` theme palettes without JavaScript. Lists only working install methods.
   - OKLCH palette at hue `245°` (light / dark): page `97.5% 0.010` / `15% 0.014`,
     surface `100% 0` / `20% 0.016`, code `94% 0.014` / `12% 0.012`, border `87% 0.016` /
     `29% 0.020`, text `22% 0.020` / `93% 0.010`, muted `48% 0.020` / `68% 0.018`, link

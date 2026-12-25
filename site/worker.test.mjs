@@ -127,7 +127,7 @@ test("the How it works icons share a crisp-edged pixel canvas", async () => {
 test("every index entry leads to a section of the page", async () => {
   const html = await page();
   const targets = [...html.matchAll(/<a href="#([a-z-]+)"><b>/g)].map(([, id]) => id);
-  assert.deepEqual(targets, ["how", "report", "install", "quick-start", "platforms"]);
+  assert.deepEqual(targets, ["how", "report", "install", "quick-start", "theming", "platforms"]);
   for (const id of targets) assert.ok(html.includes(` id="${id}"`), id);
 });
 
@@ -178,9 +178,51 @@ test("the sections come in the order a new user needs them", async () => {
     "Report preview",
     "Install",
     "Quick start",
+    "Theme a report",
+    ".covane.json",
     "Supported targets",
     "Platform notes"
   ]);
+});
+
+test("theming covers .covane.json settings, covane colors, CLI options and the README link", async () => {
+  const html = await page();
+  const start = html.indexOf('<div class="row" id="theming">');
+  const end = html.indexOf('<div class="row" id="platforms">');
+  assert.ok(start >= 0 && end > start, "theming row sits before platforms");
+  const section = html.slice(start, end);
+  for (const token of [
+    "hue",
+    "light",
+    "dark",
+    "coverageThresholds",
+    "icon",
+    "covane colors",
+    "--config",
+    "--hue",
+    "--icon",
+    "--light-&lt;role&gt;",
+    "--dark-&lt;role&gt;",
+    'href="https://github.com/edudar-dev/covane#personalise-a-report"'
+  ]) {
+    assert.ok(section.includes(token), `theming section mentions ${token}`);
+  }
+  const jsonBlocks = [...section.matchAll(/<pre[^>]*><code>(\{[\s\S]*?\})<\/code><\/pre>/g)]
+    .map(([, block]) => block.replaceAll(/<[^>]+>/g, "").replaceAll("&quot;", '"'));
+  assert.ok(jsonBlocks.length >= 1, "at least one .covane.json example is shown");
+  for (const block of jsonBlocks) {
+    const config = JSON.parse(block);
+    assert.equal(typeof config.hue, "number");
+    assert.ok(config.hue >= 0 && config.hue < 360);
+    assert.equal(typeof config.coverageThresholds?.high, "number");
+    assert.equal(typeof config.coverageThresholds?.medium, "number");
+    assert.ok(config.coverageThresholds.medium >= 0);
+    assert.ok(config.coverageThresholds.medium < config.coverageThresholds.high);
+    assert.ok(config.coverageThresholds.high <= 100);
+    assert.equal(typeof config.light, "object");
+    assert.equal(typeof config.dark, "object");
+    assert.equal(typeof config.icon, "string");
+  }
 });
 
 for (const [method, command] of [
