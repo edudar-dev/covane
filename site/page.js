@@ -161,8 +161,8 @@ const PLATFORMS = `<section>
 <p><b>macOS</b> The binaries are not notarized: if a browser downloaded the archive and
 Gatekeeper blocks <code>covane</code>, run
 <code>xattr -d com.apple.quarantine covane</code>.</p>
-<p><b>Linux</b> Requires glibc 2.38 or later and a matching <code>libstdc++</code>, as in
-Ubuntu 24.04. There is no musl build, so Alpine is not supported.</p>
+<p><b>Linux</b> Statically linked with musl; runs on glibc distributions and Alpine without
+host runtime library dependencies.</p>
 <p><b>Windows</b> Requires the
 <a href="https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist">Microsoft
 Visual C++ Redistributable</a>.</p>

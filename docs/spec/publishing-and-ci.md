@@ -130,8 +130,9 @@ storage) contains:
 - **Cross-platform matrix (`test-cross-platform`):** runs on `macOS` (`xcode-27`),
   `Linux x64` (`ubuntu-latest`), `Linux arm64` (`ubuntu-24.04-arm`), and `Windows x64`
   (`windows-latest`). Linux and Windows use Swift 6.4; macOS uses the image default. Linux
-  release builds remain on Ubuntu `24.04` to avoid raising the minimum linked `glibc`
-  requirement.
+  release builds in `release.yml` use the Swift Static Linux SDK (musl) so released
+  binaries have no host `glibc` or `libstdc++` dependency, and verify each binary in
+  Alpine and Ubuntu containers.
 - **Reporting leg (`macOS`):** runs `swift-format` lint, checks the `x86_64` macOS 12
   build, builds test binaries with coverage, times
   `swift test --skip-build --enable-code-coverage` with `covane time` (writing

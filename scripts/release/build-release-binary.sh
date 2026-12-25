@@ -29,8 +29,13 @@ case "$target" in
         binary_name="covane"
         ;;
     linux-x64|linux-arm64)
-        swift build -c release --static-swift-stdlib --product covane --package-path "$root"
-        bin_path=$(swift build -c release --static-swift-stdlib --show-bin-path --package-path "$root")
+        case "$target" in
+            linux-x64) swift_sdk="x86_64-swift-linux-musl" ;;
+            linux-arm64) swift_sdk="aarch64-swift-linux-musl" ;;
+        esac
+        flags=(-c release --swift-sdk "$swift_sdk" --package-path "$root")
+        swift build "${flags[@]}" --product covane
+        bin_path=$(swift build "${flags[@]}" --show-bin-path)
         binary="$bin_path/covane"
         binary_name="covane"
         ;;
@@ -49,12 +54,22 @@ esac
 usage_output=$("$binary" 2>&1 || true)
 [[ "$usage_output" == *"usage: covane"* ]] || { echo "$usage_output" >&2; exit 1; }
 
-if [[ "$target" == linux-* ]] && command -v ldd > /dev/null; then
-    ldd_output=$(ldd "$binary")
-    echo "$ldd_output"
-    if [[ "$ldd_output" == *"not found"* ]]; then
-        echo "build-release-binary.sh: missing shared library for $binary" >&2
-        exit 1
+if [[ "$target" == linux-* ]]; then
+    if command -v readelf > /dev/null; then
+        interp=$(readelf -l "$binary" | grep -E '^[[:space:]]*INTERP\b' || true)
+        needed=$(readelf -d "$binary" 2>&1 | grep '(NEEDED)' || true)
+        if [[ -n "$interp" || -n "$needed" ]]; then
+            echo "build-release-binary.sh: expected static Linux binary without PT_INTERP or DT_NEEDED:" >&2
+            printf '%s\n%s\n' "$interp" "$needed" >&2
+            exit 1
+        fi
+    elif command -v ldd > /dev/null; then
+        ldd_output=$(ldd "$binary" 2>&1 || true)
+        echo "$ldd_output"
+        if [[ "$ldd_output" != *"statically linked"* && "$ldd_output" != *"not a dynamic executable"* ]]; then
+            echo "build-release-binary.sh: expected static Linux binary for $binary" >&2
+            exit 1
+        fi
     fi
 elif [[ "$target" == windows-* ]] && command -v llvm-readobj > /dev/null; then
     imports=$(llvm-readobj --coff-imports "$binary" | awk '/^\s*Name:/ { print $2 }')

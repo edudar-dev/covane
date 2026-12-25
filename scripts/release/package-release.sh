@@ -67,11 +67,11 @@ if [[ -n "$macos_bin" ]]; then
 fi
 if [[ -n "$linux_x64_bin" ]]; then
     add_variant "covane-$version-linux-x64" "$linux_x64_bin" \
-        '["x86_64-unknown-linux-gnu"]'
+        '["x86_64-unknown-linux-gnu", "x86_64-unknown-linux-musl"]'
 fi
 if [[ -n "$linux_arm64_bin" ]]; then
     add_variant "covane-$version-linux-arm64" "$linux_arm64_bin" \
-        '["aarch64-unknown-linux-gnu"]'
+        '["aarch64-unknown-linux-gnu", "aarch64-unknown-linux-musl"]'
 fi
 
 cat > "$bundle/info.json" <<EOF
