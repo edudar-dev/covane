@@ -14,9 +14,6 @@
     for (const series of chart.querySelectorAll("g[data-series]")) {
       series.setAttribute("transform", scale.transform);
     }
-    for (const name of shown) {
-      chart.querySelector(`.trend-end[data-series="${name}"]`).style.top = `${scale.ends[name]}px`;
-    }
     scale.values.forEach((value, index) => labels[index].textContent = value);
   };
   chart.addEventListener("change", rescale);
