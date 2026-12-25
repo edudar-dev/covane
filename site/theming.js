@@ -77,7 +77,7 @@ const palette = ({ id, label, hue, page, link, high, partial, low, config }, pos
   `<input type="radio" name="palette" id="palette-${id}"${position === 0 ? " checked" : ""}><label for="palette-${id}">${label}</label>
 <div>
 <figure class="theme-sample" style="--sw-hue:${hue};--sw-page:${page};--sw-link:${link};--sw-high:${high};--sw-partial:${partial};--sw-low:${low}">
-<span class="theme-head"><span class="theme-mark" aria-hidden="true"></span><strong>Coverage</strong><span class="theme-link">Files</span></span>
+<span class="theme-head"><span class="theme-mark" aria-hidden="true"></span><strong>Coverage</strong><span class="theme-token"><i aria-hidden="true"></i>link</span></span>
 <span class="theme-bars">
 <span><i style="width:92%;background:var(--sw-high)"></i><b>92%</b></span>
 <span><i style="width:78%;background:var(--sw-partial)"></i><b>78%</b></span>
@@ -107,9 +107,12 @@ const STYLES = `
   width: .75rem; height: .75rem; border-radius: .15rem; flex: none;
   background: var(--sw-link);
 }
-.theme-link {
-  margin-left: auto; color: var(--sw-link); font-weight: 600; text-decoration: underline;
-  text-underline-offset: .18rem;
+.theme-token {
+  margin-left: auto; display: inline-flex; align-items: center; gap: .32rem;
+  color: var(--sw-link); font: 600 .76rem/1 var(--mono);
+}
+.theme-token i {
+  width: .45rem; height: .45rem; border-radius: 50%; background: var(--sw-link);
 }
 .theme-bars {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem;
