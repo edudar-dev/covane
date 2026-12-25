@@ -145,6 +145,8 @@
   .trend-legend { margin-left: 0; }
   .trend-plot { font-size: 10px; }
   .trend-dot { stroke-width: 3.5; }
+  .trend-dot.trend-unavailable { stroke-width: 5; }
+  .trend-unavailable-core { stroke-width: 2.5; }
 }
 /* The summary becomes a rail beside the table, which the reading order still follows. */
 @media (min-width: 1360px) {

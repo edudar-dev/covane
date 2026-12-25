@@ -311,6 +311,17 @@ extension Coverage {
             #expect(!seriesGroup("lines", in: chart).contains("trend-unavailable"))
         }
 
+        @Test func eachNoDataDotHasAHollowCoreAtTheSameCoordinates() {
+            let chart = CoverageTrend(runs: [
+                failedRun(0), trendRun(1, covered: 50), failedRun(2), trendRun(3, covered: 100),
+            ]).chart
+            let cores = chart.matches(
+                of: /class="trend-unavailable-core" d="M([0-9.,]+)h0" aria-hidden="true"/
+            ).map { String($0.output.1) }
+            #expect(cores == noDataDots(in: chart))
+            #expect(cores.count == 2)
+        }
+
         private func scales(in chart: String) throws -> [String: SeriesRescaling.Scale] {
             guard let found = chart.firstMatch(of: /class="trend-scales">([^<]*)</) else {
                 return [:]

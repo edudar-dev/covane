@@ -74,5 +74,18 @@ extension Site {
             #expect(css.hasSuffix("}"))
             #expect(SiteStylesheet.contents == css)
         }
+
+        @Test func stylesheetRendersNoDataMarkersAndLegendSwatchAsHollowRings() {
+            let css = EmbeddedWebAssets.stylesheet
+            #expect(css.contains(".trend-unavailable-core { stroke: var(--bg);"))
+            #expect(css.contains("pointer-events: none;"))
+            #expect(
+                css.contains(
+                    ".trend-dot.trend-unavailable:is(:hover, .match) + .trend-unavailable-core"))
+            #expect(
+                css.contains(
+                    ".no-data-swatch { width: 8px; height: 8px; border-radius: 50%; "
+                        + "border: 1.5px solid var(--muted); background: var(--bg); }"))
+        }
     }
 }
