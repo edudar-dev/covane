@@ -21,4 +21,23 @@ public struct ReportHeader: Sendable {
         self.historyPath = historyPath
         self.icon = icon
     }
+
+    /// Relative path to `latest.json` beside the History page, or nil for standalone reports.
+    var latestRunPath: String? {
+        guard let historyPath else { return nil }
+        if let slash = historyPath.lastIndex(of: "/") {
+            return String(historyPath[...slash]) + LatestRun.fileName
+        }
+        return LatestRun.fileName
+    }
+
+    /// Template payload for the hidden not-latest notice container, or false for standalone
+    /// reports.
+    var notLatestNoticeValue: TemplateValue {
+        guard let historyPath, let latestRunPath else { return .bool(false) }
+        return .object([
+            "latestUrl": .string(latestRunPath),
+            "historyUrl": .string(historyPath),
+        ])
+    }
 }
