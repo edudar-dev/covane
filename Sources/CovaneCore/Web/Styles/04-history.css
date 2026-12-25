@@ -39,13 +39,28 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
 /* The height matches the chart's viewBox, so only its width ever stretches. Visible
    overflow keeps a grown dot whole on the outermost values and runs. */
 .history-chart .coverage-trend { position: relative; width: 100%; max-width: none; display: block; height: 160px; overflow: visible; }
-.history-chart :is(path.trend-line, .trend-gap, .trend-mask-cutout, .trend-island, .trend-anchor) {
+.history-chart :is(path.trend-line, .trend-gap, .trend-mask-cutout, .trend-island, .trend-anchor, .trend-rail-tick, .trend-rail-active, .trend-guide, .trend-marker, .trend-marker-core) {
   vector-effect: non-scaling-stroke;
 }
 .trend-mask-cutout { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
-.trend-island, .trend-anchor { fill: none; stroke-linecap: round; }
+.trend-island, .trend-anchor, .trend-marker, .trend-marker-core { fill: none; stroke-linecap: round; }
 .trend-island { stroke-width: 5; }
 .trend-anchor { stroke-width: 6.5; }
+.trend-marker { stroke-width: 7; }
+.trend-marker.trend-marker-hover { stroke-width: 6; opacity: .85; }
+/* Hollow ring on dashed gap bridges: a page-coloured core masks the centre without distorting under non-uniform SVG scaling. */
+.trend-marker.trend-marker-gap { stroke-width: 7.5; }
+.trend-marker-core { stroke: var(--bg); stroke-width: 4; pointer-events: none; }
+.trend-marker.trend-marker-hover.trend-marker-gap { stroke-width: 6.5; }
+.trend-marker.trend-marker-hover.trend-marker-gap + .trend-marker-core { stroke-width: 3.5; }
+.trend-rail-tick { stroke: var(--fg); stroke-width: 1; opacity: .14; }
+.trend-rail-gap { opacity: .08; }
+.trend-rail-active { stroke: var(--fg); stroke-width: 1; }
+.trend-rail-selected { opacity: .85; }
+.trend-rail-hover { opacity: .45; }
+.trend-guide { stroke: var(--fg); stroke-width: 1; }
+.trend-selected-guide { opacity: .28; }
+.trend-hover-guide { opacity: .18; stroke-dasharray: 3 3; }
 .trend-plot {
   display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 12px; padding-right: 6px;
   padding-top: 8px; color: var(--muted); font: 12px var(--mono);
@@ -69,7 +84,6 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
 .trend-dates span { position: absolute; white-space: nowrap; }
 .trend-data[role="slider"] { cursor: crosshair; }
 .trend-data:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.trend-cross { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--muted); pointer-events: none; }
 .history-run-readout, .history-pagination:not([hidden]) {
   display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px;
 }
