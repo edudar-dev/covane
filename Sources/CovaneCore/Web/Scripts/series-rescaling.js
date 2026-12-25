@@ -11,8 +11,8 @@
     // With every series hidden there is nothing to fit, and the axis stays.
     const scale = scales[shown.join(" ")];
     if (!scale) return;
-    for (const series of chart.querySelectorAll("g[data-series]")) {
-      series.setAttribute("transform", scale.transform);
+    for (const group of chart.querySelectorAll(".trend-scalable")) {
+      group.setAttribute("transform", scale.transform);
     }
     scale.values.forEach((value, index) => labels[index].textContent = value);
   };

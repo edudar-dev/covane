@@ -75,17 +75,13 @@ extension Site {
             #expect(SiteStylesheet.contents == css)
         }
 
-        @Test func stylesheetRendersNoDataMarkersAndLegendSwatchAsHollowRings() {
+        @Test func stylesheetRendersMasksAndDashedLegendSwatch() {
             let css = EmbeddedWebAssets.stylesheet
-            #expect(css.contains(".trend-unavailable-core { stroke: var(--bg);"))
-            #expect(css.contains("pointer-events: none;"))
+            #expect(css.contains(".trend-mask-cutout { fill: none; stroke-width: 6;"))
             #expect(
                 css.contains(
-                    ".trend-dot.trend-unavailable:is(:hover, .match) + .trend-unavailable-core"))
-            #expect(
-                css.contains(
-                    ".no-data-swatch { width: 8px; height: 8px; border-radius: 50%; "
-                        + "border: 1.5px solid var(--muted); background: var(--bg); }"))
+                    ".no-data-swatch { width: 14px; height: 0; "
+                        + "border-top: 2px dashed var(--muted); border-radius: 0; }"))
         }
     }
 }

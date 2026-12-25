@@ -16,29 +16,53 @@
         role="group"
         aria-label="Coverage history">
         <title>Coverage history</title>
-        {{#series}}
-          <g data-series="{{name}}">
-            {{#bridges}}
-              <polyline class="trend-{{name}} trend-gap" points="{{.}}"/>
-            {{/bridges}}
-            {{#lines}}
-              <polyline class="trend-{{name}}" points="{{.}}"/>
-            {{/lines}}
-            {{#dots}}
-              <path class="trend-{{name}} trend-dot" d="M{{x}},{{y}}h0" data-x="{{x}}"><title>{{title}}</title></path>
-            {{/dots}}
-            {{#noDataDots}}
-              <path class="trend-unavailable trend-dot" d="M{{x}},{{y}}h0" data-x="{{x}}"><title>{{title}}</title></path>
-              <path class="trend-unavailable-core" d="M{{x}},{{y}}h0" aria-hidden="true"/>
-            {{/noDataDots}}
-          </g>
-        {{/series}}
-        {{#unmeasuredDots}}
-          <path class="trend-unavailable trend-dot" d="M{{x}},{{y}}h0" data-x="{{x}}"><title>{{title}}</title></path>
-          <path class="trend-unavailable-core" d="M{{x}},{{y}}h0" aria-hidden="true"/>
-        {{/unmeasuredDots}}
+        <defs>
+          {{#masks}}
+            <mask id="trend-mask-{{name}}" maskUnits="userSpaceOnUse" x="{{x}}" y="{{y}}" width="{{width}}" height="{{height}}">
+              <rect x="{{x}}" y="{{y}}" width="{{width}}" height="{{height}}" fill="white"/>
+              {{#cutouts}}
+                <g data-series="{{name}}">
+                  {{#paths}}
+                    <path class="trend-mask-cutout" stroke="black" d="{{.}}"/>
+                  {{/paths}}
+                </g>
+              {{/cutouts}}
+            </mask>
+          {{/masks}}
+        </defs>
+        <g class="trend-scalable trend-bridges">
+          {{#series}}
+            <g data-series="{{name}}">
+              {{#bridges}}
+                <line class="trend-{{name}} trend-gap" x1="{{x1}}" y1="{{y1}}" x2="{{x2}}" y2="{{y2}}"/>
+              {{/bridges}}
+            </g>
+          {{/series}}
+        </g>
+        <g class="trend-scalable trend-lines-layer">
+          {{#series}}
+            <g data-series="{{name}}">
+              {{#lines}}
+                <path class="trend-{{name}} trend-line" d="{{.}}"{{#maskId}} mask="url(#{{.}})"{{/maskId}}/>
+              {{/lines}}
+            </g>
+          {{/series}}
+        </g>
+        <g class="trend-scalable trend-anchors">
+          {{#series}}
+            <g data-series="{{name}}">
+              {{#islands}}
+                <path class="trend-{{name}} trend-island" d="M{{x}},{{y}}h0"><title>{{title}}</title></path>
+              {{/islands}}
+              {{#anchors}}
+                <path class="trend-{{name}} trend-anchor" d="M{{x}},{{y}}h0"><title>{{title}}</title></path>
+              {{/anchors}}
+            </g>
+          {{/series}}
+        </g>
       </svg>
     </div>
   </div>
 </div>
+{{{pointsMarkup}}}
 {{{scalesMarkup}}}

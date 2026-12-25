@@ -40,20 +40,18 @@ extension Coverage {
                 trendRun(0, covered: 80), incomplete, trendRun(2, covered: 90),
             ])
 
-            #expect(trend.chart.contains(#"class="trend-unavailable trend-dot""#))
-            #expect(trend.chart.contains("run1 · No coverage data"))
-            #expect(!trend.chart.contains("run1 · Lines"))
-            #expect(trend.chart.contains("trend-gap"))
+            #expect(trend.chart.contains(#"class="trend-lines trend-gap""#))
+            #expect(!trend.chart.contains("trend-unavailable"))
             #expect(axisValues(in: trend.chart) == ["90.0%", "85.0%", "80.0%"])
         }
 
-        @Test func trendBreaksLinesAtUnavailableRunsAndMarksThem() {
+        @Test func trendBreaksLinesAtUnavailableRuns() {
             let trend = CoverageTrend(runs: [
                 trendRun(0, covered: 50), trendRun(1, covered: 0, unavailable: "Tests failed"),
                 trendRun(2, covered: 100),
             ])
-            #expect(trend.chart.contains(#"class="trend-unavailable trend-dot""#))
-            #expect(trend.chart.contains("No coverage data"))
+            #expect(trend.chart.contains(#"class="trend-lines trend-gap""#))
+            #expect(!trend.chart.contains("trend-unavailable"))
         }
 
         @Test func emptyTrendHasNoChart() {
@@ -82,8 +80,8 @@ extension Coverage {
                 RunTotals(commit: nil, date: trendDate, tests: nil, files: files),
                 RunTotals(commit: nil, date: trendDate + trendDay, tests: nil, files: files),
             ])
-            #expect(trend.chart.contains(#"class="trend-branches trend-dot""#))
-            #expect(trend.chart.contains(#"class="trend-conditions trend-dot""#))
+            #expect(trend.chart.contains(#"class="trend-branches trend-line""#))
+            #expect(trend.chart.contains(#"class="trend-conditions trend-line""#))
             #expect(trend.sparkline.contains("trend-lines"))
             #expect(!trend.sparkline.contains("trend-branches"))
         }
@@ -105,9 +103,10 @@ extension Coverage {
                         branches: CoverageCount(total: 2, covered: 2))
                 ])
             let html = CoverageTrend(runs: [older, middle, newer]).chart
-            #expect(html.contains(#"<polyline class="trend-lines""#))
-            #expect(!html.contains(#"<polyline class="trend-branches""#))
-            #expect(html.components(separatedBy: #"class="trend-branches trend-dot""#).count == 3)
+            #expect(html.contains(#"<path class="trend-lines trend-line""#))
+            #expect(!html.contains(#"<path class="trend-branches trend-line""#))
+            #expect(html.contains(#"class="trend-branches trend-island""#))
+            #expect(html.contains(#"class="trend-branches trend-anchor""#))
         }
 
         @Test func trendScalesToTheRangeOfItsValues() {
@@ -118,18 +117,18 @@ extension Coverage {
 
         @Test func trendKeepsAMinimumSpanSoSmallChangesStayFlat() {
             let trend = CoverageTrend(runs: [trendRun(0, covered: 98), trendRun(1, covered: 99)])
-            #expect(axisValues(in: trend.chart) == ["100.0%", "98.2%", "96.5%"])
+            #expect(axisValues(in: trend.chart) == ["100.0%", "97.5%", "95.0%"])
             #expect(!trend.sparkline.contains(#"d="M 4.00,28.00 L 116.00,4.00""#))
         }
 
-        @Test func trendBridgesAGapWithADashedLineThroughItsNoDataDot() {
+        @Test func trendBridgesAGapWithASingleStraightDashedLine() {
             let trend = CoverageTrend(runs: [
                 trendRun(0, covered: 50), trendRun(1, covered: 0, unavailable: "Tests failed"),
                 trendRun(2, covered: 100),
             ])
             #expect(
                 trend.chart.contains(
-                    #"<polyline class="trend-lines trend-gap" points="4.0,156.0 84.0,156.0 164.0,4.0"/>"#
+                    #"<line class="trend-lines trend-gap" x1="4.00" y1="156.00" x2="164.00" y2="4.00"/>"#
                 ))
         }
 
@@ -138,17 +137,16 @@ extension Coverage {
             #expect(!trend.chart.contains("trend-gap"))
         }
 
-        @Test func everyRecordedValueHasAMarkerNamingItsRunAndNumbers() {
-            let chart = CoverageTrend(runs: [trendRun(0, covered: 50), trendRun(1, covered: 100)])
-                .chart
-            #expect(chart.contains("<title>run0 · Lines 50.0% (50 of 100)</title></path>"))
-            #expect(chart.contains("<title>run1 · Lines 100.0% (100 of 100)</title></path>"))
-        }
-
-        @Test func aNoDataMarkerNamesItsRun() {
-            let chart = CoverageTrend(runs: [trendRun(0, covered: 0, unavailable: "Tests failed")])
-                .chart
-            #expect(chart.contains("<title>run0 · No coverage data</title>"))
+        @Test func contiguousRunOmitsPerCommitDotsAndKeepsOnlyRightmostAnchor() {
+            let chart = CoverageTrend(runs: [
+                trendRun(0, covered: 50), trendRun(1, covered: 75), trendRun(2, covered: 100),
+            ]).chart
+            #expect(!chart.contains("<polyline"))
+            #expect(chart.contains(#"<path class="trend-lines trend-line" d="M 4.00,156.00 C "#))
+            #expect(!chart.contains("trend-island"))
+            #expect(
+                chart.components(separatedBy: #"class="trend-lines trend-anchor""#).count - 1 == 1)
+            #expect(chart.contains("<title>run2 · Lines 100.0% (100 of 100)</title></path>"))
         }
 
         @Test func theSparklineShadesMeasuredSegmentsWithoutDotsOrAxes() {
@@ -172,19 +170,27 @@ extension Coverage {
 
         @Test func aMarkerForARunWithoutACommitNamesItsDate() {
             let run = RunTotals(
-                unavailableBecause: "Tests failed", commit: nil, subject: nil, date: trendDate)
+                commit: nil, subject: nil, date: trendDate, tests: nil,
+                files: [
+                    FileTotals(
+                        relativePath: "Core/File.swift", lines: LineSummary(count: 2, covered: 1))
+                ])
             #expect(
-                CoverageTrend(runs: [run]).chart.contains("<title>01-01 · No coverage data</title>")
-            )
+                CoverageTrend(runs: [run]).chart.contains(
+                    "<title>01-01 · Lines 50.0% (1 of 2)</title>"))
         }
 
         @Test func aMarkerShortensAndEscapesItsCommit() {
             let run = RunTotals(
-                unavailableBecause: "Tests failed", commit: "<abcdefghij", subject: nil,
-                date: trendDate)
+                commit: "<abcdefghij", subject: "Fix <more> & less", date: trendDate, tests: nil,
+                files: [
+                    FileTotals(
+                        relativePath: "Core/File.swift", lines: LineSummary(count: 2, covered: 1))
+                ])
             #expect(
                 CoverageTrend(runs: [run]).chart.contains(
-                    "<title>&lt;abcdef · No coverage data</title>"))
+                    "<title>&lt;abcdef · Lines 50.0% (1 of 2)\nFix &lt;more&gt; &amp; less</title>"
+                ))
         }
 
         @Test func theChartDrawsAGridLineForEachAxisValue() {
@@ -210,17 +216,14 @@ extension Coverage {
             let chart = CoverageTrend(runs: [
                 trendRun(0, covered: 50), trendRun(1, covered: 100), trendRun(2, covered: 100),
             ]).chart
-            #expect(chart.contains(#"points="4.0,156.0 84.0,4.0 164.0,4.0""#))
+            #expect(chart.contains(#"data-positions="4.00 84.00 164.00""#))
             #expect(chart.contains(#"style="width: min(100%, 168.0px)""#))
         }
 
         @Test func everyKeptRunFitsTheChartWidth() {
             let chart = CoverageTrend(runs: keptRuns()).chart
             #expect(chart.contains(#"viewBox="0 0 1000.0 160.0""#))
-            #expect(
-                chart.components(separatedBy: #"class="trend-lines trend-dot""#).count - 1
-                    == keptRunCount)
-            #expect(chart.contains(#"d="M996.0,"#))
+            #expect(chart.contains(#"d="M996.00,"#))
         }
 
         @Test func theChartHasNoCommitLabels() {
@@ -241,47 +244,64 @@ extension Coverage {
                     "<title>abc1234 · Lines 50.0% (1 of 2)\nFix sorting</title>"))
         }
 
-        @Test func aNoDataMarkerShowsTheCommitMessageEscaped() {
-            let run = RunTotals(
-                unavailableBecause: "Tests failed", commit: "abc1234", subject: "Fix <more> & less",
-                date: trendDate)
-            #expect(
-                CoverageTrend(runs: [run]).chart.contains(
-                    "<title>abc1234 · No coverage data\nFix &lt;more&gt; &amp; less</title>"))
+        private struct DecodedPoints: Decodable, Equatable {
+            let name: String
+            let ys: [Double?]
+            let measured: [Bool]
         }
 
-        private func noDataDots(in chart: String) -> [String] {
-            chart.matches(of: /class="trend-unavailable trend-dot" d="M([0-9.,]+)h0"/)
-                .map { String($0.output.1) }
+        private func pointData(in chart: String) throws -> [DecodedPoints] {
+            guard let found = chart.firstMatch(of: /class="trend-points">([^<]*)</) else {
+                return []
+            }
+            return try JSONDecoder().decode(
+                [DecodedPoints].self, from: Data(found.output.1.utf8))
         }
 
         private func failedRun(_ day: Int) -> RunTotals {
             trendRun(day, covered: 0, unavailable: "Tests failed")
         }
 
-        @Test func aNoDataDotKeepsTheValueOfThePriorMeasurement() {
+        @Test func gapCommitsInterpolateLinearDisplayYAlongDashedBridge() throws {
             let chart = CoverageTrend(runs: [
-                trendRun(0, covered: 50), trendRun(1, covered: 100), failedRun(2), failedRun(3),
+                trendRun(0, covered: 50), failedRun(1), failedRun(2), trendRun(3, covered: 100),
             ]).chart
-            #expect(noDataDots(in: chart) == ["164.0,4.0", "244.0,4.0"])
+            let lines = try #require(pointData(in: chart).first { $0.name == "lines" })
+            #expect(lines.measured == [true, false, false, true])
+            #expect(lines.ys == [156.0, 105.33, 54.67, 4.0])
         }
 
-        @Test func aNoDataRunHasADotForEachSeriesMeasuredBefore() {
-            let older = RunTotals(
-                commit: "old", date: trendDate, tests: nil,
-                files: [
-                    FileTotals(
-                        relativePath: "Core/File.c", lines: LineSummary(count: 2, covered: 2),
-                        branches: CoverageCount(total: 2, covered: 1))
-                ])
-            let chart = CoverageTrend(runs: [older, failedRun(1)]).chart
-            #expect(noDataDots(in: chart) == ["84.0,4.0", "84.0,156.0"])
+        @Test func leadingAndTrailingGapsHaveNoBridgeAndDoNotForceZeroAxis() throws {
+            let chart = CoverageTrend(runs: [
+                failedRun(0), trendRun(1, covered: 80), trendRun(2, covered: 90), failedRun(3),
+            ]).chart
+            #expect(axisValues(in: chart) == ["90.0%", "85.0%", "80.0%"])
+            #expect(!chart.contains("trend-gap"))
+            let lines = try #require(pointData(in: chart).first { $0.name == "lines" })
+            #expect(lines.measured == [false, true, true, false])
+            #expect(lines.ys == [nil, 156.0, 4.0, nil])
         }
 
-        @Test func aNoDataDotWithNoPriorMeasurementSitsAtZero() {
-            let chart = CoverageTrend(runs: [failedRun(0), trendRun(1, covered: 100)]).chart
-            #expect(noDataDots(in: chart) == ["4.0,156.0"])
-            #expect(axisValues(in: chart) == ["100.0%", "50.0%", "0.0%"])
+        @Test func isolatedSingleCommitBetweenGapsRendersAnIslandDot() {
+            let chart = CoverageTrend(runs: [
+                failedRun(0), trendRun(1, covered: 60), failedRun(2), trendRun(3, covered: 80),
+                trendRun(4, covered: 90),
+            ]).chart
+            #expect(
+                chart.components(separatedBy: #"class="trend-lines trend-island""#).count - 1 == 1)
+            #expect(
+                chart.components(separatedBy: #"class="trend-lines trend-anchor""#).count - 1 == 1)
+        }
+
+        @Test func multiSeriesChartAddsCrossingMasksToLowerSeries() throws {
+            let chart = CoverageTrend(runs: twoSeries).chart
+            #expect(chart.contains(#"<mask id="trend-mask-branches" maskUnits="userSpaceOnUse""#))
+            #expect(chart.contains(#"class="trend-mask-cutout""#))
+            #expect(chart.contains(#"mask="url(#trend-mask-branches)""#))
+            #expect(!chart.contains(#"id="trend-mask-lines""#))
+            let maskBody = try #require(
+                chart.firstMatch(of: /<mask id="trend-mask-branches"[^>]*>([\s\S]*?)<\/mask>/))
+            #expect(!String(maskBody.output.1).contains("trend-scalable"))
         }
 
         @Test func theSparklineBreaksItsLineAtARunWithoutData() {
@@ -307,40 +327,6 @@ extension Coverage {
                 failedRun(0), trendRun(1, covered: 50), trendRun(2, covered: 100),
             ]).sparkline
             #expect(sparkline.contains(#"d="M 60.00,28.00 L 116.00,4.00""#))
-        }
-
-        private func seriesGroup(_ name: String, in chart: String) -> String {
-            let after = chart.components(separatedBy: #"<g data-series="\#(name)">"#).dropFirst()
-                .first
-            return after?.components(separatedBy: "</g>").first ?? ""
-        }
-
-        @Test func aSeriesGroupsItsLinesAndDotsIncludingTheNoDataOnes() {
-            let chart = CoverageTrend(runs: [
-                trendRun(0, covered: 50), failedRun(1), trendRun(2, covered: 100),
-            ])
-            .chart
-            let lines = seriesGroup("lines", in: chart)
-            #expect(lines.contains("trend-gap"))
-            #expect(lines.contains(#"class="trend-lines trend-dot""#))
-            #expect(lines.contains(#"class="trend-unavailable trend-dot""#))
-        }
-
-        @Test func aNoDataDotAtZeroStaysOutsideEverySeries() {
-            let chart = CoverageTrend(runs: [failedRun(0), trendRun(1, covered: 100)]).chart
-            #expect(chart.contains(#"class="trend-unavailable trend-dot""#))
-            #expect(!seriesGroup("lines", in: chart).contains("trend-unavailable"))
-        }
-
-        @Test func eachNoDataDotHasAHollowCoreAtTheSameCoordinates() {
-            let chart = CoverageTrend(runs: [
-                failedRun(0), trendRun(1, covered: 50), failedRun(2), trendRun(3, covered: 100),
-            ]).chart
-            let cores = chart.matches(
-                of: /class="trend-unavailable-core" d="M([0-9.,]+)h0" aria-hidden="true"/
-            ).map { String($0.output.1) }
-            #expect(cores == noDataDots(in: chart))
-            #expect(cores.count == 2)
         }
 
         private func scales(in chart: String) throws -> [String: SeriesRescaling.Scale] {
@@ -378,9 +364,9 @@ extension Coverage {
             #expect(all?.transform == "matrix(1 0 0 1.0000 0 0.0000)")
         }
 
-        @Test func aRefittedAxisStillReachesTheDotAtZero() throws {
+        @Test func aRefittedAxisIgnoresLeadingUnavailableRuns() throws {
             let chart = CoverageTrend(runs: [failedRun(-1)] + twoSeries).chart
-            #expect(try scales(in: chart)["lines"]?.values.last == "0.0%")
+            #expect(try scales(in: chart)["lines"]?.values == ["100.0%", "95.0%", "90.0%"])
         }
 
         @Test func aChartOfOneSeriesHasNothingToRescale() {
