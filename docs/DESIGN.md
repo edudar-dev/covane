@@ -1040,8 +1040,3 @@ as `multipart/form-data` does the same by hand: a `metadata` part,
 `{"main_module":"worker.js","compatibility_date":"2026-01-01"}`, and one
 `application/javascript+module` part for each `.js` file in `site/`, named after the file
 so that the modules' relative imports resolve.
-
-## Backlog
-
-- Static Linux musl SDK release build so Linux binaries do not depend on host `glibc`
-  / `libstdc++` versions.
