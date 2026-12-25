@@ -136,7 +136,7 @@ func resolvePublishOptions(
     }
 }
 
-/// `covane publish`: puts the report on the Pages branch (DESIGN.md D9).
+/// `covane publish`: puts the report on the Pages branch (DECISIONS.md D9).
 func publish(arguments: [String]) -> Never {
     let parsed: PublishOptions
     let appearanceArguments: AppearanceArguments

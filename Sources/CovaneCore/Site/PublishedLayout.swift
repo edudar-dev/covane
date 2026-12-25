@@ -1,6 +1,6 @@
 import Foundation
 
-/// Where and how a branch of published runs is laid out (DESIGN.md D9). Decisions only;
+/// Where and how a branch of published runs is laid out (DECISIONS.md D9). Decisions only;
 /// the command does the file and git work.
 public enum PublishedLayout {
     /// The folder of the branch that holds one subfolder per run.

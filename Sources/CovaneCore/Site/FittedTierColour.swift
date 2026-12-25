@@ -1,5 +1,5 @@
 /// A tier's colours on a tinted page, where the fixed ones look muddy: each tier takes the
-/// end of its own hue family farther from the page's hue (docs/DESIGN.md, D4).
+/// end of its own hue family farther from the page's hue (docs/DECISIONS.md, D4).
 struct FittedTierColour {
     /// For numbers.
     let text: ReportColour

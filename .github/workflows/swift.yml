@@ -1,4 +1,4 @@
-# Turnkey reusable workflow for standard SwiftPM packages (DESIGN.md D9).
+# Turnkey reusable workflow for standard SwiftPM packages (DECISIONS.md D9).
 #
 # When to use:
 #   Use this as your entire CI workflow when your repository is a standard SwiftPM package

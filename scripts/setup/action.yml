@@ -1,4 +1,4 @@
-# Composite Action that installs `covane` onto PATH (DESIGN.md D9).
+# Composite Action that installs `covane` onto PATH (DECISIONS.md D9).
 #
 # When to use:
 #   Use this before your test step when you need `covane time` or `covane record` during

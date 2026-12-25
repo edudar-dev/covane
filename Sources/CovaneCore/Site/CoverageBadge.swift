@@ -1,5 +1,5 @@
 /// The coverage badges of a published site: SVGs in the look of the report's masthead,
-/// with Covane's logo and dark colours whatever the report's (DESIGN.md D4, D9).
+/// with Covane's logo and dark colours whatever the report's (DECISIONS.md D4, D9).
 public enum CoverageBadge {
     /// What a badge calls a metric, with that text's width in italic Georgia at 12 px.
     private struct Label {

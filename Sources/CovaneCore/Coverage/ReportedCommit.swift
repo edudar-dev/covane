@@ -1,7 +1,7 @@
 import Foundation
 
 /// The commit and subject a report records: what the options name, and for the rest the
-/// repository's HEAD (DESIGN.md D7).
+/// repository's HEAD (DECISIONS.md D7).
 public struct ReportedCommit: Sendable, Equatable {
     public let commit: String?
     public let subject: String?

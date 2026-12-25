@@ -2,7 +2,7 @@ import Foundation
 
 /// The top of every page: the project's name and the tabs that move between the
 /// coverage report, test results and available history, then the run's commit line
-/// (docs/DESIGN.md, D4).
+/// (docs/DECISIONS.md, D4).
 struct SiteHeader {
     enum Tab {
         case coverage

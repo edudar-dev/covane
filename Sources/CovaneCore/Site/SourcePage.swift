@@ -222,7 +222,7 @@ public struct SourcePage: Sendable {
         case value(String)
     }
 
-    /// llvm-cov clamps a counter that wrapped around to `Int64.max` (docs/DESIGN.md,
+    /// llvm-cov clamps a counter that wrapped around to `Int64.max` (docs/DECISIONS.md,
     /// D2); printing it would only mislead.
     private static func countDisplay(_ count: UInt64?) -> CountDisplay {
         guard let count else { return .empty }

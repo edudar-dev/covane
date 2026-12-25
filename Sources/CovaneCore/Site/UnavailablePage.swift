@@ -1,6 +1,6 @@
 import Foundation
 
-/// Navigation destinations for a run without coverage (DESIGN.md D8).
+/// Navigation destinations for a run without coverage (DECISIONS.md D8).
 public struct UnavailableLinks: Sendable {
     let runURL: String?
     let previousReportPath: String?

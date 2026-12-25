@@ -1,4 +1,4 @@
-# Root composite Action for CI test jobs (DESIGN.md D9).
+# Root composite Action for CI test jobs (DECISIONS.md D9).
 #
 # When to use:
 #   Run this in your `test` job (with `contents: read`) after tests finish, then publish

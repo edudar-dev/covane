@@ -8,7 +8,7 @@ public struct HistoryOptions: Sendable, Equatable {
         \(ReportAppearance.usage)
         """
 
-    /// The folder whose subfolders are one run each (DESIGN.md D7).
+    /// The folder whose subfolders are one run each (DECISIONS.md D7).
     public let runsFolder: String
     /// The page to write; `report.css` goes beside it.
     public let outputPath: String

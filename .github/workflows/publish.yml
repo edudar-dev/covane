@@ -1,5 +1,5 @@
 # Reusable workflow that publishes a Covane report bundle (from `edudar-dev/covane`) to
-# the data branch and deploys the assembled site to GitHub Pages (DESIGN.md D9).
+# the data branch and deploys the assembled site to GitHub Pages (DECISIONS.md D9).
 #
 # When to use:
 #   Use this workflow when your repository's GitHub Pages source is set to "GitHub Actions".

@@ -1,7 +1,7 @@
 # Lint on the newest image, so formatting rules come from one swift-format version.
 # Tests on macOS, Linux (x64, arm64), and Windows (x64) in one matrix. macOS uses the image's
 # default Swift; Linux and Windows use Swift 6.4.
-# The deployment target is lower (DESIGN.md D1).
+# The deployment target is lower (DECISIONS.md D1).
 # GitHub serves macOS 27 as the `xcode-27` image; there is no `macos-27` label.
 # Pull requests and pushes to `main` that change only documentation, agent instructions,
 # GitHub templates or the website (`site/`) skip the Swift builds and report publishing.

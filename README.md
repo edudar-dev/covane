@@ -284,7 +284,7 @@ covane publish --site build/site --pages-ref covane-data --output build/pages \
 
 Covane's own workflow, [.github/workflows/ci.yml](.github/workflows/ci.yml), builds from
 the commit under test and also publishes failed runs. Design: D9 in
-[docs/DESIGN.md](docs/DESIGN.md).
+[docs/spec/publishing-and-ci.md](docs/spec/publishing-and-ci.md#covanes-own-ci).
 
 ### App with a nested package and smoke test
 
@@ -540,7 +540,9 @@ the file, if a source file is shorter than its coverage reaches.
 Besides the pages, every run writes `totals.json` beside `index.html`: the commit, the
 build date, test counts, and covered and total lines (and regions, branches and
 conditions, when the export has them) per module and file, for comparing runs. The
-format is in [docs/DESIGN.md](docs/DESIGN.md) (D5).
+format is in
+[docs/spec/coverage-and-data.md](docs/spec/coverage-and-data.md#run-totals-totalsjson)
+(D5).
 
 ### Personalise a report
 
@@ -675,7 +677,8 @@ line coverage, changes and date, newest first. Region, branch and condition colu
 when recorded (phones keep lines and regions); runs without data show their reason. It reads each folder's `totals.json`
 and writes `report.css` beside the page. The command fails, naming the folder, if the runs
 folder holds no run or a `totals.json` is missing, unreadable or of another format
-version. Design: D7 in [docs/DESIGN.md](docs/DESIGN.md).
+version. Design: D7 in
+[docs/spec/tests-and-history.md](docs/spec/tests-and-history.md#history-covane-history).
 
 ### Runs without coverage
 
@@ -699,7 +702,7 @@ A missing `.xml` file or malformed XML still fails the command.
 The Tests page shows an empty state when no results exist.
 Published no-data pages link to the latest retained run with coverage, or say that no
 earlier run has data. Design: D8 in
-[docs/DESIGN.md](docs/DESIGN.md).
+[docs/spec/coverage-and-data.md](docs/spec/coverage-and-data.md#unavailable-runs).
 
 ### Publishing
 
@@ -761,7 +764,8 @@ covane publish --site build/site --pages-ref covane-data --output build/pages \
     or one of `AZURE_STORAGE_CONNECTION_STRING`, `AZURE_STORAGE_KEY`, or
     `AZURE_STORAGE_SAS_TOKEN`.
 
-Design: D9 in [docs/DESIGN.md](docs/DESIGN.md).
+Design: D9 in
+[docs/spec/publishing-and-ci.md](docs/spec/publishing-and-ci.md#covane-publish).
 
 ### Coverage badge
 
@@ -805,7 +809,8 @@ GitHub cache images, so a new value can take a few minutes to show.
 `covane --help` (or `-h`) prints the usage and the other commands; each command takes it
 too. Exit status: 0 on success and for help, 64 for bad arguments, 1 for anything else.
 
-Why the report looks and counts the way it does: [docs/DESIGN.md](docs/DESIGN.md).
+Why the report looks and counts the way it does: [docs/DECISIONS.md](docs/DECISIONS.md)
+and [docs/spec/](docs/spec/README.md).
 
 ## Building
 
@@ -895,7 +900,7 @@ channel's variable, and Homebrew takes only the latest release:
 gh workflow run release.yml -f release_tag=vX.Y.Z -f channel=pypi -f dry_run=false
 ```
 
-Design: D11 in [docs/DESIGN.md](docs/DESIGN.md).
+Design: D11 in [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md#releases-and-channels).
 
 ## License
 
