@@ -64,9 +64,11 @@ palettes, `covane colors`, and coverage badges (D3, D4).
   charts drop below the text while line and region metrics stay side by side.
 - **Sparklines:** plot oldest first, equally spaced, on an axis fitted to that metric's
   values across published runs plus the current run (or the named baseline plus the
-  current run). Rebuilding a commit replaces its earlier point. Each measured segment is
-  shaded and the latest measured point is marked (a single run renders as one dot).
-  Missing data breaks the line without a dot or dashed connector.
+  current run). Rebuilding a commit replaces its earlier point. Each measured segment of
+  two or more consecutive runs is drawn as a shaded polyline without point dots; single
+  runs and isolated single-point segments are not drawn, and a sparkline with no
+  multi-point segments is omitted. Missing data breaks the line without a dot or dashed
+  connector.
 - **Counts strip:** shows inline numeric values and labels for missed lines (and missed
   regions when present) and files, with baseline changes below and vertical dividers inset
   from horizontal rules. At `570 px` and below, columns stay side by side, centered, with
@@ -122,9 +124,9 @@ palettes, `covane colors`, and coverage badges (D3, D4).
 ## Regions
 
 - When the export includes region counts, **Region coverage** pairs beside **Line
-  coverage** across a fine vertical rule with its own sparkline (omitted until a run
-  records regions), and the counts strip adds **Missed regions** (with baseline change, or
-  `new` when the baseline lacked regions).
+  coverage** across a fine vertical rule with its own sparkline (omitted until two
+  consecutive runs record regions), and the counts strip adds **Missed regions** (with
+  baseline change, or `new` when the baseline lacked regions).
 - One header row serves both metrics: share columns are headed **Lines** and **Regions**,
   visually emphasized, opening their respective columns (share, missed, optional change)
   with spacing before each group. Files or modules without region data show dashes.

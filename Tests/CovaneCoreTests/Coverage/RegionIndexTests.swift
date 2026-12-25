@@ -114,14 +114,20 @@ extension Coverage {
         }
 
         @Test func theRegionCardChartsTheRegionTrend() {
-            let files = [file("Kit/A.swift", regions: covered)]
+            let secondsPerDay: TimeInterval = 86_400
+            let earlierFiles = [file("Kit/A.swift", regions: earlierCovered)]
+            let currentFiles = [file("Kit/A.swift", regions: covered)]
             let earlier = RunTotals(
-                commit: nil, date: Date(timeIntervalSince1970: 0), tests: nil, files: files)
+                commit: nil, date: Date(timeIntervalSince1970: 0), tests: nil, files: earlierFiles)
+            let current = RunTotals(
+                commit: nil, date: Date(timeIntervalSince1970: secondsPerDay), tests: nil,
+                files: currentFiles)
             let html = IndexPage(
-                title: "Kit", files: files, tests: nil, commit: nil,
-                trend: CoverageTrend(runs: [earlier])
+                title: "Kit", files: currentFiles, tests: nil, commit: nil,
+                trend: CoverageTrend(runs: [earlier, current])
             ).html
-            #expect(html.contains(#"<circle class="trend-regions""#))
+            #expect(html.contains(#"<polyline class="trend-regions""#))
+            #expect(!html.contains("<circle"))
         }
 
         @Test func anExportWithoutRegionsLeavesNoTraceOfThem() {

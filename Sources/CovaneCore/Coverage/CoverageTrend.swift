@@ -11,7 +11,6 @@ public struct CoverageTrend: Sendable {
     /// easy to point at.
     private static let widestRunSpacing = 80.0
     private static let chartHeight = 160.0
-    private static let pointRadius = 2
     /// The least share of coverage the vertical axis spans, so a 0.1-point change isn't
     /// drawn as a cliff.
     private static let minimumSpan = 0.035
@@ -91,16 +90,15 @@ public struct CoverageTrend: Sendable {
         Set(Metric.all.filter { !fractions(of: [$0]).isEmpty }.map(\.name))
     }
 
-    /// A compact line-only chart; empty when no runs were supplied.
+    /// A compact line-only chart; empty without at least two consecutive measured runs.
     public var sparkline: String {
-        guard !runs.isEmpty else { return "" }
-        return sparkline(of: .lines)
+        sparkline(of: .lines)
     }
 
-    /// A compact region-only chart; empty when no run recorded regions.
+    /// A compact region-only chart; empty without at least two consecutive runs recording
+    /// regions.
     public var regionSparkline: String {
-        guard !fractions(of: [.regions]).isEmpty else { return "" }
-        return sparkline(of: .regions)
+        sparkline(of: .regions)
     }
 
     private func sparkline(of metric: Metric) -> String {
@@ -110,22 +108,13 @@ public struct CoverageTrend: Sendable {
             width: Self.sparklineWidth, height: Self.sparklineHeight,
             axis: Self.axis(spanning: fractions(of: [metric])))
         let segments = segments(of: metric, in: plot)
-        let highlightedPoints =
-            segments.filter { $0.count == 1 }.flatMap { $0 }
-            + (segments.last.flatMap { $0.count > 1 ? $0.last : nil }.map { [$0] } ?? [])
-        let dots = highlightedPoints.map { point in
-            TemplateValue.object([
-                "x": .string(Self.number(point.x)),
-                "y": .string(Self.number(point.y)),
-            ])
-        }
+        let lines = Self.linePoints(segments)
+        guard !lines.isEmpty else { return "" }
         let context: TemplateValue = [
             "width": .string(Self.number(plot.width)),
             "height": .string(Self.number(plot.height)),
             "metric": .string(metric.name),
-            "pointRadius": .string(String(Self.pointRadius)),
-            "lines": .array(Self.linePoints(segments).map(TemplateValue.string)),
-            "dots": .array(dots),
+            "lines": .array(lines.map(TemplateValue.string)),
             "areas": .array(
                 Self.areaPoints(segments, bottom: plot.height).map(TemplateValue.string)),
         ]
