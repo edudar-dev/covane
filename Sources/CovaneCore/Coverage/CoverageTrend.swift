@@ -156,7 +156,7 @@ public struct CoverageTrend: Sendable {
         // Build in priority order (lines first), then reverse for bottom-to-top SVG painting.
         let prioritized = metrics.compactMap { seriesGeometry($0, in: plot) }
         let masks = Self.masksContext(for: prioritized, in: plot)
-        let maskedNames = Set(masks.compactMap { $0["name"] })
+        let maskedNames = Set(masks.map(\.name))
         let painted = prioritized.reversed().map {
             Self.seriesTemplateValue($0, hasMask: maskedNames.contains($0.metric.name))
         }
@@ -224,7 +224,6 @@ public struct CoverageTrend: Sendable {
     private struct MaskContext {
         let name: String
         let templateValue: TemplateValue
-        subscript(key: String) -> String? { key == "name" ? name : nil }
     }
 
     /// Builds `<mask>` definitions so each lower series is knocked out cleanly where any

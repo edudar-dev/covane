@@ -293,12 +293,15 @@ extension Coverage {
                 chart.components(separatedBy: #"class="trend-lines trend-anchor""#).count - 1 == 1)
         }
 
-        @Test func multiSeriesChartAddsCrossingMasksToLowerSeries() {
+        @Test func multiSeriesChartAddsCrossingMasksToLowerSeries() throws {
             let chart = CoverageTrend(runs: twoSeries).chart
             #expect(chart.contains(#"<mask id="trend-mask-branches" maskUnits="userSpaceOnUse""#))
             #expect(chart.contains(#"class="trend-mask-cutout""#))
             #expect(chart.contains(#"mask="url(#trend-mask-branches)""#))
             #expect(!chart.contains(#"id="trend-mask-lines""#))
+            let maskBody = try #require(
+                chart.firstMatch(of: /<mask id="trend-mask-branches"[^>]*>([\s\S]*?)<\/mask>/))
+            #expect(!String(maskBody.output.1).contains("trend-scalable"))
         }
 
         @Test func bottomCommitRailDistinguishesMeasuredAndGapCommits() {
