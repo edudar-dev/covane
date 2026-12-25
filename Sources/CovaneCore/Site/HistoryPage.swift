@@ -43,14 +43,45 @@ public struct HistoryPage: Sendable {
     private let icon: ReportIcon?
     private let newestFirst: [HistoryRun]
 
-    /// The newest run, including unavailable runs, for the site root redirect.
+    /// The newest run, including unavailable runs.
     public var newestRunFolder: String { newestFirst[0].folder }
 
+    /// The newest run with coverage (complete or partial), falling back to the newest run
+    /// when no retained run has coverage (DESIGN.md D7, D9).
+    public var defaultCoverageRunFolder: String { defaultCoverageRun.folder }
+
+    /// Metadata for the newest published run, written as `latest.json` beside History.
+    public var latestRun: LatestRun {
+        let newest = newestFirst[0]
+        return LatestRun(
+            folder: newest.folder,
+            commit: newest.totals.commit.map {
+                String($0.prefix(PublishedLayout.shortCommitLength))
+            },
+            unavailable: newest.totals.unavailable)
+    }
+
+    private var defaultCoverageRun: HistoryRun {
+        newestFirst.first { $0.totals.hasCoverage } ?? newestFirst[0]
+    }
+
+    private var defaultTestsRun: HistoryRun? {
+        if let withResults = newestFirst.first(where: { $0.totals.hasTestResults }) {
+            return withResults
+        }
+        if defaultCoverageRun.totals.hasTestsPage == true {
+            return defaultCoverageRun
+        }
+        return newestFirst[0].totals.hasTestsPage == true ? newestFirst[0] : nil
+    }
+
     public var html: String {
-        let latest = newestFirst[0]
+        let coverageRun = defaultCoverageRun
+        let testsRun = defaultTestsRun
         let header = SiteHeader(
-            title: title, currentTab: .history, hasTestsPage: latest.totals.hasTestsPage == true,
-            rootPath: String(Self.reportLink(latest).dropLast(IndexPage.sitePath.count)),
+            title: title, currentTab: .history, hasTestsPage: testsRun != nil,
+            rootPath: String(Self.reportLink(coverageRun).dropLast(IndexPage.sitePath.count)),
+            testsHref: testsRun.map(Self.testsLink),
             run: ReportHeader(historyPath: "../index.html", icon: icon))
         let optionalColumns = recordedOptionalColumns
         let trend = CoverageTrend(oldestFirst: newestFirst.reversed().map(\.totals))

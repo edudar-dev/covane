@@ -44,6 +44,7 @@ public struct TestsPage: Sendable {
                 "bodyClass": .string("tests-page"),
                 "header": header.templateValue,
                 "scripts": .array(scripts.map(TemplateValue.string)),
+                "notLatestNotice": run.notLatestNoticeValue,
                 "isEmpty": .bool(results.cases.isEmpty),
                 "emptyReason": .string(missingResultsReason ?? Self.noCasesReason),
                 "cards": .array(cardValues(from: indexedCases)),
@@ -58,11 +59,15 @@ public struct TestsPage: Sendable {
     /// An empty run has no rail to fit and no rows to reach. Revealing a row relies on the
     /// filters already listening.
     private var scripts: [String] {
-        let filter = EmbeddedWebAssets.Scripts.testsFilter
-        guard !results.cases.isEmpty else { return [filter] }
-        return [
-            filter, EmbeddedWebAssets.Scripts.testsRailFit, EmbeddedWebAssets.Scripts.testsReveal,
-        ]
+        var result = [EmbeddedWebAssets.Scripts.testsFilter]
+        if !results.cases.isEmpty {
+            result.append(EmbeddedWebAssets.Scripts.testsRailFit)
+            result.append(EmbeddedWebAssets.Scripts.testsReveal)
+        }
+        if run.latestRunPath != nil {
+            result.append(EmbeddedWebAssets.Scripts.notLatestNotice)
+        }
+        return result
     }
 
     private static let noCasesReason = "The run reported no test cases."

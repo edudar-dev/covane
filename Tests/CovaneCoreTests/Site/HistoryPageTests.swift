@@ -588,5 +588,104 @@ extension Site {
             #expect(html.contains(#"<span class="failed">42 (2 failed)</span>"#))
             #expect(!html.contains(#"href="abc1234/tests.html""#))
         }
+
+        @Test func defaultCoverageAndHeaderTabsSkipNewerUnavailableRun() throws {
+            let previous = HistoryRun(
+                folder: "1111111",
+                totals: RunTotals(
+                    commit: "1111111", date: newestDate - secondsPerDay,
+                    tests: TestCounts(total: 12, failed: 0, skipped: 0),
+                    files: [
+                        FileTotals(
+                            relativePath: "Core/Model.swift",
+                            lines: LineSummary(count: 10, covered: 9))
+                    ],
+                    hasTestsPage: true))
+            let unavailable = unavailableRunWithTests(total: 0, failed: 0)
+
+            let history = try HistoryPage(title: "Kit", runs: [previous, unavailable])
+            let html = history.html.withCompactHTMLLayout
+
+            #expect(history.newestRunFolder == "abc1234")
+            #expect(history.defaultCoverageRunFolder == "1111111")
+            #expect(html.withPlainTabs.contains(#"href="1111111/index.html">Coverage</a>"#))
+            #expect(html.withPlainTabs.contains(#"href="1111111/tests.html">Tests</a>"#))
+        }
+
+        @Test func defaultCoverageAcceptsPartialCoverageRun() throws {
+            let partial = HistoryRun(
+                folder: "2222222",
+                totals: RunTotals(
+                    commit: "2222222", date: newestDate - secondsPerDay,
+                    tests: TestCounts(total: 10, failed: 1, skipped: 0),
+                    files: [
+                        FileTotals(
+                            relativePath: "Core/Model.swift",
+                            lines: LineSummary(count: 10, covered: 6))
+                    ],
+                    hasTestsPage: true, incompleteCoverage: true))
+            let unavailable = unavailableRun("The package tests did not run")
+
+            let history = try HistoryPage(title: "Kit", runs: [partial, unavailable])
+            let html = history.html.withCompactHTMLLayout
+
+            #expect(history.defaultCoverageRunFolder == "2222222")
+            #expect(html.withPlainTabs.contains(#"href="2222222/index.html">Coverage</a>"#))
+            #expect(html.withPlainTabs.contains(#"href="2222222/tests.html">Tests</a>"#))
+        }
+
+        @Test func headerTestsTabTargetsNewestRunWithTestResultsWhenDifferentFromCoverage() throws {
+            let withCoverage = HistoryRun(
+                folder: "1111111",
+                totals: RunTotals(
+                    commit: "1111111", date: newestDate - secondsPerDay,
+                    tests: TestCounts(total: 12, failed: 0, skipped: 0),
+                    files: [
+                        FileTotals(
+                            relativePath: "Core/Model.swift",
+                            lines: LineSummary(count: 10, covered: 9))
+                    ],
+                    hasTestsPage: true))
+            let failedWithTests = unavailableRunWithTests(total: 12, failed: 2)
+
+            let history = try HistoryPage(title: "Kit", runs: [withCoverage, failedWithTests])
+            let html = history.html.withCompactHTMLLayout
+
+            #expect(history.defaultCoverageRunFolder == "1111111")
+            #expect(html.withPlainTabs.contains(#"href="1111111/index.html">Coverage</a>"#))
+            #expect(html.withPlainTabs.contains(#"href="abc1234/tests.html">Tests</a>"#))
+        }
+
+        @Test func defaultCoverageFallsBackToNewestWhenAllRunsAreUnavailable() throws {
+            let older = HistoryRun(
+                folder: "1111111",
+                totals: RunTotals(
+                    unavailableBecause: "Tests failed", commit: "1111111", subject: nil,
+                    date: newestDate - secondsPerDay))
+            let newer = unavailableRun("The package tests did not run")
+
+            let history = try HistoryPage(title: "Kit", runs: [older, newer])
+
+            #expect(history.defaultCoverageRunFolder == "abc1234")
+            #expect(
+                history.html.withCompactHTMLLayout.withPlainTabs.contains(
+                    #"href="abc1234/index.html">Coverage</a>"#))
+        }
+
+        @Test func latestRunMetadataRecordsNewestRunAndRoundTripsJSON() throws {
+            let older = run("1111111", daysAgo: 1)
+            let newer = unavailableRun("The package tests did not run")
+
+            let history = try HistoryPage(title: "Kit", runs: [older, newer])
+            let latest = history.latestRun
+
+            #expect(
+                latest
+                    == LatestRun(
+                        folder: "abc1234", commit: "abc1234",
+                        unavailable: "The package tests did not run"))
+            let decoded = try LatestRun(json: try latest.json())
+            #expect(decoded == latest)
+        }
     }
 }

@@ -61,7 +61,7 @@ public struct IndexPage: Sendable {
                 "stylesheetHref": .string(SiteStylesheet.fileName),
                 "bodyClass": .string(bodyClasses),
                 "header": header.templateValue,
-                "scripts": .array([.string(EmbeddedWebAssets.Scripts.indexSortFilter)]),
+                "scripts": .array(scripts.map(TemplateValue.string)),
                 "metrics": .array(metricCardValues),
                 "counts": .array(countCardValues),
                 "hasSecondaryMetrics": .bool(!secondaryMetricCardValues.isEmpty),
@@ -71,6 +71,7 @@ public struct IndexPage: Sendable {
                 "hasConditions": .bool(hasConditions),
                 "hasOtherMetrics": .bool(hasOtherMetrics),
                 "hasBaseline": .bool(comparison != nil),
+                "notLatestNotice": run.notLatestNoticeValue,
                 "baselineNotice": baselineNotice.map(TemplateValue.string) ?? .bool(false),
                 "incompleteNotice": incompleteNoticeValue,
                 "highThreshold": .string(String(thresholds.high)),
@@ -78,6 +79,14 @@ public struct IndexPage: Sendable {
                 "nodesHtml": .string(renderNodes(nodes, depth: 0)),
             ]
         )
+    }
+
+    private var scripts: [String] {
+        var result = [EmbeddedWebAssets.Scripts.indexSortFilter]
+        if run.latestRunPath != nil {
+            result.append(EmbeddedWebAssets.Scripts.notLatestNotice)
+        }
+        return result
     }
 
     /// Whether rows have more to sum up than their lines.

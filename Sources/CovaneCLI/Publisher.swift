@@ -229,6 +229,10 @@ struct Publisher {
             remoteRelativePath: "\(PublishedLayout.runsFolder)/\(HistoryPage.stylesheetPath)",
             to: target)
         try cloudStorage.uploadFile(
+            from: runsFolder.appendingPathComponent(LatestRun.fileName),
+            remoteRelativePath: "\(PublishedLayout.runsFolder)/\(LatestRun.fileName)",
+            to: target)
+        try cloudStorage.uploadFile(
             from: tempRoot.appendingPathComponent(Self.redirectFileName),
             remoteRelativePath: Self.redirectFileName,
             to: target)
@@ -276,15 +280,15 @@ struct Publisher {
         }
         let retainedRuns = runs.filter { !pruned.contains($0.folder) }
         appearance?.seriesWarnings(for: retainedRuns.map(\.totals)).forEach { warn($0) }
-        try writeHistoryPage(
+        let historyPage = try writeHistoryPage(
             title: options.title, runs: retainedRuns,
             to: runsFolder.appendingPathComponent("index.html"), appearance: appearance)
 
         try Data(
             RootRedirectPage(
                 title: options.title,
-                latestRunFolder: try HistoryPage(title: options.title, runs: retainedRuns)
-                    .newestRunFolder, icon: appearance?.icon
+                latestRunFolder: historyPage.defaultCoverageRunFolder,
+                icon: appearance?.icon
             ).html.utf8
         ).write(
             to: root.appendingPathComponent(Self.redirectFileName))

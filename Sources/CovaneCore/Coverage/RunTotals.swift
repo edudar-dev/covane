@@ -102,6 +102,12 @@ public struct RunTotals: Sendable, Equatable, Codable {
     /// Whether the run has complete coverage and can serve as a baseline or badge source.
     public var hasCompleteCoverage: Bool { unavailable == nil && incompleteCoverage != true }
 
+    /// Whether the run has coverage data (complete or partial).
+    public var hasCoverage: Bool { unavailable == nil }
+
+    /// Whether the run wrote a tests page with at least one recorded test case.
+    public var hasTestResults: Bool { hasTestsPage == true && (tests?.total ?? 0) > 0 }
+
     public init(
         commit: String?, subject: String? = nil, date: Date, tests: TestCounts?,
         files: [FileTotals], unavailable: String? = nil, hasTestsPage: Bool? = nil,
