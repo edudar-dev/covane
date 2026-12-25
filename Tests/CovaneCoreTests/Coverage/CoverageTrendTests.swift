@@ -60,8 +60,15 @@ extension Coverage {
             #expect(CoverageTrend(runs: []).chart.isEmpty)
         }
 
-        @Test func singleRunTrendShowsADot() {
-            #expect(CoverageTrend(runs: [trendRun(0, covered: 50)]).sparkline.contains("circle"))
+        @Test func singleRunTrendOmitsSparkline() {
+            #expect(CoverageTrend(runs: [trendRun(0, covered: 50)]).sparkline.isEmpty)
+        }
+
+        @Test func sparklineIsEmptyWhenNoSegmentHasTwoPoints() {
+            let sparkline = CoverageTrend(runs: [
+                trendRun(0, covered: 50), failedRun(1), trendRun(2, covered: 100),
+            ]).sparkline
+            #expect(sparkline.isEmpty)
         }
 
         @Test func chartIncludesAvailableMetricsButSparklineIsLinesOnly() {
@@ -72,10 +79,12 @@ extension Coverage {
                     conditions: CoverageCount(total: 4, covered: 3))
             ]
             let trend = CoverageTrend(runs: [
-                RunTotals(commit: nil, date: trendDate, tests: nil, files: files)
+                RunTotals(commit: nil, date: trendDate, tests: nil, files: files),
+                RunTotals(commit: nil, date: trendDate + trendDay, tests: nil, files: files),
             ])
             #expect(trend.chart.contains(#"class="trend-branches trend-dot""#))
             #expect(trend.chart.contains(#"class="trend-conditions trend-dot""#))
+            #expect(trend.sparkline.contains("trend-lines"))
             #expect(!trend.sparkline.contains("trend-branches"))
         }
 
@@ -142,14 +151,23 @@ extension Coverage {
             #expect(chart.contains("<title>run0 · No coverage data</title>"))
         }
 
-        @Test func theSparklineHighlightsItsLatestPointWithoutAxes() {
+        @Test func theSparklineShadesMeasuredSegmentsWithoutDotsOrAxes() {
             let sparkline = CoverageTrend(runs: [
                 trendRun(0, covered: 50), trendRun(1, covered: 100),
             ])
             .sparkline
-            #expect(sparkline.contains(#"<circle class="trend-lines" cx="116.0" cy="4.0""#))
+            #expect(!sparkline.contains("<circle"))
             #expect(sparkline.contains(#"class="trend-area""#))
             #expect(!sparkline.contains("trend-grid"))
+        }
+
+        @Test func theSparklineDrawsNoDotsForIsolatedSinglePointSegments() {
+            let sparkline = CoverageTrend(runs: [
+                trendRun(0, covered: 50), trendRun(1, covered: 100), failedRun(2),
+                trendRun(3, covered: 75),
+            ]).sparkline
+            #expect(sparkline.contains(#"<polyline class="trend-lines""#))
+            #expect(!sparkline.contains("<circle"))
         }
 
         @Test func aMarkerForARunWithoutACommitNamesItsDate() {
@@ -277,7 +295,10 @@ extension Coverage {
         }
 
         @Test func theSparklineDrawsNoMarkForARunWithoutData() {
-            let sparkline = CoverageTrend(runs: [trendRun(0, covered: 50), failedRun(1)]).sparkline
+            let sparkline = CoverageTrend(runs: [
+                trendRun(0, covered: 50), trendRun(1, covered: 100), failedRun(2),
+            ]).sparkline
+            #expect(!sparkline.isEmpty)
             #expect(!sparkline.contains("trend-unavailable"))
         }
 
@@ -387,6 +408,10 @@ extension Coverage {
 
         @Test func theRegionSparklineIsEmptyWhenNoRunRecordedRegions() {
             #expect(CoverageTrend(runs: [trendRun(0, covered: 50)]).regionSparkline.isEmpty)
+        }
+
+        @Test func theRegionSparklineIsEmptyWhenOnlyOneRunRecordedRegions() {
+            #expect(CoverageTrend(runs: [regionRun(0, covered: 50)]).regionSparkline.isEmpty)
         }
 
         @Test func sparklineAndTrendChartTemplatesAreEmbedded() {

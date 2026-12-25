@@ -102,7 +102,16 @@ extension Site {
             let regions = try block(in: html, from: "Region coverage</h2>", to: "</article>")
             #expect(lines.contains("trend-lines"))
             #expect(!lines.contains("trend-regions"))
+            #expect(!lines.contains("<circle"))
             #expect(regions.contains("trend-regions"))
+            #expect(!regions.contains("<circle"))
+        }
+
+        @Test func singleRunTrendOmitsSparklinesOnIndexPage() {
+            let singleRun = CoverageTrend(runs: [earlierRun])
+            let html = html(regionFiles, trend: singleRun)
+
+            #expect(!html.contains("coverage-trend"))
         }
 
         @Test func baselineChangesAreInPercentagePoints() throws {
