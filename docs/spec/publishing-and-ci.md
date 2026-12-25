@@ -132,7 +132,9 @@ storage) contains:
   (`windows-latest`). Linux and Windows use Swift 6.4; macOS uses the image default. Linux
   release builds in `release.yml` use the Swift Static Linux SDK (musl) so released
   binaries have no host `glibc` or `libstdc++` dependency, and verify each binary in
-  Alpine and Ubuntu containers.
+  Alpine and Ubuntu containers. Windows release builds use `--static-swift-stdlib` and
+  retain the host Visual C++ Redistributable requirement imposed by Swift's Windows SDK
+  (see [docs/DISTRIBUTION.md](../DISTRIBUTION.md#releases-and-channels)).
 - **Reporting leg (`macOS`):** runs `swift-format` lint, checks the `x86_64` macOS 12
   build, builds test binaries with coverage, times
   `swift test --skip-build --enable-code-coverage` with `covane time` (writing
