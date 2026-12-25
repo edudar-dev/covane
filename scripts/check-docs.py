@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Documentation link and retired-reference guardrails for Covane."""
+"""Documentation and archive-freeze guardrails for Covane."""
 from __future__ import annotations
 
 import argparse
@@ -21,6 +21,19 @@ REF_LINK_RE = re.compile(r"^[ \t]*\[[^\]]+\]:[ \t]+(\S+)", re.MULTILINE)
 RETIRED_DESIGN_REF_RE = re.compile(r"(?<![A-Za-z0-9_-])DESIGN\.md\b", re.IGNORECASE)
 EXEMPT_REF_PATHS = frozenset({"scripts/check-docs.py", "scripts/test-check-docs.py"})
 SKIPPED_WALK_DIRS = frozenset({".git", ".build", ".claude", "build", "__pycache__"})
+SPEC_AS_BUILT_RE = re.compile(r"\bAs built\b", re.IGNORECASE)
+SPEC_TODO_RE = re.compile(r"\bTODO\b")
+ISSUE_REF_RE = re.compile(r"(?:^|[\s(\[/])#\d+\b|https://github\.com/[^/\s]+/[^/\s]+/issues/\d+\b")
+DECISION_ID_CELL_RE = re.compile(r"^(?:\*\*)?(D\d+)(?:\*\*)?$")
+STATUS_ACTIVE_RE = re.compile(r"^Active$")
+STATUS_ACCEPTED_RE = re.compile(
+    r"^Accepted\s*\(unimplemented\s*[—–-]\s*(?:\[#\d+\]\([^)]+\)|#\d+)[^)]*\)$"
+)
+STATUS_SUPERSEDED_RE = re.compile(
+    r"^Superseded\s+by\s+(?:\[(D\d+)\]\([^)]+\)|(D\d+))(?:\s*[—–(-].*)?$"
+)
+FROZEN_ARCHIVE_PREFIX = "docs/archive/plans/"
+RETIRED_PLANS_PREFIX = "docs/plans/"
 
 
 def _strip_inline_code(text: str) -> str:
@@ -228,27 +241,227 @@ def check_retired_design_refs(root: pathlib.Path) -> list[str]:
     return errors
 
 
-def run_checks(root: pathlib.Path) -> list[str]:
+def _resolve_git_base(root: pathlib.Path, explicit_base: str | None) -> str | None:
+    if explicit_base is not None:
+        check = _git(root, "rev-parse", "--verify", f"{explicit_base}^{{commit}}")
+        if check.returncode != 0:
+            raise ValueError(f"invalid git base ref '{explicit_base}': {check.stderr.strip()}")
+        return explicit_base
+    if os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
+        p1 = _git(root, "rev-parse", "--verify", "HEAD^1^{commit}")
+        p2 = _git(root, "rev-parse", "--verify", "HEAD^2^{commit}")
+        if p1.returncode == 0 and p2.returncode == 0:
+            return "HEAD^1"
+    gh_base = os.environ.get("GITHUB_BASE_REF")
+    candidates = [f"origin/{gh_base}", "origin/main"] if gh_base else ["origin/main"]
+    for ref in candidates:
+        if _git(root, "rev-parse", "--verify", f"{ref}^{{commit}}").returncode == 0:
+            mb = _git(root, "merge-base", ref, "HEAD")
+            if mb.returncode == 0:
+                return mb.stdout.strip()
+    return "HEAD" if _git(root, "rev-parse", "--verify", "HEAD^{commit}").returncode == 0 else None
+
+
+def check_frozen_archive(
+    root: pathlib.Path,
+    base: str | None = None,
+    allow_archive_edits: bool = False,
+) -> list[str]:
+    """Reject edits, additions, or deletions under frozen docs/archive/plans/."""
+    if allow_archive_edits or not _is_git_worktree_root(root):
+        return []
+    try:
+        resolved_base = _resolve_git_base(root, base)
+    except ValueError as exc:
+        return [str(exc)]
+
+    errors: list[str] = []
+    if resolved_base is not None:
+        diff = _git(
+            root, "-c", "core.quotepath=false", "diff", "--name-status", "-z", "-M100%", resolved_base, "--"
+        )
+        if diff.returncode != 0:
+            return [f"git diff failed: {diff.stderr.strip()}"]
+        tokens = diff.stdout.rstrip("\0").split("\0") if diff.stdout else []
+        idx = 0
+        while idx < len(tokens):
+            status = tokens[idx]
+            if status.startswith(("R", "C")) and idx + 2 < len(tokens):
+                old_path, new_path = tokens[idx + 1], tokens[idx + 2]
+                idx += 3
+                if (
+                    status == "R100"
+                    and old_path.startswith(RETIRED_PLANS_PREFIX)
+                    and new_path.startswith(FROZEN_ARCHIVE_PREFIX)
+                ):
+                    continue
+                if old_path.startswith(FROZEN_ARCHIVE_PREFIX) or new_path.startswith(FROZEN_ARCHIVE_PREFIX):
+                    errors.append(f"{new_path}: unauthorized archive change ({status} from {old_path})")
+            elif idx + 1 < len(tokens):
+                path = tokens[idx + 1]
+                idx += 2
+                if path.startswith(FROZEN_ARCHIVE_PREFIX):
+                    errors.append(f"{path}: unauthorized modification to frozen archive ({status})")
+            else:
+                break
+
+    untracked = _git(
+        root,
+        "-c",
+        "core.quotepath=false",
+        "ls-files",
+        "-z",
+        "--others",
+        "--exclude-standard",
+        "--",
+        "docs/archive/plans",
+    )
+    if untracked.returncode == 0:
+        for path in untracked.stdout.split("\0"):
+            if path:
+                errors.append(f"{path}: untracked file in frozen archive")
+    return errors
+
+
+def check_spec_drift_markers(root: pathlib.Path) -> list[str]:
+    """Reject temporal drift markers ('As built', unlinked TODO) in docs/spec/."""
+    spec_dir = root / "docs" / "spec"
+    if not spec_dir.is_dir():
+        return []
+    errors: list[str] = []
+    for path in sorted(p for p in spec_dir.rglob("*.md") if p.is_file()):
+        rel = path.relative_to(root)
+        for lineno, line in _iter_prose_lines(path.read_text(encoding="utf-8")):
+            cleaned = _strip_inline_code(line)
+            if SPEC_AS_BUILT_RE.search(cleaned):
+                errors.append(f"{rel}:{lineno}: banned temporal marker 'As built' in docs/spec/")
+            if SPEC_TODO_RE.search(cleaned) and not ISSUE_REF_RE.search(cleaned):
+                errors.append(f"{rel}:{lineno}: unlinked TODO in docs/spec/ (link #<issue>)")
+    return errors
+
+
+def _split_markdown_row(line: str) -> list[str]:
+    stripped = line.strip()
+    cells: list[str] = []
+    current: list[str] = []
+    i, n, ended_with_pipe = 0, len(stripped), False
+    while i < n:
+        ch = stripped[i]
+        if ch == "\\" and i + 1 < n and stripped[i + 1] in ("|", "\\"):
+            current.append("|" if stripped[i + 1] == "|" else "\\\\")
+            ended_with_pipe, i = False, i + 2
+            continue
+        if ch == "|":
+            cells.append("".join(current).strip())
+            current, ended_with_pipe, i = [], True, i + 1
+            continue
+        current.append(ch)
+        ended_with_pipe, i = False, i + 1
+    cells.append("".join(current).strip())
+    if stripped.startswith("|") and cells:
+        cells = cells[1:]
+    if ended_with_pipe and cells:
+        cells = cells[:-1]
+    return cells
+
+
+def check_decisions(root: pathlib.Path) -> list[str]:
+    """Validate docs/DECISIONS.md IDs, Status values, and supersession targets."""
+    decisions_path = root / "docs" / "DECISIONS.md"
+    if not decisions_path.is_file():
+        return []
+    rel = decisions_path.relative_to(root)
+    lines = list(_iter_prose_lines(decisions_path.read_text(encoding="utf-8")))
+    entries: list[tuple[str, int, str | None]] = []
+    i = 0
+    while i < len(lines):
+        _, line = lines[i]
+        if "|" in line and i + 1 < len(lines) and re.match(r"^\s*\|?[\s:-]+\|", lines[i + 1][1]):
+            headers = [h.lower() for h in _split_markdown_row(line)]
+            if "status" in headers:
+                status_idx = headers.index("status")
+                i += 2
+                while i < len(lines) and "|" in lines[i][1] and lines[i][1].strip():
+                    row_lineno, row_line = lines[i]
+                    cells = _split_markdown_row(row_line)
+                    if cells and (id_match := DECISION_ID_CELL_RE.match(cells[0])):
+                        status_val = cells[status_idx] if status_idx < len(cells) else None
+                        entries.append((id_match.group(1), row_lineno, status_val or None))
+                    i += 1
+                continue
+        i += 1
+    if not entries:
+        return [f"{rel}:1: no decision entries (D<n>) found"]
+
+    errors: list[str] = []
+    seen_ids: dict[str, int] = {}
+    for dec_id, lineno, _ in entries:
+        if dec_id in seen_ids:
+            errors.append(
+                f"{rel}:{lineno}: duplicate decision ID {dec_id} (first defined at line {seen_ids[dec_id]})"
+            )
+        else:
+            seen_ids[dec_id] = lineno
+    for dec_id, lineno, status in entries:
+        if not status:
+            errors.append(f"{rel}:{lineno}: decision {dec_id} is missing a Status value")
+            continue
+        normalized = status.strip("`").strip()
+        if STATUS_ACTIVE_RE.match(normalized) or STATUS_ACCEPTED_RE.match(normalized):
+            continue
+        superseded = STATUS_SUPERSEDED_RE.match(normalized)
+        if not superseded:
+            errors.append(
+                f"{rel}:{lineno}: decision {dec_id} has invalid Status '{status}' "
+                "(expected Active, Accepted (unimplemented — #N), or Superseded by Dxx)"
+            )
+            continue
+        target_id = superseded.group(1) or superseded.group(2)
+        if target_id == dec_id:
+            errors.append(f"{rel}:{lineno}: decision {dec_id} cannot supersede itself")
+        elif target_id not in seen_ids:
+            errors.append(f"{rel}:{lineno}: decision {dec_id} references unknown target '{target_id}'")
+    return errors
+
+
+def run_checks(
+    root: pathlib.Path,
+    base: str | None = None,
+    allow_archive_edits: bool = False,
+) -> list[str]:
     """Run all documentation guardrails against root and return error messages."""
     return [
         *check_retired_paths(root),
         *check_retired_design_refs(root),
+        *check_frozen_archive(root, base=base, allow_archive_edits=allow_archive_edits),
         *check_markdown_links(root, active_doc_files(root)),
+        *check_spec_drift_markers(root),
+        *check_decisions(root),
     ]
 
 
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point returning 0 on pass and 1 on guardrail errors."""
-    parser = argparse.ArgumentParser(description="Validate Covane documentation rules.")
+    parser = argparse.ArgumentParser(description="Validate Covane documentation and archive rules.")
     parser.add_argument(
         "--root",
         type=pathlib.Path,
         default=pathlib.Path(__file__).resolve().parent.parent,
         help="Repository root directory.",
     )
+    parser.add_argument(
+        "--base",
+        default=None,
+        help="Git ref to diff frozen docs/archive/plans/ against.",
+    )
+    parser.add_argument(
+        "--allow-archive-edits",
+        action="store_true",
+        help="Allow edits under frozen docs/archive/plans/.",
+    )
     args = parser.parse_args(argv)
     root = args.root.resolve()
-    errors = run_checks(root)
+    errors = run_checks(root, base=args.base, allow_archive_edits=args.allow_archive_edits)
     if errors:
         for err in errors:
             print(err, file=sys.stderr)
