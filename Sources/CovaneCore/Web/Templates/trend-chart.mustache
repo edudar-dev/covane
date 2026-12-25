@@ -8,7 +8,7 @@
     {{#axisValues}}
       <span class="trend-grid" style="top: {{top}}px"></span>
     {{/axisValues}}
-    <div class="trend-data" style="width: min(100%, {{naturalWidth}}px)" data-positions="{{positions}}">
+    <div class="trend-data" style="width: min(100%, {{naturalWidth}}px)" data-positions="{{positions}}" data-baseline="{{baselineY}}">
       <svg
         class="coverage-trend"
         viewBox="0 0 {{width}} {{height}}"
@@ -32,6 +32,11 @@
             </mask>
           {{/masks}}
         </defs>
+        <g class="trend-rail" aria-hidden="true">
+          {{#railTicks}}
+            <line class="trend-rail-tick{{#isGap}} trend-rail-gap{{/isGap}}" x1="{{x}}" y1="{{y1}}" x2="{{x}}" y2="{{y2}}" shape-rendering="crispEdges"/>
+          {{/railTicks}}
+        </g>
         <g class="trend-scalable trend-bridges">
           {{#series}}
             <g data-series="{{name}}">
@@ -62,6 +67,17 @@
             </g>
           {{/series}}
         </g>
+        <g class="trend-selected-layer" pointer-events="none" hidden>
+          <line class="trend-guide trend-selected-guide" y1="0" y2="{{height}}" shape-rendering="crispEdges"/>
+          <line class="trend-rail-active trend-rail-selected" y1="{{baselineY}}" y2="{{baselineY}}" shape-rendering="crispEdges"/>
+          <g class="trend-scalable trend-selected-markers"></g>
+        </g>
+        <g class="trend-hover-layer" pointer-events="none" hidden>
+          <line class="trend-guide trend-hover-guide" y1="0" y2="{{height}}" shape-rendering="crispEdges"/>
+          <line class="trend-rail-active trend-rail-hover" y1="{{baselineY}}" y2="{{baselineY}}" shape-rendering="crispEdges"/>
+          <g class="trend-scalable trend-hover-markers"></g>
+        </g>
+        <rect class="trend-hit" x="0" y="0" width="{{width}}" height="{{height}}" fill="transparent"/>
       </svg>
     </div>
   </div>

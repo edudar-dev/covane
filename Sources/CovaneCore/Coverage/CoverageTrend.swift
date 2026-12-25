@@ -16,6 +16,9 @@ public struct CoverageTrend: Sendable {
     private static let minimumSpan = 0.05
     /// Padding around `<mask>` bounds so strokes near the chart edges are never clipped.
     private static let maskPad = 10.0
+    /// Heights of resting commit-rail ticks rising from the bottom baseline.
+    private static let measuredTickHeight = 3.0
+    private static let gapTickHeight = 1.5
 
     private struct Metric: Sendable {
         let name: String
@@ -72,6 +75,8 @@ public struct CoverageTrend: Sendable {
         var axis: ClosedRange<Double>
         /// False when no run has a value, so the axis is only a placeholder.
         let plotsValues: Bool
+
+        var baselineY: Double { height - CoverageTrend.padding }
 
         func x(ofRun index: Int) -> Double {
             let plotWidth = width - CoverageTrend.padding * 2
@@ -163,7 +168,9 @@ public struct CoverageTrend: Sendable {
                     .joined(separator: " ")),
             "width": .string(Self.number(plot.width)),
             "height": .string(Self.number(plot.height)),
+            "baselineY": .string(MonotoneSpline.coordinate(plot.baselineY)),
             "masks": .array(masks.map(\.templateValue)),
+            "railTicks": .array(railTicks(in: plot)),
             "series": .array(painted),
             "pointsMarkup": .string(Self.pointsMarkup(for: prioritized.map(\.pointData))),
             "scalesMarkup": .string(scalesMarkup(of: metrics, from: plot)),
@@ -280,6 +287,23 @@ public struct CoverageTrend: Sendable {
             "islands": .array(islands),
             "anchors": .array(anchors),
         ])
+    }
+
+    /// Subtle baseline rug ticks marking every commit, visually distinguishing measured
+    /// commits from coverage gaps.
+    private func railTicks(in plot: Plot) -> [TemplateValue] {
+        let y1 = MonotoneSpline.coordinate(plot.baselineY)
+        let measuredY2 = MonotoneSpline.coordinate(plot.baselineY - Self.measuredTickHeight)
+        let gapY2 = MonotoneSpline.coordinate(plot.baselineY - Self.gapTickHeight)
+        return runs.enumerated().map { index, run in
+            let isGap = !run.hasCompleteCoverage
+            return .object([
+                "x": .string(MonotoneSpline.coordinate(plot.x(ofRun: index))),
+                "y1": .string(y1),
+                "y2": .string(isGap ? gapY2 : measuredY2),
+                "isGap": .bool(isGap),
+            ])
+        }
     }
 
     private static func pointsMarkup(for series: [SeriesPointData]) -> String {

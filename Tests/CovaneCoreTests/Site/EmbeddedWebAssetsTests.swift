@@ -75,8 +75,10 @@ extension Site {
             #expect(SiteStylesheet.contents == css)
         }
 
-        @Test func stylesheetRendersMasksAndDashedLegendSwatch() {
+        @Test func stylesheetRendersGapRingsRailMasksAndDashedLegendSwatch() {
             let css = EmbeddedWebAssets.stylesheet
+            #expect(css.contains(".trend-marker-core { stroke: var(--bg);"))
+            #expect(css.contains(".trend-rail-tick { stroke: var(--fg);"))
             #expect(css.contains(".trend-mask-cutout { fill: none; stroke-width: 6;"))
             #expect(
                 css.contains(

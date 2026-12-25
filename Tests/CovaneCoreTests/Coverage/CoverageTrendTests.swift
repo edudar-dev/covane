@@ -301,6 +301,39 @@ extension Coverage {
             #expect(!chart.contains(#"id="trend-mask-lines""#))
         }
 
+        @Test func bottomCommitRailDistinguishesMeasuredAndGapCommits() {
+            let chart = CoverageTrend(runs: [
+                trendRun(0, covered: 50), failedRun(1), trendRun(2, covered: 100),
+            ]).chart
+            #expect(chart.components(separatedBy: #"class="trend-rail-tick""#).count - 1 == 2)
+            #expect(
+                chart.components(separatedBy: #"class="trend-rail-tick trend-rail-gap""#).count - 1
+                    == 1)
+        }
+
+        @Test func chartEmitsSvgLayersInRequiredOrder() throws {
+            let chart = CoverageTrend(runs: [
+                trendRun(0, covered: 50), failedRun(1), trendRun(2, covered: 80),
+                trendRun(3, covered: 100),
+            ]).chart
+            let markers = [
+                #"class="trend-rail""#,
+                #"class="trend-scalable trend-bridges""#,
+                #"class="trend-scalable trend-lines-layer""#,
+                #"class="trend-scalable trend-anchors""#,
+                #"class="trend-selected-layer""#,
+                #"class="trend-hover-layer""#,
+                #"class="trend-hit""#,
+            ]
+            var cursor = chart.startIndex
+            for marker in markers {
+                let range = try #require(
+                    chart.range(of: marker, range: cursor..<chart.endIndex),
+                    "Missing or out-of-order SVG layer: \(marker)")
+                cursor = range.upperBound
+            }
+        }
+
         @Test func theSparklineBreaksItsLineAtARunWithoutData() {
             let sparkline = CoverageTrend(runs: [
                 trendRun(0, covered: 50), trendRun(1, covered: 100), failedRun(2),

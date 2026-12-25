@@ -4,25 +4,96 @@
   // How long, and how still, a pointer must rest on the chart before the table follows it.
   const restDelayMs = 200;
   const restTolerancePx = 4;
+  // Active commit-rail tick heights rising from the bottom baseline.
+  const selectedTickHeight = 4.5;
+  const hoverTickHeight = 3.5;
+  const svgNS = "http://www.w3.org/2000/svg";
+
   const plot = document.querySelector(".trend-data");
   const svg = plot.querySelector("svg");
   const positions = plot.dataset.positions.split(" ").map(Number);
   const width = svg.viewBox.baseVal.width;
+  const baseline = Number(plot.dataset.baseline || (svg.viewBox.baseVal.height - 4));
   const listed = [...document.querySelectorAll(".history tbody tr")]; // newest first
   const rows = [...listed].reverse(); // oldest first, as charted
-  const dots = [...svg.querySelectorAll(".trend-dot")];
   const readout = document.querySelector(".history-readout");
   const pages = document.querySelector(".history-pagination");
   const newer = pages.querySelector('[data-direction="newer"]');
   const older = pages.querySelector('[data-direction="older"]');
-  const cross = document.createElement("span");
-  cross.className = "trend-cross";
-  plot.append(cross);
+  const pointsNode = document.querySelector(".trend-points");
+  const seriesPoints = pointsNode ? JSON.parse(pointsNode.textContent) : [];
+
   const band = document.createElement("span");
   band.className = "trend-band";
   plot.prepend(band);
+
+  const createSvg = (tag, className) => {
+    const node = document.createElementNS(svgNS, tag);
+    if (className) node.setAttribute("class", className);
+    return node;
+  };
+
+  // Pre-build one marker slot per series so pointer movement never churns the DOM.
+  const buildLayer = (layerSelector, markersSelector, isHover) => {
+    const layer = svg.querySelector?.(layerSelector);
+    if (!layer) return null;
+    const guide = layer.querySelector(".trend-guide");
+    const rail = layer.querySelector(".trend-rail-active");
+    const container = layer.querySelector(markersSelector);
+    const hoverClass = isHover ? " trend-marker-hover" : "";
+    const slots = [...seriesPoints].reverse().map(series => {
+      const group = createSvg("g");
+      group.setAttribute("data-series", series.name);
+      const dot = createSvg("path", `trend-${series.name} trend-marker${hoverClass}`);
+      const core = createSvg("path", "trend-marker-core");
+      core.setAttribute("aria-hidden", "true");
+      group.append(dot, core);
+      container.append(group);
+      return { series, group, dot, core };
+    });
+    return { layer, guide, rail, slots, tickHeight: isHover ? hoverTickHeight : selectedTickHeight };
+  };
+
+  const selectedLayer = buildLayer(".trend-selected-layer", ".trend-selected-markers", false);
+  const hoverLayer = buildLayer(".trend-hover-layer", ".trend-hover-markers", true);
+
+  const setHidden = (node, isHidden) => {
+    node.hidden = isHidden;
+    node.toggleAttribute?.("hidden", isHidden);
+  };
+
+  const renderLayer = (target, index) => {
+    if (!target) return;
+    if (index < 0 || index >= positions.length) {
+      setHidden(target.layer, true);
+      return;
+    }
+    setHidden(target.layer, false);
+    const x = positions[index];
+    target.guide.setAttribute("x1", String(x));
+    target.guide.setAttribute("x2", String(x));
+    target.rail.setAttribute("x1", String(x));
+    target.rail.setAttribute("x2", String(x));
+    target.rail.setAttribute("y1", String(baseline));
+    target.rail.setAttribute("y2", String(baseline - target.tickHeight));
+    for (const { series, group, dot, core } of target.slots) {
+      const y = series.ys[index];
+      if (y == null) {
+        setHidden(group, true);
+        continue;
+      }
+      setHidden(group, false);
+      const isMeasured = Boolean(series.measured[index]);
+      const d = `M${x},${y}h0`;
+      dot.setAttribute("d", d);
+      dot.classList.toggle("trend-marker-gap", !isMeasured);
+      core.setAttribute("d", d);
+      setHidden(core, isMeasured);
+    }
+  };
+
   let selected = -1; // the run the table follows
-  let shown = -1; // the run the crosshair and readout name
+  let shown = -1; // the run the readout and hover layer name
   let starts = [0]; // each table page's first place in the list
   let page = -1; // the table page shown
   let engaged = false;
@@ -30,7 +101,7 @@
   let pinned = false;
   let rest = null;
 
-  // The band reaches halfway to the neighbouring runs, so the page's dots sit inside it.
+  // The band reaches halfway to the neighbouring runs, so the page's columns sit inside it.
   const coverRuns = (first, last) => {
     const from = first === 0 ? 0 : (positions[first - 1] + positions[first]) / 2;
     const to = last === positions.length - 1 ? width :
@@ -112,9 +183,7 @@
   const show = index => {
     if (index === shown) return;
     shown = index;
-    const x = positions[shown];
-    cross.style.left = `${x / width * 100}%`;
-    dots.forEach(dot => dot.classList.toggle("match", Number(dot.dataset.x) === x));
+    renderLayer(hoverLayer, shown === selected ? -1 : shown);
     readouts.forEach((entry, i) => entry.view.classList.toggle("match", i === shown));
     plot.setAttribute("aria-valuenow", String(shown + 1));
     plot.setAttribute("aria-valuetext", readouts[shown].label);
@@ -126,19 +195,24 @@
   const select = index => {
     index = Math.max(0, Math.min(index, rows.length - 1));
     cancelRest();
-    show(index);
-    if (index === selected) return;
-    selected = index;
-    showPage(selected);
-    const row = rows[selected];
-    rows.forEach(candidate => candidate.classList.toggle("match", candidate === row));
+    if (index !== selected) {
+      selected = index;
+      renderLayer(selectedLayer, selected);
+      showPage(selected);
+      const row = rows[selected];
+      rows.forEach(candidate => candidate.classList.toggle("match", candidate === row));
+    }
+    show(selected);
+    renderLayer(hoverLayer, -1);
   };
   const engage = index => {
     engaged = true;
     select(index);
   };
   const point = event => {
+    if (positions.length <= 1) return 0;
     const rect = svg.getBoundingClientRect();
+    if (!rect.width) return 0;
     const x = (event.clientX - rect.left) / rect.width * width;
     return positions.reduce((best, position, i) =>
       Math.abs(position - x) < Math.abs(positions[best] - x) ? i : best, 0);

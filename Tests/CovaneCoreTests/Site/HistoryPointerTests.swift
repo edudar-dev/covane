@@ -16,13 +16,14 @@
         static let chromeHeight = 300
         static let pagerHeight = 30
 
-        static func load(runCount: Int = 11) throws -> JSContext {
+        static func load(runCount: Int = 11, pointsJSON: String = "[]") throws -> JSContext {
             let context = try #require(JSContext())
             let positions = (0..<runCount).map { chartPadding + $0 * runSpacing }
-            let width = chartPadding * 2 + (runCount - 1) * runSpacing
+            let width = chartPadding * 2 + max(runCount - 1, 1) * runSpacing
             context.evaluateScript(
                 "const runCount = \(runCount), chartWidth = \(width), "
-                    + "runPositions = '\(positions.map(String.init).joined(separator: " "))';")
+                    + "runPositions = '\(positions.map(String.init).joined(separator: " "))', "
+                    + "pointsJSON = \(String(reflecting: pointsJSON));")
             context.evaluateScript(
                 "const rowHeight = \(rowHeight), pagerHeight = \(pagerHeight); "
                     + "let chromeHeight = \(chromeHeight);")
@@ -43,15 +44,24 @@
                   }
                 };
                 const element = () => ({
-                  events: {}, style: {}, dataset: {}, attributes: {},
+                  events: {}, style: {}, dataset: {}, attributes: {}, children: [],
                   classList: { toggle(name, selected) { this[name] = selected } },
                   addEventListener(name, fn) { this.events[name] = fn },
                   fire(name, event) { this.events[name]?.(event) },
                   setAttribute(name, value) { this.attributes[name] = value },
-                  append(child) { this.appended = child },
+                  append(...children) { this.children.push(...children); this.appended = children[children.length - 1] },
                   prepend(child) { this.prepended = child },
                   replaceChildren(...children) { this.children = children }
                 });
+                const makeLayer = () => {
+                  const layer = element(), guide = element(), rail = element(), markers = element();
+                  layer.hidden = true;
+                  layer.guide = guide; layer.rail = rail; layer.markers = markers;
+                  layer.querySelector = selector => selector === '.trend-guide' ? guide :
+                    selector === '.trend-rail-active' ? rail : markers;
+                  return layer;
+                };
+                const selectedLayer = makeLayer(), hoverLayer = makeLayer();
                 const rows = Array.from({length: runCount}, (_, rank) => {
                   const row = element();
                   row.height = rowHeight;
@@ -61,10 +71,12 @@
                   row.querySelectorAll = () => [];
                   return row;
                 });
-                const svg = {...element(), viewBox: {baseVal: {width: chartWidth}},
+                const svg = {...element(), viewBox: {baseVal: {width: chartWidth, height: 160}},
+                  querySelector: selector => selector === '.trend-selected-layer' ? selectedLayer :
+                    selector === '.trend-hover-layer' ? hoverLayer : null,
                   querySelectorAll: () => [],
                   getBoundingClientRect: () => ({left: 0, width: chartWidth})};
-                const plot = {...element(), dataset: {positions: runPositions},
+                const plot = {...element(), dataset: {positions: runPositions, baseline: '156'},
                   querySelector: () => svg, key(key) { this.fire('keydown', {key, preventDefault() {}}) },
                   move(x, y = 0) { this.fire('pointermove', {clientX: x, clientY: y, pointerType: 'mouse'}) },
                   click(x) { this.fire('click', {clientX: x}) }};
@@ -72,12 +84,14 @@
                 const count = element();
                 pages.querySelector = selector => selector.includes('newer') ? newer :
                   selector.includes('older') ? older : count;
+                const pointsNode = {textContent: pointsJSON};
                 const listeners = {};
                 const addEventListener = (name, fn) => { listeners[name] = fn };
                 const document = {
-                  querySelector: selector => ({'.trend-data': plot,
+                  querySelector: selector => ({'.trend-data': plot, '.trend-points': pointsNode,
                     '.history-readout': readout, '.history-pagination': pages})[selector],
                   querySelectorAll: () => rows, createElement: element,
+                  createElementNS: (_, tag) => ({...element(), tagName: tag}),
                   documentElement: {clientHeight: chromeHeight},
                   body: {getBoundingClientRect: () => ({height: rows.reduce(
                     (height, row) => height + row.getBoundingClientRect().height,
@@ -128,8 +142,11 @@
 
                 #expect(readoutRun(context) == "run-10")
                 #expect(
-                    context.evaluateScript("plot.appended.style.left === `${4 / 808 * 100}%`")
-                        .toBool())
+                    context.evaluateScript("hoverLayer.guide.attributes.x1 === '4'").toBool())
+                #expect(
+                    context.evaluateScript("selectedLayer.guide.attributes.x1 === '804'").toBool())
+                #expect(!context.evaluateScript("hoverLayer.hidden").toBool())
+                #expect(!context.evaluateScript("selectedLayer.hidden").toBool())
                 #expect(tablePage(context) == newestPage)
             }
 
@@ -256,6 +273,61 @@
 
                 #expect(readoutRun(context) == "run-0")
                 #expect(tablePage(context) == newestPage)
+            }
+
+            @Test func hoverAndSelectedLayersRenderSolidDotsGapRingsAndLeadingGaps() throws {
+                let points =
+                    #"[{"measured":[false,true,false,true],"name":"lines","ys":[null,120,62,4]}]"#
+                let context = try FakeHistoryPage.load(runCount: 4, pointsJSON: points)
+                // Initially selected on run 3 (newest, measured at x=244, y=4).
+                #expect(
+                    context.evaluateScript(
+                        "selectedLayer.markers.children[0].children[0].attributes.d === 'M244,4h0'"
+                    ).toBool())
+                #expect(
+                    context.evaluateScript(
+                        "selectedLayer.markers.children[0].children[1].hidden === true"
+                    ).toBool())
+                #expect(context.evaluateScript("hoverLayer.hidden === true").toBool())
+
+                // Hover over interior bridged gap (index 2, x=164, interpolated y=62).
+                context.evaluateScript("plot.fire('pointerenter'); plot.move(164);")
+                #expect(context.evaluateScript("hoverLayer.hidden === false").toBool())
+                #expect(
+                    context.evaluateScript(
+                        "hoverLayer.markers.children[0].children[0].classList['trend-marker-gap'] === true"
+                    ).toBool())
+                #expect(
+                    context.evaluateScript(
+                        "hoverLayer.markers.children[0].children[0].attributes.d === 'M164,62h0'"
+                    ).toBool())
+                #expect(
+                    context.evaluateScript(
+                        "hoverLayer.markers.children[0].children[1].hidden === false"
+                    ).toBool())
+                // Selected layer stays anchored on run 3.
+                #expect(
+                    context.evaluateScript("selectedLayer.guide.attributes.x1 === '244'").toBool())
+
+                // Hover over leading gap (index 0, x=4, y=null): guide + rail show, marker hidden.
+                context.evaluateScript("plot.move(4);")
+                #expect(context.evaluateScript("hoverLayer.guide.attributes.x1 === '4'").toBool())
+                #expect(
+                    context.evaluateScript("hoverLayer.markers.children[0].hidden === true")
+                        .toBool())
+
+                // Leaving hides hover layer while preserving selected layer.
+                context.evaluateScript("plot.fire('pointerleave');")
+                #expect(context.evaluateScript("hoverLayer.hidden === true").toBool())
+                #expect(context.evaluateScript("selectedLayer.hidden === false").toBool())
+            }
+
+            @Test func singleCommitHistoryHandlesPointerEventsWithoutErrors() throws {
+                let points = #"[{"measured":[true],"name":"lines","ys":[80]}]"#
+                let context = try FakeHistoryPage.load(runCount: 1, pointsJSON: points)
+                context.evaluateScript("plot.fire('pointerenter'); plot.move(40); plot.click(40);")
+                #expect(context.exception == nil)
+                #expect(readoutRun(context) == "run-0")
             }
         }
     }

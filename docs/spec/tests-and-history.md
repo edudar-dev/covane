@@ -117,23 +117,37 @@ page, and `covane history` (D7, D10).
   status `1`, naming the offending file. Pruning old runs belongs to publishing, not
   `covane history`.
 - **Inline SVG chart:** plots lines plus any recorded regions, branches, and conditions in
-  reverse table order (including ties), requiring no script for base rendering.
-  - Vertical axis fits plotted values, with grid lines and percentages at top, middle, and
-    bottom. Runs start `80 px` apart from the left until filling the chart width, then
-    share the width evenly across up to `100` retained runs. Axis labels are HTML and dots
-    stay circular when narrow viewports squeeze the chart.
-  - Runs without coverage or with `incompleteCoverage: true` render a muted grey dot on
-    each series at its previous value, joined by a dashed line across the gap (if no
-    earlier run measured that series, one dot sits at `0%` and the axis includes `0%`).
-    Absent metrics break their series without a dot.
-  - Every recorded point has a hover title with short commit (month and day if absent),
-    metric, percentage, counts, and commit subject on a second line. Dots grow on hover.
+  reverse table order (including ties) using Fritsch–Carlson monotone cubic splines with
+  zero overshoot, requiring no script for base rendering.
+  - Vertical axis fits plotted values with a `5` percentage-point minimum span, grid lines,
+    and percentages at top, middle, and bottom. Runs start `80 px` apart from the left until
+    filling the chart width, then share the width evenly across up to `100` retained runs.
+    Axis labels are HTML and markers stay circular when narrow viewports squeeze the chart.
+  - Contiguous measured runs of two or more commits render as smooth paths without
+    per-commit dots; only isolated single-commit islands and each series' rightmost measured
+    anchor carry resting markers.
+  - Runs without coverage or with `incompleteCoverage: true` break measured runs. Interior
+    gaps between two measured commits are bridged by a single faint dashed line with no
+    resting rings, while leading and trailing gaps omit bridges and do not force the axis to
+    `0%`. Absent optional metrics break only their own series.
+  - Multi-series crossings use SVG `<mask>` knockouts so higher-priority series (`lines`,
+    then `regions`, `branches`, `conditions`) cross lower series cleanly, including over
+    shaded highlight bands.
+  - A subtle commit rail along the bottom baseline marks every commit, using shorter
+    dimmer ticks for coverage gaps so commit density and clickability remain clear.
 - **Interactive chart and legend:**
-  - Moving the pointer displays a crosshair and readout without turning the table page.
-    Resting about `200 ms` within about `4 px`, clicking/tapping, or pressing arrow keys
-    engages the chart so the table follows and reveals the selected row. Leaving an
-    engaged chart keeps the selection; leaving before engagement restores the previous
-    selection. Hovering or focusing a table row highlights the chart.
+  - A full-plot transparent hit overlay maps pointer coordinates into `viewBox` space on
+    every event, snapping anywhere in a commit's vertical column to that commit.
+  - Selected and hovered states render in separate SVG layers: the persistent selected
+    layer shows a solid vertical guide, highlighted rail tick, and curve indicators (solid
+    dots on measured values, page-filled hollow rings on dashed gap bridges, and rail plus
+    guide only on leading/trailing gaps); moving the pointer displays an ephemeral dashed
+    vertical guide, preview rail tick, preview markers, and readout without clearing the
+    selected commit or turning the table page. Resting about `200 ms` within about `4 px`,
+    clicking/tapping, or pressing arrow keys engages the chart so the table follows and
+    reveals the selected row. Leaving an engaged chart keeps the selection; leaving before
+    engagement clears the hover layer and restores the previous readout. Hovering or
+    focusing a table row highlights the chart.
   - A neutral grey band behind chart lines highlights runs visible on the current table
     page (omitted when all runs fit on one page).
   - Dates beneath the chart mark the first run of each day in the viewer's locale and
@@ -145,10 +159,10 @@ page, and `covane history` (D7, D10).
     without letting rows passing beneath a still pointer steal selection. Colliding flags
     stack upward into as many rows as needed (including `44 px` touch targets on phones).
     Hiding Lines leaves flags visible.
-  - A checkbox legend keys each recorded metric and the no-data mark. Series lines stay
-    solid. Unchecking a metric hides its series and no-data dots via CSS even without
-    scripts; with scripts, the vertical axis refits to visible series using precomputed
-    transforms and labels (keeping `0%` while the standalone `0%` dot is visible).
+  - A checkbox legend keys each recorded metric and the dashed no-data bridge. Series
+    lines stay solid. Unchecking a metric hides its series, crossing mask cutouts, and
+    markers via CSS even without scripts; with scripts, the vertical axis refits to visible
+    series using precomputed transforms and labels.
 - **Paginated runs table:** newest first with a descending sort indicator; ties sort by
   folder name. Columns appear in fixed order: commit, date, coverage metrics, tests, and
   message. Column widths stay fixed across pages, with message taking remaining space
