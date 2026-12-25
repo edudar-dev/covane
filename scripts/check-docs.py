@@ -335,7 +335,7 @@ def check_spec_drift_markers(root: pathlib.Path) -> list[str]:
         return []
     errors: list[str] = []
     for path in sorted(p for p in spec_dir.rglob("*.md") if p.is_file()):
-        rel = path.relative_to(root)
+        rel = path.relative_to(root).as_posix()
         for lineno, line in _iter_prose_lines(path.read_text(encoding="utf-8")):
             cleaned = _strip_inline_code(line)
             if SPEC_AS_BUILT_RE.search(cleaned):
@@ -375,7 +375,7 @@ def check_decisions(root: pathlib.Path) -> list[str]:
     decisions_path = root / "docs" / "DECISIONS.md"
     if not decisions_path.is_file():
         return []
-    rel = decisions_path.relative_to(root)
+    rel = decisions_path.relative_to(root).as_posix()
     lines = list(_iter_prose_lines(decisions_path.read_text(encoding="utf-8")))
     entries: list[tuple[str, int, str | None]] = []
     i = 0
