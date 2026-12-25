@@ -126,7 +126,7 @@ extension Coverage {
                 title: "Kit", files: currentFiles, tests: nil, commit: nil,
                 trend: CoverageTrend(runs: [earlier, current])
             ).html
-            #expect(html.contains(#"<polyline class="trend-regions""#))
+            #expect(html.contains(#"<path class="trend-regions trend-line""#))
             #expect(!html.contains("<circle"))
         }
 

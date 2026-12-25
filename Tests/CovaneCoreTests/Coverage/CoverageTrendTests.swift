@@ -25,7 +25,7 @@ extension Coverage {
 
         @Test func trendOrdersRunsAndPlotsTheirPercentages() {
             let trend = CoverageTrend(runs: [trendRun(1, covered: 100), trendRun(0, covered: 0)])
-            #expect(trend.sparkline.contains(#"points="4.0,28.0 116.0,4.0"#))
+            #expect(trend.sparkline.contains(#"d="M 4.00,28.00 L 116.00,4.00""#))
         }
 
         @Test func trendLeavesIncompleteRunsOutLikeUnavailableRuns() {
@@ -112,14 +112,14 @@ extension Coverage {
 
         @Test func trendScalesToTheRangeOfItsValues() {
             let trend = CoverageTrend(runs: [trendRun(0, covered: 90), trendRun(1, covered: 100)])
-            #expect(trend.sparkline.contains(#"points="4.0,28.0 116.0,4.0"#))
+            #expect(trend.sparkline.contains(#"d="M 4.00,28.00 L 116.00,4.00""#))
             #expect(axisValues(in: trend.chart) == ["100.0%", "95.0%", "90.0%"])
         }
 
         @Test func trendKeepsAMinimumSpanSoSmallChangesStayFlat() {
             let trend = CoverageTrend(runs: [trendRun(0, covered: 98), trendRun(1, covered: 99)])
             #expect(axisValues(in: trend.chart) == ["100.0%", "98.2%", "96.5%"])
-            #expect(!trend.sparkline.contains(#"points="4.0,28.0 116.0,4.0"#))
+            #expect(!trend.sparkline.contains(#"d="M 4.00,28.00 L 116.00,4.00""#))
         }
 
         @Test func trendBridgesAGapWithADashedLineThroughItsNoDataDot() {
@@ -166,7 +166,7 @@ extension Coverage {
                 trendRun(0, covered: 50), trendRun(1, covered: 100), failedRun(2),
                 trendRun(3, covered: 75),
             ]).sparkline
-            #expect(sparkline.contains(#"<polyline class="trend-lines""#))
+            #expect(sparkline.contains(#"<path class="trend-lines trend-line""#))
             #expect(!sparkline.contains("<circle"))
         }
 
@@ -289,8 +289,8 @@ extension Coverage {
                 trendRun(0, covered: 50), trendRun(1, covered: 100), failedRun(2),
                 trendRun(3, covered: 100), trendRun(4, covered: 50),
             ]).sparkline
-            #expect(sparkline.contains(#"points="4.0,28.0 32.0,4.0""#))
-            #expect(sparkline.contains(#"points="88.0,4.0 116.0,28.0""#))
+            #expect(sparkline.contains(#"d="M 4.00,28.00 L 32.00,4.00""#))
+            #expect(sparkline.contains(#"d="M 88.00,4.00 L 116.00,28.00""#))
             #expect(!sparkline.contains("trend-gap"))
         }
 
@@ -306,7 +306,7 @@ extension Coverage {
             let sparkline = CoverageTrend(runs: [
                 failedRun(0), trendRun(1, covered: 50), trendRun(2, covered: 100),
             ]).sparkline
-            #expect(sparkline.contains(#"points="60.0,28.0 116.0,4.0""#))
+            #expect(sparkline.contains(#"d="M 60.00,28.00 L 116.00,4.00""#))
         }
 
         private func seriesGroup(_ name: String, in chart: String) -> String {
@@ -403,7 +403,7 @@ extension Coverage {
             let trend = CoverageTrend(runs: [regionRun(0, covered: 0), regionRun(1, covered: 50)])
             #expect(
                 trend.regionSparkline.contains(
-                    #"<polyline class="trend-regions" points="4.0,28.0 116.0,4.0"/>"#))
+                    #"<path class="trend-regions trend-line" d="M 4.00,28.00 L 116.00,4.00"/>"#))
         }
 
         @Test func theRegionSparklineIsEmptyWhenNoRunRecordedRegions() {
@@ -422,6 +422,14 @@ extension Coverage {
         @Test func aMultiSeriesChartOmitsLineEndLabels() {
             let chart = CoverageTrend(runs: twoSeries).chart
             #expect(!chart.contains("trend-end"))
+        }
+
+        @Test func sparklineUsesMonotoneCubicPathForThreeOrMorePoints() {
+            let sparkline = CoverageTrend(runs: [
+                trendRun(0, covered: 50), trendRun(1, covered: 80), trendRun(2, covered: 100),
+            ]).sparkline
+            #expect(sparkline.contains(#"<path class="trend-lines trend-line" d="M 4.00,28.00 C "#))
+            #expect(sparkline.contains(#" L 116.00,32.00 L 4.00,32.00 Z""#))
         }
 
     }

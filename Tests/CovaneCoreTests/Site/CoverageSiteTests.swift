@@ -363,7 +363,10 @@ extension Site {
                 title: "Kit", tests: nil, commit: "current", date: Date(timeIntervalSince1970: 3),
                 publishedRuns: previous, readSource: readSource)
             let index = try #require(report.files.first { $0.path == IndexPage.sitePath })
-            #expect(index.contents.contains(#"points="4.0,28.0 60.0,16.0 116.0,4.0"#))
+            #expect(
+                index.contents.contains(
+                    #"d="M 4.00,28.00 C 22.67,24.00 41.33,20.00 60.00,16.00 C 78.67,12.00 97.33,8.00 116.00,4.00""#
+                ))
         }
 
         @Test func totalsJSONKeepsNamedTestGroupCountsAndAggregateFailures() throws {

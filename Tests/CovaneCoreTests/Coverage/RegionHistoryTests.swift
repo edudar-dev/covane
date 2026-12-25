@@ -37,7 +37,7 @@ extension Coverage {
             let trend = CoverageTrend(runs: [
                 run(0, covered: 90, regions: half), run(1, covered: 100, regions: half),
             ])
-            #expect(trend.sparkline.contains(#"points="4.0,28.0 116.0,4.0""#))
+            #expect(trend.sparkline.contains(#"d="M 4.00,28.00 L 116.00,4.00""#))
         }
 
         @Test func theHistoryListsRegionsAfterLines() throws {

@@ -8,7 +8,7 @@
   overflow-wrap: anywhere;
 }
 .coverage-trend { display: block; width: 100%; max-width: 40rem; }
-.coverage-trend polyline { fill: none; stroke-width: 2; }
+.coverage-trend :is(polyline, path.trend-line) { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .trend-lines { stroke: var(--series-lines); fill: var(--series-lines); stop-color: var(--series-lines); }
 .trend-regions { stroke: var(--series-regions); fill: var(--series-regions); stop-color: var(--series-regions); }
 .trend-branches { stroke: var(--series-branches); fill: var(--series-branches); }
@@ -39,7 +39,7 @@
 .metric .detail:last-of-type { grid-column: 1; grid-row: 3; }
 .metric .detail:has(.change) { grid-column: 2; grid-row: 3; text-align: right; }
 .metric .coverage-trend { grid-column: 2; grid-row: 2; width: 100%; max-width: none; }
-.metric .coverage-trend polyline { vector-effect: non-scaling-stroke; }
+.metric .coverage-trend :is(polyline, path.trend-line) { vector-effect: non-scaling-stroke; }
 .metric:not(:has(.coverage-trend)) .value { grid-column: 1 / -1; }
 .metric + .metric { padding-left: 28px; border-left: 1px solid var(--line); }
 .metric .percent-unit { font-size: .7em; }

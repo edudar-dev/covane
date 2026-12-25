@@ -11,9 +11,9 @@
     </linearGradient>
   </defs>
   {{#areas}}
-    <polygon class="trend-area" fill="url(#sparkline-{{metric}})" points="{{.}}"/>
+    <path class="trend-area" fill="url(#sparkline-{{metric}})" d="{{.}}"/>
   {{/areas}}
   {{#lines}}
-    <polyline class="trend-{{metric}}" points="{{.}}"/>
+    <path class="trend-{{metric}} trend-line" d="{{.}}"/>
   {{/lines}}
 </svg>
