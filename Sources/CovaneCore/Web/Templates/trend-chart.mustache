@@ -29,11 +29,13 @@
             {{/dots}}
             {{#noDataDots}}
               <path class="trend-unavailable trend-dot" d="M{{x}},{{y}}h0" data-x="{{x}}"><title>{{title}}</title></path>
+              <path class="trend-unavailable-core" d="M{{x}},{{y}}h0" aria-hidden="true"/>
             {{/noDataDots}}
           </g>
         {{/series}}
         {{#unmeasuredDots}}
           <path class="trend-unavailable trend-dot" d="M{{x}},{{y}}h0" data-x="{{x}}"><title>{{title}}</title></path>
+          <path class="trend-unavailable-core" d="M{{x}},{{y}}h0" aria-hidden="true"/>
         {{/unmeasuredDots}}
       </svg>
     </div>

@@ -39,11 +39,15 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
 /* The height matches the chart's viewBox, so only its width ever stretches. Visible
    overflow keeps a grown dot whole on the outermost values and runs. */
 .history-chart .coverage-trend { position: relative; width: 100%; max-width: none; display: block; height: 160px; overflow: visible; }
-.history-chart polyline, .trend-dot { vector-effect: non-scaling-stroke; }
-.trend-dot { fill: none; stroke-width: 4; stroke-linecap: round; transition: stroke-width .12s; }
-.trend-dot.trend-unavailable { stroke: var(--muted); stroke-width: 7; }
+.history-chart polyline, .trend-dot, .trend-unavailable-core { vector-effect: non-scaling-stroke; }
+.trend-dot, .trend-unavailable-core { fill: none; stroke-linecap: round; transition: stroke-width .12s; }
+.trend-dot { stroke-width: 4; }
+/* Hollow ring: a background-coloured core masks the centre without distorting under non-uniform SVG scaling. */
+.trend-dot.trend-unavailable { stroke: var(--muted); stroke-width: 5.5; }
+.trend-unavailable-core { stroke: var(--bg); stroke-width: 3; pointer-events: none; }
 .trend-dot:is(:hover, .match) { stroke-width: 9; }
-.trend-dot.trend-unavailable:is(:hover, .match) { stroke-width: 11; }
+.trend-dot.trend-unavailable:is(:hover, .match) { stroke-width: 8; }
+.trend-dot.trend-unavailable:is(:hover, .match) + .trend-unavailable-core { stroke-width: 5; }
 .trend-plot {
   display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 12px; padding-right: 6px;
   padding-top: 8px; color: var(--muted); font: 12px var(--mono);
@@ -106,4 +110,4 @@ html:has(> .history-page) { scrollbar-gutter: stable; }
 .trend-regions-swatch { --series-color: var(--series-regions); }
 .trend-branches-swatch { --series-color: var(--series-branches); }
 .trend-conditions-swatch { --series-color: var(--series-conditions); }
-.no-data-swatch { border-radius: 50%; background: var(--muted); }
+.no-data-swatch { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--muted); background: var(--bg); }

@@ -555,7 +555,7 @@ look below.
   where touch targets are 44 px (D4); a history where most runs move stacks many. Rejected:
   leaving out what doesn't fit two rows, which hid moves. Hiding Lines with its legend key
   leaves the flags, which mark runs rather than belong to a series. A legend keys each
-  recorded metric with a coloured checkbox and the no-data mark with a grey dot. Series
+  recorded metric with a coloured checkbox and the no-data mark with a hollow grey ring. Series
   lines stay solid, since dashes already mean a gap. Clicking a metric's key hides or
   shows its series, no-data dots included; the key is a checkbox that the stylesheet
   reads, so it works without scripts. A small inline script then refits the axis to the
