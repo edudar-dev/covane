@@ -127,7 +127,7 @@ test("the How it works icons share a crisp-edged pixel canvas", async () => {
 test("every index entry leads to a section of the page", async () => {
   const html = await page();
   const targets = [...html.matchAll(/<a href="#([a-z-]+)"><b>/g)].map(([, id]) => id);
-  assert.deepEqual(targets, ["how", "report", "install", "quick-start", "platforms"]);
+  assert.deepEqual(targets, ["how", "report", "install", "quick-start", "theming", "platforms"]);
   for (const id of targets) assert.ok(html.includes(` id="${id}"`), id);
 });
 
@@ -178,9 +178,62 @@ test("the sections come in the order a new user needs them", async () => {
     "Report preview",
     "Install",
     "Quick start",
+    "Theme a report",
+    ".covane.json",
     "Supported targets",
     "Platform notes"
   ]);
+});
+
+test("theming covers .covane.json settings, covane colors, CLI options and the README link", async () => {
+  const html = await page();
+  const start = html.indexOf('<div class="row" id="theming">');
+  const end = html.indexOf('<div class="row" id="platforms">');
+  assert.ok(start >= 0 && end > start, "theming row sits before platforms");
+  const section = html.slice(start, end);
+  for (const token of [
+    "hue",
+    "light",
+    "dark",
+    "coverageThresholds",
+    "icon",
+    "covane colors",
+    "--config",
+    "--hue",
+    "--icon",
+    "--light-&lt;role&gt;",
+    "--dark-&lt;role&gt;",
+    'href="https://github.com/edudar-dev/covane#personalise-a-report"'
+  ]) {
+    assert.ok(section.includes(token), `theming section mentions ${token}`);
+  }
+  const luminance = (hex) => {
+    const channel = (shift) => {
+      const c = ((parseInt(hex.slice(1), 16) >> shift) & 255) / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0);
+  };
+  const jsonBlocks = [...section.matchAll(/<pre[^>]*><code>(\{[\s\S]*?\})<\/code><\/pre>/g)]
+    .map(([, block]) => block.replaceAll(/<[^>]+>/g, "").replaceAll("&quot;", '"'));
+  assert.ok(jsonBlocks.length >= 1, "at least one .covane.json example is shown");
+  for (const block of jsonBlocks) {
+    const config = JSON.parse(block);
+    assert.equal(typeof config.hue, "number");
+    assert.ok(config.hue >= 0 && config.hue < 360);
+    assert.equal(typeof config.coverageThresholds?.high, "number");
+    assert.equal(typeof config.coverageThresholds?.medium, "number");
+    assert.ok(config.coverageThresholds.medium >= 0);
+    assert.ok(config.coverageThresholds.medium < config.coverageThresholds.high);
+    assert.ok(config.coverageThresholds.high <= 100);
+    assert.equal(typeof config.light, "object");
+    assert.equal(typeof config.dark, "object");
+    assert.equal(typeof config.icon, "string");
+    if (config.light.page) assert.ok(luminance(config.light.page) >= 0.85, "light.page readable");
+    if (config.light.link) assert.ok(luminance(config.light.link) <= 0.20, "light.link readable");
+    if (config.dark.page) assert.ok(luminance(config.dark.page) <= 0.03, "dark.page readable");
+    if (config.dark.link) assert.ok(luminance(config.dark.link) >= 0.50, "dark.link readable");
+  }
 });
 
 for (const [method, command] of [
@@ -374,8 +427,8 @@ test("wide-screen side gutters draw unique minimaps, 45-degree anchored connecto
       animate(frames, options) { this.frames = frames; this.options = options; return this; } };
   }
   let gutterWidth = 280;
-  const frameHeight = 1400;
-  let rowOffsets = [320, 760, 1120];
+  const frameHeight = 2000;
+  let rowOffsets = [320, 760, 1180, 1680];
   const left = Object.assign(element(), {
     classList: { contains: name => name === "gutter-left" },
     getBoundingClientRect: () => ({ top: 0, left: 0, width: gutterWidth, height: frameHeight })
@@ -385,9 +438,10 @@ test("wide-screen side gutters draw unique minimaps, 45-degree anchored connecto
     getBoundingClientRect: () => ({ top: 0, left: 1480, width: gutterWidth, height: frameHeight })
   });
   const frame = { getBoundingClientRect: () => ({ top: 0, height: frameHeight }) };
-  const rows = () => rowOffsets.map((top, i) => ({
-    getBoundingClientRect: () => ({ top, bottom: top + (i === 2 ? 180 : 380), height: i === 2 ? 180 : 380 })
-  }));
+  const rows = () => rowOffsets.map((top, i) => {
+    const height = i === rowOffsets.length - 1 ? 180 : 380;
+    return { getBoundingClientRect: () => ({ top, bottom: top + height, height }) };
+  });
   let observeCallback;
   const motion = { matches: true, addEventListener(_, redraw) { this.redraw = redraw; } };
   runInNewContext(scripts[1], {
@@ -447,8 +501,12 @@ test("wide-screen side gutters draw unique minimaps, 45-degree anchored connecto
       assert.ok((pts[1][0] - pts[0][0]) * outward > 0.5,
         `${side} anchored line must lead outward from content instead of vertically treading the edge`);
     }
-    const rects = [...markup.matchAll(/<rect /g)];
+    const rects = [...markup.matchAll(/<rect [^>]*y="([^"]+)"[^>]*height="([^"]+)"[^>]*>/g)];
     assert.ok(rects.length >= 40, `${side} gutter renders multi-line code minimaps`);
+    for (const [, y, h] of rects) {
+      assert.ok(Number(y) >= 0 && Number(y) + Number(h) <= frameHeight,
+        `${side} minimap rect stays inside frameHeight`);
+    }
     const pulses = svg.children.filter(child => child.frames);
     assert.equal(pulses.length, polylines.length, `${side} has one staggered pulse per branch`);
     for (const pulse of pulses) {
@@ -464,7 +522,7 @@ test("wide-screen side gutters draw unique minimaps, 45-degree anchored connecto
   observeCallback();
   assertPulseConcurrency();
   const beforeLeft = left.children[0].innerHTML;
-  rowOffsets = [320, 960, 1320];
+  rowOffsets = [320, 960, 1380, 1740];
   observeCallback();
   assert.notEqual(left.children[0].innerHTML, beforeLeft, "resize re-anchors gutters to updated row positions");
   gutterWidth = 80;

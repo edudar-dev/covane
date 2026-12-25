@@ -6,6 +6,7 @@ import { banner, bannerStyles } from "./banner.js";
 import { circuits } from "./circuits.js";
 import { gutters } from "./gutters.js";
 import { preview } from "./preview.js";
+import { theming } from "./theming.js";
 
 const REPOSITORY = "https://github.com/edudar-dev/covane";
 const HUE = 245;
@@ -54,6 +55,7 @@ const example = ({ id, label, command }) => `<div data-input="${id}">
 </div>`;
 
 const HOW = howItWorks(INPUTS.map(example).join("\n"));
+const THEMING = theming(REPOSITORY);
 
 const INSTALL = `<section id="install">
 <h2>Install</h2>
@@ -200,16 +202,17 @@ export const landingPage = tag => edition({
     gutters: gutters.markup,
     script: circuits.script + "\n" + gutters.script
   },
-  styles: bannerStyles + HOW.styles + preview.styles + STYLES,
+  styles: bannerStyles + HOW.styles + preview.styles + THEMING.styles + STYLES,
   links: LINKS,
   index: [
     ["how", "How it works"], ["report", "Report"], ["install", "Install"],
-    ["quick-start", "Quick start"], ["platforms", "Platforms"]
+    ["quick-start", "Quick start"], ["theming", "Theming"], ["platforms", "Platforms"]
   ],
   version: tag ? `<a class="version" href="${REPOSITORY}/releases/tag/${tag}">${tag}</a>` : "",
   rows: [
     { content: HOW.section + "\n" + preview.section },
     { content: INSTALL + "\n" + QUICK_START },
+    { id: "theming", content: THEMING.sections },
     { id: "platforms", content: PLATFORMS }
   ],
   footer: `${MONO_MARK}Apache-2.0 license. <a href="${REPOSITORY}">edudar-dev/covane</a>`
