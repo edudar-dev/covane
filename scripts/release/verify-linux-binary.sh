@@ -1,7 +1,8 @@
 #!/bin/bash
 # Verifies a static Linux covane binary inside clean Alpine (musl) and Ubuntu (glibc)
 # containers: checks CLI usage, report generation (including embedded web assets and
-# JUnit XML parsing), unavailable output, and history generation.
+# JUnit XML parsing), unavailable output, history generation, and child-process
+# subcommands (time, record).
 #
 #   scripts/release/verify-linux-binary.sh build/dist/covane
 set -euo pipefail
@@ -70,6 +71,18 @@ for image in alpine:latest ubuntu:24.04; do
             cp /tmp/unavail/totals.json /tmp/runs/def5678/
             covane history --runs /tmp/runs --output /tmp/history/index.html
             test -s /tmp/history/index.html
+
+            covane time --output /tmp/timing.json --group unit -- sh -c "echo timed"
+            test -s /tmp/timing.json
+            grep -q "\"elapsedSeconds\"" /tmp/timing.json
+            grep -q "\"unit\"" /tmp/timing.json
+
+            covane record --output /tmp/recorded.xml --suite smoke --name pipe-check \
+                -- sh -c "echo stdout-ok; echo stderr-ok >&2"
+            test -s /tmp/recorded.xml
+            grep -q "name=\"pipe-check\"" /tmp/recorded.xml
+            grep -q "<system-out>stdout-ok" /tmp/recorded.xml
+            grep -q "<system-err>stderr-ok" /tmp/recorded.xml
         '
     echo "Verified $binary in $image"
 done

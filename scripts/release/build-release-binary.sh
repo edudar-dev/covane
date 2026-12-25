@@ -56,8 +56,10 @@ usage_output=$("$binary" 2>&1 || true)
 
 if [[ "$target" == linux-* ]]; then
     if command -v readelf > /dev/null; then
-        interp=$(readelf -l "$binary" | grep -E '^[[:space:]]*INTERP\b' || true)
-        needed=$(readelf -d "$binary" 2>&1 | grep '(NEEDED)' || true)
+        program_headers=$(readelf -l "$binary")
+        dynamic_section=$(readelf -d "$binary")
+        interp=$(printf '%s\n' "$program_headers" | grep -E '^[[:space:]]*INTERP\b' || true)
+        needed=$(printf '%s\n' "$dynamic_section" | grep '(NEEDED)' || true)
         if [[ -n "$interp" || -n "$needed" ]]; then
             echo "build-release-binary.sh: expected static Linux binary without PT_INTERP or DT_NEEDED:" >&2
             printf '%s\n%s\n' "$interp" "$needed" >&2
