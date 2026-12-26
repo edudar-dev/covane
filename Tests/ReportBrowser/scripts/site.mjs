@@ -37,7 +37,12 @@ const GAPS_THIRD_PARTLY = 41;
 const GAPS_LAST_LINE = 85;
 const CLEAN_LINE_COUNT = 10;
 const LONG_LINE_REPEAT = 10;
+const FAILURE_WRAP_REPEAT = 10;
+const LONG_TEST_NAME_REPEAT = 14;
+const LONG_NAMES_CASE_COUNT = 5;
 const SCENARIO_ROOT = "_scenarios";
+const UNAVAILABLE_COMMIT = "3333333";
+const UNAVAILABLE_EPOCH = "1781611200"; // 2026-06-16T12:00:00Z
 const CUSTOM_ICON_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" fill="#651a60"/></svg>';
 
@@ -378,6 +383,161 @@ async function generateCoverageScenarios(covaneBin, outputDir, inputDir) {
   ], covDir);
 }
 
+async function generateTestsAndUnavailableScenarios(covaneBin, outputDir, inputDir) {
+  const dir = path.join(inputDir, "tests-scenarios");
+  const scenariosRoot = path.join(outputDir, SCENARIO_ROOT);
+  fs.mkdirSync(dir, { recursive: true });
+
+  const fixture = writeCoverageTreeExport(dir, "minimal", [{ path: "App/Core.swift", lines: 8, regions: 2 }]);
+  const emptyXml = path.join(dir, "empty.xml");
+  fs.writeFileSync(emptyXml, "<testsuite/>\n", "utf8");
+
+  const longToken = "unbroken-failure-output-".repeat(FAILURE_WRAP_REPEAT);
+  const unitXml = path.join(dir, "unit.xml");
+  fs.writeFileSync(
+    unitXml,
+    [
+      '<testsuite name="Tests" tests="7" failures="2" skipped="1">',
+      '  <testcase classname="Alpha.Core.Parser" name="parsesValid()" time="1.2"/>',
+      `  <testcase classname="Alpha.Core.Parser" name="rejectsEmpty()" time="0.9"><failure message="&lt;script&gt;window.__covaneXSS = true;&lt;/script&gt;&lt;img src=x onerror=&quot;window.__covaneXSS = true&quot;&gt; &amp; &quot;quoted&quot;">${longToken}\nSources/Parser.swift:42</failure></testcase>`,
+      '  <testcase classname="Alpha.Core.Lexer" name="scansTokens()" time="0.7"/>',
+      '  <testcase classname="Alpha.Core.Lexer" name="skipsOnLinux()"><skipped message="Needs &lt;Linux&gt; &amp; macOS"/></testcase>',
+      '  <testcase classname="Alpha" name="boots()" time="0.001"/>',
+      '  <testcase classname="Shared" name="unitOnly()" time="0.003"/>',
+      '  <testcase classname="NoDetails" name="failsQuietly()" time="1.5"><failure message="Boom without trace"/></testcase>',
+      "</testsuite>",
+    ].join("\n") + "\n",
+    "utf8",
+  );
+
+  const smokeXml = path.join(dir, "smoke.xml");
+  fs.writeFileSync(
+    smokeXml,
+    [
+      '<testsuite name="Smoke" tests="4" failures="0">',
+      '  <testcase classname="smoke_pkg::deep::slow_suite" name="slowestInCollapsedSuite()" time="12.5"/>',
+      '  <testcase classname="smoke_pkg::deep::fast_suite" name="quickCheck()" time="0.002"/>',
+      '  <testcase classname="Shared" name="smokeCheck()" time="0.05"/>',
+      '  <testcase classname="standalone_smoke" name="runsFast()" time="0.1"/>',
+      "</testsuite>",
+    ].join("\n") + "\n",
+    "utf8",
+  );
+
+  const iosXml = path.join(dir, "ios.xml");
+  fs.writeFileSync(
+    iosXml,
+    '<testsuite name="IOS" tests="1" failures="0"><testcase classname="API.Client" name="fetches()" time="0.02"/></testsuite>\n',
+    "utf8",
+  );
+
+  const longSegment = "VeryLongWrappingTestCaseNameSegment ".repeat(LONG_TEST_NAME_REPEAT).trim();
+  const longCases = Array.from({ length: LONG_NAMES_CASE_COUNT }, (_, i) =>
+    `  <testcase classname="LongNames.Suite" name="case${i + 1} ${longSegment}" time="${(0.4 + i * 0.01).toFixed(2)}"/>`,
+  );
+  const longNamesXml = path.join(dir, "long-names.xml");
+  fs.writeFileSync(
+    longNamesXml,
+    [`<testsuite name="LongNames" tests="${LONG_NAMES_CASE_COUNT}" failures="0">`, ...longCases, "</testsuite>"].join("\n") + "\n",
+    "utf8",
+  );
+
+  const timingPath = path.join(dir, "timing.json");
+  fs.writeFileSync(
+    timingPath,
+    JSON.stringify({
+      elapsedSeconds: 18.5,
+      groups: [
+        { label: "unit & fast", elapsedSeconds: 3.2 },
+        { label: "smoke", elapsedSeconds: 13.0 },
+      ],
+    }),
+    "utf8",
+  );
+
+  const baselinePath = path.join(dir, "baseline-totals.json");
+  fs.writeFileSync(
+    baselinePath,
+    JSON.stringify({
+      formatVersion: 1,
+      commit: EARLIER_COMMIT,
+      date: "2026-06-14T12:00:00Z",
+      lines: { covered: 8, total: 10 },
+      modules: [],
+      tests: { total: 8, failed: 0, skipped: 0 },
+      elapsedTestSeconds: 20.0,
+      testGroups: [
+        { label: "unit & fast", counts: { total: 6, failed: 0, skipped: 0 }, elapsedSeconds: 2.0 },
+      ],
+    }),
+    "utf8",
+  );
+
+  const baseArgs = ["--export", fixture.exportPath, "--sources", fixture.sourcesDir, "--title", FIXED_TITLE, "--commit", FIXED_COMMIT];
+  await runCovane(covaneBin, [
+    ...baseArgs, "--subject", "Grouped test failures",
+    "--junit", `empty-first=${emptyXml}`,
+    "--junit", `unit & fast=${unitXml}`,
+    "--junit", `smoke=${smokeXml}`,
+    "--junit", `iOS & API=${iosXml}`,
+    "--junit", `long-names=${longNamesXml}`,
+    "--test-timing", timingPath,
+    "--baseline", baselinePath,
+    "--output", path.join(scenariosRoot, "tests-failed"),
+  ], dir);
+
+  const passingXml = path.join(dir, "passing.xml");
+  fs.writeFileSync(
+    passingXml,
+    [
+      '<testsuite name="Passing" tests="3" failures="0">',
+      '  <testcase classname="Alpha.One" name="first()" time="0.25"/>',
+      '  <testcase classname="Alpha.Two" name="second()" time="1.25"/>',
+      '  <testcase classname="Beta" name="third()" time="0.5"/>',
+      "</testsuite>",
+    ].join("\n") + "\n",
+    "utf8",
+  );
+  await runCovane(covaneBin, [
+    ...baseArgs, "--subject", "All tests pass",
+    "--junit", `empty-first=${emptyXml}`,
+    "--junit", `unit=${passingXml}`,
+    "--output", path.join(scenariosRoot, "tests-passing"),
+  ], dir);
+
+  await runCovane(covaneBin, [
+    ...baseArgs, "--subject", "Empty test run",
+    "--junit", emptyXml,
+    "--output", path.join(scenariosRoot, "tests-empty"),
+  ], dir);
+
+  const unavailableLinkedRoot = path.join(scenariosRoot, "unavailable-linked");
+  const stageGood = path.join(dir, "stage-good");
+  fs.mkdirSync(unavailableLinkedRoot, { recursive: true });
+  await runCovane(covaneBin, [
+    "--export", fixture.exportPath, "--sources", fixture.sourcesDir, "--output", stageGood,
+    "--title", "Unavailable Demo", "--commit", EARLIER_COMMIT, "--subject", "Last good coverage",
+    "--junit", `unit=${passingXml}`, "--published", unavailableLinkedRoot,
+  ], dir, EARLIER_EPOCH);
+  await runCovane(covaneBin, [
+    "publish", "--site", stageGood, "--output", unavailableLinkedRoot, "--title", "Unavailable Demo",
+    "--commit", EARLIER_COMMIT, "--subject", "Last good coverage", "--tests-outcome", "success",
+  ], dir, EARLIER_EPOCH);
+  // publish regenerates UnavailableSite when --tests-outcome failure --report-outcome skipped;
+  // --site is unused on that path.
+  await runCovane(covaneBin, [
+    "publish", "--site", path.join(dir, "unused-site"), "--output", unavailableLinkedRoot, "--title", "Unavailable Demo",
+    "--commit", UNAVAILABLE_COMMIT, "--subject", "Broken build", "--tests-outcome", "failure",
+    "--report-outcome", "skipped", "--run-url", "https://ci.example/runs/42", "--junit", `unit=${unitXml}`,
+  ], dir, UNAVAILABLE_EPOCH);
+
+  await runCovane(covaneBin, [
+    "unavailable", "--output", path.join(scenariosRoot, "unavailable-empty"),
+    "--reason", "<Tests> did not run & failed",
+    "--title", HOSTILE_TITLE, "--commit", FIXED_COMMIT, "--subject", HOSTILE_SUBJECT,
+  ], dir);
+}
+
 async function generateSourceScenarios(covaneBin, outputDir, inputDir) {
   const scenarioInputDir = path.join(inputDir, "source-scenarios");
   const { sourcesDir, exportPath, junitPath } = writeSourceScenarioFixtures(scenarioInputDir);
@@ -424,6 +584,7 @@ export async function generateReportSite(outputDir, { repoRoot }) {
     );
     await generateSourceScenarios(covaneBin, outputDir, inputDir);
     await generateCoverageScenarios(covaneBin, outputDir, inputDir);
+    await generateTestsAndUnavailableScenarios(covaneBin, outputDir, inputDir);
   } finally {
     fs.rmSync(inputDir, { recursive: true, force: true });
   }
