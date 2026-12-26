@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const WIDE_VIEWPORT = { width: 1360, height: 900 };
 const BELOW_RAIL_VIEWPORT = { width: 1359, height: 900 };
@@ -38,7 +38,7 @@ async function openCleanReport(page: Page): Promise<string[]> {
   return issues;
 }
 
-async function boxOf(page: Page, locator: ReturnType<Page["locator"]>) {
+async function boxOf(locator: Locator) {
   const box = await locator.boundingBox();
   expect(box, "expected element to have a visible bounding box").not.toBeNull();
   return box!;
@@ -56,9 +56,9 @@ test.describe("Coverage rail and breakpoints", () => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openCleanReport(page);
 
-    const notice = await boxOf(page, page.getByRole("status").filter({ hasText: "Published baseline could not be loaded." }));
-    const summary = await boxOf(page, page.getByRole("region", { name: "Coverage summary" }));
-    const files = await boxOf(page, page.getByRole("region", { name: "Files" }));
+    const notice = await boxOf(page.getByRole("status").filter({ hasText: "Published baseline could not be loaded." }));
+    const summary = await boxOf(page.getByRole("region", { name: "Coverage summary" }));
+    const files = await boxOf(page.getByRole("region", { name: "Files" }));
 
     expect(notice.y + notice.height).toBeLessThanOrEqual(summary.y + SUBPIXEL_TOLERANCE_PX);
     expect(notice.y + notice.height).toBeLessThanOrEqual(files.y + SUBPIXEL_TOLERANCE_PX);
@@ -72,10 +72,10 @@ test.describe("Coverage rail and breakpoints", () => {
     await page.setViewportSize(BELOW_RAIL_VIEWPORT);
     const issues = await openCleanReport(page);
 
-    const notice = await boxOf(page, page.getByRole("status").filter({ hasText: "Published baseline could not be loaded." }));
-    const summary = await boxOf(page, page.getByRole("region", { name: "Coverage summary" }));
-    const counts = await boxOf(page, page.getByRole("region", { name: "Coverage counts" }));
-    const files = await boxOf(page, page.getByRole("region", { name: "Files" }));
+    const notice = await boxOf(page.getByRole("status").filter({ hasText: "Published baseline could not be loaded." }));
+    const summary = await boxOf(page.getByRole("region", { name: "Coverage summary" }));
+    const counts = await boxOf(page.getByRole("region", { name: "Coverage counts" }));
+    const files = await boxOf(page.getByRole("region", { name: "Files" }));
 
     expect(notice.y + notice.height).toBeLessThanOrEqual(summary.y + SUBPIXEL_TOLERANCE_PX);
     expect(counts.y + counts.height).toBeLessThanOrEqual(files.y + SUBPIXEL_TOLERANCE_PX);
@@ -93,11 +93,17 @@ test.describe("Coverage rail and breakpoints", () => {
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
 
     const firstFile = page.getByRole("region", { name: "Files" }).getByRole("link", { name: /Item01\.swift/ });
-    await expect(firstFile).toBeVisible();
-    const rowBox = await boxOf(page, firstFile);
-    expect(rowBox.x).toBeGreaterThanOrEqual(0);
-    expect(rowBox.x + rowBox.width).toBeLessThanOrEqual(PHONE_VIEWPORT.width + SUBPIXEL_TOLERANCE_PX);
-    await expect(firstFile).toContainText("%");
+    const fileName = firstFile.getByText("Item01.swift");
+    const percent = firstFile.getByText(/%/);
+    await expect(fileName).toBeVisible();
+    await expect(percent).toBeVisible();
+    const nameBox = await boxOf(fileName);
+    const percentBox = await boxOf(percent);
+    expect(nameBox.x).toBeGreaterThanOrEqual(0);
+    expect(nameBox.x + nameBox.width).toBeLessThanOrEqual(percentBox.x + SUBPIXEL_TOLERANCE_PX);
+    expect(percentBox.x + percentBox.width).toBeLessThanOrEqual(
+      PHONE_VIEWPORT.width + SUBPIXEL_TOLERANCE_PX,
+    );
     expect(issues).toEqual([]);
   });
 
@@ -113,8 +119,8 @@ test.describe("Coverage rail and breakpoints", () => {
     }, SCROLL_OFFSET_PX);
     expect(scrolled).toBeGreaterThan(MIN_SCROLL_OFFSET_PX);
 
-    const summary = await boxOf(page, summaryLocator);
-    const counts = await boxOf(page, countsLocator);
+    const summary = await boxOf(summaryLocator);
+    const counts = await boxOf(countsLocator);
     expect(summary.y).toBeGreaterThanOrEqual(0);
     expect(counts.y + counts.height).toBeLessThanOrEqual(WIDE_VIEWPORT.height);
     expect(issues).toEqual([]);
@@ -125,14 +131,14 @@ test.describe("Coverage rail and breakpoints", () => {
     const issues = await openCleanReport(page);
 
     const summaryLocator = page.getByRole("region", { name: "Coverage summary" });
-    const before = await boxOf(page, summaryLocator);
+    const before = await boxOf(summaryLocator);
     const scrolled = await page.evaluate((offset) => {
       window.scrollTo(0, offset);
       return window.scrollY;
     }, SCROLL_OFFSET_PX);
     expect(scrolled).toBeGreaterThan(MIN_SCROLL_OFFSET_PX);
 
-    const after = await boxOf(page, summaryLocator);
+    const after = await boxOf(summaryLocator);
     expect(after.y).toBeLessThanOrEqual(before.y - scrolled + SCROLL_TOLERANCE_PX);
     expect(issues).toEqual([]);
   });
