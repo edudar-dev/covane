@@ -7,7 +7,10 @@ const PHONE_VIEWPORT = { width: 390, height: 844 };
 const SUBPIXEL_TOLERANCE_PX = 1;
 const DATE_GAP_PX = 8;
 const TOUCH_TARGET_PX = 44;
+const MIN_PAGE_SIZE = 10;
 const DENSE_RUN_COUNT = 24;
+const CLOCK_START = new Date("2026-06-15T12:00:00Z");
+const CLOCK_PAUSED = new Date("2026-06-15T12:00:01Z");
 const RUN_SNAPSHOTS = process.env.REPORT_SNAPSHOTS === "1";
 
 const DENSE_URL = "/_scenarios/history-dense/index.html";
@@ -107,7 +110,7 @@ test.describe("History date labels, flags, SVG layers, and pagination sizing", (
 
     const wide = await visibleDateRects(page);
     expect(wide.ariaHidden).toBe("true");
-    // Same-day runs share one label; 14 distinct UTC days exist across the 24 runs.
+    // Same-day runs share one label; 15 distinct UTC days span the 24 runs (Jun 15 drops at wide width).
     const uniqueTexts = new Set(wide.labels.map((l) => l.text));
     expect(uniqueTexts.size).toBe(wide.labels.length);
     for (let i = 0; i < wide.labels.length; i += 1) {
@@ -170,8 +173,10 @@ test.describe("History date labels, flags, SVG layers, and pagination sizing", (
   });
 
   test("distinguishes islands, dashed gap bridges, hollow hover rings, and commit rail ticks", async ({ page }) => {
+    await page.clock.install({ time: CLOCK_START });
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openHistory(page, DENSE_URL);
+    await page.clock.pauseAt(CLOCK_PAUSED);
 
     // Leading/trailing gaps omit bridges; interior partial/unavailable gaps draw dashed bridges.
     const counts = await page.evaluate(() => ({
@@ -187,16 +192,22 @@ test.describe("History date labels, flags, SVG layers, and pagination sizing", (
     expect(counts.railTicks).toBe(DENSE_RUN_COUNT);
     expect(counts.railGaps).toBe(5); // h000001, h000003, h000009, h000016, h000024
 
+    const markerState = () =>
+      page.evaluate(() => {
+        const dot = document.querySelector('.trend-hover-markers [data-series="lines"] .trend-marker');
+        const core = document.querySelector('.trend-hover-markers [data-series="lines"] .trend-marker-core');
+        return { isGap: dot?.classList.contains("trend-marker-gap"), coreHidden: core?.hasAttribute("hidden") };
+      });
+
+    // Hovering a measured run (h000023, index 22) shows a solid dot with hidden hollow core.
+    const measuredPoint = await runClientPoint(page, 22);
+    await page.mouse.move(measuredPoint.x, measuredPoint.y);
+    expect(await markerState()).toEqual({ isGap: false, coreHidden: true });
+
     // Hovering interior partial gap (h000009, index 8) shows hollow ring marker.
     const partialPoint = await runClientPoint(page, 8);
     await page.mouse.move(partialPoint.x, partialPoint.y);
-    const gapMarker = await page.evaluate(() => {
-      const dot = document.querySelector('.trend-hover-markers [data-series="lines"] .trend-marker');
-      const core = document.querySelector('.trend-hover-markers [data-series="lines"] .trend-marker-core');
-      return { isGap: dot?.classList.contains("trend-marker-gap"), coreHidden: core?.hasAttribute("hidden") };
-    });
-    expect(gapMarker.isGap).toBe(true);
-    expect(gapMarker.coreHidden).toBe(false);
+    expect(await markerState()).toEqual({ isGap: true, coreHidden: false });
 
     // Hovering leading gap (h000001, index 0) hides curve marker while showing guide.
     const leadingPoint = await runClientPoint(page, 0);
@@ -221,7 +232,7 @@ test.describe("History date labels, flags, SVG layers, and pagination sizing", (
     await page.setViewportSize(SHORT_VIEWPORT);
     await expect(pager).toBeVisible();
     await expect(band).toBeVisible();
-    await expect(pager.locator("span")).toHaveText(`1–10 of ${DENSE_RUN_COUNT}`);
+    await expect(pager.locator("span")).toHaveText(`1–${MIN_PAGE_SIZE} of ${DENSE_RUN_COUNT}`);
 
     // Select oldest run, resize taller, and verify the selected run stays on the visible page.
     await page.getByRole("slider", { name: "Coverage history run" }).press("Home");
