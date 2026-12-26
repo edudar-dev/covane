@@ -93,7 +93,9 @@ recording `totals.json`, comparing against baselines, and handling runs without 
 - Fields:
   - `formatVersion`: `1`.
   - `commit`: commit identifier from `--commit`, else HEAD's first 7 characters.
-  - `date`: build timestamp read by the CLI clock (ISO 8601 UTC to the second).
+  - `date`: build timestamp read by the CLI clock (ISO 8601 UTC to the second), or fixed
+    by `SOURCE_DATE_EPOCH` (see
+    [report-ui.md](report-ui.md#shared-header-commit-line-and-footer)).
   - `subject`: first message line of the commit from `--subject`, else HEAD's.
   - `tests`: optional `{ "total", "failed", "skipped" }`; omitted without test counts.
   - `testGroups`: optional array of per-group records (`label`, counts, optional
