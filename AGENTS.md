@@ -222,6 +222,13 @@ python3 -m unittest scripts/test-check-docs.py
 the target triple. The separate `--scratch-path` keeps `.build/debug` pointing at a
 binary that runs on this machine.)
 
+For report UI, CSS, or script changes, also run the Playwright suite (and smoke pass
+when relevant) documented in
+[Tests/ReportBrowser/README.md](Tests/ReportBrowser/README.md). Verify presentation and
+interaction in Playwright rather than asserting HTML, CSS, or script text in Swift; keep
+Swift assertions for coverage math, escaping, fidelity, privacy, data formats, and
+palette tokens.
+
 Reuse successful results when the reviewed change is unchanged: approval to commit
 does not itself require another run. Rerun only when code, tests, build settings or
 the environment have changed since verification. A change that touches only

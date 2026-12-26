@@ -839,6 +839,11 @@ them locally:
 node --test site/worker.test.mjs
 ```
 
+Browser verification for generated reports (Playwright checks, real-report localhost smoke
+pass, WebKit pass, and container pixel comparisons) lives in
+[Tests/ReportBrowser/README.md](Tests/ReportBrowser/README.md). `swift test` remains
+independent of Node.
+
 CI also checks `packaging.toml` and smoke-tests the packages with
 [cli-pack](https://github.com/edudar-dev/cli-pack) `v1.1.2`.
 
