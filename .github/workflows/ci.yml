@@ -177,6 +177,67 @@ jobs:
         if: runner.os == 'macOS'
         run: swift build --build-system native --triple x86_64-apple-macosx12.0
 
+  browser:
+    # Browser verification of generated reports in a pinned Linux Chromium container.
+    # Runs independently of the Swift matrix and the publish/deploy jobs.
+    name: Browser (Chromium)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: SwiftyLab/setup-swift@v1
+        with:
+          swift-version: "6.4"
+
+      - name: Check container image digest matches local script
+        run: |
+          configured=$(node Tests/ReportBrowser/scripts/container.mjs --print-image)
+          if [[ "$configured" != "$PLAYWRIGHT_IMAGE" ]]; then
+            echo "Digest mismatch: ci.yml=$PLAYWRIGHT_IMAGE container.mjs=$configured" >&2
+            exit 1
+          fi
+
+      - name: Build Covane
+        run: swift build -c release --product covane
+
+      - name: Generate fixture report site
+        env:
+          COVANE_BIN: .build/release/covane
+        run: node Tests/ReportBrowser/scripts/run.mjs --generate-only build/browser-site
+
+      - name: Run Playwright checks and pixel baselines
+        run: |
+          docker run --rm --ipc=host --platform linux/amd64 \
+            -v "$PWD/build/browser-site:/site:ro" \
+            -v "$PWD/Tests/ReportBrowser:/work" \
+            -w /work \
+            -e CI=true \
+            -e REPORT_SNAPSHOTS=1 \
+            -e PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
+            -e TZ=UTC \
+            -e LC_ALL=C.UTF-8 \
+            "$PLAYWRIGHT_IMAGE" \
+            sh -c "npm ci --no-audit --no-fund && npx tsc --noEmit && node scripts/run.mjs --site /site"
+
+      - name: Upload Playwright failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-failure-artifacts
+          path: |
+            Tests/ReportBrowser/test-results/
+            Tests/ReportBrowser/playwright-report/
+          if-no-files-found: ignore
+
   packaging:
     # The website Worker, and the installer and publishers on a stand-in binary; nothing
     # is published or deployed.
