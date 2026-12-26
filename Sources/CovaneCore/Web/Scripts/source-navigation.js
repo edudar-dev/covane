@@ -18,9 +18,20 @@
     ? gaps.find(row => top(row) > topMargin + tolerance)
     : gaps.findLast(row => top(row) < topMargin - tolerance);
   const jumpTo = row => {
+    const focused = document.activeElement;
     location.replace("#" + row.id);
     window.scrollBy(0, top(row) - topMargin);
     update();
+    // Fragment navigation resets focus to the body because the target row is not focusable.
+    if (
+      focused &&
+      focused !== document.activeElement &&
+      focused !== document.body &&
+      focused !== document.documentElement &&
+      !focused.disabled
+    ) {
+      focused.focus?.({ preventScroll: true });
+    }
   };
   const update = () => {
     const position = gaps.filter(row => top(row) <= topMargin + tolerance).length;

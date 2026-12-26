@@ -186,6 +186,22 @@ test.describe("Source navigation and gaps", () => {
     await expect(page).toHaveURL(/#L6$/);
     await expectRowAtLandingLine(page, 6);
     expect(await rowTargetStyle(page, 6)).toEqual(targetStyle);
+
+    await next.focus();
+    await expect(next).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#L8$/);
+    await expect(controls).toContainText("Gap 2 of 4");
+    await expect(next).toBeFocused();
+    expect(await rowTargetStyle(page, 8)).toEqual(targetStyle);
+    expect(await rowTargetStyle(page, 6)).toEqual(plainStyle);
+
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#L40$/);
+    await expect(controls).toContainText("Gap 3 of 4");
+    await expect(next).toBeFocused();
+    expect(await rowTargetStyle(page, 40)).toEqual(targetStyle);
+    expect(await rowTargetStyle(page, 8)).toEqual(plainStyle);
     expect(issues).toEqual([]);
   });
 

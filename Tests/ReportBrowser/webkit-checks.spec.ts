@@ -85,8 +85,14 @@ test.describe("Cross-engine sticky, focus, and disclosure checks", () => {
     await expect(nextButton).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(controls).toContainText("Gap 2 of 4");
+    await expect(nextButton).toBeFocused();
     expect(await page.locator("#L8").evaluate((el) => el.matches(":target"))).toBe(true);
     expect(await page.locator("#L6").evaluate((el) => el.matches(":target"))).toBe(false);
+    await page.keyboard.press("Enter");
+    await expect(controls).toContainText("Gap 3 of 4");
+    await expect(nextButton).toBeFocused();
+    expect(await page.locator("#L40").evaluate((el) => el.matches(":target"))).toBe(true);
+    expect(await page.locator("#L8").evaluate((el) => el.matches(":target"))).toBe(false);
     expect(issues).toEqual([]);
   });
 
