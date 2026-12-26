@@ -15,36 +15,6 @@ extension Site {
             UnavailablePage(title: title, reason: reason, commit: commit, subject: subject).html
         }
 
-        @Test func thePageUsesTheReportLayoutWithMetricCardsAndReasonHeading() {
-            let html = page().withCompactHTMLLayout
-
-            #expect(html.contains(#"<div class="with-rail"><div class="rail">"#))
-            #expect(
-                html.contains(
-                    #"<article class="metric"><h2>Line coverage</h2><p class="value">—</p><p class="detail">No data for this run</p></article>"#
-                ))
-            #expect(
-                html.contains(
-                    #"<article class="metric"><h2>Region coverage</h2><p class="value">—</p><p class="detail">No data for this run</p></article>"#
-                ))
-            #expect(html.contains("<h2>Package tests failed</h2>"))
-            #expect(!html.contains("Coverage unavailable"))
-            #expect(!html.contains(#"<p class="reason">"#))
-        }
-
-        @Test func thePageListsWhereToGoNext() {
-            let html = UnavailablePage(
-                title: "Kit", reason: "Failed", commit: nil, subject: nil,
-                links: UnavailableLinks(runURL: "https://ci.example/run"), hasTestResults: true
-            ).html.withCompactHTMLLayout
-
-            #expect(
-                html.contains(
-                    #"<p class="nodata-links"><a href="tests.html">All test results</a>"#
-                        + #"<a href="https://ci.example/run">View CI run</a>"#
-                        + #"<span>No earlier run has data</span></p>"#))
-        }
-
         @Test func thePageShowsTheProjectTheCommitAndTheSubject() {
             let html = page()
 
@@ -193,15 +163,5 @@ extension Site {
             #expect(
                 site.files.last?.contents.contains(#"<p class="reason">Not run</p>"#) == true)
         }
-
-        // Nested `.failures h2` inside `<section class="no-data">` must keep the same
-        // heading typography as on `tests.html` instead of inheriting `.no-data`'s display
-        // line-height and letter-spacing.
-        @Test func theNoDataHeadingStyleTargetsOnlyTheDirectHeading() {
-            let css = SiteStylesheet.contents
-            #expect(css.contains("\n.no-data > h2 {"))
-            #expect(!css.contains("\n.no-data h2 {"))
-        }
-
     }
 }

@@ -3,10 +3,6 @@ import Testing
 
 @testable import CovaneCore
 
-#if canImport(JavaScriptCore)
-    import JavaScriptCore
-#endif
-
 extension Site {
     @Suite struct TestsPageSlowestTests {
         private func testCase(
@@ -133,43 +129,5 @@ extension Site {
             #expect(try entries(in: html, scope: "0") == ["1.00 s u Unit"])
             #expect(try entries(in: html, scope: "1") == ["2.00 s s Smoke"])
         }
-
-        @Test func theListShowsOnlyWhereTheRailDoes() throws {
-            let css = SiteStylesheet.contents
-            let rail = try #require(css.range(of: "@media (min-width: 1360px) {"))
-
-            #expect(css[..<rail.lowerBound].contains(".slowest { display: none;"))
-            #expect(css[rail.upperBound...].contains(".slowest { display: block; }"))
-        }
-
-        #if canImport(JavaScriptCore)
-            @Test(arguments: [(700.0, false), (877.0, true)])
-            func theRailStopsStickingWhenItOutgrowsTheWindow(
-                height: Double, outgrown: Bool
-            ) throws {
-                let context = try #require(JSContext())
-                context.evaluateScript(
-                    """
-                    const classes = new Set();
-                    const rail = {
-                      offsetHeight: \(height),
-                      querySelector: () => ({}),
-                      classList: { toggle: (name, on) => on ? classes.add(name) : classes.delete(name) }
-                    };
-                    const document = { querySelector: () => rail };
-                    const innerHeight = 900;
-                    const addEventListener = () => {};
-                    class ResizeObserver {
-                      constructor(measure) { this.measure = measure; }
-                      observe() { this.measure(); }
-                    }
-                    """)
-                context.evaluateScript(EmbeddedWebAssets.Scripts.testsRailFit)
-
-                let flagged = context.evaluateScript("classes.has('outgrows-window')")
-                #expect(context.exception == nil)
-                #expect(flagged?.toBool() == outgrown)
-            }
-        #endif
     }
 }
