@@ -234,7 +234,7 @@ jobs:
             -e TZ=UTC \
             -e LC_ALL=C.UTF-8 \
             "$PLAYWRIGHT_IMAGE" \
-            sh -c "npm ci --no-audit --no-fund && npx tsc --noEmit && node --test scripts/sanitize-junit.test.mjs && node scripts/run.mjs --site /site --timing /results/timing.json --timing-group browser && REPORT_WEBKIT=1 PLAYWRIGHT_JUNIT_OUTPUT_NAME=test-results/webkit-junit.xml node scripts/run.mjs --site /site --project=webkit"
+            sh -c "npm ci --no-audit --no-fund && npx tsc --noEmit && node --test scripts/sanitize-junit.test.mjs && node scripts/run.mjs --site /site --timing /results/timing.json --timing-group browser && REPORT_WEBKIT=1 PLAYWRIGHT_JUNIT_OUTPUT_NAME=/results/webkit-junit.xml node scripts/run.mjs --site /site --project=webkit"
 
       - name: Record browser outcomes
         if: ${{ !cancelled() }}
@@ -382,9 +382,10 @@ jobs:
             # shellcheck source=/dev/null
             source build/browser-outcomes/outcomes.env
           fi
-          if [[ ( "$BROWSER_RESULT" == "failure" || "$BROWSER_OUTCOME" == "failure" ) && ! -f build/browser-results/junit.xml ]]; then
-            mkdir -p build/browser-results
-            cat > build/browser-results/junit.xml <<'XML'
+          if [[ "$BROWSER_RESULT" == "failure" || "$BROWSER_OUTCOME" == "failure" ]]; then
+            if [[ ! -f build/browser-results/junit.xml ]]; then
+              mkdir -p build/browser-results
+              cat > build/browser-results/junit.xml <<'XML'
           <?xml version="1.0" encoding="UTF-8"?>
           <testsuites name="browser" tests="1" failures="1">
             <testsuite name="ReportBrowser" tests="1" failures="1">
@@ -394,6 +395,19 @@ jobs:
             </testsuite>
           </testsuites>
           XML
+            elif [[ ! -f build/browser-results/webkit-junit.xml ]] && ! grep -qE 'failures="[1-9]|errors="[1-9]' build/browser-results/*.xml; then
+              mkdir -p build/browser-results
+              cat > build/browser-results/webkit-junit.xml <<'XML'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <testsuites name="browser-webkit" tests="1" failures="1">
+            <testsuite name="ReportBrowserWebKit" tests="1" failures="1">
+              <testcase classname="ReportBrowserWebKit" name="WebKit verification failed before emitting JUnit XML">
+                <failure message="Browser job failed after Chromium passed, before WebKit produced JUnit XML.">Inspect the CI run log and Playwright failure artifacts for details.</failure>
+              </testcase>
+            </testsuite>
+          </testsuites>
+          XML
+            fi
           fi
           TEST_ARGS=()
           if compgen -G "build/results/*.xml" > /dev/null; then

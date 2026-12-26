@@ -9,6 +9,26 @@ const COVERAGE_URL = "/index.html";
 const GAPS_URL = "/_scenarios/source-full/coverage/Demo/Gaps.swift.html";
 const TESTS_URL = "/_scenarios/tests-failed/tests.html";
 
+function trackPageIssues(page: Page): string[] {
+  const issues: string[] = [];
+  const origin = new URL(process.env.REPORT_BASE_URL!).origin;
+  page.on("pageerror", (error) => issues.push(`pageerror: ${error.message}`));
+  page.on("console", (message) => {
+    if (message.type() === "error") issues.push(`console.error: ${message.text()}`);
+  });
+  page.on("requestfailed", (request) => {
+    if (request.url().startsWith(origin)) {
+      issues.push(`requestfailed: ${request.url()} (${request.failure()?.errorText ?? "unknown"})`);
+    }
+  });
+  page.on("response", (response) => {
+    if (response.url().startsWith(origin) && response.status() >= 400) {
+      issues.push(`http ${response.status()}: ${response.url()}`);
+    }
+  });
+  return issues;
+}
+
 async function openPage(page: Page, url: string) {
   await page.goto(url, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
@@ -23,6 +43,7 @@ async function boxOf(locator: Locator) {
 test.describe("Cross-engine sticky, focus, and disclosure checks", () => {
   test("keeps Coverage side rail and Source gap bar sticky while scrolling", async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
+    const issues = trackPageIssues(page);
     await openPage(page, COVERAGE_URL);
 
     const rail = page.getByRole("region", { name: "Coverage summary" });
@@ -37,10 +58,12 @@ test.describe("Cross-engine sticky, focus, and disclosure checks", () => {
     await page.evaluate((y) => window.scrollTo(0, y), SCROLL_DISTANCE_PX);
     await expect.poll(async () => (await boxOf(gapBar)).y).toBeGreaterThanOrEqual(-SUBPIXEL_TOLERANCE_PX);
     expect((await boxOf(gapBar)).y).toBeLessThanOrEqual(STICKY_TOP_TOLERANCE_PX);
+    expect(issues).toEqual([]);
   });
 
   test("navigates source gaps with keyboard shortcuts and updates focus state", async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
+    const issues = trackPageIssues(page);
     await openPage(page, GAPS_URL);
 
     const controls = page.getByRole("group", { name: "Gaps in this file" });
@@ -57,10 +80,12 @@ test.describe("Cross-engine sticky, focus, and disclosure checks", () => {
     await expect(nextButton).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(controls).toContainText("Gap 2 of 4");
+    expect(issues).toEqual([]);
   });
 
   test("toggles Coverage module and Tests suite disclosures with persistence", async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
+    const issues = trackPageIssues(page);
     await openPage(page, COVERAGE_URL);
 
     const betaModule = page.locator('details.module[data-name="Beta"]');
@@ -80,5 +105,6 @@ test.describe("Cross-engine sticky, focus, and disclosure checks", () => {
     } else {
       await expect(firstSuite).toHaveAttribute("open", "");
     }
+    expect(issues).toEqual([]);
   });
 });

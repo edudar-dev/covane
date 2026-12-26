@@ -45,53 +45,27 @@ function parseArgs(argv) {
   return { siteDir, exportPath, skipTests, junitInputs, playwrightArgs };
 }
 
-async function generateRealReportSite(siteDir, { exportPath, skipTests, junitInputs, tempRoot }) {
-  const covaneBin = await resolveCovaneBinary(repoRoot);
-  const args = ["--output", siteDir, "--title", "covane"];
-
-  if (exportPath) {
-    args.push("--export", path.resolve(exportPath));
-    for (const input of junitInputs) {
-      args.push("--junit", input);
-    }
-  } else {
-    let defaultJunitDir = null;
-    if (!skipTests) {
-      defaultJunitDir = path.join(tempRoot, "unit");
-      fs.mkdirSync(defaultJunitDir, { recursive: true });
-      await execFileAsync(
-        "swift",
-        ["test", "--enable-code-coverage", "--xunit-output", path.join(defaultJunitDir, "tests.xml")],
-        { cwd: repoRoot, timeout: COVERAGE_TEST_TIMEOUT_MS },
-      );
-    }
-    if (junitInputs.length > 0) {
-      for (const input of junitInputs) {
-        args.push("--junit", input);
-      }
-    } else if (defaultJunitDir && fs.readdirSync(defaultJunitDir).some((name) => name.endsWith(".xml"))) {
-      args.push("--junit", `unit=${defaultJunitDir}`);
-    }
+function resolveJUnitInput(input) {
+  const separator = input.indexOf("=");
+  if (separator > 0) {
+    const label = input.slice(0, separator);
+    const target = input.slice(separator + 1);
+    return `${label}=${path.resolve(target)}`;
   }
-
-  await execFileAsync(covaneBin, args, {
-    cwd: repoRoot,
-    timeout: GENERATE_TIMEOUT_MS,
-  });
+  return path.resolve(input);
 }
 
-function runPlaywrightSmoke(args, env) {
+function runCommand(command, args, { cwd, timeoutMs, env, label }) {
   return new Promise((resolve, reject) => {
-    const bin = path.join(browserDir, "node_modules", ".bin", "playwright");
-    const child = spawn(bin, ["test", "--config", "playwright.smoke.config.ts", ...args], {
-      cwd: browserDir,
+    const child = spawn(command, args, {
+      cwd,
       stdio: "inherit",
       env,
     });
     const timer = setTimeout(() => {
-      console.error(`Playwright smoke run timed out after ${SMOKE_RUN_TIMEOUT_MS}ms.`);
+      console.error(`${label} timed out after ${timeoutMs}ms.`);
       child.kill("SIGTERM");
-    }, SMOKE_RUN_TIMEOUT_MS);
+    }, timeoutMs);
     const forwardSignal = (signal) => child.kill(signal);
     process.on("SIGINT", forwardSignal);
     process.on("SIGTERM", forwardSignal);
@@ -107,6 +81,55 @@ function runPlaywrightSmoke(args, env) {
       process.off("SIGTERM", forwardSignal);
       resolve(signal ? 1 : (code ?? 1));
     });
+  });
+}
+
+async function generateRealReportSite(siteDir, { exportPath, skipTests, junitInputs, tempRoot }) {
+  const covaneBin = await resolveCovaneBinary(repoRoot);
+  const args = ["--output", siteDir, "--title", "covane"];
+  const resolvedJUnitInputs = junitInputs.map(resolveJUnitInput);
+
+  if (exportPath) {
+    args.push("--export", path.resolve(exportPath));
+    for (const input of resolvedJUnitInputs) {
+      args.push("--junit", input);
+    }
+  } else {
+    let defaultJunitDir = null;
+    if (!skipTests) {
+      defaultJunitDir = path.join(tempRoot, "unit");
+      fs.mkdirSync(defaultJunitDir, { recursive: true });
+      const testExitCode = await runCommand(
+        "swift",
+        ["test", "--enable-code-coverage", "--xunit-output", path.join(defaultJunitDir, "tests.xml")],
+        { cwd: repoRoot, timeoutMs: COVERAGE_TEST_TIMEOUT_MS, env: process.env, label: "swift test" },
+      );
+      if (testExitCode !== 0) {
+        throw new Error(`swift test --enable-code-coverage exited with status ${testExitCode}.`);
+      }
+    }
+    if (resolvedJUnitInputs.length > 0) {
+      for (const input of resolvedJUnitInputs) {
+        args.push("--junit", input);
+      }
+    } else if (defaultJunitDir && fs.readdirSync(defaultJunitDir).some((name) => name.endsWith(".xml"))) {
+      args.push("--junit", `unit=${defaultJunitDir}`);
+    }
+  }
+
+  await execFileAsync(covaneBin, args, {
+    cwd: repoRoot,
+    timeout: GENERATE_TIMEOUT_MS,
+  });
+}
+
+function runPlaywrightSmoke(args, env) {
+  const bin = path.join(browserDir, "node_modules", ".bin", "playwright");
+  return runCommand(bin, ["test", "--config", "playwright.smoke.config.ts", ...args], {
+    cwd: browserDir,
+    timeoutMs: SMOKE_RUN_TIMEOUT_MS,
+    env,
+    label: "Playwright smoke run",
   });
 }
 
