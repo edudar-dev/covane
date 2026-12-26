@@ -5,12 +5,16 @@ function escapeRegExp(text) {
 }
 
 function normalizePrefix(raw) {
-  return raw.replaceAll("\\", "/").replace(/^\/+/, "").replace(/\/+$/, "");
+  return raw
+    .replaceAll("\\", "/")
+    .replace(/^[A-Za-z]:/, "")
+    .replace(/^\/+/, "")
+    .replace(/\/+$/, "");
 }
 
 // Strip host or container checkout prefixes (absolute or relative via `../` chains)
 // from Playwright JUnit failure output so published Tests pages contain only relative
-// spec paths (D3). Root prefixes ("/") are skipped to avoid stripping unrelated paths.
+// spec paths (D3). Root prefixes ("/" or "C:\") are skipped to avoid stripping unrelated paths.
 export function sanitizeJUnitXML(xml, { browserDir, repoRoot }) {
   const candidates = [browserDir, repoRoot]
     .filter((dir) => typeof dir === "string")
@@ -20,16 +24,14 @@ export function sanitizeJUnitXML(xml, { browserDir, repoRoot }) {
   const unique = [...new Set(candidates)].sort((a, b) => b.length - a.length);
   let result = xml;
   for (const prefix of unique) {
-    const pattern = new RegExp(`(?:(?:\\.\\.\\/)+|\\/)${escapeRegExp(prefix)}\\/`, "g");
+    const pattern = new RegExp(`(?:(?:\\.\\.\\/)+|[A-Za-z]:\\/|\\/)${escapeRegExp(prefix)}\\/`, "gi");
     result = result.replace(pattern, "");
-    const backslashPrefix = prefix.replaceAll("/", "\\\\");
-    if (backslashPrefix !== prefix) {
-      const winPattern = new RegExp(
-        `(?:(?:\\.\\.\\\\)+|[A-Za-z]:\\\\|\\\\)${escapeRegExp(backslashPrefix)}\\\\`,
-        "gi",
-      );
-      result = result.replace(winPattern, "");
-    }
+    const backslashPrefix = prefix.replaceAll("/", "\\");
+    const winPattern = new RegExp(
+      `(?:(?:\\.\\.\\\\)+|[A-Za-z]:\\\\|\\\\)${escapeRegExp(backslashPrefix)}\\\\`,
+      "gi",
+    );
+    result = result.replace(winPattern, "");
   }
   return result;
 }

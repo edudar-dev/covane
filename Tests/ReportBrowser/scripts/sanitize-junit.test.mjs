@@ -43,3 +43,31 @@ test("strips host checkout paths at arbitrary relative depths", () => {
     ].join("\n"),
   );
 });
+
+test("strips Windows checkout paths including single-segment folders and skips drive roots", () => {
+  const xml = [
+    "    at C:\\Users\\example\\Code\\covane\\Tests\\ReportBrowser\\rail-layout.spec.ts:10:5",
+    "    at C:/Users/example/Code/covane/Tests/ReportBrowser/rail-layout.spec.ts:11:5",
+    "[[ATTACHMENT|..\\..\\Users\\example\\Code\\covane\\Tests\\ReportBrowser\\test-results\\a.png]]",
+    "    at C:\\work\\rail-layout.spec.ts:12:5",
+    "    keep ..\\..\\other\\path.txt",
+  ].join("\n");
+  const sanitized = sanitizeJUnitXML(xml, {
+    browserDir: "C:\\Users\\example\\Code\\covane\\Tests\\ReportBrowser",
+    repoRoot: "C:\\",
+  });
+  const withSingleSegment = sanitizeJUnitXML(sanitized, {
+    browserDir: "C:\\work",
+    repoRoot: "C:\\",
+  });
+  assert.equal(
+    withSingleSegment,
+    [
+      "    at rail-layout.spec.ts:10:5",
+      "    at rail-layout.spec.ts:11:5",
+      "[[ATTACHMENT|test-results\\a.png]]",
+      "    at rail-layout.spec.ts:12:5",
+      "    keep ..\\..\\other\\path.txt",
+    ].join("\n"),
+  );
+});
