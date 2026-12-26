@@ -577,7 +577,7 @@ async function generateHistoryScenarios(covaneBin, outputDir, inputDir) {
       formatVersion: 1,
       commit: run.folder,
       date: run.date,
-      lines: run.lines ? { covered: Math.round(run.lines * 10), total: 1000 } : { covered: 0, total: 0 },
+      lines: run.lines !== undefined ? { covered: Math.round(run.lines * 10), total: 1000 } : { covered: 0, total: 0 },
       modules: [],
     };
     if (run.subject !== undefined) base.subject = run.subject;
