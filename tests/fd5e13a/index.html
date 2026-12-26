@@ -1,0 +1,2763 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Coverage · fd5e13a · Align site/worker.test.mjs luminance thresholds w… · covane</title>
+    
+    <link rel="stylesheet" href="report.css">
+  </head>
+  <body class="index-page has-baseline has-regions">
+    <div class="page">
+      <header class="page-header">
+        
+          <div class="identity">
+  
+  
+<svg class="covane-logo" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="10" fill="#193043" />
+  <rect x="12" y="0" width="6" height="64" fill="#304556" />
+  <rect x="12" y="10" width="6" height="20" fill="#7DB1DD" />
+  <rect x="12" y="46" width="6" height="8" fill="#7DB1DD" />
+  <rect x="22" y="10" width="30" height="8" fill="#E6ECF1" />
+  <rect x="28" y="22" width="18" height="8" fill="#E6ECF1" />
+  <rect x="28" y="34" width="12" height="8" fill="#E6ECF1" />
+  <rect x="22" y="46" width="24" height="8" fill="#E6ECF1" />
+</svg>
+  <h1 class="site-title">covane</h1>
+  <span class="subtitle">Test &amp; coverage report</span>
+</div>
+<nav class="tabs" aria-label="Report">
+  <a href="index.html" aria-current="page"><svg class="tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a6 6 0 1 0 6 6H8Z M10.5 1.8a5 5 0 0 1 3.7 3.7h-3.7Z"/></svg><span class="tab-label">Coverage</span></a><a href="tests.html"><svg class="tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8a6 6 0 1 0 12 0a6 6 0 1 0-12 0Z M5.3 8.2l1.9 1.9 3.6-3.9"/></svg><span class="tab-label">Tests</span></a><a href="../index.html"><svg class="tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.8-4.1 M2.5 2v2.5H5 M8 5v3.2l2.2 1.4"/></svg><span class="tab-label">History</span></a>
+</nav>
+        
+      </header>
+      
+        <script>// Keeps the name and tabs on one line: the subtitle gives way first, then a long
+// name wraps between its words, and only then do icons replace the tab words.
+// Measured here because it depends on the project's name and on which tabs there are.
+(() => {
+  const header = document.querySelector(".page-header");
+  const title = header.querySelector(".site-title");
+  const overflows = () =>
+    header.scrollWidth > header.clientWidth || title.scrollWidth > title.clientWidth;
+  const fit = () => {
+    for (const level of ["full", "compact", "wrapped", "icons"]) {
+      header.dataset.fit = level;
+      if (!overflows()) break;
+    }
+  };
+  addEventListener("resize", fit);
+  addEventListener("pageshow", fit);
+  fit();
+})();</script>
+      
+      
+        
+  <div class="byline">
+    <span class="revision">fd5e13a</span>
+    <span class="subject">Align site/worker.test.mjs luminance thresholds with ReportAppearance.isReadable (#278)</span>
+    <time class="stamp" datetime="2026-12-26T00:54:55Z">26 Dec 2026 · 00:54 UTC</time>
+  </div>
+
+      
+      
+      
+      <main>
+        
+  <p class="not-latest-notice" role="status" data-latest-url="../latest.json" data-history-url="../index.html" hidden></p>
+
+
+
+<div class="with-rail">
+  <div class="rail">
+    <section class="metrics" aria-label="Coverage summary">
+      <article class="metric">
+  <h2>Line coverage</h2>
+  <p class="value">97.5<span class="percent-unit">%</span></p>
+  <p class="detail"><span class="change flat">0.0 pp</span> since baseline</p>
+  <p class="detail">6,646 of 6,815 lines</p>
+  <svg
+  class="coverage-trend"
+  viewBox="0 0 120.0 32.0"
+  role="img"
+  aria-label="Coverage history">
+  <title>Coverage history</title>
+  <defs>
+    <linearGradient id="sparkline-lines" x2="0%" y2="100%">
+      <stop class="trend-lines" offset="0" stop-opacity=".22"/>
+      <stop class="trend-lines" offset="1" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  
+    <path class="trend-area" fill="url(#sparkline-lines)" d="M 4.00,18.82 C 4.37,18.76 4.75,18.63 5.12,18.63 C 5.49,18.63 5.87,18.82 6.24,18.82 C 6.61,18.82 6.99,18.73 7.36,18.73 C 7.73,18.73 8.11,18.73 8.48,18.73 C 8.85,18.73 9.23,18.73 9.60,18.73 C 9.97,18.73 10.35,18.33 10.72,18.33 C 11.09,18.33 11.47,18.41 11.84,18.41 C 12.21,18.41 12.59,18.24 12.96,18.24 C 13.33,18.24 13.71,18.28 14.08,18.33 C 14.45,18.37 14.83,18.50 15.20,18.50 C 15.57,18.50 15.95,18.41 16.32,18.41 C 16.69,18.41 17.07,18.50 17.44,18.50 C 17.81,18.50 18.19,18.41 18.56,18.41 C 18.93,18.41 19.31,18.41 19.68,18.41 C 20.05,18.41 20.43,18.33 20.80,18.33 C 21.17,18.33 21.55,18.33 21.92,18.33 C 22.29,18.33 22.67,18.41 23.04,18.41 C 23.41,18.41 23.79,18.15 24.16,18.15 C 24.53,18.15 24.91,18.41 25.28,18.41 C 25.65,18.41 26.03,18.41 26.40,18.41 C 26.77,18.40 27.15,18.30 27.52,18.26 C 27.89,18.23 28.27,18.19 28.64,18.19 C 29.01,18.19 29.39,18.28 29.76,18.28 C 30.13,18.28 30.51,18.28 30.88,18.28 C 31.25,18.28 31.63,18.39 32.00,18.41 C 32.37,18.44 32.75,18.45 33.12,18.45 C 33.49,18.45 33.87,18.27 34.24,18.27 C 34.61,18.27 34.99,18.45 35.36,18.45 C 35.73,18.45 36.11,18.36 36.48,18.36 C 36.85,18.36 37.23,18.36 37.60,18.36 C 37.97,18.36 38.35,18.36 38.72,18.36 C 39.09,18.36 39.47,18.36 39.84,18.36 C 40.21,18.36 40.59,18.45 40.96,18.45 C 41.33,18.45 41.71,18.39 42.08,18.36 C 42.45,18.33 42.83,18.27 43.20,18.27 C 43.57,18.27 43.95,18.36 44.32,18.36 C 44.69,18.36 45.07,18.10 45.44,18.10 C 45.81,18.10 46.19,18.23 46.56,18.27 C 46.93,18.32 47.31,18.34 47.68,18.36 C 48.05,18.38 48.43,18.41 48.80,18.41 C 49.17,18.41 49.55,18.20 49.92,18.20 C 50.29,18.20 50.67,18.25 51.04,18.25 C 51.41,18.25 51.79,18.25 52.16,18.14 C 52.53,18.04 52.91,16.00 53.28,16.00 C 53.65,16.00 54.03,16.29 54.40,16.29 C 54.77,16.29 55.15,16.27 55.52,16.21 C 55.89,16.15 56.27,15.93 56.64,15.93 C 57.01,15.93 57.39,16.03 57.76,16.03 C 58.13,16.03 58.51,16.03 58.88,16.03 C 59.25,16.03 59.63,15.93 60.00,15.93 C 60.37,15.93 60.75,15.93 61.12,15.93 C 61.49,15.93 61.87,15.85 62.24,15.85 C 62.61,15.85 62.99,15.89 63.36,15.91 L 63.36,32.00 L 4.00,32.00 Z"/>
+  
+    <path class="trend-area" fill="url(#sparkline-lines)" d="M 65.60,15.83 C 65.97,15.82 66.35,15.80 66.72,15.80 C 67.09,15.80 67.47,15.80 67.84,15.80 C 68.21,15.80 68.59,15.86 68.96,15.88 L 68.96,32.00 L 65.60,32.00 Z"/>
+  
+    <path class="trend-area" fill="url(#sparkline-lines)" d="M 71.20,15.75 C 71.57,15.75 71.95,15.75 72.32,15.75 C 72.69,15.75 73.07,15.83 73.44,15.83 C 73.81,15.83 74.19,15.83 74.56,15.83 L 74.56,32.00 L 71.20,32.00 Z"/>
+  
+    <path class="trend-area" fill="url(#sparkline-lines)" d="M 76.80,15.91 C 77.17,15.91 77.55,15.91 77.92,15.91 C 78.29,15.91 78.67,15.91 79.04,15.91 L 79.04,32.00 L 76.80,32.00 Z"/>
+  
+    <path class="trend-area" fill="url(#sparkline-lines)" d="M 82.40,15.98 C 82.77,15.74 83.15,15.41 83.52,15.25 C 83.89,15.08 84.27,14.98 84.64,14.98 C 85.01,14.98 85.39,14.98 85.76,14.98 C 86.13,14.98 86.51,15.03 86.88,15.06 L 86.88,32.00 L 82.40,32.00 Z"/>
+  
+    <path class="trend-area" fill="url(#sparkline-lines)" d="M 89.12,14.98 L 90.24,14.89 L 90.24,32.00 L 89.12,32.00 Z"/>
+  
+    <path class="trend-area" fill="url(#sparkline-lines)" d="M 102.56,13.39 C 102.93,13.37 103.31,13.35 103.68,13.33 C 104.05,13.30 104.43,13.28 104.80,13.25 L 104.80,32.00 L 102.56,32.00 Z"/>
+  
+    <path class="trend-area" fill="url(#sparkline-lines)" d="M 107.04,13.25 C 107.41,13.23 107.79,13.18 108.16,13.18 C 108.53,13.18 108.91,13.33 109.28,13.33 C 109.65,13.33 110.03,13.33 110.40,13.33 C 110.77,13.33 111.15,13.42 111.52,13.42 C 111.89,13.42 112.27,13.35 112.64,13.35 C 113.01,13.35 113.39,13.38 113.76,13.39 L 113.76,32.00 L 107.04,32.00 Z"/>
+  
+  
+    <path class="trend-lines trend-line" d="M 4.00,18.82 C 4.37,18.76 4.75,18.63 5.12,18.63 C 5.49,18.63 5.87,18.82 6.24,18.82 C 6.61,18.82 6.99,18.73 7.36,18.73 C 7.73,18.73 8.11,18.73 8.48,18.73 C 8.85,18.73 9.23,18.73 9.60,18.73 C 9.97,18.73 10.35,18.33 10.72,18.33 C 11.09,18.33 11.47,18.41 11.84,18.41 C 12.21,18.41 12.59,18.24 12.96,18.24 C 13.33,18.24 13.71,18.28 14.08,18.33 C 14.45,18.37 14.83,18.50 15.20,18.50 C 15.57,18.50 15.95,18.41 16.32,18.41 C 16.69,18.41 17.07,18.50 17.44,18.50 C 17.81,18.50 18.19,18.41 18.56,18.41 C 18.93,18.41 19.31,18.41 19.68,18.41 C 20.05,18.41 20.43,18.33 20.80,18.33 C 21.17,18.33 21.55,18.33 21.92,18.33 C 22.29,18.33 22.67,18.41 23.04,18.41 C 23.41,18.41 23.79,18.15 24.16,18.15 C 24.53,18.15 24.91,18.41 25.28,18.41 C 25.65,18.41 26.03,18.41 26.40,18.41 C 26.77,18.40 27.15,18.30 27.52,18.26 C 27.89,18.23 28.27,18.19 28.64,18.19 C 29.01,18.19 29.39,18.28 29.76,18.28 C 30.13,18.28 30.51,18.28 30.88,18.28 C 31.25,18.28 31.63,18.39 32.00,18.41 C 32.37,18.44 32.75,18.45 33.12,18.45 C 33.49,18.45 33.87,18.27 34.24,18.27 C 34.61,18.27 34.99,18.45 35.36,18.45 C 35.73,18.45 36.11,18.36 36.48,18.36 C 36.85,18.36 37.23,18.36 37.60,18.36 C 37.97,18.36 38.35,18.36 38.72,18.36 C 39.09,18.36 39.47,18.36 39.84,18.36 C 40.21,18.36 40.59,18.45 40.96,18.45 C 41.33,18.45 41.71,18.39 42.08,18.36 C 42.45,18.33 42.83,18.27 43.20,18.27 C 43.57,18.27 43.95,18.36 44.32,18.36 C 44.69,18.36 45.07,18.10 45.44,18.10 C 45.81,18.10 46.19,18.23 46.56,18.27 C 46.93,18.32 47.31,18.34 47.68,18.36 C 48.05,18.38 48.43,18.41 48.80,18.41 C 49.17,18.41 49.55,18.20 49.92,18.20 C 50.29,18.20 50.67,18.25 51.04,18.25 C 51.41,18.25 51.79,18.25 52.16,18.14 C 52.53,18.04 52.91,16.00 53.28,16.00 C 53.65,16.00 54.03,16.29 54.40,16.29 C 54.77,16.29 55.15,16.27 55.52,16.21 C 55.89,16.15 56.27,15.93 56.64,15.93 C 57.01,15.93 57.39,16.03 57.76,16.03 C 58.13,16.03 58.51,16.03 58.88,16.03 C 59.25,16.03 59.63,15.93 60.00,15.93 C 60.37,15.93 60.75,15.93 61.12,15.93 C 61.49,15.93 61.87,15.85 62.24,15.85 C 62.61,15.85 62.99,15.89 63.36,15.91"/>
+  
+    <path class="trend-lines trend-line" d="M 65.60,15.83 C 65.97,15.82 66.35,15.80 66.72,15.80 C 67.09,15.80 67.47,15.80 67.84,15.80 C 68.21,15.80 68.59,15.86 68.96,15.88"/>
+  
+    <path class="trend-lines trend-line" d="M 71.20,15.75 C 71.57,15.75 71.95,15.75 72.32,15.75 C 72.69,15.75 73.07,15.83 73.44,15.83 C 73.81,15.83 74.19,15.83 74.56,15.83"/>
+  
+    <path class="trend-lines trend-line" d="M 76.80,15.91 C 77.17,15.91 77.55,15.91 77.92,15.91 C 78.29,15.91 78.67,15.91 79.04,15.91"/>
+  
+    <path class="trend-lines trend-line" d="M 82.40,15.98 C 82.77,15.74 83.15,15.41 83.52,15.25 C 83.89,15.08 84.27,14.98 84.64,14.98 C 85.01,14.98 85.39,14.98 85.76,14.98 C 86.13,14.98 86.51,15.03 86.88,15.06"/>
+  
+    <path class="trend-lines trend-line" d="M 89.12,14.98 L 90.24,14.89"/>
+  
+    <path class="trend-lines trend-line" d="M 102.56,13.39 C 102.93,13.37 103.31,13.35 103.68,13.33 C 104.05,13.30 104.43,13.28 104.80,13.25"/>
+  
+    <path class="trend-lines trend-line" d="M 107.04,13.25 C 107.41,13.23 107.79,13.18 108.16,13.18 C 108.53,13.18 108.91,13.33 109.28,13.33 C 109.65,13.33 110.03,13.33 110.40,13.33 C 110.77,13.33 111.15,13.42 111.52,13.42 C 111.89,13.42 112.27,13.35 112.64,13.35 C 113.01,13.35 113.39,13.38 113.76,13.39"/>
+  
+</svg>
+</article><article class="metric">
+  <h2>Region coverage</h2>
+  <p class="value">93.8<span class="percent-unit">%</span></p>
+  <p class="detail"><span class="change flat">0.0 pp</span> since baseline</p>
+  <p class="detail">3,394 of 3,619 regions</p>
+  <svg
+  class="coverage-trend"
+  viewBox="0 0 120.0 32.0"
+  role="img"
+  aria-label="Coverage history">
+  <title>Coverage history</title>
+  <defs>
+    <linearGradient id="sparkline-regions" x2="0%" y2="100%">
+      <stop class="trend-regions" offset="0" stop-opacity=".22"/>
+      <stop class="trend-regions" offset="1" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  
+    <path class="trend-area" fill="url(#sparkline-regions)" d="M 4.00,20.11 C 4.37,19.99 4.75,19.76 5.12,19.76 C 5.49,19.76 5.87,20.11 6.24,20.11 C 6.61,20.11 6.99,19.94 7.36,19.94 C 7.73,19.94 8.11,19.94 8.48,19.94 C 8.85,19.94 9.23,19.94 9.60,19.94 C 9.97,19.94 10.35,19.83 10.72,19.83 C 11.09,19.83 11.47,20.00 11.84,20.00 C 12.21,20.00 12.59,19.66 12.96,19.66 C 13.33,19.66 13.71,19.75 14.08,19.83 C 14.45,19.91 14.83,20.16 15.20,20.16 C 15.57,20.16 15.95,20.00 16.32,20.00 C 16.69,20.00 17.07,20.00 17.44,20.00 C 17.81,20.00 18.19,20.00 18.56,20.00 C 18.93,20.00 19.31,20.00 19.68,20.00 C 20.05,20.00 20.43,19.83 20.80,19.83 C 21.17,19.83 21.55,19.83 21.92,19.83 C 22.29,19.83 22.67,20.00 23.04,20.00 C 23.41,20.00 23.79,19.50 24.16,19.50 C 24.53,19.50 24.91,19.85 25.28,20.00 C 25.65,20.15 26.03,20.40 26.40,20.40 C 26.77,20.40 27.15,20.18 27.52,20.10 C 27.89,20.02 28.27,19.92 28.64,19.92 C 29.01,19.92 29.39,20.08 29.76,20.08 C 30.13,20.08 30.51,20.08 30.88,20.08 C 31.25,20.08 31.63,20.67 32.00,20.68 C 32.37,20.68 32.75,20.68 33.12,20.68 C 33.49,20.68 33.87,20.36 34.24,20.36 C 34.61,20.36 34.99,20.68 35.36,20.68 C 35.73,20.68 36.11,20.52 36.48,20.52 C 36.85,20.52 37.23,20.52 37.60,20.52 C 37.97,20.52 38.35,20.52 38.72,20.52 C 39.09,20.52 39.47,20.52 39.84,20.52 C 40.21,20.52 40.59,20.68 40.96,20.68 C 41.33,20.68 41.71,20.57 42.08,20.52 C 42.45,20.46 42.83,20.36 43.20,20.36 C 43.57,20.36 43.95,20.52 44.32,20.52 C 44.69,20.52 45.07,20.03 45.44,20.03 C 45.81,20.03 46.19,20.27 46.56,20.36 C 46.93,20.44 47.31,20.48 47.68,20.52 C 48.05,20.56 48.43,20.62 48.80,20.62 C 49.17,20.62 49.55,20.09 49.92,20.09 C 50.29,20.09 50.67,20.13 51.04,20.13 C 51.41,20.13 51.79,20.13 52.16,19.95 C 52.53,19.76 52.91,16.19 53.28,16.19 C 53.65,16.19 54.03,16.43 54.40,16.43 C 54.77,16.43 55.15,16.40 55.52,16.28 C 55.89,16.16 56.27,15.73 56.64,15.73 C 57.01,15.73 57.39,16.08 57.76,16.08 C 58.13,16.08 58.51,16.01 58.88,15.93 C 59.25,15.84 59.63,15.55 60.00,15.55 C 60.37,15.55 60.75,15.55 61.12,15.55 C 61.49,15.55 61.87,15.40 62.24,15.40 C 62.61,15.40 62.99,15.46 63.36,15.49 L 63.36,32.00 L 4.00,32.00 Z"/>
+  
+    <path class="trend-area" fill="url(#sparkline-regions)" d="M 65.60,15.34 C 65.97,15.27 66.35,15.13 66.72,15.13 C 67.09,15.13 67.47,15.13 67.84,15.13 C 68.21,15.13 68.59,15.24 68.96,15.30 L 68.96,32.00 L 65.60,32.00 Z"/>
+  
+    <path class="trend-area" fill="url(#sparkline-regions)" d="M 71.20,15.02 C 71.57,15.02 71.95,15.02 72.32,15.02 C 72.69,15.02 73.07,15.17 73.44,15.17 C 73.81,15.17 74.19,15.17 74.56,15.17 L 74.56,32.00 L 71.20,32.00 Z"/>
+  
+    <path class="trend-area" fill="url(#sparkline-regions)" d="M 76.80,15.17 C 77.17,15.17 77.55,15.17 77.92,15.17 C 78.29,15.17 78.67,15.27 79.04,15.32 L 79.04,32.00 L 76.80,32.00 Z"/>
+  
+    <path class="trend-area" fill="url(#sparkline-regions)" d="M 82.40,15.31 C 82.77,14.91 83.15,14.39 83.52,14.10 C 83.89,13.82 84.27,13.58 84.64,13.58 C 85.01,13.58 85.39,13.58 85.76,13.58 C 86.13,13.58 86.51,13.68 86.88,13.73 L 86.88,32.00 L 82.40,32.00 Z"/>
+  
+    <path class="trend-area" fill="url(#sparkline-regions)" d="M 89.12,13.73 L 90.24,13.56 L 90.24,32.00 L 89.12,32.00 Z"/>
+  
+    <path class="trend-area" fill="url(#sparkline-regions)" d="M 102.56,11.79 C 102.93,11.72 103.31,11.64 103.68,11.58 C 104.05,11.53 104.43,11.49 104.80,11.45 L 104.80,32.00 L 102.56,32.00 Z"/>
+  
+    <path class="trend-area" fill="url(#sparkline-regions)" d="M 107.04,11.45 C 107.41,11.41 107.79,11.32 108.16,11.32 C 108.53,11.32 108.91,11.58 109.28,11.58 C 109.65,11.58 110.03,11.58 110.40,11.58 C 110.77,11.58 111.15,11.80 111.52,11.80 C 111.89,11.80 112.27,11.67 112.64,11.67 C 113.01,11.67 113.39,11.92 113.76,12.05 L 113.76,32.00 L 107.04,32.00 Z"/>
+  
+  
+    <path class="trend-regions trend-line" d="M 4.00,20.11 C 4.37,19.99 4.75,19.76 5.12,19.76 C 5.49,19.76 5.87,20.11 6.24,20.11 C 6.61,20.11 6.99,19.94 7.36,19.94 C 7.73,19.94 8.11,19.94 8.48,19.94 C 8.85,19.94 9.23,19.94 9.60,19.94 C 9.97,19.94 10.35,19.83 10.72,19.83 C 11.09,19.83 11.47,20.00 11.84,20.00 C 12.21,20.00 12.59,19.66 12.96,19.66 C 13.33,19.66 13.71,19.75 14.08,19.83 C 14.45,19.91 14.83,20.16 15.20,20.16 C 15.57,20.16 15.95,20.00 16.32,20.00 C 16.69,20.00 17.07,20.00 17.44,20.00 C 17.81,20.00 18.19,20.00 18.56,20.00 C 18.93,20.00 19.31,20.00 19.68,20.00 C 20.05,20.00 20.43,19.83 20.80,19.83 C 21.17,19.83 21.55,19.83 21.92,19.83 C 22.29,19.83 22.67,20.00 23.04,20.00 C 23.41,20.00 23.79,19.50 24.16,19.50 C 24.53,19.50 24.91,19.85 25.28,20.00 C 25.65,20.15 26.03,20.40 26.40,20.40 C 26.77,20.40 27.15,20.18 27.52,20.10 C 27.89,20.02 28.27,19.92 28.64,19.92 C 29.01,19.92 29.39,20.08 29.76,20.08 C 30.13,20.08 30.51,20.08 30.88,20.08 C 31.25,20.08 31.63,20.67 32.00,20.68 C 32.37,20.68 32.75,20.68 33.12,20.68 C 33.49,20.68 33.87,20.36 34.24,20.36 C 34.61,20.36 34.99,20.68 35.36,20.68 C 35.73,20.68 36.11,20.52 36.48,20.52 C 36.85,20.52 37.23,20.52 37.60,20.52 C 37.97,20.52 38.35,20.52 38.72,20.52 C 39.09,20.52 39.47,20.52 39.84,20.52 C 40.21,20.52 40.59,20.68 40.96,20.68 C 41.33,20.68 41.71,20.57 42.08,20.52 C 42.45,20.46 42.83,20.36 43.20,20.36 C 43.57,20.36 43.95,20.52 44.32,20.52 C 44.69,20.52 45.07,20.03 45.44,20.03 C 45.81,20.03 46.19,20.27 46.56,20.36 C 46.93,20.44 47.31,20.48 47.68,20.52 C 48.05,20.56 48.43,20.62 48.80,20.62 C 49.17,20.62 49.55,20.09 49.92,20.09 C 50.29,20.09 50.67,20.13 51.04,20.13 C 51.41,20.13 51.79,20.13 52.16,19.95 C 52.53,19.76 52.91,16.19 53.28,16.19 C 53.65,16.19 54.03,16.43 54.40,16.43 C 54.77,16.43 55.15,16.40 55.52,16.28 C 55.89,16.16 56.27,15.73 56.64,15.73 C 57.01,15.73 57.39,16.08 57.76,16.08 C 58.13,16.08 58.51,16.01 58.88,15.93 C 59.25,15.84 59.63,15.55 60.00,15.55 C 60.37,15.55 60.75,15.55 61.12,15.55 C 61.49,15.55 61.87,15.40 62.24,15.40 C 62.61,15.40 62.99,15.46 63.36,15.49"/>
+  
+    <path class="trend-regions trend-line" d="M 65.60,15.34 C 65.97,15.27 66.35,15.13 66.72,15.13 C 67.09,15.13 67.47,15.13 67.84,15.13 C 68.21,15.13 68.59,15.24 68.96,15.30"/>
+  
+    <path class="trend-regions trend-line" d="M 71.20,15.02 C 71.57,15.02 71.95,15.02 72.32,15.02 C 72.69,15.02 73.07,15.17 73.44,15.17 C 73.81,15.17 74.19,15.17 74.56,15.17"/>
+  
+    <path class="trend-regions trend-line" d="M 76.80,15.17 C 77.17,15.17 77.55,15.17 77.92,15.17 C 78.29,15.17 78.67,15.27 79.04,15.32"/>
+  
+    <path class="trend-regions trend-line" d="M 82.40,15.31 C 82.77,14.91 83.15,14.39 83.52,14.10 C 83.89,13.82 84.27,13.58 84.64,13.58 C 85.01,13.58 85.39,13.58 85.76,13.58 C 86.13,13.58 86.51,13.68 86.88,13.73"/>
+  
+    <path class="trend-regions trend-line" d="M 89.12,13.73 L 90.24,13.56"/>
+  
+    <path class="trend-regions trend-line" d="M 102.56,11.79 C 102.93,11.72 103.31,11.64 103.68,11.58 C 104.05,11.53 104.43,11.49 104.80,11.45"/>
+  
+    <path class="trend-regions trend-line" d="M 107.04,11.45 C 107.41,11.41 107.79,11.32 108.16,11.32 C 108.53,11.32 108.91,11.58 109.28,11.58 C 109.65,11.58 110.03,11.58 110.40,11.58 C 110.77,11.58 111.15,11.80 111.52,11.80 C 111.89,11.80 112.27,11.67 112.64,11.67 C 113.01,11.67 113.39,11.92 113.76,12.05"/>
+  
+</svg>
+</article>
+    </section>
+    <section class="strip" aria-label="Coverage counts">
+      <div class="count">
+  <h2>Missed lines</h2>
+  <p class="value">169</p>
+  <p class="detail"><span class="change down">+1 since baseline</span></p>
+</div><div class="count">
+  <h2>Missed regions</h2>
+  <p class="value">225</p>
+  <p class="detail"><span class="change down">+1 since baseline</span></p>
+</div><div class="count">
+  <h2>Files</h2>
+  <p class="value">71</p>
+  <p class="detail">0 new since baseline</p>
+</div>
+    </section>
+    
+  </div>
+  <div class="rail-body">
+    <section class="files" aria-labelledby="files-heading">
+      <div class="files-head">
+        <h2 id="files-heading">Files</h2>
+        <p class="legend"><span class="key high"></span>90% and up <span class="key medium"></span>75% and up <span class="key low"></span>below 75%</p>
+        <div class="toolbar" data-needs-script hidden>
+          <input id="filter" type="search" placeholder="Filter files" aria-label="Filter files">
+          <label class="compact-toggle"><input id="compact" type="checkbox"> Compact</label>
+        </div>
+      </div>
+      <div class="row columns" data-needs-script hidden>
+        <button type="button" data-sort="name" data-first="ascending">File</button>
+        
+          <button type="button" class="bar" data-sort="overall" data-first="ascending">Overall</button>
+        
+        
+        <button type="button" data-sort="percent" data-first="ascending">Lines</button>
+        <button type="button" data-sort="missed" data-first="descending">Missed</button>
+        
+          <button type="button" class="change" data-sort="change" data-first="ascending">Change</button>
+        
+        
+          <button type="button" class="regions" data-sort="regionPercent" data-first="ascending">Regions</button>
+          <button type="button" class="regions-missed" data-sort="regionMissed" data-first="descending">Missed</button>
+          
+            <button type="button" class="regions-change" data-sort="regionChange" data-first="ascending">Change</button>
+          
+        
+        
+        
+      </div>
+      <p id="file-filter-status" role="status"></p>
+      <div class="modules">
+        
+  
+    <details class="module" data-name="CovaneCLI"
+ data-percent="93.26"
+ data-missed="103"
+ data-lines="1529"
+ data-change="0.00"
+ 
+   data-region-percent="87.73"
+   data-region-missed="101"
+ 
+ data-region-change="0.00"
+ data-overall="90.50" data-folder-path="CovaneCLI" open>
+      <summary class="row"><span class="name">CovaneCLI</span>
+<span class="bar" title="Overall 90.5%: lines 93.3%, regions 87.7%">
+  <span class="fill high" style="width: 90.5%"></span>
+</span>
+<span class="percent high">93.3%</span>
+<span class="missed">103</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent medium">87.7%</span></span>
+  <span class="regions-missed">101</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</summary>
+      
+  
+  
+    <a class="row file" href="coverage/CovaneCLI/AppearanceArguments.swift.html" data-name="AppearanceArguments.swift"
+ data-percent="97.87"
+ data-missed="1"
+ data-lines="47"
+ data-change="0.00"
+ 
+   data-region-percent="95.83"
+   data-region-missed="1"
+ 
+ data-region-change="0.00"
+ data-overall="96.85" style="--depth: 1"><span class="name">AppearanceArguments.swift</span>
+<span class="bar" title="Overall 96.9%: lines 97.9%, regions 95.8%">
+  <span class="fill high" style="width: 96.9%"></span>
+</span>
+<span class="percent high">97.9%</span>
+<span class="missed">1</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">95.8%</span></span>
+  <span class="regions-missed">1</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCLI/CloudStorage.swift.html" data-name="CloudStorage.swift"
+ data-percent="95.14"
+ data-missed="9"
+ data-lines="185"
+ data-change="0.00"
+ 
+   data-region-percent="85.05"
+   data-region-missed="16"
+ 
+ data-region-change="0.00"
+ data-overall="90.09" style="--depth: 1"><span class="name">CloudStorage.swift</span>
+<span class="bar" title="Overall 90.1%: lines 95.1%, regions 85.0%">
+  <span class="fill high" style="width: 90.1%"></span>
+</span>
+<span class="percent high">95.1%</span>
+<span class="missed">9</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent medium">85.0%</span></span>
+  <span class="regions-missed">16</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCLI/CovaneCommand.swift.html" data-name="CovaneCommand.swift"
+ data-percent="88.27"
+ data-missed="46"
+ data-lines="392"
+ data-change="0.00"
+ 
+   data-region-percent="82.81"
+   data-region-missed="38"
+ 
+ data-region-change="0.00"
+ data-overall="85.54" style="--depth: 1"><span class="name">CovaneCommand.swift</span>
+<span class="bar" title="Overall 85.5%: lines 88.3%, regions 82.8%">
+  <span class="fill medium" style="width: 85.5%"></span>
+</span>
+<span class="percent medium">88.3%</span>
+<span class="missed">46</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent medium">82.8%</span></span>
+  <span class="regions-missed">38</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCLI/Git.swift.html" data-name="Git.swift"
+ data-percent="97.37"
+ data-missed="1"
+ data-lines="38"
+ data-change="0.00"
+ 
+   data-region-percent="94.44"
+   data-region-missed="1"
+ 
+ data-region-change="0.00"
+ data-overall="95.91" style="--depth: 1"><span class="name">Git.swift</span>
+<span class="bar" title="Overall 95.9%: lines 97.4%, regions 94.4%">
+  <span class="fill high" style="width: 95.9%"></span>
+</span>
+<span class="percent high">97.4%</span>
+<span class="missed">1</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">94.4%</span></span>
+  <span class="regions-missed">1</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCLI/PagesBranch.swift.html" data-name="PagesBranch.swift"
+ data-percent="89.36"
+ data-missed="5"
+ data-lines="47"
+ data-change="0.00"
+ 
+   data-region-percent="88.46"
+   data-region-missed="3"
+ 
+ data-region-change="0.00"
+ data-overall="88.91" style="--depth: 1"><span class="name">PagesBranch.swift</span>
+<span class="bar" title="Overall 88.9%: lines 89.4%, regions 88.5%">
+  <span class="fill medium" style="width: 88.9%"></span>
+</span>
+<span class="percent medium">89.4%</span>
+<span class="missed">5</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent medium">88.5%</span></span>
+  <span class="regions-missed">3</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCLI/PagesWorktree.swift.html" data-name="PagesWorktree.swift"
+ data-percent="95.59"
+ data-missed="3"
+ data-lines="68"
+ data-change="0.00"
+ 
+   data-region-percent="97.06"
+   data-region-missed="1"
+ 
+ data-region-change="0.00"
+ data-overall="96.32" style="--depth: 1"><span class="name">PagesWorktree.swift</span>
+<span class="bar" title="Overall 96.3%: lines 95.6%, regions 97.1%">
+  <span class="fill high" style="width: 96.3%"></span>
+</span>
+<span class="percent high">95.6%</span>
+<span class="missed">3</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">97.1%</span></span>
+  <span class="regions-missed">1</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCLI/Program.swift.html" data-name="Program.swift"
+ data-percent="98.11"
+ data-missed="3"
+ data-lines="159"
+ data-change="0.00"
+ 
+   data-region-percent="90.00"
+   data-region-missed="9"
+ 
+ data-region-change="0.00"
+ data-overall="94.06" style="--depth: 1"><span class="name">Program.swift</span>
+<span class="bar" title="Overall 94.1%: lines 98.1%, regions 90.0%">
+  <span class="fill high" style="width: 94.1%"></span>
+</span>
+<span class="percent high">98.1%</span>
+<span class="missed">3</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">90.0%</span></span>
+  <span class="regions-missed">9</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCLI/Publisher.swift.html" data-name="Publisher.swift"
+ data-percent="93.06"
+ data-missed="20"
+ data-lines="288"
+ data-change="0.00"
+ 
+   data-region-percent="86.62"
+   data-region-missed="21"
+ 
+ data-region-change="0.00"
+ data-overall="89.84" style="--depth: 1"><span class="name">Publisher.swift</span>
+<span class="bar" title="Overall 89.8%: lines 93.1%, regions 86.6%">
+  <span class="fill medium" style="width: 89.8%"></span>
+</span>
+<span class="percent high">93.1%</span>
+<span class="missed">20</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent medium">86.6%</span></span>
+  <span class="regions-missed">21</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCLI/Record.swift.html" data-name="Record.swift"
+ data-percent="98.94"
+ data-missed="1"
+ data-lines="94"
+ data-change="0.00"
+ 
+   data-region-percent="92.86"
+   data-region-missed="2"
+ 
+ data-region-change="0.00"
+ data-overall="95.90" style="--depth: 1"><span class="name">Record.swift</span>
+<span class="bar" title="Overall 95.9%: lines 98.9%, regions 92.9%">
+  <span class="fill high" style="width: 95.9%"></span>
+</span>
+<span class="percent high">98.9%</span>
+<span class="missed">1</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">92.9%</span></span>
+  <span class="regions-missed">2</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCLI/SiteFiles.swift.html" data-name="SiteFiles.swift"
+ data-percent="95.79"
+ data-missed="4"
+ data-lines="95"
+ data-change="0.00"
+ 
+   data-region-percent="96.67"
+   data-region-missed="2"
+ 
+ data-region-change="0.00"
+ data-overall="96.23" style="--depth: 1"><span class="name">SiteFiles.swift</span>
+<span class="bar" title="Overall 96.2%: lines 95.8%, regions 96.7%">
+  <span class="fill high" style="width: 96.2%"></span>
+</span>
+<span class="percent high">95.8%</span>
+<span class="missed">4</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">96.7%</span></span>
+  <span class="regions-missed">2</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCLI/SwiftPMCoverage.swift.html" data-name="SwiftPMCoverage.swift"
+ data-percent="89.47"
+ data-missed="6"
+ data-lines="57"
+ data-change="0.00"
+ 
+   data-region-percent="86.21"
+   data-region-missed="4"
+ 
+ data-region-change="0.00"
+ data-overall="87.84" style="--depth: 1"><span class="name">SwiftPMCoverage.swift</span>
+<span class="bar" title="Overall 87.8%: lines 89.5%, regions 86.2%">
+  <span class="fill medium" style="width: 87.8%"></span>
+</span>
+<span class="percent medium">89.5%</span>
+<span class="missed">6</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent medium">86.2%</span></span>
+  <span class="regions-missed">4</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCLI/Time.swift.html" data-name="Time.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="23"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 1"><span class="name">Time.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCLI/UnavailableSummaryFile.swift.html" data-name="UnavailableSummaryFile.swift"
+ data-percent="88.89"
+ data-missed="4"
+ data-lines="36"
+ data-change="0.00"
+ 
+   data-region-percent="84.21"
+   data-region-missed="3"
+ 
+ data-region-change="0.00"
+ data-overall="86.55" style="--depth: 1"><span class="name">UnavailableSummaryFile.swift</span>
+<span class="bar" title="Overall 86.5%: lines 88.9%, regions 84.2%">
+  <span class="fill medium" style="width: 86.5%"></span>
+</span>
+<span class="percent medium">88.9%</span>
+<span class="missed">4</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent medium">84.2%</span></span>
+  <span class="regions-missed">3</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+    </details>
+  
+  
+
+  
+    <details class="module" data-name="CovaneCore"
+ data-percent="98.75"
+ data-missed="66"
+ data-lines="5286"
+ data-change="-0.02"
+ 
+   data-region-percent="95.57"
+   data-region-missed="124"
+ 
+ data-region-change="-0.03"
+ data-overall="97.16" data-folder-path="CovaneCore">
+      <summary class="row"><span class="name">CovaneCore</span>
+<span class="bar" title="Overall 97.2%: lines 98.8%, regions 95.6%">
+  <span class="fill high" style="width: 97.2%"></span>
+</span>
+<span class="percent high">98.8%</span>
+<span class="missed">66</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">95.6%</span></span>
+  <span class="regions-missed">124</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</summary>
+      
+  
+    <details class="module" data-name="Coverage"
+ data-percent="99.04"
+ data-missed="11"
+ data-lines="1140"
+ data-change="0.00"
+ 
+   data-region-percent="97.64"
+   data-region-missed="14"
+ 
+ data-region-change="0.00"
+ data-overall="98.34" style="--depth: 1" data-folder-path="CovaneCore/Coverage">
+      <summary class="row"><span class="name">Coverage</span>
+<span class="bar" title="Overall 98.3%: lines 99.0%, regions 97.6%">
+  <span class="fill high" style="width: 98.3%"></span>
+</span>
+<span class="percent high">99.0%</span>
+<span class="missed">11</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">97.6%</span></span>
+  <span class="regions-missed">14</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</summary>
+      
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Coverage/BaselineComparison.swift.html" data-name="BaselineComparison.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="116"
+ data-change="0.00"
+ 
+   data-region-percent="98.36"
+   data-region-missed="1"
+ 
+ data-region-change="0.00"
+ data-overall="99.18" style="--depth: 2"><span class="name">BaselineComparison.swift</span>
+<span class="bar" title="Overall 99.2%: lines 100.0%, regions 98.4%">
+  <span class="fill high" style="width: 99.2%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">98.4%</span></span>
+  <span class="regions-missed">1</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Coverage/BranchCoverage.swift.html" data-name="BranchCoverage.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="54"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">BranchCoverage.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Coverage/CoverageExport.swift.html" data-name="CoverageExport.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="45"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">CoverageExport.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Coverage/CoverageTier.swift.html" data-name="CoverageTier.swift"
+ data-percent="93.88"
+ data-missed="3"
+ data-lines="49"
+ data-change="0.00"
+ 
+   data-region-percent="96.55"
+   data-region-missed="1"
+ 
+ data-region-change="0.00"
+ data-overall="95.21" style="--depth: 2"><span class="name">CoverageTier.swift</span>
+<span class="bar" title="Overall 95.2%: lines 93.9%, regions 96.6%">
+  <span class="fill high" style="width: 95.2%"></span>
+</span>
+<span class="percent high">93.9%</span>
+<span class="missed">3</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">96.6%</span></span>
+  <span class="regions-missed">1</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Coverage/CoverageTrend.swift.html" data-name="CoverageTrend.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="337"
+ data-change="0.00"
+ 
+   data-region-percent="95.86"
+   data-region-missed="6"
+ 
+ data-region-change="0.03"
+ data-overall="97.93" style="--depth: 2"><span class="name">CoverageTrend.swift</span>
+<span class="bar" title="Overall 97.9%: lines 100.0%, regions 95.9%">
+  <span class="fill high" style="width: 97.9%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">95.9%</span></span>
+  <span class="regions-missed">6</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Coverage/LineCoverage.swift.html" data-name="LineCoverage.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="78"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">LineCoverage.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Coverage/MonotoneSpline.swift.html" data-name="MonotoneSpline.swift"
+ data-percent="92.21"
+ data-missed="6"
+ data-lines="77"
+ data-change="0.00"
+ 
+   data-region-percent="90.91"
+   data-region-missed="3"
+ 
+ data-region-change="0.00"
+ data-overall="91.56" style="--depth: 2"><span class="name">MonotoneSpline.swift</span>
+<span class="bar" title="Overall 91.6%: lines 92.2%, regions 90.9%">
+  <span class="fill high" style="width: 91.6%"></span>
+</span>
+<span class="percent high">92.2%</span>
+<span class="missed">6</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">90.9%</span></span>
+  <span class="regions-missed">3</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Coverage/OverallCoverage.swift.html" data-name="OverallCoverage.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="22"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">OverallCoverage.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Coverage/ReportedCommit.swift.html" data-name="ReportedCommit.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="27"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">ReportedCommit.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Coverage/ReportTotals.swift.html" data-name="ReportTotals.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="66"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">ReportTotals.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Coverage/RunTotals.swift.html" data-name="RunTotals.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="85"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">RunTotals.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Coverage/SeriesRescaling.swift.html" data-name="SeriesRescaling.swift"
+ data-percent="81.82"
+ data-missed="2"
+ data-lines="11"
+ data-change="0.00"
+ 
+   data-region-percent="75.00"
+   data-region-missed="1"
+ 
+ data-region-change="0.00"
+ data-overall="78.41" style="--depth: 2"><span class="name">SeriesRescaling.swift</span>
+<span class="bar" title="Overall 78.4%: lines 81.8%, regions 75.0%">
+  <span class="fill medium" style="width: 78.4%"></span>
+</span>
+<span class="percent medium">81.8%</span>
+<span class="missed">2</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent medium">75.0%</span></span>
+  <span class="regions-missed">1</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Coverage/SourceRoot.swift.html" data-name="SourceRoot.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="49"
+ data-change="0.00"
+ 
+   data-region-percent="96.55"
+   data-region-missed="1"
+ 
+ data-region-change="0.00"
+ data-overall="98.28" style="--depth: 2"><span class="name">SourceRoot.swift</span>
+<span class="bar" title="Overall 98.3%: lines 100.0%, regions 96.6%">
+  <span class="fill high" style="width: 98.3%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">96.6%</span></span>
+  <span class="regions-missed">1</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Coverage/SwiftPMExport.swift.html" data-name="SwiftPMExport.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="124"
+ data-change="0.00"
+ 
+   data-region-percent="98.59"
+   data-region-missed="1"
+ 
+ data-region-change="0.00"
+ data-overall="99.30" style="--depth: 2"><span class="name">SwiftPMExport.swift</span>
+<span class="bar" title="Overall 99.3%: lines 100.0%, regions 98.6%">
+  <span class="fill high" style="width: 99.3%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">98.6%</span></span>
+  <span class="regions-missed">1</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+    </details>
+  
+  
+
+  
+    <details class="module" data-name="Options"
+ data-percent="99.44"
+ data-missed="3"
+ data-lines="537"
+ data-change="0.00"
+ 
+   data-region-percent="97.24"
+   data-region-missed="10"
+ 
+ data-region-change="0.00"
+ data-overall="98.34" style="--depth: 1" data-folder-path="CovaneCore/Options">
+      <summary class="row"><span class="name">Options</span>
+<span class="bar" title="Overall 98.3%: lines 99.4%, regions 97.2%">
+  <span class="fill high" style="width: 98.3%"></span>
+</span>
+<span class="percent high">99.4%</span>
+<span class="missed">3</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">97.2%</span></span>
+  <span class="regions-missed">10</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</summary>
+      
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Options/ColorsOptions.swift.html" data-name="ColorsOptions.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="3"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">ColorsOptions.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Options/CommandHelp.swift.html" data-name="CommandHelp.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="32"
+ data-change="0.00"
+ 
+   data-region-percent="95.24"
+   data-region-missed="1"
+ 
+ data-region-change="0.00"
+ data-overall="97.62" style="--depth: 2"><span class="name">CommandHelp.swift</span>
+<span class="bar" title="Overall 97.6%: lines 100.0%, regions 95.2%">
+  <span class="fill high" style="width: 97.6%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">95.2%</span></span>
+  <span class="regions-missed">1</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Options/HistoryOptions.swift.html" data-name="HistoryOptions.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="6"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">HistoryOptions.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Options/OptionValues.swift.html" data-name="OptionValues.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="28"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">OptionValues.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Options/PublishBundleMetadata.swift.html" data-name="PublishBundleMetadata.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="34"
+ data-change="0.00"
+ 
+   data-region-percent="94.12"
+   data-region-missed="1"
+ 
+ data-region-change="0.00"
+ data-overall="97.06" style="--depth: 2"><span class="name">PublishBundleMetadata.swift</span>
+<span class="bar" title="Overall 97.1%: lines 100.0%, regions 94.1%">
+  <span class="fill high" style="width: 97.1%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">94.1%</span></span>
+  <span class="regions-missed">1</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Options/PublishOptions.swift.html" data-name="PublishOptions.swift"
+ data-percent="99.48"
+ data-missed="1"
+ data-lines="194"
+ data-change="0.00"
+ 
+   data-region-percent="95.20"
+   data-region-missed="6"
+ 
+ data-region-change="0.00"
+ data-overall="97.34" style="--depth: 2"><span class="name">PublishOptions.swift</span>
+<span class="bar" title="Overall 97.3%: lines 99.5%, regions 95.2%">
+  <span class="fill high" style="width: 97.3%"></span>
+</span>
+<span class="percent high">99.5%</span>
+<span class="missed">1</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">95.2%</span></span>
+  <span class="regions-missed">6</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Options/RecordOptions.swift.html" data-name="RecordOptions.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="29"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">RecordOptions.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Options/ReportOptions.swift.html" data-name="ReportOptions.swift"
+ data-percent="98.86"
+ data-missed="2"
+ data-lines="176"
+ data-change="0.00"
+ 
+   data-region-percent="98.50"
+   data-region-missed="2"
+ 
+ data-region-change="0.00"
+ data-overall="98.68" style="--depth: 2"><span class="name">ReportOptions.swift</span>
+<span class="bar" title="Overall 98.7%: lines 98.9%, regions 98.5%">
+  <span class="fill high" style="width: 98.7%"></span>
+</span>
+<span class="percent high">98.9%</span>
+<span class="missed">2</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">98.5%</span></span>
+  <span class="regions-missed">2</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Options/TimeOptions.swift.html" data-name="TimeOptions.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="24"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">TimeOptions.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Options/UnavailableOptions.swift.html" data-name="UnavailableOptions.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="11"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">UnavailableOptions.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+    </details>
+  
+  
+
+  
+    <details class="module" data-name="Site"
+ data-percent="99.24"
+ data-missed="23"
+ data-lines="3046"
+ data-change="0.00"
+ 
+   data-region-percent="95.79"
+   data-region-missed="62"
+ 
+ data-region-change="0.00"
+ data-overall="97.52" style="--depth: 1" data-folder-path="CovaneCore/Site">
+      <summary class="row"><span class="name">Site</span>
+<span class="bar" title="Overall 97.5%: lines 99.2%, regions 95.8%">
+  <span class="fill high" style="width: 97.5%"></span>
+</span>
+<span class="percent high">99.2%</span>
+<span class="missed">23</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">95.8%</span></span>
+  <span class="regions-missed">62</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</summary>
+      
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/CIRunURL.swift.html" data-name="CIRunURL.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="43"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">CIRunURL.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/CloudErrorClassifier.swift.html" data-name="CloudErrorClassifier.swift"
+ data-percent="93.75"
+ data-missed="1"
+ data-lines="16"
+ data-change="0.00"
+ 
+   data-region-percent="80.00"
+   data-region-missed="2"
+ 
+ data-region-change="0.00"
+ data-overall="86.88" style="--depth: 2"><span class="name">CloudErrorClassifier.swift</span>
+<span class="bar" title="Overall 86.9%: lines 93.8%, regions 80.0%">
+  <span class="fill medium" style="width: 86.9%"></span>
+</span>
+<span class="percent high">93.8%</span>
+<span class="missed">1</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent medium">80.0%</span></span>
+  <span class="regions-missed">2</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/CloudStorageCommand.swift.html" data-name="CloudStorageCommand.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="194"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">CloudStorageCommand.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/CommitAuthor.swift.html" data-name="CommitAuthor.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="36"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">CommitAuthor.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/CoverageBadge.swift.html" data-name="CoverageBadge.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="72"
+ data-change="0.00"
+ 
+   data-region-percent="94.44"
+   data-region-missed="1"
+ 
+ data-region-change="0.00"
+ data-overall="97.22" style="--depth: 2"><span class="name">CoverageBadge.swift</span>
+<span class="bar" title="Overall 97.2%: lines 100.0%, regions 94.4%">
+  <span class="fill high" style="width: 97.2%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">94.4%</span></span>
+  <span class="regions-missed">1</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/CoverageSite.swift.html" data-name="CoverageSite.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="120"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">CoverageSite.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/FittedTierColour.swift.html" data-name="FittedTierColour.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="29"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">FittedTierColour.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/GitRef.swift.html" data-name="GitRef.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="41"
+ data-change="0.00"
+ 
+   data-region-percent="97.22"
+   data-region-missed="1"
+ 
+ data-region-change="0.00"
+ data-overall="98.61" style="--depth: 2"><span class="name">GitRef.swift</span>
+<span class="bar" title="Overall 98.6%: lines 100.0%, regions 97.2%">
+  <span class="fill high" style="width: 98.6%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">97.2%</span></span>
+  <span class="regions-missed">1</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/HistoryPage.swift.html" data-name="HistoryPage.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="215"
+ data-change="0.00"
+ 
+   data-region-percent="97.67"
+   data-region-missed="2"
+ 
+ data-region-change="0.00"
+ data-overall="98.84" style="--depth: 2"><span class="name">HistoryPage.swift</span>
+<span class="bar" title="Overall 98.8%: lines 100.0%, regions 97.7%">
+  <span class="fill high" style="width: 98.8%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">97.7%</span></span>
+  <span class="regions-missed">2</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/HTMLText.swift.html" data-name="HTMLText.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="14"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">HTMLText.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/IndexPage.swift.html" data-name="IndexPage.swift"
+ data-percent="99.73"
+ data-missed="1"
+ data-lines="375"
+ data-change="0.00"
+ 
+   data-region-percent="98.61"
+   data-region-missed="2"
+ 
+ data-region-change="0.00"
+ data-overall="99.17" style="--depth: 2"><span class="name">IndexPage.swift</span>
+<span class="bar" title="Overall 99.2%: lines 99.7%, regions 98.6%">
+  <span class="fill high" style="width: 99.2%"></span>
+</span>
+<span class="percent high">99.7%</span>
+<span class="missed">1</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">98.6%</span></span>
+  <span class="regions-missed">2</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/JobSummary.swift.html" data-name="JobSummary.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="99"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">JobSummary.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/LatestRun.swift.html" data-name="LatestRun.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="13"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">LatestRun.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/PublishDestination.swift.html" data-name="PublishDestination.swift"
+ data-percent="95.30"
+ data-missed="7"
+ data-lines="149"
+ data-change="0.00"
+ 
+   data-region-percent="87.76"
+   data-region-missed="12"
+ 
+ data-region-change="0.00"
+ data-overall="91.53" style="--depth: 2"><span class="name">PublishDestination.swift</span>
+<span class="bar" title="Overall 91.5%: lines 95.3%, regions 87.8%">
+  <span class="fill high" style="width: 91.5%"></span>
+</span>
+<span class="percent high">95.3%</span>
+<span class="missed">7</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent medium">87.8%</span></span>
+  <span class="regions-missed">12</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/PublishedLayout.swift.html" data-name="PublishedLayout.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="52"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">PublishedLayout.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/PublishedRuns.swift.html" data-name="PublishedRuns.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="3"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">PublishedRuns.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/ReportAppearance.swift.html" data-name="ReportAppearance.swift"
+ data-percent="98.72"
+ data-missed="2"
+ data-lines="156"
+ data-change="0.00"
+ 
+   data-region-percent="95.45"
+   data-region-missed="5"
+ 
+ data-region-change="0.00"
+ data-overall="97.09" style="--depth: 2"><span class="name">ReportAppearance.swift</span>
+<span class="bar" title="Overall 97.1%: lines 98.7%, regions 95.5%">
+  <span class="fill high" style="width: 97.1%"></span>
+</span>
+<span class="percent high">98.7%</span>
+<span class="missed">2</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">95.5%</span></span>
+  <span class="regions-missed">5</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/ReportColour.swift.html" data-name="ReportColour.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="109"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">ReportColour.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/ReportHeader.swift.html" data-name="ReportHeader.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="21"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">ReportHeader.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/ReportIcon.swift.html" data-name="ReportIcon.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="54"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">ReportIcon.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/SecretRedactor.swift.html" data-name="SecretRedactor.swift"
+ data-percent="96.55"
+ data-missed="1"
+ data-lines="29"
+ data-change="0.00"
+ 
+   data-region-percent="66.67"
+   data-region-missed="3"
+ 
+ data-region-change="0.00"
+ data-overall="81.61" style="--depth: 2"><span class="name">SecretRedactor.swift</span>
+<span class="bar" title="Overall 81.6%: lines 96.6%, regions 66.7%">
+  <span class="fill medium" style="width: 81.6%"></span>
+</span>
+<span class="percent high">96.6%</span>
+<span class="missed">1</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent low">66.7%</span></span>
+  <span class="regions-missed">3</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/SeriesColourChoice.swift.html" data-name="SeriesColourChoice.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="63"
+ data-change="0.00"
+ 
+   data-region-percent="91.67"
+   data-region-missed="3"
+ 
+ data-region-change="0.00"
+ data-overall="95.83" style="--depth: 2"><span class="name">SeriesColourChoice.swift</span>
+<span class="bar" title="Overall 95.8%: lines 100.0%, regions 91.7%">
+  <span class="fill high" style="width: 95.8%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">91.7%</span></span>
+  <span class="regions-missed">3</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/SiteHeader.swift.html" data-name="SiteHeader.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="114"
+ data-change="0.00"
+ 
+   data-region-percent="94.92"
+   data-region-missed="3"
+ 
+ data-region-change="0.00"
+ data-overall="97.46" style="--depth: 2"><span class="name">SiteHeader.swift</span>
+<span class="bar" title="Overall 97.5%: lines 100.0%, regions 94.9%">
+  <span class="fill high" style="width: 97.5%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">94.9%</span></span>
+  <span class="regions-missed">3</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/SourcePage.swift.html" data-name="SourcePage.swift"
+ data-percent="99.49"
+ data-missed="1"
+ data-lines="197"
+ data-change="0.00"
+ 
+   data-region-percent="97.50"
+   data-region-missed="2"
+ 
+ data-region-change="0.00"
+ data-overall="98.50" style="--depth: 2"><span class="name">SourcePage.swift</span>
+<span class="bar" title="Overall 98.5%: lines 99.5%, regions 97.5%">
+  <span class="fill high" style="width: 98.5%"></span>
+</span>
+<span class="percent high">99.5%</span>
+<span class="missed">1</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">97.5%</span></span>
+  <span class="regions-missed">2</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/TemplateRenderer.swift.html" data-name="TemplateRenderer.swift"
+ data-percent="96.47"
+ data-missed="9"
+ data-lines="255"
+ data-change="0.00"
+ 
+   data-region-percent="89.26"
+   data-region-missed="16"
+ 
+ data-region-change="0.00"
+ data-overall="92.87" style="--depth: 2"><span class="name">TemplateRenderer.swift</span>
+<span class="bar" title="Overall 92.9%: lines 96.5%, regions 89.3%">
+  <span class="fill high" style="width: 92.9%"></span>
+</span>
+<span class="percent high">96.5%</span>
+<span class="missed">9</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent medium">89.3%</span></span>
+  <span class="regions-missed">16</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/TestsPage.swift.html" data-name="TestsPage.swift"
+ data-percent="99.72"
+ data-missed="1"
+ data-lines="357"
+ data-change="0.00"
+ 
+   data-region-percent="95.78"
+   data-region-missed="7"
+ 
+ data-region-change="0.00"
+ data-overall="97.75" style="--depth: 2"><span class="name">TestsPage.swift</span>
+<span class="bar" title="Overall 97.8%: lines 99.7%, regions 95.8%">
+  <span class="fill high" style="width: 97.8%"></span>
+</span>
+<span class="percent high">99.7%</span>
+<span class="missed">1</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">95.8%</span></span>
+  <span class="regions-missed">7</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/ThemePalette.swift.html" data-name="ThemePalette.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="107"
+ data-change="0.00"
+ 
+   data-region-percent="95.45"
+   data-region-missed="3"
+ 
+ data-region-change="0.00"
+ data-overall="97.73" style="--depth: 2"><span class="name">ThemePalette.swift</span>
+<span class="bar" title="Overall 97.7%: lines 100.0%, regions 95.5%">
+  <span class="fill high" style="width: 97.7%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">95.5%</span></span>
+  <span class="regions-missed">3</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/UnavailableJobSummary.swift.html" data-name="UnavailableJobSummary.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="30"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">UnavailableJobSummary.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/UnavailablePage.swift.html" data-name="UnavailablePage.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="50"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">UnavailablePage.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Site/UnavailableSite.swift.html" data-name="UnavailableSite.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="33"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">UnavailableSite.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+    </details>
+  
+  
+
+  
+    <details class="module" data-name="Testing"
+ data-percent="94.85"
+ data-missed="29"
+ data-lines="563"
+ data-change="-0.18"
+ 
+   data-region-percent="89.70"
+   data-region-missed="38"
+ 
+ data-region-change="-0.27"
+ data-overall="92.28" style="--depth: 1" data-folder-path="CovaneCore/Testing">
+      <summary class="row"><span class="name">Testing</span>
+<span class="bar" title="Overall 92.3%: lines 94.8%, regions 89.7%">
+  <span class="fill high" style="width: 92.3%"></span>
+</span>
+<span class="percent high">94.8%</span>
+<span class="missed">29</span>
+<span class="change down">-0.2</span>
+
+  <span class="regions"><span class="percent medium">89.7%</span></span>
+  <span class="regions-missed">38</span>
+  
+    <span class="regions-change"><span class="change down">-0.3</span></span>
+  
+
+
+</summary>
+      
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Testing/JUnitFolder.swift.html" data-name="JUnitFolder.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="23"
+ data-change="0.00"
+ 
+   data-region-percent="100.00"
+   data-region-missed="0"
+ 
+ data-region-change="0.00"
+ data-overall="100.00" style="--depth: 2"><span class="name">JUnitFolder.swift</span>
+<span class="bar" title="Overall 100.0%: lines 100.0%, regions 100.0%">
+  <span class="fill high" style="width: 100.0%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">100.0%</span></span>
+  <span class="regions-missed">0</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Testing/JUnitWriter.swift.html" data-name="JUnitWriter.swift"
+ data-percent="100.00"
+ data-missed="0"
+ data-lines="92"
+ data-change="0.00"
+ 
+   data-region-percent="95.00"
+   data-region-missed="2"
+ 
+ data-region-change="0.00"
+ data-overall="97.50" style="--depth: 2"><span class="name">JUnitWriter.swift</span>
+<span class="bar" title="Overall 97.5%: lines 100.0%, regions 95.0%">
+  <span class="fill high" style="width: 97.5%"></span>
+</span>
+<span class="percent high">100.0%</span>
+<span class="missed">0</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">95.0%</span></span>
+  <span class="regions-missed">2</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Testing/TestResults.swift.html" data-name="TestResults.swift"
+ data-percent="93.17"
+ data-missed="28"
+ data-lines="410"
+ data-change="-0.24"
+ 
+   data-region-percent="88.17"
+   data-region-missed="33"
+ 
+ data-region-change="-0.36"
+ data-overall="90.67" style="--depth: 2"><span class="name">TestResults.swift</span>
+<span class="bar" title="Overall 90.7%: lines 93.2%, regions 88.2%">
+  <span class="fill high" style="width: 90.7%"></span>
+</span>
+<span class="percent high">93.2%</span>
+<span class="missed">28</span>
+<span class="change down">-0.2</span>
+
+  <span class="regions"><span class="percent medium">88.2%</span></span>
+  <span class="regions-missed">33</span>
+  
+    <span class="regions-change"><span class="change down">-0.4</span></span>
+  
+
+
+</a>
+  
+
+  
+  
+    <a class="row file" href="coverage/CovaneCore/Testing/TestTiming.swift.html" data-name="TestTiming.swift"
+ data-percent="97.37"
+ data-missed="1"
+ data-lines="38"
+ data-change="0.00"
+ 
+   data-region-percent="91.18"
+   data-region-missed="3"
+ 
+ data-region-change="0.00"
+ data-overall="94.27" style="--depth: 2"><span class="name">TestTiming.swift</span>
+<span class="bar" title="Overall 94.3%: lines 97.4%, regions 91.2%">
+  <span class="fill high" style="width: 94.3%"></span>
+</span>
+<span class="percent high">97.4%</span>
+<span class="missed">1</span>
+<span class="change flat">0.0</span>
+
+  <span class="regions"><span class="percent high">91.2%</span></span>
+  <span class="regions-missed">3</span>
+  
+    <span class="regions-change"><span class="change flat">0.0</span></span>
+  
+
+
+</a>
+  
+
+    </details>
+  
+  
+
+    </details>
+  
+  
+
+      </div>
+    </section>
+  </div>
+</div>
+      </main>
+      <footer class="page-footer">
+        <p>
+<svg class="covane-logo covane-logo-tight" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="4" y="4" width="8" height="56" fill="#263A4B" />
+  <rect x="4" y="4" width="8" height="26" class="logo-accent" fill="#76B1E3" />
+  <rect x="4" y="50" width="8" height="10" class="logo-accent" fill="#76B1E3" />
+  <rect x="18" y="4" width="42" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="26" y="19.3" width="26" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="26" y="34.7" width="18" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="18" y="50" width="34" height="10" class="logo-bars" fill="#E5ECF3" />
+</svg><span>Generated by <a href="https://covane.edudar.dev">covane</a></span></p>
+      </footer>
+    </div>
+    
+    
+      <script>(() => {
+  const format = new Intl.DateTimeFormat(undefined, { dateStyle: "short", timeStyle: "short" });
+  for (const time of document.querySelectorAll("time[datetime]")) {
+    time.textContent = format.format(new Date(time.dateTime));
+  }
+})();</script>
+    
+    
+      <script>(() => {
+  const list = document.querySelector(".modules");
+  const buttons = [...document.querySelectorAll("button[data-sort]")];
+  const filter = document.getElementById("filter");
+  const status = document.getElementById("file-filter-status");
+  document.querySelectorAll("[data-needs-script]").forEach(element => element.hidden = false);
+  let key = "name";
+  let ascending = true;
+  const value = row => key === "name" ? row.dataset.name.toLowerCase() : parseFloat(row.dataset[key]);
+  const order = (a, b) => {
+    if (key === "name") {
+      const foldersFirst = Number(b.matches("details.module")) - Number(a.matches("details.module"));
+      if (foldersFirst !== 0) return foldersFirst;
+    }
+    const [x, y] = [value(a), value(b)];
+    // Rows without the value go last, whichever way the rest are sorted.
+    if (Number.isNaN(x) || Number.isNaN(y)) return Number.isNaN(x) - Number.isNaN(y);
+    return (x < y ? -1 : x > y ? 1 : 0) * (ascending ? 1 : -1);
+  };
+  const sortContainer = container => {
+    const children = [...container.children].filter(child => !child.matches("summary"));
+    for (const child of children.sort(order)) {
+      if (child.matches("details.module")) {
+        sortContainer(child);
+      }
+      container.append(child);
+    }
+  };
+  const sort = () => {
+    sortContainer(list);
+    for (const button of buttons) {
+      button.dataset.direction = button.dataset.sort === key ? (ascending ? "ascending" : "descending") : "";
+    }
+  };
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      ascending = button.dataset.sort === key ? !ascending : button.dataset.first === "ascending";
+      key = button.dataset.sort;
+      sort();
+    });
+  }
+  const folders = [...list.querySelectorAll("details.module")];
+  // Both the directory URL and its index.html identify the same report.
+  const expansionKey = "covane.expanded:" + location.pathname.replace(/[^/]*$/, "");
+  const expandedPaths = () => new Set(folders.filter(folder => folder.open).map(folder => folder.dataset.folderPath));
+  let manualExpansion = expandedPaths();
+  const restoreExpansion = () => {
+    for (const folder of folders) folder.open = manualExpansion.has(folder.dataset.folderPath);
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(expansionKey));
+    if (Array.isArray(saved) && saved.every(path => typeof path === "string")) {
+      manualExpansion = new Set(saved);
+      restoreExpansion();
+    }
+  } catch {} // Storage may be blocked or malformed; retain the HTML defaults.
+  let searching = false;
+  const rememberExpansion = () => {
+    if (searching) return;
+    manualExpansion = expandedPaths();
+    try { localStorage.setItem(expansionKey, JSON.stringify([...manualExpansion])); } catch {}
+  };
+  for (const folder of folders) folder.addEventListener("toggle", rememberExpansion);
+  // A navigation can happen before the asynchronously dispatched toggle event.
+  window.addEventListener("pagehide", rememberExpansion);
+  const filterContainer = (container, prefix, query) => {
+    let hasMatch = false;
+    for (const child of container.children) {
+      if (child.matches("summary")) continue;
+      const name = child.dataset.name;
+      const path = prefix ? prefix + "/" + name : name;
+      if (child.matches("details.module")) {
+        const childMatches = filterContainer(child, path, query);
+        child.hidden = !childMatches;
+        if (query !== "") child.open = childMatches;
+        hasMatch = hasMatch || childMatches;
+      } else {
+        child.hidden = query !== "" && !path.toLowerCase().includes(query);
+        hasMatch = hasMatch || !child.hidden;
+      }
+    }
+    return hasMatch;
+  };
+  filter.addEventListener("input", () => {
+    const query = filter.value.trim().toLowerCase();
+    if (!searching) rememberExpansion();
+    searching = query !== "";
+    const hasMatch = filterContainer(list, "", query);
+    if (!searching) restoreExpansion();
+    const message = query !== "" && !hasMatch ? "No matching files" : "";
+    if (status.textContent !== message) status.textContent = message;
+  });
+  const shareColumns = { overall: "percent", missed: "percent", change: "percent", regionMissed: "regionPercent", regionChange: "regionPercent" };
+  const fallbackIfHidden = () => {
+    const active = buttons.find(button => button.dataset.sort === key);
+    if (key in shareColumns && getComputedStyle(active).display === "none") {
+      key = shareColumns[key];
+      ascending = true;
+      sort();
+    }
+  };
+  window.addEventListener("resize", fallbackIfHidden);
+  const compact = document.getElementById("compact");
+  if (compact) {
+    const storageKey = "covane.compact";
+    // Browsers may refuse storage; the view then just starts out normal.
+    try { compact.checked = localStorage.getItem(storageKey) === "true"; } catch {}
+    const apply = () => {
+      document.body.classList.toggle("compact", compact.checked);
+      // Never leave the rows ordered by a column the compact view hides.
+      fallbackIfHidden();
+    };
+    compact.addEventListener("change", () => {
+      try { localStorage.setItem(storageKey, compact.checked); } catch {}
+      apply();
+    });
+    apply();
+  }
+  sort();
+})();</script>
+    
+      <script>(() => {
+  const notice = document.querySelector(".not-latest-notice");
+  if (!notice) return;
+  const { latestUrl, historyUrl } = notice.dataset;
+  if (!latestUrl || typeof fetch !== "function") return;
+  const pathname = location.pathname;
+  const trimmed = pathname.endsWith("/")
+    ? pathname.slice(0, -1)
+    : pathname.slice(0, pathname.lastIndexOf("/"));
+  const rawFolder = trimmed.slice(trimmed.lastIndexOf("/") + 1);
+  if (!rawFolder) return;
+  let currentFolder;
+  try {
+    currentFolder = decodeURIComponent(rawFolder);
+  } catch {
+    return;
+  }
+  const basePath = historyUrl ? historyUrl.slice(0, historyUrl.lastIndexOf("/") + 1) : "../";
+  fetch(latestUrl, { cache: "no-cache" })
+    .then(response => (response.ok ? response.json() : null))
+    .then(latest => {
+      if (
+        !latest || typeof latest.folder !== "string" || !latest.folder ||
+        latest.folder.includes("/") || latest.folder === "." || latest.folder === ".." ||
+        latest.folder === currentFolder
+      ) {
+        return;
+      }
+      const strong = document.createElement("strong");
+      strong.textContent = "Not the latest commit.";
+      const detail = document.createElement("span");
+      const label = latest.commit || latest.folder;
+      detail.textContent = latest.unavailable
+        ? `Latest commit ${label} has no coverage data (${latest.unavailable}).`
+        : `Viewing an earlier commit; latest is ${label}.`;
+      const links = document.createElement("span");
+      links.className = "notice-links";
+      const latestLink = document.createElement("a");
+      latestLink.href = `${basePath}${encodeURIComponent(latest.folder)}/index.html`;
+      latestLink.textContent = "View latest commit";
+      links.append(latestLink);
+      if (historyUrl) {
+        const historyLink = document.createElement("a");
+        historyLink.href = historyUrl;
+        historyLink.textContent = "View history";
+        links.append(historyLink);
+      }
+      notice.replaceChildren(strong, detail, links);
+      notice.hidden = false;
+    })
+    .catch(() => {});
+})();</script>
+    
+  </body>
+</html>
