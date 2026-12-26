@@ -100,6 +100,6 @@ npm ci --no-audit --no-fund
 npx tsc --noEmit
 node --test scripts/sanitize-junit.test.mjs
 node scripts/run.mjs --site /site --timing /results/timing.json --timing-group browser
-REPORT_WEBKIT=1 PLAYWRIGHT_JUNIT_OUTPUT_NAME=test-results/webkit-junit.xml \
+REPORT_WEBKIT=1 PLAYWRIGHT_JUNIT_OUTPUT_NAME=/results/webkit-junit.xml \
   node scripts/run.mjs --site /site --project=webkit
 ```

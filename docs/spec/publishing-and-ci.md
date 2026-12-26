@@ -155,8 +155,8 @@ storage) contains:
   `browser-outcomes` (`BROWSER_OUTCOME`) with `if: ${{ !cancelled() }}` so both passes
   and failures reach `publish`. After Chromium, the same container runs the focused
   WebKit checks (`webkit-checks.spec.ts`: sticky positioning, keyboard focus, and
-  disclosure, with no pixel snapshots) into `test-results/webkit-junit.xml`. Local
-  setup and debugging commands live in
+  disclosure, with no pixel snapshots) into `/results/webkit-junit.xml`, merged into the
+  `browser` JUnit group. Local setup and debugging commands live in
   [Tests/ReportBrowser/README.md](../../Tests/ReportBrowser/README.md).
 - **Publish and deploy jobs:** pushes to `main` publish; pull requests never publish
   (while still reading `covane-data` for baseline deltas).
