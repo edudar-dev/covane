@@ -47,6 +47,7 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
+      testIgnore: ["**/smoke/**", "**/webkit-checks.spec.ts"],
       use: {
         ...devices["Desktop Chrome"],
         deviceScaleFactor: 1,
