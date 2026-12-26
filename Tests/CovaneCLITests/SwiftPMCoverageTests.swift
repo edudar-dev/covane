@@ -123,12 +123,22 @@ import Testing
             ["test", "--package-path", tempRoot.path, "--enable-code-coverage"])
         #expect(testRun.exitCode == 0)
 
+        // Windows temp paths may use 8.3 short names (RUNNER~1) while llvm-cov records
+        // the expanded long path, so match --sources against the exported file's folder.
+        let baselineExport = try CoverageExport(
+            json: exportSwiftPMCoverage(packagePath: tempRoot.path, note: { _ in }).json)
+        let exportedSample = try #require(
+            baselineExport.files.first { $0.path.hasSuffix("Sample.swift") })
+        let sourcesPath = URL(fileURLWithPath: exportedSample.path)
+            .deletingLastPathComponent().deletingLastPathComponent().path
+
         let savedExport = tempRoot.appendingPathComponent("nested/dir/export.json")
         let outputSite = tempRoot.appendingPathComponent("site")
         _ = try runProgram(
             [
                 try #require(findCovaneExecutable()).path,
                 "--package-path", tempRoot.path,
+                "--sources", sourcesPath,
                 "--output", outputSite.path,
                 "--save-export", savedExport.path,
             ], name: "covane")
