@@ -222,7 +222,7 @@ extension Coverage {
 
         @Test func everyKeptRunFitsTheChartWidth() {
             let chart = CoverageTrend(runs: keptRuns()).chart
-            #expect(chart.contains(#"viewBox="0 0 1000.0 160.0""#))
+            #expect(chart.contains(#"viewBox="0 0 1000.0 172.0""#))
             #expect(chart.contains(#"d="M996.00,"#))
         }
 
@@ -312,6 +312,27 @@ extension Coverage {
             #expect(
                 chart.components(separatedBy: #"class="trend-rail-tick trend-rail-gap""#).count - 1
                     == 1)
+        }
+
+        @Test func bottomCommitRailSitsBelowBottomGridLineWithTallerTicks() {
+            let chart = CoverageTrend(runs: [
+                trendRun(0, covered: 50), failedRun(1), trendRun(2, covered: 100),
+            ]).chart
+            #expect(chart.contains(#"<span class="trend-grid" style="top: 156.0px"></span>"#))
+            #expect(chart.contains(#"data-rail-top="162.00""#))
+            #expect(
+                chart.contains(
+                    #"class="trend-rail-tick" x1="4.00" y1="162.00" x2="4.00" y2="168.00""#))
+            #expect(
+                chart.contains(
+                    #"class="trend-rail-tick trend-rail-gap" x1="84.00" y1="162.00" x2="84.00" y2="165.00""#
+                ))
+            #expect(
+                chart.contains(
+                    #"class="trend-guide trend-selected-guide" y1="0" y2="162.00""#))
+            #expect(
+                chart.contains(
+                    #"class="trend-guide trend-hover-guide" y1="0" y2="162.00""#))
         }
 
         @Test func chartEmitsSvgLayersInRequiredOrder() throws {

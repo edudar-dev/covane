@@ -4,16 +4,16 @@
   // How long, and how still, a pointer must rest on the chart before the table follows it.
   const restDelayMs = 200;
   const restTolerancePx = 4;
-  // Active commit-rail tick heights rising from the bottom baseline.
-  const selectedTickHeight = 4.5;
-  const hoverTickHeight = 3.5;
+  // Active commit-rail etching heights extending downward from the rail band's top edge.
+  const selectedTickHeight = 8;
+  const hoverTickHeight = 7;
   const svgNS = "http://www.w3.org/2000/svg";
 
   const plot = document.querySelector(".trend-data");
   const svg = plot.querySelector("svg");
   const positions = plot.dataset.positions.split(" ").map(Number);
   const width = svg.viewBox.baseVal.width;
-  const baseline = Number(plot.dataset.baseline || (svg.viewBox.baseVal.height - 4));
+  const railTop = Number(plot.dataset.railTop || (svg.viewBox.baseVal.height - 10));
   const listed = [...document.querySelectorAll(".history tbody tr")]; // newest first
   const rows = [...listed].reverse(); // oldest first, as charted
   const readout = document.querySelector(".history-readout");
@@ -74,8 +74,8 @@
     target.guide.setAttribute("x2", String(x));
     target.rail.setAttribute("x1", String(x));
     target.rail.setAttribute("x2", String(x));
-    target.rail.setAttribute("y1", String(baseline));
-    target.rail.setAttribute("y2", String(baseline - target.tickHeight));
+    target.rail.setAttribute("y1", String(railTop));
+    target.rail.setAttribute("y2", String(railTop + target.tickHeight));
     for (const { series, group, dot, core } of target.slots) {
       const y = series.ys[index];
       if (y == null) {
