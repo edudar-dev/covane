@@ -11,6 +11,22 @@ import Testing
         #expect(try readTestTiming(missing.path) == nil)
     }
 
+    @Test func readTestTimingsOmitsRunDurationWhenOneOfMultipleFilesIsMissing() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("covane-partial-timing-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let existing = root.appendingPathComponent("unit.json")
+        let missing = root.appendingPathComponent("browser.json")
+        try Data(#"{"elapsedSeconds":5,"groups":[{"label":"unit","elapsedSeconds":5}]}"#.utf8)
+            .write(to: existing)
+
+        let merged = try readTestTimings([existing.path, missing.path])
+        #expect(merged?.elapsedSeconds == nil)
+        #expect(merged?.elapsedSeconds(for: "unit") == 5)
+        #expect(try readTestTimings([missing.path]) == nil)
+    }
+
     @Test func malformedTimingFileStillFails() throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("covane-invalid-timing-\(UUID().uuidString)")
