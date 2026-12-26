@@ -1,12 +1,13 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const WIDE_VIEWPORT = { width: 1360, height: 900 };
+const STICKY_THRESHOLD_VIEWPORT = { width: 1360, height: 720 };
 const FULL_BAR_VIEWPORT = { width: 1600, height: 900 };
 const PHONE_VIEWPORT = { width: 390, height: 844 };
 const BREAKPOINT_NO_LEGEND = { width: 710, height: 800 };
 const BREAKPOINT_PHONE = { width: 570, height: 800 };
 const SCROLL_OFFSET_PX = 400;
-const MIN_SCROLL_OFFSET_PX = 200;
+const MIN_SCROLL_OFFSET_PX = 100;
 const SUBPIXEL_TOLERANCE_PX = 1;
 const SCROLL_TOLERANCE_PX = 2;
 
@@ -249,15 +250,15 @@ test.describe("Coverage interactions, metrics, and persistence", () => {
     expect(changeMarks.before).toBe("none");
     expect(changeMarks.after).toBe("none");
 
+    await page.setViewportSize(STICKY_THRESHOLD_VIEWPORT);
     const beforeScroll = await boxOf(summary);
     const scrolled = await page.evaluate((offset) => {
       window.scrollTo(0, offset);
       return window.scrollY;
     }, SCROLL_OFFSET_PX);
-    if (scrolled > MIN_SCROLL_OFFSET_PX) {
-      const afterScroll = await boxOf(summary);
-      expect(afterScroll.y).toBeLessThanOrEqual(beforeScroll.y - scrolled + SCROLL_TOLERANCE_PX);
-    }
+    expect(scrolled).toBeGreaterThan(MIN_SCROLL_OFFSET_PX);
+    const afterScroll = await boxOf(summary);
+    expect(afterScroll.y).toBeLessThanOrEqual(beforeScroll.y - scrolled + SCROLL_TOLERANCE_PX);
 
     const files = page.getByRole("region", { name: "Files" });
     await expect(files.locator("a.row.file[data-name='Alpha.swift']")).toContainText("–");
@@ -328,7 +329,10 @@ test.describe("Coverage script-disabled fallback", () => {
 
     const tabs = page.getByRole("navigation").first();
     for (const name of ["Coverage", "Tests", "History"]) {
-      await expect(tabs.getByRole("link", { name })).toBeVisible();
+      const tab = tabs.getByRole("link", { name });
+      await expect(tab).toBeVisible();
+      await expect(tab.locator(".tab-icon")).toBeHidden();
+      expect((await boxOf(tab.locator(".tab-label"))).width).toBeGreaterThan(SUBPIXEL_TOLERANCE_PX);
     }
     await expect(page.locator("time")).toHaveText("15 Jun 2026 · 12:00 UTC");
     await expect(page.getByRole("searchbox", { name: "Filter files" })).toHaveCount(0);

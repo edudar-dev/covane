@@ -78,6 +78,7 @@ test.describe("Shared header and nested navigation", () => {
 
     await page.getByRole("table").getByRole("link", { name: "2222222" }).click();
     await expect(page).toHaveURL(/\/_scenarios\/linked\/tests\/2222222\/index\.html$/);
+    await page.waitForLoadState("networkidle");
     await expect(page.getByRole("status").filter({ hasText: "Not the latest commit." })).toHaveCount(0);
 
     await page.getByRole("region", { name: "Files" }).getByRole("link", { name: /Root\.swift/ }).click();
@@ -126,7 +127,9 @@ test.describe("Shared header and nested navigation", () => {
     const issues = await openPage(page, THEMED_URL);
 
     const tabs = page.getByRole("navigation").first();
-    await expect(tabs.getByRole("link", { name: "Coverage" })).toHaveAttribute("aria-current", "page");
+    const coverageTab = tabs.getByRole("link", { name: "Coverage" });
+    await expect(coverageTab).toHaveAttribute("aria-current", "page");
+    await expect(coverageTab.locator(".tab-icon")).toBeHidden();
     await expect(tabs.getByRole("link", { name: "Tests" })).toHaveCount(0);
     await expect(tabs.getByRole("link", { name: "History" })).toHaveCount(0);
 
@@ -162,7 +165,9 @@ test.describe("Shared header and nested navigation", () => {
     expect(["compact", "wrapped", "icons"]).toContain(await page.getByRole("banner").getAttribute("data-fit"));
 
     await page.setViewportSize(NARROW_ICONS_VIEWPORT);
-    await expect(tabs.getByRole("link", { name: "Coverage" })).toBeVisible();
+    await expectNoPageOverflow(page);
+    await expect(coverageTab).toBeVisible();
+    await expect(coverageTab.locator(".tab-icon")).toBeVisible();
     await expect(page.getByRole("banner").locator(".subtitle")).toBeHidden();
     expect(issues).toEqual([]);
   });

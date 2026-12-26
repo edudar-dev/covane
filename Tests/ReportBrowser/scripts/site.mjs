@@ -37,7 +37,7 @@ const GAPS_THIRD_PARTLY = 41;
 const GAPS_LAST_LINE = 85;
 const CLEAN_LINE_COUNT = 10;
 const LONG_LINE_REPEAT = 10;
-const SOURCE_SCENARIO_ROOT = "_scenarios";
+const SCENARIO_ROOT = "_scenarios";
 const CUSTOM_ICON_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" fill="#651a60"/></svg>';
 
@@ -287,7 +287,7 @@ async function runCovane(covaneBin, args, cwd, epoch = FIXED_EPOCH) {
 
 async function generateCoverageScenarios(covaneBin, outputDir, inputDir) {
   const covDir = path.join(inputDir, "coverage-scenarios");
-  const scenariosRoot = path.join(outputDir, SOURCE_SCENARIO_ROOT);
+  const scenariosRoot = path.join(outputDir, SCENARIO_ROOT);
   const linkedRoot = path.join(scenariosRoot, "linked");
   const stageEarlier = path.join(covDir, "stage-earlier");
   const stageLatest = path.join(covDir, "stage-latest");
@@ -385,7 +385,7 @@ async function generateSourceScenarios(covaneBin, outputDir, inputDir) {
     "--export", exportPath, "--sources", sourcesDir,
     "--title", FIXED_TITLE, "--commit", FIXED_COMMIT, "--subject", FIXED_SUBJECT,
   ];
-  const scenariosRoot = path.join(outputDir, SOURCE_SCENARIO_ROOT);
+  const scenariosRoot = path.join(outputDir, SCENARIO_ROOT);
   await runCovane(covaneBin, [...baseArgs, "--output", path.join(scenariosRoot, "source-full")], scenarioInputDir);
   await runCovane(covaneBin, [...baseArgs, "--coverage-status", "incomplete", "--junit", `unit=${junitPath}`, "--output", path.join(scenariosRoot, "source-incomplete")], scenarioInputDir);
   await runCovane(covaneBin, [...baseArgs, "--coverage-status", "incomplete", "--output", path.join(scenariosRoot, "source-incomplete-no-tests")], scenarioInputDir);
