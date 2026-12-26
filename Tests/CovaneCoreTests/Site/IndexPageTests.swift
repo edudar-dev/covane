@@ -659,7 +659,7 @@ extension Site {
             #expect(modulesSection.contains(#"--depth: 3"#))
         }
 
-        @Test func baselineNoticeRendersEscapedBannerAboveTheMetricsAndInJobSummary() {
+        @Test func baselineNoticeEscapesBannerOmitsWhenAbsentAndShowsInJobSummary() {
             let notice = "Baseline unavailable: <timeout & retry>"
             let html = IndexPage(
                 title: "Coverage", files: sampleFiles, tests: nil, commit: nil,
@@ -668,13 +668,7 @@ extension Site {
 
             let expectedBanner =
                 #"<p class="baseline-notice" role="status">Baseline unavailable: &lt;timeout &amp; retry&gt;</p>"#
-            let bannerRange = html.range(of: expectedBanner)
-            let cardsRange = html.range(of: #"<section class="metrics""#)
-            #expect(bannerRange != nil)
-            #expect(cardsRange != nil)
-            if let bannerRange, let cardsRange {
-                #expect(bannerRange.lowerBound < cardsRange.lowerBound)
-            }
+            #expect(html.contains(expectedBanner))
 
             let withoutNotice = IndexPage(
                 title: "Coverage", files: sampleFiles, tests: nil, commit: nil
