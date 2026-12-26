@@ -7,7 +7,7 @@ public struct UnavailableOptions: Sendable, Equatable {
         usage: covane unavailable --output <site folder> --reason <text>
                                   [--title <text>] [--commit <sha>] [--subject <text>]
                                   [--run-url <https-url>] [--junit <[label=]file|folder>]...
-                                  [--test-timing <file.json>]
+                                  [--test-timing <file.json>]...
         \(ReportAppearance.usage)
         """
 
@@ -19,8 +19,8 @@ public struct UnavailableOptions: Sendable, Equatable {
     public let commit: String?
     public let runURL: String?
     public let junitInputs: [JUnitInput]
-    /// Runner-measured elapsed intervals in JSON; nil when no timing file was supplied.
-    public let testTimingPath: String?
+    /// Runner-measured elapsed interval files in JSON; empty when none were supplied.
+    public let testTimingPaths: [String]
     public let subject: String?
 
     /// - Throws: `ReportOptionsError` for an unknown option, an option without its value
@@ -33,7 +33,7 @@ public struct UnavailableOptions: Sendable, Equatable {
         commit = values["--commit"]
         subject = values["--subject"]
         runURL = try values.runURL()
-        testTimingPath = values["--test-timing"]
+        testTimingPaths = values.all("--test-timing")
         junitInputs = try values.all("--junit").map(JUnitInput.init)
     }
 

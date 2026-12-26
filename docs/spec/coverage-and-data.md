@@ -16,8 +16,10 @@ recording `totals.json`, comparing against baselines, and handling runs without 
 - When `default.profdata` is absent after a failing test run and `*.profraw` files exist
   in that folder, `covane` merges them with `llvm-profdata merge -sparse` (via `xcrun` on
   macOS) into a temporary directory without modifying `.build`, prints a recovery note on
-  stderr, and sets `incompleteCoverage: true` in `totals.json`. Runs using `--export` are
-  never marked incomplete.
+  stderr, and sets `incompleteCoverage: true` in `totals.json`. `--save-export <file>`
+  writes the generated export JSON (creating parent folders) and cannot be combined with
+  `--export`. Runs using `--export` default to complete coverage unless
+  `--coverage-status incomplete` is supplied (valid only with `--export`).
 - Object binaries are resolved inside `swift build --show-bin-path` from test targets
   declared by `swift package describe`:
   - native SwiftPM `<target>.xctest` bundles or the combined `<package>PackageTests.xctest`
@@ -163,7 +165,7 @@ recording `totals.json`, comparing against baselines, and handling runs without 
 ## Unavailable runs
 
 - Command signature:
-  `covane unavailable --output <folder> --reason <text> [--title <text>] [--commit <sha>] [--subject <text>] [--run-url <https-url>] [--junit <[label=]file|folder>]... [--test-timing <file>]`
+  `covane unavailable --output <folder> --reason <text> [--title <text>] [--commit <sha>] [--subject <text>] [--run-url <https-url>] [--junit <[label=]file|folder>]... [--test-timing <file>]...`
 - Outputs written to `<folder>`:
   - `index.html`: no-data layout (see [report-ui.md](report-ui.md#no-data-page)) with the
     HTML-escaped reason, failed test blocks if any, commit details, links, and shared

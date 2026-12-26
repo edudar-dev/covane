@@ -10,7 +10,7 @@ public struct PublishOptions: Sendable, Equatable {
                               [--output <folder|url>] [--remote <name>] [--title <text>]
                               [--commit <sha>] [--subject <text>]
                               [--run-url <https-url>] [--junit <[label=]file|folder>]...
-                              [--test-timing <file.json>]
+                              [--test-timing <file.json>]...
                               [--tests-outcome success|failure|skipped|cancelled]
                               [--report-outcome success|failure|skipped|cancelled]
                               [--runs-to-keep <n>]
@@ -39,8 +39,8 @@ public struct PublishOptions: Sendable, Equatable {
     public let subject: String?
     public let runURL: String?
     public let junitInputs: [JUnitInput]
-    /// Runner-measured elapsed intervals in JSON; nil when no timing file was supplied.
-    public let testTimingPath: String?
+    /// Runner-measured elapsed interval files in JSON; empty when none were supplied.
+    public let testTimingPaths: [String]
     public let testsOutcome: ActionOutcome
     public let reportOutcome: ActionOutcome
     public let runsToKeep: Int
@@ -90,7 +90,7 @@ public struct PublishOptions: Sendable, Equatable {
         commit = values["--commit"]
         subject = values["--subject"]
         runURL = try values.runURL()
-        testTimingPath = values["--test-timing"]
+        testTimingPaths = values.all("--test-timing")
         junitInputs = try values.all("--junit").map(JUnitInput.init)
         testsOutcome = try Self.outcome(values, "--tests-outcome")
         reportOutcome = try Self.outcome(values, "--report-outcome")
@@ -115,7 +115,7 @@ public struct PublishOptions: Sendable, Equatable {
         subject: String?,
         runURL: String?,
         junitInputs: [JUnitInput],
-        testTimingPath: String?,
+        testTimingPaths: [String],
         testsOutcome: ActionOutcome,
         reportOutcome: ActionOutcome,
         runsToKeep: Int,
@@ -131,7 +131,7 @@ public struct PublishOptions: Sendable, Equatable {
         self.subject = subject
         self.runURL = runURL
         self.junitInputs = junitInputs
-        self.testTimingPath = testTimingPath
+        self.testTimingPaths = testTimingPaths
         self.testsOutcome = testsOutcome
         self.reportOutcome = reportOutcome
         self.runsToKeep = runsToKeep
@@ -162,7 +162,7 @@ public struct PublishOptions: Sendable, Equatable {
             field: "reportOutcome")
         let effectiveJUnit = try resolveJUnitInputs(
             with: metadata, bundleURL: bundleURL, fileExists: fileExists)
-        let effectiveTiming = try resolveTimingPath(
+        let effectiveTiming = try resolveTimingPaths(
             with: metadata, bundleURL: bundleURL, fileExists: fileExists)
 
         return PublishOptions(
@@ -176,7 +176,7 @@ public struct PublishOptions: Sendable, Equatable {
             subject: subject,
             runURL: runURL,
             junitInputs: effectiveJUnit,
-            testTimingPath: effectiveTiming,
+            testTimingPaths: effectiveTiming,
             testsOutcome: effectiveTestsOutcome,
             reportOutcome: effectiveReportOutcome,
             runsToKeep: runsToKeep,
@@ -257,16 +257,16 @@ public struct PublishOptions: Sendable, Equatable {
         }
     }
 
-    private func resolveTimingPath(
+    private func resolveTimingPaths(
         with metadata: PublishBundleMetadata?,
         bundleURL: URL,
         fileExists: (String) -> Bool
-    ) throws -> String? {
-        if let testTimingPath { return testTimingPath }
-        guard let relativePath = metadata?.timing?.nonEmpty else { return nil }
+    ) throws -> [String] {
+        guard testTimingPaths.isEmpty else { return testTimingPaths }
+        guard let relativePath = metadata?.timing?.nonEmpty else { return [] }
         let fullPath = try resolveBundleRelativePath(
             relativePath, field: "timing", bundleURL: bundleURL)
-        return fileExists(fullPath) ? fullPath : nil
+        return fileExists(fullPath) ? [fullPath] : []
     }
 
     private func resolveBundleRelativePath(

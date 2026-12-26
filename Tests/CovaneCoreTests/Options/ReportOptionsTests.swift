@@ -83,6 +83,46 @@ extension Options {
             #expect(options.junitPaths == ["x.xml", "x-swift-testing.xml"])
         }
 
+        @Test func collectsEveryTestTimingFile() throws {
+            let options = try ReportOptions(
+                arguments: required + [
+                    "--test-timing", "unit.json", "--test-timing", "browser.json",
+                ]
+            )
+
+            #expect(options.testTimingPaths == ["unit.json", "browser.json"])
+        }
+
+        @Test func acceptsSaveExportWithoutExportAndRejectsCombiningThem() throws {
+            let options = try ReportOptions(
+                arguments: ["--output", "site", "--save-export", "build/export.json"])
+            #expect(options.saveExportPath == "build/export.json")
+
+            #expect(throws: ReportOptionsError.saveExportWithExport) {
+                try ReportOptions(arguments: required + ["--save-export", "build/export.json"])
+            }
+        }
+
+        @Test func acceptsCoverageStatusWithExportAndValidatesIt() throws {
+            let complete = try ReportOptions(
+                arguments: required + ["--coverage-status", "complete"])
+            #expect(complete.coverageStatus == .complete)
+
+            let incomplete = try ReportOptions(
+                arguments: required + ["--coverage-status", "incomplete"])
+            #expect(incomplete.coverageStatus == .incomplete)
+
+            #expect(throws: ReportOptionsError.coverageStatusWithoutExport) {
+                try ReportOptions(arguments: [
+                    "--output", "site", "--coverage-status", "incomplete",
+                ])
+            }
+
+            #expect(throws: ReportOptionsError.invalidCoverageStatus("partial")) {
+                try ReportOptions(arguments: required + ["--coverage-status", "partial"])
+            }
+        }
+
         @Test func rejectsJUnitTogetherWithTestCounts() {
             #expect(throws: ReportOptionsError.junitWithTestCounts) {
                 try ReportOptions(

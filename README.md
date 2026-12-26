@@ -458,6 +458,12 @@ Options:
   the recovery on stderr, and marks the run as having incomplete coverage. It fails if no
   profile exists or a test target's bundle is missing. Pass `--export` for builds with
   their own `--scratch-path` or configuration. Not together with `--package-path`.
+- `--save-export <file>`: when generating an export from SwiftPM (without `--export`),
+  also write the raw `llvm-cov export` JSON to `<file>`, creating parent folders as
+  needed. Not together with `--export`.
+- `--coverage-status complete|incomplete`: declares whether an `--export` file came from
+  a complete run (the default) or from raw profiles recovered after a test failure
+  (`incompleteCoverage: true`). Only valid with `--export`.
 - `--package-path <folder>`: inspect a SwiftPM package in another folder instead of the
   current one (passes `--package-path` to `swift package`, `swift build` and
   `swift test`, and defaults `--sources` to `<folder>/Sources`). Not together with
@@ -517,7 +523,9 @@ Options:
   also include the History tab. Not together with `--baseline`, `--pages-ref`, or
   `--pages-branch`.
 - `--test-timing <file.json>`: runner-measured elapsed seconds for the run and its groups,
-  as shown above. Also accepted by `unavailable` and `publish` for no-data reports.
+  repeatable, as shown above. Multiple files merge groups in order (rejecting duplicate
+  labels) and omit the run-level elapsed duration because separate intervals may overlap
+  or have gaps. Also accepted by `unavailable` and `publish` for no-data reports.
 - `--junit <[label=]file|folder>`: JUnit XML test results, as files or folders of them. A
   folder stands for every `.xml` file directly in it (not in its subfolders), in name
   order; a missing folder, or one without such files, fails the command. An optional

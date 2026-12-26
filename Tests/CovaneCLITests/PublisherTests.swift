@@ -833,7 +833,7 @@ import Testing
         #expect(resolved.testsOutcome == .success)
         #expect(resolved.reportOutcome == .success)
         #expect(resolved.junitInputs == [try JUnitInput("unit=\(junitDir.path)")])
-        #expect(resolved.testTimingPath == tempRoot.appendingPathComponent("timing.json").path)
+        #expect(resolved.testTimingPaths == [tempRoot.appendingPathComponent("timing.json").path])
     }
 
     @Test func resolvePublishOptionsNotesWhenMetaJSONIsMissing() throws {

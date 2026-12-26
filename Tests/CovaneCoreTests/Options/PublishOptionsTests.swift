@@ -179,7 +179,8 @@ extension Options {
             #expect(resolved.junitInputs[0].path.hasSuffix("build/bundle/junit/0"))
             #expect(resolved.junitInputs[1].label == nil)
             #expect(resolved.junitInputs[1].path.hasSuffix("build/bundle/junit/1/smoke.xml"))
-            #expect(resolved.testTimingPath?.hasSuffix("build/bundle/timing.json") == true)
+            #expect(resolved.testTimingPaths.count == 1)
+            #expect(resolved.testTimingPaths[0].hasSuffix("build/bundle/timing.json"))
         }
 
         @Test func publishBundleExplicitFlagsOverrideMetadata() throws {
@@ -205,6 +206,7 @@ extension Options {
                 "--report-outcome", "success",
                 "--junit", "smoke=custom/smoke.xml",
                 "--test-timing", "custom/timing.json",
+                "--test-timing", "custom/browser-timing.json",
             ])
             let resolved = try parsed.resolved(with: metadata, fileExists: { _ in true })
 
@@ -218,7 +220,8 @@ extension Options {
             #expect(resolved.testsOutcome == .success)
             #expect(resolved.reportOutcome == .success)
             #expect(resolved.junitInputs == [try JUnitInput("smoke=custom/smoke.xml")])
-            #expect(resolved.testTimingPath == "custom/timing.json")
+            #expect(
+                resolved.testTimingPaths == ["custom/timing.json", "custom/browser-timing.json"])
         }
 
         @Test func publishBundleWithoutMetadataDefaultsOutcomesToSkipped() throws {

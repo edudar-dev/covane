@@ -37,6 +37,31 @@ public struct TestTiming: Sendable, Equatable, Encodable {
         }
     }
 
+    /// Combines timing measurements from multiple files. A single entry keeps its run-level
+    /// `elapsedSeconds`; multiple entries (including missing `nil` placeholders) merge their
+    /// present groups and omit run-level `elapsedSeconds` because separate intervals may
+    /// overlap or have gaps.
+    /// Throws `TestTimingError.duplicateGroup` if two entries share a group label.
+    public init(merging timings: [TestTiming?]) throws {
+        if timings.count == 1, let only = timings[0] {
+            elapsedSeconds = only.elapsedSeconds
+            groups = only.groups
+            return
+        }
+        var mergedGroups: [Group] = []
+        var seenLabels: Set<String?> = []
+        for timing in timings.compactMap({ $0 }) {
+            for group in timing.groups {
+                guard seenLabels.insert(group.label).inserted else {
+                    throw TestTimingError.duplicateGroup(group.label)
+                }
+                mergedGroups.append(group)
+            }
+        }
+        elapsedSeconds = nil
+        groups = mergedGroups
+    }
+
     /// Rejects group measurements that do not describe one of the supplied test groups.
     public func validateGroups(in results: TestResults?) throws {
         let labels = Set(results?.groups.map(\.label) ?? [])
