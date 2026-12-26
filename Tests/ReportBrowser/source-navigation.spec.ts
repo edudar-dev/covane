@@ -53,6 +53,14 @@ async function boxOf(locator: Locator) {
   return box!;
 }
 
+async function rowTargetStyle(page: Page, line: number) {
+  return page.locator(`#L${line}`).evaluate((row) => ({
+    codeBg: getComputedStyle(row.children[2]).backgroundColor,
+    numShadow: getComputedStyle(row.children[0]).boxShadow,
+    numWeight: getComputedStyle(row.children[0]).fontWeight,
+  }));
+}
+
 async function expectRowAtLandingLine(page: Page, line: number) {
   await expect
     .poll(async () => Math.abs((await boxOf(page.locator(`#L${line}`))).y - SOURCE_TOP_MARGIN_PX))
@@ -93,7 +101,6 @@ test.describe("Source navigation and gaps", () => {
     }
     await expect(next).toBeDisabled();
     expect((await boxOf(controls)).y).toBeLessThanOrEqual(SUBPIXEL_TOLERANCE_PX);
-    // Target highlight via history.replaceState on button/key jumps is tracked in #289.
 
     await prev.click();
     await expect(controls).toContainText(`Gap ${GAP_LINES.length - 1} of ${GAP_LINES.length}`);
@@ -121,6 +128,80 @@ test.describe("Source navigation and gaps", () => {
     await page.keyboard.press("p");
     await expect(controls).toContainText("Gap 1 of 4");
     await expect(page).toHaveURL(/#L6$/);
+    expect(issues).toEqual([]);
+  });
+
+  test("moves target highlight across gap buttons, P/N keys, and minimap without growing history", async ({ page }) => {
+    await page.setViewportSize(WIDE_VIEWPORT);
+    const issues = await openSourcePage(page, FULL_GAPS_URL);
+    const controls = page.getByRole("group", { name: "Gaps in this file" });
+    const prev = controls.getByRole("button", { name: /Previous/ });
+    const next = controls.getByRole("button", { name: /Next/ });
+    const minimap = page.getByRole("navigation", { name: "Missed lines" });
+
+    const plainStyle = await rowTargetStyle(page, 6);
+
+    await minimap.getByRole("link", { name: "Jump to line 40" }).click();
+    await expect(page).toHaveURL(/#L40$/);
+    const targetStyle = await rowTargetStyle(page, 40);
+    expect(targetStyle.codeBg).not.toBe(plainStyle.codeBg);
+    expect(targetStyle.numShadow).not.toBe(plainStyle.numShadow);
+
+    const historyAfterMinimap = await page.evaluate(() => history.length);
+
+    await next.click();
+    await expect(page).toHaveURL(/#L85$/);
+    await expectRowAtLandingLine(page, 85);
+    expect(await rowTargetStyle(page, 85)).toEqual(targetStyle);
+    expect(await rowTargetStyle(page, 40)).toEqual(plainStyle);
+    expect(await page.evaluate(() => history.length)).toBe(historyAfterMinimap);
+
+    await prev.click();
+    await expect(page).toHaveURL(/#L40$/);
+    await expectRowAtLandingLine(page, 40);
+    expect(await rowTargetStyle(page, 40)).toEqual(targetStyle);
+    expect(await rowTargetStyle(page, 85)).toEqual(plainStyle);
+    expect(await page.evaluate(() => history.length)).toBe(historyAfterMinimap);
+
+    await page.keyboard.press("p");
+    await expect(page).toHaveURL(/#L8$/);
+    await expectRowAtLandingLine(page, 8);
+    expect(await rowTargetStyle(page, 8)).toEqual(targetStyle);
+    expect(await rowTargetStyle(page, 40)).toEqual(plainStyle);
+
+    await page.keyboard.press("n");
+    await expect(page).toHaveURL(/#L40$/);
+    await expectRowAtLandingLine(page, 40);
+    expect(await rowTargetStyle(page, 40)).toEqual(targetStyle);
+    expect(await rowTargetStyle(page, 8)).toEqual(plainStyle);
+    expect(await page.evaluate(() => history.length)).toBe(historyAfterMinimap);
+
+    await minimap.getByRole("link", { name: "Jump to line 6" }).click();
+    await expect(page).toHaveURL(/#L6$/);
+    expect(await rowTargetStyle(page, 6)).toEqual(targetStyle);
+    expect(await rowTargetStyle(page, 40)).toEqual(plainStyle);
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await next.click();
+    await expect(page).toHaveURL(/#L6$/);
+    await expectRowAtLandingLine(page, 6);
+    expect(await rowTargetStyle(page, 6)).toEqual(targetStyle);
+
+    await next.focus();
+    await expect(next).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#L8$/);
+    await expect(controls).toContainText("Gap 2 of 4");
+    await expect(next).toBeFocused();
+    expect(await rowTargetStyle(page, 8)).toEqual(targetStyle);
+    expect(await rowTargetStyle(page, 6)).toEqual(plainStyle);
+
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#L40$/);
+    await expect(controls).toContainText("Gap 3 of 4");
+    await expect(next).toBeFocused();
+    expect(await rowTargetStyle(page, 40)).toEqual(targetStyle);
+    expect(await rowTargetStyle(page, 8)).toEqual(plainStyle);
     expect(issues).toEqual([]);
   });
 

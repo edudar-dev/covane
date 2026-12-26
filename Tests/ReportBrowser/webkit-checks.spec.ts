@@ -70,16 +70,29 @@ test.describe("Cross-engine sticky, focus, and disclosure checks", () => {
     await expect(controls).toContainText("4 gaps");
     await page.keyboard.press("n");
     await expect(controls).toContainText("Gap 1 of 4");
+    expect(await page.locator("#L6").evaluate((el) => el.matches(":target"))).toBe(true);
     await page.keyboard.press("n");
     await expect(controls).toContainText("Gap 2 of 4");
+    expect(await page.locator("#L8").evaluate((el) => el.matches(":target"))).toBe(true);
+    expect(await page.locator("#L6").evaluate((el) => el.matches(":target"))).toBe(false);
     await page.keyboard.press("p");
     await expect(controls).toContainText("Gap 1 of 4");
+    expect(await page.locator("#L6").evaluate((el) => el.matches(":target"))).toBe(true);
+    expect(await page.locator("#L8").evaluate((el) => el.matches(":target"))).toBe(false);
 
     const nextButton = controls.getByRole("button", { name: /Next/ });
     await nextButton.focus();
     await expect(nextButton).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(controls).toContainText("Gap 2 of 4");
+    await expect(nextButton).toBeFocused();
+    expect(await page.locator("#L8").evaluate((el) => el.matches(":target"))).toBe(true);
+    expect(await page.locator("#L6").evaluate((el) => el.matches(":target"))).toBe(false);
+    await page.keyboard.press("Enter");
+    await expect(controls).toContainText("Gap 3 of 4");
+    await expect(nextButton).toBeFocused();
+    expect(await page.locator("#L40").evaluate((el) => el.matches(":target"))).toBe(true);
+    expect(await page.locator("#L8").evaluate((el) => el.matches(":target"))).toBe(false);
     expect(issues).toEqual([]);
   });
 
