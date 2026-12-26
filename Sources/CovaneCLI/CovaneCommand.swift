@@ -68,11 +68,12 @@ func writeUnavailable(arguments: [String]) -> Never {
         fail("covane unavailable: \(error)\n\(UnavailableOptions.usage)", status: 64)
     }
     do {
+        let date = try reportDate()
         let runURL = CIRunURL.resolve(
             explicit: options.runURL, environment: ProcessInfo.processInfo.environment)
         let site = try UnavailableSite(
             title: options.title, reason: options.reason, commit: options.commit,
-            subject: options.subject, date: Date(),
+            subject: options.subject, date: date,
             links: UnavailableLinks(runURL: runURL),
             results: readTestResults(availableJUnitFiles(options.junitInputs, note: note)),
             timing: readTestTiming(options.testTimingPath),
@@ -222,6 +223,7 @@ func runReport(options: ReportOptions, appearanceArguments: AppearanceArguments)
     let reported = reportedCommit(options)
     do {
         let appearance = try appearanceArguments.load()
+        let date = try reportDate()
         let loadedExport = try exportJSON(options)
         let export = try CoverageExport(json: loadedExport.json)
         let published = loadPublishedBaseline(options)
@@ -234,7 +236,7 @@ func runReport(options: ReportOptions, appearanceArguments: AppearanceArguments)
                     folder: URL(fileURLWithPath: $0.folder).standardizedFileURL.path)
             },
             title: options.title, tests: testRun(options), commit: reported.commit,
-            subject: reported.subject, date: try reportDate(),
+            subject: reported.subject, date: date,
             baseline: try baseline(options, publishedRuns: published.runs),
             baselineNotice: published.notice,
             historyPath: hasPublishedSource ? "../index.html" : nil,
@@ -455,13 +457,13 @@ func reportDate(
     guard let raw = environment["SOURCE_DATE_EPOCH"], !raw.isEmpty else {
         return now
     }
-    guard raw.allSatisfy({ $0.isASCII && $0.isNumber }), let seconds = TimeInterval(raw) else {
+    guard raw.allSatisfy({ $0.isASCII && $0.isNumber }), let seconds = Int64(raw) else {
         throw CommandError(
             message:
                 "SOURCE_DATE_EPOCH must be a non-negative integer Unix timestamp, not \"\(raw)\"."
         )
     }
-    return Date(timeIntervalSince1970: seconds)
+    return Date(timeIntervalSince1970: TimeInterval(seconds))
 }
 
 /// The commit and subject to record, from the options or the repository here (D7).

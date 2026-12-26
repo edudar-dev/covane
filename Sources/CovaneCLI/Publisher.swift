@@ -314,10 +314,11 @@ struct Publisher {
         if let reason = UnavailableReason.forOutcomes(
             tests: options.testsOutcome, report: options.reportOutcome)
         {
+            let date = try reportDate(environment: environment)
             let runURL = CIRunURL.resolve(explicit: options.runURL, environment: environment)
             let site = try UnavailableSite(
                 title: options.title, reason: reason, commit: commit,
-                subject: subject.isEmpty ? nil : subject, date: Date(),
+                subject: subject.isEmpty ? nil : subject, date: date,
                 links: UnavailableLinks(runURL: runURL, publishedRuns: earlierRuns),
                 results: readTestResults(availableJUnitFiles(options.junitInputs, note: note)),
                 baseline: RunTotals.baseline(among: earlierRuns.map(\.totals)),
