@@ -1,8 +1,18 @@
-import { defineConfig, devices } from "@playwright/test";
+import { defineConfig, devices, type ReporterDescription } from "@playwright/test";
 
 const baseURL = process.env.REPORT_BASE_URL;
 if (!baseURL) {
   throw new Error("REPORT_BASE_URL must be set (run via `npm test`).");
+}
+
+const junitOutput =
+  process.env.PLAYWRIGHT_JUNIT_OUTPUT_NAME ||
+  (process.env.CI ? "test-results/junit.xml" : undefined);
+const reporter: ReporterDescription[] = process.env.CI
+  ? [["list"], ["html", { open: "never" }]]
+  : [["list"]];
+if (junitOutput) {
+  reporter.push(["junit", { outputFile: junitOutput }]);
 }
 
 export default defineConfig({
@@ -20,9 +30,7 @@ export default defineConfig({
       maxDiffPixels: 0,
     },
   },
-  reporter: process.env.CI
-    ? [["list"], ["html", { open: "never" }]]
-    : [["list"]],
+  reporter,
   use: {
     baseURL,
     browserName: "chromium",

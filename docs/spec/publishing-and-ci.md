@@ -138,27 +138,38 @@ storage) contains:
 - **Reporting leg (`macOS`):** runs `swift-format` lint, checks the `x86_64` macOS 12
   build, builds test binaries with coverage, times
   `swift test --skip-build --enable-code-coverage` with `covane time` (writing
-  `build/results/timing.json`), generates the report with `--pages-branch covane-data` and
-  `--summary`, and uploads `test-report`, `report-outcomes`, and `test-results` (XCTest
-  and Swift Testing XML under the `unit` label plus timing JSON). Absent artifacts are
-  tolerated because `covane publish` skips reading the site when outcomes indicate
-  failure.
+  `build/results/timing.json`), generates the report with `--pages-branch covane-data`,
+  `--summary`, and `--save-export build/results/export.json`, records its workspace path
+  in `build/results/workspace.txt`, and uploads `test-report`, `report-outcomes`, and
+  `test-results` (XCTest and Swift Testing XML under the `unit` label, timing JSON,
+  export JSON, and workspace path). Absent artifacts are tolerated because
+  `covane publish` skips reading the site when outcomes indicate failure.
 - **Browser verification (`browser`):** runs on `ubuntu-latest` independently of the
-  Swift matrix and the publish/deploy jobs. It builds `covane` with Swift 6.4, generates a
-  deterministic fixture report site (`SOURCE_DATE_EPOCH`, `TZ=UTC`, `LC_ALL=C.UTF-8`),
-  and executes `Tests/ReportBrowser` inside a Linux Chromium container pinned by image
-  digest (shared with `Tests/ReportBrowser/scripts/container.mjs`). Reference screenshots
-  are compared at `deviceScaleFactor: 1`; failures upload expected, actual, diff, and
-  trace artifacts.
+  Swift matrix. It builds `covane` with Swift 6.4, generates a deterministic fixture
+  report site (`SOURCE_DATE_EPOCH`, `TZ=UTC`, `LC_ALL=C.UTF-8`), and executes
+  `Tests/ReportBrowser` inside a Linux Chromium container pinned by image digest (shared
+  with `Tests/ReportBrowser/scripts/container.mjs`). Reference screenshots are compared
+  at `deviceScaleFactor: 1`; failures upload expected, actual, diff, and trace artifacts.
+  The runner emits JUnit XML (`PLAYWRIGHT_JUNIT_OUTPUT_NAME`) and monotonic elapsed
+  timing JSON (`--timing`, `--timing-group browser`), and uploads `browser-results` and
+  `browser-outcomes` (`BROWSER_OUTCOME`) with `if: ${{ !cancelled() }}` so both passes
+  and failures reach `publish`.
 - **Publish and deploy jobs:** pushes to `main` publish; pull requests never publish
   (while still reading `covane-data` for baseline deltas).
-  - `publish` runs on `ubuntu-latest` with `contents: write` and serialized concurrency
-    group `covane-data` (never cancelled). It installs Swift 6.4, builds `covane` from its
-    own checkout (preserving the executable bit and push token), downloads artifacts, runs
-    `covane publish --site ... --pages-branch covane-data --output build/pages
-    --tests-outcome ... --report-outcome ... --junit unit=<folder> --run-url ...`, and
-    uploads `build/pages` via `actions/upload-pages-artifact@v3`. It runs even when tests
-    fail.
+  - `publish` (`needs: [changes, test-cross-platform, browser]`) runs on `ubuntu-latest`
+    with `contents: write` and serialized concurrency group `covane-data` (never
+    cancelled). It installs Swift 6.4, builds `covane` from its own checkout, downloads
+    outcomes and results from both `macOS` and `browser`, and synthesizes a single-case
+    `browser` failure JUnit XML when `browser` failed before emitting one. When the
+    `macOS` report succeeded and saved `export.json`, it rewrites the macOS workspace
+    prefix to the Linux checkout (`.github/scripts/rewrite_export_paths.py`), preserves
+    `incompleteCoverage` from `build/site/totals.json` via `--coverage-status`, and
+    regenerates the combined report with `--junit unit=...`, `--junit browser=...`, and
+    repeatable `--test-timing` flags. It then runs `covane publish --site ...
+    --pages-branch covane-data --output build/pages --tests-outcome ...
+    --report-outcome ... --run-url ...` (passing the same JUnit and timing inputs so
+    unavailable runs include both groups) and uploads `build/pages` via
+    `actions/upload-pages-artifact@v3`. It runs even when tests fail.
   - `deploy` runs on `ubuntu-latest` (`needs: publish`, `permissions: pages: write,
     id-token: write`, `environment: github-pages`, concurrency group `pages`) via
     `actions/deploy-pages@v4`.
