@@ -60,13 +60,14 @@ test.describe("Unavailable runs and empty Tests reason", () => {
       return { fontSize: style.fontSize, lineHeight: style.lineHeight, color: style.color };
     });
 
-    await openPage(page, UNAVAILABLE_LINKED_URL);
+    await page.goto(UNAVAILABLE_LINKED_URL, { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
     const summary = page.getByRole("region", { name: "Coverage summary" });
     await expect(summary.getByRole("heading", { name: "Line coverage" })).toBeVisible();
     await expect(summary.getByRole("heading", { name: "Region coverage" })).toBeVisible();
     await expect(summary.getByText("No data for this run")).toHaveCount(2);
 
-    const reasonHeading = page.getByRole("heading", { name: "Package tests failed" });
+    const reasonHeading = page.getByRole("heading", { name: "The package tests failed" });
     await expect(reasonHeading).toBeVisible();
     await expect(page.getByText("Coverage unavailable")).toHaveCount(0);
 
@@ -126,7 +127,7 @@ test.describe("Unavailable runs and empty Tests reason", () => {
 
         await expectNoPageOverflow(page);
         const summary = await boxOf(page.getByRole("region", { name: "Coverage summary" }));
-        const reason = await boxOf(page.getByRole("heading", { name: "Package tests failed" }));
+        const reason = await boxOf(page.getByRole("heading", { name: "The package tests failed" }));
         if (label === "wide") {
           expect(summary.x + summary.width).toBeLessThanOrEqual(reason.x + SUBPIXEL_TOLERANCE_PX);
         } else {
@@ -145,7 +146,7 @@ test.describe("Unavailable script-disabled fallback", () => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openPage(page, UNAVAILABLE_LINKED_URL);
 
-    await expect(page.getByRole("heading", { name: "Package tests failed" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "The package tests failed" })).toBeVisible();
     await expect(page.getByRole("article").filter({ hasText: "Alpha.Core.Parser · rejectsEmpty()" })).toBeVisible();
     await page.getByRole("link", { name: "All test results" }).click();
     await expect(page).toHaveURL(new RegExp(`${UNAVAILABLE_LINKED_TESTS_URL}$`));

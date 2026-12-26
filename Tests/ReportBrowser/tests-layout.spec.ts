@@ -66,27 +66,28 @@ test.describe("Tests page layout, themes, and failure captures", () => {
     await expect(quietFailure).toContainText("Boom without trace");
     await expect(quietFailure.locator("pre")).toHaveCount(0);
 
-    const rail = page.locator(".rail");
+    const allSummary = page.getByRole("region", { name: "All groups" });
     const suitesHead = page.getByRole("heading", { name: "Test suites" });
-    const railBox = await boxOf(rail);
+    const summaryBox = await boxOf(allSummary);
     const headBox = await boxOf(suitesHead);
-    expect(railBox.x + railBox.width).toBeLessThanOrEqual(headBox.x + SUBPIXEL_TOLERANCE_PX);
-    await expect(page.getByRole("region", { name: "All groups" }).getByRole("heading", { name: "Slowest tests" })).toBeVisible();
+    expect(summaryBox.x + summaryBox.width).toBeLessThanOrEqual(headBox.x + SUBPIXEL_TOLERANCE_PX);
+    await expect(allSummary.getByRole("heading", { name: "Slowest tests" })).toBeVisible();
 
     const scrolled = await page.evaluate((offset) => {
       window.scrollTo(0, offset);
       return window.scrollY;
     }, SCROLL_OFFSET_PX);
     expect(scrolled).toBeGreaterThan(MIN_SCROLL_OFFSET_PX);
-    expect(Math.abs((await boxOf(rail)).y - STICKY_TOP_PX)).toBeLessThanOrEqual(STICKY_TOLERANCE_PX);
+    expect(Math.abs((await boxOf(allSummary)).y - STICKY_TOP_PX)).toBeLessThanOrEqual(STICKY_TOLERANCE_PX);
 
     // Selecting Long-names makes the rail taller than 900px, so it scrolls away with the page.
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.getByRole("button", { name: "Long-names", exact: true }).click();
-    const tallRailHeight = (await boxOf(rail)).height;
+    const longNamesSummary = page.getByRole("region", { name: "long-names" });
+    const tallRailHeight = (await boxOf(longNamesSummary)).height;
     expect(tallRailHeight).toBeGreaterThan(WIDE_VIEWPORT.height - STICKY_TOP_PX);
     await page.evaluate((offset) => window.scrollTo(0, offset), SCROLL_OFFSET_PX);
-    expect((await boxOf(rail)).y).toBeLessThan(0);
+    expect((await boxOf(longNamesSummary)).y).toBeLessThan(0);
 
     // Below 1360px, summary sits above suites and slowest list is hidden.
     await page.evaluate(() => window.scrollTo(0, 0));
