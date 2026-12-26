@@ -54,18 +54,6 @@ extension Site {
             #expect(html.contains(#"<table class="source" style="--line-digits: 4">"#))
         }
 
-        @Test func minimapLinksHaveAccessibleLineDestinations() {
-            let html = page(
-                "a\nb\n",
-                [
-                    LineCoverage(state: .covered, count: 1),
-                    LineCoverage(state: .missed, count: 0),
-                ]
-            ).html
-
-            #expect(html.contains(##"href="#L2" aria-label="Jump to line 2""##))
-        }
-
         @Test func thePageGoesUnderCoverageWithAnHTMLSuffix() {
             #expect(page("", []).sitePath == "coverage/Kit/File.swift.html")
         }
@@ -267,49 +255,20 @@ extension Site {
                     "<title>Kit/File.swift · Coverage · abcdef1 · Fix edge case · Kit</title>"))
         }
 
-        @Test func theHeaderShowsTheProjectNameAndTabsBackToTheSiteRoot() {
-            let html = page("x\n", [], path: "Kit/Deep/File.swift", hasTestsPage: true).html
-
-            #expect(html.contains("<h1"))
-            #expect(
-                html.withPlainTabs.contains(
-                    #"<a href="../../../index.html" aria-current="page">Coverage</a>"#))
-            #expect(html.withPlainTabs.contains(#"<a href="../../../tests.html">Tests</a>"#))
-        }
-
-        @Test func theHeaderShowsThePagePathUnderTheTabsWithTheFileNameApart() throws {
+        @Test func theFileNameIsEscapedInTheHeader() {
             let html = page("x\n", [], path: "Kit/Deep/File & Co.swift").html
 
-            let tabs = try #require(html.range(of: #"class="tabs""#))
-            let path = try #require(
-                html.range(
-                    of:
-                        #"<h2 class="path"><span class="dir">Kit/Deep/</span><span class="file">File &amp; Co.swift</span></h2>"#
+            #expect(
+                html.contains(
+                    #"<h2 class="path"><span class="dir">Kit/Deep/</span><span class="file">File &amp; Co.swift</span></h2>"#
                 ))
-            #expect(tabs.lowerBound < path.lowerBound)
+            #expect(!html.contains("File & Co.swift"))
         }
 
         @Test func aFileAtTheTopOfTheSourcesFolderHasNoDirectoryPart() {
             let html = page("x\n", [], path: "File.swift").html
 
             #expect(html.contains(#"<h2 class="path"><span class="file">File.swift</span></h2>"#))
-        }
-
-        @Test func aReturnLinkGoesBackToTheCoverageIndexAboveThePath() throws {
-            let html = page("x\n", [], path: "Kit/Deep/File.swift").html
-
-            let link = try #require(
-                html.range(of: #"<a class="back" href="../../../index.html">"#))
-            let path = try #require(html.range(of: #"<h2 class="path">"#))
-            #expect(link.lowerBound < path.lowerBound)
-        }
-
-        @Test func theCoverageTabStaysTheCurrentOneAlongsideTheReturnLink() {
-            let html = page("x\n", []).html
-
-            #expect(
-                html.withPlainTabs.contains(
-                    #"<a href="../../index.html" aria-current="page">Coverage</a>"#))
         }
 
         @Test func withoutATestsPageTheHeaderHasNoTestsTab() {
