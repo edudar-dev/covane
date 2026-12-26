@@ -568,6 +568,108 @@ async function generateSourceScenarios(covaneBin, outputDir, inputDir) {
   await runCovane(covaneBin, [...baseArgs, "--coverage-status", "incomplete", "--output", path.join(scenariosRoot, "source-incomplete-no-tests")], scenarioInputDir);
 }
 
+async function generateHistoryScenarios(covaneBin, outputDir, inputDir) {
+  const dir = path.join(inputDir, "history-scenarios");
+  const scenariosRoot = path.join(outputDir, SCENARIO_ROOT);
+
+  const makeTotals = (run) => {
+    const base = {
+      formatVersion: 1,
+      commit: run.folder,
+      date: run.date,
+      lines: run.lines ? { covered: Math.round(run.lines * 10), total: 1000 } : { covered: 0, total: 0 },
+      modules: [],
+    };
+    if (run.subject !== undefined) base.subject = run.subject;
+    if (run.regions !== undefined) base.regions = { covered: Math.round(run.regions * 10), total: 1000 };
+    if (run.branches !== undefined) base.branches = { covered: Math.round(run.branches * 10), total: 1000 };
+    if (run.conditions !== undefined) base.conditions = { covered: Math.round(run.conditions * 10), total: 1000 };
+    if (run.unavailable !== undefined) base.unavailable = run.unavailable;
+    if (run.incompleteCoverage) base.incompleteCoverage = true;
+    if (run.tests !== undefined) base.tests = run.tests;
+    if (run.testGroups !== undefined) base.testGroups = run.testGroups;
+    if (run.hasTestsPage !== undefined) base.hasTestsPage = run.hasTestsPage;
+    return base;
+  };
+
+  const writeHistory = async (name, title, runs, linked = []) => {
+    const runsDir = path.join(dir, `${name}-runs`);
+    const outDir = path.join(scenariosRoot, name);
+    fs.mkdirSync(outDir, { recursive: true });
+    for (const run of runs) {
+      const folder = path.join(runsDir, run.folder);
+      fs.mkdirSync(folder, { recursive: true });
+      fs.writeFileSync(path.join(folder, "totals.json"), JSON.stringify(makeTotals(run), null, 2), "utf8");
+    }
+    await runCovane(
+      covaneBin,
+      ["history", "--runs", runsDir, "--output", path.join(outDir, "index.html"), "--title", title],
+      dir,
+    );
+    for (const target of linked) {
+      const file = path.join(outDir, target);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(
+        file,
+        `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${target}</title></head><body><h1>${target}</h1></body></html>\n`,
+        "utf8",
+      );
+    }
+  };
+
+  const okTests = { total: 130, failed: 0, skipped: 0 };
+  const okGroups = [
+    { label: "unit", counts: { total: 120, failed: 0, skipped: 0 } },
+    { label: "smoke", counts: { total: 10, failed: 0, skipped: 0 } },
+  ];
+  const failTests = { total: 120, failed: 2, skipped: 0 };
+  const failGroups = [{ label: "unit", counts: failTests }];
+  const longMessage =
+    "Refactor parser state transitions and tighten error reporting across deeply nested fallback branches for readability";
+
+  const denseRuns = [
+    { folder: "h000001", date: "2026-06-01T09:00:00Z", unavailable: "Build failed before tests", subject: "Leading build gap" },
+    { folder: "h000002", date: "2026-06-01T15:00:00Z", lines: 72.0, regions: 60.0, branches: 55.0, conditions: 50.0, subject: "Isolated island run" },
+    { folder: "h000003", date: "2026-06-02T00:30:00Z", unavailable: "Tests timed out", subject: "Midnight UTC gap" },
+    { folder: "h000004", date: "2026-06-02T23:30:00Z", lines: 78.0, regions: 64.0, branches: 58.0, conditions: 52.0, tests: okTests, testGroups: okGroups, hasTestsPage: true, subject: "Late UTC run" },
+    { folder: "h000005", date: "2026-06-03T09:00:00Z", lines: 78.9, regions: 65.0, branches: 60.0, conditions: 54.0, subject: "Sub-point move" },
+    { folder: "h000006", date: "2026-06-03T12:00:00Z", lines: 79.9, regions: 65.0, branches: 60.0, conditions: 54.0, subject: "Exact +1.0 flag" },
+    { folder: "h000007", date: "2026-06-03T16:00:00Z", lines: 84.5, regions: 72.0, branches: 63.0, conditions: 58.0, subject: "Jump up +4.6" },
+    { folder: "h000008", date: "2026-06-04T09:00:00Z", lines: 79.0, regions: 66.0, branches: 57.0, conditions: 51.0, subject: "Drop -5.5" },
+    { folder: "h000009", date: "2026-06-04T15:00:00Z", lines: 51.0, regions: 40.0, branches: 35.0, conditions: 30.0, incompleteCoverage: true, tests: failTests, testGroups: failGroups, hasTestsPage: true, subject: "Recover partial profraw" },
+    { folder: "h000010", date: "2026-06-05T09:00:00Z", lines: 81.5, regions: 70.0, branches: 61.0, conditions: 55.0 },
+    { folder: "h000011", date: "2026-06-05T14:00:00Z", lines: 81.5, regions: 70.0, subject: "No branches or conditions" },
+    { folder: "h000012", date: "2026-06-06T09:00:00Z", lines: 83.0, regions: 71.0, branches: 62.0, conditions: 57.0, tests: { total: 42, failed: 2, skipped: 0 }, hasTestsPage: false, subject: "Aggregate tests without page" },
+    { folder: "h000013", date: "2026-06-06T12:00:00Z", lines: 85.0, regions: 74.0, branches: 65.0, conditions: 60.0, subject: "Tied older folder" },
+    { folder: "h000014", date: "2026-06-06T12:00:00Z", lines: 88.0, regions: 77.0, branches: 68.0, conditions: 62.0, subject: "Tied newer folder" },
+    { folder: "h000015", date: "2026-06-07T09:00:00Z", lines: 86.0, regions: 76.0, branches: 66.0, conditions: 61.0, subject: HOSTILE_SUBJECT },
+    { folder: "h000016", date: "2026-06-08T09:00:00Z", unavailable: "<Tests> failed & crashed", subject: "Hostile unavailable gap" },
+    { folder: "h000017", date: "2026-06-08T15:00:00Z", lines: 89.5, regions: 81.0, branches: 72.0, conditions: 66.0, subject: "After unavailable gap" },
+    { folder: "h000018", date: "2026-06-09T09:00:00Z", lines: 90.0, regions: 82.0, branches: 74.0, conditions: 68.0, subject: "Steady climb" },
+    { folder: "h000019", date: "2026-06-10T09:00:00Z", lines: 92.5, regions: 85.0, branches: 76.0, conditions: 71.0, subject: longMessage },
+    { folder: "h000020", date: "2026-06-11T09:00:00Z", lines: 91.0, regions: 84.0, branches: 75.0, conditions: 70.0, subject: "Minor dip" },
+    { folder: "h000021", date: "2026-06-12T09:00:00Z", lines: 94.0, regions: 88.0, branches: 79.0, conditions: 74.0, subject: "High water mark" },
+    { folder: "h000022", date: "2026-06-13T09:00:00Z", lines: 93.0, branches: 78.0, conditions: 73.0, subject: "Missing regions run" },
+    { folder: "h000023", date: "2026-06-14T09:00:00Z", lines: 94.5, regions: 89.0, branches: 81.0, conditions: 76.0, tests: okTests, testGroups: okGroups, hasTestsPage: true, subject: "Latest complete coverage" },
+    { folder: "h000024", date: "2026-06-15T09:00:00Z", unavailable: "The package tests failed", tests: failTests, testGroups: failGroups, hasTestsPage: true, subject: "Trailing unavailable run" },
+  ];
+  await writeHistory("history-dense", "Covane History", denseRuns, [
+    "h000004/index.html",
+    "h000004/tests.html",
+    "h000023/index.html",
+    "h000023/tests.html",
+    "h000024/index.html",
+    "h000024/tests.html",
+  ]);
+  await writeHistory("history-single", HOSTILE_TITLE, [
+    { folder: "s000001", date: "2026-06-15T09:00:00Z", lines: 80.0, subject: "Only run" },
+  ], ["s000001/index.html"]);
+  await writeHistory("history-no-flags", "Steady History", [
+    { folder: "n000001", date: "2026-06-14T09:00:00Z", lines: 80.0, subject: "Baseline" },
+    { folder: "n000002", date: "2026-06-15T09:00:00Z", lines: 80.5, subject: "Tiny increase" },
+  ], ["n000002/index.html"]);
+}
+
 async function resolveCovaneBinary(repoRoot) {
   if (process.env.COVANE_BIN) {
     return path.resolve(process.env.COVANE_BIN);
@@ -602,6 +704,7 @@ export async function generateReportSite(outputDir, { repoRoot }) {
     await generateSourceScenarios(covaneBin, outputDir, inputDir);
     await generateCoverageScenarios(covaneBin, outputDir, inputDir);
     await generateTestsAndUnavailableScenarios(covaneBin, outputDir, inputDir);
+    await generateHistoryScenarios(covaneBin, outputDir, inputDir);
   } finally {
     fs.rmSync(inputDir, { recursive: true, force: true });
   }
