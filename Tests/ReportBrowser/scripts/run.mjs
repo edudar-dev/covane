@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { sanitizeJUnitFile } from "./sanitize-junit.mjs";
 import { generateReportSite, startStaticServer } from "./site.mjs";
 
 const TEST_TIMEOUT_MS = 120_000;
@@ -53,23 +54,6 @@ function writeTimingFile(timingPath, elapsedSeconds, groupLabel) {
     groups: [{ elapsedSeconds, label: groupLabel }],
   };
   fs.writeFileSync(timingPath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
-}
-
-// Strip host/container checkout prefixes from Playwright JUnit failure output so
-// published Tests pages contain only relative spec paths (D3).
-function sanitizeJUnitPaths(junitPath) {
-  if (!fs.existsSync(junitPath)) return;
-  let xml = fs.readFileSync(junitPath, "utf8");
-  for (const prefix of [browserDir, repoRoot]) {
-    const normalized = prefix.replaceAll("\\", "/").replace(/\/+$/, "");
-    if (!normalized) continue;
-    xml = xml.replaceAll(`${normalized}/`, "");
-    xml = xml.replaceAll(`${prefix}${path.sep}`, "");
-  }
-  const relativeFromTemp = path.posix.join("..", "..", "..", repoRoot.replaceAll("\\", "/").replace(/^\/+/, ""));
-  xml = xml.replaceAll(`${relativeFromTemp}/Tests/ReportBrowser/`, "");
-  xml = xml.replaceAll(`${relativeFromTemp}/`, "");
-  fs.writeFileSync(junitPath, xml, "utf8");
 }
 
 function runPlaywright(args, env) {
@@ -148,7 +132,7 @@ async function main() {
         writeTimingFile(timingPath, elapsedSeconds, timingGroup);
       }
       if (junitPath) {
-        sanitizeJUnitPaths(junitPath);
+        sanitizeJUnitFile(junitPath, { browserDir, repoRoot });
       }
     }
     process.exitCode = exitCode;

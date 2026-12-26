@@ -183,7 +183,7 @@ jobs:
 
   browser:
     # Browser verification of generated reports in a pinned Linux Chromium container.
-    # Runs independently of the Swift matrix and the publish/deploy jobs.
+    # Runs independently of the Swift matrix.
     name: Browser (Chromium)
     needs: changes
     if: needs.changes.outputs.code == 'true'
@@ -234,7 +234,7 @@ jobs:
             -e TZ=UTC \
             -e LC_ALL=C.UTF-8 \
             "$PLAYWRIGHT_IMAGE" \
-            sh -c "npm ci --no-audit --no-fund && npx tsc --noEmit && node scripts/run.mjs --site /site --timing /results/timing.json --timing-group browser"
+            sh -c "npm ci --no-audit --no-fund && npx tsc --noEmit && node --test scripts/sanitize-junit.test.mjs && node scripts/run.mjs --site /site --timing /results/timing.json --timing-group browser"
 
       - name: Record browser outcomes
         if: ${{ !cancelled() }}
@@ -382,7 +382,7 @@ jobs:
             # shellcheck source=/dev/null
             source build/browser-outcomes/outcomes.env
           fi
-          if [[ "$BROWSER_RESULT" == "failure" && ! -f build/browser-results/junit.xml ]]; then
+          if [[ ( "$BROWSER_RESULT" == "failure" || "$BROWSER_OUTCOME" == "failure" ) && ! -f build/browser-results/junit.xml ]]; then
             mkdir -p build/browser-results
             cat > build/browser-results/junit.xml <<'XML'
           <?xml version="1.0" encoding="UTF-8"?>
@@ -397,16 +397,10 @@ jobs:
           fi
           TEST_ARGS=()
           if compgen -G "build/results/*.xml" > /dev/null; then
-            TEST_ARGS+=(--junit unit=build/results)
-            if [[ -f build/results/timing.json ]]; then
-              TEST_ARGS+=(--test-timing build/results/timing.json)
-            fi
+            TEST_ARGS+=(--junit unit=build/results --test-timing build/results/timing.json)
           fi
           if compgen -G "build/browser-results/*.xml" > /dev/null; then
-            TEST_ARGS+=(--junit browser=build/browser-results)
-            if [[ -f build/browser-results/timing.json ]]; then
-              TEST_ARGS+=(--test-timing build/browser-results/timing.json)
-            fi
+            TEST_ARGS+=(--junit browser=build/browser-results --test-timing build/browser-results/timing.json)
           fi
           SITE_DIR=build/site
           if [[ ( "$TESTS_OUTCOME" == "success" || "$TESTS_OUTCOME" == "failure" ) && "$REPORT_OUTCOME" == "success" && -f build/results/export.json && -f build/results/workspace.txt ]]; then

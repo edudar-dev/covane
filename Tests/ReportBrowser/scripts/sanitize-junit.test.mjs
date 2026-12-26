@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { sanitizeJUnitXML } from "./sanitize-junit.mjs";
+
+test("strips Docker /work paths without corrupting attachments or unrelated relatives", () => {
+  const xml = [
+    "[[ATTACHMENT|../work/test-results/rail-layout-chromium/trace.zip]]",
+    "    at /work/rail-layout.spec.ts:65:39",
+    "    keep ../../../unrelated/file.txt",
+  ].join("\n");
+  const sanitized = sanitizeJUnitXML(xml, { browserDir: "/work", repoRoot: "/" });
+  assert.equal(
+    sanitized,
+    [
+      "[[ATTACHMENT|test-results/rail-layout-chromium/trace.zip]]",
+      "    at rail-layout.spec.ts:65:39",
+      "    keep ../../../unrelated/file.txt",
+    ].join("\n"),
+  );
+});
+
+test("strips host checkout paths at arbitrary relative depths", () => {
+  const browserDir = "/Users/example/Code/covane/Tests/ReportBrowser";
+  const repoRoot = "/Users/example/Code/covane";
+  const xml = [
+    "[[ATTACHMENT|../Users/example/Code/covane/Tests/ReportBrowser/test-results/a.png]]",
+    "[[ATTACHMENT|../../Users/example/Code/covane/Tests/ReportBrowser/test-results/b.png]]",
+    "[[ATTACHMENT|../../../../../Users/example/Code/covane/Tests/ReportBrowser/test-results/c.png]]",
+    "    at /Users/example/Code/covane/Tests/ReportBrowser/rail-layout.spec.ts:10:5",
+    "    at /Users/example/Code/covane/Sources/App.swift:1:1",
+    "    keep ../../../other/path.txt",
+  ].join("\n");
+  const sanitized = sanitizeJUnitXML(xml, { browserDir, repoRoot });
+  assert.equal(
+    sanitized,
+    [
+      "[[ATTACHMENT|test-results/a.png]]",
+      "[[ATTACHMENT|test-results/b.png]]",
+      "[[ATTACHMENT|test-results/c.png]]",
+      "    at rail-layout.spec.ts:10:5",
+      "    at Sources/App.swift:1:1",
+      "    keep ../../../other/path.txt",
+    ].join("\n"),
+  );
+});
