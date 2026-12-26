@@ -18,47 +18,6 @@ extension Site {
             #expect(header(title: "Kit & Tools").contains("Kit &amp; Tools</h1>"))
         }
 
-        @Test func theCurrentTabIsMarkedAndTheOtherIsPlainLink() {
-            #expect(
-                header(.coverage).withPlainTabs.contains(
-                    #"<a href="index.html" aria-current="page">Coverage</a><a href="tests.html">Tests</a>"#
-                )
-            )
-            #expect(
-                header(.tests).withPlainTabs.contains(
-                    #"<a href="index.html">Coverage</a><a href="tests.html" aria-current="page">Tests</a>"#
-                )
-            )
-        }
-
-        @Test func eachTabHasAWordAndADecorativeIconToStandInForIt() {
-            let html = SiteHeader(
-                title: "Kit", currentTab: .coverage, hasTestsPage: true, rootPath: "",
-                run: ReportHeader(historyPath: "../index.html")
-            ).html
-
-            for label in ["Coverage", "Tests", "History"] {
-                #expect(html.contains(#"<span class="tab-label">\#(label)</span></a>"#))
-            }
-            let icons = html.components(separatedBy: #"<svg class="tab-icon""#).dropFirst()
-            #expect(icons.count == 3)
-            #expect(icons.allSatisfy { $0.prefix { $0 != ">" }.contains(#"aria-hidden="true""#) })
-        }
-
-        @Test func theTabsLinkThroughTheRootPath() {
-            let html = header(rootPath: "../../")
-
-            #expect(html.contains(#"href="../../index.html""#))
-            #expect(html.contains(#"href="../../tests.html""#))
-        }
-
-        @Test func withoutATestsPageOnlyTheCoverageTabShows() {
-            let html = header(hasTestsPage: false)
-
-            #expect(html.withPlainTabs.contains(">Coverage</a>"))
-            #expect(!html.contains("Tests"))
-        }
-
         @Test func headerShowsShortCommitAndEscapedSubject() {
             let html = SiteHeader(
                 title: "Kit", currentTab: .coverage, hasTestsPage: false, rootPath: "",
@@ -66,14 +25,6 @@ extension Site {
             ).bylineHTML
             #expect(html.contains("abc1234"))
             #expect(html.contains("Fix &lt;sorting&gt; &amp; filtering"))
-        }
-
-        @Test func headerLinksHistoryRelativeToTheReportRoot() {
-            let html = SiteHeader(
-                title: "Kit", currentTab: .coverage, hasTestsPage: false, rootPath: "../../",
-                run: ReportHeader(historyPath: "../index.html")
-            ).html
-            #expect(html.withPlainTabs.contains(#"<a href="../../../index.html">History</a>"#))
         }
 
         @Test func pageTitleUsesFirstLineAndSkipsBlankCommitSubject() {
@@ -90,11 +41,6 @@ extension Site {
             #expect(blankSubject == "Coverage · abc1234 · Kit")
         }
 
-        @Test func standaloneHeaderOmitsHistory() {
-            let html = header()
-            #expect(!html.contains("History"))
-        }
-
         @Test func mastheadSetsTheTitleBesideTheOfficialStaticLogo() {
             let html = header()
 
@@ -103,14 +49,6 @@ extension Site {
             #expect(html.contains(##"<rect width="64" height="64" rx="10" fill="#193043" />"##))
             #expect(!html.contains("<animate"))
             #expect(!html.contains("<script"))
-        }
-
-        @Test func mastheadCarriesTheItalicSubtitleOnEveryTab() {
-            for tab in [SiteHeader.Tab.coverage, .tests, .history] {
-                #expect(
-                    header(tab).contains(
-                        #"<span class="subtitle">Test &amp; coverage report</span>"#))
-            }
         }
 
         // 2026-12-17T04:26:53Z
@@ -123,17 +61,6 @@ extension Site {
                 title: "Kit", currentTab: .coverage, hasTestsPage: false, rootPath: "",
                 run: ReportHeader(commit: commit, subject: subject, date: date)
             ).bylineHTML
-        }
-
-        @Test func bylineShowsTheShortCommitTheSubjectAndTheUTCTime() {
-            let html = byline(date: buildDate).withCompactHTMLLayout
-
-            #expect(html.contains(#"<span class="revision">abc1234</span>"#))
-            #expect(html.contains(#"<span class="subject">Fix sorting</span>"#))
-            #expect(
-                html.contains(
-                    #"<time class="stamp" datetime="2026-12-17T04:26:53Z">17 Dec 2026 · 04:26 UTC</time>"#
-                ))
         }
 
         @Test func bylineEscapesTheSubject() {

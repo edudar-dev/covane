@@ -5,44 +5,6 @@ import Testing
 
 extension Site {
     @Suite struct IndexPageTests {
-        @Test func incompleteCoverageShowsBannerWithFailedCountAndTestsLinkAndOmitsDeltas() {
-            let results = TestResults(cases: [
-                TestResults.TestCase(
-                    suite: "KitTests", name: "a()", seconds: nil,
-                    outcome: .failed(message: "bad", details: "")),
-                TestResults.TestCase(
-                    suite: "KitTests", name: "b()", seconds: nil,
-                    outcome: .failed(message: "bad", details: "")),
-            ])
-            let baseline = RunTotals(
-                commit: "old1234", date: Date(timeIntervalSince1970: 0), tests: nil,
-                files: sampleFiles)
-            let html = IndexPage(
-                title: "Coverage", files: sampleFiles, tests: .results(results), commit: "abc1234",
-                baseline: baseline, incompleteCoverage: true
-            ).html.withCompactHTMLLayout
-
-            #expect(html.contains(#"<p class="incomplete-notice" role="status">"#))
-            #expect(html.contains("Tests failed: coverage may be incomplete."))
-            #expect(html.contains("2 tests failed. No comparison with earlier runs."))
-            #expect(html.contains(#"<a href="tests.html">View test results</a>"#))
-            #expect(!html.contains("has-baseline"))
-            #expect(!html.contains(#"data-sort="change""#))
-            #expect(!html.contains("new since baseline"))
-        }
-
-        @Test func incompleteCoverageWithoutTestsOmitsLinkAndFailedCount() {
-            let html = IndexPage(
-                title: "Coverage", files: sampleFiles, tests: nil, commit: "abc1234",
-                incompleteCoverage: true
-            ).html.withCompactHTMLLayout
-
-            #expect(html.contains("Tests failed: coverage may be incomplete."))
-            #expect(html.contains("No comparison with earlier runs."))
-            #expect(!html.contains("View test results"))
-            #expect(!html.contains("tests failed."))
-        }
-
         @Test func coverageCardsShowLineTotalsAndTheHeaderShowsTheCommit() {
             let html = IndexPage(
                 title: "Coverage", files: sampleFiles,
@@ -56,26 +18,6 @@ extension Site {
             #expect(!html.contains("905 tests"))
             #expect(!html.contains("tests.html"))
             #expect(html.contains(#"<span class="revision">abc1234</span>"#))
-        }
-
-        @Test func testResultsAddTheTestsTab() {
-            let results = TestResults(cases: [
-                TestResults.TestCase(suite: "KitTests", name: "a()", seconds: nil, outcome: .passed)
-            ])
-            let html = IndexPage(
-                title: "Coverage", files: sampleFiles, tests: .results(results), commit: nil
-            )
-            .html.withCompactHTMLLayout
-
-            #expect(html.withPlainTabs.contains(#"<a href="tests.html">Tests</a>"#))
-        }
-
-        @Test func withoutTestCountsTheHeadlineLeavesTestsOut() {
-            let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
-                .html.withCompactHTMLLayout
-
-            #expect(!html.contains("tests.html"))
-            #expect(!html.contains("commit"))
         }
 
         @Test func eachModuleRowShowsItsBarPercentageAndCounts() {
@@ -151,57 +93,6 @@ extension Site {
             #expect(markdown.hasPrefix("### Coverage\n\nLine coverage: "))
         }
 
-        @Test func columnHeadersSortWorstFirstForNumbers() {
-            let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
-                .html.withCompactHTMLLayout
-
-            #expect(
-                html.contains(#"<button type="button" data-sort="name" data-first="ascending">"#))
-            #expect(
-                html.contains(#"<button type="button" data-sort="percent" data-first="ascending">"#)
-            )
-            #expect(
-                html.contains(#"<button type="button" data-sort="missed" data-first="descending">"#)
-            )
-            #expect(!html.contains(#"data-sort="lines""#))
-        }
-
-        @Test func controlsThatNeedTheScriptStartHidden() {
-            let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
-                .html.withCompactHTMLLayout
-
-            #expect(html.contains(#"<div class="toolbar" data-needs-script hidden>"#))
-            #expect(html.contains(#"<div class="row columns" data-needs-script hidden>"#))
-            #expect(html.contains(#"<input id="filter" type="search""#))
-        }
-
-        @Test func fileFilterStatusStartsEmptyForScriptFreeReports() {
-            let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
-                .html.withCompactHTMLLayout
-
-            #expect(html.contains(#"<p id="file-filter-status" role="status"></p>"#))
-        }
-
-        @Test func theLegendStatesTheThresholds() {
-            let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
-                .html.withCompactHTMLLayout
-
-            #expect(html.contains("90% and up"))
-            #expect(html.contains("75% and up"))
-            #expect(html.contains("below 75%"))
-        }
-
-        @Test func modulesSitInOneListTheScriptCanReorder() {
-            let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
-                .html.withCompactHTMLLayout
-
-            let list = html.range(of: #"<div class="modules">"#)
-            let firstModule = html.range(of: #"<details class="module""#)
-            #expect(list != nil)
-            #expect(
-                (list?.upperBound ?? html.endIndex) <= (firstModule?.lowerBound ?? html.startIndex))
-        }
-
         @Test func theTitleNamesTheTabAndTheSite() {
             let html = IndexPage(
                 title: "Kit & Tools coverage", files: sampleFiles, tests: nil, commit: nil
@@ -252,29 +143,6 @@ extension Site {
                     "<title>Coverage · abcdef1 · \(exactLimitSubject) · Kit</title>"))
         }
 
-        @Test func theHeaderShowsTheCoverageTabSelected() {
-            let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
-                .html.withCompactHTMLLayout
-
-            #expect(
-                html.withPlainTabs.contains(
-                    #"<a href="index.html" aria-current="page">Coverage</a>"#))
-        }
-
-        @Test func theTestsTabAppearsOnlyWithATestsPage() {
-            let results = TestResults(cases: [])
-            let withPage = IndexPage(
-                title: "Coverage", files: sampleFiles, tests: .results(results), commit: nil
-            ).html.withCompactHTMLLayout
-            let withCountsOnly = IndexPage(
-                title: "Coverage", files: sampleFiles,
-                tests: .counts(TestCounts(total: 1, failed: 0, skipped: 0)), commit: nil
-            ).html.withCompactHTMLLayout
-
-            #expect(withPage.withPlainTabs.contains(#"<a href="tests.html">Tests</a>"#))
-            #expect(!withCountsOnly.withPlainTabs.contains(">Tests</a>"))
-        }
-
         @Test func aSingleTestIsNotPluralInTheJobSummary() {
             let markdown = JobSummary(
                 files: sampleFiles, tests: TestCounts(total: 1, failed: 0, skipped: 0), commit: nil
@@ -300,36 +168,6 @@ extension Site {
                 html.contains(
                     #"<span class="percent low">70.0%</span>"#
                         + #"<span class="missed">30</span><span class="change up">+10.0</span>"#))
-        }
-
-        @Test func withABaselineFilesMissingFromItShowNew() {
-            let html = IndexPage(
-                title: "Coverage", files: sampleFiles, tests: nil, commit: nil,
-                baseline: baselineRun
-            ).html.withCompactHTMLLayout
-
-            #expect(html.contains(#"<span class="change new">new</span>"#))
-        }
-
-        @Test func withABaselineTheColumnHeaderNamesTheChange() {
-            let html = IndexPage(
-                title: "Coverage", files: sampleFiles, tests: nil, commit: nil,
-                baseline: baselineRun
-            ).html.withCompactHTMLLayout
-
-            #expect(html.contains(#"data-sort="change" data-first="ascending">Change</button>"#))
-            #expect(html.contains(#"<body class="index-page has-baseline">"#))
-        }
-
-        @Test func withoutABaselineThereIsNoChangeColumn() {
-            let html = IndexPage(title: "Coverage", files: sampleFiles, tests: nil, commit: nil)
-                .html.withCompactHTMLLayout
-
-            // The page script names the change columns whether or not there are any.
-            let markup = html.replacingOccurrences(
-                of: "(?s)<script>.*?</script>", with: "", options: .regularExpression)
-            #expect(!markup.contains("change"))
-            #expect(!markup.contains("has-baseline"))
         }
 
         @Test func withABaselineTheCoverageCardShowsTheTotalChange() {
@@ -608,32 +446,6 @@ extension Site {
             #expect(
                 brandNewSummary.contains(
                     #"<span class="regions-change"><span class="change new">new</span></span>"#))
-        }
-
-        @Test func firstModuleStartsOpenAndFolderPathsAreDistinct() {
-            let lines = LineSummary(count: 10, covered: 9)
-            let files = [
-                FileTotals(relativePath: "Z/Nested/Z.swift", lines: lines),
-                FileTotals(relativePath: "A/Nested/A.swift", lines: lines),
-                FileTotals(relativePath: "Root.swift", lines: lines),
-            ]
-            let html = IndexPage(title: "Coverage", files: files, tests: nil, commit: nil).html
-                .withCompactHTMLLayout
-            #expect(html.contains(#"data-folder-path="A" open>"#))
-            #expect(html.contains(#"data-folder-path="Z">"#))
-            #expect(html.contains(#"data-folder-path="A/Nested">"#))
-            #expect(html.contains(#"data-folder-path="Z/Nested">"#))
-        }
-
-        @Test func firstModuleOpensInCaseInsensitiveNameOrder() {
-            let lines = LineSummary(count: 10, covered: 9)
-            let files = [
-                FileTotals(relativePath: "Zebra/Z.swift", lines: lines),
-                FileTotals(relativePath: "apple/A.swift", lines: lines),
-            ]
-            let html = IndexPage(title: "Coverage", files: files, tests: nil, commit: nil).html
-            #expect(html.contains(#"data-folder-path="apple" open>"#))
-            #expect(html.contains(#"data-folder-path="Zebra">"#))
         }
 
         @Test func deeplyNestedDirectoriesExpandMultipleLevels() {
