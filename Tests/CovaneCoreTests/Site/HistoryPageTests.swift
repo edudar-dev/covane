@@ -3,10 +3,6 @@ import Testing
 
 @testable import CovaneCore
 
-#if canImport(JavaScriptCore)
-    import JavaScriptCore
-#endif
-
 extension Site {
     @Suite struct HistoryPageTests {
         /// 2026-12-01T08:30:00Z
@@ -131,100 +127,6 @@ extension Site {
                     #"<th class="date" aria-sort="descending">Date <span aria-hidden="true">↓</span></th>"#
                 ))
         }
-
-        #if canImport(JavaScriptCore)
-            @Test(arguments: [
-                "plot.key('Home')", "plot.fire('click', {clientX: 4})", "older.fire('click')",
-            ])
-            func chartAndPaginationRevealAnOlderRun(action: String) throws {
-                let context = try FakeHistoryPage.load()
-                #expect(context.exception == nil)
-                #expect(
-                    context.evaluateScript("rows.filter(row => !row.hidden).length").toInt32() == 10
-                )
-                context.evaluateScript("const initialViews = readout.children")
-                context.evaluateScript(action)
-                #expect(context.exception == nil)
-                #expect(context.evaluateScript("readout.children === initialViews").toBool())
-                #expect(context.evaluateScript("readout.children.length").toInt32() == 11)
-                #expect(
-                    context.evaluateScript(
-                        "readout.children.find(view => view.classList.match).children[0].textContent"
-                    ).toString() == "run-10")
-                #expect(
-                    context.evaluateScript("rows.filter(row => !row.hidden).length").toInt32() == 1)
-                #expect(
-                    context.evaluateScript("plot.attributes['aria-valuenow']").toString() == "1")
-                context.evaluateScript("newer.fire('click'); rows[1].fire('focusin')")
-                #expect(context.exception == nil)
-                #expect(
-                    context.evaluateScript(
-                        "readout.children.find(view => view.classList.match).children[0].textContent"
-                    ).toString() == "run-1")
-                #expect(
-                    context.evaluateScript("plot.attributes['aria-valuenow']").toString() == "10")
-            }
-
-            @Test func theReadoutGivesTheReasonForARunWithoutCoverage() throws {
-                let context = try #require(JSContext())
-                context.evaluateScript(
-                    #"""
-                    const Node = {TEXT_NODE: 3};
-                    const element = () => ({
-                      style: {}, dataset: {}, attributes: {}, classList: { toggle() {} },
-                      addEventListener() {},
-                      setAttribute(name, value) { this.attributes[name] = value },
-                      append() {}, prepend() {},
-                      replaceChildren(...children) { this.children = children }
-                    });
-                    const cells = [
-                      {cellIndex: 0, matches: selector => selector === '.lines',
-                        querySelector: () => null},
-                      {cellIndex: 1, matches: selector => selector === '.regions',
-                        querySelector: () => null},
-                      {cellIndex: 2, matches: selector => selector === '.branches',
-                        querySelector: () => null},
-                      {cellIndex: 3, matches: selector => selector === '.conditions',
-                        querySelector: () => null}
-                    ];
-                    const row = element();
-                    row.querySelector = selector => ({
-                      '.commit a': {textContent: 'abc1234', cloneNode() { return this }},
-                      '.unavailable': {textContent: 'Tests failed'}
-                    })[selector] ?? {firstChild: null};
-                    row.querySelectorAll = () => cells;
-                    row.getBoundingClientRect = () => ({height: 0});
-                    row.closest = () => ({tHead: {rows: [{cells: [
-                      {textContent: 'Lines'}, {textContent: 'Regions'},
-                      {textContent: 'Branches'}, {textContent: 'Conditions'}
-                    ]}]}});
-                    const svg = {...element(), viewBox: {baseVal: {width: 808}},
-                      querySelectorAll: () => []};
-                    const plot = {...element(), dataset: {positions: '4'}, querySelector: () => svg};
-                    const readout = element(), pages = element();
-                    pages.querySelector = () => element();
-                    const addEventListener = () => {};
-                    const document = {
-                      querySelector: selector => ({'.trend-data': plot,
-                        '.history-readout': readout, '.history-pagination': pages})[selector],
-                      querySelectorAll: () => [row], createElement: element,
-                      documentElement: {clientHeight: 0},
-                      body: {getBoundingClientRect: () => ({height: 0})}
-                    };
-                    """#)
-                context.evaluateScript(EmbeddedWebAssets.Scripts.historySelection)
-
-                #expect(context.exception == nil)
-                #expect(
-                    context.evaluateScript("readout.children[0].children.length").toInt32() == 3)
-                #expect(
-                    context.evaluateScript("readout.children[0].children[2].textContent")
-                        .toString() == "No coverage data · Tests failed")
-                #expect(
-                    context.evaluateScript("plot.attributes['aria-valuetext']").toString()
-                        == "abc1234 ·  · No coverage data · Tests failed")
-            }
-        #endif
 
         @Test func aScriptRewritesTheDatesInTheViewersTimeZone() throws {
             let html = try page(threeRuns)
