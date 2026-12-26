@@ -3,87 +3,13 @@ import Testing
 @testable import CovaneCore
 
 extension Site {
+    /// Byte-level contract confirming the shipped stylesheet matches the embedded asset.
     @Suite struct EmbeddedWebAssetsTests {
-        @Test func embeddedIndexSortFilterScriptIsComplete() {
-            let script = EmbeddedWebAssets.Scripts.indexSortFilter
-            #expect(script.hasPrefix("(() => {"))
-            #expect(script.hasSuffix("})();"))
-            #expect(script.contains("button[data-sort]"))
-            #expect(script.contains("covane.compact"))
-        }
-
-        @Test func embeddedSourceNavigationScriptIsComplete() {
-            let script = EmbeddedWebAssets.Scripts.sourceNavigation
-            #expect(script.hasPrefix("(() => {"))
-            #expect(script.hasSuffix("})();"))
-            #expect(script.contains("--source-top-margin"))
-            #expect(script.contains("tr.missed, tr.partly"))
-        }
-
-        @Test func embeddedTestsFilterScriptIsComplete() {
-            let script = EmbeddedWebAssets.Scripts.testsFilter
-            #expect(script.hasPrefix("(() => {"))
-            #expect(script.hasSuffix("})();"))
-            #expect(script.contains(".test-filters"))
-            #expect(script.contains("data-group-filter"))
-            #expect(script.contains(".package"))
-        }
-
-        @Test func embeddedLocalDatesScriptIsComplete() {
-            let script = EmbeddedWebAssets.Scripts.localDates
-            #expect(script.hasPrefix("(() => {"))
-            #expect(script.hasSuffix("})();"))
-            #expect(script.contains("time[datetime]"))
-        }
-
-        @Test func embeddedHistorySelectionScriptIsComplete() {
-            let script = EmbeddedWebAssets.Scripts.historySelection
-            #expect(script.hasPrefix("(() => {"))
-            #expect(script.hasSuffix("})();"))
-            #expect(script.contains("history-readout"))
-            #expect(script.contains("aria-valuetext"))
-            #expect(script.contains("history-pagination"))
-        }
-
-        @Test func embeddedSeriesRescalingScriptIsComplete() {
-            let script = EmbeddedWebAssets.Scripts.seriesRescaling
-            #expect(script.hasPrefix("(() => {"))
-            #expect(script.hasSuffix("})();"))
-            #expect(script.contains("trend-scales"))
-            #expect(script.contains("pageshow"))
-        }
-
-        @Test func embeddedStylesheetIncludesEverySectionInOrder() throws {
-            let css = EmbeddedWebAssets.stylesheet
-            let sectionMarkers = [
-                ":root {", ".page-header {", ".file-head {", ".metrics {",
-                ".history {", ".test-summary {", "@media (max-width: 560px)",
-            ]
-            var start = css.startIndex
-            for marker in sectionMarkers {
-                let range = try #require(
-                    css.range(of: marker, range: start..<css.endIndex),
-                    "Missing or out-of-order stylesheet section: \(marker)")
-                start = range.upperBound
-            }
-        }
-
         @Test func siteStylesheetMatchesEmbeddedStylesheet() {
             let css = EmbeddedWebAssets.stylesheet
             #expect(!css.isEmpty)
             #expect(css.hasSuffix("}"))
             #expect(SiteStylesheet.contents == css)
-        }
-
-        @Test func stylesheetRendersGapRingsRailMasksAndDashedLegendSwatch() {
-            let css = EmbeddedWebAssets.stylesheet
-            #expect(css.contains(".trend-marker-core { stroke: var(--bg);"))
-            #expect(css.contains(".trend-rail-tick { stroke: var(--fg);"))
-            #expect(css.contains(".trend-mask-cutout { fill: none; stroke-width: 6;"))
-            #expect(
-                css.contains(
-                    ".no-data-swatch { width: 14px; height: 0; "
-                        + "border-top: 2px dashed var(--muted); border-radius: 0; }"))
         }
     }
 }

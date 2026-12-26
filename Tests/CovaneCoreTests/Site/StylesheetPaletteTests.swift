@@ -4,6 +4,9 @@ import Testing
 @testable import CovaneCore
 
 extension Site {
+    /// Byte-level contract for the CSS custom property palette tokens (D4, report-ui.md).
+    /// Rendered layout, hover/selection appearance, spacing, and typography are verified in
+    /// Playwright (`Tests/ReportBrowser`).
     @Suite struct StylesheetPaletteTests {
         private var css: String { SiteStylesheet.contents }
 
@@ -71,20 +74,6 @@ extension Site {
         @Test func codeTextIsPairedWithItsBackgroundOnSourcePages() {
             #expect(css.contains("--gutter: color-mix(in oklch, var(--fg) 5%, var(--bg));"))
             #expect(css.contains("--code-fg: var(--fg);"))
-            #expect(css.contains("background-color: var(--code-bg); color: var(--code-fg);"))
-        }
-
-        @Test func aMissedLineKeepsItsTintWhenHoveredOrSelected() {
-            #expect(css.contains(".source tr.missed td.code { background-image:"))
-            #expect(css.contains(".source tr:hover td.code { background-color:"))
-            #expect(css.contains(".source tr:target td.code { background-color:"))
-            #expect(!css.contains(".source tr:target td {"))
-        }
-
-        @Test func neverRunRegionsAndSelectedTextStayTranslucentOverEveryBackground() {
-            #expect(
-                css.contains("--unrun-tint: color-mix(in oklab, var(--miss) 24%, transparent);"))
-            #expect(css.contains(".source ::selection { background: var(--source-selection); }"))
         }
 
         @Test func tierColoursKeepTheirOwnValuesInBothThemes() throws {
@@ -150,32 +139,6 @@ extension Site {
             for notation in ["oklch(", "rgb(", "hsl("] {
                 #expect(!rest.contains(notation), "\(notation) belongs in the tokens section")
             }
-        }
-
-        @Test func tableRowsAndTestListsPadSixPixelsVertically() {
-            #expect(css.contains("--row-padding: 6px;"))
-            #expect(css.contains("padding: var(--row-padding) var(--row-inset);"))
-        }
-
-        @Test func coarsePointersGetTouchTargetsOfTheTokenSize() {
-            #expect(css.contains("--touch-target: 44px;"))
-            #expect(css.contains("@media (pointer: coarse)"))
-            #expect(css.contains("min-height: var(--touch-target);"))
-            #expect(css.contains("padding-block: calc((var(--touch-target) - 1lh) / 2);"))
-        }
-
-        @Test func serifFiguresUseExplicitFacesAndLiningTabularNumerals() {
-            #expect(css.contains(#"--serif: Georgia, "Times New Roman", serif;"#))
-            for selector in [".metric .value", ".test-figure"] {
-                let rule = css.components(separatedBy: "\(selector) {").dropFirst().first?
-                    .components(separatedBy: "}").first
-                #expect(rule?.contains("font-variant-numeric: lining-nums tabular-nums;") == true)
-            }
-        }
-
-        @Test func headingsUseTheSerifAndCodeTheMonospaceFace() {
-            #expect(css.contains("h1, h2, h3 { font-family: var(--serif); }"))
-            #expect(css.contains("font: 12.5px/1.75 var(--mono);"))
         }
     }
 }

@@ -128,14 +128,6 @@ extension Site {
                 ))
         }
 
-        @Test func aScriptRewritesTheDatesInTheViewersTimeZone() throws {
-            let html = try page(threeRuns)
-
-            #expect(html.contains(#"querySelectorAll("time[datetime]")"#))
-            #expect(html.contains("Intl.DateTimeFormat(undefined"))
-            #expect(html.contains(#"dateStyle: "short", timeStyle: "short""#))
-        }
-
         @Test func theHistoryPageCarriesTheScriptThatDatesTheChart() throws {
             let html = try HistoryPage(title: "Kit", runs: threeRuns).html
 
@@ -395,10 +387,6 @@ extension Site {
             let html = try page(threeRuns)
 
             #expect(html.components(separatedBy: #"type="checkbox""#).count - 1 == 1)
-        }
-
-        @Test func aScriptRescalesTheChartWhenTheLegendChanges() throws {
-            #expect(try page(threeRuns).contains(#"addEventListener("change""#))
         }
 
         @Test func aMissingOptionalMetricShowsADashWhenAnotherRunRecordedIt() throws {

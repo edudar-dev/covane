@@ -310,6 +310,13 @@ test.describe("History timezone boundary", () => {
       return { actual: parseFloat(label.style.left) + label.offsetWidth / 2, expected: positions[3] * scale };
     });
     expect(Math.abs(jun2Left.actual - jun2Left.expected)).toBeLessThanOrEqual(SUBPIXEL_TOLERANCE_PX * 2);
+    const midnightRowTime = await page
+      .locator("#history-runs tbody tr")
+      .filter({ hasText: "h000003" })
+      .locator("time")
+      .textContent();
+    expect(midnightRowTime).not.toContain("UTC");
+    expect(midnightRowTime).toMatch(/6\/1\/26/);
     expect(issues).toEqual([]);
   });
 });

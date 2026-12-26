@@ -62,10 +62,18 @@ test.describe("Shared header and nested navigation", () => {
 
     await expect(tabs.getByRole("link", { name: "Coverage" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("status").filter({ hasText: "Not the latest commit." })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Not the latest commit." })).toContainText(
+      "Viewing an earlier commit; latest is 2222222.",
+    );
+    await expect(page.getByRole("link", { name: "View latest commit" })).toHaveAttribute("href", "../2222222/index.html");
+    await expect(page.getByRole("link", { name: "View history" })).toHaveAttribute("href", "../index.html");
 
     await tabs.getByRole("link", { name: "Tests" }).click();
     await expect(page).toHaveURL(/\/_scenarios\/linked\/tests\/1111111\/tests\.html$/);
     await expect(page.getByRole("navigation").first().getByRole("link", { name: "Tests" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("status").filter({ hasText: "Not the latest commit." })).toContainText(
+      "Viewing an earlier commit; latest is 2222222.",
+    );
     expect(Math.abs((await boxOf(page.getByRole("banner"))).x - mastheadStart.x)).toBeLessThanOrEqual(SUBPIXEL_TOLERANCE_PX);
 
     await page.getByRole("navigation").first().getByRole("link", { name: "History" }).click();
@@ -80,6 +88,15 @@ test.describe("Shared header and nested navigation", () => {
     await expect(page).toHaveURL(/\/_scenarios\/linked\/tests\/2222222\/index\.html$/);
     await page.waitForLoadState("networkidle");
     await expect(page.getByRole("status").filter({ hasText: "Not the latest commit." })).toHaveCount(0);
+
+    await page.getByRole("navigation").first().getByRole("link", { name: "Tests" }).click();
+    await expect(page).toHaveURL(/\/_scenarios\/linked\/tests\/2222222\/tests\.html$/);
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByRole("status").filter({ hasText: "Not the latest commit." })).toHaveCount(0);
+
+    await page.getByRole("navigation").first().getByRole("link", { name: "Coverage" }).click();
+    await expect(page).toHaveURL(/\/_scenarios\/linked\/tests\/2222222\/index\.html$/);
+    await page.waitForLoadState("networkidle");
 
     await page.getByRole("region", { name: "Files" }).getByRole("link", { name: /Root\.swift/ }).click();
     await expect(page).toHaveURL(/\/_scenarios\/linked\/tests\/2222222\/coverage\/Root\.swift\.html$/);
@@ -119,6 +136,39 @@ test.describe("Shared header and nested navigation", () => {
     await page.reload({ waitUntil: "networkidle" });
     await expect(page.getByRole("status").filter({ hasText: "Not the latest commit." })).toHaveCount(0);
     expect(missingIssues).toEqual([]);
+
+    await page.unroute("**/latest.json");
+    await page.route("**/latest.json", (route) => route.abort("failed"));
+    const networkIssues = trackPageIssues(page, ["latest.json"]);
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(page.getByRole("status").filter({ hasText: "Not the latest commit." })).toHaveCount(0);
+    expect(networkIssues).toEqual([]);
+  });
+
+  test("matches trailing-slash and URL-encoded latest folder paths", async ({ page }) => {
+    const earlierHTML = await (await page.request.get(EARLIER_URL)).text();
+    const earlierCSS = await (await page.request.get("/_scenarios/linked/tests/1111111/report.css")).text();
+    const origin = new URL(process.env.REPORT_BASE_URL!).origin;
+
+    await page.route(`${origin}/_scenarios/linked/tests/2222222/`, (route) =>
+      route.fulfill({ contentType: "text/html; charset=utf-8", body: earlierHTML }),
+    );
+    await page.route(`${origin}/_scenarios/linked/tests/pr%207%23a/index.html`, (route) =>
+      route.fulfill({ contentType: "text/html; charset=utf-8", body: earlierHTML }),
+    );
+    await page.route(`${origin}/_scenarios/linked/tests/pr%207%23a/report.css`, (route) =>
+      route.fulfill({ contentType: "text/css; charset=utf-8", body: earlierCSS }),
+    );
+
+    const issues = await openPage(page, "/_scenarios/linked/tests/2222222/");
+    await expect(page.getByRole("status").filter({ hasText: "Not the latest commit." })).toHaveCount(0);
+
+    await page.route("**/latest.json", (route) =>
+      route.fulfill({ contentType: "application/json", body: JSON.stringify({ folder: "pr 7#a" }) }),
+    );
+    await page.goto("/_scenarios/linked/tests/pr%207%23a/index.html", { waitUntil: "networkidle" });
+    await expect(page.getByRole("status").filter({ hasText: "Not the latest commit." })).toHaveCount(0);
+    expect(issues).toEqual([]);
   });
 
   test("keeps long themed titles readable, preserves accessible tab names, and applies .covane.json overrides", async ({ page }) => {
