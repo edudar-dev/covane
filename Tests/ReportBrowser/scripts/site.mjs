@@ -511,6 +511,23 @@ async function generateTestsAndUnavailableScenarios(covaneBin, outputDir, inputD
     "--output", path.join(scenariosRoot, "tests-empty"),
   ], dir);
 
+  const intermediateXml = path.join(dir, "intermediate.xml");
+  fs.writeFileSync(
+    intermediateXml,
+    [
+      '<testsuite name="Intermediate" tests="2" failures="1">',
+      '  <testcase classname="ExampleTests.Parent" name="failingCase()" time="0.002"><failure message="Direct failure">Parent.swift:12</failure></testcase>',
+      '  <testcase classname="ExampleTests.Parent.Child" name="passingCase()" time="0.002"/>',
+      "</testsuite>",
+    ].join("\n") + "\n",
+    "utf8",
+  );
+  await runCovane(covaneBin, [
+    ...baseArgs, "--subject", "Intermediate package failure",
+    "--junit", `unit=${intermediateXml}`,
+    "--output", path.join(scenariosRoot, "tests-intermediate"),
+  ], dir);
+
   const unavailableLinkedRoot = path.join(scenariosRoot, "unavailable-linked");
   const stageGood = path.join(dir, "stage-good");
   fs.mkdirSync(unavailableLinkedRoot, { recursive: true });
