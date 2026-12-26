@@ -113,6 +113,18 @@ func readTestResults(_ files: [JUnitInput]) throws -> TestResults {
         })
 }
 
+/// Reads and merges timing files. Missing files are noted and skipped; other I/O and
+/// validation failures stop the report.
+func readTestTimings(_ paths: [String]) throws -> TestTiming? {
+    var timings: [TestTiming] = []
+    for path in paths {
+        if let timing = try readTestTiming(path) {
+            timings.append(timing)
+        }
+    }
+    return timings.isEmpty ? nil : try TestTiming(merging: timings)
+}
+
 /// Missing timing is noted and omitted; other I/O and validation failures stop the report.
 func readTestTiming(_ path: String?) throws -> TestTiming? {
     guard let path else { return nil }

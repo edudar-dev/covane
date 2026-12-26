@@ -44,4 +44,44 @@ import Testing
         #expect(timing.elapsedSeconds == nil)
         #expect(timing.groups.isEmpty)
     }
+
+    @Test func mergingSingleTimingKeepsRunMeasurement() throws {
+        let single = try TestTiming(elapsedSeconds: 4.2, groupLabel: "unit")
+        let merged = try TestTiming(merging: [single])
+        #expect(merged.elapsedSeconds == 4.2)
+        #expect(merged.elapsedSeconds(for: "unit") == 4.2)
+    }
+
+    @Test func mergingMultipleTimingsCombinesGroupsAndOmitsRunMeasurement() throws {
+        let unit = try TestTiming(elapsedSeconds: 4.0, groupLabel: "unit")
+        let browser = try TestTiming(elapsedSeconds: 9.5, groupLabel: "browser")
+        let merged = try TestTiming(merging: [unit, browser])
+        #expect(merged.elapsedSeconds == nil)
+        #expect(merged.groups.map(\.label) == ["unit", "browser"])
+        #expect(merged.elapsedSeconds(for: "unit") == 4.0)
+        #expect(merged.elapsedSeconds(for: "browser") == 9.5)
+    }
+
+    @Test func mergingEmptyTimingsHasNoMeasurements() throws {
+        let merged = try TestTiming(merging: [])
+        #expect(merged.elapsedSeconds == nil)
+        #expect(merged.groups.isEmpty)
+    }
+
+    @Test func mergingRejectsDuplicateGroupLabels() throws {
+        let first = try TestTiming(elapsedSeconds: 1.0, groupLabel: "unit")
+        let second = try TestTiming(elapsedSeconds: 2.0, groupLabel: "unit")
+        #expect(throws: TestTimingError.duplicateGroup("unit")) {
+            try TestTiming(merging: [first, second])
+        }
+    }
+
+    @Test func mergingRejectsDuplicateDefaultGroups() throws {
+        let first = try TestTiming(json: Data(#"{"groups":[{"elapsedSeconds":1}]}"#.utf8))
+        let second = try TestTiming(
+            json: Data(#"{"groups":[{"label":null,"elapsedSeconds":2}]}"#.utf8))
+        #expect(throws: TestTimingError.duplicateGroup(nil)) {
+            try TestTiming(merging: [first, second])
+        }
+    }
 }

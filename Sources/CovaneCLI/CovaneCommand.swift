@@ -76,7 +76,7 @@ func writeUnavailable(arguments: [String]) -> Never {
             subject: options.subject, date: date,
             links: UnavailableLinks(runURL: runURL),
             results: readTestResults(availableJUnitFiles(options.junitInputs, note: note)),
-            timing: readTestTiming(options.testTimingPath),
+            timing: readTestTimings(options.testTimingPaths),
             appearance: try appearanceArguments.load())
         try write(site.files, to: URL(fileURLWithPath: options.outputFolder))
         print("Wrote \(site.files.count) files to \(options.outputFolder)")
@@ -225,6 +225,12 @@ func runReport(options: ReportOptions, appearanceArguments: AppearanceArguments)
         let appearance = try appearanceArguments.load()
         let date = try reportDate()
         let loadedExport = try exportJSON(options)
+        if let saveExportPath = options.saveExportPath {
+            let saveURL = URL(fileURLWithPath: saveExportPath)
+            try FileManager.default.createDirectory(
+                at: saveURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try loadedExport.json.write(to: saveURL)
+        }
         let export = try CoverageExport(json: loadedExport.json)
         let published = loadPublishedBaseline(options)
         let hasPublishedSource = options.pagesRef != nil || options.publishedSource != nil
@@ -240,7 +246,7 @@ func runReport(options: ReportOptions, appearanceArguments: AppearanceArguments)
             baseline: try baseline(options, publishedRuns: published.runs),
             baselineNotice: published.notice,
             historyPath: hasPublishedSource ? "../index.html" : nil,
-            publishedRuns: published.runs, timing: readTestTiming(options.testTimingPath),
+            publishedRuns: published.runs, timing: readTestTimings(options.testTimingPaths),
             appearance: appearance,
             incompleteCoverage: loadedExport.incompleteCoverage
         ) { path in
@@ -444,7 +450,8 @@ func exportJSON(_ options: ReportOptions) throws -> SwiftPMCoverageExport {
         throw CommandError(message: "There is no coverage export at \(path).")
     }
     return SwiftPMCoverageExport(
-        json: try Data(contentsOf: URL(fileURLWithPath: path)), incompleteCoverage: false)
+        json: try Data(contentsOf: URL(fileURLWithPath: path)),
+        incompleteCoverage: options.coverageStatus == .incomplete)
 }
 
 /// Returns the build date from `SOURCE_DATE_EPOCH` when set, otherwise `now`.

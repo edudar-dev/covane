@@ -23,14 +23,19 @@ page, and `covane history` (D7, D10).
 
 ## Timing input (`--test-timing`)
 
-- `--test-timing <file>` is accepted on report, `unavailable`, and `publish`.
+- `--test-timing <file>` is accepted (and repeatable) on report, `unavailable`, and
+  `publish`.
 - Expects JSON with optional run `elapsedSeconds` and optional `groups` entries (`label`,
   `elapsedSeconds`). Missing or `null` labels match unlabelled JUnit inputs.
-- Durations must be finite and nonnegative, with unique group labels.
+- When multiple timing files are supplied, groups merge in argument order and run-level
+  `elapsedSeconds` is omitted because separate intervals may overlap or have gaps. A
+  single timing file keeps its run-level `elapsedSeconds`.
+- Durations must be finite and nonnegative, with unique group labels across all supplied
+  files.
 - Complete reports reject unknown group labels. Unavailable reports retain timings only
   for groups with available JUnit files.
-- A missing timing file emits a stderr note and leaves durations absent; other read
-  failures and malformed JSON stop the command with status `1`.
+- A missing timing file emits a stderr note and skips that file; other read failures and
+  malformed JSON stop the command with status `1`.
 
 ## Measuring runs (`covane time`)
 

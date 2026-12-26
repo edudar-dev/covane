@@ -322,7 +322,7 @@ struct Publisher {
                 links: UnavailableLinks(runURL: runURL, publishedRuns: earlierRuns),
                 results: readTestResults(availableJUnitFiles(options.junitInputs, note: note)),
                 baseline: RunTotals.baseline(among: earlierRuns.map(\.totals)),
-                timing: readTestTiming(options.testTimingPath), appearance: appearance)
+                timing: readTestTimings(options.testTimingPaths), appearance: appearance)
             try write(site.files, to: folder)
             note("publishing an unavailable page: \(reason)")
             return

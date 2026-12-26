@@ -2,12 +2,13 @@
 public struct ReportOptions: Sendable, Equatable {
     public static let usage = """
         usage: covane --output <site folder>
-                      [--export <llvm-cov export.json> | --package-path <folder>]
+                      [--export <llvm-cov export.json> [--coverage-status complete|incomplete] | --package-path <folder>]
+                      [--save-export <export.json>]
                       [--sources <[label=]folder>]... [--summary <summary.md>]
                       [--title <text>] [--commit <sha>] [--subject <text>]
                       [--baseline <totals.json> | --pages-ref <name|ref> | --pages-branch <name|ref> | --published <folder|url>]
                       [--remote <name>]
-                      [--junit <[label=]file|folder>]... [--test-timing <file.json>]
+                      [--junit <[label=]file|folder>]... [--test-timing <file.json>]...
                       | [--tests <n> --failed <n> --skipped <n>]
         \(ReportAppearance.usage)
         """
@@ -15,6 +16,10 @@ public struct ReportOptions: Sendable, Equatable {
     /// The `llvm-cov export` to report; nil makes one for the SwiftPM package in the
     /// current folder or `--package-path` (D2).
     public let exportPath: String?
+    /// Where to write the generated `llvm-cov export` JSON when `--export` is omitted.
+    public let saveExportPath: String?
+    /// Whether an `--export` file reflects complete or recovered partial coverage.
+    public let coverageStatus: CoverageStatus?
     /// The SwiftPM package folder to inspect when `--export` is omitted; nil uses the
     /// current folder (D2).
     public let packagePath: String?
@@ -43,8 +48,8 @@ public struct ReportOptions: Sendable, Equatable {
     /// JUnit files and folders in argument order, with optional labels removed.
     public var junitPaths: [String] { junitInputs.map(\.path) }
     public let junitInputs: [JUnitInput]
-    /// Runner-measured elapsed intervals in JSON; nil when no timing file was supplied.
-    public let testTimingPath: String?
+    /// Runner-measured elapsed interval files in JSON; empty when none were supplied.
+    public let testTimingPaths: [String]
 
     /// - Throws: `ReportOptionsError`, `GitRefError`, or `PublishDestinationError` for an
     ///   unknown option, an option without its value, a missing required option,
@@ -55,6 +60,7 @@ public struct ReportOptions: Sendable, Equatable {
         var values: [String: String] = [:]
         var junitPaths: [String] = []
         var sourceValues: [String] = []
+        var timingPaths: [String] = []
         var index = arguments.startIndex
         while index < arguments.endIndex {
             let option = arguments[index]
@@ -68,6 +74,8 @@ public struct ReportOptions: Sendable, Equatable {
                 junitPaths.append(arguments[index + 1])
             } else if option == "--sources" {
                 sourceValues.append(arguments[index + 1])
+            } else if option == "--test-timing" {
+                timingPaths.append(arguments[index + 1])
             } else {
                 values[option] = arguments[index + 1]
             }
@@ -78,6 +86,21 @@ public struct ReportOptions: Sendable, Equatable {
             return value
         }
         exportPath = values["--export"]
+        saveExportPath = values["--save-export"]
+        guard exportPath == nil || saveExportPath == nil else {
+            throw ReportOptionsError.saveExportWithExport
+        }
+        if let rawStatus = values["--coverage-status"] {
+            guard exportPath != nil else {
+                throw ReportOptionsError.coverageStatusWithoutExport
+            }
+            guard let parsedStatus = CoverageStatus(rawValue: rawStatus) else {
+                throw ReportOptionsError.invalidCoverageStatus(rawStatus)
+            }
+            coverageStatus = parsedStatus
+        } else {
+            coverageStatus = nil
+        }
         packagePath = values["--package-path"]
         guard exportPath == nil || packagePath == nil else {
             throw ReportOptionsError.exportWithPackagePath
@@ -117,7 +140,7 @@ public struct ReportOptions: Sendable, Equatable {
         guard junitPaths.isEmpty || tests == nil else {
             throw ReportOptionsError.junitWithTestCounts
         }
-        testTimingPath = values["--test-timing"]
+        testTimingPaths = timingPaths
         self.junitInputs = try junitPaths.map(JUnitInput.init)
     }
 
@@ -126,7 +149,7 @@ public struct ReportOptions: Sendable, Equatable {
     public static let defaultRemote = "origin"
 
     private static let options: Set = [
-        "--test-timing",
+        "--test-timing", "--save-export", "--coverage-status",
         "--export", "--package-path", "--sources", "--output", "--summary", "--title", "--commit",
         "--subject", "--tests", "--failed", "--junit", "--skipped", "--baseline", "--pages-branch",
         "--pages-ref", "--published", "--remote",
@@ -183,6 +206,11 @@ public enum ReportOptionsError: Error, Equatable {
     case missingPublishTarget
     /// `--export` supplies a finished export; `--package-path` asks Covane to make one.
     case exportWithPackagePath
+    /// `--save-export` writes an export generated by Covane, so it cannot be combined with `--export`.
+    case saveExportWithExport
+    /// `--coverage-status` describes an `--export` file and cannot be used without `--export`.
+    case coverageStatusWithoutExport
+    case invalidCoverageStatus(String)
     case notAnOutcome(option: String, value: String)
     case notPositive(option: String, value: String)
     /// `covane record` needs `-- <command> [args...]`.
@@ -210,6 +238,10 @@ extension ReportOptionsError: CustomStringConvertible {
         case .remoteWithoutPagesRef: "--remote requires --pages-branch or --pages-ref."
         case .missingPublishTarget: "--pages-ref, --pages-branch, or --output is required."
         case .exportWithPackagePath: "--export and --package-path cannot be used together."
+        case .saveExportWithExport: "--save-export cannot be used with --export."
+        case .coverageStatusWithoutExport: "--coverage-status requires --export."
+        case .invalidCoverageStatus(let value):
+            "--coverage-status takes complete or incomplete, not \"\(value)\"."
         case .notAnOutcome(let option, let value):
             "\(option) takes success, failure, skipped or cancelled, not \"\(value)\"."
         case .notPositive(let option, let value):
@@ -273,6 +305,11 @@ extension CoverageExportError: CustomStringConvertible {
             "Expected one export in the file, found \(count)."
         }
     }
+}
+
+/// Whether an external `llvm-cov export` reflects complete or recovered partial coverage.
+public enum CoverageStatus: String, Sendable, Equatable, CaseIterable {
+    case complete, incomplete
 }
 
 /// One JUnit file or folder of them, optionally assigned to a named test group.
