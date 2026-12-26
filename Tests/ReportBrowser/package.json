@@ -8,6 +8,8 @@
   "scripts": {
     "test": "node scripts/run.mjs",
     "test:headed": "node scripts/run.mjs --headed",
+    "test:smoke": "node scripts/smoke.mjs",
+    "test:webkit": "REPORT_WEBKIT=1 node scripts/run.mjs --project=webkit",
     "test:container": "node scripts/container.mjs",
     "test:container:update": "node scripts/container.mjs --update-snapshots",
     "generate": "node scripts/run.mjs --generate-only",
