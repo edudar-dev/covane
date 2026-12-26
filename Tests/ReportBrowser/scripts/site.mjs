@@ -8,11 +8,20 @@ import { promisify } from "node:util";
 const execFileAsync = promisify(execFile);
 
 const FIXED_EPOCH = "1781524800"; // 2026-06-15T12:00:00Z
+const EARLIER_EPOCH = "1781438400"; // 2026-06-14T12:00:00Z
 const FIXED_COMMIT = "a1b2c3d";
+const EARLIER_COMMIT = "1111111";
+const LATEST_COMMIT = "2222222";
 const FIXED_SUBJECT = "Pilot layout report";
 const FIXED_TITLE = "Covane Pilot";
+const LONG_THEMED_TITLE = "Extraordinarily Long Project Title For Responsive Header Fitting";
+const HOSTILE_SUBJECT =
+  '<script>window.__covaneXSS = true;</script><img src=x onerror="window.__covaneXSS = true"> & "quoted"';
+const HOSTILE_TITLE = 'Kit <script>window.__covaneTitleXSS = true;</script> & Co';
 const ALPHA_FILE_COUNT = 36;
 const LINES_PER_FILE = 6;
+const TREE_LINES_PER_FILE = 10;
+const TREE_REGIONS_PER_FILE = 4;
 const COVERED_HIT_COUNT = 3;
 const SHORTENED_HIT_COUNT = 12_345;
 const LINE_END_COLUMN = 40;
@@ -28,7 +37,9 @@ const GAPS_THIRD_PARTLY = 41;
 const GAPS_LAST_LINE = 85;
 const CLEAN_LINE_COUNT = 10;
 const LONG_LINE_REPEAT = 10;
-const SOURCE_SCENARIO_ROOT = "_scenarios";
+const SCENARIO_ROOT = "_scenarios";
+const CUSTOM_ICON_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" fill="#651a60"/></svg>';
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -210,12 +221,161 @@ function writeSourceScenarioFixtures(inputDir) {
   return { sourcesDir, exportPath, junitPath };
 }
 
-async function runCovane(covaneBin, args, cwd) {
+function metricSummary(count, covered) {
+  return {
+    count,
+    covered,
+    notcovered: count - covered,
+    percent: count > 0 ? (covered / count) * 100 : 0,
+  };
+}
+
+function makeTreeFileExport(filePath, spec) {
+  const segments = [];
+  for (let line = 1; line <= TREE_LINES_PER_FILE; line += 1) {
+    const hits = line <= spec.lines ? COVERED_HIT_COUNT : 0;
+    segments.push([line, 1, hits, true, true, false]);
+    segments.push([line, LINE_END_COLUMN, 0, false, false, false]);
+  }
+  const regionCount = spec.regions !== undefined ? TREE_REGIONS_PER_FILE : 0;
+  const regionCovered = spec.regions ?? 0;
+  const branches = spec.branches ?? [];
+  const mcdc = spec.mcdc ?? [];
+  return {
+    filename: filePath,
+    segments,
+    branches,
+    expansions: [],
+    mcdc_records: mcdc,
+    summary: {
+      branches: metricSummary(branches.length * 2, branches.reduce((n, b) => n + (b[4] > 0 ? 1 : 0) + (b[5] > 0 ? 1 : 0), 0)),
+      functions: metricSummary(1, spec.lines > 0 ? 1 : 0),
+      instantiations: metricSummary(1, spec.lines > 0 ? 1 : 0),
+      lines: { count: TREE_LINES_PER_FILE, covered: spec.lines, percent: (spec.lines / TREE_LINES_PER_FILE) * 100 },
+      mcdc: metricSummary(0, 0),
+      regions: metricSummary(regionCount, regionCovered),
+    },
+  };
+}
+
+function writeCoverageTreeExport(baseDir, name, specs) {
+  const sourcesDir = path.join(baseDir, "Sources");
+  const files = [];
+  const content = Array.from({ length: TREE_LINES_PER_FILE }, (_, i) => `let line${i + 1} = ${i + 1}`).join("\n") + "\n";
+  for (const spec of specs) {
+    const filePath = path.join(sourcesDir, spec.path);
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    fs.writeFileSync(filePath, content, "utf8");
+    files.push(makeTreeFileExport(filePath, spec));
+  }
+  const exportPath = path.join(baseDir, `${name}.json`);
+  fs.writeFileSync(
+    exportPath,
+    JSON.stringify({ data: [{ files }], type: "llvm.coverage.json.export", version: "3.0.1" }),
+    "utf8",
+  );
+  return { sourcesDir, exportPath };
+}
+
+async function runCovane(covaneBin, args, cwd, epoch = FIXED_EPOCH) {
   await execFileAsync(covaneBin, args, {
     cwd,
     timeout: GENERATE_TIMEOUT_MS,
-    env: { ...process.env, SOURCE_DATE_EPOCH: FIXED_EPOCH, TZ: "UTC", LC_ALL: "C.UTF-8" },
+    env: { ...process.env, SOURCE_DATE_EPOCH: epoch, TZ: "UTC", LC_ALL: "C.UTF-8" },
   });
+}
+
+async function generateCoverageScenarios(covaneBin, outputDir, inputDir) {
+  const covDir = path.join(inputDir, "coverage-scenarios");
+  const scenariosRoot = path.join(outputDir, SCENARIO_ROOT);
+  const linkedRoot = path.join(scenariosRoot, "linked");
+  const stageEarlier = path.join(covDir, "stage-earlier");
+  const stageLatest = path.join(covDir, "stage-latest");
+
+  const passingJunit = path.join(covDir, "pass-junit.xml");
+  fs.mkdirSync(covDir, { recursive: true });
+  fs.writeFileSync(
+    passingJunit,
+    '<testsuite name="CoreTests" tests="1" failures="0"><testcase classname="CoreTests" name="passes" time="0.01"/></testsuite>\n',
+    "utf8",
+  );
+  const failedJunit = path.join(covDir, "fail-junit.xml");
+  fs.writeFileSync(
+    failedJunit,
+    '<testsuite name="CoreTests" tests="2" failures="2"><testcase classname="CoreTests" name="one"><failure message="a">a</failure></testcase><testcase classname="CoreTests" name="two"><failure message="b">b</failure></testcase></testsuite>\n',
+    "utf8",
+  );
+
+  const earlier = writeCoverageTreeExport(covDir, "earlier", [
+    { path: "apple/App.swift", lines: 8, regions: 2 },
+    { path: "Beta/Other/Low.swift", lines: 6, regions: 2 },
+    { path: "Beta/Sub/Leaf.swift", lines: 7, regions: 2 },
+    { path: "Zebra/Z.swift", lines: 5, regions: 2 },
+    { path: "Root.swift", lines: 6, regions: 2 },
+  ]);
+  const latest = writeCoverageTreeExport(covDir, "latest", [
+    {
+      path: "apple/App.swift", lines: 10, regions: 4,
+      branches: [[1, 1, 1, 5, 2, 1, 0, 0, 6]],
+      mcdc: [[1, 1, 1, 5, 2, 1, 0, 0, 5, [true, true]]],
+    },
+    { path: "Beta/Other/Low.swift", lines: 4, regions: 1 },
+    {
+      path: "Beta/Sub/Leaf.swift", lines: 8, regions: 3,
+      branches: [[1, 1, 1, 5, 1, 0, 0, 0, 6]],
+      mcdc: [[1, 1, 1, 5, 1, 0, 0, 0, 5, [true, false]]],
+    },
+    { path: "Beta/Sub/Alpha.swift", lines: 9 },
+    { path: "Beta/Top.swift", lines: 6, regions: 2 },
+    { path: "Zebra/Z.swift", lines: 5, regions: 2 },
+    { path: "Root.swift", lines: 7, regions: 3 },
+  ]);
+
+  fs.mkdirSync(linkedRoot, { recursive: true });
+  await runCovane(covaneBin, [
+    "--export", earlier.exportPath, "--sources", earlier.sourcesDir, "--output", stageEarlier,
+    "--title", "Linked App", "--commit", EARLIER_COMMIT, "--subject", "Earlier baseline run",
+    "--junit", `unit=${passingJunit}`, "--published", linkedRoot,
+  ], covDir, EARLIER_EPOCH);
+  await runCovane(covaneBin, [
+    "publish", "--site", stageEarlier, "--output", linkedRoot, "--title", "Linked App",
+    "--commit", EARLIER_COMMIT, "--subject", "Earlier baseline run", "--tests-outcome", "success",
+  ], covDir, EARLIER_EPOCH);
+
+  await runCovane(covaneBin, [
+    "--export", latest.exportPath, "--sources", latest.sourcesDir, "--output", stageLatest,
+    "--title", "Linked App", "--commit", LATEST_COMMIT, "--subject", "Latest rich coverage run",
+    "--junit", `unit=${passingJunit}`, "--published", linkedRoot,
+  ], covDir, FIXED_EPOCH);
+  await runCovane(covaneBin, [
+    "publish", "--site", stageLatest, "--output", linkedRoot, "--title", "Linked App",
+    "--commit", LATEST_COMMIT, "--subject", "Latest rich coverage run", "--tests-outcome", "success",
+  ], covDir, FIXED_EPOCH);
+
+  const iconPath = path.join(covDir, "custom-logo.svg");
+  fs.writeFileSync(iconPath, CUSTOM_ICON_SVG, "utf8");
+  const configPath = path.join(covDir, "covane.json");
+  fs.writeFileSync(configPath, JSON.stringify({
+    hue: 320,
+    coverageThresholds: { high: 80, medium: 60 },
+    light: { page: "#fffafa", link: "#651a60", high: "#0b6b50", partial: "#8a5200", low: "#a11d2f" },
+    dark: { page: "#181018", link: "#f2b3eb", high: "#5ce0b0", partial: "#f0c050", low: "#ff8f8f" },
+    icon: "custom-logo.svg",
+  }), "utf8");
+  await runCovane(covaneBin, [
+    "--export", latest.exportPath, "--sources", latest.sourcesDir,
+    "--output", path.join(scenariosRoot, "coverage-themed"),
+    "--config", configPath, "--title", LONG_THEMED_TITLE,
+    "--commit", FIXED_COMMIT, "--subject", HOSTILE_SUBJECT,
+  ], covDir);
+
+  await runCovane(covaneBin, [
+    "--export", latest.exportPath, "--sources", latest.sourcesDir,
+    "--output", path.join(scenariosRoot, "coverage-incomplete"),
+    "--baseline", path.join(stageEarlier, "totals.json"),
+    "--coverage-status", "incomplete", "--junit", `unit=${failedJunit}`,
+    "--title", HOSTILE_TITLE, "--commit", FIXED_COMMIT, "--subject", "Partial coverage run",
+  ], covDir);
 }
 
 async function generateSourceScenarios(covaneBin, outputDir, inputDir) {
@@ -225,7 +385,7 @@ async function generateSourceScenarios(covaneBin, outputDir, inputDir) {
     "--export", exportPath, "--sources", sourcesDir,
     "--title", FIXED_TITLE, "--commit", FIXED_COMMIT, "--subject", FIXED_SUBJECT,
   ];
-  const scenariosRoot = path.join(outputDir, SOURCE_SCENARIO_ROOT);
+  const scenariosRoot = path.join(outputDir, SCENARIO_ROOT);
   await runCovane(covaneBin, [...baseArgs, "--output", path.join(scenariosRoot, "source-full")], scenarioInputDir);
   await runCovane(covaneBin, [...baseArgs, "--coverage-status", "incomplete", "--junit", `unit=${junitPath}`, "--output", path.join(scenariosRoot, "source-incomplete")], scenarioInputDir);
   await runCovane(covaneBin, [...baseArgs, "--coverage-status", "incomplete", "--output", path.join(scenariosRoot, "source-incomplete-no-tests")], scenarioInputDir);
@@ -263,6 +423,7 @@ export async function generateReportSite(outputDir, { repoRoot }) {
       inputDir,
     );
     await generateSourceScenarios(covaneBin, outputDir, inputDir);
+    await generateCoverageScenarios(covaneBin, outputDir, inputDir);
   } finally {
     fs.rmSync(inputDir, { recursive: true, force: true });
   }
