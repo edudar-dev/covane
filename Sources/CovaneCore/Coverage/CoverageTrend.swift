@@ -11,14 +11,18 @@ public struct CoverageTrend: Sendable {
     /// easy to point at.
     private static let widestRunSpacing = 80.0
     private static let chartHeight = 160.0
+    /// Extra SVG height below the plot area reserved for the commit-rail etchings.
+    private static let railBandHeight = 12.0
+    /// Vertical gap below the bottom value line before the commit-rail etchings start.
+    private static let railGap = 6.0
     /// The least share of coverage the vertical axis spans (5 percentage points), so
     /// sub-0.1% jitter does not dominate the curve shape.
     private static let minimumSpan = 0.05
     /// Padding around `<mask>` bounds so strokes near the chart edges are never clipped.
     private static let maskPad = 10.0
-    /// Heights of resting commit-rail ticks rising from the bottom baseline.
-    private static let measuredTickHeight = 3.0
-    private static let gapTickHeight = 1.5
+    /// Heights of resting commit-rail etchings hanging below the bottom value line.
+    private static let measuredTickHeight = 6.0
+    private static let gapTickHeight = 3.0
 
     private struct Metric: Sendable {
         let name: String
@@ -76,7 +80,8 @@ public struct CoverageTrend: Sendable {
         /// False when no run has a value, so the axis is only a placeholder.
         let plotsValues: Bool
 
-        var baselineY: Double { height - CoverageTrend.padding }
+        var railTop: Double { height - CoverageTrend.padding + CoverageTrend.railGap }
+        var svgHeight: Double { height + CoverageTrend.railBandHeight }
 
         func x(ofRun index: Int) -> Double {
             let plotWidth = width - CoverageTrend.padding * 2
@@ -167,8 +172,8 @@ public struct CoverageTrend: Sendable {
                 runs.indices.map { MonotoneSpline.coordinate(plot.x(ofRun: $0)) }
                     .joined(separator: " ")),
             "width": .string(Self.number(plot.width)),
-            "height": .string(Self.number(plot.height)),
-            "baselineY": .string(MonotoneSpline.coordinate(plot.baselineY)),
+            "height": .string(Self.number(plot.svgHeight)),
+            "railTop": .string(MonotoneSpline.coordinate(plot.railTop)),
             "masks": .array(masks.map(\.templateValue)),
             "railTicks": .array(railTicks(in: plot)),
             "series": .array(painted),
@@ -288,12 +293,12 @@ public struct CoverageTrend: Sendable {
         ])
     }
 
-    /// Subtle baseline rug ticks marking every commit, visually distinguishing measured
-    /// commits from coverage gaps.
+    /// Subtle rug etchings beneath the bottom value line marking every commit, visually
+    /// distinguishing measured commits from coverage gaps.
     private func railTicks(in plot: Plot) -> [TemplateValue] {
-        let y1 = MonotoneSpline.coordinate(plot.baselineY)
-        let measuredY2 = MonotoneSpline.coordinate(plot.baselineY - Self.measuredTickHeight)
-        let gapY2 = MonotoneSpline.coordinate(plot.baselineY - Self.gapTickHeight)
+        let y1 = MonotoneSpline.coordinate(plot.railTop)
+        let measuredY2 = MonotoneSpline.coordinate(plot.railTop + Self.measuredTickHeight)
+        let gapY2 = MonotoneSpline.coordinate(plot.railTop + Self.gapTickHeight)
         return runs.enumerated().map { index, run in
             let isGap = !run.hasCompleteCoverage
             return .object([

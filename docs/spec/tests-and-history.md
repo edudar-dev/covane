@@ -133,7 +133,8 @@ page, and `covane history` (D7, D10).
   - Multi-series crossings use SVG `<mask>` knockouts so higher-priority series (`lines`,
     then `regions`, `branches`, `conditions`) cross lower series cleanly, including over
     shaded highlight bands.
-  - A subtle commit rail along the bottom baseline marks every commit, using shorter
+  - A subtle commit rail in a dedicated band underneath the bottom horizontal value line
+    (between the plotted values and the date labels) marks every commit, using shorter
     dimmer ticks for coverage gaps so commit density and clickability remain clear.
 - **Interactive chart and legend:**
   - A full-plot transparent hit overlay maps pointer coordinates into `viewBox` space on

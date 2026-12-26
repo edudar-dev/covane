@@ -71,12 +71,12 @@
                   row.querySelectorAll = () => [];
                   return row;
                 });
-                const svg = {...element(), viewBox: {baseVal: {width: chartWidth, height: 160}},
+                const svg = {...element(), viewBox: {baseVal: {width: chartWidth, height: 172}},
                   querySelector: selector => selector === '.trend-selected-layer' ? selectedLayer :
                     selector === '.trend-hover-layer' ? hoverLayer : null,
                   querySelectorAll: () => [],
                   getBoundingClientRect: () => ({left: 0, width: chartWidth})};
-                const plot = {...element(), dataset: {positions: runPositions, baseline: '156'},
+                const plot = {...element(), dataset: {positions: runPositions, railTop: '162'},
                   querySelector: () => svg, key(key) { this.fire('keydown', {key, preventDefault() {}}) },
                   move(x, y = 0) { this.fire('pointermove', {clientX: x, clientY: y, pointerType: 'mouse'}) },
                   click(x) { this.fire('click', {clientX: x}) }};
@@ -328,6 +328,18 @@
                 context.evaluateScript("plot.fire('pointerenter'); plot.move(40); plot.click(40);")
                 #expect(context.exception == nil)
                 #expect(readoutRun(context) == "run-0")
+            }
+
+            @Test func activeRailTicksExtendDownwardFromRailTop() throws {
+                let context = try page(after: "plot.fire('pointerenter'); plot.move(4);")
+                #expect(
+                    context.evaluateScript("selectedLayer.rail.attributes.y1 === '162'").toBool())
+                #expect(
+                    context.evaluateScript("selectedLayer.rail.attributes.y2 === '170'").toBool())
+                #expect(
+                    context.evaluateScript("hoverLayer.rail.attributes.y1 === '162'").toBool())
+                #expect(
+                    context.evaluateScript("hoverLayer.rail.attributes.y2 === '169'").toBool())
             }
         }
     }
