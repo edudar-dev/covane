@@ -55,8 +55,8 @@ async function boxOf(locator: Locator) {
 
 async function expectRowAtLandingLine(page: Page, line: number) {
   await expect
-    .poll(async () => (await boxOf(page.locator(`#L${line}`))).y)
-    .toBeGreaterThanOrEqual(SOURCE_TOP_MARGIN_PX - LANDING_TOLERANCE_PX);
+    .poll(async () => Math.abs((await boxOf(page.locator(`#L${line}`))).y - SOURCE_TOP_MARGIN_PX))
+    .toBeLessThanOrEqual(LANDING_TOLERANCE_PX);
   const rowBox = await boxOf(page.locator(`#L${line}`));
   const gapBarBox = await boxOf(page.getByRole("group", { name: "Gaps in this file" }));
   expect(rowBox.y).toBeGreaterThanOrEqual(gapBarBox.y + gapBarBox.height - SUBPIXEL_TOLERANCE_PX);
@@ -169,6 +169,7 @@ test.describe("Source navigation and gaps", () => {
     const numBefore = await boxOf(numCell);
     const countBefore = await boxOf(countCell);
     expect(countBefore.width).toBeGreaterThan(0);
+    expect(countBefore.height).toBeGreaterThanOrEqual(numBefore.height - SUBPIXEL_TOLERANCE_PX);
 
     const scrolled = await page.locator("main").evaluate((el) => {
       el.scrollLeft = el.scrollWidth;
@@ -200,7 +201,7 @@ test.describe("Source navigation and gaps", () => {
     await expect(page.getByRole("button", { name: /Next|Previous/ })).toHaveCount(0);
 
     await page.goto(SINGLE_GAP_URL, { waitUntil: "networkidle" });
-    await expect(page.getByRole("group", { name: "Gaps in this file" })).toContainText("1 gap");
+    await expect(page.getByRole("group", { name: "Gaps in this file" })).toContainText(/\b1 gap\b/);
     await expect(page.getByRole("navigation", { name: "Missed lines" }).getByRole("link")).toHaveCount(1);
     expect(issues).toEqual([]);
   });
@@ -257,14 +258,21 @@ test.describe("Source navigation and gaps", () => {
       (await boxOf(table)).y + SUBPIXEL_TOLERANCE_PX,
     );
 
-    const wideFonts = await page.evaluate(() => ({
-      path: getComputedStyle(document.querySelector("h2")!).fontSize,
-      code: getComputedStyle(document.querySelector("td code")!).fontSize,
-      table: getComputedStyle(document.querySelector("table")!).fontSize,
-    }));
+    const wideFonts = await page.evaluate(() => {
+      const code = getComputedStyle(document.querySelector("td code")!);
+      const table = getComputedStyle(document.querySelector("table")!);
+      return {
+        path: getComputedStyle(document.querySelector("h2")!).fontSize,
+        code: code.fontSize,
+        table: table.fontSize,
+        codeFamily: code.fontFamily,
+        tableFamily: table.fontFamily,
+      };
+    });
     expect(wideFonts.path).toBe("16px");
     expect(wideFonts.code).toBe("12.5px");
     expect(wideFonts.code).toBe(wideFonts.table);
+    expect(wideFonts.codeFamily).toBe(wideFonts.tableFamily);
 
     await page.setViewportSize(BREAKPOINT_PHONE);
     const phoneFonts = await page.evaluate(() => ({

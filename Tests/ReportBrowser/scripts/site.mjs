@@ -65,7 +65,7 @@ function makeFileExport(filename, lineCount, coveredCount) {
     branches: [],
     expansions: [],
     mcdc_records: [],
-    summary: emptyFileSummary(lineCount, coveredCount),
+    summary: linesOnlySummary(lineCount, coveredCount),
   };
 }
 
@@ -98,7 +98,7 @@ function writeFixtures(inputDir) {
   return { sourcesDir, exportPath };
 }
 
-function emptyFileSummary(lineCount, coveredCount) {
+function linesOnlySummary(lineCount, coveredCount) {
   return {
     branches: { count: 0, covered: 0, notcovered: 0, percent: 0 },
     functions: { count: lineCount > 0 ? 1 : 0, covered: coveredCount > 0 ? 1 : 0, percent: coveredCount > 0 ? 100 : 0 },
@@ -136,16 +136,16 @@ function makeGapsSourceFixture() {
     }
   }
   const segments = [];
-  const lineEnd = (line, text) => Buffer.byteLength(text, "utf8") + 1;
+  const lineEnd = (text) => Buffer.byteLength(text, "utf8") + 1;
   const addSpan = (line, text, hits) => {
     segments.push([line, 1, hits, true, true, false]);
-    segments.push([line, lineEnd(line, text), 0, false, false, false]);
+    segments.push([line, lineEnd(text), 0, false, false, false]);
   };
   const addPartly = (line, text, token, hits) => {
     const startCol = Buffer.byteLength(text.slice(0, text.indexOf(token)), "utf8") + 1;
     segments.push([line, 1, hits, true, true, false]);
     segments.push([line, startCol, 0, true, true, false]);
-    segments.push([line, lineEnd(line, text), 0, false, false, false]);
+    segments.push([line, lineEnd(text), 0, false, false, false]);
   };
   for (let i = 0; i < lines.length; i += 1) {
     const line = i + 1;
@@ -181,7 +181,7 @@ function writeSourceScenarioFixtures(inputDir) {
   fs.writeFileSync(emptyPath, "", "utf8");
 
   const files = [
-    { filename: gapsPath, segments: gaps.segments, branches: [], expansions: [], mcdc_records: [], summary: emptyFileSummary(gaps.lineCount, gaps.coveredCount) },
+    { filename: gapsPath, segments: gaps.segments, branches: [], expansions: [], mcdc_records: [], summary: linesOnlySummary(gaps.lineCount, gaps.coveredCount) },
     makeFileExport(cleanPath, CLEAN_LINE_COUNT, CLEAN_LINE_COUNT),
     {
       filename: singleGapPath,
@@ -191,9 +191,9 @@ function writeSourceScenarioFixtures(inputDir) {
         [3, 1, COVERED_HIT_COUNT, true, true, false], [3, 20, 0, false, false, false],
       ],
       branches: [], expansions: [], mcdc_records: [],
-      summary: emptyFileSummary(3, 2),
+      summary: linesOnlySummary(3, 2),
     },
-    { filename: emptyPath, segments: [], branches: [], expansions: [], mcdc_records: [], summary: emptyFileSummary(0, 0) },
+    { filename: emptyPath, segments: [], branches: [], expansions: [], mcdc_records: [], summary: linesOnlySummary(0, 0) },
   ];
   const exportPath = path.join(inputDir, "source-export.json");
   fs.writeFileSync(
