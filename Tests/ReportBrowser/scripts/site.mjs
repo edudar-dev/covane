@@ -513,7 +513,6 @@ async function generateTestsAndUnavailableScenarios(covaneBin, outputDir, inputD
 
   const unavailableLinkedRoot = path.join(scenariosRoot, "unavailable-linked");
   const stageGood = path.join(dir, "stage-good");
-  const stageUnavailable = path.join(dir, "stage-unavailable");
   fs.mkdirSync(unavailableLinkedRoot, { recursive: true });
   await runCovane(covaneBin, [
     "--export", fixture.exportPath, "--sources", fixture.sourcesDir, "--output", stageGood,
@@ -524,13 +523,10 @@ async function generateTestsAndUnavailableScenarios(covaneBin, outputDir, inputD
     "publish", "--site", stageGood, "--output", unavailableLinkedRoot, "--title", "Unavailable Demo",
     "--commit", EARLIER_COMMIT, "--subject", "Last good coverage", "--tests-outcome", "success",
   ], dir, EARLIER_EPOCH);
+  // publish regenerates UnavailableSite when --tests-outcome failure --report-outcome skipped;
+  // --site is unused on that path.
   await runCovane(covaneBin, [
-    "unavailable", "--output", stageUnavailable, "--reason", "Package tests failed",
-    "--title", "Unavailable Demo", "--commit", UNAVAILABLE_COMMIT, "--subject", "Broken build",
-    "--run-url", "https://ci.example/runs/42", "--junit", `unit=${unitXml}`,
-  ], dir, UNAVAILABLE_EPOCH);
-  await runCovane(covaneBin, [
-    "publish", "--site", stageUnavailable, "--output", unavailableLinkedRoot, "--title", "Unavailable Demo",
+    "publish", "--site", path.join(dir, "unused-site"), "--output", unavailableLinkedRoot, "--title", "Unavailable Demo",
     "--commit", UNAVAILABLE_COMMIT, "--subject", "Broken build", "--tests-outcome", "failure",
     "--report-outcome", "skipped", "--run-url", "https://ci.example/runs/42", "--junit", `unit=${unitXml}`,
   ], dir, UNAVAILABLE_EPOCH);

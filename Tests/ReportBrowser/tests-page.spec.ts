@@ -113,16 +113,29 @@ test.describe("Tests page interactions and states", () => {
     const search = page.getByRole("searchbox", { name: "Filter tests" });
     const failedOnly = page.getByRole("checkbox", { name: "Failed only" });
     const status = page.getByRole("status").filter({ hasText: /No tests match|All tests passed/ });
-    const failures = page.locator(".failures");
+    const failures = page.getByRole("heading", { name: "Failures" });
+    const smokePkg = folderWithSummary(page, /^smoke_pkg\b/);
+    const deepPkg = folderWithSummary(page, /^deep\b/);
+    const slowSuite = folderWithSummary(page, /^slow_suite\b/);
 
     await expect(failedOnly).not.toBeChecked();
     await expect(status).toBeHidden();
+    await expect(smokePkg).not.toHaveAttribute("open", "");
+    await expect(deepPkg).not.toHaveAttribute("open", "");
+    await expect(slowSuite).not.toHaveAttribute("open", "");
 
+    // Searching by suite name opens previously collapsed ancestor folders.
+    await search.fill("slow_suite");
+    await expect(smokePkg).toHaveAttribute("open", "");
+    await expect(deepPkg).toHaveAttribute("open", "");
+    await expect(slowSuite).toHaveAttribute("open", "");
+    await expect(suiteRow(page, "slowestInCollapsedSuite()")).toBeVisible();
+    await expect(suiteRow(page, "scansTokens()")).toBeHidden();
+
+    // Searching by case name keeps its matching row visible while hiding siblings.
     await search.fill("rejectsEmpty");
     await expect(suiteRow(page, "rejectsEmpty()")).toBeVisible();
     await expect(suiteRow(page, "scansTokens()")).toBeHidden();
-    await expect(folderWithSummary(page, /^Alpha\b/)).toHaveAttribute("open", "");
-    await expect(folderWithSummary(page, /^Core\b/)).toHaveAttribute("open", "");
     await expect(failures).toBeVisible();
 
     await search.fill("");
@@ -214,6 +227,7 @@ test.describe("Tests page interactions and states", () => {
       location.hash = "";
       location.hash = hash;
     }, `#${slowID}`);
+    await expect(slowRow).toBeFocused();
     await expect(search).toHaveValue("slowestInCollapsedSuite");
 
     // Reloading a #test-<n> anchor opens ancestors and focuses the target.
@@ -222,24 +236,27 @@ test.describe("Tests page interactions and states", () => {
     await expect(smokePkg).toHaveAttribute("open", "");
     await expect(slowRow).toBeFocused();
 
-    // Non-test anchors like #failure-<n> leave collapsed suites untouched.
+    // Non-test anchors like #failure-<n> leave collapsed suites untouched and unfocused.
     await page.goto("about:blank");
     await page.goto(`${FAILED_URL}#${failureID}`, { waitUntil: "networkidle" });
     await expect(smokePkg).not.toHaveAttribute("open", "");
+    await expect(page.getByRole("article").filter({ hasText: "rejectsEmpty()" })).not.toBeFocused();
     expect(issues).toEqual([]);
   });
 
-  test("covers empty, all-passing, and incomplete-coverage Tests pages", async ({ page }) => {
+  test("shows empty state without summary or suite list", async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
-
-    let issues = await openTestsPage(page, EMPTY_URL);
+    const issues = await openTestsPage(page, EMPTY_URL);
     await expect(page.getByRole("heading", { name: "No test results" })).toBeVisible();
     await expect(page.getByText("The run reported no test cases.")).toBeVisible();
     await expect(page.getByText("Tests passed")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Test suites" })).toHaveCount(0);
     expect(issues).toEqual([]);
+  });
 
-    issues = await openTestsPage(page, PASSING_URL);
+  test("opens only the first nonempty path on an all-passing run without elapsed duration", async ({ page }) => {
+    await page.setViewportSize(WIDE_VIEWPORT);
+    const issues = await openTestsPage(page, PASSING_URL);
     await expect(page.getByRole("heading", { name: "Failures" })).toHaveCount(0);
     await expect(page.getByRole("region", { name: "All groups" })).toContainText("All tests passed.");
     await expect(page.getByRole("region", { name: "All groups" })).not.toContainText("Elapsed test time");
@@ -248,10 +265,13 @@ test.describe("Tests page interactions and states", () => {
     await expect(folderWithSummary(page, /^Two\b/)).not.toHaveAttribute("open", "");
     await expect(folderWithSummary(page, /^Beta\b/)).not.toHaveAttribute("open", "");
     expect(issues).toEqual([]);
+  });
 
+  test("omits baseline deltas and incomplete banner on incomplete-coverage Tests page", async ({ page }) => {
+    await page.setViewportSize(WIDE_VIEWPORT);
     // Per docs/spec/report-ui.md, .incomplete-notice belongs on Coverage and Source pages only;
     // incomplete runs omit baseline deltas on Tests.
-    issues = await openTestsPage(page, INCOMPLETE_TESTS_URL);
+    const issues = await openTestsPage(page, INCOMPLETE_TESTS_URL);
     await expect(page.getByText("Tests failed: coverage may be incomplete.")).toHaveCount(0);
     await expect(page.getByText(/since baseline|faster than baseline|slower than baseline/)).toHaveCount(0);
     expect(issues).toEqual([]);
@@ -265,7 +285,8 @@ test.describe("Tests script-disabled fallback", () => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openTestsPage(page, FAILED_URL);
 
-    await expect(page.getByRole("region", { name: "All groups" })).toBeVisible();
+    const allSummary = page.getByRole("region", { name: "All groups" });
+    await expect(allSummary).toBeVisible();
     await expect(page.getByRole("region", { name: "unit & fast" })).toBeVisible();
     await expect(page.getByRole("region", { name: "smoke" })).toBeVisible();
     await expect(page.getByRole("region", { name: "iOS & API" })).toBeVisible();
@@ -273,13 +294,12 @@ test.describe("Tests script-disabled fallback", () => {
     await expect(page.getByRole("searchbox", { name: "Filter tests" })).toBeHidden();
 
     // Multiple visible summaries prevent the rail from sticking.
-    const rail = page.locator(".rail");
     const scrolled = await page.evaluate((offset) => {
       window.scrollTo(0, offset);
       return window.scrollY;
     }, SCROLL_OFFSET_PX);
     expect(scrolled).toBeGreaterThan(MIN_SCROLL_OFFSET_PX);
-    expect((await boxOf(rail)).y).toBeLessThan(0);
+    expect((await boxOf(allSummary)).y).toBeLessThan(0);
 
     await page.evaluate(() => window.scrollTo(0, 0));
     const failureLink = page.getByRole("link", { name: "rejectsEmpty()", exact: true });
