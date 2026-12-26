@@ -143,6 +143,13 @@ storage) contains:
   and Swift Testing XML under the `unit` label plus timing JSON). Absent artifacts are
   tolerated because `covane publish` skips reading the site when outcomes indicate
   failure.
+- **Browser verification (`browser`):** runs on `ubuntu-latest` independently of the
+  Swift matrix and the publish/deploy jobs. It builds `covane` with Swift 6.4, generates a
+  deterministic fixture report site (`SOURCE_DATE_EPOCH`, `TZ=UTC`, `LC_ALL=C.UTF-8`),
+  and executes `Tests/ReportBrowser` inside a Linux Chromium container pinned by image
+  digest (shared with `Tests/ReportBrowser/scripts/container.mjs`). Reference screenshots
+  are compared at `deviceScaleFactor: 1`; failures upload expected, actual, diff, and
+  trace artifacts.
 - **Publish and deploy jobs:** pushes to `main` publish; pull requests never publish
   (while still reading `covane-data` for baseline deltas).
   - `publish` runs on `ubuntu-latest` with `contents: write` and serialized concurrency
