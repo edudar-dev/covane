@@ -258,8 +258,11 @@ extension Site {
         @Test func theFileNameIsEscapedInTheHeader() {
             let html = page("x\n", [], path: "Kit/Deep/File & Co.swift").html
 
-            #expect(html.contains("Kit/Deep/"))
-            #expect(html.contains("File &amp; Co.swift"))
+            #expect(
+                html.contains(
+                    #"<h2 class="path"><span class="dir">Kit/Deep/</span><span class="file">File &amp; Co.swift</span></h2>"#
+                ))
+            #expect(!html.contains("File & Co.swift"))
         }
 
         @Test func aFileAtTheTopOfTheSourcesFolderHasNoDirectoryPart() {
