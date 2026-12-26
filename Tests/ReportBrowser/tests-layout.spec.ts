@@ -14,6 +14,7 @@ const TOUCH_TARGET_PX = 44;
 const RUN_SNAPSHOTS = process.env.REPORT_SNAPSHOTS === "1";
 
 const FAILED_URL = "/_scenarios/tests-failed/tests.html";
+const INTERMEDIATE_URL = "/_scenarios/tests-intermediate/tests.html";
 
 function trackPageIssues(page: Page): string[] {
   const issues: string[] = [];
@@ -87,7 +88,7 @@ test.describe("Tests page layout, themes, and failure captures", () => {
     const tallRailHeight = (await boxOf(longNamesSummary)).height;
     expect(tallRailHeight).toBeGreaterThan(WIDE_VIEWPORT.height - STICKY_TOP_PX);
     await page.evaluate((offset) => window.scrollTo(0, offset), SCROLL_OFFSET_PX);
-    expect((await boxOf(longNamesSummary)).y).toBeLessThan(0);
+    await expect.poll(async () => (await boxOf(longNamesSummary)).y).toBeLessThan(0);
 
     // Below 1360px, summary sits above suites and slowest list is hidden.
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -156,4 +157,47 @@ test.describe("Tests page layout, themes, and failure captures", () => {
       expect(issues).toEqual([]);
     });
   }
+
+  test("keeps an intermediate package visible for a direct failing case while hiding its passing child suite", async ({ page }) => {
+    await page.setViewportSize(WIDE_VIEWPORT);
+    const issues = await openTestsPage(page, INTERMEDIATE_URL);
+
+    const folder = (name: RegExp) =>
+      page.locator("details", { has: page.locator(":scope > summary", { hasText: name }) });
+    const topPkg = folder(/^ExampleTests\b/);
+    const parentPkg = folder(/^Parent\b/);
+    const childSuite = folder(/^Child\b/);
+    const failingRow = page.locator("details li", { hasText: "failingCase()" });
+    const passingRow = page.locator("details li", { hasText: "passingCase()" });
+    const search = page.getByRole("searchbox", { name: "Filter tests" });
+    const failedOnly = page.getByRole("checkbox", { name: "Failed only" });
+
+    // Collapse ancestors so filtering must reopen them, not rely on initial open state.
+    await parentPkg.locator(":scope > summary").click();
+    await topPkg.locator(":scope > summary").click();
+    await expect(topPkg).not.toHaveAttribute("open", "");
+    await expect(parentPkg).not.toHaveAttribute("open", "");
+
+    await search.fill("failingCase");
+    await expect(topPkg).toBeVisible();
+    await expect(topPkg).toHaveAttribute("open", "");
+    await expect(parentPkg).toBeVisible();
+    await expect(parentPkg).toHaveAttribute("open", "");
+    await expect(failingRow).toBeVisible();
+    await expect(childSuite).toBeHidden();
+    await expect(passingRow).toBeHidden();
+
+    await search.fill("");
+    await parentPkg.locator(":scope > summary").click();
+    await topPkg.locator(":scope > summary").click();
+    await failedOnly.check();
+    await expect(topPkg).toBeVisible();
+    await expect(topPkg).toHaveAttribute("open", "");
+    await expect(parentPkg).toBeVisible();
+    await expect(parentPkg).toHaveAttribute("open", "");
+    await expect(failingRow).toBeVisible();
+    await expect(childSuite).toBeHidden();
+    await expect(passingRow).toBeHidden();
+    expect(issues).toEqual([]);
+  });
 });
