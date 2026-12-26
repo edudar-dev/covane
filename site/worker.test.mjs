@@ -207,10 +207,16 @@ test("theming covers .covane.json settings, covane colors, CLI options and the R
   ]) {
     assert.ok(section.includes(token), `theming section mentions ${token}`);
   }
+  // Matches ReportColour.luminance and ReportAppearance.isReadable.
+  const srgbLinearThreshold = 0.04045;
+  const minimumLightPageLuminance = 0.90;
+  const maximumLightLinkLuminance = 0.10;
+  const maximumDarkPageLuminance = 0.025;
+  const minimumDarkLinkLuminance = 0.50;
   const luminance = (hex) => {
     const channel = (shift) => {
       const c = ((parseInt(hex.slice(1), 16) >> shift) & 255) / 255;
-      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      return c <= srgbLinearThreshold ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
     };
     return 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0);
   };
@@ -229,10 +235,10 @@ test("theming covers .covane.json settings, covane colors, CLI options and the R
     assert.equal(typeof config.light, "object");
     assert.equal(typeof config.dark, "object");
     assert.equal(typeof config.icon, "string");
-    if (config.light.page) assert.ok(luminance(config.light.page) >= 0.85, "light.page readable");
-    if (config.light.link) assert.ok(luminance(config.light.link) <= 0.20, "light.link readable");
-    if (config.dark.page) assert.ok(luminance(config.dark.page) <= 0.03, "dark.page readable");
-    if (config.dark.link) assert.ok(luminance(config.dark.link) >= 0.50, "dark.link readable");
+    if (config.light.page) assert.ok(luminance(config.light.page) >= minimumLightPageLuminance, "light.page readable");
+    if (config.light.link) assert.ok(luminance(config.light.link) <= maximumLightLinkLuminance, "light.link readable");
+    if (config.dark.page) assert.ok(luminance(config.dark.page) <= maximumDarkPageLuminance, "dark.page readable");
+    if (config.dark.link) assert.ok(luminance(config.dark.link) >= minimumDarkLinkLuminance, "dark.link readable");
   }
 });
 
