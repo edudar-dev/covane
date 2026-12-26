@@ -76,6 +76,14 @@ import Testing
         }
     }
 
+    @Test func mergingMultipleTimingsWithMissingEntryOmitsRunMeasurement() throws {
+        let unit = try TestTiming(elapsedSeconds: 4.0, groupLabel: "unit")
+        let merged = try TestTiming(merging: [unit, nil])
+        #expect(merged.elapsedSeconds == nil)
+        #expect(merged.groups.map(\.label) == ["unit"])
+        #expect(merged.elapsedSeconds(for: "unit") == 4.0)
+    }
+
     @Test func mergingRejectsDuplicateDefaultGroups() throws {
         let first = try TestTiming(json: Data(#"{"groups":[{"elapsedSeconds":1}]}"#.utf8))
         let second = try TestTiming(
