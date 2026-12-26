@@ -15,9 +15,12 @@ if (junitOutput) {
   reporter.push(["junit", { outputFile: junitOutput }]);
 }
 
+const includeWebKit = process.env.REPORT_WEBKIT === "1";
+
 export default defineConfig({
   testDir: ".",
   testMatch: "**/*.spec.ts",
+  testIgnore: ["**/smoke/**"],
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
@@ -49,5 +52,17 @@ export default defineConfig({
         deviceScaleFactor: 1,
       },
     },
+    ...(includeWebKit
+      ? [
+          {
+            name: "webkit",
+            testMatch: "**/webkit-checks.spec.ts",
+            use: {
+              ...devices["Desktop Safari"],
+              deviceScaleFactor: 1,
+            },
+          },
+        ]
+      : []),
   ],
 });

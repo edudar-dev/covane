@@ -670,7 +670,7 @@ async function generateHistoryScenarios(covaneBin, outputDir, inputDir) {
   ], ["n000002/index.html"]);
 }
 
-async function resolveCovaneBinary(repoRoot) {
+export async function resolveCovaneBinary(repoRoot) {
   if (process.env.COVANE_BIN) {
     return path.resolve(process.env.COVANE_BIN);
   }
