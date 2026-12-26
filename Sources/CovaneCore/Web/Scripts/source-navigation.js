@@ -18,8 +18,8 @@
     ? gaps.find(row => top(row) > topMargin + tolerance)
     : gaps.findLast(row => top(row) < topMargin - tolerance);
   const jumpTo = row => {
+    location.replace("#" + row.id);
     window.scrollBy(0, top(row) - topMargin);
-    history.replaceState(null, "", "#" + row.id);
     update();
   };
   const update = () => {
