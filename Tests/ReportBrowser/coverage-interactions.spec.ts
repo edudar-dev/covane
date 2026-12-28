@@ -71,7 +71,7 @@ function folderLocator(page: Page, folderPath: string): Locator {
 }
 
 test.describe("Coverage interactions, metrics, and persistence", () => {
-  test("sorts siblings, keeps folders first for File, mixes for Lines, and puts missing values last", async ({ page }) => {
+  test("sorts siblings, keeps folders first for File, mixes for Lines, and puts missing values last", { tag: "@flow:coverage-sort-siblings" }, async ({ page }) => {
     await page.setViewportSize(FULL_BAR_VIEWPORT);
     const issues = await openPage(page, LATEST_URL);
     const files = page.getByRole("region", { name: "Files" });
@@ -107,7 +107,7 @@ test.describe("Coverage interactions, metrics, and persistence", () => {
     expect(issues).toEqual([]);
   });
 
-  test("falls back active sort when Compact mode or viewport width hides the column", async ({ page }) => {
+  test("falls back active sort when Compact mode or viewport width hides the column", { tag: "@flow:coverage-sort-fallback" }, async ({ page }) => {
     await page.setViewportSize(FULL_BAR_VIEWPORT);
     const issues = await openPage(page, LATEST_URL);
     const files = page.getByRole("region", { name: "Files" });
@@ -141,7 +141,7 @@ test.describe("Coverage interactions, metrics, and persistence", () => {
     expect(issues).toEqual([]);
   });
 
-  test("filters a collapsed directory tree, reports empty matches, clears, and works without storage", async ({ page }) => {
+  test("filters a collapsed directory tree, reports empty matches, clears, and works without storage", { tag: "@flow:coverage-filter-tree" }, async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(window, "localStorage", {
         get() {
@@ -180,7 +180,7 @@ test.describe("Coverage interactions, metrics, and persistence", () => {
     expect(issues).toEqual([]);
   });
 
-  test("persists manual disclosures per report and Compact mode across reload and navigation", async ({ browser }) => {
+  test("persists manual disclosures per report and Compact mode across reload and navigation", { tag: "@flow:coverage-persist-disclosure" }, async ({ browser }) => {
     const context = await browser.newContext({ baseURL: process.env.REPORT_BASE_URL, viewport: WIDE_VIEWPORT });
     try {
       const page = await context.newPage();
@@ -226,7 +226,7 @@ test.describe("Coverage interactions, metrics, and persistence", () => {
     }
   });
 
-  test("renders extra metrics, sparklines, dashes, Overall tooltip, no duplicate signs, and non-sticky rail", async ({ page }) => {
+  test("renders extra metrics, sparklines, dashes, Overall tooltip, no duplicate signs, and non-sticky rail", { tag: "@flow:coverage-extra-metrics" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openPage(page, LATEST_URL);
 
@@ -272,7 +272,7 @@ test.describe("Coverage interactions, metrics, and persistence", () => {
     expect(issues).toEqual([]);
   });
 
-  test("renders partial-coverage notice with inert hostile title and omits deltas", async ({ page }) => {
+  test("renders partial-coverage notice with inert hostile title and omits deltas", { tag: "@flow:coverage-incomplete-notice" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openPage(page, INCOMPLETE_URL);
     const notice = page.getByRole("status").filter({ hasText: "Tests failed: coverage may be incomplete." });
@@ -295,7 +295,7 @@ test.describe("Coverage interactions, metrics, and persistence", () => {
 
   for (const scheme of ["light", "dark"] as const) {
     for (const viewport of [WIDE_VIEWPORT, PHONE_VIEWPORT]) {
-      test(`renders rich coverage cleanly in ${scheme} theme at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      test(`renders rich coverage cleanly in ${scheme} theme at ${viewport.width}x${viewport.height}`, { tag: "@flow:coverage-theme-layout" }, async ({ page }) => {
         await page.emulateMedia({ colorScheme: scheme });
         await page.setViewportSize(viewport);
         const issues = await openPage(page, LATEST_URL);
@@ -322,7 +322,7 @@ test.describe("Coverage interactions, metrics, and persistence", () => {
 test.describe("Coverage script-disabled fallback", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("keeps page readable with UTC timestamp, visible tab labels, and hidden script controls", async ({ page }) => {
+  test("keeps page readable with UTC timestamp, visible tab labels, and hidden script controls", { tag: "@flow:coverage-script-disabled" }, async ({ page }) => {
     await page.setViewportSize(PHONE_VIEWPORT);
     const issues = await openPage(page, LATEST_URL);
     await expectNoPageOverflow(page);

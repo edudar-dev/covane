@@ -72,7 +72,7 @@ async function expectRowAtLandingLine(page: Page, line: number) {
 }
 
 test.describe("Source navigation and gaps", () => {
-  test("traverses all gaps with Previous and Next buttons and updates disabled states", async ({ page }) => {
+  test("traverses all gaps with Previous and Next buttons and updates disabled states", { tag: "@flow:source-gap-buttons" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openSourcePage(page, FULL_GAPS_URL);
     const controls = page.getByRole("group", { name: "Gaps in this file" });
@@ -109,7 +109,7 @@ test.describe("Source navigation and gaps", () => {
     expect(issues).toEqual([]);
   });
 
-  test("navigates gaps with N and P keyboard shortcuts and ignores modified keys", async ({ page }) => {
+  test("navigates gaps with N and P keyboard shortcuts and ignores modified keys", { tag: "@flow:source-gap-keys" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openSourcePage(page, FULL_GAPS_URL);
     const controls = page.getByRole("group", { name: "Gaps in this file" });
@@ -131,7 +131,7 @@ test.describe("Source navigation and gaps", () => {
     expect(issues).toEqual([]);
   });
 
-  test("moves target highlight across gap buttons, P/N keys, and minimap without growing history", async ({ page }) => {
+  test("moves target highlight across gap buttons, P/N keys, and minimap without growing history", { tag: "@flow:source-target-highlight" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openSourcePage(page, FULL_GAPS_URL);
     const controls = page.getByRole("group", { name: "Gaps in this file" });
@@ -205,7 +205,7 @@ test.describe("Source navigation and gaps", () => {
     expect(issues).toEqual([]);
   });
 
-  test("follows minimap links and reloads line anchors below the sticky gap bar", async ({ page }) => {
+  test("follows minimap links and reloads line anchors below the sticky gap bar", { tag: "@flow:source-minimap-anchors" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openSourcePage(page, FULL_GAPS_URL);
     const minimap = page.getByRole("navigation", { name: "Missed lines" });
@@ -235,7 +235,7 @@ test.describe("Source navigation and gaps", () => {
     expect(issues).toEqual([]);
   });
 
-  test("keeps gutter columns pinned during horizontal code scroll without page overflow", async ({ page }) => {
+  test("keeps gutter columns pinned during horizontal code scroll without page overflow", { tag: "@flow:source-gutter-pinned" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openSourcePage(page, FULL_GAPS_URL);
 
@@ -266,7 +266,7 @@ test.describe("Source navigation and gaps", () => {
     expect(issues).toEqual([]);
   });
 
-  test("handles no-gap, empty, and single-gap files", async ({ page }) => {
+  test("handles no-gap, empty, and single-gap files", { tag: "@flow:source-gap-count-states" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openSourcePage(page, CLEAN_URL);
     await expect(page.getByRole("group", { name: "Gaps in this file" })).toContainText("No gaps");
@@ -287,7 +287,7 @@ test.describe("Source navigation and gaps", () => {
     expect(issues).toEqual([]);
   });
 
-  test("shows partial-coverage notice with conditional test results link", async ({ page }) => {
+  test("shows partial-coverage notice with conditional test results link", { tag: "@flow:source-incomplete-notice" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openSourcePage(page, INCOMPLETE_URL);
     const notice = page.getByRole("status").filter({ hasText: "Tests failed: coverage may be incomplete." });
@@ -304,7 +304,7 @@ test.describe("Source navigation and gaps", () => {
     expect(issues).toEqual([]);
   });
 
-  test("keeps hostile sample text inert and readable", async ({ page }) => {
+  test("keeps hostile sample text inert and readable", { tag: "@flow:source-inert-text" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openSourcePage(page, FULL_GAPS_URL);
     const xssFlag = await page.evaluate(() => (window as unknown as Record<string, unknown>).__covaneXSS);
@@ -315,7 +315,7 @@ test.describe("Source navigation and gaps", () => {
     expect(issues).toEqual([]);
   });
 
-  test("keeps header order, return link, active tab, and responsive typography across breakpoints", async ({ page }) => {
+  test("keeps header order, return link, active tab, and responsive typography across breakpoints", { tag: "@flow:source-header-layout" }, async ({ page }) => {
     await page.setViewportSize(BREAKPOINT_WIDE);
     const issues = await openSourcePage(page, FULL_GAPS_URL);
 
@@ -370,7 +370,7 @@ test.describe("Source navigation and gaps", () => {
 
   for (const scheme of ["light", "dark"] as const) {
     for (const viewport of [WIDE_VIEWPORT, PHONE_VIEWPORT]) {
-      test(`renders without overflow in ${scheme} theme at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      test(`renders without overflow in ${scheme} theme at ${viewport.width}x${viewport.height}`, { tag: "@flow:source-theme-layout" }, async ({ page }) => {
         await page.emulateMedia({ colorScheme: scheme });
         await page.setViewportSize(viewport);
         const issues = await openSourcePage(page, FULL_GAPS_URL);
@@ -392,7 +392,7 @@ test.describe("Source navigation and gaps", () => {
   }
 
   for (const scheme of ["light", "dark"] as const) {
-    test(`matches source gutter baseline (${scheme})`, async ({ page }) => {
+    test(`matches source gutter baseline (${scheme})`, { tag: "@flow:source-gutter-pixels" }, async ({ page }) => {
       test.skip(!RUN_SNAPSHOTS, "Pixel baselines run in the pinned Linux container (npm run test:container).");
       await page.emulateMedia({ colorScheme: scheme });
       await page.setViewportSize(WIDE_VIEWPORT);
@@ -417,7 +417,7 @@ test.describe("Source navigation and gaps", () => {
 test.describe("Source script-disabled fallback", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("keeps buttons hidden while minimap and line anchors navigate", async ({ page }) => {
+  test("keeps buttons hidden while minimap and line anchors navigate", { tag: "@flow:source-script-disabled" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openSourcePage(page, FULL_GAPS_URL);
 
