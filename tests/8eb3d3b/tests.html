@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tests · 8eb3d3b · ReportBrowser: Catalog the remaining scenarios an… · covane</title>
+    
+    <link rel="stylesheet" href="report.css">
+  </head>
+  <body class="tests-page">
+    <div class="page">
+      <header class="page-header">
+        
+          <div class="identity">
+  
+  
+<svg class="covane-logo" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="10" fill="#193043" />
+  <rect x="12" y="0" width="6" height="64" fill="#304556" />
+  <rect x="12" y="10" width="6" height="20" fill="#7DB1DD" />
+  <rect x="12" y="46" width="6" height="8" fill="#7DB1DD" />
+  <rect x="22" y="10" width="30" height="8" fill="#E6ECF1" />
+  <rect x="28" y="22" width="18" height="8" fill="#E6ECF1" />
+  <rect x="28" y="34" width="12" height="8" fill="#E6ECF1" />
+  <rect x="22" y="46" width="24" height="8" fill="#E6ECF1" />
+</svg>
+  <h1 class="site-title">covane</h1>
+  <span class="subtitle">Test &amp; coverage report</span>
+</div>
+<nav class="tabs" aria-label="Report">
+  <a href="index.html"><svg class="tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a6 6 0 1 0 6 6H8Z M10.5 1.8a5 5 0 0 1 3.7 3.7h-3.7Z"/></svg><span class="tab-label">Coverage</span></a><a href="tests.html" aria-current="page"><svg class="tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8a6 6 0 1 0 12 0a6 6 0 1 0-12 0Z M5.3 8.2l1.9 1.9 3.6-3.9"/></svg><span class="tab-label">Tests</span></a><a href="../index.html"><svg class="tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.8-4.1 M2.5 2v2.5H5 M8 5v3.2l2.2 1.4"/></svg><span class="tab-label">History</span></a>
+</nav>
+        
+      </header>
+      
+        <script>// Keeps the name and tabs on one line: the subtitle gives way first, then a long
+// name wraps between its words, and only then do icons replace the tab words.
+// Measured here because it depends on the project's name and on which tabs there are.
+(() => {
+  const header = document.querySelector(".page-header");
+  const title = header.querySelector(".site-title");
+  const overflows = () =>
+    header.scrollWidth > header.clientWidth || title.scrollWidth > title.clientWidth;
+  const fit = () => {
+    for (const level of ["full", "compact", "wrapped", "icons"]) {
+      header.dataset.fit = level;
+      if (!overflows()) break;
+    }
+  };
+  addEventListener("resize", fit);
+  addEventListener("pageshow", fit);
+  fit();
+})();</script>
+      
+      
+        
+  <div class="byline">
+    <span class="revision">8eb3d3b</span>
+    <span class="subject">ReportBrowser: Catalog the remaining scenarios and check them in CI (#313, part 3) (#320)</span>
+    <time class="stamp" datetime="2026-12-28T22:21:12Z">28 Dec 2026 · 22:21 UTC</time>
+  </div>
+
+      
+      
+      
+      <main>
+        
+  <p class="not-latest-notice" role="status" data-latest-url="../latest.json" data-history-url="../index.html" hidden></p>
+
+
+<div class="with-rail">
+    <div class="test-cards rail">
+      
+        <section class="test-summary" data-summary-group="all" aria-label="All groups">
+          <h2 class="summary-scope">All groups</h2>
+          <article class="test-metric">
+            <h2>Tests passed</h2>
+            <p class="test-figure">89<span> / 89</span></p>
+            <p class="test-detail">0 failed · 0 skipped<span class="all-passed">. All tests passed.</span></p>
+            
+            <p class="test-detail"><span class="change down">-839</span> tests since baseline</p>
+          </article>
+          
+            <article class="duration">
+              <h2>Elapsed test time</h2>
+              <p class="test-figure">42.34<span> s</span></p>
+              
+            </article>
+          
+          
+            <div class="slowest">
+              <h2>Slowest tests</h2>
+              <p class="test-detail">As reported; may include waiting for the test runner.</p>
+              <ol>
+                
+                  <li><a href="#test-39"><span class="time">2.86 s</span> <span class="slowest-name">Shared header and nested navigation › navigates Coverage, Tests, History, and Source tabs under a nested base path</span> <span class="slowest-suite">shared-header.spec.ts</span></a></li>
+                
+                  <li><a href="#test-11"><span class="time">2.72 s</span> <span class="slowest-name">History page interactions › links header tabs, run rows, readout, and test cells accurately</span> <span class="slowest-suite">history-interactions.spec.ts</span></a></li>
+                
+                  <li><a href="#test-40"><span class="time">2.42 s</span> <span class="slowest-name">Shared header and nested navigation › handles not-latest notice unavailable reasons, unsafe folders, and fetch failures</span> <span class="slowest-suite">shared-header.spec.ts</span></a></li>
+                
+                  <li><a href="#test-52"><span class="time">2.32 s</span> <span class="slowest-name">Source navigation and gaps › handles no-gap, empty, and single-gap files</span> <span class="slowest-suite">source-navigation.spec.ts</span></a></li>
+                
+                  <li><a href="#test-3"><span class="time">2.26 s</span> <span class="slowest-name">Coverage interactions, metrics, and persistence › persists manual disclosures per report and Compact mode across reload and navigation</span> <span class="slowest-suite">coverage-interactions.spec.ts</span></a></li>
+                
+              </ol>
+            </div>
+          
+        </section>
+      
+        <section class="test-summary" data-summary-group="0" aria-label="browser">
+          <h2 class="summary-scope">browser</h2>
+          <article class="test-metric">
+            <h2>Tests passed</h2>
+            <p class="test-figure">89<span> / 89</span></p>
+            <p class="test-detail">0 failed · 0 skipped<span class="all-passed">. All tests passed.</span></p>
+            
+            
+          </article>
+          
+            <article class="duration">
+              <h2>Elapsed test time</h2>
+              <p class="test-figure">42.34<span> s</span></p>
+              <p class="test-detail"><strong class="change up">2.5 s faster</strong> than baseline</p>
+            </article>
+          
+          
+            <div class="slowest">
+              <h2>Slowest tests</h2>
+              <p class="test-detail">As reported; may include waiting for the test runner.</p>
+              <ol>
+                
+                  <li><a href="#test-39"><span class="time">2.86 s</span> <span class="slowest-name">Shared header and nested navigation › navigates Coverage, Tests, History, and Source tabs under a nested base path</span> <span class="slowest-suite">shared-header.spec.ts</span></a></li>
+                
+                  <li><a href="#test-11"><span class="time">2.72 s</span> <span class="slowest-name">History page interactions › links header tabs, run rows, readout, and test cells accurately</span> <span class="slowest-suite">history-interactions.spec.ts</span></a></li>
+                
+                  <li><a href="#test-40"><span class="time">2.42 s</span> <span class="slowest-name">Shared header and nested navigation › handles not-latest notice unavailable reasons, unsafe folders, and fetch failures</span> <span class="slowest-suite">shared-header.spec.ts</span></a></li>
+                
+                  <li><a href="#test-52"><span class="time">2.32 s</span> <span class="slowest-name">Source navigation and gaps › handles no-gap, empty, and single-gap files</span> <span class="slowest-suite">source-navigation.spec.ts</span></a></li>
+                
+                  <li><a href="#test-3"><span class="time">2.26 s</span> <span class="slowest-name">Coverage interactions, metrics, and persistence › persists manual disclosures per report and Compact mode across reload and navigation</span> <span class="slowest-suite">coverage-interactions.spec.ts</span></a></li>
+                
+              </ol>
+            </div>
+          
+        </section>
+      
+    </div>
+  <div class="rail-body">
+    <div class="test-suites-head">
+      <h2>Test suites</h2>
+      <div class="test-filters" hidden>
+        <div class="test-groups">
+          <button type="button" data-group-filter="all" aria-pressed="true">All</button>
+          
+            <button type="button" data-group-filter="0" aria-pressed="false">Browser</button>
+          
+        </div>
+        <label class="test-search"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><circle cx="6.7" cy="6.7" r="4.8"/><path d="m10 10 4 4"/></svg><input id="test-search" type="search" placeholder="Filter tests" aria-label="Filter tests"></label>
+        <label class="failed-only"><input type="checkbox" id="failed-only"> Failed only</label>
+      </div>
+    </div>
+    <p id="no-test-matches" class="test-state" role="status" hidden>No tests match the filters.</p>
+
+    
+    
+      <section class="test-group" data-test-group="0">
+        <h2>browser</h2>
+        
+  <details class="package" open>
+    <summary>coverage-interactions <span class="count">11</span></summary>
+    
+    
+  <details class="package" open>
+    <summary>spec <span class="count">11</span></summary>
+    
+    
+
+  <details class="suite" open>
+    <summary>ts <span class="count">11</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-1">Coverage interactions, metrics, and persistence › falls back active sort when Compact mode or viewport width hides the column <span class="time">1.44 s</span></li>
+      
+        <li class="passed" id="test-2">Coverage interactions, metrics, and persistence › filters a collapsed directory tree, reports empty matches, clears, and works without storage <span class="time">885 ms</span></li>
+      
+        <li class="passed" id="test-3">Coverage interactions, metrics, and persistence › persists manual disclosures per report and Compact mode across reload and navigation <span class="time">2.26 s</span></li>
+      
+        <li class="passed" id="test-4">Coverage interactions, metrics, and persistence › renders extra metrics, sparklines, dashes, Overall tooltip, no duplicate signs, and non-sticky rail <span class="time">851 ms</span></li>
+      
+        <li class="passed" id="test-5">Coverage interactions, metrics, and persistence › renders partial-coverage notice with inert hostile title and omits deltas <span class="time">1.30 s</span></li>
+      
+        <li class="passed" id="test-8">Coverage interactions, metrics, and persistence › renders rich coverage cleanly in dark theme at 1360x900 <span class="time">763 ms</span></li>
+      
+        <li class="passed" id="test-9">Coverage interactions, metrics, and persistence › renders rich coverage cleanly in dark theme at 390x844 <span class="time">710 ms</span></li>
+      
+        <li class="passed" id="test-6">Coverage interactions, metrics, and persistence › renders rich coverage cleanly in light theme at 1360x900 <span class="time">809 ms</span></li>
+      
+        <li class="passed" id="test-7">Coverage interactions, metrics, and persistence › renders rich coverage cleanly in light theme at 390x844 <span class="time">729 ms</span></li>
+      
+        <li class="passed" id="test-0">Coverage interactions, metrics, and persistence › sorts siblings, keeps folders first for File, mixes for Lines, and puts missing values last <span class="time">1.29 s</span></li>
+      
+        <li class="passed" id="test-10">Coverage script-disabled fallback › keeps page readable with UTC timestamp, visible tab labels, and hidden script controls <span class="time">1.34 s</span></li>
+      
+    </ul>
+  </details>
+
+  </details>
+
+
+  </details>
+
+
+  <details class="package">
+    <summary>history-interactions <span class="count">7</span></summary>
+    
+    
+  <details class="package">
+    <summary>spec <span class="count">7</span></summary>
+    
+    
+
+  <details class="suite">
+    <summary>ts <span class="count">7</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-12">History page interactions › decouples hover preview from engaged selection across rest, jitter, leave, and click <span class="time">974 ms</span></li>
+      
+        <li class="passed" id="test-17">History page interactions › handles single-commit history without errors <span class="time">684 ms</span></li>
+      
+        <li class="passed" id="test-11">History page interactions › links header tabs, run rows, readout, and test cells accurately <span class="time">2.72 s</span></li>
+      
+        <li class="passed" id="test-16">History page interactions › orders tied timestamps by folder and distinguishes partial, unavailable, and absent metrics <span class="time">863 ms</span></li>
+      
+        <li class="passed" id="test-14">History page interactions › paginates table, synchronizes highlight band, and protects flag selection from still pointer <span class="time">1.12 s</span></li>
+      
+        <li class="passed" id="test-13">History page interactions › steps with keyboard from pointed run and cancels pending rest on external selection <span class="time">870 ms</span></li>
+      
+        <li class="passed" id="test-15">History page interactions › toggles legend checkboxes and refits the vertical axis <span class="time">1.29 s</span></li>
+      
+    </ul>
+  </details>
+
+  </details>
+
+
+  </details>
+
+
+  <details class="package">
+    <summary>history-layout <span class="count">13</span></summary>
+    
+    
+  <details class="package">
+    <summary>spec <span class="count">13</span></summary>
+    
+    
+
+  <details class="suite">
+    <summary>ts <span class="count">13</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-30">History coarse pointer touch targets › gives delta flags 44px touch targets on phones <span class="time">677 ms</span></li>
+      
+        <li class="passed" id="test-18">History date labels, flags, SVG layers, and pagination sizing › dates the first run of each day, clamps edges, drops collisions, and relayouts on resize <span class="time">780 ms</span></li>
+      
+        <li class="passed" id="test-20">History date labels, flags, SVG layers, and pagination sizing › distinguishes islands, dashed gap bridges, hollow hover rings, and commit rail ticks <span class="time">779 ms</span></li>
+      
+        <li class="passed" id="test-21">History date labels, flags, SVG layers, and pagination sizing › fits pagination to viewport height, preserves selection on resize, and refits on pageshow <span class="time">842 ms</span></li>
+      
+        <li class="passed" id="test-19">History date labels, flags, SVG layers, and pagination sizing › flags &gt;=1.0 point moves, stacks collisions on resize, and stays visible when Lines is hidden <span class="time">1.67 s</span></li>
+      
+        <li class="passed" id="test-27">History date labels, flags, SVG layers, and pagination sizing › matches dense history chart baseline (dark) <span class="time">790 ms</span></li>
+      
+        <li class="passed" id="test-26">History date labels, flags, SVG layers, and pagination sizing › matches dense history chart baseline (light) <span class="time">807 ms</span></li>
+      
+        <li class="passed" id="test-25">History date labels, flags, SVG layers, and pagination sizing › renders cleanly in dark theme at phone width with responsive columns <span class="time">792 ms</span></li>
+      
+        <li class="passed" id="test-24">History date labels, flags, SVG layers, and pagination sizing › renders cleanly in dark theme at wide width with responsive columns <span class="time">727 ms</span></li>
+      
+        <li class="passed" id="test-23">History date labels, flags, SVG layers, and pagination sizing › renders cleanly in light theme at phone width with responsive columns <span class="time">800 ms</span></li>
+      
+        <li class="passed" id="test-22">History date labels, flags, SVG layers, and pagination sizing › renders cleanly in light theme at wide width with responsive columns <span class="time">725 ms</span></li>
+      
+        <li class="passed" id="test-29">History script-disabled fallback › renders base SVG, CSS legend hiding, and valid links without scripts <span class="time">848 ms</span></li>
+      
+        <li class="passed" id="test-28">History timezone boundary › groups days by viewer time zone instead of UTC <span class="time">697 ms</span></li>
+      
+    </ul>
+  </details>
+
+  </details>
+
+
+  </details>
+
+
+  <details class="package">
+    <summary>rail-layout <span class="count">8</span></summary>
+    
+    
+  <details class="package">
+    <summary>spec <span class="count">8</span></summary>
+    
+    
+
+  <details class="suite">
+    <summary>ts <span class="count">8</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-31">Coverage rail and breakpoints › has baseline notice and no branch or condition figures <span class="time">663 ms</span></li>
+      
+        <li class="passed" id="test-34">Coverage rail and breakpoints › keeps file names and percentages readable without overflow at 390x844 <span class="time">685 ms</span></li>
+      
+        <li class="passed" id="test-35">Coverage rail and breakpoints › keeps the rail in view after scrolling on a wide tall viewport <span class="time">664 ms</span></li>
+      
+        <li class="passed" id="test-36">Coverage rail and breakpoints › lets the rail scroll away on a short viewport <span class="time">663 ms</span></li>
+      
+        <li class="passed" id="test-38">Coverage rail and breakpoints › matches phone dark coverage baseline <span class="time">649 ms</span></li>
+      
+        <li class="passed" id="test-37">Coverage rail and breakpoints › matches wide light coverage baseline <span class="time">663 ms</span></li>
+      
+        <li class="passed" id="test-33">Coverage rail and breakpoints › places summary above files at 1359x900 <span class="time">669 ms</span></li>
+      
+        <li class="passed" id="test-32">Coverage rail and breakpoints › places summary beside files at 1360x900 with notice above both <span class="time">709 ms</span></li>
+      
+    </ul>
+  </details>
+
+  </details>
+
+
+  </details>
+
+
+  <details class="package">
+    <summary>shared-header <span class="count">8</span></summary>
+    
+    
+  <details class="package">
+    <summary>spec <span class="count">8</span></summary>
+    
+    
+
+  <details class="suite">
+    <summary>ts <span class="count">8</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-40">Shared header and nested navigation › handles not-latest notice unavailable reasons, unsafe folders, and fetch failures <span class="time">2.42 s</span></li>
+      
+        <li class="passed" id="test-42">Shared header and nested navigation › keeps long themed titles readable, preserves accessible tab names, and applies .covane.json overrides <span class="time">762 ms</span></li>
+      
+        <li class="passed" id="test-41">Shared header and nested navigation › matches trailing-slash and URL-encoded latest folder paths <span class="time">1.28 s</span></li>
+      
+        <li class="passed" id="test-39">Shared header and nested navigation › navigates Coverage, Tests, History, and Source tabs under a nested base path <span class="time">2.86 s</span></li>
+      
+        <li class="passed" id="test-45">Shared header and nested navigation › renders themed header and footer cleanly in dark theme at 1360x900 <span class="time">663 ms</span></li>
+      
+        <li class="passed" id="test-46">Shared header and nested navigation › renders themed header and footer cleanly in dark theme at 390x844 <span class="time">648 ms</span></li>
+      
+        <li class="passed" id="test-43">Shared header and nested navigation › renders themed header and footer cleanly in light theme at 1360x900 <span class="time">670 ms</span></li>
+      
+        <li class="passed" id="test-44">Shared header and nested navigation › renders themed header and footer cleanly in light theme at 390x844 <span class="time">656 ms</span></li>
+      
+    </ul>
+  </details>
+
+  </details>
+
+
+  </details>
+
+
+  <details class="package">
+    <summary>source-navigation <span class="count">16</span></summary>
+    
+    
+  <details class="package">
+    <summary>spec <span class="count">16</span></summary>
+    
+    
+
+  <details class="suite">
+    <summary>ts <span class="count">16</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-50">Source navigation and gaps › follows minimap links and reloads line anchors below the sticky gap bar <span class="time">1.42 s</span></li>
+      
+        <li class="passed" id="test-52">Source navigation and gaps › handles no-gap, empty, and single-gap files <span class="time">2.32 s</span></li>
+      
+        <li class="passed" id="test-51">Source navigation and gaps › keeps gutter columns pinned during horizontal code scroll without page overflow <span class="time">707 ms</span></li>
+      
+        <li class="passed" id="test-55">Source navigation and gaps › keeps header order, return link, active tab, and responsive typography across breakpoints <span class="time">830 ms</span></li>
+      
+        <li class="passed" id="test-54">Source navigation and gaps › keeps hostile sample text inert and readable <span class="time">722 ms</span></li>
+      
+        <li class="passed" id="test-61">Source navigation and gaps › matches source gutter baseline (dark) <span class="time">717 ms</span></li>
+      
+        <li class="passed" id="test-60">Source navigation and gaps › matches source gutter baseline (light) <span class="time">738 ms</span></li>
+      
+        <li class="passed" id="test-49">Source navigation and gaps › moves target highlight across gap buttons, P/N keys, and minimap without growing history <span class="time">1.38 s</span></li>
+      
+        <li class="passed" id="test-48">Source navigation and gaps › navigates gaps with N and P keyboard shortcuts and ignores modified keys <span class="time">785 ms</span></li>
+      
+        <li class="passed" id="test-58">Source navigation and gaps › renders without overflow in dark theme at 1360x900 <span class="time">750 ms</span></li>
+      
+        <li class="passed" id="test-59">Source navigation and gaps › renders without overflow in dark theme at 390x844 <span class="time">664 ms</span></li>
+      
+        <li class="passed" id="test-56">Source navigation and gaps › renders without overflow in light theme at 1360x900 <span class="time">747 ms</span></li>
+      
+        <li class="passed" id="test-57">Source navigation and gaps › renders without overflow in light theme at 390x844 <span class="time">672 ms</span></li>
+      
+        <li class="passed" id="test-53">Source navigation and gaps › shows partial-coverage notice with conditional test results link <span class="time">1.29 s</span></li>
+      
+        <li class="passed" id="test-47">Source navigation and gaps › traverses all gaps with Previous and Next buttons and updates disabled states <span class="time">1.19 s</span></li>
+      
+        <li class="passed" id="test-62">Source script-disabled fallback › keeps buttons hidden while minimap and line anchors navigate <span class="time">811 ms</span></li>
+      
+    </ul>
+  </details>
+
+  </details>
+
+
+  </details>
+
+
+  <details class="package">
+    <summary>tests-layout <span class="count">9</span></summary>
+    
+    
+  <details class="package">
+    <summary>spec <span class="count">9</span></summary>
+    
+    
+
+  <details class="suite">
+    <summary>ts <span class="count">9</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-71">Tests page layout, themes, and failure captures › keeps an intermediate package visible for a direct failing case while hiding its passing child suite <span class="time">893 ms</span></li>
+      
+        <li class="passed" id="test-70">Tests page layout, themes, and failure captures › matches failure block baseline (dark) <span class="time">750 ms</span></li>
+      
+        <li class="passed" id="test-69">Tests page layout, themes, and failure captures › matches failure block baseline (light) <span class="time">719 ms</span></li>
+      
+        <li class="passed" id="test-68">Tests page layout, themes, and failure captures › orders time before name at 571px and aligns time right at 570px <span class="time">643 ms</span></li>
+      
+        <li class="passed" id="test-67">Tests page layout, themes, and failure captures › renders cleanly in dark theme at phone width <span class="time">641 ms</span></li>
+      
+        <li class="passed" id="test-66">Tests page layout, themes, and failure captures › renders cleanly in dark theme at wide width <span class="time">661 ms</span></li>
+      
+        <li class="passed" id="test-65">Tests page layout, themes, and failure captures › renders cleanly in light theme at phone width <span class="time">653 ms</span></li>
+      
+        <li class="passed" id="test-64">Tests page layout, themes, and failure captures › renders cleanly in light theme at wide width <span class="time">675 ms</span></li>
+      
+        <li class="passed" id="test-63">Tests page layout, themes, and failure captures › wraps long failure output, omits empty details, and toggles rail stickiness by height <span class="time">834 ms</span></li>
+      
+    </ul>
+  </details>
+
+  </details>
+
+
+  </details>
+
+
+  <details class="package">
+    <summary>tests-page <span class="count">7</span></summary>
+    
+    
+  <details class="package">
+    <summary>spec <span class="count">7</span></summary>
+    
+    
+
+  <details class="suite">
+    <summary>ts <span class="count">7</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-73">Tests page interactions and states › filters by Failed only, search, and distinct status messages <span class="time">937 ms</span></li>
+      
+        <li class="passed" id="test-74">Tests page interactions and states › follows slowest-test links into collapsed and filtered suites, focuses, and leaves failure anchors alone <span class="time">2.21 s</span></li>
+      
+        <li class="passed" id="test-77">Tests page interactions and states › omits baseline deltas and incomplete banner on incomplete-coverage Tests page <span class="time">633 ms</span></li>
+      
+        <li class="passed" id="test-76">Tests page interactions and states › opens only the first nonempty path on an all-passing run without elapsed duration <span class="time">649 ms</span></li>
+      
+        <li class="passed" id="test-72">Tests page interactions and states › selects group tabs, swaps summaries, measures runtimes, and keeps hostile text inert <span class="time">988 ms</span></li>
+      
+        <li class="passed" id="test-75">Tests page interactions and states › shows empty state without summary or suite list <span class="time">637 ms</span></li>
+      
+        <li class="passed" id="test-78">Tests script-disabled fallback › shows all group summaries, disables sticky rail, hides filters, and keeps links valid <span class="time">747 ms</span></li>
+      
+    </ul>
+  </details>
+
+  </details>
+
+
+  </details>
+
+
+  <details class="package">
+    <summary>unavailable-page <span class="count">7</span></summary>
+    
+    
+  <details class="package">
+    <summary>spec <span class="count">7</span></summary>
+    
+    
+
+  <details class="suite">
+    <summary>ts <span class="count">7</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-84">Unavailable runs and empty Tests reason › lays out unavailable page cleanly in dark theme at phone width <span class="time">631 ms</span></li>
+      
+        <li class="passed" id="test-83">Unavailable runs and empty Tests reason › lays out unavailable page cleanly in dark theme at wide width <span class="time">646 ms</span></li>
+      
+        <li class="passed" id="test-82">Unavailable runs and empty Tests reason › lays out unavailable page cleanly in light theme at phone width <span class="time">629 ms</span></li>
+      
+        <li class="passed" id="test-81">Unavailable runs and empty Tests reason › lays out unavailable page cleanly in light theme at wide width <span class="time">666 ms</span></li>
+      
+        <li class="passed" id="test-80">Unavailable runs and empty Tests reason › renders escaped hostile reason on unavailable Coverage and empty Tests pages <span class="time">698 ms</span></li>
+      
+        <li class="passed" id="test-79">Unavailable runs and empty Tests reason › shows metric placeholder cards, reason heading, failures, and next-step links <span class="time">1.34 s</span></li>
+      
+        <li class="passed" id="test-85">Unavailable script-disabled fallback › keeps reason, failures, and links usable without scripts <span class="time">702 ms</span></li>
+      
+    </ul>
+  </details>
+
+  </details>
+
+
+  </details>
+
+
+  <details class="package">
+    <summary>webkit-checks <span class="count">3</span></summary>
+    
+    
+  <details class="package">
+    <summary>spec <span class="count">3</span></summary>
+    
+    
+
+  <details class="suite">
+    <summary>ts <span class="count">3</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-86">Cross-engine sticky, focus, and disclosure checks › keeps Coverage side rail and Source gap bar sticky while scrolling <span class="time">1.55 s</span></li>
+      
+        <li class="passed" id="test-87">Cross-engine sticky, focus, and disclosure checks › navigates source gaps with keyboard shortcuts and updates focus state <span class="time">1.06 s</span></li>
+      
+        <li class="passed" id="test-88">Cross-engine sticky, focus, and disclosure checks › toggles Coverage module and Tests suite disclosures with persistence <span class="time">1.83 s</span></li>
+      
+    </ul>
+  </details>
+
+  </details>
+
+
+  </details>
+
+
+      </section>
+    
+
+  </div>
+</div>
+
+      </main>
+      <footer class="page-footer">
+        <p>
+<svg class="covane-logo covane-logo-tight" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="4" y="4" width="8" height="56" fill="#263A4B" />
+  <rect x="4" y="4" width="8" height="26" class="logo-accent" fill="#76B1E3" />
+  <rect x="4" y="50" width="8" height="10" class="logo-accent" fill="#76B1E3" />
+  <rect x="18" y="4" width="42" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="26" y="19.3" width="26" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="26" y="34.7" width="18" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="18" y="50" width="34" height="10" class="logo-bars" fill="#E5ECF3" />
+</svg><span>Generated by <a href="https://covane.edudar.dev">covane</a></span></p>
+      </footer>
+    </div>
+    
+    
+      <script>(() => {
+  const format = new Intl.DateTimeFormat(undefined, { dateStyle: "short", timeStyle: "short" });
+  for (const time of document.querySelectorAll("time[datetime]")) {
+    time.textContent = format.format(new Date(time.dateTime));
+  }
+})();</script>
+    
+    
+      <script>(() => {
+  const controls = document.querySelector('.test-filters');
+  if (!controls) return;
+  controls.hidden = false;
+  const noMatches = document.querySelector('#no-test-matches');
+  const search = document.querySelector('#test-search');
+  const failed = document.querySelector('#failed-only');
+  const buttons = [...controls.querySelectorAll('[data-group-filter]')];
+  const summaries = [...document.querySelectorAll('[data-summary-group]')];
+  let selected = 'all';
+  const showSummary = () => summaries.forEach(summary => {
+    summary.hidden = summary.dataset.summaryGroup !== selected;
+    const label = summary.querySelector('.summary-scope');
+    if (label) label.hidden = true;
+  });
+  showSummary();
+  const filterNode = (node, prefix, query, failuresOnly) => {
+    const label = node.querySelector(':scope > summary').textContent;
+    const nextPrefix = prefix ? `${prefix} ${label}` : label;
+    const directCases = [...node.querySelectorAll(':scope > ul > li')];
+    directCases.forEach(row => {
+      row.hidden = (failuresOnly && !row.classList.contains('failed')) ||
+        !`${nextPrefix} ${row.textContent}`.toLocaleLowerCase().includes(query);
+    });
+    const children = [...node.querySelectorAll(':scope > .package, :scope > .suite')];
+    const hasVisibleChild = children.map(child => filterNode(child, nextPrefix, query, failuresOnly)).some(Boolean);
+    node.hidden = directCases.every(row => row.hidden) && !hasVisibleChild;
+    if (query || failuresOnly) node.open = !node.hidden;
+    return !node.hidden;
+  };
+  const apply = () => {
+    const query = search.value.trim().toLocaleLowerCase();
+    const failuresOnly = failed.checked;
+    const sections = [...document.querySelectorAll('[data-test-group]')];
+    sections.forEach(section => {
+      const groupMatches = selected === 'all' || section.dataset.testGroup === selected;
+      if (section.classList.contains('test-group')) {
+        const entries = [...section.querySelectorAll(':scope > .package, :scope > .suite')];
+        const hasVisibleEntry = entries.map(entry => filterNode(entry, '', query, failuresOnly)).some(Boolean);
+        section.hidden = !groupMatches || !hasVisibleEntry;
+      } else {
+        section.hidden = !groupMatches || !section.textContent.toLocaleLowerCase().includes(query);
+      }
+    });
+    const failures = document.querySelector('.failures');
+    if (failures) failures.hidden = [...failures.querySelectorAll('[data-test-group]')].every(row => row.hidden);
+    noMatches.hidden = sections.some(section => !section.hidden);
+    const allPassed = summaries.some(summary => !summary.hidden && summary.querySelector('.all-passed'));
+    noMatches.textContent = failuresOnly && !query && allPassed
+      ? 'All tests passed.' : 'No tests match the filters.';
+  };
+  buttons.forEach(button => button.addEventListener('click', () => {
+    selected = button.dataset.groupFilter;
+    buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+    showSummary();
+    apply();
+  }));
+  failed.addEventListener('change', apply);
+  search.addEventListener('input', apply);
+})();</script>
+    
+      <script>(() => {
+  const rail = document.querySelector('.test-cards.rail');
+  // The list of slowest tests is as tall as its names are long, so only a measurement
+  // says whether the whole rail can stay in view.
+  if (!rail || !rail.querySelector('.slowest')) return;
+  const stickyTop = 24;
+  const fit = () => rail.classList.toggle('outgrows-window', rail.offsetHeight + stickyTop > innerHeight);
+  new ResizeObserver(fit).observe(rail);
+  addEventListener('resize', fit);
+})();</script>
+    
+      <script>// Takes a reader to the row the address names: opens the folders above it, which not
+// every browser does itself, and drops whatever hides it.
+(() => {
+  const reveal = () => {
+    const row = location.hash.startsWith('#test-') && document.getElementById(location.hash.slice(1));
+    if (!row) return;
+    if (row.closest('[hidden]')) {
+      const search = document.querySelector('#test-search');
+      search.value = '';
+      document.querySelector('#failed-only').checked = false;
+      search.dispatchEvent(new Event('input'));
+    }
+    // Back and Forward can name a row outside the selected group.
+    if (row.closest('[hidden]')) document.querySelector('[data-group-filter="all"]').click();
+    for (let folder = row.closest('details'); folder; folder = folder.parentElement.closest('details')) {
+      folder.open = true;
+    }
+    row.tabIndex = -1;
+    row.focus({ preventScroll: true });
+    row.scrollIntoView();
+  };
+  // A second visit to the same row leaves the address unchanged, without a hashchange.
+  document.querySelectorAll('.slowest a').forEach(link => link.addEventListener('click', () => {
+    if (link.hash === location.hash) reveal();
+  }));
+  addEventListener('hashchange', reveal);
+  reveal();
+})();</script>
+    
+      <script>(() => {
+  const notice = document.querySelector(".not-latest-notice");
+  if (!notice) return;
+  const { latestUrl, historyUrl } = notice.dataset;
+  if (!latestUrl || typeof fetch !== "function") return;
+  const pathname = location.pathname;
+  const trimmed = pathname.endsWith("/")
+    ? pathname.slice(0, -1)
+    : pathname.slice(0, pathname.lastIndexOf("/"));
+  const rawFolder = trimmed.slice(trimmed.lastIndexOf("/") + 1);
+  if (!rawFolder) return;
+  let currentFolder;
+  try {
+    currentFolder = decodeURIComponent(rawFolder);
+  } catch {
+    return;
+  }
+  const basePath = historyUrl ? historyUrl.slice(0, historyUrl.lastIndexOf("/") + 1) : "../";
+  fetch(latestUrl, { cache: "no-cache" })
+    .then(response => (response.ok ? response.json() : null))
+    .then(latest => {
+      if (
+        !latest || typeof latest.folder !== "string" || !latest.folder ||
+        latest.folder.includes("/") || latest.folder === "." || latest.folder === ".." ||
+        latest.folder === currentFolder
+      ) {
+        return;
+      }
+      const strong = document.createElement("strong");
+      strong.textContent = "Not the latest commit.";
+      const detail = document.createElement("span");
+      const label = latest.commit || latest.folder;
+      detail.textContent = latest.unavailable
+        ? `Latest commit ${label} has no coverage data (${latest.unavailable}).`
+        : `Viewing an earlier commit; latest is ${label}.`;
+      const links = document.createElement("span");
+      links.className = "notice-links";
+      const latestLink = document.createElement("a");
+      latestLink.href = `${basePath}${encodeURIComponent(latest.folder)}/index.html`;
+      latestLink.textContent = "View latest commit";
+      links.append(latestLink);
+      if (historyUrl) {
+        const historyLink = document.createElement("a");
+        historyLink.href = historyUrl;
+        historyLink.textContent = "View history";
+        links.append(historyLink);
+      }
+      notice.replaceChildren(strong, detail, links);
+      notice.hidden = false;
+    })
+    .catch(() => {});
+})();</script>
+    
+  </body>
+</html>

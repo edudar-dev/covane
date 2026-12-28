@@ -1,0 +1,32 @@
+{
+  "commit" : "8eb3d3b",
+  "date" : "2026-12-28T22:21:12Z",
+  "elapsedTestSeconds" : 42.335771756,
+  "formatVersion" : 1,
+  "hasTestsPage" : true,
+  "lines" : {
+    "covered" : 0,
+    "total" : 0
+  },
+  "modules" : [
+
+  ],
+  "subject" : "ReportBrowser: Catalog the remaining scenarios and check them in CI (#313, part 3) (#320)",
+  "testGroups" : [
+    {
+      "counts" : {
+        "failed" : 0,
+        "skipped" : 0,
+        "total" : 89
+      },
+      "elapsedSeconds" : 42.335771756,
+      "label" : "browser"
+    }
+  ],
+  "tests" : {
+    "failed" : 0,
+    "skipped" : 0,
+    "total" : 89
+  },
+  "unavailable" : "The package tests did not run"
+}
