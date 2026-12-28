@@ -227,6 +227,7 @@ jobs:
             -v "$PWD/Tests/ReportBrowser:/work" \
             -v "$PWD/build/browser-results:/results" \
             -v "$PWD/Sources/CovaneCore/Web:/web:ro" \
+            -v "$GITHUB_STEP_SUMMARY:/summary.md" \
             -w /work \
             -e CI=true \
             -e REPORT_SNAPSHOTS=1 \
@@ -235,7 +236,7 @@ jobs:
             -e TZ=UTC \
             -e LC_ALL=C.UTF-8 \
             "$PLAYWRIGHT_IMAGE" \
-            sh -c "npm ci --no-audit --no-fund && npx tsc --noEmit && node --test scripts/*.test.mjs && npm run coverage:matrix && REPORT_WEB_COVERAGE=1 REPORT_WEB_DIR=/web node scripts/run.mjs --site /site --timing /results/timing.json --timing-group browser && REPORT_WEBKIT=1 PLAYWRIGHT_JUNIT_OUTPUT_NAME=/results/webkit-junit.xml node scripts/run.mjs --site /site --project=webkit"
+            sh -c "npm ci --no-audit --no-fund && npx tsc --noEmit && node --test scripts/*.test.mjs && npm run coverage:matrix -- --markdown /summary.md && REPORT_WEB_COVERAGE=1 REPORT_WEB_DIR=/web node scripts/run.mjs --site /site --coverage-markdown /summary.md --timing /results/timing.json --timing-group browser && REPORT_WEBKIT=1 PLAYWRIGHT_JUNIT_OUTPUT_NAME=/results/webkit-junit.xml node scripts/run.mjs --site /site --project=webkit"
 
       - name: Record browser outcomes
         if: ${{ !cancelled() }}

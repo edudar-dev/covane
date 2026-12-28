@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import {
   formatWebCoverage,
   loadWebSources,
+  markdownWebCoverage,
   measureWebCoverage,
   readCoverageRecords,
 } from "./web-coverage-report.mjs";
@@ -150,6 +151,27 @@ test("the report lists each script's percentage and uncovered lines", () => {
   };
 
   assert.match(formatWebCoverage(coverage), /a\.js +66\.6% +uncovered lines 2-4, 7$/m);
+});
+
+const file = (name, covered, total) => ({ name, covered, total, uncoveredLines: [] });
+const MEASURED = {
+  scripts: [file("a.js", 2, 3), file("b.js", 1, 1)],
+  styles: [file("01-base.css", 1, 4)],
+  unmatched: 0,
+};
+
+test("writes a Markdown table of the shares by kind and file", () => {
+  const report = markdownWebCoverage(MEASURED);
+
+  assert.match(report, /^\| \*\*Scripts\*\* \| \*\*75\.0%\*\* \|\n\| a\.js \| 66\.6% \|\n\| b\.js \| 100\.0% \|$/m);
+  assert.match(report, /^\| \*\*Stylesheets\*\* \| \*\*25\.0%\*\* \|\n\| 01-base\.css \| 25\.0% \|$/m);
+  assert.doesNotMatch(report, /Warning/);
+});
+
+test("warns about unmatched sources in the Markdown report", () => {
+  const report = markdownWebCoverage({ ...MEASURED, unmatched: 2 });
+
+  assert.match(report, /^Warning: 2 scripts or stylesheets that ran match no source file\.$/m);
 });
 
 test("every Chromium spec takes its test function from the coverage fixture", () => {

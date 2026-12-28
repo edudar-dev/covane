@@ -8,6 +8,7 @@ import { generateReportSite, startStaticServer } from "./site.mjs";
 import {
   formatWebCoverage,
   loadWebSources,
+  markdownWebCoverage,
   measureWebCoverage,
   readCoverageRecords,
 } from "./web-coverage-report.mjs";
@@ -23,6 +24,7 @@ function parseArgs(argv) {
   let siteDir = process.env.REPORT_SITE_DIR || null;
   let timingPath = process.env.PLAYWRIGHT_TIMING_OUTPUT_NAME || null;
   let timingGroup = DEFAULT_TIMING_GROUP;
+  let coverageMarkdownPath = null;
   const playwrightArgs = [];
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -42,11 +44,15 @@ function parseArgs(argv) {
       timingGroup = argv[i + 1];
       if (!timingGroup) throw new Error("--timing-group requires a non-empty label.");
       i += 1;
+    } else if (arg === "--coverage-markdown") {
+      coverageMarkdownPath = argv[i + 1];
+      if (!coverageMarkdownPath) throw new Error("--coverage-markdown requires a file path.");
+      i += 1;
     } else {
       playwrightArgs.push(arg);
     }
   }
-  return { generateOnly, siteDir, timingPath, timingGroup, playwrightArgs };
+  return { generateOnly, siteDir, timingPath, timingGroup, coverageMarkdownPath, playwrightArgs };
 }
 
 function prepareTimingFile(timingPath) {
@@ -98,6 +104,7 @@ async function main() {
     siteDir: providedSiteDir,
     timingPath: rawTimingPath,
     timingGroup,
+    coverageMarkdownPath,
     playwrightArgs,
   } = parseArgs(process.argv.slice(2));
   if (generateOnly) {
@@ -114,6 +121,9 @@ async function main() {
   const webSources = process.env.REPORT_WEB_COVERAGE === "1"
     ? loadWebSources(path.resolve(process.env.REPORT_WEB_DIR || path.join(repoRoot, "Sources/CovaneCore/Web")))
     : null;
+  if (coverageMarkdownPath && !webSources) {
+    throw new Error("--coverage-markdown requires REPORT_WEB_COVERAGE=1.");
+  }
   let tempSiteDir = null;
   let coverageDir = null;
   let server = null;
@@ -152,7 +162,10 @@ async function main() {
     }
     if (webSources) {
       const records = readCoverageRecords(coverageDir);
-      process.stdout.write(formatWebCoverage(measureWebCoverage(webSources, records)));
+      const coverage = measureWebCoverage(webSources, records);
+      process.stdout.write(formatWebCoverage(coverage));
+      // Appended, as $GITHUB_STEP_SUMMARY expects.
+      if (coverageMarkdownPath) fs.appendFileSync(coverageMarkdownPath, markdownWebCoverage(coverage));
     }
     process.exitCode = exitCode;
   } finally {

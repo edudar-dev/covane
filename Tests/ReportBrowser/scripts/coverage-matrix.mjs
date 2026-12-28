@@ -147,9 +147,15 @@ export function markdownReport({ areas, gaps }, errors) {
     "|---|---|---|---|",
     ...areas.map((row) => `| ${row.area} | ${row.covered} / ${row.active} | ${row.off} | ${row.swiftOwned} |`),
     "",
-    `### Gaps (${gaps.length})`,
+    // Folded, as the list is long and the job summary holds other reports too.
+    "<details>",
+    `<summary>Gaps (${gaps.length})</summary>`,
     "",
     ...gaps.map(({ id, title }) => `- \`${id}\` · ${title}`),
+    "",
+    "</details>",
+    // Ends the HTML block, which would swallow a heading appended next.
+    "",
   ];
   if (errors.length > 0) lines.push("", "### Problems", "", ...errors.map((error) => `- ${error}`));
   return `${lines.join("\n")}\n`;

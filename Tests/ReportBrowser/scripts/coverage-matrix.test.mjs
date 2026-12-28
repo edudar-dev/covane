@@ -100,6 +100,14 @@ test("writes a Markdown table and gap list", () => {
   assert.doesNotMatch(report, /Problems/);
 });
 
+test("folds the gap list away in the Markdown report", () => {
+  assert.match(markdownReport(SUMMARY, []), /<details>\n<summary>Gaps \(1\)<\/summary>\n\n- `wrap` · Wraps\n\n<\/details>/);
+});
+
+test("ends the folded gap list with a blank line, so that appended Markdown renders", () => {
+  assert.match(markdownReport(SUMMARY, []), /<\/details>\n\n$/);
+});
+
 test("lists problems in the Markdown report", () => {
   assert.match(markdownReport(SUMMARY, ["coverage.md:3: broken"]), /### Problems\n\n- coverage\.md:3: broken$/m);
 });

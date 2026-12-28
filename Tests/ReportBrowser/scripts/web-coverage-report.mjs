@@ -123,19 +123,28 @@ function formatPercent(covered, total) {
   return `${(Math.floor(percent * PERCENT_STEPS) / PERCENT_STEPS).toFixed(1)}%`;
 }
 
+/** One share for all of `files` together. */
+function formatTotal(files) {
+  const sum = (key) => files.reduce((total, file) => total + file[key], 0);
+  return formatPercent(sum("covered"), sum("total"));
+}
+
+function unmatchedWarning(count) {
+  return `Warning: ${count} scripts or stylesheets that ran match no source file.`;
+}
+
 function formatLines(ranges) {
   return ranges.map(([from, to]) => (from === to ? `${from}` : `${from}-${to}`)).join(", ");
 }
 
 function formatSection(title, files, nameWidth, showLines) {
-  const sum = (key) => files.reduce((total, file) => total + file[key], 0);
   const rows = files.map((file) => {
     const row = `  ${file.name.padEnd(nameWidth)}  ${formatPercent(file.covered, file.total).padStart(6)}`;
     return showLines && file.uncoveredLines.length > 0
       ? `${row}  uncovered lines ${formatLines(file.uncoveredLines)}`
       : row;
   });
-  return [`${title}: ${formatPercent(sum("covered"), sum("total"))}`, ...rows];
+  return [`${title}: ${formatTotal(files)}`, ...rows];
 }
 
 export function formatWebCoverage(coverage) {
@@ -145,8 +154,29 @@ export function formatWebCoverage(coverage) {
     ...formatSection("Scripts", coverage.scripts, nameWidth, true),
     ...formatSection("Stylesheets", coverage.styles, nameWidth, false),
   ];
-  if (coverage.unmatched > 0) {
-    lines.push(`Warning: ${coverage.unmatched} scripts or stylesheets that ran match no source file.`);
-  }
+  if (coverage.unmatched > 0) lines.push(unmatchedWarning(coverage.unmatched));
+  return `${lines.join("\n")}\n`;
+}
+
+function markdownRows(title, files) {
+  return [
+    `| **${title}** | **${formatTotal(files)}** |`,
+    ...files.map((file) => `| ${file.name} | ${formatPercent(file.covered, file.total)} |`),
+  ];
+}
+
+/** The shares as Markdown for a job summary; the uncovered lines stay in the text report. */
+export function markdownWebCoverage(coverage) {
+  const lines = [
+    "## Web runtime coverage",
+    "",
+    "Chromium, reporting only. The job log lists the uncovered script lines.",
+    "",
+    "| File | Covered |",
+    "|---|---|",
+    ...markdownRows("Scripts", coverage.scripts),
+    ...markdownRows("Stylesheets", coverage.styles),
+  ];
+  if (coverage.unmatched > 0) lines.push("", unmatchedWarning(coverage.unmatched));
   return `${lines.join("\n")}\n`;
 }
