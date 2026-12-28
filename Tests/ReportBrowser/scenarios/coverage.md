@@ -154,13 +154,13 @@ Hero figures, counts, the files table, the side rail and responsive columns.
 - When: the Overall heading is pressed
 - Then: siblings order by that mean in each direction
 
-### `coverage-sticky-headings` · Module rows stay under sticky headings
+### `coverage-sticky-headings` · Column headings stay in view while rows scroll
 
 - Status: gap
 - Spec: [Coverage page](../../../docs/spec/report-ui.md#coverage-page)
 - Given: a long expanded module
 - When: the page is scrolled
-- Then: the column headings and module row stay at the top
+- Then: the column headings stay at the top and the module and file rows scroll under them
 
 ### `coverage-row-styling` · Only bars and percentages take tier colours
 
