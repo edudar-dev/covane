@@ -41,7 +41,7 @@ async function boxOf(locator: Locator) {
 }
 
 test.describe("Cross-engine sticky, focus, and disclosure checks", () => {
-  test("keeps Coverage side rail and Source gap bar sticky while scrolling", async ({ page }) => {
+  test("keeps Coverage side rail and Source gap bar sticky while scrolling", { tag: "@flow:webkit-sticky" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = trackPageIssues(page);
     await openPage(page, COVERAGE_URL);
@@ -61,7 +61,7 @@ test.describe("Cross-engine sticky, focus, and disclosure checks", () => {
     expect(issues).toEqual([]);
   });
 
-  test("navigates source gaps with keyboard shortcuts and updates focus state", async ({ page }) => {
+  test("navigates source gaps with keyboard shortcuts and updates focus state", { tag: "@flow:webkit-source-keys" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = trackPageIssues(page);
     await openPage(page, GAPS_URL);
@@ -96,7 +96,7 @@ test.describe("Cross-engine sticky, focus, and disclosure checks", () => {
     expect(issues).toEqual([]);
   });
 
-  test("toggles Coverage module and Tests suite disclosures with persistence", async ({ page }) => {
+  test("toggles Coverage module and Tests suite disclosures with persistence", { tag: "@flow:webkit-disclosure" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = trackPageIssues(page);
     await openPage(page, COVERAGE_URL);
