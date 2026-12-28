@@ -1,0 +1,32 @@
+{
+  "commit" : "812d8d6",
+  "date" : "2026-12-28T18:59:10Z",
+  "elapsedTestSeconds" : 44.223602766,
+  "formatVersion" : 1,
+  "hasTestsPage" : true,
+  "lines" : {
+    "covered" : 0,
+    "total" : 0
+  },
+  "modules" : [
+
+  ],
+  "subject" : "ReportBrowser: forward signals and close connections on teardown (#317)",
+  "testGroups" : [
+    {
+      "counts" : {
+        "failed" : 0,
+        "skipped" : 0,
+        "total" : 89
+      },
+      "elapsedSeconds" : 44.223602766,
+      "label" : "browser"
+    }
+  ],
+  "tests" : {
+    "failed" : 0,
+    "skipped" : 0,
+    "total" : 89
+  },
+  "unavailable" : "The package tests did not run"
+}
