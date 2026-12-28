@@ -150,6 +150,9 @@ storage) contains:
   `Tests/ReportBrowser` inside a Linux Chromium container pinned by image digest (shared
   with `Tests/ReportBrowser/scripts/container.mjs`). Reference screenshots are compared
   at `deviceScaleFactor: 1`; failures upload expected, actual, diff, and trace artifacts.
+  Before the tests run, the job type-checks them, runs the script unit tests, and fails on
+  any mismatch between them and the
+  [scenario catalog](../../Tests/ReportBrowser/README.md#scenario-catalog).
   The runner emits JUnit XML (`PLAYWRIGHT_JUNIT_OUTPUT_NAME`) and monotonic elapsed
   timing JSON (`--timing`, `--timing-group browser`), and uploads `browser-results` and
   `browser-outcomes` (`BROWSER_OUTCOME`) with `if: ${{ !cancelled() }}` so both passes

@@ -53,7 +53,7 @@ async function expectNoPageOverflow(page: Page) {
 }
 
 test.describe("Shared header and nested navigation", () => {
-  test("navigates Coverage, Tests, History, and Source tabs under a nested base path", async ({ page }) => {
+  test("navigates Coverage, Tests, History, and Source tabs under a nested base path", { tag: "@flow:shared-tab-navigation" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openPage(page, EARLIER_URL);
 
@@ -109,7 +109,7 @@ test.describe("Shared header and nested navigation", () => {
     expect(issues).toEqual([]);
   });
 
-  test("handles not-latest notice unavailable reasons, unsafe folders, and fetch failures", async ({ page }) => {
+  test("handles not-latest notice unavailable reasons, unsafe folders, and fetch failures", { tag: "@flow:shared-not-latest-failures" }, async ({ page }) => {
     await page.route("**/latest.json", (route) =>
       route.fulfill({
         contentType: "application/json",
@@ -145,7 +145,7 @@ test.describe("Shared header and nested navigation", () => {
     expect(networkIssues).toEqual([]);
   });
 
-  test("matches trailing-slash and URL-encoded latest folder paths", async ({ page }) => {
+  test("matches trailing-slash and URL-encoded latest folder paths", { tag: "@flow:shared-latest-folder-paths" }, async ({ page }) => {
     const earlierHTML = await (await page.request.get(EARLIER_URL)).text();
     const earlierCSS = await (await page.request.get("/_scenarios/linked/tests/1111111/report.css")).text();
     const origin = new URL(process.env.REPORT_BASE_URL!).origin;
@@ -171,7 +171,7 @@ test.describe("Shared header and nested navigation", () => {
     expect(issues).toEqual([]);
   });
 
-  test("keeps long themed titles readable, preserves accessible tab names, and applies .covane.json overrides", async ({ page }) => {
+  test("keeps long themed titles readable, preserves accessible tab names, and applies .covane.json overrides", { tag: "@flow:shared-project-settings" }, async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openPage(page, THEMED_URL);
@@ -224,7 +224,7 @@ test.describe("Shared header and nested navigation", () => {
 
   for (const scheme of ["light", "dark"] as const) {
     for (const viewport of [WIDE_VIEWPORT, PHONE_VIEWPORT]) {
-      test(`renders themed header and footer cleanly in ${scheme} theme at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      test(`renders themed header and footer cleanly in ${scheme} theme at ${viewport.width}x${viewport.height}`, { tag: "@flow:shared-themed-chrome-layout" }, async ({ page }) => {
         await page.emulateMedia({ colorScheme: scheme });
         await page.setViewportSize(viewport);
         const issues = await openPage(page, THEMED_URL);

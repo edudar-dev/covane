@@ -61,7 +61,7 @@ function rowFor(page: Page, commit: string): Locator {
 }
 
 test.describe("History page interactions", () => {
-  test("links header tabs, run rows, readout, and test cells accurately", async ({ page }) => {
+  test("links header tabs, run rows, readout, and test cells accurately", { tag: "@flow:history-links" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openHistory(page, DENSE_URL);
 
@@ -92,7 +92,7 @@ test.describe("History page interactions", () => {
     expect(issues).toEqual([]);
   });
 
-  test("decouples hover preview from engaged selection across rest, jitter, leave, and click", async ({ page }) => {
+  test("decouples hover preview from engaged selection across rest, jitter, leave, and click", { tag: "@flow:history-hover-engage" }, async ({ page }) => {
     await page.clock.install({ time: CLOCK_START });
     await page.setViewportSize(SHORT_VIEWPORT);
     const issues = await openHistory(page, DENSE_URL);
@@ -175,7 +175,7 @@ test.describe("History page interactions", () => {
     expect(issues).toEqual([]);
   });
 
-  test("steps with keyboard from pointed run and cancels pending rest on external selection", async ({ page }) => {
+  test("steps with keyboard from pointed run and cancels pending rest on external selection", { tag: "@flow:history-keyboard" }, async ({ page }) => {
     await page.clock.install({ time: CLOCK_START });
     await page.setViewportSize(SHORT_VIEWPORT);
     const issues = await openHistory(page, DENSE_URL);
@@ -211,7 +211,7 @@ test.describe("History page interactions", () => {
     expect(issues).toEqual([]);
   });
 
-  test("paginates table, synchronizes highlight band, and protects flag selection from still pointer", async ({ page }) => {
+  test("paginates table, synchronizes highlight band, and protects flag selection from still pointer", { tag: "@flow:history-paging-flags" }, async ({ page }) => {
     await page.setViewportSize(SHORT_VIEWPORT);
     const issues = await openHistory(page, DENSE_URL);
 
@@ -259,7 +259,7 @@ test.describe("History page interactions", () => {
     expect(issues).toEqual([]);
   });
 
-  test("toggles legend checkboxes and refits the vertical axis", async ({ page }) => {
+  test("toggles legend checkboxes and refits the vertical axis", { tag: "@flow:history-legend-axis" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openHistory(page, DENSE_URL);
 
@@ -307,7 +307,7 @@ test.describe("History page interactions", () => {
     expect(issues).toEqual([]);
   });
 
-  test("orders tied timestamps by folder and distinguishes partial, unavailable, and absent metrics", async ({ page }) => {
+  test("orders tied timestamps by folder and distinguishes partial, unavailable, and absent metrics", { tag: "@flow:history-row-states" }, async ({ page }) => {
     await page.setViewportSize(TALL_VIEWPORT);
     const issues = await openHistory(page, DENSE_URL);
 
@@ -343,7 +343,7 @@ test.describe("History page interactions", () => {
     expect(issues).toEqual([]);
   });
 
-  test("handles single-commit history without errors", async ({ page }) => {
+  test("handles single-commit history without errors", { tag: "@flow:history-single-run" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openHistory(page, SINGLE_URL);
 

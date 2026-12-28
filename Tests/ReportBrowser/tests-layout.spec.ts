@@ -58,7 +58,7 @@ async function expectNoPageOverflow(page: Page) {
 }
 
 test.describe("Tests page layout, themes, and failure captures", () => {
-  test("wraps long failure output, omits empty details, and toggles rail stickiness by height", async ({ page }) => {
+  test("wraps long failure output, omits empty details, and toggles rail stickiness by height", { tag: "@flow:tests-failures-rail" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openTestsPage(page, FAILED_URL);
 
@@ -106,7 +106,7 @@ test.describe("Tests page layout, themes, and failure captures", () => {
       ["wide", WIDE_VIEWPORT],
       ["phone", PHONE_VIEWPORT],
     ] as const) {
-      test(`renders cleanly in ${scheme} theme at ${label} width`, async ({ page }) => {
+      test(`renders cleanly in ${scheme} theme at ${label} width`, { tag: "@flow:tests-theme-layout" }, async ({ page }) => {
         await page.emulateMedia({ colorScheme: scheme });
         await page.setViewportSize(viewport);
         const issues = await openTestsPage(page, FAILED_URL);
@@ -124,7 +124,7 @@ test.describe("Tests page layout, themes, and failure captures", () => {
     }
   }
 
-  test("orders time before name at 571px and aligns time right at 570px", async ({ page }) => {
+  test("orders time before name at 571px and aligns time right at 570px", { tag: "@flow:tests-row-order" }, async ({ page }) => {
     const positionsOf = (row: Locator) =>
       row.evaluate((el) => {
         const time = el.querySelector(".time")!.getBoundingClientRect();
@@ -146,7 +146,7 @@ test.describe("Tests page layout, themes, and failure captures", () => {
   });
 
   for (const scheme of ["light", "dark"] as const) {
-    test(`matches failure block baseline (${scheme})`, async ({ page }) => {
+    test(`matches failure block baseline (${scheme})`, { tag: "@flow:tests-failure-pixels" }, async ({ page }) => {
       test.skip(!RUN_SNAPSHOTS, "Pixel baselines run in the pinned Linux container (npm run test:container).");
       await page.emulateMedia({ colorScheme: scheme });
       await page.setViewportSize(WIDE_VIEWPORT);
@@ -158,7 +158,7 @@ test.describe("Tests page layout, themes, and failure captures", () => {
     });
   }
 
-  test("keeps an intermediate package visible for a direct failing case while hiding its passing child suite", async ({ page }) => {
+  test("keeps an intermediate package visible for a direct failing case while hiding its passing child suite", { tag: "@flow:tests-filter-nested" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openTestsPage(page, INTERMEDIATE_URL);
 

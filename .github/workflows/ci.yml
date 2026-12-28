@@ -235,7 +235,7 @@ jobs:
             -e TZ=UTC \
             -e LC_ALL=C.UTF-8 \
             "$PLAYWRIGHT_IMAGE" \
-            sh -c "npm ci --no-audit --no-fund && npx tsc --noEmit && node --test scripts/sanitize-junit.test.mjs scripts/site.test.mjs scripts/container.test.mjs scripts/web-coverage.test.mjs scripts/web-coverage-recording.test.mjs && REPORT_WEB_COVERAGE=1 REPORT_WEB_DIR=/web node scripts/run.mjs --site /site --timing /results/timing.json --timing-group browser && REPORT_WEBKIT=1 PLAYWRIGHT_JUNIT_OUTPUT_NAME=/results/webkit-junit.xml node scripts/run.mjs --site /site --project=webkit"
+            sh -c "npm ci --no-audit --no-fund && npx tsc --noEmit && node --test scripts/*.test.mjs && npm run coverage:matrix && REPORT_WEB_COVERAGE=1 REPORT_WEB_DIR=/web node scripts/run.mjs --site /site --timing /results/timing.json --timing-group browser && REPORT_WEBKIT=1 PLAYWRIGHT_JUNIT_OUTPUT_NAME=/results/webkit-junit.xml node scripts/run.mjs --site /site --project=webkit"
 
       - name: Record browser outcomes
         if: ${{ !cancelled() }}

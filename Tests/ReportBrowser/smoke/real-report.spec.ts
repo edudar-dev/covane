@@ -36,7 +36,7 @@ async function expectNoPageOverflow(page: Page) {
 test.describe("Real report localhost smoke pass", () => {
   for (const scheme of ["light", "dark"] as const) {
     for (const viewport of [WIDE_VIEWPORT, PHONE_VIEWPORT]) {
-      test(`navigates Coverage, Source, and Tests cleanly in ${scheme} theme at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      test(`navigates Coverage, Source, and Tests cleanly in ${scheme} theme at ${viewport.width}x${viewport.height}`, { tag: "@flow:smoke-real-report" }, async ({ page }) => {
         await page.emulateMedia({ colorScheme: scheme });
         await page.setViewportSize(viewport);
         const issues = trackPageIssues(page);

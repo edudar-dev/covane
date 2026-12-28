@@ -45,14 +45,14 @@ async function boxOf(locator: Locator) {
 }
 
 test.describe("Coverage rail and breakpoints", () => {
-  test("has baseline notice and no branch or condition figures", async ({ page }) => {
+  test("has baseline notice and no branch or condition figures", { tag: "@flow:coverage-baseline-notice" }, async ({ page }) => {
     const issues = await openCleanReport(page);
     await expect(page.getByRole("status").filter({ hasText: "Published baseline could not be loaded." })).toBeVisible();
     await expect(page.getByRole("heading", { name: /Branch|Condition/i })).toHaveCount(0);
     expect(issues).toEqual([]);
   });
 
-  test("places summary beside files at 1360x900 with notice above both", async ({ page }) => {
+  test("places summary beside files at 1360x900 with notice above both", { tag: "@flow:coverage-rail-beside-files" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openCleanReport(page);
 
@@ -68,7 +68,7 @@ test.describe("Coverage rail and breakpoints", () => {
     expect(issues).toEqual([]);
   });
 
-  test("places summary above files at 1359x900", async ({ page }) => {
+  test("places summary above files at 1359x900", { tag: "@flow:coverage-rail-stacked" }, async ({ page }) => {
     await page.setViewportSize(BELOW_RAIL_VIEWPORT);
     const issues = await openCleanReport(page);
 
@@ -82,7 +82,7 @@ test.describe("Coverage rail and breakpoints", () => {
     expect(issues).toEqual([]);
   });
 
-  test("keeps file names and percentages readable without overflow at 390x844", async ({ page }) => {
+  test("keeps file names and percentages readable without overflow at 390x844", { tag: "@flow:coverage-phone-rows" }, async ({ page }) => {
     await page.setViewportSize(PHONE_VIEWPORT);
     const issues = await openCleanReport(page);
 
@@ -107,7 +107,7 @@ test.describe("Coverage rail and breakpoints", () => {
     expect(issues).toEqual([]);
   });
 
-  test("keeps the rail in view after scrolling on a wide tall viewport", async ({ page }) => {
+  test("keeps the rail in view after scrolling on a wide tall viewport", { tag: "@flow:coverage-rail-sticky" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openCleanReport(page);
 
@@ -126,7 +126,7 @@ test.describe("Coverage rail and breakpoints", () => {
     expect(issues).toEqual([]);
   });
 
-  test("lets the rail scroll away on a short viewport", async ({ page }) => {
+  test("lets the rail scroll away on a short viewport", { tag: "@flow:coverage-rail-short-viewport" }, async ({ page }) => {
     await page.setViewportSize(SHORT_RAIL_VIEWPORT);
     const issues = await openCleanReport(page);
 
@@ -143,7 +143,7 @@ test.describe("Coverage rail and breakpoints", () => {
     expect(issues).toEqual([]);
   });
 
-  test("matches wide light coverage baseline", async ({ page }) => {
+  test("matches wide light coverage baseline", { tag: "@flow:coverage-wide-light-pixels" }, async ({ page }) => {
     test.skip(!RUN_SNAPSHOTS, "Pixel baselines run in the pinned Linux container (npm run test:container).");
     await page.emulateMedia({ colorScheme: "light" });
     await page.setViewportSize(WIDE_VIEWPORT);
@@ -153,7 +153,7 @@ test.describe("Coverage rail and breakpoints", () => {
     expect(issues).toEqual([]);
   });
 
-  test("matches phone dark coverage baseline", async ({ page }) => {
+  test("matches phone dark coverage baseline", { tag: "@flow:coverage-phone-dark-pixels" }, async ({ page }) => {
     test.skip(!RUN_SNAPSHOTS, "Pixel baselines run in the pinned Linux container (npm run test:container).");
     await page.emulateMedia({ colorScheme: "dark" });
     await page.setViewportSize(PHONE_VIEWPORT);
