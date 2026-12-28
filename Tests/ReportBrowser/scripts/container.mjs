@@ -9,6 +9,7 @@ import { generateReportSite } from "./site.mjs";
 export const CONTAINER_IMAGE =
   "mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199";
 
+const INTERRUPT_SIGNALS = ["SIGINT", "SIGTERM"];
 const browserDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = path.resolve(browserDir, "../..");
 
@@ -20,18 +21,32 @@ async function main() {
   }
 
   const tempSiteDir = fs.mkdtempSync(path.join(os.tmpdir(), "covane-rb-site-"));
+  // Handling the signals keeps Node alive, so the finally block still removes the site.
+  let docker = null;
+  let isInterrupted = false;
+  const stopContainer = () => {
+    isInterrupted = true;
+    // Always SIGTERM: the container's shell carries on after a proxied SIGINT.
+    docker?.kill("SIGTERM");
+  };
+  for (const signal of INTERRUPT_SIGNALS) process.on(signal, stopContainer);
   try {
     await generateReportSite(tempSiteDir, { repoRoot });
+    if (isInterrupted) {
+      process.exitCode = 1;
+      return;
+    }
     const innerCommand = [
       "npm ci --no-audit --no-fund",
       `node scripts/run.mjs --site /site ${args.map((a) => `'${a.replaceAll("'", "'\\''")}'`).join(" ")}`,
     ].join(" && ");
 
     const exitCode = await new Promise((resolve, reject) => {
-      const child = spawn(
+      docker = spawn(
         "docker",
         [
-          "run", "--rm", "--ipc=host", "--platform", "linux/amd64",
+          // Without --init the shell is PID 1, which ignores SIGTERM.
+          "run", "--rm", "--init", "--ipc=host", "--platform", "linux/amd64",
           "-v", `${tempSiteDir}:/site:ro`,
           "-v", `${browserDir}:/work`,
           "-v", "covane-rb-node-modules:/work/node_modules",
@@ -45,11 +60,12 @@ async function main() {
         ],
         { stdio: "inherit" },
       );
-      child.once("error", reject);
-      child.once("exit", (code) => resolve(code ?? 1));
+      docker.once("error", reject);
+      docker.once("exit", (code) => resolve(code ?? 1));
     });
     process.exitCode = exitCode;
   } finally {
+    for (const signal of INTERRUPT_SIGNALS) process.off(signal, stopContainer);
     fs.rmSync(tempSiteDir, { recursive: true, force: true });
   }
 }
