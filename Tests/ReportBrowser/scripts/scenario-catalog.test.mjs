@@ -47,10 +47,12 @@ test("accepts a When field and indented continuation lines", () => {
   assert.deepEqual(result.errors, []);
 });
 
-test("reports an unknown status", () => {
-  const result = parse(HEADING, "- Status: skipped", ...FIELDS);
-  assertProblem(result, /^coverage\.md:3: unknown status "skipped"/);
-});
+for (const written of ["skipped", "gaps", "gap (reason)", "swift-owned-ish", "off reason"]) {
+  test(`reports the unknown status ${written}`, () => {
+    const result = parse(HEADING, `- Status: ${written}`, ...FIELDS);
+    assertProblem(result, /^coverage\.md:3: unknown status/);
+  });
+}
 
 test("reports a duplicate ID across files", () => {
   const text = ["# Area", HEADING, ...FIELDS].join("\n");
