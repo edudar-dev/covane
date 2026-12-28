@@ -9,6 +9,7 @@
     "test": "node scripts/run.mjs",
     "test:headed": "node scripts/run.mjs --headed",
     "test:smoke": "node scripts/smoke.mjs",
+    "coverage:web": "REPORT_WEB_COVERAGE=1 node scripts/run.mjs",
     "test:webkit": "REPORT_WEBKIT=1 node scripts/run.mjs --project=webkit",
     "test:container": "node scripts/container.mjs",
     "test:container:update": "node scripts/container.mjs --update-snapshots",

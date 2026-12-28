@@ -3,12 +3,15 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import {
   formatWebCoverage,
   loadWebSources,
   measureWebCoverage,
   readCoverageRecords,
 } from "./web-coverage-report.mjs";
+
+const browserDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const SCRIPT = "if (a) {\n  b();\n\n  c();\n}\nd();";
 const BLOCK_START = SCRIPT.indexOf("{");
@@ -147,4 +150,15 @@ test("the report lists each script's percentage and uncovered lines", () => {
   };
 
   assert.match(formatWebCoverage(coverage), /a\.js +66\.6% +uncovered lines 2-4, 7$/m);
+});
+
+test("every Chromium spec takes its test function from the coverage fixture", () => {
+  const specs = fs.readdirSync(browserDir).filter((name) => name.endsWith(".spec.ts"));
+  const missing = specs
+    .filter((name) => name !== "webkit-checks.spec.ts")
+    .filter((name) => !/import \{[^}]*\btest\b[^}]*\} from "\.\/web-coverage\.js"/.test(
+      fs.readFileSync(path.join(browserDir, name), "utf8"),
+    ));
+
+  assert.deepEqual(missing, []);
 });

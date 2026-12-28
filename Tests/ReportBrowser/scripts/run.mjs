@@ -5,6 +5,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { sanitizeJUnitFile } from "./sanitize-junit.mjs";
 import { generateReportSite, startStaticServer } from "./site.mjs";
+import {
+  formatWebCoverage,
+  loadWebSources,
+  measureWebCoverage,
+  readCoverageRecords,
+} from "./web-coverage-report.mjs";
 
 const TEST_TIMEOUT_MS = 120_000;
 const NANOSECONDS_PER_SECOND = 1_000_000_000;
@@ -104,7 +110,12 @@ async function main() {
     process.env.PLAYWRIGHT_JUNIT_OUTPUT_NAME ||
     (process.env.CI ? "test-results/junit.xml" : null);
   const junitPath = rawJunitPath ? path.resolve(browserDir, rawJunitPath) : null;
+  // Read before the run, so that a wrong folder fails at once.
+  const webSources = process.env.REPORT_WEB_COVERAGE === "1"
+    ? loadWebSources(path.resolve(process.env.REPORT_WEB_DIR || path.join(repoRoot, "Sources/CovaneCore/Web")))
+    : null;
   let tempSiteDir = null;
+  let coverageDir = null;
   let server = null;
   try {
     const siteDir = providedSiteDir
@@ -117,6 +128,9 @@ async function main() {
     if (timingPath) {
       prepareTimingFile(timingPath);
     }
+    if (webSources) {
+      coverageDir = fs.mkdtempSync(path.join(os.tmpdir(), "covane-rb-coverage-"));
+    }
     const startNs = process.hrtime.bigint();
     let completed = false;
     let exitCode = 1;
@@ -124,6 +138,7 @@ async function main() {
       exitCode = await runPlaywright(playwrightArgs, {
         ...process.env,
         REPORT_BASE_URL: server.url,
+        ...(coverageDir && { REPORT_WEB_COVERAGE_DIR: coverageDir }),
       });
       completed = true;
     } finally {
@@ -135,9 +150,14 @@ async function main() {
         sanitizeJUnitFile(junitPath, { browserDir, repoRoot });
       }
     }
+    if (webSources) {
+      const records = readCoverageRecords(coverageDir);
+      process.stdout.write(formatWebCoverage(measureWebCoverage(webSources, records)));
+    }
     process.exitCode = exitCode;
   } finally {
     if (server) await server.close();
+    if (coverageDir) fs.rmSync(coverageDir, { recursive: true, force: true });
     if (tempSiteDir) fs.rmSync(tempSiteDir, { recursive: true, force: true });
   }
 }
