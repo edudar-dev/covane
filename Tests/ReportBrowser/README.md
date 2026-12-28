@@ -70,6 +70,25 @@ WebKit (pixel comparisons stay on Linux Chromium only):
 npm run test:webkit
 ```
 
+## Runtime coverage
+
+See which parts of the report's scripts and stylesheets ran in the Chromium checks:
+
+```bash
+npm run coverage:web
+```
+
+After the tests, it prints a share for every file in `Sources/CovaneCore/Web/Scripts/` and
+`Styles/`, counting non-whitespace characters, and for scripts the lines holding any that
+did not run. Stylesheet comments count neither way, and `@media` lines and their closing
+braces are not rules Chromium reports as used. It reports only; no percentage fails the
+run. A focused run (`-- --grep ...`) reports what that run reached. CI prints it in the
+Chromium checks' log. `REPORT_WEB_DIR` points at another `Web` folder.
+
+Every Chromium spec takes `test` from `./web-coverage.js`, which records over CDP and is
+Playwright's own `test` without `REPORT_WEB_COVERAGE=1`. A page made by a context the test
+creates is recorded too.
+
 ## Container pixel comparisons
 
 Pixel baselines are pinned to the exact Linux Chromium image digest used in CI
@@ -98,8 +117,10 @@ build/browser-site`, then inside the pinned container runs:
 ```bash
 npm ci --no-audit --no-fund
 npx tsc --noEmit
-node --test scripts/sanitize-junit.test.mjs scripts/site.test.mjs scripts/container.test.mjs
-node scripts/run.mjs --site /site --timing /results/timing.json --timing-group browser
+node --test scripts/sanitize-junit.test.mjs scripts/site.test.mjs scripts/container.test.mjs \
+  scripts/web-coverage.test.mjs scripts/web-coverage-recording.test.mjs
+REPORT_WEB_COVERAGE=1 REPORT_WEB_DIR=/web \
+  node scripts/run.mjs --site /site --timing /results/timing.json --timing-group browser
 REPORT_WEBKIT=1 PLAYWRIGHT_JUNIT_OUTPUT_NAME=/results/webkit-junit.xml \
   node scripts/run.mjs --site /site --project=webkit
 ```
