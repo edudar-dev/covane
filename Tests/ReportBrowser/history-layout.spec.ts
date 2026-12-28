@@ -104,7 +104,7 @@ async function visibleDateRects(page: Page) {
 }
 
 test.describe("History date labels, flags, SVG layers, and pagination sizing", () => {
-  test("dates the first run of each day, clamps edges, drops collisions, and relayouts on resize", async ({ page }) => {
+  test("dates the first run of each day, clamps edges, drops collisions, and relayouts on resize", { tag: "@flow:history-date-labels" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openHistory(page, DENSE_URL);
 
@@ -133,7 +133,7 @@ test.describe("History date labels, flags, SVG layers, and pagination sizing", (
     expect(issues).toEqual([]);
   });
 
-  test("flags >=1.0 point moves, stacks collisions on resize, and stays visible when Lines is hidden", async ({ page }) => {
+  test("flags >=1.0 point moves, stacks collisions on resize, and stays visible when Lines is hidden", { tag: "@flow:history-flags" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openHistory(page, DENSE_URL);
 
@@ -172,7 +172,7 @@ test.describe("History date labels, flags, SVG layers, and pagination sizing", (
     expect(issues).toEqual([]);
   });
 
-  test("distinguishes islands, dashed gap bridges, hollow hover rings, and commit rail ticks", async ({ page }) => {
+  test("distinguishes islands, dashed gap bridges, hollow hover rings, and commit rail ticks", { tag: "@flow:history-gaps-ticks" }, async ({ page }) => {
     await page.clock.install({ time: CLOCK_START });
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openHistory(page, DENSE_URL);
@@ -219,7 +219,7 @@ test.describe("History date labels, flags, SVG layers, and pagination sizing", (
     expect(issues).toEqual([]);
   });
 
-  test("fits pagination to viewport height, preserves selection on resize, and refits on pageshow", async ({ page }) => {
+  test("fits pagination to viewport height, preserves selection on resize, and refits on pageshow", { tag: "@flow:history-page-fit" }, async ({ page }) => {
     await page.setViewportSize(TALL_VIEWPORT);
     const issues = await openHistory(page, DENSE_URL);
 
@@ -249,7 +249,7 @@ test.describe("History date labels, flags, SVG layers, and pagination sizing", (
 
   for (const scheme of ["light", "dark"] as const) {
     for (const [label, viewport] of [["wide", WIDE_VIEWPORT], ["phone", PHONE_VIEWPORT]] as const) {
-      test(`renders cleanly in ${scheme} theme at ${label} width with responsive columns`, async ({ page }) => {
+      test(`renders cleanly in ${scheme} theme at ${label} width with responsive columns`, { tag: "@flow:history-theme-layout" }, async ({ page }) => {
         await page.emulateMedia({ colorScheme: scheme });
         await page.setViewportSize(viewport);
         const issues = await openHistory(page, DENSE_URL);
@@ -280,7 +280,7 @@ test.describe("History date labels, flags, SVG layers, and pagination sizing", (
   }
 
   for (const scheme of ["light", "dark"] as const) {
-    test(`matches dense history chart baseline (${scheme})`, async ({ page }) => {
+    test(`matches dense history chart baseline (${scheme})`, { tag: "@flow:history-chart-pixels" }, async ({ page }) => {
       test.skip(!RUN_SNAPSHOTS, "Pixel baselines run in the pinned Linux container (npm run test:container).");
       await page.emulateMedia({ colorScheme: scheme });
       await page.setViewportSize(WIDE_VIEWPORT);
@@ -297,7 +297,7 @@ test.describe("History date labels, flags, SVG layers, and pagination sizing", (
 test.describe("History timezone boundary", () => {
   test.use({ timezoneId: "America/Los_Angeles" });
 
-  test("groups days by viewer time zone instead of UTC", async ({ page }) => {
+  test("groups days by viewer time zone instead of UTC", { tag: "@flow:history-viewer-timezone" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openHistory(page, DENSE_URL);
     // 2026-06-02T00:30:00Z (h000003) is still Jun 1 in PDT; h000004 (23:30Z) starts Jun 2.
@@ -324,7 +324,7 @@ test.describe("History timezone boundary", () => {
 test.describe("History script-disabled fallback", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("renders base SVG, CSS legend hiding, and valid links without scripts", async ({ page }) => {
+  test("renders base SVG, CSS legend hiding, and valid links without scripts", { tag: "@flow:history-script-disabled" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openHistory(page, DENSE_URL);
 
@@ -346,7 +346,7 @@ test.describe("History script-disabled fallback", () => {
 test.describe("History coarse pointer touch targets", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: PHONE_VIEWPORT });
 
-  test("gives delta flags 44px touch targets on phones", async ({ page }) => {
+  test("gives delta flags 44px touch targets on phones", { tag: "@flow:history-flag-touch-targets" }, async ({ page }) => {
     const issues = await openHistory(page, DENSE_URL);
     const box = await boxOf(page.getByRole("button", { name: /h000006/ }));
     expect(box.height).toBeGreaterThanOrEqual(TOUCH_TARGET_PX);
