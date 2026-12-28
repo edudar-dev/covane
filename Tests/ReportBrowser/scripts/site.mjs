@@ -754,7 +754,11 @@ export function startStaticServer(siteDir) {
       }
       resolve({
         url: `http://127.0.0.1:${address.port}`,
-        close: () => new Promise((done) => server.close(() => done())),
+        // Playwright has exited by now, so nothing still open is worth waiting for.
+        close: () => new Promise((done) => {
+          server.close(() => done());
+          server.closeAllConnections();
+        }),
       });
     });
   });
