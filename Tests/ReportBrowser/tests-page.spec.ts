@@ -51,7 +51,7 @@ function folderWithSummary(page: Page, name: RegExp): Locator {
 }
 
 test.describe("Tests page interactions and states", () => {
-  test("selects group tabs, swaps summaries, measures runtimes, and keeps hostile text inert", async ({ page }) => {
+  test("selects group tabs, swaps summaries, measures runtimes, and keeps hostile text inert", { tag: "@flow:tests-group-tabs" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openTestsPage(page, FAILED_URL);
 
@@ -106,7 +106,7 @@ test.describe("Tests page interactions and states", () => {
     expect(issues).toEqual([]);
   });
 
-  test("filters by Failed only, search, and distinct status messages", async ({ page }) => {
+  test("filters by Failed only, search, and distinct status messages", { tag: "@flow:tests-filters" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openTestsPage(page, FAILED_URL);
 
@@ -161,7 +161,7 @@ test.describe("Tests page interactions and states", () => {
     expect(issues).toEqual([]);
   });
 
-  test("follows slowest-test links into collapsed and filtered suites, focuses, and leaves failure anchors alone", async ({ page }) => {
+  test("follows slowest-test links into collapsed and filtered suites, focuses, and leaves failure anchors alone", { tag: "@flow:tests-slowest-links" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openTestsPage(page, FAILED_URL);
 
@@ -244,7 +244,7 @@ test.describe("Tests page interactions and states", () => {
     expect(issues).toEqual([]);
   });
 
-  test("shows empty state without summary or suite list", async ({ page }) => {
+  test("shows empty state without summary or suite list", { tag: "@flow:tests-empty-run" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openTestsPage(page, EMPTY_URL);
     await expect(page.getByRole("heading", { name: "No test results" })).toBeVisible();
@@ -254,7 +254,7 @@ test.describe("Tests page interactions and states", () => {
     expect(issues).toEqual([]);
   });
 
-  test("opens only the first nonempty path on an all-passing run without elapsed duration", async ({ page }) => {
+  test("opens only the first nonempty path on an all-passing run without elapsed duration", { tag: "@flow:tests-passing-run" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openTestsPage(page, PASSING_URL);
     await expect(page.getByRole("heading", { name: "Failures" })).toHaveCount(0);
@@ -267,7 +267,7 @@ test.describe("Tests page interactions and states", () => {
     expect(issues).toEqual([]);
   });
 
-  test("omits baseline deltas and incomplete banner on incomplete-coverage Tests page", async ({ page }) => {
+  test("omits baseline deltas and incomplete banner on incomplete-coverage Tests page", { tag: "@flow:tests-incomplete-run" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     // Per docs/spec/report-ui.md, .incomplete-notice belongs on Coverage and Source pages only;
     // incomplete runs omit baseline deltas on Tests.
@@ -281,7 +281,7 @@ test.describe("Tests page interactions and states", () => {
 test.describe("Tests script-disabled fallback", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("shows all group summaries, disables sticky rail, hides filters, and keeps links valid", async ({ page }) => {
+  test("shows all group summaries, disables sticky rail, hides filters, and keeps links valid", { tag: "@flow:tests-script-disabled" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openTestsPage(page, FAILED_URL);
 

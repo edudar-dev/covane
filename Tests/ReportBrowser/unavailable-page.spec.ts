@@ -52,7 +52,7 @@ async function expectNoPageOverflow(page: Page) {
 }
 
 test.describe("Unavailable runs and empty Tests reason", () => {
-  test("shows metric placeholder cards, reason heading, failures, and next-step links", async ({ page }) => {
+  test("shows metric placeholder cards, reason heading, failures, and next-step links", { tag: "@flow:unavailable-reason-links" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openPage(page, TESTS_FAILED_URL);
     const testsFailureHeadingStyle = await page.getByRole("heading", { name: "Failures" }).evaluate((el) => {
@@ -94,7 +94,7 @@ test.describe("Unavailable runs and empty Tests reason", () => {
     expect(issues).toEqual([]);
   });
 
-  test("renders escaped hostile reason on unavailable Coverage and empty Tests pages", async ({ page }) => {
+  test("renders escaped hostile reason on unavailable Coverage and empty Tests pages", { tag: "@flow:unavailable-escaped-reason" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openPage(page, UNAVAILABLE_EMPTY_URL);
 
@@ -120,7 +120,7 @@ test.describe("Unavailable runs and empty Tests reason", () => {
       ["wide", WIDE_VIEWPORT],
       ["phone", PHONE_VIEWPORT],
     ] as const) {
-      test(`lays out unavailable page cleanly in ${scheme} theme at ${label} width`, async ({ page }) => {
+      test(`lays out unavailable page cleanly in ${scheme} theme at ${label} width`, { tag: "@flow:unavailable-theme-layout" }, async ({ page }) => {
         await page.emulateMedia({ colorScheme: scheme });
         await page.setViewportSize(viewport);
         const issues = await openPage(page, UNAVAILABLE_LINKED_URL);
@@ -142,7 +142,7 @@ test.describe("Unavailable runs and empty Tests reason", () => {
 test.describe("Unavailable script-disabled fallback", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("keeps reason, failures, and links usable without scripts", async ({ page }) => {
+  test("keeps reason, failures, and links usable without scripts", { tag: "@flow:unavailable-script-disabled" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openPage(page, UNAVAILABLE_LINKED_URL);
 
