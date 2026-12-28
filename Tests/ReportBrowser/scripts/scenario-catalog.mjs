@@ -6,7 +6,7 @@ const CONTINUATION = /^ {2,}\S/;
 const PREAMBLE_PROSE = /^[^#\s-]/;
 const FIELD_NAMES = ["Status", "Spec", "Given", "When", "Then"];
 const REQUIRED_FIELDS = ["Spec", "Given", "Then"];
-const WRITTEN_STATUS = /^(gap|swift-owned|off(?= \(.+\)$|$))/;
+const WRITTEN_STATUS = /^(gap$|swift-owned$|off(?= \(.+\)$|$))/;
 const SPEC_LINK = /^\[[^\]]+\]\(\.\.\/\.\.\/\.\.\/docs\/spec\/[a-z-]+\.md(#[a-z0-9-]+)?\)$/;
 
 /**
