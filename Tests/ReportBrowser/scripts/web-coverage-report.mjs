@@ -74,25 +74,45 @@ function measureFile(name, text, covered) {
   return file;
 }
 
+/** Blanks comments, keeping every other offset, so that they count neither way. */
+function withoutComments(css) {
+  return css.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, " "));
+}
+
 /**
  * Coverage of each source file. A record is `{ kind, source, passes }`: the text Chromium ran
  * or applied, and one list of `{ startOffset, endOffset, count }` per harvest of it.
  */
 export function measureWebCoverage(sources, records) {
   const coveredScripts = sources.scripts.map((script) => new Uint8Array(script.text.length));
+  // `report.css` is the files joined as `EmbedWebAssets` joins them, then any project rules.
+  const stylesheet = sources.styles.map((style) => style.text).join("\n");
+  const coveredStylesheet = new Uint8Array(stylesheet.length);
   let unmatched = 0;
   for (const { kind, source, passes } of records) {
-    if (kind !== "js") continue;
-    const index = sources.scripts.findIndex((script) => script.text === source);
-    if (index < 0) {
+    if (kind === "js") {
+      const index = sources.scripts.findIndex((script) => script.text === source);
+      if (index < 0) unmatched += 1;
+      else for (const ranges of passes) markCovered(coveredScripts[index], ranges);
+    } else if (source.startsWith(stylesheet)) {
+      const covered = new Uint8Array(source.length);
+      for (const ranges of passes) markCovered(covered, ranges);
+      covered.subarray(0, stylesheet.length).forEach((isUsed, offset) => {
+        if (isUsed) coveredStylesheet[offset] = 1;
+      });
+    } else {
       unmatched += 1;
-      continue;
     }
-    for (const ranges of passes) markCovered(coveredScripts[index], ranges);
   }
+  let start = 0;
+  const styles = sources.styles.map(({ name, text }) => {
+    const covered = coveredStylesheet.subarray(start, start + text.length);
+    start += text.length + 1;
+    return measureFile(name, withoutComments(text), covered);
+  });
   return {
     scripts: sources.scripts.map(({ name, text }, index) => measureFile(name, text, coveredScripts[index])),
-    styles: [],
+    styles,
     unmatched,
   };
 }
@@ -123,6 +143,7 @@ export function formatWebCoverage(coverage) {
   const lines = [
     "Web runtime coverage (Chromium, reporting only)",
     ...formatSection("Scripts", coverage.scripts, nameWidth, true),
+    ...formatSection("Stylesheets", coverage.styles, nameWidth, false),
   ];
   if (coverage.unmatched > 0) {
     lines.push(`Warning: ${coverage.unmatched} scripts or stylesheets that ran match no source file.`);
