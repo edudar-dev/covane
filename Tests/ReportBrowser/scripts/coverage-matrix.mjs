@@ -5,6 +5,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 import { parseCatalog } from "./scenario-catalog.mjs";
 
 const scriptPath = fileURLToPath(import.meta.url);
@@ -97,12 +98,72 @@ export function checkCoverage(scenarios, tests) {
   return errors;
 }
 
+/**
+ * Per-area counts, in catalog order, and the scenarios recorded as gaps. An active
+ * scenario is covered when a test names it.
+ *
+ * @returns {{ areas: AreaCoverage[], gaps: import("./scenario-catalog.mjs").Scenario[] }}
+ *
+ * @typedef {object} AreaCoverage
+ * @property {string} area
+ * @property {number} covered
+ * @property {number} active
+ * @property {number} off
+ * @property {number} swiftOwned
+ */
+export function summarizeCoverage(scenarios, tests) {
+  const tested = new Set(tests.flatMap(({ flows }) => flows));
+  const areas = [...new Set(scenarios.map(({ area }) => area))].map((area) => {
+    const inArea = scenarios.filter((scenario) => scenario.area === area);
+    const withStatus = (status) => inArea.filter((scenario) => scenario.status === status);
+    const active = withStatus("active");
+    return {
+      area,
+      covered: active.filter(({ id }) => tested.has(id)).length,
+      active: active.length,
+      off: withStatus("off").length,
+      swiftOwned: withStatus("swift-owned").length,
+    };
+  });
+  return { areas, gaps: scenarios.filter(({ status }) => status === "gap") };
+}
+
+export function textReport({ areas, gaps }) {
+  const rows = [
+    ["area", "covered/active", "off", "swift-owned"],
+    ...areas.map((row) => [row.area, `${row.covered}/${row.active}`, row.off, row.swiftOwned]),
+  ];
+  const widths = rows[0].map((_, column) => Math.max(...rows.map((row) => String(row[column]).length)));
+  const table = rows.map((row) => row.map((cell, column) => String(cell).padEnd(widths[column])).join("  ").trimEnd());
+  const gapLines = gaps.map(({ id, title }) => `  ${id} · ${title}`);
+  return [...table, "", `Gaps (${gaps.length}):`, ...gapLines].join("\n");
+}
+
+export function markdownReport({ areas, gaps }, errors) {
+  const lines = [
+    "## Scenario coverage",
+    "",
+    "| Area | Covered / active | Off | Swift-owned |",
+    "|---|---|---|---|",
+    ...areas.map((row) => `| ${row.area} | ${row.covered} / ${row.active} | ${row.off} | ${row.swiftOwned} |`),
+    "",
+    `### Gaps (${gaps.length})`,
+    "",
+    ...gaps.map(({ id, title }) => `- \`${id}\` · ${title}`),
+  ];
+  if (errors.length > 0) lines.push("", "### Problems", "", ...errors.map((error) => `- ${error}`));
+  return `${lines.join("\n")}\n`;
+}
+
 function main() {
+  const { values } = parseArgs({ options: { markdown: { type: "string" } } });
   const { scenarios, errors: catalogErrors } = parseCatalog(readCatalogFiles());
-  const errors = [...catalogErrors, ...checkCoverage(scenarios, listTests())];
-  for (const scenario of scenarios.filter(({ status }) => status === "gap")) {
-    console.log(`gap: ${scenario.id} · ${scenario.title}`);
-  }
+  const tests = listTests();
+  const errors = [...catalogErrors, ...checkCoverage(scenarios, tests)];
+  const summary = summarizeCoverage(scenarios, tests);
+  console.log(textReport(summary));
+  // Appended, as $GITHUB_STEP_SUMMARY expects.
+  if (values.markdown) fs.appendFileSync(values.markdown, markdownReport(summary, errors));
   for (const error of errors) console.error(error);
   if (errors.length > 0) process.exitCode = 1;
 }

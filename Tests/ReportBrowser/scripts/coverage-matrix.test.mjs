@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { checkCoverage, listTests, testsInReport } from "./coverage-matrix.mjs";
+import {
+  checkCoverage,
+  listTests,
+  markdownReport,
+  summarizeCoverage,
+  testsInReport,
+  textReport,
+} from "./coverage-matrix.mjs";
 
 function scenario(status) {
   return { id: "sort", title: "Sorts", area: "coverage", status, location: "coverage.md:3" };
@@ -57,4 +64,42 @@ test("lists the smoke and WebKit tests without a server or a browser", () => {
   for (const file of ["rail-layout.spec.ts", "smoke/real-report.spec.ts", "webkit-checks.spec.ts"]) {
     assert.ok(files.has(file), `${file} is not listed`);
   }
+});
+
+const SUMMARY = {
+  areas: [{ area: "coverage", covered: 1, active: 2, off: 3, swiftOwned: 4 }],
+  gaps: [{ id: "wrap", title: "Wraps" }],
+};
+
+test("counts covered, active, off and Swift-owned scenarios by area", () => {
+  const scenarios = [
+    { id: "sort", area: "coverage", status: "active" },
+    { id: "filter", area: "coverage", status: "active" },
+    { id: "wrap", area: "coverage", status: "gap" },
+    { id: "print", area: "source", status: "off" },
+    { id: "escape", area: "source", status: "swift-owned" },
+  ];
+  const { areas, gaps } = summarizeCoverage(scenarios, [listed("sort")]);
+  assert.deepEqual(areas, [
+    { area: "coverage", covered: 1, active: 2, off: 0, swiftOwned: 0 },
+    { area: "source", covered: 0, active: 0, off: 1, swiftOwned: 1 },
+  ]);
+  assert.deepEqual(gaps, [scenarios[2]]);
+});
+
+test("prints a row per area and lists the gaps as text", () => {
+  const report = textReport(SUMMARY);
+  assert.match(report, /^coverage +1\/2 +3 +4$/m);
+  assert.match(report, /^Gaps \(1\):\n  wrap · Wraps$/m);
+});
+
+test("writes a Markdown table and gap list", () => {
+  const report = markdownReport(SUMMARY, []);
+  assert.match(report, /^\| coverage \| 1 \/ 2 \| 3 \| 4 \|$/m);
+  assert.match(report, /^- `wrap` · Wraps$/m);
+  assert.doesNotMatch(report, /Problems/);
+});
+
+test("lists problems in the Markdown report", () => {
+  assert.match(markdownReport(SUMMARY, ["coverage.md:3: broken"]), /### Problems\n\n- coverage\.md:3: broken$/m);
 });
