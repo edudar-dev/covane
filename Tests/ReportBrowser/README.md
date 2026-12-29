@@ -82,8 +82,11 @@ After the tests, it prints a share for every file in `Sources/CovaneCore/Web/Scr
 `Styles/`, counting non-whitespace characters, and for scripts the lines holding any that
 did not run. Stylesheet comments count neither way, and `@media` lines and their closing
 braces are not rules Chromium reports as used. It reports only; no percentage fails the
-run. A focused run (`-- --grep ...`) reports what that run reached. CI prints it in the
-Chromium checks' log. `REPORT_WEB_DIR` points at another `Web` folder.
+run. A focused run (`-- --grep ...`) reports what that run reached. `REPORT_WEB_DIR` points
+at another `Web` folder. CI prints it in the Chromium checks' log and adds the shares,
+without the uncovered lines, to the job summary. `npm run coverage:web --
+--coverage-markdown summary.md` appends that Markdown to a file; the path is relative to
+this folder.
 
 Every Chromium spec takes `test` from `./web-coverage.js`, which records over CDP and is
 Playwright's own `test` without `REPORT_WEB_COVERAGE=1`. A page made by a context the test
@@ -134,6 +137,18 @@ by two spaces. IDs are unique lower-case words joined by hyphens. A scenario wit
 `off` or `off (reason)` (taken out of the suite) and `swift-owned` (covered by Swift unit
 tests).
 
+### From scenario to test
+
+1. Describe the behaviour in the area's file, linking to the part of `docs/spec/` that owns
+   it. To record a missing test for later, add `- Status: gap` and stop here.
+2. Write its test in a `*.spec.ts` file, taking `Given`, `When` and `Then` as the setup,
+   action and assertions. To close a gap, do the same and remove its `Status` line.
+3. Run that test with `npm test -- --grep @flow:<id>` (`npm run test:webkit` or
+   `npm run test:smoke` for a WebKit or smoke test), then `npm run coverage:matrix`.
+
+Change the scenario and its test together when behaviour changes, and remove both when the
+behaviour goes. A scenario is the reviewable statement of what its test checks.
+
 Tag every `test(...)` with exactly one scenario. The themes and widths one `test(...)` is
 looped over share its tag.
 
@@ -150,7 +165,8 @@ npm run coverage:matrix
 It prints covered and active counts per area and the gaps, and fails on an active scenario
 without a test, a gap with one, a test without exactly one known `@flow:` tag, a duplicate
 ID, an unknown status or a malformed block. `npm run coverage:matrix -- --markdown
-summary.md` also appends the report as Markdown; the path is relative to this folder.
+summary.md` also appends the report as Markdown; the path is relative to this folder. CI
+adds it to the job summary, with the gaps folded away.
 
 ## CI commands
 
@@ -162,9 +178,12 @@ build/browser-site`, then inside the pinned container runs:
 npm ci --no-audit --no-fund
 npx tsc --noEmit
 node --test scripts/*.test.mjs
-npm run coverage:matrix
+npm run coverage:matrix -- --markdown /summary.md
 REPORT_WEB_COVERAGE=1 REPORT_WEB_DIR=/web \
-  node scripts/run.mjs --site /site --timing /results/timing.json --timing-group browser
+  node scripts/run.mjs --site /site --coverage-markdown /summary.md \
+  --timing /results/timing.json --timing-group browser
 REPORT_WEBKIT=1 PLAYWRIGHT_JUNIT_OUTPUT_NAME=/results/webkit-junit.xml \
   node scripts/run.mjs --site /site --project=webkit
 ```
+
+`/summary.md` is the step's `$GITHUB_STEP_SUMMARY`, mounted into the container.
