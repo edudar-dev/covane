@@ -1,0 +1,32 @@
+{
+  "commit" : "e75d484",
+  "date" : "2026-12-29T00:57:30Z",
+  "elapsedTestSeconds" : 44.681284368,
+  "formatVersion" : 1,
+  "hasTestsPage" : true,
+  "lines" : {
+    "covered" : 0,
+    "total" : 0
+  },
+  "modules" : [
+
+  ],
+  "subject" : "ReportBrowser: Show scenario and runtime coverage in the job summary (#315) (#326)",
+  "testGroups" : [
+    {
+      "counts" : {
+        "failed" : 0,
+        "skipped" : 0,
+        "total" : 89
+      },
+      "elapsedSeconds" : 44.681284368,
+      "label" : "browser"
+    }
+  ],
+  "tests" : {
+    "failed" : 0,
+    "skipped" : 0,
+    "total" : 89
+  },
+  "unavailable" : "The package tests did not run"
+}
