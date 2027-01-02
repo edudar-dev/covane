@@ -31,9 +31,9 @@ Masthead, tabs, commit line, footer, notices and project appearance on every pag
 - Spec: [Thresholds and theme](../../../docs/spec/report-ui.md#thresholds-and-theme)
 - Given: a report with a long title, colour overrides, custom thresholds and a custom icon
 - When: it is shown in light and dark at wide, phone and very narrow widths
-- Then: the overrides apply, the legend names the thresholds, the icon is the masthead
-  image and favicon, the tabs keep accessible names while the header fits them, and
-  hostile header text stays inert
+- Then: the overrides apply, the legend names the thresholds, the icon decodes and
+  displays in the masthead and favicon while the footer keeps Covane's logo, the tabs keep
+  accessible names while the header fits them, and hostile header text stays inert
 
 ### `shared-themed-chrome-layout` · Themed header and footer lay out in both themes
 
@@ -68,30 +68,23 @@ Masthead, tabs, commit line, footer, notices and project appearance on every pag
 - Then: revision, subject and the viewer's local time share a centred line over a double
   rule, and the subject follows the revision and time on narrow screens
 
-### `shared-custom-icon-image` · Custom icon renders and the footer logo stays
+### `shared-custom-tier-thresholds` · Custom thresholds move the tier classes
 
-- Status: gap
-- Spec: [Thresholds and theme](../../../docs/spec/report-ui.md#thresholds-and-theme)
-- Given: a report with a custom SVG icon
-- Then: the masthead image decodes and displays, and the footer still shows Covane's logo
-
-### `shared-custom-tier-thresholds` · Custom thresholds move the tier colours
-
-- Status: gap
+- Status: swift-owned
 - Spec: [Thresholds and theme](../../../docs/spec/report-ui.md#thresholds-and-theme)
 - Given: a report with high and medium thresholds other than 90% and 75%
-- Then: figures and bars take the tier colour that those boundaries give their share
+- Then: Coverage, Source, History and badges assign the tier classes those boundaries give
+  each share (asserted in `CoverageSiteTests` and badge tests; colour cascade is covered by
+  `shared-tier-role-colours`)
 
 ### `shared-tier-role-colours` · Project tier colours replace the tier tokens
 
-- Status: gap
 - Spec: [Project colours](../../../docs/spec/report-ui.md#project-colours)
 - Given: a report with light and dark high, partial and low colours
 - Then: figures, bars, source tints and Tests pass and fail marks use them in each theme
 
 ### `shared-change-role-colours` · Project change colours mark increases and decreases
 
-- Status: gap
 - Spec: [Project colours](../../../docs/spec/report-ui.md#project-colours)
 - Given: a report with a baseline and increase and decrease colours
 - Then: favourable changes use the increase colour and unfavourable ones the decrease
@@ -99,7 +92,6 @@ Masthead, tabs, commit line, footer, notices and project appearance on every pag
 
 ### `shared-series-role-colours` · Project series colours reach charts and sparklines
 
-- Status: gap
 - Spec: [Series colours](../../../docs/spec/report-ui.md#series-colours)
 - Given: a report with lines, regions, branches and conditions colours
 - Then: the History chart, its legend and the Coverage sparklines use each metric's colour
@@ -113,10 +105,12 @@ Masthead, tabs, commit line, footer, notices and project appearance on every pag
 
 ### `shared-tinted-page-tiers` · Tiers are fitted to tinted pages
 
-- Status: gap
+- Status: swift-owned
 - Spec: [Tinted pages](../../../docs/spec/report-ui.md#tinted-pages)
 - Given: a report whose light or dark page colour has OKLCH chroma above 0.02
-- Then: unset tiers render in fitted colours on that theme only
+- Then: the generated stylesheet emits fitted tier tokens on that theme only (asserted in
+  `FittedTierColourTests`; the appended rule cascade is covered by
+  `shared-tier-role-colours`)
 
 ### `shared-touch-targets` · Coverage, Source and History controls fit coarse pointers
 
