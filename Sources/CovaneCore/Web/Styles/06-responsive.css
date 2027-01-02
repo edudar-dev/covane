@@ -16,7 +16,7 @@
     grid-template-columns: max-content fit-content(60%) minmax(0, 1fr);
   }
   :is(.package, .suite) li:not(:has(.time)) .reason { grid-column: auto; }
-  :is(.package, .suite) li:has(.time) .case-details { grid-column: 3; }
+  :is(.package, .suite) li:has(.time) :is(.case-details, .case-title) { grid-column: 3; }
 }
 @media (max-width: 760px) {
   .metrics.secondary .metric { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto auto; }

@@ -747,5 +747,21 @@ extension Site {
             #expect(!html.contains(#"class="case-details""#))
             #expect(!html.contains("UnsafeLocalLink"))
         }
+
+        @Test func titleOnlyCaseRendersNonInteractiveSublineWithoutDisclosure() {
+            let titleOnly = TestResults.CaseDetails(title: "Plain <title> cue")
+            let titleAndUnsafeLink = TestResults.CaseDetails(
+                title: "Only unsafe link",
+                links: [.init(label: "UnsafeLocalLink", url: "file:///tmp/checkout/file.swift")])
+            let html = page([
+                testCase("Suite", "titleOnly()", details: titleOnly),
+                testCase("Suite", "unsafeLink()", details: titleAndUnsafeLink),
+            ])
+
+            #expect(!html.contains(#"class="case-details""#))
+            #expect(html.contains(#"<p class="case-title">Plain &lt;title&gt; cue</p>"#))
+            #expect(html.contains(#"<p class="case-title">Only unsafe link</p>"#))
+            #expect(!html.contains("UnsafeLocalLink"))
+        }
     }
 }

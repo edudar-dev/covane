@@ -12,7 +12,7 @@
       {{#hasEntries}}<dl class="case-entries">{{#entries}}<dt>{{label}}</dt><dd>{{value}}</dd>{{/entries}}</dl>{{/hasEntries}}
       {{#hasLinks}}<ul class="case-links">{{#links}}<li><a href="{{url}}">{{label}}</a></li>{{/links}}</ul>{{/hasLinks}}
     </div>
-  </details>{{/details}}</li>
+  </details>{{/details}}{{#titleOnly}}<p class="case-title">{{.}}</p>{{/titleOnly}}</li>
         {{/cases}}
       </ul>
     {{/hasCases}}
@@ -32,7 +32,7 @@
       {{#hasEntries}}<dl class="case-entries">{{#entries}}<dt>{{label}}</dt><dd>{{value}}</dd>{{/entries}}</dl>{{/hasEntries}}
       {{#hasLinks}}<ul class="case-links">{{#links}}<li><a href="{{url}}">{{label}}</a></li>{{/links}}</ul>{{/hasLinks}}
     </div>
-  </details>{{/details}}</li>
+  </details>{{/details}}{{#titleOnly}}<p class="case-title">{{.}}</p>{{/titleOnly}}</li>
       {{/cases}}
     </ul>
   </details>

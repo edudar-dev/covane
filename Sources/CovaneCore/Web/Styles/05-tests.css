@@ -176,6 +176,7 @@
 .package li.failed, .suite li.failed { color: var(--miss); }
 .package li.failed > a, .suite li.failed > a { color: inherit; }
 .package li.skipped, .suite li.skipped { color: var(--muted); }
+.case-title { grid-column: 2 / -1; min-width: 0; margin: 2px 0 0; font: 12.5px/1.45 var(--sans); color: var(--muted); overflow-wrap: anywhere; }
 .case-details { grid-column: 2 / -1; min-width: 0; margin-top: 2px; font: 12.5px/1.45 var(--sans); color: var(--fg); }
 .case-details > summary {
   display: inline-flex;
@@ -208,7 +209,7 @@
 .case-entries dd { margin: 0; overflow-wrap: anywhere; }
 .case-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; }
 /* Nested link items sit inside test-row lists; reset list indent, row borders, grid tracks, and marks. */
-.package ul.case-links, .suite ul.case-links { margin: 0; padding: 0; }
+.package ul.case-links, .suite ul.case-links { margin: 0; padding: 0; font: inherit; }
 .package ul.case-links > li, .suite ul.case-links > li { display: inline-flex; padding: 0; border-top: 0; }
 .package ul.case-links > li::before, .suite ul.case-links > li::before { content: none; }
 .package ul.case-links > li:hover, .suite ul.case-links > li:hover { background: none; }
