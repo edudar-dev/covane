@@ -21,9 +21,9 @@ Hero figures, counts, the files table, the side rail and responsive columns.
 
 - Spec: [Coverage page](../../../docs/spec/report-ui.md#coverage-page)
 - Given: collapsed folders and blocked storage
-- When: a path, an unknown name and then a blank query are typed
-- Then: matching branches open, "No matching files" is announced, and clearing restores
-  the earlier disclosure
+- When: a path, an unknown name and then a blank query are typed, then Compact is toggled
+- Then: matching branches open, "No matching files" is announced, clearing restores
+  the earlier disclosure, and Compact toggles without errors
 
 ### `coverage-persist-disclosure` · Disclosure and Compact survive reload and navigation
 
@@ -121,7 +121,6 @@ Hero figures, counts, the files table, the side rail and responsive columns.
 
 ### `coverage-columns-lines-regions` · Line and region columns hide in stages
 
-- Status: gap
 - Spec: [Regions](../../../docs/spec/report-ui.md#regions)
 - Given: a report with lines and regions only
 - When: the width crosses 810, 710 and 570 px
@@ -129,7 +128,6 @@ Hero figures, counts, the files table, the side rail and responsive columns.
 
 ### `coverage-columns-branches` · Columns hide around the rail with branch metrics
 
-- Status: gap
 - Spec: [Regions](../../../docs/spec/report-ui.md#regions)
 - Given: a report with branches or conditions
 - When: the width crosses 1599, 1360, 1040, 900, 710 and 570 px
@@ -138,7 +136,6 @@ Hero figures, counts, the files table, the side rail and responsive columns.
 
 ### `coverage-lines-only` · A report without regions shows line coverage alone
 
-- Status: gap
 - Spec: [Regions](../../../docs/spec/report-ui.md#regions)
 - Given: an export without region counts
 - When: the page is shown from wide to phone widths
@@ -146,7 +143,6 @@ Hero figures, counts, the files table, the side rail and responsive columns.
 
 ### `coverage-hero-narrow` · Charts drop below the figures on phones
 
-- Status: gap
 - Spec: [Coverage page](../../../docs/spec/report-ui.md#coverage-page)
 - Given: a report with sparklines and counts
 - When: the width crosses 570 px
@@ -155,7 +151,6 @@ Hero figures, counts, the files table, the side rail and responsive columns.
 
 ### `coverage-sort-overall` · Overall sorts by the mean share
 
-- Status: gap
 - Spec: [Regions](../../../docs/spec/report-ui.md#regions)
 - Given: rows with differing Overall means
 - When: the Overall heading is pressed
@@ -163,7 +158,6 @@ Hero figures, counts, the files table, the side rail and responsive columns.
 
 ### `coverage-sticky-headings` · Column headings stay in view while rows scroll
 
-- Status: gap
 - Spec: [Coverage page](../../../docs/spec/report-ui.md#coverage-page)
 - Given: a long expanded module
 - When: the page is scrolled
@@ -171,7 +165,6 @@ Hero figures, counts, the files table, the side rail and responsive columns.
 
 ### `coverage-row-styling` · Only bars and percentages take tier colours
 
-- Status: gap
 - Spec: [Coverage page](../../../docs/spec/report-ui.md#coverage-page)
 - Given: the files table
 - When: a row is hovered
@@ -179,7 +172,6 @@ Hero figures, counts, the files table, the side rail and responsive columns.
 
 ### `coverage-bar-width` · Bars take the spare width of a wide table
 
-- Status: gap
 - Spec: [Side rail](../../../docs/spec/report-ui.md#side-rail)
 - Given: wide tables with and without change and branch columns
 - Then: the bar is as wide as the name column, or two-thirds as wide beside extra columns

@@ -381,6 +381,20 @@ async function generateCoverageScenarios(covaneBin, outputDir, inputDir) {
     "--coverage-status", "incomplete", "--junit", `unit=${failedJunit}`,
     "--title", HOSTILE_TITLE, "--commit", FIXED_COMMIT, "--subject", "Partial coverage run",
   ], covDir);
+
+  const linesRegions = writeCoverageTreeExport(covDir, "lines-regions", [
+    { path: "apple/App.swift", lines: 9, regions: 3 },
+    { path: "Beta/Other/Low.swift", lines: 5, regions: 1 },
+    { path: "Beta/Sub/Leaf.swift", lines: 8, regions: 3 },
+    { path: "Zebra/Z.swift", lines: 6, regions: 3 },
+    { path: "Root.swift", lines: 7, regions: 2 },
+  ]);
+  await runCovane(covaneBin, [
+    "--export", linesRegions.exportPath, "--sources", linesRegions.sourcesDir,
+    "--output", path.join(scenariosRoot, "coverage-lines-regions"),
+    "--baseline", path.join(stageEarlier, "totals.json"),
+    "--title", "Lines and Regions", "--commit", LATEST_COMMIT, "--subject", "Lines and regions run",
+  ], covDir);
 }
 
 async function generateTestsAndUnavailableScenarios(covaneBin, outputDir, inputDir) {

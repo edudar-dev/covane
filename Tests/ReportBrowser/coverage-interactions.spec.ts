@@ -98,13 +98,17 @@ test.describe("Coverage interactions, metrics, and persistence", () => {
     expect(await directChildNames(beta)).toEqual(["Other", "Top.swift", "Sub"]);
 
     await files.getByRole("button", { name: "Regions" }).click();
+    expect(await directChildNames(beta)).toEqual(["Other", "Top.swift", "Sub"]);
     expect(await directChildNames(betaSub)).toEqual(["Leaf.swift", "Alpha.swift"]);
     await files.getByRole("button", { name: "Regions" }).click();
+    expect(await directChildNames(beta)).toEqual(["Sub", "Top.swift", "Other"]);
     expect(await directChildNames(betaSub)).toEqual(["Leaf.swift", "Alpha.swift"]);
 
     await files.getByRole("button", { name: "Change" }).first().click();
+    expect(await directChildNames(beta)).toEqual(["Other", "Sub", "Top.swift"]);
     expect(await directChildNames(betaSub)).toEqual(["Leaf.swift", "Alpha.swift"]);
     await files.getByRole("button", { name: "Change" }).first().click();
+    expect(await directChildNames(beta)).toEqual(["Sub", "Other", "Top.swift"]);
     expect(await directChildNames(betaSub)).toEqual(["Leaf.swift", "Alpha.swift"]);
     expect(issues).toEqual([]);
   });
@@ -179,6 +183,12 @@ test.describe("Coverage interactions, metrics, and persistence", () => {
     await expect(betaSub).not.toHaveAttribute("open", "");
     await expect(folderLocator(page, "apple")).toHaveAttribute("open", "");
     await expect(folderLocator(page, "Zebra")).toBeVisible();
+
+    const compact = files.getByRole("checkbox", { name: "Compact" });
+    await compact.check();
+    await expect(page.locator("body")).toHaveClass(/\bcompact\b/);
+    await compact.uncheck();
+    await expect(page.locator("body")).not.toHaveClass(/\bcompact\b/);
     expect(issues).toEqual([]);
   });
 

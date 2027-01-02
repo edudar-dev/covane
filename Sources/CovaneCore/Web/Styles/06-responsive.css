@@ -11,7 +11,6 @@
   :is(.package, .suite) li:has(.time) { grid-template-columns: max-content 7ch minmax(0, 1fr); }
   :is(.package, .suite) li::before { order: -2; }
   :is(.package, .suite) li .time { order: -1; white-space: nowrap; }
-  :is(.package, .suite) li:has(.time) .reason { grid-column: 3; }
   :is(.package, .suite) li:not(:has(.time)):has(.reason) {
     grid-template-columns: max-content fit-content(60%) minmax(0, 1fr);
   }
@@ -20,9 +19,8 @@
 }
 @media (max-width: 760px) {
   .metrics.secondary .metric { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto auto; }
-  .metrics.secondary :is(h2, .value, .detail:has(.change), .coverage-trend) { grid-column: 1; }
+  .metrics.secondary :is(h2, .value, .detail:has(.change)) { grid-column: 1; }
   .metrics.secondary .detail:last-of-type { min-height: 3em; }
-  .metrics.secondary .coverage-trend { grid-row: 4; margin-top: 8px; }
   .metrics.secondary .detail:has(.change) { grid-row: 5; text-align: left; }
 }
 @media (max-width: 710px) {
