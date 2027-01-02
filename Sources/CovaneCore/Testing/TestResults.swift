@@ -55,6 +55,22 @@ public struct TestResults: Sendable, Equatable {
         public var isEmpty: Bool {
             title == nil && notes.isEmpty && entries.isEmpty && links.isEmpty
         }
+
+        /// Accepts only `https://` URLs with a non-empty host and no whitespace or control characters (D3).
+        static func isSafeHTTPSURL(_ value: String) -> Bool {
+            guard value.lowercased().hasPrefix("https://"),
+                !value.unicodeScalars.contains(where: {
+                    $0.value <= 0x20 || $0.value == 0x7F
+                        || CharacterSet.whitespacesAndNewlines.contains($0)
+                }),
+                let components = URLComponents(string: value),
+                components.scheme?.lowercased() == "https",
+                let host = components.host, !host.isEmpty
+            else {
+                return false
+            }
+            return true
+        }
     }
 
     public struct TestCase: Sendable, Equatable {
@@ -287,7 +303,9 @@ private struct CaseDetailsBuilder {
         } else if name.hasPrefix(Self.linkPrefix) {
             let label = String(name.dropFirst(Self.linkPrefix.count))
                 .trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !label.isEmpty, Self.isSafeHTTPSURL(trimmedValue) else { return }
+            guard !label.isEmpty, TestResults.CaseDetails.isSafeHTTPSURL(trimmedValue) else {
+                return
+            }
             links.append(.init(label: label, url: trimmedValue))
         }
     }
@@ -296,22 +314,6 @@ private struct CaseDetailsBuilder {
         let details = TestResults.CaseDetails(
             title: title, notes: notes, entries: entries, links: links)
         return details.isEmpty ? nil : details
-    }
-
-    /// Accepts only `https://` URLs with a non-empty host and no whitespace or control characters (D3).
-    private static func isSafeHTTPSURL(_ value: String) -> Bool {
-        guard value.lowercased().hasPrefix("https://"),
-            !value.unicodeScalars.contains(where: {
-                $0.value <= 0x20 || $0.value == 0x7F
-                    || CharacterSet.whitespacesAndNewlines.contains($0)
-            }),
-            let components = URLComponents(string: value),
-            components.scheme?.lowercased() == "https",
-            let host = components.host, !host.isEmpty
-        else {
-            return false
-        }
-        return true
     }
 }
 

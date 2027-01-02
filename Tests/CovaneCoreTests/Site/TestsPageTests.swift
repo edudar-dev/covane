@@ -11,9 +11,10 @@ extension Site {
 
         private func testCase(
             _ suite: String, _ name: String, _ outcome: TestResults.Outcome = .passed,
-            seconds: Double? = 0.002
+            seconds: Double? = 0.002, details: TestResults.CaseDetails? = nil
         ) -> TestResults.TestCase {
-            TestResults.TestCase(suite: suite, name: name, seconds: seconds, outcome: outcome)
+            TestResults.TestCase(
+                suite: suite, name: name, seconds: seconds, outcome: outcome, details: details)
         }
 
         private var failing: TestResults.TestCase {
@@ -682,6 +683,69 @@ extension Site {
                 html.contains(
                     #"<details class="suite"><summary>Swift <span class="count">1</span></summary>"#
                 ))
+        }
+
+        @Test func rendersInlineCaseDetailsWithEscapingAndDropsUnsafeLinks() throws {
+            let details = TestResults.CaseDetails(
+                title: "Shows <detail> & cue",
+                notes: ["Summary <note> & text"],
+                entries: [
+                    .init(label: "Given", value: "a <report>"),
+                    .init(label: "Given", value: "and more"),
+                ],
+                links: [
+                    .init(
+                        label: "Scenario",
+                        url: "https://github.com/example/repo/blob/abc/s.md?a=1&b=2#L5"),
+                    .init(label: "UnsafeJS", url: "javascript:alert(1)"),
+                    .init(label: "UnsafeHTTP", url: "http://example.com"),
+                    .init(label: "Relative", url: "../local/file.md"),
+                ])
+            let html = page([testCase("Suite", "renders()", details: details)])
+
+            #expect(html.contains(#"<details class="case-details">"#))
+            #expect(html.contains("<summary>Shows &lt;detail&gt; &amp; cue</summary>"))
+            #expect(html.contains(#"<p class="case-note">Summary &lt;note&gt; &amp; text</p>"#))
+            #expect(html.contains("<dt>Given</dt><dd>a &lt;report&gt;</dd>"))
+            #expect(html.contains("<dt>Given</dt><dd>and more</dd>"))
+            #expect(
+                html.contains(
+                    #"<a href="https://github.com/example/repo/blob/abc/s.md?a=1&amp;b=2#L5">Scenario</a>"#
+                ))
+            #expect(!html.contains("UnsafeJS"))
+            #expect(!html.contains("UnsafeHTTP"))
+            #expect(!html.contains("Relative"))
+            #expect(!html.contains("javascript:"))
+        }
+
+        @Test func caseDetailsCueFallsBackFromDetailToLinkToNotes() {
+            let detailOnly = TestResults.CaseDetails(
+                entries: [.init(label: "Given", value: "something")])
+            let linkOnly = TestResults.CaseDetails(
+                links: [.init(label: "Spec", url: "https://example.com/spec")])
+            let noteOnly = TestResults.CaseDetails(notes: ["Just a note"])
+
+            let html = page([
+                testCase("Suite", "a()", details: detailOnly),
+                testCase("Suite", "b()", details: linkOnly),
+                testCase("Suite", "c()", details: noteOnly),
+            ])
+
+            #expect(html.contains("<summary>Given</summary>"))
+            #expect(html.contains("<summary>Spec</summary>"))
+            #expect(html.contains("<summary>Notes</summary>"))
+        }
+
+        @Test func plainCaseAndUnsafeOnlyLinksEmitNoDetailsMarkup() {
+            let unsafeOnly = TestResults.CaseDetails(
+                links: [.init(label: "UnsafeLocalLink", url: "file:///tmp/checkout/file.swift")])
+            let html = page([
+                testCase("Suite", "plain()"),
+                testCase("Suite", "unsafe()", details: unsafeOnly),
+            ])
+
+            #expect(!html.contains(#"class="case-details""#))
+            #expect(!html.contains("UnsafeLocalLink"))
         }
     }
 }

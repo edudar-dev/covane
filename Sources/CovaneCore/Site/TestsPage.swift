@@ -429,6 +429,7 @@ public struct TestsPage: Sendable {
     }
 
     private static func caseValue(index: Int, testCase: TestResults.TestCase) -> TemplateValue {
+        let details = caseDetailsValue(testCase.details)
         switch testCase.outcome {
         case .passed:
             return .object([
@@ -438,6 +439,7 @@ public struct TestsPage: Sendable {
                 "failureID": .bool(false),
                 "time": formattedTime(testCase.seconds).map(TemplateValue.string) ?? .bool(false),
                 "reason": .bool(false),
+                "details": details,
             ])
         case .failed:
             return .object([
@@ -447,6 +449,7 @@ public struct TestsPage: Sendable {
                 "failureID": .string(failureID(at: index)),
                 "time": formattedTime(testCase.seconds).map(TemplateValue.string) ?? .bool(false),
                 "reason": .bool(false),
+                "details": details,
             ])
         case .skipped(let message):
             return .object([
@@ -456,8 +459,38 @@ public struct TestsPage: Sendable {
                 "failureID": .bool(false),
                 "time": .bool(false),
                 "reason": .string(message),
+                "details": details,
             ])
         }
+    }
+
+    /// Filters links to `https://` URLs defensively even when cases were constructed in Swift (D3).
+    private static func caseDetailsValue(_ details: TestResults.CaseDetails?) -> TemplateValue {
+        guard let details else { return .bool(false) }
+        let safeLinks = details.links.filter { TestResults.CaseDetails.isSafeHTTPSURL($0.url) }
+        guard
+            details.title != nil || !details.notes.isEmpty || !details.entries.isEmpty
+                || !safeLinks.isEmpty
+        else { return .bool(false) }
+        let cue =
+            details.title
+            ?? details.entries.first?.label
+            ?? safeLinks.first?.label
+            ?? "Notes"
+        return .object([
+            "cue": .string(cue),
+            "notes": .array(details.notes.map(TemplateValue.string)),
+            "hasEntries": .bool(!details.entries.isEmpty),
+            "entries": .array(
+                details.entries.map {
+                    .object(["label": .string($0.label), "value": .string($0.value)])
+                }),
+            "hasLinks": .bool(!safeLinks.isEmpty),
+            "links": .array(
+                safeLinks.map {
+                    .object(["label": .string($0.label), "url": .string($0.url)])
+                }),
+        ])
     }
 
     /// Under a second in whole milliseconds, under a minute in seconds with two decimals,

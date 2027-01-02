@@ -84,6 +84,16 @@ Summaries, group tabs, filters, suites, failures and the slowest tests.
 - When: it is searched for or Failed only is checked
 - Then: its collapsed ancestors reopen and the passing suite hides
 
+### `tests-case-details` · Inline case details disclose cleanly
+
+- Spec: [Test metadata](../../../docs/spec/tests-and-history.md#test-metadata-covane-junit-properties)
+- Given: rows with `covane.*` metadata (including a failing row, a fallback cue, and a
+  plain row)
+- When: disclosures are toggled, failure links are clicked, metadata is searched, and
+  scripts are off
+- Then: disclosures align under the name column in both themes and on phones, failed
+  links stay independent, metadata matches search, and plain rows add no markup
+
 ### `tests-touch-targets` · Every Tests control fits coarse pointers
 
 - Status: gap

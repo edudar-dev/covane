@@ -16,6 +16,7 @@
     grid-template-columns: max-content fit-content(60%) minmax(0, 1fr);
   }
   :is(.package, .suite) li:not(:has(.time)) .reason { grid-column: auto; }
+  :is(.package, .suite) li:has(.time) .case-details { grid-column: 3; }
 }
 @media (max-width: 760px) {
   .metrics.secondary .metric { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto auto; }
@@ -131,6 +132,8 @@
   .test-search { order: 2; width: 100%; margin-left: 0; }
   .failed-only { margin-left: auto; }
   .package > summary, .suite > summary { font-size: 12px; }
+  .case-entries { grid-template-columns: minmax(0, 1fr); gap: 1px; }
+  .case-entries dd:not(:last-child) { margin-bottom: 4px; }
   .toolbar { flex: 1 1 100%; margin-left: 0; }
   #filter { flex: 1; min-width: 0; }
 }
