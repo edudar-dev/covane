@@ -86,8 +86,12 @@ async function recordPage(page: Page, records: CoverageRecords, isScripted: bool
     await page.addInitScript(() => addEventListener("beforeunload", () => { debugger; }));
     session.on("Debugger.paused", () => {
       void harvest()
-        .finally(() => session.send("Debugger.resume"))
-        .catch((error: unknown) => console.warn(`Web coverage lost before a navigation: ${String(error)}`));
+        .finally(() => {
+          if (!page.isClosed()) return session.send("Debugger.resume");
+        })
+        .catch((error: unknown) => {
+          if (!page.isClosed()) console.warn(`Web coverage lost before a navigation: ${String(error)}`);
+        });
     });
   }
 
@@ -107,9 +111,18 @@ async function recordPage(page: Page, records: CoverageRecords, isScripted: bool
   const reload = page.reload.bind(page);
   page.reload = (options) => harvestThen(() => reload(options));
 
-  return async () => {
+  const harvestIfOpen = async (): Promise<void> => {
     if (!page.isClosed()) await harvest();
   };
+  const close = page.close.bind(page);
+  page.close = async (closeOptions) => {
+    try {
+      await harvestIfOpen();
+    } finally {
+      await close(closeOptions);
+    }
+  };
+  return harvestIfOpen;
 }
 
 /**

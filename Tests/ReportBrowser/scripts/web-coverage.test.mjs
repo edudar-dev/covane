@@ -153,6 +153,19 @@ test("the report lists each script's percentage and uncovered lines", () => {
   assert.match(formatWebCoverage(coverage), /a\.js +66\.6% +uncovered lines 2-4, 7$/m);
 });
 
+test("warns about unmatched sources in the text report", () => {
+  const coverage = {
+    scripts: [{ name: "a.js", covered: 1, total: 1, uncoveredLines: [] }],
+    styles: [],
+    unmatched: 1,
+  };
+
+  assert.match(
+    formatWebCoverage(coverage),
+    /^Warning: 1 scripts or stylesheets that ran match no source file\.$/m,
+  );
+});
+
 const file = (name, covered, total) => ({ name, covered, total, uncoveredLines: [] });
 const MEASURED = {
   scripts: [file("a.js", 2, 3), file("b.js", 1, 1)],
