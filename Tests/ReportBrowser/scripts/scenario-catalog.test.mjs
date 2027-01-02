@@ -25,6 +25,11 @@ test("reads a scenario without Status as active", () => {
       area: "coverage",
       status: "active",
       location: "coverage.md:5",
+      line: 5,
+      spec: "[Coverage page](../../../docs/spec/report-ui.md#coverage-page)",
+      given: "a report",
+      when: null,
+      then: "a figure shows",
     },
   ]);
 });
@@ -45,6 +50,8 @@ for (const [written, status] of [
 test("accepts a When field and indented continuation lines", () => {
   const result = parse(HEADING, ...FIELDS, "  and stays put", "- When: it is clicked");
   assert.deepEqual(result.errors, []);
+  assert.equal(result.scenarios[0].when, "it is clicked");
+  assert.equal(result.scenarios[0].then, "a figure shows and stays put");
 });
 
 for (const written of ["skipped", "gaps", "gap (reason)", "swift-owned-ish", "off reason"]) {

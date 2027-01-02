@@ -23,6 +23,11 @@ const SPEC_LINK = /^\[[^\]]+\]\(\.\.\/\.\.\/\.\.\/docs\/spec\/[a-z-]+\.md(#[a-z0
  * @property {string} area file name without `.md`
  * @property {"active" | "gap" | "off" | "swift-owned"} status
  * @property {string} location `file:line` of the heading
+ * @property {number} line 1-based line number of the heading
+ * @property {string} spec Spec Markdown link field
+ * @property {string} given Given field text
+ * @property {string | null} when optional When field text
+ * @property {string} then Then field text
  */
 export function parseCatalog(files) {
   const scenarios = new Map();
@@ -53,7 +58,7 @@ function readBlocks(name, text, errors) {
       const [, id, title] = SCENARIO_HEADING.exec(line) ?? [];
       if (!id) errors.push(`${location}: malformed scenario heading`);
       // Fields under a malformed heading are collected and dropped, to report it only once.
-      block = { id, title, location, fields: new Map() };
+      block = { id, title, location, line: index + 1, fields: new Map() };
       openField = null;
       if (id) blocks.push(block);
     } else if (!block) {
@@ -74,7 +79,7 @@ function readBlocks(name, text, errors) {
   return blocks;
 }
 
-function toScenario({ id, title, location, fields }, area, errors) {
+function toScenario({ id, title, location, line, fields }, area, errors) {
   for (const field of REQUIRED_FIELDS) {
     if (!fields.has(field)) errors.push(`${location}: scenario \`${id}\` has no ${field} field`);
   }
@@ -87,5 +92,16 @@ function toScenario({ id, title, location, fields }, area, errors) {
     status = WRITTEN_STATUS.exec(written)?.[1];
     if (!status) errors.push(`${location}: unknown status "${written}"`);
   }
-  return { id, title, area, status, location };
+  return {
+    id,
+    title,
+    area,
+    status,
+    location,
+    line,
+    spec: fields.get("Spec") ?? "",
+    given: fields.get("Given") ?? "",
+    when: fields.get("When") ?? null,
+    then: fields.get("Then") ?? "",
+  };
 }

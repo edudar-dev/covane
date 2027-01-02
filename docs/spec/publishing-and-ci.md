@@ -156,7 +156,11 @@ storage) contains:
   The runner emits JUnit XML (`PLAYWRIGHT_JUNIT_OUTPUT_NAME`) and monotonic elapsed
   timing JSON (`--timing`, `--timing-group browser`), and uploads `browser-results` and
   `browser-outcomes` (`BROWSER_OUTCOME`) with `if: ${{ !cancelled() }}` so both passes
-  and failures reach `publish`. After Chromium, the same container runs the focused
+  and failures reach `publish`. Playwright's `scenario-annotations-reporter.mjs` attaches
+  `covane.*` scenario annotations (title, `Given`/`When`/`Then`, and commit-pinned
+  `Scenario`/`Spec` links when `GITHUB_REPOSITORY` and `GITHUB_SHA` are forwarded into the
+  container) so the built-in JUnit reporter emits them as `<testcase><properties>` for
+  both Chromium and WebKit. After Chromium, the same container runs the focused
   WebKit checks (`webkit-checks.spec.ts`: sticky positioning, keyboard focus, and
   disclosure, with no pixel snapshots) into `/results/webkit-junit.xml`, merged into the
   `browser` JUnit group. The Chromium pass also prints the
