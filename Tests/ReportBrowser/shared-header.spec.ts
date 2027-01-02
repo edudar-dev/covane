@@ -3,6 +3,7 @@ import { expect, test, type Locator, type Page } from "./web-coverage.js";
 const WIDE_VIEWPORT = { width: 1360, height: 900 };
 const PHONE_VIEWPORT = { width: 390, height: 844 };
 const NARROW_ICONS_VIEWPORT = { width: 280, height: 700 };
+const TOUCH_TARGET_PX = 44;
 const SUBPIXEL_TOLERANCE_PX = 1;
 
 const EARLIER_URL = "/_scenarios/linked/tests/1111111/index.html";
@@ -243,4 +244,46 @@ test.describe("Shared header and nested navigation", () => {
       });
     }
   }
+});
+
+test.describe("Shared header coarse pointer touch targets", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: PHONE_VIEWPORT });
+
+  test("gives every header tab at least 44x44 px targets and fits narrow headers", { tag: "@flow:shared-tab-touch-targets" }, async ({ page }) => {
+    const issues = await openPage(page, EARLIER_URL);
+    expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+
+    const header = page.getByRole("banner");
+    const tabs = page.getByRole("navigation").first();
+    for (const viewport of [WIDE_VIEWPORT, PHONE_VIEWPORT, NARROW_ICONS_VIEWPORT]) {
+      await page.setViewportSize(viewport);
+      await expectNoPageOverflow(page);
+      const headerBox = await boxOf(header);
+      const fit = await header.getAttribute("data-fit");
+      const titleFits = await header.evaluate((el) => {
+        const title = el.querySelector(".site-title")!;
+        return title.scrollWidth <= title.clientWidth;
+      });
+      expect(titleFits, `title fits at ${viewport.width}px`).toBe(true);
+      if (fit !== "icons") {
+        const headerFits = await header.evaluate((el) => el.scrollWidth <= el.clientWidth);
+        expect(headerFits, `header fits at ${viewport.width}px`).toBe(true);
+      }
+
+      for (const name of ["Coverage", "Tests", "History"]) {
+        const box = await boxOf(tabs.getByRole("link", { name }));
+        expect(box.width, `${name} tab width at ${viewport.width}px`).toBeGreaterThanOrEqual(TOUCH_TARGET_PX);
+        expect(box.height, `${name} tab height at ${viewport.width}px`).toBeGreaterThanOrEqual(TOUCH_TARGET_PX);
+        expect(box.x, `${name} tab left edge at ${viewport.width}px`).toBeGreaterThanOrEqual(
+          headerBox.x - SUBPIXEL_TOLERANCE_PX,
+        );
+        expect(box.x + box.width, `${name} tab right edge at ${viewport.width}px`).toBeLessThanOrEqual(
+          headerBox.x + headerBox.width + SUBPIXEL_TOLERANCE_PX,
+        );
+      }
+    }
+
+    expect(await header.getAttribute("data-fit")).toBe("icons");
+    expect(issues).toEqual([]);
+  });
 });

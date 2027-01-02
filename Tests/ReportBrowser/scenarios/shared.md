@@ -42,6 +42,14 @@ Masthead, tabs, commit line, footer, notices and project appearance on every pag
 - Then: at wide and phone widths in light and dark, header, content and footer do not
   overlap or overflow, and the footer links the project website
 
+### `shared-tab-touch-targets` · Header tabs fit coarse pointers
+
+- Spec: [Thresholds and theme](../../../docs/spec/report-ui.md#thresholds-and-theme)
+- Given: a report with Coverage, Tests and History tabs and a coarse pointer
+- When: it is shown at wide, phone and narrow icon widths
+- Then: every header tab is at least 44 by 44 px, stays within the header, and narrow
+  headers fit in icon mode without page overflow
+
 ### `shared-masthead-title` · Masthead title scales and does not stick
 
 - Status: gap
