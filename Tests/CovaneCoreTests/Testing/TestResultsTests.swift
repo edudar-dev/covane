@@ -175,5 +175,108 @@ extension TestingSuites {
                 ])
         }
 
+        @Test func parsesCovanePropertiesInOrderPreservingDuplicatesAndCasing() throws {
+            let xml = """
+                <testsuite name="Kit">
+                  <properties>
+                    <property name="covane.title" value="Suite title ignored"/>
+                  </properties>
+                  <testcase name="renders()">
+                    <properties>
+                      <property name="runner.id" value="ignored"/>
+                      <property name="covane.title" value="  First title  "/>
+                      <property name="covane.title" value="Second title"/>
+                      <property name="covane.note" value="  Note one  "/>
+                      <property name="covane.detail.Given" value="  a report  "/>
+                      <property name="covane.detail.Given" value="with two lines"/>
+                      <property name="covane.detail.When" value="opened"/>
+                      <property name="covane.note" value="Note two"/>
+                      <property name="covane.link.Scenario" value="  https://github.com/example/repo/blob/abc/s.md#L10  "/>
+                      <property name="covane.link.Spec" value="https://github.com/example/repo/blob/abc/spec.md#tests"/>
+                      <property name="covane.link.Spec" value="https://example.org/other"/>
+                    </properties>
+                  </testcase>
+                </testsuite>
+                """
+            let parsed = try results(xml)
+
+            #expect(
+                parsed.cases.first?.details
+                    == TestResults.CaseDetails(
+                        title: "First title",
+                        notes: ["Note one", "Note two"],
+                        entries: [
+                            .init(label: "Given", value: "a report"),
+                            .init(label: "Given", value: "with two lines"),
+                            .init(label: "When", value: "opened"),
+                        ],
+                        links: [
+                            .init(
+                                label: "Scenario",
+                                url: "https://github.com/example/repo/blob/abc/s.md#L10"),
+                            .init(
+                                label: "Spec",
+                                url: "https://github.com/example/repo/blob/abc/spec.md#tests"),
+                            .init(label: "Spec", url: "https://example.org/other"),
+                        ]))
+        }
+
+        @Test func ignoresNonCovanePropertiesEmptyValuesAndNonHTTPSLinks() throws {
+            let xml = """
+                <testsuite name="Kit">
+                  <testcase name="plain()">
+                    <properties>
+                      <property name="other.title" value="Ignored"/>
+                      <property name="covane.title" value="   "/>
+                      <property name="covane.note" value=""/>
+                      <property name="covane.unknown" value="value"/>
+                      <property name="covane.detail." value="missing label"/>
+                      <property name="covane.detail.   " value="blank label"/>
+                      <property name="covane.detail.Empty" value="  \n\t "/>
+                      <property name="covane.link." value="https://example.com"/>
+                      <property name="covane.link.HTTP" value="http://example.com"/>
+                      <property name="covane.link.JS" value="javascript:alert(1)"/>
+                      <property name="covane.link.File" value="file:///tmp/checkout/file.swift"/>
+                      <property name="covane.link.Relative" value="docs/spec.md"/>
+                      <property name="covane.link.NoHost" value="https://"/>
+                      <property name="covane.link.NoSlashes" value="https:example.com"/>
+                    </properties>
+                  </testcase>
+                </testsuite>
+                """
+            let parsed = try results(xml)
+
+            #expect(parsed.cases.first?.details == nil)
+        }
+
+        @Test func ignoresPropertiesNestedInsideNonTestcaseElements() throws {
+            let xml = """
+                <testsuite name="Kit">
+                  <testcase name="fails()">
+                    <failure message="boom">
+                      <properties>
+                        <property name="covane.title" value="Nested in failure"/>
+                      </properties>
+                    </failure>
+                    <system-out>
+                      <properties>
+                        <property name="covane.note" value="Nested in output"/>
+                      </properties>
+                    </system-out>
+                  </testcase>
+                </testsuite>
+                """
+            let parsed = try results(xml)
+
+            #expect(parsed.cases.first?.details == nil)
+        }
+
+        @Test func caseDetailsNormalizationDropsEmptyDetails() {
+            let testCase = TestResults.TestCase(
+                suite: "Kit", name: "a()", seconds: nil, outcome: .passed,
+                details: TestResults.CaseDetails())
+            #expect(testCase.details == nil)
+        }
+
     }
 }

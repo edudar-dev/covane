@@ -61,6 +61,25 @@ page, and `covane history` (D7, D10).
 - Multiple XML files written into one folder merge automatically under
   `--junit <label>=<folder>`.
 
+## Test metadata (`covane.*` JUnit properties)
+
+- Direct `<properties><property name="..." value="..."/></properties>` children of a
+  `<testcase>` are read in document order, preserving duplicate property names and exact
+  `<label>` casing. Suite-level `<properties>` and `<properties>` nested inside other
+  elements (such as `<failure>` or `<system-out>`) are ignored.
+- Only `covane.*` properties are recognized; all other runner properties are ignored:
+  - `covane.title` — optional heading and collapsed subline cue (first non-empty wins).
+  - `covane.note` — optional summary paragraph (duplicates preserved in order).
+  - `covane.detail.<label>` — ordered key/value entry rendered in a `<dl>`.
+  - `covane.link.<label>` — link entry accepting `https://` URLs with a non-empty host
+    and no whitespace or control characters only (other schemes and relative paths are
+    dropped, D3).
+- Labels and values are trimmed of surrounding whitespace; empty labels or values and
+  unknown `covane.*` names are ignored. All output is HTML-escaped via
+  `TemplateRenderer`, and no checkout paths may leak into output (D3).
+- Cases without valid `covane.*` entries carry no metadata and render with no extra
+  markup.
+
 ## Tests page
 
 - **Summary and rail:** leads with the combined summary pairing **Tests passed**
