@@ -220,6 +220,7 @@ test.describe("Shared header and nested navigation", () => {
     await expect(coverageTab).toBeVisible();
     await expect(coverageTab.locator(".tab-icon")).toBeVisible();
     await expect(page.getByRole("banner").locator(".subtitle")).toBeHidden();
+    expect(await page.getByRole("banner").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     expect(issues).toEqual([]);
   });
 
@@ -258,17 +259,22 @@ test.describe("Shared header coarse pointer touch targets", () => {
     for (const viewport of [WIDE_VIEWPORT, PHONE_VIEWPORT, NARROW_ICONS_VIEWPORT]) {
       await page.setViewportSize(viewport);
       await expectNoPageOverflow(page);
+      await expect
+        .poll(
+          () =>
+            header.evaluate((el) => {
+              const title = el.querySelector(".site-title")!;
+              return title.scrollWidth <= title.clientWidth;
+            }),
+          { message: `title fits at ${viewport.width}px` },
+        )
+        .toBe(true);
+      await expect
+        .poll(() => header.evaluate((el) => el.scrollWidth <= el.clientWidth), {
+          message: `header fits at ${viewport.width}px`,
+        })
+        .toBe(true);
       const headerBox = await boxOf(header);
-      const fit = await header.getAttribute("data-fit");
-      const titleFits = await header.evaluate((el) => {
-        const title = el.querySelector(".site-title")!;
-        return title.scrollWidth <= title.clientWidth;
-      });
-      expect(titleFits, `title fits at ${viewport.width}px`).toBe(true);
-      if (fit !== "icons") {
-        const headerFits = await header.evaluate((el) => el.scrollWidth <= el.clientWidth);
-        expect(headerFits, `header fits at ${viewport.width}px`).toBe(true);
-      }
 
       for (const name of ["Coverage", "Tests", "History"]) {
         const box = await boxOf(tabs.getByRole("link", { name }));
