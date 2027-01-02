@@ -94,7 +94,6 @@ Header, gutter, gap navigation and the minimap.
 
 ### `source-coarse-landing-line` · Coarse pointers land lines 68 px from the top
 
-- Status: gap
 - Spec: [Source page](../../../docs/spec/report-ui.md#source-page)
 - Given: a coarse pointer
 - When: a gap, line anchor or minimap link is followed

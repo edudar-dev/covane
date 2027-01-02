@@ -114,8 +114,7 @@ Masthead, tabs, commit line, footer, notices and project appearance on every pag
 
 ### `shared-touch-targets` · Coverage, Source and History controls fit coarse pointers
 
-- Status: gap
 - Spec: [Thresholds and theme](../../../docs/spec/report-ui.md#thresholds-and-theme)
 - Given: a coarse pointer
-- Then: column headings, the Compact checkbox, gap buttons and History pager and legend
-  controls are at least 44 px touch targets
+- Then: column headings, the Compact checkbox, gap buttons, the back link and History
+  pager and legend controls are at least 44 px touch targets

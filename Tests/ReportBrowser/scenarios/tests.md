@@ -96,21 +96,19 @@ Summaries, group tabs, filters, suites, failures and the slowest tests.
 
 ### `tests-touch-targets` · Every Tests control fits coarse pointers
 
-- Status: gap
 - Spec: [Tests page](../../../docs/spec/tests-and-history.md#tests-page)
 - Given: a coarse pointer
-- Then: every group tab, Failed only and search are at least 44 px touch targets
+- Then: every group tab, Failed only, search and package and suite summaries are at least
+  44 px touch targets
 
 ### `tests-controls-wrap` · Controls wrap on phones
 
-- Status: gap
 - Spec: [Tests page](../../../docs/spec/tests-and-history.md#tests-page)
 - Given: 570 px and below
 - Then: controls wrap without overflow and the search takes a full row
 
 ### `tests-hero-scale` · Summary figures scale on small phones
 
-- Status: gap
 - Spec: [Tests page](../../../docs/spec/tests-and-history.md#tests-page)
 - Given: 405 px and below
 - Then: hero figures shrink, totals and changes wrap and units stay half their size

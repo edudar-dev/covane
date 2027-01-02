@@ -5,6 +5,8 @@ const PHONE_VIEWPORT = { width: 390, height: 844 };
 const BREAKPOINT_WIDE = { width: 571, height: 800 };
 const BREAKPOINT_PHONE = { width: 570, height: 800 };
 const SOURCE_TOP_MARGIN_PX = 56;
+const COARSE_SOURCE_TOP_MARGIN_PX = 68;
+const COARSE_GAP_BAR_HEIGHT_PX = 56;
 const LANDING_TOLERANCE_PX = 4;
 const SUBPIXEL_TOLERANCE_PX = 1;
 const MIN_HORIZONTAL_SCROLL_PX = 100;
@@ -61,14 +63,14 @@ async function rowTargetStyle(page: Page, line: number) {
   }));
 }
 
-async function expectRowAtLandingLine(page: Page, line: number) {
+async function expectRowAtLandingLine(page: Page, line: number, topMarginPx = SOURCE_TOP_MARGIN_PX) {
   await expect
-    .poll(async () => Math.abs((await boxOf(page.locator(`#L${line}`))).y - SOURCE_TOP_MARGIN_PX))
+    .poll(async () => Math.abs((await boxOf(page.locator(`#L${line}`))).y - topMarginPx))
     .toBeLessThanOrEqual(LANDING_TOLERANCE_PX);
   const rowBox = await boxOf(page.locator(`#L${line}`));
   const gapBarBox = await boxOf(page.getByRole("group", { name: "Gaps in this file" }));
   expect(rowBox.y).toBeGreaterThanOrEqual(gapBarBox.y + gapBarBox.height - SUBPIXEL_TOLERANCE_PX);
-  expect(rowBox.y).toBeLessThanOrEqual(SOURCE_TOP_MARGIN_PX + LANDING_TOLERANCE_PX);
+  expect(rowBox.y).toBeLessThanOrEqual(topMarginPx + LANDING_TOLERANCE_PX);
 }
 
 test.describe("Source navigation and gaps", () => {
@@ -473,6 +475,31 @@ test.describe("Source script-disabled fallback", () => {
     await page.locator("#L6").getByRole("link", { name: "6" }).click();
     await expect(page).toHaveURL(/#L6$/);
     await expectRowAtLandingLine(page, 6);
+    expect(issues).toEqual([]);
+  });
+});
+
+test.describe("Source coarse pointer navigation", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: PHONE_VIEWPORT });
+
+  test("lands lines 68 px from the top below the taller gap bar", { tag: "@flow:source-coarse-landing-line" }, async ({ page }) => {
+    const issues = await openSourcePage(page, FULL_GAPS_URL);
+    expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+
+    const controls = page.getByRole("group", { name: "Gaps in this file" });
+    expect((await boxOf(controls)).height).toBeGreaterThanOrEqual(COARSE_GAP_BAR_HEIGHT_PX - SUBPIXEL_TOLERANCE_PX);
+
+    await controls.getByRole("button", { name: /Next/ }).click();
+    await expect(page).toHaveURL(/#L6$/);
+    await expectRowAtLandingLine(page, 6, COARSE_SOURCE_TOP_MARGIN_PX);
+
+    await page.getByRole("navigation", { name: "Missed lines" }).getByRole("link", { name: "Jump to line 40" }).click();
+    await expect(page).toHaveURL(/#L40$/);
+    await expectRowAtLandingLine(page, 40, COARSE_SOURCE_TOP_MARGIN_PX);
+
+    await page.locator("#L20").getByRole("link", { name: "20" }).click();
+    await expect(page).toHaveURL(/#L20$/);
+    await expectRowAtLandingLine(page, 20, COARSE_SOURCE_TOP_MARGIN_PX);
     expect(issues).toEqual([]);
   });
 });
