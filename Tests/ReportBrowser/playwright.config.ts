@@ -9,8 +9,8 @@ const junitOutput =
   process.env.PLAYWRIGHT_JUNIT_OUTPUT_NAME ||
   (process.env.CI ? "test-results/junit.xml" : undefined);
 const reporter: ReporterDescription[] = process.env.CI
-  ? [["list"], ["html", { open: "never" }]]
-  : [["list"]];
+  ? [["./scripts/scenario-annotations-reporter.mjs"], ["list"], ["html", { open: "never" }]]
+  : [["./scripts/scenario-annotations-reporter.mjs"], ["list"]];
 if (junitOutput) {
   reporter.push(["junit", { outputFile: junitOutput }]);
 }

@@ -233,6 +233,8 @@ jobs:
             -e REPORT_SNAPSHOTS=1 \
             -e PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
             -e PLAYWRIGHT_JUNIT_OUTPUT_NAME=/results/junit.xml \
+            -e GITHUB_REPOSITORY="$GITHUB_REPOSITORY" \
+            -e GITHUB_SHA="$GITHUB_SHA" \
             -e TZ=UTC \
             -e LC_ALL=C.UTF-8 \
             "$PLAYWRIGHT_IMAGE" \

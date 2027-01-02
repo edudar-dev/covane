@@ -71,3 +71,27 @@ test("strips Windows checkout paths including single-segment folders and skips d
     ].join("\n"),
   );
 });
+
+test("preserves covane.* properties and GitHub URLs while stripping checkout paths inside values", () => {
+  const xml = [
+    "<properties>",
+    '  <property name="covane.title" value="Shows inline details"/>',
+    '  <property name="covane.link.Scenario" value="https://github.com/edudar-dev/covane/blob/abc1234/Tests/ReportBrowser/scenarios/tests.md#L10"/>',
+    '  <property name="covane.note" value="Seen at /Users/example/Code/covane/Tests/ReportBrowser/tests-page.spec.ts:42"/>',
+    "</properties>",
+  ].join("\n");
+  const sanitized = sanitizeJUnitXML(xml, {
+    browserDir: "/Users/example/Code/covane/Tests/ReportBrowser",
+    repoRoot: "/Users/example/Code/covane",
+  });
+  assert.equal(
+    sanitized,
+    [
+      "<properties>",
+      '  <property name="covane.title" value="Shows inline details"/>',
+      '  <property name="covane.link.Scenario" value="https://github.com/edudar-dev/covane/blob/abc1234/Tests/ReportBrowser/scenarios/tests.md#L10"/>',
+      '  <property name="covane.note" value="Seen at tests-page.spec.ts:42"/>',
+      "</properties>",
+    ].join("\n"),
+  );
+});
