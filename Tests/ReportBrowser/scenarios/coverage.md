@@ -21,9 +21,9 @@ Hero figures, counts, the files table, the side rail and responsive columns.
 
 - Spec: [Coverage page](../../../docs/spec/report-ui.md#coverage-page)
 - Given: collapsed folders and blocked storage
-- When: a path, an unknown name and then a blank query are typed
-- Then: matching branches open, "No matching files" is announced, and clearing restores
-  the earlier disclosure
+- When: a path, an unknown name and then a blank query are typed, then Compact is toggled
+- Then: matching branches open, "No matching files" is announced, clearing restores
+  the earlier disclosure, and Compact toggles without errors
 
 ### `coverage-persist-disclosure` · Disclosure and Compact survive reload and navigation
 

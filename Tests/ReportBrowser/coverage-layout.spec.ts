@@ -10,6 +10,7 @@ const BREAKPOINT_HEIGHT = 800;
 const SCROLL_OFFSET_PX = 500;
 const MIN_SCROLL_OFFSET_PX = 200;
 const SUBPIXEL_TOLERANCE_PX = 1;
+const BAR_PERCENT_TOLERANCE = 1;
 const TRACK_RATIO_TOLERANCE = 0.02;
 const FULL_BAR_RATIO = 1;
 const EXTRA_COLUMNS_BAR_RATIO = 2 / 3;
@@ -78,6 +79,7 @@ async function expectHeaderMatchesRows(page: Page) {
     });
     return { header: describe(header), module: describe(moduleRow), file: describe(fileRow) };
   });
+  expect(layout.header.visibleCells).toBe(layout.header.tracks.length);
   expect(layout.module.visibleCells).toBe(layout.header.visibleCells);
   expect(layout.file.visibleCells).toBe(layout.header.visibleCells);
   expect(layout.module.tracks.length).toBe(layout.header.tracks.length);
@@ -162,7 +164,7 @@ test.describe("Coverage layout, columns, and styling", () => {
     expect(barChecks.length).toBeGreaterThan(0);
     for (const check of barChecks) {
       expect(check.title).toBeNull();
-      expect(Math.abs(check.fillWidth - check.linePercent)).toBeLessThanOrEqual(SUBPIXEL_TOLERANCE_PX);
+      expect(Math.abs(check.fillWidth - check.linePercent)).toBeLessThanOrEqual(BAR_PERCENT_TOLERANCE);
     }
 
     for (const width of [1600, 1360, 810, 710, 570, 390]) {
@@ -208,28 +210,30 @@ test.describe("Coverage layout, columns, and styling", () => {
 
   test("sorts siblings by Overall mean in each direction", { tag: "@flow:coverage-sort-overall" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
-    const issues = await openPage(page, BRANCHES_URL);
+    const issues = await openPage(page, LINES_REGIONS_URL);
     const files = page.getByRole("region", { name: "Files" });
-    const beta = page.locator('details[data-folder-path="Beta"]');
+    const overallBtn = files.getByRole("button", { name: "Overall" });
+    const rootList = files.locator(".modules");
     const readSiblings = () =>
-      beta.evaluate((el) =>
-        [...el.children]
-          .filter((child) => child.tagName !== "SUMMARY")
-          .map((child) => ({
-            name: (child as HTMLElement).dataset.name ?? "",
-            overall: parseFloat((child as HTMLElement).dataset.overall ?? "NaN"),
-          })),
+      rootList.evaluate((el) =>
+        [...el.children].map((child) => ({
+          name: (child as HTMLElement).dataset.name ?? "",
+          overall: parseFloat((child as HTMLElement).dataset.overall ?? "NaN"),
+        })),
       );
 
-    await files.getByRole("button", { name: "Overall" }).click();
+    await overallBtn.click();
+    await expect(overallBtn).toHaveAttribute("data-direction", "ascending");
     const asc = await readSiblings();
-    expect(asc.map((row) => row.name)).toEqual(["Other", "Top.swift", "Sub"]);
+    expect(asc.map((row) => row.name)).toEqual(["Beta", "Root.swift", "Zebra", "apple"]);
     expect(asc[0].overall).toBeLessThan(asc[1].overall);
     expect(asc[1].overall).toBeLessThan(asc[2].overall);
+    expect(asc[2].overall).toBeLessThan(asc[3].overall);
 
-    await files.getByRole("button", { name: "Overall" }).click();
+    await overallBtn.click();
+    await expect(overallBtn).toHaveAttribute("data-direction", "descending");
     const desc = await readSiblings();
-    expect(desc.map((row) => row.name)).toEqual(["Sub", "Top.swift", "Other"]);
+    expect(desc.map((row) => row.name)).toEqual(["apple", "Zebra", "Root.swift", "Beta"]);
     expect(issues).toEqual([]);
   });
 
