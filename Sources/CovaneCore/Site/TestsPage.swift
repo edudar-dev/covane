@@ -351,13 +351,38 @@ public struct TestsPage: Sendable {
         }
     }
 
+    /// Lowercase source file extensions so file-based JUnit classnames (such as
+    /// Playwright's `rail-layout.spec.ts`) stay a single suite instead of nesting by dot.
+    private static let fileExtensions: Set<String> = [
+        "ts", "tsx", "mts", "cts",
+        "js", "jsx", "mjs", "cjs",
+        "py", "rb", "go", "rs",
+        "swift", "kt", "java", "cs",
+        "c", "cc", "cpp",
+    ]
+
+    private static func isFileSuite(_ suite: String) -> Bool {
+        if suite.contains("/") || suite.contains("\\") {
+            return true
+        }
+        guard let dot = suite.lastIndex(of: ".") else {
+            return false
+        }
+        let ext = String(suite[suite.index(after: dot)...])
+        return fileExtensions.contains(ext)
+    }
+
     private static func suiteSegments(for suite: String) -> [String] {
-        for separator in ["::", "."] {
-            if suite.contains(separator) {
-                let parts = suite.components(separatedBy: separator)
-                if parts.allSatisfy({ !$0.isEmpty }) {
-                    return parts
-                }
+        if suite.contains("::") {
+            let parts = suite.components(separatedBy: "::")
+            if parts.allSatisfy({ !$0.isEmpty }) {
+                return parts
+            }
+        }
+        if !isFileSuite(suite), suite.contains(".") {
+            let parts = suite.components(separatedBy: ".")
+            if parts.allSatisfy({ !$0.isEmpty }) {
+                return parts
             }
         }
         return [suite]

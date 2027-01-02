@@ -84,8 +84,10 @@ page, and `covane history` (D7, D10).
 - **Suites and failures:** failures render before grouped suites, open, with message and
   output. Suites nest by `::` or `.` segments, listing packages before suites and sorted
   alphabetically at every level; cases inside each suite sort alphabetically with outcome
-  and time. When all cases pass, the first package/suite path in the first nonempty group
-  starts open and others start collapsed. Any failed group fails the run.
+  and time. Paths containing `/` or `\` and filenames with lowercase source extensions
+  (such as `.spec.ts`) are not split on `.` so file-based classnames stay a single suite.
+  When all cases pass, the first package/suite path in the first nonempty group starts
+  open and others start collapsed. Any failed group fails the run.
 - **Empty and status states:** empty runs, all-passing runs, and unmatched filters display
   distinct messages; an empty run without coverage displays that run's `unavailable`
   reason. The All groups summary and Markdown job summary show combined counts.

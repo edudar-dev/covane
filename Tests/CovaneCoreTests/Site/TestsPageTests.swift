@@ -583,5 +583,105 @@ extension Site {
             #expect(embedded.upperBound < ignores.lowerBound)
             #expect(ignores.upperBound < throwsTest.lowerBound)
         }
+
+        @Test func filenameSuitesStayAsSingleSuitesWithoutDotNesting() {
+            let html = page([
+                testCase("rail-layout.spec.ts", "keeps the rail aligned"),
+                testCase("rail-layout.spec.ts", "collapses on narrow widths"),
+                testCase("button.test.tsx", "renders label"),
+                testCase("app.spec.js", "loads"),
+                testCase("foo.v2.spec.mts", "checks v2"),
+                testCase("test_parser.py", "parses"),
+            ]).withCompactHTMLLayout
+
+            #expect(!html.contains(#"<details class="package""#))
+            #expect(
+                html.contains(
+                    #"<details class="suite"><summary>rail-layout.spec.ts <span class="count">2</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="suite"><summary>button.test.tsx <span class="count">1</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="suite" open><summary>app.spec.js <span class="count">1</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="suite"><summary>foo.v2.spec.mts <span class="count">1</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="suite"><summary>test_parser.py <span class="count">1</span></summary>"#
+                ))
+        }
+
+        @Test func pathSuitesWithSlashesOrBackslashesDoNotSplitOnDots() {
+            let html = page([
+                testCase("smoke/real-report.spec.ts", "renders"),
+                testCase(#"e2e\login.spec.ts"#, "signs in"),
+                testCase("example.com/pkg/sub", "runs"),
+            ]).withCompactHTMLLayout
+
+            #expect(!html.contains(#"<details class="package""#))
+            #expect(
+                html.contains(
+                    #"<details class="suite"><summary>smoke/real-report.spec.ts <span class="count">1</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="suite" open><summary>e2e\login.spec.ts <span class="count">1</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="suite"><summary>example.com/pkg/sub <span class="count">1</span></summary>"#
+                ))
+        }
+
+        @Test func doubleColonSeparatorStillNestsFilenameLeafSuite() {
+            let html = page([
+                testCase("browser::rail-layout.spec.ts", "keeps rail"),
+                testCase("browser::shared-header.spec.ts", "shows tabs"),
+            ]).withCompactHTMLLayout
+
+            #expect(
+                html.contains(
+                    #"<details class="package" open><summary>browser <span class="count">2</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="suite" open><summary>rail-layout.spec.ts <span class="count">1</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="suite"><summary>shared-header.spec.ts <span class="count">1</span></summary>"#
+                ))
+        }
+
+        @Test func capitalizedModuleSegmentsMatchingExtensionNamesStillNest() {
+            let html = page([
+                testCase("MyApp.Go", "starts()"),
+                testCase("MyApp.Swift", "builds()"),
+                testCase("MyApp.C", "links()"),
+            ]).withCompactHTMLLayout
+
+            #expect(
+                html.contains(
+                    #"<details class="package" open><summary>MyApp <span class="count">3</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="suite" open><summary>C <span class="count">1</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="suite"><summary>Go <span class="count">1</span></summary>"#
+                ))
+            #expect(
+                html.contains(
+                    #"<details class="suite"><summary>Swift <span class="count">1</span></summary>"#
+                ))
+        }
     }
 }
