@@ -25,6 +25,7 @@ const TREE_REGIONS_PER_FILE = 4;
 const COVERED_HIT_COUNT = 3;
 const SHORTENED_HIT_COUNT = 12_345;
 const LINE_END_COLUMN = 40;
+const PARTLY_UNRUN_START_COLUMN = 10;
 const ALPHA_COVERED_COUNTS = [6, 5, 4];
 const BUILD_TIMEOUT_MS = 180_000;
 const GENERATE_TIMEOUT_MS = 30_000;
@@ -45,6 +46,30 @@ const UNAVAILABLE_COMMIT = "3333333";
 const UNAVAILABLE_EPOCH = "1781611200"; // 2026-06-16T12:00:00Z
 const CUSTOM_ICON_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" fill="#651a60"/></svg>';
+const ROLE_COLOUR_CONFIG = {
+  light: {
+    high: "#0b6b50",
+    partial: "#8a5200",
+    low: "#a11d2f",
+    increase: "#1b6e22",
+    decrease: "#9e1c6b",
+    lines: "#2c4fb8",
+    regions: "#b5387a",
+    branches: "#0a7c66",
+    conditions: "#5c4610",
+  },
+  dark: {
+    high: "#5ce0b0",
+    partial: "#f0c050",
+    low: "#ff8f8f",
+    increase: "#7ee87e",
+    decrease: "#ff7eb6",
+    lines: "#7fa6ff",
+    regions: "#f58cd2",
+    branches: "#5ce6d0",
+    conditions: "#e6d28a",
+  },
+};
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -238,6 +263,12 @@ function metricSummary(count, covered) {
 function makeTreeFileExport(filePath, spec) {
   const segments = [];
   for (let line = 1; line <= TREE_LINES_PER_FILE; line += 1) {
+    if (spec.partlyLine === line) {
+      segments.push([line, 1, COVERED_HIT_COUNT, true, true, false]);
+      segments.push([line, PARTLY_UNRUN_START_COLUMN, 0, true, true, false]);
+      segments.push([line, LINE_END_COLUMN, 0, false, false, false]);
+      continue;
+    }
     const hits = line <= spec.lines ? COVERED_HIT_COUNT : 0;
     segments.push([line, 1, hits, true, true, false]);
     segments.push([line, LINE_END_COLUMN, 0, false, false, false]);
@@ -645,7 +676,7 @@ async function generateHistoryScenarios(covaneBin, outputDir, inputDir) {
     return base;
   };
 
-  const writeHistory = async (name, title, runs, linked = []) => {
+  const writeHistory = async (name, title, runs, linked = [], extraArgs = []) => {
     const runsDir = path.join(dir, `${name}-runs`);
     const outDir = path.join(scenariosRoot, name);
     fs.mkdirSync(outDir, { recursive: true });
@@ -656,7 +687,7 @@ async function generateHistoryScenarios(covaneBin, outputDir, inputDir) {
     }
     await runCovane(
       covaneBin,
-      ["history", "--runs", runsDir, "--output", path.join(outDir, "index.html"), "--title", title],
+      ["history", "--runs", runsDir, "--output", path.join(outDir, "index.html"), "--title", title, ...extraArgs],
       dir,
     );
     for (const target of linked) {
@@ -721,6 +752,48 @@ async function generateHistoryScenarios(covaneBin, outputDir, inputDir) {
     { folder: "n000001", date: "2026-06-14T09:00:00Z", lines: 80.0, subject: "Baseline" },
     { folder: "n000002", date: "2026-06-15T09:00:00Z", lines: 80.5, subject: "Tiny increase" },
   ], ["n000002/index.html"]);
+  const rolesConfigPath = path.join(dir, "roles-history.json");
+  fs.writeFileSync(rolesConfigPath, JSON.stringify(ROLE_COLOUR_CONFIG), "utf8");
+  await writeHistory("history-series-roles", "Role Series History", [
+    { folder: "r000001", date: "2026-06-14T09:00:00Z", lines: 78.0, regions: 68.0, branches: 58.0, conditions: 50.0, subject: "Earlier series run" },
+    { folder: "r000002", date: "2026-06-15T09:00:00Z", lines: 84.0, regions: 74.0, branches: 64.0, conditions: 56.0, subject: "Latest series run" },
+  ], [], ["--config", rolesConfigPath]);
+}
+
+async function generateRoleColourScenarios(covaneBin, outputDir, inputDir) {
+  const dir = path.join(inputDir, "role-colour-scenarios");
+  const scenariosRoot = path.join(outputDir, SCENARIO_ROOT);
+  fs.mkdirSync(dir, { recursive: true });
+  const configPath = path.join(dir, "roles.json");
+  fs.writeFileSync(configPath, JSON.stringify(ROLE_COLOUR_CONFIG), "utf8");
+  const { sourcesDir, exportPath } = writeCoverageTreeExport(dir, "roles-export", [
+    { path: "High/Full.swift", lines: 10, regions: 4 },
+    { path: "Medium/Partly.swift", lines: 8, regions: 3, partlyLine: 2 },
+    { path: "Low/Dropped.swift", lines: 4, regions: 1 },
+  ]);
+  const baselinePath = path.join(dir, "baseline-totals.json");
+  fs.writeFileSync(baselinePath, JSON.stringify({
+    formatVersion: 1, commit: EARLIER_COMMIT, date: "2026-06-14T12:00:00Z",
+    lines: { covered: 20, total: 30 }, regions: { covered: 6, total: 12 },
+    modules: [
+      { name: "High", lines: { covered: 8, total: 10 }, regions: { covered: 2, total: 4 }, files: [] },
+      { name: "Medium", lines: { covered: 8, total: 10 }, regions: { covered: 3, total: 4 }, files: [] },
+      { name: "Low", lines: { covered: 7, total: 10 }, regions: { covered: 3, total: 4 }, files: [] },
+    ],
+  }), "utf8");
+  const junitPath = path.join(dir, "roles-junit.xml");
+  fs.writeFileSync(junitPath, [
+    '<testsuite name="RoleTests" tests="2" failures="1">',
+    '  <testcase classname="RoleTests" name="passes()" time="0.01"/>',
+    '  <testcase classname="RoleTests" name="fails()" time="0.02"><failure message="expected match">RoleTests.swift:12</failure></testcase>',
+    "</testsuite>",
+  ].join("\n") + "\n", "utf8");
+  await runCovane(covaneBin, [
+    "--export", exportPath, "--sources", sourcesDir,
+    "--output", path.join(scenariosRoot, "roles-report"),
+    "--config", configPath, "--baseline", baselinePath, "--junit", `unit=${junitPath}`,
+    "--title", "Role Colours", "--commit", FIXED_COMMIT, "--subject", "Role colour overrides",
+  ], dir);
 }
 
 export async function resolveCovaneBinary(repoRoot) {
@@ -758,6 +831,7 @@ export async function generateReportSite(outputDir, { repoRoot }) {
     await generateCoverageScenarios(covaneBin, outputDir, inputDir);
     await generateTestsAndUnavailableScenarios(covaneBin, outputDir, inputDir);
     await generateHistoryScenarios(covaneBin, outputDir, inputDir);
+    await generateRoleColourScenarios(covaneBin, outputDir, inputDir);
   } finally {
     fs.rmSync(inputDir, { recursive: true, force: true });
   }

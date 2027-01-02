@@ -186,6 +186,14 @@ test.describe("Shared header and nested navigation", () => {
 
     const logo = page.getByRole("banner").locator("img");
     await expect(logo).toHaveAttribute("src", /^data:image\/svg\+xml/);
+    await expect(logo).toBeVisible();
+    await expect
+      .poll(() =>
+        logo.evaluate(
+          (img: HTMLImageElement) => img.complete && img.naturalWidth > 0 && img.naturalHeight > 0,
+        ),
+      )
+      .toBe(true);
     await expect(page.locator("link[rel='icon']")).toHaveAttribute("href", /^data:image\/svg\+xml/);
     await expect(page.getByRole("contentinfo").locator("svg")).toHaveCount(1);
 
