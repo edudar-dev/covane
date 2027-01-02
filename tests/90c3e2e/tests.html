@@ -1,0 +1,3019 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tests · 90c3e2e · Fix ReportBrowser runtime coverage loose ends (#3… · covane</title>
+    
+    <link rel="stylesheet" href="report.css">
+  </head>
+  <body class="tests-page">
+    <div class="page">
+      <header class="page-header">
+        
+          <div class="identity">
+  
+  
+<svg class="covane-logo" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="10" fill="#193043" />
+  <rect x="12" y="0" width="6" height="64" fill="#304556" />
+  <rect x="12" y="10" width="6" height="20" fill="#7DB1DD" />
+  <rect x="12" y="46" width="6" height="8" fill="#7DB1DD" />
+  <rect x="22" y="10" width="30" height="8" fill="#E6ECF1" />
+  <rect x="28" y="22" width="18" height="8" fill="#E6ECF1" />
+  <rect x="28" y="34" width="12" height="8" fill="#E6ECF1" />
+  <rect x="22" y="46" width="24" height="8" fill="#E6ECF1" />
+</svg>
+  <h1 class="site-title">covane</h1>
+  <span class="subtitle">Test &amp; coverage report</span>
+</div>
+<nav class="tabs" aria-label="Report">
+  <a href="index.html"><svg class="tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a6 6 0 1 0 6 6H8Z M10.5 1.8a5 5 0 0 1 3.7 3.7h-3.7Z"/></svg><span class="tab-label">Coverage</span></a><a href="tests.html" aria-current="page"><svg class="tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8a6 6 0 1 0 12 0a6 6 0 1 0-12 0Z M5.3 8.2l1.9 1.9 3.6-3.9"/></svg><span class="tab-label">Tests</span></a><a href="../index.html"><svg class="tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.8-4.1 M2.5 2v2.5H5 M8 5v3.2l2.2 1.4"/></svg><span class="tab-label">History</span></a>
+</nav>
+        
+      </header>
+      
+        <script>// Keeps the name and tabs on one line: the subtitle gives way first, then a long
+// name wraps between its words, and only then do icons replace the tab words.
+// Measured here because it depends on the project's name and on which tabs there are.
+(() => {
+  const header = document.querySelector(".page-header");
+  const title = header.querySelector(".site-title");
+  const overflows = () =>
+    header.scrollWidth > header.clientWidth || title.scrollWidth > title.clientWidth;
+  const fit = () => {
+    for (const level of ["full", "compact", "wrapped", "icons"]) {
+      header.dataset.fit = level;
+      if (!overflows()) break;
+    }
+  };
+  addEventListener("resize", fit);
+  addEventListener("pageshow", fit);
+  fit();
+})();</script>
+      
+      
+        
+  <div class="byline">
+    <span class="revision">90c3e2e</span>
+    <span class="subject">Fix ReportBrowser runtime coverage loose ends (#342)</span>
+    <time class="stamp" datetime="2027-01-02T01:39:15Z">2 Jan 2027 · 01:39 UTC</time>
+  </div>
+
+      
+      
+      
+      <main>
+        
+  <p class="not-latest-notice" role="status" data-latest-url="../latest.json" data-history-url="../index.html" hidden></p>
+
+
+<div class="with-rail">
+    <div class="test-cards rail">
+      
+        <section class="test-summary" data-summary-group="all" aria-label="All groups">
+          <h2 class="summary-scope">All groups</h2>
+          <article class="test-metric">
+            <h2>Tests passed</h2>
+            <p class="test-figure">932<span> / 932</span></p>
+            <p class="test-detail">0 failed · 0 skipped<span class="all-passed">. All tests passed.</span></p>
+            
+            
+          </article>
+          
+          
+            <div class="slowest">
+              <h2>Slowest tests</h2>
+              <p class="test-detail">As reported; may include waiting for the test runner.</p>
+              <ol>
+                
+                  <li><a href="#test-798"><span class="time">28.70 s</span> <span class="slowest-name">saveExportWritesValidNestedCoverageExportJSON()</span> <span class="slowest-suite">CovaneCLITests.SwiftPMCoverageTests</span></a></li>
+                
+                  <li><a href="#test-743"><span class="time">27.67 s</span> <span class="slowest-name">pagesWorktreeCreatesOrphanBranchPushesAndCleansUp()</span> <span class="slowest-suite">CovaneCLITests.PagesWorktreeTests</span></a></li>
+                
+                  <li><a href="#test-797"><span class="time">27.45 s</span> <span class="slowest-name">exportSwiftPMCoverageRecoversFromRawProfilesAfterAFailingTest()</span> <span class="slowest-suite">CovaneCLITests.SwiftPMCoverageTests</span></a></li>
+                
+                  <li><a href="#test-759"><span class="time">27.44 s</span> <span class="slowest-name">resolveWindowsExecutablePrefersPATHEXTOverExtensionlessAndHandlesDottedNames()</span> <span class="slowest-suite">CovaneCLITests.ProgramTests</span></a></li>
+                
+                  <li><a href="#test-760"><span class="time">27.44 s</span> <span class="slowest-name">runProgramThrowsExitStatusWhenStderrIsEmpty()</span> <span class="slowest-suite">CovaneCLITests.ProgramTests</span></a></li>
+                
+              </ol>
+            </div>
+          
+        </section>
+      
+        <section class="test-summary" data-summary-group="0" aria-label="unit">
+          <h2 class="summary-scope">unit</h2>
+          <article class="test-metric">
+            <h2>Tests passed</h2>
+            <p class="test-figure">843<span> / 843</span></p>
+            <p class="test-detail">0 failed · 0 skipped<span class="all-passed">. All tests passed.</span></p>
+            
+            
+          </article>
+          
+            <article class="duration">
+              <h2>Elapsed test time</h2>
+              <p class="test-figure">36.43<span> s</span></p>
+              <p class="test-detail"><strong class="change down">10.4 s slower</strong> than baseline</p>
+            </article>
+          
+          
+            <div class="slowest">
+              <h2>Slowest tests</h2>
+              <p class="test-detail">As reported; may include waiting for the test runner.</p>
+              <ol>
+                
+                  <li><a href="#test-798"><span class="time">28.70 s</span> <span class="slowest-name">saveExportWritesValidNestedCoverageExportJSON()</span> <span class="slowest-suite">CovaneCLITests.SwiftPMCoverageTests</span></a></li>
+                
+                  <li><a href="#test-743"><span class="time">27.67 s</span> <span class="slowest-name">pagesWorktreeCreatesOrphanBranchPushesAndCleansUp()</span> <span class="slowest-suite">CovaneCLITests.PagesWorktreeTests</span></a></li>
+                
+                  <li><a href="#test-797"><span class="time">27.45 s</span> <span class="slowest-name">exportSwiftPMCoverageRecoversFromRawProfilesAfterAFailingTest()</span> <span class="slowest-suite">CovaneCLITests.SwiftPMCoverageTests</span></a></li>
+                
+                  <li><a href="#test-759"><span class="time">27.44 s</span> <span class="slowest-name">resolveWindowsExecutablePrefersPATHEXTOverExtensionlessAndHandlesDottedNames()</span> <span class="slowest-suite">CovaneCLITests.ProgramTests</span></a></li>
+                
+                  <li><a href="#test-760"><span class="time">27.44 s</span> <span class="slowest-name">runProgramThrowsExitStatusWhenStderrIsEmpty()</span> <span class="slowest-suite">CovaneCLITests.ProgramTests</span></a></li>
+                
+              </ol>
+            </div>
+          
+        </section>
+      
+        <section class="test-summary" data-summary-group="1" aria-label="browser">
+          <h2 class="summary-scope">browser</h2>
+          <article class="test-metric">
+            <h2>Tests passed</h2>
+            <p class="test-figure">89<span> / 89</span></p>
+            <p class="test-detail">0 failed · 0 skipped<span class="all-passed">. All tests passed.</span></p>
+            
+            
+          </article>
+          
+            <article class="duration">
+              <h2>Elapsed test time</h2>
+              <p class="test-figure">44.75<span> s</span></p>
+              <p class="test-detail"><strong class="change down">3.5 s slower</strong> than baseline</p>
+            </article>
+          
+          
+            <div class="slowest">
+              <h2>Slowest tests</h2>
+              <p class="test-detail">As reported; may include waiting for the test runner.</p>
+              <ol>
+                
+                  <li><a href="#test-882"><span class="time">3.06 s</span> <span class="slowest-name">Shared header and nested navigation › navigates Coverage, Tests, History, and Source tabs under a nested base path</span> <span class="slowest-suite">shared-header.spec.ts</span></a></li>
+                
+                  <li><a href="#test-854"><span class="time">2.96 s</span> <span class="slowest-name">History page interactions › links header tabs, run rows, readout, and test cells accurately</span> <span class="slowest-suite">history-interactions.spec.ts</span></a></li>
+                
+                  <li><a href="#test-883"><span class="time">2.56 s</span> <span class="slowest-name">Shared header and nested navigation › handles not-latest notice unavailable reasons, unsafe folders, and fetch failures</span> <span class="slowest-suite">shared-header.spec.ts</span></a></li>
+                
+                  <li><a href="#test-846"><span class="time">2.46 s</span> <span class="slowest-name">Coverage interactions, metrics, and persistence › persists manual disclosures per report and Compact mode across reload and navigation</span> <span class="slowest-suite">coverage-interactions.spec.ts</span></a></li>
+                
+                  <li><a href="#test-895"><span class="time">2.44 s</span> <span class="slowest-name">Source navigation and gaps › handles no-gap, empty, and single-gap files</span> <span class="slowest-suite">source-navigation.spec.ts</span></a></li>
+                
+              </ol>
+            </div>
+          
+        </section>
+      
+    </div>
+  <div class="rail-body">
+    <div class="test-suites-head">
+      <h2>Test suites</h2>
+      <div class="test-filters" hidden>
+        <div class="test-groups">
+          <button type="button" data-group-filter="all" aria-pressed="true">All</button>
+          
+            <button type="button" data-group-filter="0" aria-pressed="false">Unit</button>
+          
+            <button type="button" data-group-filter="1" aria-pressed="false">Browser</button>
+          
+        </div>
+        <label class="test-search"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><circle cx="6.7" cy="6.7" r="4.8"/><path d="m10 10 4 4"/></svg><input id="test-search" type="search" placeholder="Filter tests" aria-label="Filter tests"></label>
+        <label class="failed-only"><input type="checkbox" id="failed-only"> Failed only</label>
+      </div>
+    </div>
+    <p id="no-test-matches" class="test-state" role="status" hidden>No tests match the filters.</p>
+
+    
+    
+      <section class="test-group" data-test-group="0">
+        <h2>unit</h2>
+        
+  <details class="package" open>
+    <summary>CovaneCLITests <span class="count">103</span></summary>
+    
+    
+
+  <details class="suite" open>
+    <summary>AppearanceArgumentsTests <span class="count">6</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-768">explicitSettingsFileAndCommandOptionsMerge() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-766">fileIconIsRelativeToSettingsAndCLIIconWins() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-769">loadingSettingsReportsEveryColourWarning() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-771">missingExplicitSettingsFileFails() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-767">missingIconFileFails() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-770">reportColourOptionsAreTakenFromTheCommandArguments() <span class="time">27.44 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>CIRunURLCLITests <span class="count">3</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-802">publisherInfersRunURLFromEnvironmentWhenOmitted() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-800">unavailableCommandInfersRunURLFromEnvironmentWhenOmitted() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-801">unavailableCommandPrefersExplicitRunURLOverEnvironment() <span class="time">27.44 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>CloudStorageTests <span class="count">10</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-776">azureFetchTotalsNormalizesNestedPrefixLayoutIntoLocalRunsDirectory() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-780">azureFetchTotalsPreservesRunFolderMatchingTestsOrFirstPrefixSegment(prefix:runFolder:) <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-773">azureReachabilityFailsWhenContainerDoesNotExist() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-781">cloudPublishedRunsReturnsNoNoticeOnCleanEmptyGCPBucket() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-772">failsImmediatelyOnNonRetryableErrorAndRedactsSecrets() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-779">gcpFetchTotalsDownloadsListedRunTotalsIntoRunSubfolders() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-774">gcpFetchTotalsFailsOnBucketReachabilityErrorAndDoesNotTreatItAsEmpty(errorMessage:) <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-778">gcpFetchTotalsTreatsNoMatchedObjectsAsEmptyOnlyAfterReachabilitySucceeds() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-777">retriesTransientErrorsAndSucceedsWithoutSleepingInTests() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-775">runFolderFromListedTotalsURLRejectsUnsafeSegmentsAndKeepsValidSegment() <span class="time">27.44 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>ColorsCLITests <span class="count">4</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-807">aBuildsSeriesWarningIsListed() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-805">anOptionOfAReportIsAUsageError() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-808">thePrintedBlockPastedAsTheSettingsFilePrintsItself() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-806">warningsAndNotesStayOutOfTheBlock() <span class="time">27.44 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>GitTests <span class="count">2</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-803">gitRunsCommandInGivenDirectoryAndReturnsOutput() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-804">gitThrowsGitErrorOnNonZeroExit() <span class="time">27.44 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>PagesBranchTests <span class="count">3</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-755">pagesBranchLoadsRunsFromCustomRefAndNonOriginRemote() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-754">pagesBranchNoticeReflectsFetchFailureCleanEmptyAndUnreadableRuns() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-756">pagesBranchReadsPublishedRunsFromNestedSubdirectory() <span class="time">27.44 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>PagesWorktreeTests <span class="count">4</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-743">pagesWorktreeCreatesOrphanBranchPushesAndCleansUp() <span class="time">27.67 s</span></li>
+      
+        <li class="passed" id="test-741">pagesWorktreeDetectsNoOpCommitAndResetsToRemoteTip() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-742">pagesWorktreeSupportsCustomRefNonOriginRemoteAndAuthorFallback() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-740">pagesWorktreeUsesFallbackAuthorWhenOnlyGitAuthorNameIsSetInEnvironment() <span class="time">27.44 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>ProgramTests <span class="count">7</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-757">processInvocationWrapsBatchWrappersInCmdExeWithQuotedCommandEnv() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-758">quoteCmdArgumentQuotesMetacharactersAndRejectsControlCharacters() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-761">resolvePOSIXExecutableFindsBinaryAndSkipsNonExecutablesAndDirectories() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-759">resolveWindowsExecutablePrefersPATHEXTOverExtensionlessAndHandlesDottedNames() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-762">runProgramReturnsStdoutAndStderrOnSuccess() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-760">runProgramThrowsExitStatusWhenStderrIsEmpty() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-763">runProgramThrowsWithStderrWhenCommandFails() <span class="time">27.44 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>PublisherBadgeTests <span class="count">7</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-822">badgeColourFollowsTheReportsThresholds() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-823">badgeKeepsTheNewestCoverageWhenTheNewestRunHasNone() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-824">badgeSaysNoDataOnceNoRetainedRunHasCoverage() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-825">publishingARefToABucketGivesTheMirroredBadgesTheirHeaders() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-821">publishingToABucketUploadsEachBadgeAsAnImageWithAShortCacheLifetime() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-820">publishingToAFolderWritesTheBadgesAtItsRoot() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-819">publishingToAGitRefWritesTheBadgesAtItsRoot() <span class="time">27.44 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>PublisherTests <span class="count">17</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-839">covanePublishToAzureBlobWithStubAzCLI() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-834">pathsOverlapResolvesRelativePathInsideDirectoryWithoutTrailingSlash() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-841">publisherExportsCustomRefAndUnchangedBranchToLocalOutput() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-827">publisherFailsHardOnCloudStorageError() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-833">publisherMirrorsPushedAndUnchangedBranchToCloudOutput() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-828">publisherOverwritesExistingCloudCommitFolder() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-840">publisherPreservesExistingLocalRunWhenRepublishFails() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-831">publisherPublishesBuiltSiteWhenTestsFailedAndReportSucceeded() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-836">publisherPublishesRelativeSiteAndOutputInsideDirectoryWithoutTrailingSlash() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-826">publisherPublishesSiteAndUnavailableRunToPagesBranch(elapsed:) <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-832">publisherPublishesStandaloneLocalOutputWithoutGit() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-837">publisherRejectsOverlappingSiteAndLocalOutput() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-829">publisherRejectsSymlinkedSiteWithNonExistentNestedOutput() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-835">publisherUploadsCloudOutputInSafeOrderAndPrunesOldRuns() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-842">publisherWritesRootRedirectAsASingleDocument() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-838">resolvePublishOptionsNotesWhenMetaJSONIsMissing() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-830">resolvePublishOptionsReadsMetaJSONFromBundleDirectory() <span class="time">27.44 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>RecordCLITests <span class="count">3</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-811">recordCLIRecordsFailingCommandAndPassesExitCodeThrough() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-809">recordCLIRecordsLaunchFailureAndExitsNonZero() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-810">recordCLIRecordsPassingCommandAndStreamsOutput() <span class="time">27.44 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>ReportCLITests <span class="count">15</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-795">discoversBrandingSettingsInWorkingDirectory() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-788">historyWarnsOfARecordedSeriesThatNoChosenColourSetsApart() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-791">invalidBrandingOptionsPrintUsageAndExit64(command:invalidOption:) <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-784">localPublishedRunsReturnsNoticeWhenAllRunsAreUnreadable() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-793">localPublishedRunsReturnsNoticeWhenFolderIsMissing() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-785">localPublishedRunsSkipsUnreadableRunWithoutNoticeWhenValidRunExists() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-792">missingExportWithoutJUnitResultsWritesOnlyTheReason() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-794">missingExportWritesASummaryWithTheTestResults() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-789">reportFindsSourcesUnderPrivateTmp() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-786">reportRedactsStderrAndShowsSafeNoticeOnCloudPublishedError() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-796">reportRedactsStderrAndShowsSafeNoticeOnFailedFetchButNotOnCleanEmptySource() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-782">reportUsesCloudPublishedSourceWithStubCLIForBaselineSparklineAndHistoryTab() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-783">reportUsesLocalPublishedFolderForBaselineSparklineAndHistoryTab() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-790">unreadableBaselineWritesASummary() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-787">unreadableJUnitFileDoesNotHideTheReasonOrTheOtherResults() <span class="time">27.44 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>ReportDateTests <span class="count">5</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-748">parsesValidUnixTimestamp(value:expectedSeconds:) <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-747">rejectsInvalidSourceDateEpoch(value:) <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-744">unavailableCommandHonorsSourceDateEpoch() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-746">unavailableCommandRejectsInvalidSourceDateEpoch() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-745">usesFallbackWhenSourceDateEpochIsUnsetOrEmpty() <span class="time">27.44 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>SiteFilesTests <span class="count">7</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-814">junitFilesAndReadTestResultsLoadFolderAndNoteMissing() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-816">malformedTimingFileStillFails() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-813">missingTimingFileLeavesMeasurementsUnavailable() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-815">readRunsReadsValidRunFoldersAndRejectsMissingTotals() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-812">readTestTimingsOmitsRunDurationWhenOneOfMultipleFilesIsMissing() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-817">writeCreatesNestedFoldersAndOverwritesExistingFiles() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-818">writeHistoryPageWritesHTMLAndStylesheetBesideIt() <span class="time">27.44 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>SwiftPMCoverageTests <span class="count">3</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-797">exportSwiftPMCoverageRecoversFromRawProfilesAfterAFailingTest() <span class="time">27.45 s</span></li>
+      
+        <li class="passed" id="test-799">exportSwiftPMCoverageThrowsNoProfileWhenPackageHasNotRunWithCoverage() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-798">saveExportWritesValidNestedCoverageExportJSON() <span class="time">28.70 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>TestTimingCLITests <span class="count">5</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-752">commandUsesAvailableTiming(command:elapsed:) <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-751">publishOptionsAcceptMultipleTimingFiles() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-749">reportMergesMultipleTimingFilesAndOmitsRunDuration() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-750">reportWithExportHonorsIncompleteCoverageStatus() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-753">unavailableAcceptsMultipleTimingFiles() <span class="time">27.44 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>TimeCLITests <span class="count">2</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-765">failedLaunchClearsEarlierMeasurement() <span class="time">27.44 s</span></li>
+      
+        <li class="passed" id="test-764">timeWritesMeasurementsAndPreservesCommandStatus(status:) <span class="time">27.44 s</span></li>
+      
+    </ul>
+  </details>
+
+  </details>
+
+
+  <details class="package">
+    <summary>CovaneCoreTests <span class="count">740</span></summary>
+    
+    
+  <details class="package">
+    <summary>Coverage <span class="count">206</span></summary>
+    
+    
+
+  <details class="suite">
+    <summary>BaselineComparisonTests <span class="count">15</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-622">aBaselineFileWithNoCodeCountsAsFullyCovered() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-608">aFileMissingFromTheBaselineIsNew() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-615">aFileThatGainedCoverageShowsPointsWithAPlusSign() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-620">aFileThatLostCoverageShowsPointsWithAMinusSign() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-612">aModuleIsComparedByItsCombinedLines() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-616">aModuleMissingFromTheBaselineIsNew() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-611">aMoveThatRoundsToNothingShowsZeroAsFlat() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-619">aNestedFolderIsComparedByItsCombinedFiles() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-609">aNestedFolderMissingFromTheBaselineIsNew() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-614">aNestedFolderRegionChangeCombinesItsFilesRegions() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-617">aSmallLossIsNotShownAsNegativeZero() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-618">branchChangeUsesTheBaselinesBranchTotals() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-610">conditionsWithoutEarlierDataAreNew() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-621">missedLineChangeCountsRemovedUncoveredLines() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-613">newFileCountComparesPathsRatherThanTotalCounts() <span class="time">278 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>BranchCoverageTests <span class="count">11</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-658">aModuleAddsUpItsFilesBranchesAndAFileWithoutShowsADash() <span class="time">296 ms</span></li>
+      
+        <li class="passed" id="test-667">anExportWithoutBranchDataHasNoCounts() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-662">branchesAreDecodedFromTheirExportArrays() <span class="time">303 ms</span></li>
+      
+        <li class="passed" id="test-664">conditionRecordsAreDecodedFromTheirExportArrays() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-659">countsAddUpAndShowTheirShare() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-660">eachBranchHasTwoOutcomesAndCountsThoseThatRan() <span class="time">300 ms</span></li>
+      
+        <li class="passed" id="test-661">eachConditionOfADecisionCountsWhenItsPairIsCovered() <span class="time">296 ms</span></li>
+      
+        <li class="passed" id="test-666">theIndexShowsBranchAndConditionColumnsWhenTheExportHasThem() <span class="time">303 ms</span></li>
+      
+        <li class="passed" id="test-665">totalsFromBeforeBranchesWereRecordedStillRead() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-668">totalsJSONRecordsBranchesAndConditionsWhenPresent() <span class="time">303 ms</span></li>
+      
+        <li class="passed" id="test-663">withoutBranchDataThePagesCarryNoBranchOrConditionParts() <span class="time">300 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>CoverageExportTests <span class="count">7</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-645">acceptsFormatVersion2Exports() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-643">computedLinesMatchLlvmCovsOwnLineCounts() <span class="time">279 ms</span></li>
+      
+        <li class="passed" id="test-642">decodesEachFilesPathAndSegments() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-644">rejectsAnExportOfAnotherFormatVersion() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-646">rejectsAnExportWithMoreThanOneDataEntry() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-648">rejectsASegmentWithMissingFields() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-647">rejectsJSONThatIsNotAnLlvmCovExport() <span class="time">277 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>CoverageTrendTests <span class="count">43</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-698">aChartOfOneSeriesHasNothingToRescale() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-713">aChartWithNothingPlottedHasNoPercentageAxis() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-714">aChoiceOfSeriesHasAnAxisFittedToThem() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-718">aMarkerForARunWithoutACommitNamesItsDate() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-723">aMarkerShortensAndEscapesItsCommit() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-708">aMarkerShowsTheCommitMessageOnASecondLine() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-692">aMultiSeriesChartOmitsLineEndLabels() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-710">aRefittedAxisIgnoresLeadingUnavailableRuns() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-683">bottomCommitRailDistinguishesMeasuredAndGapCommits() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-695">bottomCommitRailSitsBelowBottomGridLineWithTallerTicks() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-696">chartEmitsSvgLayersInRequiredOrder() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-693">chartIncludesAvailableMetricsButSparklineIsLinesOnly() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-704">contiguousRunOmitsPerCommitDotsAndKeepsOnlyRightmostAnchor() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-705">emptyTrendHasNoChart() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-722">everyKeptRunFitsTheChartWidth() <span class="time">582 ms</span></li>
+      
+        <li class="passed" id="test-701">everySeriesTogetherKeepTheDrawnAxis() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-707">fewRunsStayCloseTogetherInsteadOfStretching() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-721">gapCommitsInterpolateLinearDisplayYAlongDashedBridge() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-716">isolatedSingleCommitBetweenGapsRendersAnIslandDot() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-686">leadingAndTrailingGapsHaveNoBridgeAndDoNotForceZeroAxis() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-703">missingMetricsBreakOnlyTheirOwnSeries() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-702">multiSeriesChartAddsCrossingMasksToLowerSeries() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-717">singleRunTrendOmitsSparkline() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-682">sparklineAndTrendChartTemplatesAreEmbedded() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-712">sparklineIsEmptyWhenNoSegmentHasTwoPoints() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-689">sparklineUsesMonotoneCubicPathForThreeOrMorePoints() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-694">theChartDrawsAGridLineForEachAxisValue() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-688">theChartHasNoCommitLabels() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-690">theRegionSparklineIsEmptyWhenNoRunRecordedRegions() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-687">theRegionSparklineIsEmptyWhenOnlyOneRunRecordedRegions() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-709">theRegionSparklinePlotsRegionsOnItsOwnAxis() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-700">theSparklineBreaksItsLineAtARunWithoutData() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-697">theSparklineDrawsNoDotsForIsolatedSinglePointSegments() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-715">theSparklineDrawsNoMarkForARunWithoutData() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-711">theSparklineShadesMeasuredSegmentsWithoutDotsOrAxes() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-685">theSparklinesScaleIgnoresARunWithNothingMeasuredBeforeIt() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-691">trendBreaksLinesAtUnavailableRuns() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-720">trendBridgesAGapWithASingleStraightDashedLine() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-706">trendDrawsNoBridgeWithoutAGap() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-684">trendKeepsAMinimumSpanSoSmallChangesStayFlat() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-681">trendLeavesIncompleteRunsOutLikeUnavailableRuns() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-699">trendOrdersRunsAndPlotsTheirPercentages() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-719">trendScalesToTheRangeOfItsValues() <span class="time">278 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>LineCoverageTests <span class="count">9</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-653">aGapRegionNeverCountsAsMissed() <span class="time">279 ms</span></li>
+      
+        <li class="passed" id="test-656">aLineStartingSkippedCodeIsNotCode() <span class="time">279 ms</span></li>
+      
+        <li class="passed" id="test-649">aLineWithARegionThatNeverRanIsPartlyCovered() <span class="time">282 ms</span></li>
+      
+        <li class="passed" id="test-650">aMissedRegionCarriedFromThePreviousLineIsAMissedSpan() <span class="time">284 ms</span></li>
+      
+        <li class="passed" id="test-652">aRegionCoversEveryLineItRunsThrough() <span class="time">279 ms</span></li>
+      
+        <li class="passed" id="test-655">aRegionThatNeverRanMarksItsLinesMissed() <span class="time">282 ms</span></li>
+      
+        <li class="passed" id="test-651">linesWithoutSegmentsAreNotCode() <span class="time">279 ms</span></li>
+      
+        <li class="passed" id="test-654">segmentsPastTheLastLineAreIgnored() <span class="time">279 ms</span></li>
+      
+        <li class="passed" id="test-657">theSummaryCountsCodeLinesAndTheOnesThatRan() <span class="time">279 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>MonotoneSplineTests <span class="count">6</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-593">areaPathClosesSplineDownToBaseline() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-596">fewerThanTwoPointsProduceEmptyPaths() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-598">flatPlateauStaysCompletelyFlat() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-595">sharpPeakNeverOvershootsDataBounds() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-594">stepJumpHasZeroOvershoot() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-597">twoPointsProduceAStraightLineWithSubPixelPrecision() <span class="time">277 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>OverallCoverageTests <span class="count">5</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-522">aMetricTheRowLacksStaysOutOfTheOverallMean() <span class="time">436 ms</span></li>
+      
+        <li class="passed" id="test-518">anOverallMeanExactlyOnALimitReachesItsTier() <span class="time">436 ms</span></li>
+      
+        <li class="passed" id="test-520">anOverallMeanJustUnderALimitStaysBelowIt() <span class="time">436 ms</span></li>
+      
+        <li class="passed" id="test-521">overallCoverageIsTheMeanOfTheMetricsShares() <span class="time">436 ms</span></li>
+      
+        <li class="passed" id="test-519">theOverallBreakdownNamesEveryShare() <span class="time">436 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>RegionCoverageTests <span class="count">8</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-675">aFileWithNoRegionsHasNoRegionData() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-674">aFileWithoutASummaryHasNoRegionData() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-676">aSummaryWithoutRegionCountsFailsDecoding() <span class="time">300 ms</span></li>
+      
+        <li class="passed" id="test-672">regionsAreReadFromEachFilesSummary() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-669">totalsRecordTheRegionsOfEachFileThatHasThem() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-673">totalsRecordTheRegionsOfEachModule() <span class="time">296 ms</span></li>
+      
+        <li class="passed" id="test-670">totalsRecordTheRegionsOfTheRun() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-671">totalsWithoutRegionDataHaveNoRegionsKey() <span class="time">278 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>RegionHistoryTests <span class="count">7</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-527">aHistoryWithoutRegionsLeavesThemOut() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-524">aRunRecordedWithoutRegionsShowsADash() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-525">aRunsRegionsShowTheirChangeFromThePreviousRun() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-529">theChartPlotsRecordedRegions() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-526">theHistoryListsRegionsAfterLines() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-523">theLegendKeysTheRegionSeries() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-528">theSparklinesScaleFitsLinesAlone() <span class="time">442 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>RegionIndexTests <span class="count">28</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-577">aFileWithoutRegionsShowsADashBesideOthersThatHaveThem() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-578">aNewRegionChangeHasNoValueToSortBy() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-576">anExportWithoutRegionsLeavesNoTraceOfThem() <span class="time">434 ms</span></li>
+      
+        <li class="passed" id="test-567">aReportOfLinesAloneKeepsAPlainBar() <span class="time">434 ms</span></li>
+      
+        <li class="passed" id="test-560">aReportWithoutRegionsHasLineCoverageAloneAboveTwoCounts() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-581">aReportWithoutRegionsOffersACompactView() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-561">aReportWithRegionsOffersACompactViewBesideTheFilter() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-568">aRowWhoseBaselineHadNoRegionsIsNew() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-575">aRowWithoutRegionsHasADashForItsRegionChange() <span class="time">439 ms</span></li>
+      
+        <li class="passed" id="test-557">bothMissedCountsAndTheFilesShareTheCountsRow() <span class="time">434 ms</span></li>
+      
+        <li class="passed" id="test-565">moduleAndFileRowsShowTheirRegionChange() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-555">moduleAndFileRowsShowTheirRegions() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-580">rowsCarryTheirLineChangeForSorting() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-563">rowsCarryTheirRegionValuesForSorting() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-558">rowsSortByTheirOverallShare() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-562">theColumnsHaveOneHeadingRow() <span class="time">434 ms</span></li>
+      
+        <li class="passed" id="test-574">theIndexShowsARegionCoverageCardWithItsCounts() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-582">theLineShareColumnIsHeadedByItsMetric() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-566">theMissedRegionsCardCountsTheUncoveredRegions() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-569">theMissedRegionsCardIsNewWhenTheBaselineHasNoRegions() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-579">theMissedRegionsCardShowsItsChangeSinceTheBaseline() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-559">theRegionCardChartsTheRegionTrend() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-572">theRegionCardIsNewWhenTheBaselineHasNoRegions() <span class="time">434 ms</span></li>
+      
+        <li class="passed" id="test-573">theRegionCardShowsItsChangeSinceTheBaseline() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-564">theRegionCardSitsBesideTheLineCard() <span class="time">441 ms</span></li>
+      
+        <li class="passed" id="test-570">theRegionColumnsComeBeforeBranches() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-556">theRegionShareColumnIsHeadedByItsMetric() <span class="time">442 ms</span></li>
+      
+        <li class="passed" id="test-571">theRowBarShowsTheOverallShare() <span class="time">442 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>RegionSummaryTests <span class="count">10</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-583">aModuleWhoseBaselineHadNoRegionsIsNewInTheTable() <span class="time">371 ms</span></li>
+      
+        <li class="passed" id="test-586">aModuleWithoutRegionsHasDashesInItsRegionColumns() <span class="time">371 ms</span></li>
+      
+        <li class="passed" id="test-592">aSourcePageHeaderShowsItsRegionCoverageAndMissedRegions() <span class="time">376 ms</span></li>
+      
+        <li class="passed" id="test-588">aSourcePageWithoutRegionDataLeavesThemOut() <span class="time">371 ms</span></li>
+      
+        <li class="passed" id="test-587">aSummaryWithoutRegionDataLeavesThemOut() <span class="time">371 ms</span></li>
+      
+        <li class="passed" id="test-590">theModuleTableGivesRegionsTheSameColumnsAsLines() <span class="time">371 ms</span></li>
+      
+        <li class="passed" id="test-589">theSiteGivesEachSourcePageItsFilesRegions() <span class="time">389 ms</span></li>
+      
+        <li class="passed" id="test-585">theSummaryRegionLineShowsTheChangeSinceTheBaseline() <span class="time">371 ms</span></li>
+      
+        <li class="passed" id="test-584">theSummaryStatesTheRunsRegionCoverage() <span class="time">371 ms</span></li>
+      
+        <li class="passed" id="test-591">withABaselineBothMetricsHaveAChangeColumn() <span class="time">371 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>ReportedCommitTests <span class="count">9</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-602">aHeadWithoutAMessageGivesNoSubject() <span class="time">575 ms</span></li>
+      
+        <li class="passed" id="test-604">aNamedCommitIsKeptAsGivenAndTheSubjectComesFromHead() <span class="time">574 ms</span></li>
+      
+        <li class="passed" id="test-599">aNamedSubjectIsKeptAndTheCommitComesFromHead() <span class="time">574 ms</span></li>
+      
+        <li class="passed" id="test-603">gitIsNotRunWhenBothAreNamed() <span class="time">574 ms</span></li>
+      
+        <li class="passed" id="test-600">handlesCRLFGitLogOutput() <span class="time">574 ms</span></li>
+      
+        <li class="passed" id="test-601">takesHeadsShortCommitAndSubjectWhenNeitherIsNamed() <span class="time">574 ms</span></li>
+      
+        <li class="passed" id="test-605">withoutAReadableHeadANamedCommitStays() <span class="time">574 ms</span></li>
+      
+        <li class="passed" id="test-607">withoutAReadableHeadANamedSubjectStays() <span class="time">574 ms</span></li>
+      
+        <li class="passed" id="test-606">withoutAReadableHeadBothAreLeftOutAndGitsReasonIsNoted() <span class="time">574 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>ReportTotalsTests <span class="count">4</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-677">aModulesTotalsAddUpItsFiles() <span class="time">438 ms</span></li>
+      
+        <li class="passed" id="test-678">digitsAreGroupedInThrees() <span class="time">434 ms</span></li>
+      
+        <li class="passed" id="test-680">filesAreGroupedByModuleInNameOrder() <span class="time">434 ms</span></li>
+      
+        <li class="passed" id="test-679">percentagesHaveOneDecimalAndNoCodeCountsAsFull() <span class="time">434 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>RunTotalsTests <span class="count">21</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-548">aFileWrittenBeforeSubjectsExistedStillReads() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-540">anIncompleteRunCannotBeComparedWith() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-550">aRunWithCoverageCanBeComparedWith() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-549">aRunWithoutCoverageCannotBeComparedWith() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-534">completeRunTotalsLeaveOutTheIncompleteCoverageKey() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-535">groupedTestCountsRoundTripWithoutChangingFormatVersion() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-544">incompleteCoverageTotalsRoundTripWithoutChangingFormatVersion() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-537">olderGroupedTestCountsWithoutSecondsDecodeAsNil() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-538">olderTotalsWithoutIncompleteCoverageDecodeAsComplete() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-541">totalsKeepTheSubjectThroughAWriteAndRead() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-542">totalsListModulesByNameAndFilesByPathWithTheirLines() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-536">totalsOfAnotherFormatVersionAreRefused() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-539">totalsOfARunWithCoverageLeaveOutTheUnavailableKey() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-546">totalsOfEqualRunsAreEqualBytes() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-554">totalsReadBackEqualToWhatWasWritten() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-553">totalsWithoutASubjectWriteNoSubjectField() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-552">totalsWithoutCommitOrTestsReadBackWithoutThem() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-547">totalsWriteTheFormatVersionAndTheDateAsUTCText() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-543">totalsWrittenBeforeUnavailableExistedStillRead() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-551">unavailableTotalsHaveNoLinesAndNoModules() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-545">unavailableTotalsReadBackEqualToWhatWasWritten() <span class="time">277 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>SourceRootTests <span class="count">4</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-530">detectsOverlappingWindowsSourceRootsAcrossSeparatorsAndDriveCase() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-531">labelledWindowsSourceRootUsesForwardSlashes() <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-532">matchesMacOSPrivateAliasInEitherSpelling(folder:) <span class="time">278 ms</span></li>
+      
+        <li class="passed" id="test-533">normalizesWindowsBackslashesAndDriveLetterCase() <span class="time">278 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>SwiftPMExportTests <span class="count">19</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-641">aBinFolderWithNoUsableBundleIsAnError(testTargets:) <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-632">aDeclaredTestTargetWithoutABundleIsAnError() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-627">aRunThatLeftNothingToExportSaysHowToRunTheTests(error:) <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-630">aTestTargetNamedLikeTheNativeBundleDoesNotStandForTheOthers() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-625">exportsEveryDeclaredTestTargetsBundle() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-634">exportsFlatTestExecutableDirectlyOnLinuxAndWindows() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-623">exportsSwiftBuildSharedLibrariesOnLinuxAndWindows() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-635">exportsTheOneBundleOfTheNativeBuildSystem() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-626">exportUsesCustomProfilePathWhenProvided() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-637">flatExecutableFallsBackFromStaleBundleAndSupportsTestRunners() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-628">flatExecutableRejectsEmptyBinFolderAndIncompleteSwiftBuildLibraries() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-638">ignoresBundlesNoDeclaredTestTargetBuilds() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-636">llvmProfdataMergeArgumentsBuildsSparseMergeCommand() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-633">rawProfilePathsSelectsAndSortsProfrawFiles() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-640">readsThePackageNameAndTestTargetsFromItsDescription() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-639">rejectsOutputThatIsNotAPackageDescription() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-624">swiftPMCommandsWithoutPackagePathOmitPackagePathFlag() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-631">swiftPMCommandsWithPackagePathPassPackagePathFlag() <span class="time">277 ms</span></li>
+      
+        <li class="passed" id="test-629">theProfileIsBesideTheCodecovPath() <span class="time">277 ms</span></li>
+      
+    </ul>
+  </details>
+
+  </details>
+
+
+  <details class="package">
+    <summary>Options <span class="count">80</span></summary>
+    
+    
+
+  <details class="suite">
+    <summary>ColorsOptionsTests <span class="count">2</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-393">anArgumentOfItsOwnIsRejected(arguments:) <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-392">noArgumentIsNeeded() <span class="time">1.26 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>CommandHelpTests <span class="count">6</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-391">argumentsThatAskForWorkGetNoHelp(arguments:) <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-390">helpDocumentsUniversalPublishingAndBaselineFlags() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-389">helpIsFoundAfterOtherOptions() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-388">helpNamesEveryOtherCommand(command:) <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-386">helpOfACommandShowsItsOwnUsage(command:usage:) <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-387">helpShowsTheReportUsage(flag:) <span class="time">1.26 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>HistoryOptionsTests <span class="count">5</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-398">historyReadsTheRequiredOptionsAndDefaultsTheTitle() <span class="time">1.25 s</span></li>
+      
+        <li class="passed" id="test-396">historyReadsTheTitle() <span class="time">1.25 s</span></li>
+      
+        <li class="passed" id="test-397">historyRejectsAMissingRequiredOption() <span class="time">1.25 s</span></li>
+      
+        <li class="passed" id="test-394">historyRejectsAnOptionWithoutItsValue() <span class="time">1.25 s</span></li>
+      
+        <li class="passed" id="test-395">historyRejectsAnUnknownOption() <span class="time">1.25 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>PublishOptionsTests <span class="count">21</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-407">publishAcceptsPagesRefTogetherWithOutput() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-415">publishBundleExplicitFlagsOverrideMetadata() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-405">publishBundleReadsMetadataAndResolvesPaths() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-417">publishBundleRejectsInvalidMetadataJSONAndOutcome() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-402">publishBundleRejectsPathsOutsideBundleDirectory(badPath:) <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-400">publishBundleUsesMetadataPublishedDestinationAndValidatesMetadataTargets() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-413">publishBundleValidatesMissingTargetAndRemoteAfterResolvingMetadata() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-419">publishBundleWithoutMetadataDefaultsOutcomesToSkipped() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-409">publishReadsOutputDestinationWithoutPagesRef(input:expected:) <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-403">publishReadsPagesRefAndRemote(input:expectedFullRef:) <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-411">publishReadsTheOptionalOptions() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-406">publishReadsTheRequiredOptionsAndDefaultsTheRest() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-401">publishRejectsAMissingSite() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-410">publishRejectsAMissingTarget() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-404">publishRejectsAnOptionWithoutItsValue() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-418">publishRejectsAnOutcomeGitHubDoesNotName() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-399">publishRejectsAnUnknownOption() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-408">publishRejectsARunCountBelowOne(count:) <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-414">publishRejectsInvalidPagesRefAndInvalidOutput() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-412">publishRejectsPagesBranchTogetherWithPagesRef() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-416">publishRejectsRemoteWithoutPagesRef(arguments:) <span class="time">1.26 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>RecordOptionsTests <span class="count">6</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-422">recordOptionsAllowsSeparatorAsOptionValueBeforeRealSeparator() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-424">recordOptionsParsesOptionalClassname() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-423">recordOptionsParsesRequiredOptionsAndCommand() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-421">recordOptionsRejectsMissingRequiredOption(arguments:missing:) <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-425">recordOptionsRejectsMissingSeparatorOrCommand() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-420">recordOptionsRejectsUnknownOptionAndMissingValue() <span class="time">1.26 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>ReportOptionsTests <span class="count">34</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-369">acceptsCoverageStatusWithExportAndValidatesIt() <span class="time">1.27 s</span></li>
+      
+        <li class="passed" id="test-366">acceptsSaveExportWithoutExportAndRejectsCombiningThem() <span class="time">1.27 s</span></li>
+      
+        <li class="passed" id="test-374">anExplicitSourcesFolderOverridesThePackagePathDefault() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-356">collectsEveryJUnitFile() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-353">collectsEveryTestTimingFile() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-373">errorsReadAsSentences() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-361">namedJUnitInputsRejectEmptyLabelOrPath() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-355">namedJUnitInputsSeparateLabelFromPath() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-383">readsPagesRefAndRemote() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-360">readsPublishedSource(input:expected:) <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-364">readsTheBaselinePath() <span class="time">1.27 s</span></li>
+      
+        <li class="passed" id="test-368">readsTheCommitSubject() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-357">readsTheOptionalOnesInAnyOrder() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-354">readsThePackagePath() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-358">readsThePagesBranch() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-382">readsTheRequiredOptions() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-362">rejectsABaselineFileTogetherWithAPagesBranch() <span class="time">1.27 s</span></li>
+      
+        <li class="passed" id="test-384">rejectsACountThatIsNotAWholeNumber() <span class="time">1.27 s</span></li>
+      
+        <li class="passed" id="test-365">rejectsAMissingRequiredOption() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-371">rejectsAnOptionWithoutItsValue() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-377">rejectsAnUnknownOption() <span class="time">1.27 s</span></li>
+      
+        <li class="passed" id="test-363">rejectsConflictingBaselineSources(extra:) <span class="time">1.27 s</span></li>
+      
+        <li class="passed" id="test-352">rejectsExportTogetherWithPackagePath() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-372">rejectsInvalidPagesRefAndInvalidPublishedSource() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-370">rejectsJUnitTogetherWithTestCounts() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-367">rejectsPagesBranchTogetherWithPagesRef() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-359">rejectsRemoteWithoutPagesRef(extra:) <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-375">rejectsSomeButNotAllTestCounts() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-380">sourceRootsRejectEmptyLabelOrFolder() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-376">sourceRootsSeparateLabelFromFolder() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-379">theCommitSubjectDefaultsToNone() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-381">theSourcesFolderDefaultsToSources() <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-378">theSourcesFolderDefaultsUnderPackagePath(packagePath:) <span class="time">1.26 s</span></li>
+      
+        <li class="passed" id="test-385">withoutAnExportOneIsToBeMade() <span class="time">1.26 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>UnavailableOptionsTests <span class="count">6</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-346">unavailableReadsTheRequiredOptionsAndDefaultsTheRest() <span class="time">1.27 s</span></li>
+      
+        <li class="passed" id="test-349">unavailableReadsTitleCommitAndSubject() <span class="time">1.29 s</span></li>
+      
+        <li class="passed" id="test-348">unavailableRejectsAMissingOutput() <span class="time">1.27 s</span></li>
+      
+        <li class="passed" id="test-350">unavailableRejectsAMissingReason() <span class="time">1.29 s</span></li>
+      
+        <li class="passed" id="test-351">unavailableRejectsAnOptionWithoutItsValue() <span class="time">1.29 s</span></li>
+      
+        <li class="passed" id="test-347">unavailableRejectsAnUnknownOption() <span class="time">1.27 s</span></li>
+      
+    </ul>
+  </details>
+
+  </details>
+
+
+  <details class="package">
+    <summary>Site <span class="count">301</span></summary>
+    
+    
+
+  <details class="suite">
+    <summary>CIRunURLTests <span class="count">11</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-202">explicitRunURLAlwaysWinsOverEnvironment() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-198">fallsBackToGitLabWhenGitHubVariablesAreIncomplete() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-195">ignoresEmptyHostServerURLWhenRepositoryStartsWithSlash() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-200">ignoresIncompleteGitHubActionsEnvironment(environment:) <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-199">ignoresInvalidCIJobURL(jobURL:) <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-201">ignoresInvalidGitHubServerURL(serverURL:) <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-193">infersGitHubActionsRunURLFromEnvironment() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-194">infersGitLabCIRunURLFromEnvironment() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-196">prefersGitHubActionsOverGitLabCIWhenBothPresent() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-203">returnsNilForEmptyEnvironment() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-197">trimsTrailingSlashOnGitHubServerURL() <span class="time">326 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>CloudErrorClassifierTests <span class="count">2</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-326">classifiesPermanentErrorsAsNonRetryable(message:) <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-325">classifiesTransientStorageAndNetworkFailuresAsRetryable(message:) <span class="time">321 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>CloudStorageCommandTests <span class="count">6</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-174">buildsAzureCommands() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-176">buildsGCSCommands() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-179">buildsS3AndR2Commands() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-175">passesNoCacheControlWithoutHeaders() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-178">rejectsLocalDirectoryAndConvertsCloudDestinations() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-177">uploadingWithHeadersSetsContentTypeAndCacheLifetime() <span class="time">325 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>CommitAuthorTests <span class="count">4</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-329">fallsBackToGitConfigThenCovaneDefault() <span class="time">320 ms</span></li>
+      
+        <li class="passed" id="test-327">prefersGitAuthorEnvironmentVariablesOverCIAndGitConfig() <span class="time">320 ms</span></li>
+      
+        <li class="passed" id="test-328">usesGitHubActionsBotWhenEnabled() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-330">usesGitLabUserOrFallbackWhenGitLabCIEnabled() <span class="time">320 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>CoverageSiteTests <span class="count">31</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-35">aBaselineAddsTheChangeColumnToTheIndex() <span class="time">323 ms</span></li>
+      
+        <li class="passed" id="test-48">aFileOutsideTheSourcesGetsNoPageAndIsNotRead() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-50">aFileOutsideTheSourcesIsLeftOutOfTheTotals() <span class="time">323 ms</span></li>
+      
+        <li class="passed" id="test-51">aFolderSharingTheSourcesNameAsAPrefixIsOutside() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-43">aMissingSourceFailsWithTheReadersError() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-56">anExportWithNoFileInTheSourcesFails() <span class="time">323 ms</span></li>
+      
+        <li class="passed" id="test-45">aSourceShorterThanItsCoverageIsRejected() <span class="time">323 ms</span></li>
+      
+        <li class="passed" id="test-36">aTrailingSlashOnTheSourcesRootChangesNothing() <span class="time">324 ms</span></li>
+      
+        <li class="passed" id="test-44">baselineNoticeReachesIndexAndJobSummaryWithoutChangingTotalsJSON() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-49">collidingRelativePathsAcrossSourceRootsAreRejected() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-41">configuredThresholdsApplyAcrossReportPages() <span class="time">323 ms</span></li>
+      
+        <li class="passed" id="test-52">coverageSiteOmitsCaseDurationSumsAndKeepsBaselineCountChanges() <span class="time">324 ms</span></li>
+      
+        <li class="passed" id="test-53">everyReportPageSharesRunDetailsAndHistoryDestination() <span class="time">323 ms</span></li>
+      
+        <li class="passed" id="test-34">filesOutsideTheSourcesAreCounted() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-60">incompleteCoverageIsRecordedInTotalsJSON() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-54">incompleteCoverageSitePropagatesBannerAndSuppressesDeltas() <span class="time">323 ms</span></li>
+      
+        <li class="passed" id="test-42">labelledSourceRootAssignsAllFilesToThatModule() <span class="time">323 ms</span></li>
+      
+        <li class="passed" id="test-57">mixedLabelledAndUnlabelledSourceRootsPreserveModulesAndCountOutside() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-38">overlappingSourceRootsAreRejected(first:second:) <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-33">pagesShowTheSourceTextAndTheIndexListsEveryModule() <span class="time">323 ms</span></li>
+      
+        <li class="passed" id="test-59">siblingSourceRootsWithSharedNamePrefixDoNotOverlap() <span class="time">323 ms</span></li>
+      
+        <li class="passed" id="test-40">siteTrendAppendsCurrentCoverageAndReplacesTheSameCommit() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-32">sourcePagesLinkTheTestsTabOnlyWithATestsPage() <span class="time">323 ms</span></li>
+      
+        <li class="passed" id="test-47">testCountsAloneWriteNoTestsPageAndNoLink() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-58">testResultsAddTheTestsPageAndTheIndexLinksIt() <span class="time">323 ms</span></li>
+      
+        <li class="passed" id="test-30">theJobSummaryCoversTheSameFiles() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-39">theSiteHasTheIndexTheStylesheetAndAPagePerFile() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-37">theTitleReachesTheIndexAndEverySourcePage() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-46">totalsJSONHoldsTheCommitSubjectWhenGiven() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-31">totalsJSONHoldsTheRunsCommitDateAndLines() <span class="time">323 ms</span></li>
+      
+        <li class="passed" id="test-55">totalsJSONKeepsNamedTestGroupCountsAndAggregateFailures() <span class="time">322 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>EmbeddedWebAssetsTests <span class="count">1</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-192">siteStylesheetMatchesEmbeddedStylesheet() <span class="time">320 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>GitRefTests <span class="count">3</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-308">rejectsEmptyRef() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-307">rejectsInvalidRefs(raw:) <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-306">resolvesValidRefs(input:fullRef:branchName:) <span class="time">326 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>HistoryPageTests <span class="count">40</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-257">aFolderNameIsEncodedInTheLink() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-224">aMissingOptionalMetricShowsADashWhenAnotherRunRecordedIt() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-244">aRecordedSeriesHasALegendToggleThatStartsOn() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-262">aRowShowsTheDateTheLineCoverageAndTheSubject() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-239">aRunWithoutASubjectStillListsItsOtherColumns() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-234">aRunWithoutCoverageKeepsADashForEachColumnTheReasonSpans() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-261">aRunWithoutCoverageKeepsItsRecordedTestResultsBesideTheReason() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-225">aRunWithoutCoverageShowsItsReasonEscaped() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-241">defaultCoverageAcceptsPartialCoverageRun() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-253">defaultCoverageAndHeaderTabsSkipNewerUnavailableRun() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-249">defaultCoverageFallsBackToNewestWhenAllRunsAreUnavailable() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-246">headerTestsTabTargetsNewestRunWithTestResultsWhenDifferentFromCoverage() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-255">historyComparesCoverageWithThePreviousAvailableRun() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-226">historyDeltasSkipUnavailableRuns() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-242">historyHasScriptEnhancedControlsWithAllRowsPresent() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-236">historyKeepsTheSeparatorOutsideEachTestGroup() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-258">historyLegendDescribesMissingCoverageAsDashed() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-245">historyOmitsTestsColumnWhenNoRunHasTests() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-233">historyOnlyLinksTestsWhenTheNewestRunWroteATestsPage(hasTestsPage:) <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-256">historyShowsAggregateTestCountsWithoutGroupsAndOmitsLinkWithoutTestsPage() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-243">historyShowsRecordedBranchAndConditionColumns() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-263">historyShowsTestsColumnWithGroupCountsFailuresAndLinks() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-248">incompleteRunShowsPartialAndIsSkippedByLaterDeltas() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-251">latestRunMetadataRecordsNewestRunAndRoundTripsJSON() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-232">noRunsIsAnError() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-260">runsBuiltAtTheSameTimeAreOrderedByFolder() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-235">theChartPositionsFollowTheRowsInReverseIncludingTiedRuns() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-230">theCommitMessageIsTheLastColumn() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-231">theDateHeadingIndicatesDescendingOrder() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-247">theFlagsAreInPlaceBeforeTheTableIsMeasured() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-250">theHistoryHeaderOmitsTheCommitCountSummary() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-254">theHistoryLegendKeysEachRecordedMetricWithASwatch() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-240">theHistoryPageCarriesTheScriptThatDatesTheChart() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-237">theHistoryPageHasAnActiveHistoryTabAndLinksToTheLatestReport() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-259">theHistoryPageListsTheNewestUnavailableRunWithoutRedirecting() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-252">theHistoryPageStaysOpenAndChartsCoverageInTheMarkup() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-238">theListHoldsEveryRunNewestFirst() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-228">theNoDataKeyIsNotAToggle() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-229">theReasonCoversTheTestsColumnWhenNoTestsRan() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-227">theReasonSpansTheShownColumns(regions:tests:span:) <span class="time">321 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>IndexPageSummaryTests <span class="count">3</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-204">baselineChangesAreInPercentagePoints() <span class="time">324 ms</span></li>
+      
+        <li class="passed" id="test-205">eachMetricShowsItsPercentageAndCoveredOfTotal() <span class="time">324 ms</span></li>
+      
+        <li class="passed" id="test-206">theStripShowsEachCountsChangeAgainstTheBaseline() <span class="time">324 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>IndexPageTests <span class="count">29</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-156">aSingleTestIsNotPluralInTheJobSummary() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-155">baselineNoticeEscapesBannerOmitsWhenAbsentAndShowsInJobSummary() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-163">branchAndConditionCardsShowTheirTotalsAndChanges() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-171">coverageCardsShowLineTotalsAndTheHeaderShowsTheCommit() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-154">coverageCardsShowMissedAndNewFileChangesAgainstTheBaseline() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-172">coverageCardsShowTotalsWithoutTestCounts() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-169">deeplyNestedDirectoriesExpandMultipleLevels() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-147">eachFileRowLinksToItsSourcePage() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-158">eachModuleRowShowsItsBarPercentageAndCounts() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-157">initialFileTableOrdersFoldersBeforeFilesAtEachLevel() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-148">mixedTopLevelFilesAndFolderModulesRenderAppropriately() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-170">namesAreEscaped() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-159">nestedDirectoriesRenderAsExpandableSubmodulesInsteadOfFlattenedPaths() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-145">nestedDirectoryRowsRollUpLineRegionBranchAndConditionTotals() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-161">nestedDirectoryRowsShowBaselineChangesAndNewForAbsentSubdirectories() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-167">theIndexLinksTheSharedStylesheetFromTheRoot() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-173">theJobSummaryLeavesOutWhatItWasNotGiven() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-151">theJobSummaryListsTestsTotalsAndModules() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-149">theTitleIncludesShortCommitAndMessageWhenSupplied() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-150">theTitleKeepsCommitMessagesAtTheLengthLimit() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-162">theTitleNamesTheTabAndTheSite() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-164">theTitleTruncatesLongCommitMessagesReasonably() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-153">topLevelFileRendersAsPlainRowWithoutModuleWrapper() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-152">topLevelFileWithoutFolderKeepsItsNameInFileRow() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-166">withABaselineEachRowShowsItsChangeAfterMissedLines() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-160">withABaselineTheCoverageCardShowsTheTotalChange() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-165">withABaselineTheJobSummaryShowsTheTotalChange() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-146">withABaselineTheJobSummaryTableGetsAChangeColumn() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-168">withoutABaselineTheCoverageCardHasNoChange() <span class="time">321 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>NotLatestNoticeTests <span class="count">4</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-223">publishedIndexPageIncludesNoticeContainerAndScript() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-220">publishedTestsPageIncludesNoticeContainerAndScript() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-221">standaloneIndexPageOmitsNoticeContainerAndScript() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-222">standaloneTestsPageOmitsNoticeContainerAndScript() <span class="time">325 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>PublishDestinationTests <span class="count">5</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-74">parsesAzureBlobDestinations(input:account:container:prefix:suffix:) <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-76">parsesGCSDestinations(input:bucket:prefix:) <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-75">parsesLocalAndWindowsPaths(input:expected:) <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-73">parsesS3AndR2Destinations(input:bucket:prefix:endpoint:) <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-77">rejectsInvalidDestinations(input:expectedError:) <span class="time">322 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>PublishedLayoutTests <span class="count">14</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-124">aReportThatWasNotBuiltGivesTheReportReason(report:) <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-126">failedTestsWithoutAReportGiveTheTestsFailedReason(report:) <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-123">noReasonWhenTestsAndReportSucceeded() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-129">noReasonWhenTestsFailedAndReportSucceeded() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-135">pruningBreaksADateTieByFolderName() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-133">pruningDropsTheOldestRunsPastTheLimit() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-134">pruningKeepsTheRunJustPublishedEvenWhenItIsTheOldest() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-131">pruningNothingWhileWithinTheLimit() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-132">pruningToOneRunKeepsOnlyTheRunJustPublished() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-130">runFolderRejectsUnsafeRunIDs(commit:) <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-125">runFolderShortensFullHexSHAsAndKeepsSafeRunIDs(commit:expected:) <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-128">testsThatDidNotRunGiveTheDidNotRunReason(tests:) <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-127">theRedirectPageEscapesTheTitle() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-136">theRedirectPageRefreshesToTheNewestRunWithoutScript() <span class="time">325 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>PublishedRunsTests <span class="count">6</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-301">baselineIsNilWhenNoRunHasCoverage() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-302">baselineIsNilWhenOnlyIncompleteRunsExist() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-303">baselineIsNilWithoutRuns() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-300">baselineIsTheNewestRunByDateWhateverTheOrderGiven() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-304">baselineSkipsNewerIncompleteRuns() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-305">baselineSkipsNewerRunsWithoutCoverage() <span class="time">325 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>ReportShellTests <span class="count">12</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-71">customIconAndPaletteReachEveryGeneratedPage() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-63">everyDatedPageFormatsItsTimestampInTheBrowser() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-61">everyFooterCreditLinksToTheProjectWebsite() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-66">everyFooterCreditsCovaneQuietly() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-67">everyPageFitsItsHeaderToItsWidthInTheBrowser() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-65">everyPageHasTheMastheadBeforeTheContentAndTheFooterAfterIt() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-64">everyPageNamesTheReportInItsMasthead() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-62">theBuiltSiteStampsEveryRunPageWithTheBuildTime() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-69">theBylineSitsBetweenTheMastheadAndTheContentOnRunPages() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-68">theHeaderIsFittedBeforeThePageBelowItIsParsed() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-72">theHistoryPageHasNoRunByline() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-70">theShellIsStaticAndLoadsNothingExternal() <span class="time">325 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>SecretRedactorTests <span class="count">8</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-143">leavesPlainEmailsAndURLsWithoutCredentialsAlone() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-137">redactsAuthorizationHeaders() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-140">redactsAWSAccessKeyIDs() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-142">redactsAzureConnectionSecrets() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-138">redactsEmptyUsernameAndEmailUsernameURLCredentials() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-144">redactsQuotedAzureConnectionSecrets() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-141">redactsSensitiveQueryParametersCaseInsensitively(url:) <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-139">redactsURLCredentials() <span class="time">322 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>SiteHeaderTests <span class="count">7</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-106">bylineEscapesTheSubject() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-111">bylineIsLeftOutWithoutAnyRunDetails() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-108">bylineOmitsWhatIsNotAvailable() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-112">headerShowsShortCommitAndEscapedSubject() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-107">mastheadSetsTheTitleBesideTheOfficialStaticLogo() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-109">pageTitleUsesFirstLineAndSkipsBlankCommitSubject() <span class="time">322 ms</span></li>
+      
+        <li class="passed" id="test-110">theProjectNameIsTheEscapedHeading() <span class="time">322 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>SourcePageTests <span class="count">28</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-96">aFileAtTheTopOfTheSourcesFolderHasNoDirectoryPart() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-89">aFileWithNothingMissedHasNoMinimap() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-90">aFinalLineBreakDoesNotStartAnotherLine() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-101">anOverflowedCountIsNotPrinted() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-99">aRunOfOnlyPartlyCoveredLinesIsMarkedPartly() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-100">codeCellsPreserveLiteralWhitespaceWithoutTemplateIndentation() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-85">countsCRLFLineEndingsAsSeparateLines() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-84">eachLineCarriesItsStateAndCount() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-80">escapingCoversTheCharactersHTMLGivesMeaningTo() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-104">incompleteCoverageShowsBannerWithRelativeTestsLink() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-81">incompleteCoverageWithoutTestsPageOmitsTestsLink() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-91">largeCountsAreShortened() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-102">linesWithoutCoverageShowAsNotCode() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-78">linksAreRelativeToThePagesDepth() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-95">neverRunSpansAreCutAtUTF8Columns() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-97">sourceTextIsEscaped() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-88">theFileNameIsEscapedInTheHeader() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-105">theGutterReservesEnoughSpaceForEveryLineNumber() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-82">theHeaderShowsRegionTotalsWhenProvided() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-103">theHeaderShowsTheFilesLineTotals() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-87">theMinimapMarksEachRunOfMissesWhereItSitsInTheFile() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-98">thePageGoesUnderCoverageWithAnHTMLSuffix() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-92">thePageTitleIncludesCommitAndMessageWhenSupplied() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-86">thePageTitleIncludesPathTabAndSiteTitle() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-94">thePageWithAMinimapIsOneDocument() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-79">thePathIsEscapedInTheTitle() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-93">tiersSplitAtNinetyAndSeventyFivePercent() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-83">withoutATestsPageTheHeaderHasNoTestsTab() <span class="time">325 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>StylesheetPaletteTests <span class="count">12</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-180">aSeriesIsDrawnAndKeyedInItsOwnColour(series:) <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-191">aSparklineShadesInItsSeriesColour(series:) <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-181">changeColoursFollowTheHighAndLowTiersUnlessSet() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-189">codeTextIsPairedWithItsBackgroundOnSourcePages() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-190">colourValuesAreWrittenOnlyInTheTokensSection() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-183">coverageMarksUseSeparateColoursFromPercentageText() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-184">darkBrandColoursAreSlateBlueOKLCH() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-188">historySeriesCheckboxUsesAThemeAppropriateCheckMark() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-182">lightBrandColoursAreSlateBlueOKLCH() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-186">mutedTextRulesSelectionGutterAndHighlightFollowTheBrandColours() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-185">seriesColoursHaveTheirOwnValuesInBothThemes() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-187">tierColoursKeepTheirOwnValuesInBothThemes() <span class="time">325 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>TemplateRendererTests <span class="count">16</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-319">embeddedTemplatesParseCleanlyAndIncludeCoreTemplates() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-317">ignoresComments() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-322">rendersArraySectionsAndCurrentItemDot() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-316">rendersBooleanSections() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-310">rendersBooleanVariablesAsText() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-311">rendersDottedKeysAndIgnoresNonObjectIntermediates() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-320">rendersEscapedVariablesUsingHTMLRules() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-323">rendersLayoutWrapperAroundContent() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-309">rendersObjectSectionsWithScopeFallback() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-318">rendersPartialsWithCurrentScope() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-314">rendersStringSectionWithCurrentItemDot() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-315">rendersTripleBracesWithoutEscaping() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-312">templateErrorDescriptionsExplainEachFailure() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-321">throwsOnInvalidMustacheSyntax() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-313">throwsOnMissingTemplateOrPartialOrCycle() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-324">treatsMissingAndEmptyValuesAsFalsyInSections() <span class="time">326 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>TestsPageSlowestTests <span class="count">10</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-122">aRunWithoutRecordedTimesHasNoList() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-118">casesWithoutARankableTimeAreLeftOut() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-116">eachGroupListsItsOwnCasesAndAllGroupsListsBoth() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-117">entriesWithTheSameNameLeadToTheirOwnRows() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-115">equalTimesAreOrderedBySuiteThenName() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-120">namesAndSuitesAreEscaped() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-119">onlyTheFiveLongestAreListed() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-114">skippedCasesAreLeftOut() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-121">theListSaysTheTimesMayIncludeWaiting() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-113">theLongestTimesComeFirstInThePageTimeFormat() <span class="time">326 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>TestsPageTests <span class="count">36</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-267">aSingleTestShowsItsOutcomeInTheCards() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-264">capitalizedModuleSegmentsMatchingExtensionNamesStillNest() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-281">cardCountsGroupDigitsForAllOutcomes() <span class="time">326 ms</span></li>
+      
+        <li class="passed" id="test-275">cardsKeepCountChangesAndNewGroupsWithoutCaseDurationDeltas() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-265">cardsOmitDurationWhenOnlyCaseTimingsAreAvailable() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-274">casesWithinASuiteSortAlphabetically() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-291">dotSeparatedSuitesGroupUnderAPackageWithTotalCount() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-290">doubleColonSeparatedSuitesGroupUnderAPackageWithTotalCount() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-283">doubleColonSeparatorStillNestsFilenameLeafSuite() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-297">durationsOverAMinuteFormatAsMinutesAndHours() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-289">eachFailedCaseLinksToItsFailure() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-282">eachSuiteFoldsOutItsCasesWithOutcomeAndTime() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-279">emptyResultsAreNotComparedWithABaseline() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-299">emptyResultsGiveTheEscapedReasonTheyAreMissing() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-268">failureInDeeplyNestedSuiteOpensOnlyAncestors() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-287">failureInNestedSuiteOpensPackageAndFailingSuiteOnly() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-294">failuresComeFirstWithTheirEscapedMessageAndDetails() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-273">filenameSuitesStayAsSingleSuitesWithoutDotNesting() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-277">groupedTestsLeadWithCombinedCounts() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-285">groupFailureLinksRemainUniqueWithInterleavedInputs() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-278">groupTabsCapitalizeTheInitialWithoutChangingGroupIdentity() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-272">headerIncludesCommitSubjectAndHistoryTabWhenProvided() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-293">matchingCasesInDifferentGroupsBothContributeToTheTotalCard() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-295">multiLevelDotSeparatedSuitesNestBelowTopLevel() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-270">multiLevelDoubleColonSuitesNestBelowTopLevel() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-288">packagesSortBeforeSuitesAndAlphabeticallyAtEveryLevel() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-266">parentSuiteWithBothDirectCasesAndSubsuitesRendersBoth() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-280">pathSuitesWithSlashesOrBackslashesDoNotSplitOnDots() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-271">skippedReasonIsEscaped() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-296">standaloneSuitesRenderDirectlyWithoutAPackageWrapperAfterPackages() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-292">suitesWithTheSameNameStayInTheirGroups() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-284">summariesIncludeNamedGroupOutcomes() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-269">theCardsCountEveryOutcome() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-298">theTitleIncludesCommitAndMessageWhenSupplied() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-276">theTitleIsEscaped() <span class="time">321 ms</span></li>
+      
+        <li class="passed" id="test-286">withoutFailuresThereIsNoFailureSection() <span class="time">321 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>UnavailablePageTests <span class="count">13</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-208">thePageKeepsTabsAndLinksTheStylesheet() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-215">thePageLeavesOutTheCommitAndSubjectWhenNotGiven() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-209">thePageShowsTheProjectTheCommitAndTheSubject() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-211">theReasonTheSubjectAndTheTitleAreEscaped() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-212">theSiteHoldsThePageTheTotalsAndTheStylesheet() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-214">theSitesTotalsRecordTheReasonAndNoCoverage() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-216">unavailableHasAnEmptyTestsPageWithoutResults() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-210">unavailableLinksToNewestRetainedRunWithCoverage() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-218">unavailableLinksToTheCIRunAndPreviousReport() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-219">unavailableOptionsReadCIRunAndLabelledInputs() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-207">unavailableRejectsAnExecutableRunURL() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-217">unavailableSaysWhenNoEarlierRunHasData() <span class="time">325 ms</span></li>
+      
+        <li class="passed" id="test-213">unavailableWritesGroupedTestsAndTheirTotals() <span class="time">325 ms</span></li>
+      
+    </ul>
+  </details>
+
+  </details>
+
+
+  <details class="package">
+    <summary>TestingSuites <span class="count">26</span></summary>
+    
+    
+
+  <details class="suite">
+    <summary>JUnitFolderTests <span class="count">7</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-504">junitFileInputIsReadAsItIs() <span class="time">450 ms</span></li>
+      
+        <li class="passed" id="test-503">junitFolderErrorsNameThePath() <span class="time">450 ms</span></li>
+      
+        <li class="passed" id="test-506">junitFolderLabelAppliesToEveryFile() <span class="time">450 ms</span></li>
+      
+        <li class="passed" id="test-507">junitFolderWithoutXMLFilesIsRefused() <span class="time">450 ms</span></li>
+      
+        <li class="passed" id="test-502">junitFolderYieldsItsXMLFilesInNameOrder() <span class="time">450 ms</span></li>
+      
+        <li class="passed" id="test-505">junitMissingFolderIsRefused() <span class="time">450 ms</span></li>
+      
+        <li class="passed" id="test-508">junitMissingXMLFileIsLeftForReadingToRefuse() <span class="time">450 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>JUnitWriterTests <span class="count">4</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-498">junitWriterEncodesFailingRunWithClassnameAndOutputAndRoundTrips() <span class="time">450 ms</span></li>
+      
+        <li class="passed" id="test-501">junitWriterEncodesPassingRunAndRoundTripsThroughTestResults() <span class="time">450 ms</span></li>
+      
+        <li class="passed" id="test-499">junitWriterEscapesXMLCharactersAndStripsInvalidControlChars() <span class="time">451 ms</span></li>
+      
+        <li class="passed" id="test-500">junitWriterOutputRendersOnTestsPageForPassingAndFailingGroups() <span class="time">451 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>TestResultsTests <span class="count">15</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-484">acceptsLeadingUTF8BOM() <span class="time">451 ms</span></li>
+      
+        <li class="passed" id="test-490">aFailureKeepsItsMessageAndText() <span class="time">438 ms</span></li>
+      
+        <li class="passed" id="test-487">anErrorCountsAsAFailure() <span class="time">438 ms</span></li>
+      
+        <li class="passed" id="test-488">aSingleSuiteRootNamesCasesWithoutAClass() <span class="time">438 ms</span></li>
+      
+        <li class="passed" id="test-492">aSkippedCaseKeepsItsMessage() <span class="time">438 ms</span></li>
+      
+        <li class="passed" id="test-493">countsEveryOutcome() <span class="time">450 ms</span></li>
+      
+        <li class="passed" id="test-491">groupAndTotalSecondsSumCaseDurationsWhenRecorded() <span class="time">438 ms</span></li>
+      
+        <li class="passed" id="test-497">labelledJUnitMergesMatchingGroupsInFirstSeenOrder() <span class="time">451 ms</span></li>
+      
+        <li class="passed" id="test-483">mergingKeepsTheCasesOfEveryRun() <span class="time">451 ms</span></li>
+      
+        <li class="passed" id="test-489">parsesCommentsCDATAAndEntitiesWithoutFoundationXML() <span class="time">438 ms</span></li>
+      
+        <li class="passed" id="test-495">readsEachCaseInOrder() <span class="time">439 ms</span></li>
+      
+        <li class="passed" id="test-486">rejectsMalformedXML() <span class="time">450 ms</span></li>
+      
+        <li class="passed" id="test-485">rejectsUnclosedCDATAAndTrailingContent() <span class="time">438 ms</span></li>
+      
+        <li class="passed" id="test-494">rejectsXMLThatIsNotJUnit() <span class="time">451 ms</span></li>
+      
+        <li class="passed" id="test-496">unlabelledJUnitKeepsOneGroupAcrossFiles() <span class="time">450 ms</span></li>
+      
+    </ul>
+  </details>
+
+  </details>
+
+
+
+  <details class="suite">
+    <summary>CoverageBadgeTests <span class="count">17</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-434">badgeCarriesItsFullTextForAssistiveTechnology() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-442">badgeCarriesTheReportsLogo() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-443">badgeColourFollowsTheConfiguredThresholds() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-448">badgeForIncompleteRunSaysNoDataInGrey() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-435">badgeIsWellFormedSVG(run:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-446">badgeShowsThePercentageInItsTierColour(covered:text:fill:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-436">badgeSizesEachTextByItsGeorgiaWidth(run:value:length:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-440">badgeTierColoursAreTheStylesheetsDarkTheme(covered:token:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-444">badgeWithoutCoverageSaysNoDataInGrey(run:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-438">combinedBadgeColoursEachMetricByItsOwnTier() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-441">combinedBadgeSaysNoDataOnlyForTheMetricTheRunLacks() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-437">combinedBadgeSetsItsTextsSideBySide() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-433">longerValueMakesAWiderBadge() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-449">regionBadgeOfARunWithoutRegionsSaysNoData() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-447">regionBadgeShowsTheRegionShareInItsOwnTierColour() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-445">regionThresholdsAreTheConfiguredOnes() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-439">thereIsACombinedBadgeAndOneForEachMetric() <span class="time">2.04 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>FittedTierColourTests <span class="count">12</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-11">aColourTheProjectSetsWins(role:) <span class="time">2.03 s</span></li>
+      
+        <li class="passed" id="test-4">anUntintedPageKeepsTheStylesheetsTierColours(overrides:) <span class="time">2.03 s</span></li>
+      
+        <li class="passed" id="test-3">aTintedPageGetsEveryTierColour(theme:page:) <span class="time">2.03 s</span></li>
+      
+        <li class="passed" id="test-1">darkBarsReuseTheNumberColours(page:) <span class="time">2.03 s</span></li>
+      
+        <li class="passed" id="test-5">eachTierTakesTheEndOfItsFamilyFartherFromThePage(theme:page:hues:) <span class="time">2.03 s</span></li>
+      
+        <li class="passed" id="test-2">fittedBarsStandOutFromTheirPage(theme:page:) <span class="time">2.03 s</span></li>
+      
+        <li class="passed" id="test-8">fittedNumbersAreReadableOnTheirPage(theme:page:) <span class="time">2.03 s</span></li>
+      
+        <li class="passed" id="test-10">fittedTiersStayApart(theme:page:) <span class="time">2.03 s</span></li>
+      
+        <li class="passed" id="test-9">fittedTiersStayApartFromTheDefaultSeriesAndLink(theme:page:) <span class="time">2.03 s</span></li>
+      
+        <li class="passed" id="test-0">lightBarsAreBrighterThanLightNumbers(page:) <span class="time">2.03 s</span></li>
+      
+        <li class="passed" id="test-7">onlyTheTintedThemeIsFitted() <span class="time">2.05 s</span></li>
+      
+        <li class="passed" id="test-6">warningsCompareWithTheFittedColours() <span class="time">2.03 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>JobSummaryTests <span class="count">3</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-333">incompleteCoverageIncludesNoticeAndOmitsBaselineDeltas() <span class="time">2.14 s</span></li>
+      
+        <li class="passed" id="test-332">lineCoverageStartsAfterTheTestGroupList() <span class="time">2.14 s</span></li>
+      
+        <li class="passed" id="test-331">lineCoverageStartsAfterTheTestTotal() <span class="time">2.14 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>ReportAppearanceTests <span class="count">18</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-29">aBrandColourKeepsItsDerivedColoursBesideAReportColour() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-27">aMalformedReportColourIsRejected(key:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-14">anOptionWinsOverTheSettingsFileForAReportRole(theme:role:) <span class="time">2.08 s</span></li>
+      
+        <li class="passed" id="test-13">anUnknownRoleInTheSettingsFileNamesTheKeyAndValidRoles(theme:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-22">aReportColourIsNotHeldToTheBrandColoursContrastLimits() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-25">aReportRoleReplacesItsColoursInItsThemeOnly(theme:entry:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-12">boundaryPaletteDerivesReadablyTintedHoverTargetAndSelection() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-20">customThresholdsUseExactBoundaries() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-17">defaultAppearanceKeepsTheEmbeddedStylesheet() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-23">hueChangesBothThemesAndPreservesSemanticColours() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-26">invalidHueIsRejected(value:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-16">invalidOrUnreadableLightTextIsRejected(value:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-21">invalidThresholdsAreRejected(pair:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-19">lowContrastTextIsRejectedEvenWhenItContrastsWithThePage() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-24">malformedSettingsFail() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-28">malformedThresholdValuesAreRejected(value:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-15">missingThresholdUsesItsDefault() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-18">settingsAndOverridesMergeByColour() <span class="time">2.04 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>ReportColourTests <span class="count">4</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-481">blackAndWhiteAreAFullLightnessApart() <span class="time">2.07 s</span></li>
+      
+        <li class="passed" id="test-480">blackOnWhiteHasTheGreatestContrast() <span class="time">2.07 s</span></li>
+      
+        <li class="passed" id="test-482">oklchCoordinatesGiveTheSameColourAsTheirHexForm() <span class="time">2.07 s</span></li>
+      
+        <li class="passed" id="test-479">otherTextIsNotAColour(text:) <span class="time">2.14 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>ReportIconTests <span class="count">5</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-725">acceptsCDATAEscapedTextAndCharacterReferences() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-727">acceptsXMLDeclarationAndProcessingInstructions() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-724">namespaceDeclarationsAreInheritedWithinTheirScope() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-728">rejectsInvalidSVG(xml:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-726">svgIsEmbeddedAsAnImageDataURL() <span class="time">2.04 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>SeriesColourChoiceTests <span class="count">14</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-459">aGreyLooksTheSameWithAnyDeficiency(deficiency:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-451">aLinkTakingTheLinesColourMovesOnlyLines() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-455">aSeriesColourTheProjectSetsWinsAndTheOthersAvoidIt(theme:role:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-456">eachSeriesKeepsItsDefaultWhereThatIsChosen(theme:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-463">everyCandidateStandsOutFromAnyPageAndItsCheckMark(theme:page:checkMark:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-460">noTwoCandidatesAreNearlyTheSameColour(theme:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-450">onlyTheChangedThemeGetsNewSeriesColours() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-452">redAndGreenDrawTogetherWithoutRedGreenVision(deficiency:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-462">settingASeriesToAColourNearNoDefaultLeavesTheOthersTheirs(theme:role:) <span class="time">2.07 s</span></li>
+      
+        <li class="passed" id="test-461">theColoursChosenStandApartFromThoseGivenAndEachOther(theme:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-453">theDefaultsAreTakenWhereNothingIsNearThem(theme:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-458">theDefaultSeriesColoursStayWhileNothingComesNearThem(overrides:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-457">theSameSettingsAlwaysGiveTheSameColours(overrides:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-454">theSeriesStandApartFromTheSchemeAndEachOther(theme:overrides:) <span class="time">2.04 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>SeriesWarningTests <span class="count">7</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-429">aClashFallsOnASeriesNoRunRecordsBeforeOneThatIsDrawn() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-426">aClashTheProjectsOwnWarningsNameIsNotRepeated() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-432">aRecordedSeriesThatCannotBeSetApartIsReported() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-428">aSchemeWhoseSeriesStandApartReportsNothing(overrides:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-431">aSeriesNoRunRecordsIsNotReported() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-427">coloursTheProjectSetAreLeftToTheirOwnWarnings() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-430">theSiteCarriesTheWarningsForItsRuns() <span class="time">2.04 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>SettingsBlockTests <span class="count">9</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-511">aDefaultReportsBlockHoldsTheSeriesColoursOfBothThemes() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-512">aPastedFittedTierTooLikeTheLinkIsWarnedAboutForTheFirstTime() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-515">aSeriesDefaultThatGivesWayShowsItsReplacement() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-516">aTintedDarkPagesFittedTiersAreInTheBlock() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-513">aTintedLightPagesFittedTiersAreNotedWithBothTheirColours() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-514">everySeriesIsTakenAsRecordedForWarnings() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-510">theBlockAsTheOnlySettingsGivesTheSameColours(overrides:) <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-517">theBlockHoldsTheHue() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-509">theBlockHoldsTheProjectsColoursAsWrittenWithOptionsWinning() <span class="time">2.04 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>TestRuntimeTests <span class="count">6</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-477">cardsUseTheirOwnMeasuredIntervals() <span class="time">2.05 s</span></li>
+      
+        <li class="passed" id="test-476">compoundDurationsSeparateEveryHeadlineUnitFromItsFigure() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-478">groupTimingDoesNotInventAWholeRunDuration() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-475">measuredBaselineComparesEachScope() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-473">measuredRunSkipsLegacyDurationComparison() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-474">unavailableReportRetainsMeasuredTimeForAvailableGroups() <span class="time">2.04 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>TestTimingTests <span class="count">11</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-739">emptyTimingHasNoMeasurements() <span class="time">2.15 s</span></li>
+      
+        <li class="passed" id="test-737">mergingEmptyTimingsHasNoMeasurements() <span class="time">2.15 s</span></li>
+      
+        <li class="passed" id="test-735">mergingMultipleTimingsCombinesGroupsAndOmitsRunMeasurement() <span class="time">2.15 s</span></li>
+      
+        <li class="passed" id="test-736">mergingMultipleTimingsWithMissingEntryOmitsRunMeasurement() <span class="time">2.15 s</span></li>
+      
+        <li class="passed" id="test-729">mergingRejectsDuplicateDefaultGroups() <span class="time">2.15 s</span></li>
+      
+        <li class="passed" id="test-732">mergingRejectsDuplicateGroupLabels() <span class="time">2.15 s</span></li>
+      
+        <li class="passed" id="test-733">mergingSingleTimingKeepsRunMeasurement() <span class="time">2.15 s</span></li>
+      
+        <li class="passed" id="test-730">readsRunAndDefaultGroupMeasurements() <span class="time">2.15 s</span></li>
+      
+        <li class="passed" id="test-731">recordingWithoutAGroupWritesOnlyTheRunMeasurement() <span class="time">2.15 s</span></li>
+      
+        <li class="passed" id="test-734">rejectsInvalidMeasurements(json:) <span class="time">2.15 s</span></li>
+      
+        <li class="passed" id="test-738">rejectsUnknownGroups() <span class="time">2.15 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>ThemePaletteTests <span class="count">10</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-340">aBrandColourAloneWarnsOfNothing() <span class="time">2.15 s</span></li>
+      
+        <li class="passed" id="test-337">aChangeColourFollowingATierIsComparedAsThatTier() <span class="time">2.15 s</span></li>
+      
+        <li class="passed" id="test-343">aColourOfNumbersNeedsTextContrast(role:) <span class="time">2.15 s</span></li>
+      
+        <li class="passed" id="test-338">aReportWithWarningsIsStillBuiltInTheChosenColours() <span class="time">2.15 s</span></li>
+      
+        <li class="passed" id="test-342">aSeriesColourNeedsOnlyTheContrastOfAShape(role:) <span class="time">2.15 s</span></li>
+      
+        <li class="passed" id="test-345">aSeriesColourTakingAnUnsetSeriesDefaultWarnsOfNothing() <span class="time">2.15 s</span></li>
+      
+        <li class="passed" id="test-336">choosingTheDefaultColoursWarnsOfNothing(theme:colours:) <span class="time">2.15 s</span></li>
+      
+        <li class="passed" id="test-339">coloursThatMeanDifferentThingsMustDiffer(overrides:pair:) <span class="time">2.15 s</span></li>
+      
+        <li class="passed" id="test-344">faintnessIsMeasuredAgainstTheChosenPage() <span class="time">2.15 s</span></li>
+      
+        <li class="passed" id="test-341">theColoursMeasuredAgainstAreTheStylesheets(theme:) <span class="time">2.15 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>TimeOptionsTests <span class="count">2</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-335">keepsCommandArgumentsAfterSeparator() <span class="time">2.15 s</span></li>
+      
+        <li class="passed" id="test-334">rejectsIncompleteOptions(arguments:error:) <span class="time">2.14 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>UnavailableJobSummaryTests <span class="count">9</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-470">keepsAReasonOnOneLineWithoutHTML() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-467">keepsASiblingFolderThatSharesTheCheckoutName() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-472">keepsPathsWhenTheCommandRanAtTheRoot() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-465">leavesOutWhicheverNameOfTheCheckoutFolderAPathUses() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-464">leavesTheCheckoutFolderOutOfPaths() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-471">namesTheCheckoutFolderItselfAsADot() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-469">redactsSecrets() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-466">saysThatCoverageIsUnavailableAndWhy() <span class="time">2.04 s</span></li>
+      
+        <li class="passed" id="test-468">showsTestAndGroupCounts() <span class="time">2.04 s</span></li>
+      
+    </ul>
+  </details>
+
+  </details>
+
+
+      </section>
+    
+      <section class="test-group" data-test-group="1">
+        <h2>browser</h2>
+        
+
+  <details class="suite">
+    <summary>coverage-interactions.spec.ts <span class="count">11</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-844">Coverage interactions, metrics, and persistence › falls back active sort when Compact mode or viewport width hides the column <span class="time">1.54 s</span></li>
+      
+        <li class="passed" id="test-845">Coverage interactions, metrics, and persistence › filters a collapsed directory tree, reports empty matches, clears, and works without storage <span class="time">1.01 s</span></li>
+      
+        <li class="passed" id="test-846">Coverage interactions, metrics, and persistence › persists manual disclosures per report and Compact mode across reload and navigation <span class="time">2.46 s</span></li>
+      
+        <li class="passed" id="test-847">Coverage interactions, metrics, and persistence › renders extra metrics, sparklines, dashes, Overall tooltip, no duplicate signs, and non-sticky rail <span class="time">955 ms</span></li>
+      
+        <li class="passed" id="test-848">Coverage interactions, metrics, and persistence › renders partial-coverage notice with inert hostile title and omits deltas <span class="time">1.32 s</span></li>
+      
+        <li class="passed" id="test-851">Coverage interactions, metrics, and persistence › renders rich coverage cleanly in dark theme at 1360x900 <span class="time">834 ms</span></li>
+      
+        <li class="passed" id="test-852">Coverage interactions, metrics, and persistence › renders rich coverage cleanly in dark theme at 390x844 <span class="time">813 ms</span></li>
+      
+        <li class="passed" id="test-849">Coverage interactions, metrics, and persistence › renders rich coverage cleanly in light theme at 1360x900 <span class="time">861 ms</span></li>
+      
+        <li class="passed" id="test-850">Coverage interactions, metrics, and persistence › renders rich coverage cleanly in light theme at 390x844 <span class="time">809 ms</span></li>
+      
+        <li class="passed" id="test-843">Coverage interactions, metrics, and persistence › sorts siblings, keeps folders first for File, mixes for Lines, and puts missing values last <span class="time">1.49 s</span></li>
+      
+        <li class="passed" id="test-853">Coverage script-disabled fallback › keeps page readable with UTC timestamp, visible tab labels, and hidden script controls <span class="time">1.40 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>history-interactions.spec.ts <span class="count">7</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-855">History page interactions › decouples hover preview from engaged selection across rest, jitter, leave, and click <span class="time">1.17 s</span></li>
+      
+        <li class="passed" id="test-860">History page interactions › handles single-commit history without errors <span class="time">755 ms</span></li>
+      
+        <li class="passed" id="test-854">History page interactions › links header tabs, run rows, readout, and test cells accurately <span class="time">2.96 s</span></li>
+      
+        <li class="passed" id="test-859">History page interactions › orders tied timestamps by folder and distinguishes partial, unavailable, and absent metrics <span class="time">873 ms</span></li>
+      
+        <li class="passed" id="test-857">History page interactions › paginates table, synchronizes highlight band, and protects flag selection from still pointer <span class="time">1.16 s</span></li>
+      
+        <li class="passed" id="test-856">History page interactions › steps with keyboard from pointed run and cancels pending rest on external selection <span class="time">900 ms</span></li>
+      
+        <li class="passed" id="test-858">History page interactions › toggles legend checkboxes and refits the vertical axis <span class="time">1.28 s</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>history-layout.spec.ts <span class="count">13</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-873">History coarse pointer touch targets › gives delta flags 44px touch targets on phones <span class="time">710 ms</span></li>
+      
+        <li class="passed" id="test-861">History date labels, flags, SVG layers, and pagination sizing › dates the first run of each day, clamps edges, drops collisions, and relayouts on resize <span class="time">761 ms</span></li>
+      
+        <li class="passed" id="test-863">History date labels, flags, SVG layers, and pagination sizing › distinguishes islands, dashed gap bridges, hollow hover rings, and commit rail ticks <span class="time">789 ms</span></li>
+      
+        <li class="passed" id="test-864">History date labels, flags, SVG layers, and pagination sizing › fits pagination to viewport height, preserves selection on resize, and refits on pageshow <span class="time">866 ms</span></li>
+      
+        <li class="passed" id="test-862">History date labels, flags, SVG layers, and pagination sizing › flags &gt;=1.0 point moves, stacks collisions on resize, and stays visible when Lines is hidden <span class="time">1.57 s</span></li>
+      
+        <li class="passed" id="test-870">History date labels, flags, SVG layers, and pagination sizing › matches dense history chart baseline (dark) <span class="time">787 ms</span></li>
+      
+        <li class="passed" id="test-869">History date labels, flags, SVG layers, and pagination sizing › matches dense history chart baseline (light) <span class="time">872 ms</span></li>
+      
+        <li class="passed" id="test-868">History date labels, flags, SVG layers, and pagination sizing › renders cleanly in dark theme at phone width with responsive columns <span class="time">775 ms</span></li>
+      
+        <li class="passed" id="test-867">History date labels, flags, SVG layers, and pagination sizing › renders cleanly in dark theme at wide width with responsive columns <span class="time">770 ms</span></li>
+      
+        <li class="passed" id="test-866">History date labels, flags, SVG layers, and pagination sizing › renders cleanly in light theme at phone width with responsive columns <span class="time">781 ms</span></li>
+      
+        <li class="passed" id="test-865">History date labels, flags, SVG layers, and pagination sizing › renders cleanly in light theme at wide width with responsive columns <span class="time">762 ms</span></li>
+      
+        <li class="passed" id="test-872">History script-disabled fallback › renders base SVG, CSS legend hiding, and valid links without scripts <span class="time">800 ms</span></li>
+      
+        <li class="passed" id="test-871">History timezone boundary › groups days by viewer time zone instead of UTC <span class="time">744 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>rail-layout.spec.ts <span class="count">8</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-874">Coverage rail and breakpoints › has baseline notice and no branch or condition figures <span class="time">696 ms</span></li>
+      
+        <li class="passed" id="test-877">Coverage rail and breakpoints › keeps file names and percentages readable without overflow at 390x844 <span class="time">765 ms</span></li>
+      
+        <li class="passed" id="test-878">Coverage rail and breakpoints › keeps the rail in view after scrolling on a wide tall viewport <span class="time">724 ms</span></li>
+      
+        <li class="passed" id="test-879">Coverage rail and breakpoints › lets the rail scroll away on a short viewport <span class="time">695 ms</span></li>
+      
+        <li class="passed" id="test-881">Coverage rail and breakpoints › matches phone dark coverage baseline <span class="time">669 ms</span></li>
+      
+        <li class="passed" id="test-880">Coverage rail and breakpoints › matches wide light coverage baseline <span class="time">695 ms</span></li>
+      
+        <li class="passed" id="test-876">Coverage rail and breakpoints › places summary above files at 1359x900 <span class="time">704 ms</span></li>
+      
+        <li class="passed" id="test-875">Coverage rail and breakpoints › places summary beside files at 1360x900 with notice above both <span class="time">791 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>shared-header.spec.ts <span class="count">8</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-883">Shared header and nested navigation › handles not-latest notice unavailable reasons, unsafe folders, and fetch failures <span class="time">2.56 s</span></li>
+      
+        <li class="passed" id="test-885">Shared header and nested navigation › keeps long themed titles readable, preserves accessible tab names, and applies .covane.json overrides <span class="time">830 ms</span></li>
+      
+        <li class="passed" id="test-884">Shared header and nested navigation › matches trailing-slash and URL-encoded latest folder paths <span class="time">1.30 s</span></li>
+      
+        <li class="passed" id="test-882">Shared header and nested navigation › navigates Coverage, Tests, History, and Source tabs under a nested base path <span class="time">3.06 s</span></li>
+      
+        <li class="passed" id="test-888">Shared header and nested navigation › renders themed header and footer cleanly in dark theme at 1360x900 <span class="time">716 ms</span></li>
+      
+        <li class="passed" id="test-889">Shared header and nested navigation › renders themed header and footer cleanly in dark theme at 390x844 <span class="time">737 ms</span></li>
+      
+        <li class="passed" id="test-886">Shared header and nested navigation › renders themed header and footer cleanly in light theme at 1360x900 <span class="time">710 ms</span></li>
+      
+        <li class="passed" id="test-887">Shared header and nested navigation › renders themed header and footer cleanly in light theme at 390x844 <span class="time">745 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>source-navigation.spec.ts <span class="count">16</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-893">Source navigation and gaps › follows minimap links and reloads line anchors below the sticky gap bar <span class="time">1.49 s</span></li>
+      
+        <li class="passed" id="test-895">Source navigation and gaps › handles no-gap, empty, and single-gap files <span class="time">2.44 s</span></li>
+      
+        <li class="passed" id="test-894">Source navigation and gaps › keeps gutter columns pinned during horizontal code scroll without page overflow <span class="time">735 ms</span></li>
+      
+        <li class="passed" id="test-898">Source navigation and gaps › keeps header order, return link, active tab, and responsive typography across breakpoints <span class="time">1.01 s</span></li>
+      
+        <li class="passed" id="test-897">Source navigation and gaps › keeps hostile sample text inert and readable <span class="time">733 ms</span></li>
+      
+        <li class="passed" id="test-904">Source navigation and gaps › matches source gutter baseline (dark) <span class="time">735 ms</span></li>
+      
+        <li class="passed" id="test-903">Source navigation and gaps › matches source gutter baseline (light) <span class="time">757 ms</span></li>
+      
+        <li class="passed" id="test-892">Source navigation and gaps › moves target highlight across gap buttons, P/N keys, and minimap without growing history <span class="time">1.50 s</span></li>
+      
+        <li class="passed" id="test-891">Source navigation and gaps › navigates gaps with N and P keyboard shortcuts and ignores modified keys <span class="time">832 ms</span></li>
+      
+        <li class="passed" id="test-901">Source navigation and gaps › renders without overflow in dark theme at 1360x900 <span class="time">797 ms</span></li>
+      
+        <li class="passed" id="test-902">Source navigation and gaps › renders without overflow in dark theme at 390x844 <span class="time">686 ms</span></li>
+      
+        <li class="passed" id="test-899">Source navigation and gaps › renders without overflow in light theme at 1360x900 <span class="time">764 ms</span></li>
+      
+        <li class="passed" id="test-900">Source navigation and gaps › renders without overflow in light theme at 390x844 <span class="time">718 ms</span></li>
+      
+        <li class="passed" id="test-896">Source navigation and gaps › shows partial-coverage notice with conditional test results link <span class="time">1.40 s</span></li>
+      
+        <li class="passed" id="test-890">Source navigation and gaps › traverses all gaps with Previous and Next buttons and updates disabled states <span class="time">1.30 s</span></li>
+      
+        <li class="passed" id="test-905">Source script-disabled fallback › keeps buttons hidden while minimap and line anchors navigate <span class="time">860 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>tests-layout.spec.ts <span class="count">9</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-914">Tests page layout, themes, and failure captures › keeps an intermediate package visible for a direct failing case while hiding its passing child suite <span class="time">954 ms</span></li>
+      
+        <li class="passed" id="test-913">Tests page layout, themes, and failure captures › matches failure block baseline (dark) <span class="time">748 ms</span></li>
+      
+        <li class="passed" id="test-912">Tests page layout, themes, and failure captures › matches failure block baseline (light) <span class="time">742 ms</span></li>
+      
+        <li class="passed" id="test-911">Tests page layout, themes, and failure captures › orders time before name at 571px and aligns time right at 570px <span class="time">708 ms</span></li>
+      
+        <li class="passed" id="test-910">Tests page layout, themes, and failure captures › renders cleanly in dark theme at phone width <span class="time">685 ms</span></li>
+      
+        <li class="passed" id="test-909">Tests page layout, themes, and failure captures › renders cleanly in dark theme at wide width <span class="time">716 ms</span></li>
+      
+        <li class="passed" id="test-908">Tests page layout, themes, and failure captures › renders cleanly in light theme at phone width <span class="time">700 ms</span></li>
+      
+        <li class="passed" id="test-907">Tests page layout, themes, and failure captures › renders cleanly in light theme at wide width <span class="time">758 ms</span></li>
+      
+        <li class="passed" id="test-906">Tests page layout, themes, and failure captures › wraps long failure output, omits empty details, and toggles rail stickiness by height <span class="time">922 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>tests-page.spec.ts <span class="count">7</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-916">Tests page interactions and states › filters by Failed only, search, and distinct status messages <span class="time">1.12 s</span></li>
+      
+        <li class="passed" id="test-917">Tests page interactions and states › follows slowest-test links into collapsed and filtered suites, focuses, and leaves failure anchors alone <span class="time">2.40 s</span></li>
+      
+        <li class="passed" id="test-920">Tests page interactions and states › omits baseline deltas and incomplete banner on incomplete-coverage Tests page <span class="time">633 ms</span></li>
+      
+        <li class="passed" id="test-919">Tests page interactions and states › opens only the first nonempty path on an all-passing run without elapsed duration <span class="time">678 ms</span></li>
+      
+        <li class="passed" id="test-915">Tests page interactions and states › selects group tabs, swaps summaries, measures runtimes, and keeps hostile text inert <span class="time">1.08 s</span></li>
+      
+        <li class="passed" id="test-918">Tests page interactions and states › shows empty state without summary or suite list <span class="time">716 ms</span></li>
+      
+        <li class="passed" id="test-921">Tests script-disabled fallback › shows all group summaries, disables sticky rail, hides filters, and keeps links valid <span class="time">747 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>unavailable-page.spec.ts <span class="count">7</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-927">Unavailable runs and empty Tests reason › lays out unavailable page cleanly in dark theme at phone width <span class="time">647 ms</span></li>
+      
+        <li class="passed" id="test-926">Unavailable runs and empty Tests reason › lays out unavailable page cleanly in dark theme at wide width <span class="time">666 ms</span></li>
+      
+        <li class="passed" id="test-925">Unavailable runs and empty Tests reason › lays out unavailable page cleanly in light theme at phone width <span class="time">655 ms</span></li>
+      
+        <li class="passed" id="test-924">Unavailable runs and empty Tests reason › lays out unavailable page cleanly in light theme at wide width <span class="time">661 ms</span></li>
+      
+        <li class="passed" id="test-923">Unavailable runs and empty Tests reason › renders escaped hostile reason on unavailable Coverage and empty Tests pages <span class="time">748 ms</span></li>
+      
+        <li class="passed" id="test-922">Unavailable runs and empty Tests reason › shows metric placeholder cards, reason heading, failures, and next-step links <span class="time">1.39 s</span></li>
+      
+        <li class="passed" id="test-928">Unavailable script-disabled fallback › keeps reason, failures, and links usable without scripts <span class="time">716 ms</span></li>
+      
+    </ul>
+  </details>
+
+
+  <details class="suite">
+    <summary>webkit-checks.spec.ts <span class="count">3</span></summary>
+    <ul>
+      
+        <li class="passed" id="test-929">Cross-engine sticky, focus, and disclosure checks › keeps Coverage side rail and Source gap bar sticky while scrolling <span class="time">1.43 s</span></li>
+      
+        <li class="passed" id="test-930">Cross-engine sticky, focus, and disclosure checks › navigates source gaps with keyboard shortcuts and updates focus state <span class="time">1.05 s</span></li>
+      
+        <li class="passed" id="test-931">Cross-engine sticky, focus, and disclosure checks › toggles Coverage module and Tests suite disclosures with persistence <span class="time">1.85 s</span></li>
+      
+    </ul>
+  </details>
+
+      </section>
+    
+
+  </div>
+</div>
+
+      </main>
+      <footer class="page-footer">
+        <p>
+<svg class="covane-logo covane-logo-tight" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="4" y="4" width="8" height="56" fill="#263A4B" />
+  <rect x="4" y="4" width="8" height="26" class="logo-accent" fill="#76B1E3" />
+  <rect x="4" y="50" width="8" height="10" class="logo-accent" fill="#76B1E3" />
+  <rect x="18" y="4" width="42" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="26" y="19.3" width="26" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="26" y="34.7" width="18" height="10" class="logo-bars" fill="#E5ECF3" />
+  <rect x="18" y="50" width="34" height="10" class="logo-bars" fill="#E5ECF3" />
+</svg><span>Generated by <a href="https://covane.edudar.dev">covane</a></span></p>
+      </footer>
+    </div>
+    
+    
+      <script>(() => {
+  const format = new Intl.DateTimeFormat(undefined, { dateStyle: "short", timeStyle: "short" });
+  for (const time of document.querySelectorAll("time[datetime]")) {
+    time.textContent = format.format(new Date(time.dateTime));
+  }
+})();</script>
+    
+    
+      <script>(() => {
+  const controls = document.querySelector('.test-filters');
+  if (!controls) return;
+  controls.hidden = false;
+  const noMatches = document.querySelector('#no-test-matches');
+  const search = document.querySelector('#test-search');
+  const failed = document.querySelector('#failed-only');
+  const buttons = [...controls.querySelectorAll('[data-group-filter]')];
+  const summaries = [...document.querySelectorAll('[data-summary-group]')];
+  let selected = 'all';
+  const showSummary = () => summaries.forEach(summary => {
+    summary.hidden = summary.dataset.summaryGroup !== selected;
+    const label = summary.querySelector('.summary-scope');
+    if (label) label.hidden = true;
+  });
+  showSummary();
+  const filterNode = (node, prefix, query, failuresOnly) => {
+    const label = node.querySelector(':scope > summary').textContent;
+    const nextPrefix = prefix ? `${prefix} ${label}` : label;
+    const directCases = [...node.querySelectorAll(':scope > ul > li')];
+    directCases.forEach(row => {
+      row.hidden = (failuresOnly && !row.classList.contains('failed')) ||
+        !`${nextPrefix} ${row.textContent}`.toLocaleLowerCase().includes(query);
+    });
+    const children = [...node.querySelectorAll(':scope > .package, :scope > .suite')];
+    const hasVisibleChild = children.map(child => filterNode(child, nextPrefix, query, failuresOnly)).some(Boolean);
+    node.hidden = directCases.every(row => row.hidden) && !hasVisibleChild;
+    if (query || failuresOnly) node.open = !node.hidden;
+    return !node.hidden;
+  };
+  const apply = () => {
+    const query = search.value.trim().toLocaleLowerCase();
+    const failuresOnly = failed.checked;
+    const sections = [...document.querySelectorAll('[data-test-group]')];
+    sections.forEach(section => {
+      const groupMatches = selected === 'all' || section.dataset.testGroup === selected;
+      if (section.classList.contains('test-group')) {
+        const entries = [...section.querySelectorAll(':scope > .package, :scope > .suite')];
+        const hasVisibleEntry = entries.map(entry => filterNode(entry, '', query, failuresOnly)).some(Boolean);
+        section.hidden = !groupMatches || !hasVisibleEntry;
+      } else {
+        section.hidden = !groupMatches || !section.textContent.toLocaleLowerCase().includes(query);
+      }
+    });
+    const failures = document.querySelector('.failures');
+    if (failures) failures.hidden = [...failures.querySelectorAll('[data-test-group]')].every(row => row.hidden);
+    noMatches.hidden = sections.some(section => !section.hidden);
+    const allPassed = summaries.some(summary => !summary.hidden && summary.querySelector('.all-passed'));
+    noMatches.textContent = failuresOnly && !query && allPassed
+      ? 'All tests passed.' : 'No tests match the filters.';
+  };
+  buttons.forEach(button => button.addEventListener('click', () => {
+    selected = button.dataset.groupFilter;
+    buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+    showSummary();
+    apply();
+  }));
+  failed.addEventListener('change', apply);
+  search.addEventListener('input', apply);
+})();</script>
+    
+      <script>(() => {
+  const rail = document.querySelector('.test-cards.rail');
+  // The list of slowest tests is as tall as its names are long, so only a measurement
+  // says whether the whole rail can stay in view.
+  if (!rail || !rail.querySelector('.slowest')) return;
+  const stickyTop = 24;
+  const fit = () => rail.classList.toggle('outgrows-window', rail.offsetHeight + stickyTop > innerHeight);
+  new ResizeObserver(fit).observe(rail);
+  addEventListener('resize', fit);
+})();</script>
+    
+      <script>// Takes a reader to the row the address names: opens the folders above it, which not
+// every browser does itself, and drops whatever hides it.
+(() => {
+  const reveal = () => {
+    const row = location.hash.startsWith('#test-') && document.getElementById(location.hash.slice(1));
+    if (!row) return;
+    if (row.closest('[hidden]')) {
+      const search = document.querySelector('#test-search');
+      search.value = '';
+      document.querySelector('#failed-only').checked = false;
+      search.dispatchEvent(new Event('input'));
+    }
+    // Back and Forward can name a row outside the selected group.
+    if (row.closest('[hidden]')) document.querySelector('[data-group-filter="all"]').click();
+    for (let folder = row.closest('details'); folder; folder = folder.parentElement.closest('details')) {
+      folder.open = true;
+    }
+    row.tabIndex = -1;
+    row.focus({ preventScroll: true });
+    row.scrollIntoView();
+  };
+  // A second visit to the same row leaves the address unchanged, without a hashchange.
+  document.querySelectorAll('.slowest a').forEach(link => link.addEventListener('click', () => {
+    if (link.hash === location.hash) reveal();
+  }));
+  addEventListener('hashchange', reveal);
+  reveal();
+})();</script>
+    
+      <script>(() => {
+  const notice = document.querySelector(".not-latest-notice");
+  if (!notice) return;
+  const { latestUrl, historyUrl } = notice.dataset;
+  if (!latestUrl || typeof fetch !== "function") return;
+  const pathname = location.pathname;
+  const trimmed = pathname.endsWith("/")
+    ? pathname.slice(0, -1)
+    : pathname.slice(0, pathname.lastIndexOf("/"));
+  const rawFolder = trimmed.slice(trimmed.lastIndexOf("/") + 1);
+  if (!rawFolder) return;
+  let currentFolder;
+  try {
+    currentFolder = decodeURIComponent(rawFolder);
+  } catch {
+    return;
+  }
+  const basePath = historyUrl ? historyUrl.slice(0, historyUrl.lastIndexOf("/") + 1) : "../";
+  fetch(latestUrl, { cache: "no-cache" })
+    .then(response => (response.ok ? response.json() : null))
+    .then(latest => {
+      if (
+        !latest || typeof latest.folder !== "string" || !latest.folder ||
+        latest.folder.includes("/") || latest.folder === "." || latest.folder === ".." ||
+        latest.folder === currentFolder
+      ) {
+        return;
+      }
+      const strong = document.createElement("strong");
+      strong.textContent = "Not the latest commit.";
+      const detail = document.createElement("span");
+      const label = latest.commit || latest.folder;
+      detail.textContent = latest.unavailable
+        ? `Latest commit ${label} has no coverage data (${latest.unavailable}).`
+        : `Viewing an earlier commit; latest is ${label}.`;
+      const links = document.createElement("span");
+      links.className = "notice-links";
+      const latestLink = document.createElement("a");
+      latestLink.href = `${basePath}${encodeURIComponent(latest.folder)}/index.html`;
+      latestLink.textContent = "View latest commit";
+      links.append(latestLink);
+      if (historyUrl) {
+        const historyLink = document.createElement("a");
+        historyLink.href = historyUrl;
+        historyLink.textContent = "View history";
+        links.append(historyLink);
+      }
+      notice.replaceChildren(strong, detail, links);
+      notice.hidden = false;
+    })
+    .catch(() => {});
+})();</script>
+    
+  </body>
+</html>
