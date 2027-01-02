@@ -112,6 +112,13 @@ Hero figures, counts, the files table, the side rail and responsive columns.
 - Given: the pinned container, a phone viewport and the dark theme
 - Then: the first screen matches the reviewed screenshot
 
+### `coverage-filter-touch-size` · File filter uses 16 px text on coarse pointers
+
+- Spec: [Thresholds and theme](../../../docs/spec/report-ui.md#thresholds-and-theme)
+- Given: the coverage page with a coarse pointer and with a fine pointer
+- Then: the file filter computes to at least 16 px on coarse pointers and keeps 14 px on
+  fine pointers
+
 ### `coverage-columns-lines-regions` · Line and region columns hide in stages
 
 - Status: gap

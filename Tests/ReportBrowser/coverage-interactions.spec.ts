@@ -6,6 +6,8 @@ const FULL_BAR_VIEWPORT = { width: 1600, height: 900 };
 const PHONE_VIEWPORT = { width: 390, height: 844 };
 const BREAKPOINT_NO_LEGEND = { width: 710, height: 800 };
 const BREAKPOINT_PHONE = { width: 570, height: 800 };
+const MIN_TOUCH_INPUT_FONT_PX = 16;
+const FINE_INPUT_FONT_PX = 14;
 const SCROLL_OFFSET_PX = 400;
 const MIN_SCROLL_OFFSET_PX = 100;
 const SUBPIXEL_TOLERANCE_PX = 1;
@@ -343,6 +345,39 @@ test.describe("Coverage script-disabled fallback", () => {
 
     await page.goto(THEMED_URL, { waitUntil: "networkidle" });
     await expect(page.locator(".byline")).toContainText('<script>window.__covaneXSS = true;</script>');
+    expect(issues).toEqual([]);
+  });
+});
+
+test.describe("Coverage coarse pointer file filter", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: PHONE_VIEWPORT });
+
+  test("sizes the file filter to at least 16 px on coarse pointers and keeps 14 px on fine pointers", { tag: "@flow:coverage-filter-touch-size" }, async ({ page, browser }) => {
+    const issues = await openPage(page, LATEST_URL);
+    expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+    const coarseFontSize = await page.locator("#filter").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(coarseFontSize).toBeGreaterThanOrEqual(MIN_TOUCH_INPUT_FONT_PX);
+
+    await page.setViewportSize(WIDE_VIEWPORT);
+    const wideCoarseFontSize = await page.locator("#filter").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(wideCoarseFontSize).toBeGreaterThanOrEqual(MIN_TOUCH_INPUT_FONT_PX);
+
+    const fineContext = await browser.newContext({
+      baseURL: process.env.REPORT_BASE_URL,
+      hasTouch: false,
+      isMobile: false,
+      viewport: WIDE_VIEWPORT,
+    });
+    try {
+      const finePage = await fineContext.newPage();
+      const fineIssues = await openPage(finePage, LATEST_URL);
+      expect(await finePage.evaluate(() => matchMedia("(pointer: fine)").matches)).toBe(true);
+      const fineFontSize = await finePage.locator("#filter").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      expect(fineFontSize).toBe(FINE_INPUT_FONT_PX);
+      expect(fineIssues).toEqual([]);
+    } finally {
+      await fineContext.close();
+    }
     expect(issues).toEqual([]);
   });
 });
