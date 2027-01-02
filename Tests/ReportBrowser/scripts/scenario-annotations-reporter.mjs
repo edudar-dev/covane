@@ -16,6 +16,10 @@ export default class ScenarioAnnotationsReporter {
     this.commit = process.env.GITHUB_SHA;
   }
 
+  printsToStdio() {
+    return false;
+  }
+
   onBegin() {
     this.scenarios = readScenarioMap(scenariosDir);
   }

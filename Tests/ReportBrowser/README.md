@@ -187,3 +187,7 @@ REPORT_WEBKIT=1 PLAYWRIGHT_JUNIT_OUTPUT_NAME=/results/webkit-junit.xml \
 ```
 
 `/summary.md` is the step's `$GITHUB_STEP_SUMMARY`, mounted into the container.
+`playwright.config.ts` wires `scripts/scenario-annotations-reporter.mjs` so Chromium and
+WebKit JUnit XML carry `covane.*` scenario `<properties>` (title, `Given`/`When`/`Then`,
+and commit-pinned `Scenario`/`Spec` links when `GITHUB_REPOSITORY` and `GITHUB_SHA` are
+set; CI forwards both into the container).
