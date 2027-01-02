@@ -5,12 +5,17 @@ const BELOW_RAIL_VIEWPORT = { width: 1359, height: 900 };
 const PHONE_VIEWPORT = { width: 390, height: 844 };
 const ROW_WIDE_VIEWPORT = { width: 571, height: 800 };
 const ROW_PHONE_VIEWPORT = { width: 570, height: 800 };
+const ABOVE_SMALL_PHONE_VIEWPORT = { width: 406, height: 800 };
+const SMALL_PHONE_VIEWPORT = { width: 405, height: 800 };
 const STICKY_TOP_PX = 24;
 const SCROLL_OFFSET_PX = 400;
 const MIN_SCROLL_OFFSET_PX = 150;
 const SUBPIXEL_TOLERANCE_PX = 1;
 const STICKY_TOLERANCE_PX = 4;
 const TOUCH_TARGET_PX = 44;
+const MIN_TOUCH_INPUT_FONT_PX = 16;
+const HERO_MOBILE_FONT_PX = 34;
+const HERO_UNIT_RATIO = 0.5;
 const RUN_SNAPSHOTS = process.env.REPORT_SNAPSHOTS === "1";
 
 const FAILED_URL = "/_scenarios/tests-failed/tests.html";
@@ -198,6 +203,138 @@ test.describe("Tests page layout, themes, and failure captures", () => {
     await expect(failingRow).toBeVisible();
     await expect(childSuite).toBeHidden();
     await expect(passingRow).toBeHidden();
+    expect(issues).toEqual([]);
+  });
+
+  test("wraps controls without overflow and expands search to a full row at 570 px and below", { tag: "@flow:tests-controls-wrap" }, async ({ page }) => {
+    const issues = await openTestsPage(page, FAILED_URL);
+    const head = page.locator(".test-suites-head");
+    const filters = page.locator(".test-filters");
+    const failedOnly = page.locator(".failed-only");
+    const search = page.locator(".test-search");
+
+    for (const viewport of [ROW_PHONE_VIEWPORT, PHONE_VIEWPORT]) {
+      await page.setViewportSize(viewport);
+      await expectNoPageOverflow(page);
+      expect(
+        await head.evaluate((el) => el.scrollWidth <= el.clientWidth),
+        `controls head fits at ${viewport.width}px`,
+      ).toBe(true);
+
+      const filtersBox = await boxOf(filters);
+      const failedOnlyBox = await boxOf(failedOnly);
+      const searchBox = await boxOf(search);
+      expect(searchBox.y, `search wraps below Failed only at ${viewport.width}px`).toBeGreaterThanOrEqual(
+        failedOnlyBox.y + failedOnlyBox.height - SUBPIXEL_TOLERANCE_PX,
+      );
+      expect(
+        Math.abs(searchBox.width - filtersBox.width),
+        `search takes a full row at ${viewport.width}px`,
+      ).toBeLessThanOrEqual(SUBPIXEL_TOLERANCE_PX);
+    }
+    expect(issues).toEqual([]);
+  });
+
+  test("scales summary figures, keeps units at half size, and wraps totals and changes at 405 px and below", { tag: "@flow:tests-hero-scale" }, async ({ page }) => {
+    await page.setViewportSize(ABOVE_SMALL_PHONE_VIEWPORT);
+    const issues = await openTestsPage(page, FAILED_URL);
+    const summary = page.getByRole("region", { name: "All groups" });
+    const figures = summary.locator(".test-figure");
+    expect(await figures.count()).toBeGreaterThanOrEqual(2);
+
+    const widerFontSize = await figures.first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(widerFontSize).toBeGreaterThan(HERO_MOBILE_FONT_PX);
+
+    await page.setViewportSize(SMALL_PHONE_VIEWPORT);
+    await expectNoPageOverflow(page);
+
+    for (const figure of await figures.all()) {
+      const metrics = await figure.evaluate((el) => {
+        const style = getComputedStyle(el);
+        const unit = el.querySelector("span");
+        const article = el.closest("article")!;
+        return {
+          fontSize: parseFloat(style.fontSize),
+          unitFontSize: unit ? parseFloat(getComputedStyle(unit).fontSize) : null,
+          overflowWrap: style.overflowWrap,
+          fitsWidth: el.getBoundingClientRect().right <= article.getBoundingClientRect().right + 1,
+        };
+      });
+      expect(metrics.fontSize).toBeLessThanOrEqual(HERO_MOBILE_FONT_PX + SUBPIXEL_TOLERANCE_PX);
+      expect(metrics.fontSize).toBeLessThan(widerFontSize);
+      expect(metrics.unitFontSize).not.toBeNull();
+      expect(Math.abs(metrics.unitFontSize! - metrics.fontSize * HERO_UNIT_RATIO)).toBeLessThanOrEqual(
+        SUBPIXEL_TOLERANCE_PX,
+      );
+      expect(metrics.overflowWrap).toBe("anywhere");
+      expect(metrics.fitsWidth).toBe(true);
+    }
+
+    const details = await summary.locator(":scope > article .test-detail").all();
+    expect(details.length).toBeGreaterThan(0);
+    for (const detail of details) {
+      const detailMetrics = await detail.evaluate((el) => {
+        const article = el.closest("article")!;
+        return {
+          overflowWrap: getComputedStyle(el).overflowWrap,
+          fitsWidth: el.getBoundingClientRect().right <= article.getBoundingClientRect().right + 1,
+        };
+      });
+      expect(detailMetrics.overflowWrap).toBe("anywhere");
+      expect(detailMetrics.fitsWidth).toBe(true);
+    }
+    expect(issues).toEqual([]);
+  });
+});
+
+test.describe("Tests coarse pointer touch targets", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: PHONE_VIEWPORT });
+
+  test("gives every Tests control and summary row at least 44 px touch targets", { tag: "@flow:tests-touch-targets" }, async ({ page }) => {
+    const expectTouchTarget = async (locator: Locator, label: string) => {
+      const box = await boxOf(locator);
+      expect(box.width, `${label} width`).toBeGreaterThanOrEqual(TOUCH_TARGET_PX);
+      expect(box.height, `${label} height`).toBeGreaterThanOrEqual(TOUCH_TARGET_PX);
+    };
+
+    const issues = await openTestsPage(page, FAILED_URL);
+    expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+
+    const groupTabs = await page.locator(".test-groups button").all();
+    expect(groupTabs.length).toBeGreaterThan(1);
+    for (const tab of groupTabs) {
+      const name = (await tab.innerText()).trim();
+      await expectTouchTarget(tab, `Tests group tab "${name}"`);
+    }
+
+    await expectTouchTarget(page.locator(".failed-only"), "Tests Failed only");
+
+    const search = page.locator("#test-search");
+    await expectTouchTarget(search, "Tests search");
+    const searchFontSize = await search.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(searchFontSize).toBeGreaterThanOrEqual(MIN_TOUCH_INPUT_FONT_PX);
+
+    // Open every package so every nested package and suite summary is visible and measured.
+    await page.locator("details.package").evaluateAll((elements) => {
+      for (const el of elements) {
+        (el as HTMLDetailsElement).open = true;
+      }
+    });
+
+    const packageSummaries = await page.locator("details.package > summary").all();
+    expect(packageSummaries.length).toBeGreaterThan(0);
+    for (const summary of packageSummaries) {
+      const name = (await summary.innerText()).trim();
+      await expectTouchTarget(summary, `Tests package summary "${name}"`);
+    }
+
+    const suiteSummaries = await page.locator("details.suite > summary").all();
+    expect(suiteSummaries.length).toBeGreaterThan(0);
+    for (const summary of suiteSummaries) {
+      const name = (await summary.innerText()).trim();
+      await expectTouchTarget(summary, `Tests suite summary "${name}"`);
+    }
+
     expect(issues).toEqual([]);
   });
 });

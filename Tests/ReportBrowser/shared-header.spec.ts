@@ -1,13 +1,17 @@
 import { expect, test, type Locator, type Page } from "./web-coverage.js";
 
 const WIDE_VIEWPORT = { width: 1360, height: 900 };
+const FULL_BAR_VIEWPORT = { width: 1600, height: 900 };
 const PHONE_VIEWPORT = { width: 390, height: 844 };
 const NARROW_ICONS_VIEWPORT = { width: 280, height: 700 };
 const TOUCH_TARGET_PX = 44;
 const SUBPIXEL_TOLERANCE_PX = 1;
 
 const EARLIER_URL = "/_scenarios/linked/tests/1111111/index.html";
+const LATEST_URL = "/_scenarios/linked/tests/2222222/index.html";
 const THEMED_URL = "/_scenarios/coverage-themed/index.html";
+const SOURCE_GAPS_URL = "/_scenarios/source-full/coverage/Demo/Gaps.swift.html";
+const HISTORY_DENSE_URL = "/_scenarios/history-dense/index.html";
 
 function trackPageIssues(page: Page, allowFailedUrls: string[] = []): string[] {
   const issues: string[] = [];
@@ -299,5 +303,56 @@ test.describe("Shared header coarse pointer touch targets", () => {
 
     expect(await header.getAttribute("data-fit")).toBe("icons");
     expect(issues).toEqual([]);
+  });
+
+  test("gives Coverage, Source, and History controls at least 44 px touch targets", { tag: "@flow:shared-touch-targets" }, async ({ page }) => {
+    const expectTouchTarget = async (locator: Locator, label: string) => {
+      const box = await boxOf(locator);
+      expect(box.width, `${label} width`).toBeGreaterThanOrEqual(TOUCH_TARGET_PX);
+      expect(box.height, `${label} height`).toBeGreaterThanOrEqual(TOUCH_TARGET_PX);
+    };
+
+    // Full-bar viewport keeps every sortable Coverage column heading visible.
+    await page.setViewportSize(FULL_BAR_VIEWPORT);
+    const coverageIssues = await openPage(page, LATEST_URL);
+    expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+
+    const columnButtons = await page.locator(".columns button").all();
+    expect(columnButtons.length).toBeGreaterThan(0);
+    for (const button of columnButtons) {
+      const name = (await button.innerText()).trim();
+      await expectTouchTarget(button, `Coverage column heading "${name}"`);
+    }
+    await expectTouchTarget(page.locator("label.compact-toggle"), "Coverage Compact checkbox");
+    expect(coverageIssues).toEqual([]);
+
+    await page.setViewportSize(PHONE_VIEWPORT);
+    const sourceIssues = await openPage(page, SOURCE_GAPS_URL);
+    await expectTouchTarget(page.getByRole("link", { name: /All files/ }), "Source back link");
+    const gapButtons = await page.getByRole("group", { name: "Gaps in this file" }).getByRole("button").all();
+    expect(gapButtons).toHaveLength(2);
+    for (const button of gapButtons) {
+      const name = (await button.innerText()).trim();
+      await expectTouchTarget(button, `Source gap button "${name}"`);
+    }
+    expect(sourceIssues).toEqual([]);
+
+    await page.setViewportSize(WIDE_VIEWPORT);
+    const historyIssues = await openPage(page, HISTORY_DENSE_URL);
+    const pager = page.getByRole("navigation", { name: "History pages" });
+    await expect(pager).toBeVisible();
+    const pagerButtons = await pager.getByRole("button").all();
+    expect(pagerButtons).toHaveLength(2);
+    for (const button of pagerButtons) {
+      const name = (await button.innerText()).trim();
+      await expectTouchTarget(button, `History pager button "${name}"`);
+    }
+    const legendLabels = await page.locator(".trend-legend label").all();
+    expect(legendLabels.length).toBeGreaterThan(0);
+    for (const label of legendLabels) {
+      const name = (await label.innerText()).trim();
+      await expectTouchTarget(label, `History legend control "${name}"`);
+    }
+    expect(historyIssues).toEqual([]);
   });
 });
