@@ -98,6 +98,8 @@ main { padding: 24px 0 8px; }
 .page-header[data-fit="icons"] .tab-icon { display: block; }
 .page-header[data-fit="icons"] .tab-label {
   position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
