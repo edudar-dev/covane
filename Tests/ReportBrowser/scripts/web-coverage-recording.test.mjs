@@ -67,3 +67,75 @@ test("records the stylesheet of a page without scripts", { timeout: TIMEOUT_MS }
 
   assert.deepEqual(records.map(({ kind, source }) => [kind, source]), [["css", STYLE]]);
 });
+
+test("keeps the coverage of a page closed before its context", { timeout: TIMEOUT_MS }, async () => {
+  const records = await recordVisit({ javaScriptEnabled: true }, async (page) => {
+    await page.close();
+  });
+
+  assert.deepEqual(
+    [FIRST_SCRIPT, STYLE].filter((source) => !ran(records, source)),
+    [],
+  );
+});
+
+test("does not warn when the context closes while a link navigation is paused", { timeout: TIMEOUT_MS }, async (t) => {
+  const warnings = [];
+  const originalWarn = console.warn;
+  console.warn = (...args) => warnings.push(args.join(" "));
+  t.after(() => {
+    console.warn = originalWarn;
+  });
+
+  const records = new CoverageRecords();
+  const restore = recordContexts(browser, records, true);
+  try {
+    const context = await browser.newContext({ javaScriptEnabled: true });
+    await context.route(`${ORIGIN}/**`, (route) => {
+      const { pathname } = new URL(route.request().url());
+      return pathname === "/style.css"
+        ? route.fulfill({ contentType: "text/css", body: STYLE })
+        : route.fulfill({ contentType: "text/html", body: PAGES[pathname] });
+    });
+
+    let resolveClosed;
+    const closed = new Promise((resolve) => {
+      resolveClosed = resolve;
+    });
+    let resolveResumeAttempt;
+    const resumeAttempted = new Promise((resolve) => {
+      resolveResumeAttempt = resolve;
+    });
+    let resumeSettled;
+    const newCDPSession = context.newCDPSession.bind(context);
+    context.newCDPSession = async (target) => {
+      const session = await newCDPSession(target);
+      const send = session.send.bind(session);
+      session.send = (method, params) => {
+        if (method === "Debugger.resume") {
+          const result = closed.then(() => send(method, params));
+          resumeSettled = result.catch(() => {});
+          resolveResumeAttempt();
+          return result;
+        }
+        return send(method, params);
+      };
+      return session;
+    };
+
+    const page = await context.newPage();
+    await page.goto(`${ORIGIN}/first`);
+    const click = page.click("a").catch(() => {});
+    await resumeAttempted;
+    await context.close();
+    resolveClosed();
+    await resumeSettled;
+    await click;
+    // Wait for `Debugger.paused`'s `.catch(...)` handler after `resume` rejects.
+    await new Promise((resolve) => setImmediate(resolve));
+  } finally {
+    restore();
+  }
+
+  assert.deepEqual(warnings, []);
+});

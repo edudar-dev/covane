@@ -93,9 +93,10 @@ Playwright's own `test` without `REPORT_WEB_COVERAGE=1`. A page made by a contex
 creates is recorded too.
 
 Chromium forgets a page's coverage when the page is left, so the fixture reads it first: at
-`goto` and `reload`, when a script or a link leaves the page, and at the end. A page with
-JavaScript disabled cannot be held at a link, so what it used is lost if the test leaves it
-that way. `goBack` and `goForward` are not handled.
+`goto`, `reload`, and `close`, when a script or a link leaves the page, and at the end. A
+page with JavaScript disabled cannot be held at a link, so what it used is lost if the test
+leaves it that way. `goBack`, `goForward`, and popups (such as `target=_blank`) are not
+handled.
 
 ## Container pixel comparisons
 
