@@ -528,6 +528,45 @@ async function generateTestsAndUnavailableScenarios(covaneBin, outputDir, inputD
     "--output", path.join(scenariosRoot, "tests-intermediate"),
   ], dir);
 
+  const detailsXml = path.join(dir, "details.xml");
+  fs.writeFileSync(
+    detailsXml,
+    [
+      '<testsuite name="Details" tests="4" failures="1">',
+      '  <testcase classname="browser::tests-page.spec.ts" name="shows inline metadata" time="0.42">',
+      "    <properties>",
+      '      <property name="covane.title" value="Shows scenario details inline directly below the monospace test name"/>',
+      '      <property name="covane.note" value="Rendered directly inside the case row."/>',
+      '      <property name="covane.detail.Given" value="a testcase with covane properties"/>',
+      '      <property name="covane.detail.When" value="the reader toggles the cue"/>',
+      '      <property name="covane.detail.Then" value="notes, entries, and https links expand"/>',
+      '      <property name="covane.link.Scenario" value="https://github.com/edudar-dev/covane/blob/a1b2c3d/Tests/ReportBrowser/scenarios/tests.md#L1"/>',
+      '      <property name="covane.link.Spec" value="https://github.com/edudar-dev/covane/blob/a1b2c3d/docs/spec/tests-and-history.md"/>',
+      "    </properties>",
+      "  </testcase>",
+      '  <testcase classname="browser::tests-page.spec.ts" name="keeps failure link independent" time="0.18">',
+      "    <properties>",
+      '      <property name="covane.title" value="Failing row with inline details"/>',
+      '      <property name="covane.detail.Owner" value="report-ui"/>',
+      "    </properties>",
+      '    <failure message="Expected inline details to stay collapsed">tests-page.spec.ts:12</failure>',
+      "  </testcase>",
+      '  <testcase classname="browser::tests-page.spec.ts" name="uses fallback cue" time="0.05">',
+      "    <properties>",
+      '      <property name="covane.detail.Keyword" value="unique-metadata-token"/>',
+      "    </properties>",
+      "  </testcase>",
+      '  <testcase classname="browser::tests-page.spec.ts" name="plain case" time="0.01"/>',
+      "</testsuite>",
+    ].join("\n") + "\n",
+    "utf8",
+  );
+  await runCovane(covaneBin, [
+    ...baseArgs, "--subject", "Tests with inline metadata",
+    "--junit", `browser=${detailsXml}`,
+    "--output", path.join(scenariosRoot, "tests-details"),
+  ], dir);
+
   const unavailableLinkedRoot = path.join(scenariosRoot, "unavailable-linked");
   const stageGood = path.join(dir, "stage-good");
   fs.mkdirSync(unavailableLinkedRoot, { recursive: true });

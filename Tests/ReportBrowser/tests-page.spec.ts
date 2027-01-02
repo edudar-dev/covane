@@ -7,6 +7,7 @@ const MIN_SCROLL_OFFSET_PX = 150;
 const FAILED_URL = "/_scenarios/tests-failed/tests.html";
 const PASSING_URL = "/_scenarios/tests-passing/tests.html";
 const EMPTY_URL = "/_scenarios/tests-empty/tests.html";
+const DETAILS_URL = "/_scenarios/tests-details/tests.html";
 const INCOMPLETE_TESTS_URL = "/_scenarios/coverage-incomplete/tests.html";
 
 function trackPageIssues(page: Page): string[] {
@@ -308,5 +309,82 @@ test.describe("Tests script-disabled fallback", () => {
     await failureLink.click();
     await expect(page).toHaveURL(new RegExp(`${href}$`));
     expect(issues).toEqual([]);
+  });
+});
+
+test.describe("Tests inline case details", () => {
+  test("toggles disclosures, isolates failure links, searches metadata, and lays out cleanly", { tag: "@flow:tests-case-details" }, async ({ page, browser }) => {
+    const detailsRow = (name: string) => page.locator("details.suite > ul > li", { hasText: name });
+    for (const scheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.setViewportSize(WIDE_VIEWPORT);
+      const issues = await openTestsPage(page, DETAILS_URL);
+
+      const richRow = detailsRow("shows inline metadata");
+      const richDetails = richRow.locator("details.case-details");
+      const failingRow = detailsRow("keeps failure link independent");
+      const failingDetails = failingRow.locator("details.case-details");
+      const fallbackRow = detailsRow("uses fallback cue");
+      const plainRow = detailsRow("plain case");
+
+      await expect(richDetails).not.toHaveAttribute("open", "");
+      await expect(plainRow.locator("details.case-details")).toHaveCount(0);
+      await expect(fallbackRow.locator("details.case-details > summary")).toHaveText("Keyword");
+
+      // Wide alignment: disclosure sits directly below the test name column (past .time).
+      const timeBox = await boxOf(richRow.locator(".time"));
+      const detailsBox = await boxOf(richDetails);
+      expect(detailsBox.x).toBeGreaterThan(timeBox.x + timeBox.width);
+
+      await richDetails.locator(":scope > summary").click();
+      await expect(richDetails).toHaveAttribute("open", "");
+      await expect(richDetails).toContainText("Rendered directly inside the case row.");
+      await expect(richDetails.getByRole("link", { name: "Scenario" })).toBeVisible();
+
+      // Expanded body children share one left edge inside the left-ruled panel and one font.
+      const noteBox = await boxOf(richDetails.locator(".case-note"));
+      const dlBox = await boxOf(richDetails.locator(".case-entries"));
+      const linksBox = await boxOf(richDetails.locator(".case-links"));
+      expect(Math.abs(dlBox.x - noteBox.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(linksBox.x - noteBox.x)).toBeLessThanOrEqual(1);
+      const [noteFont, linksFont] = await richDetails.evaluate((el) => [
+        getComputedStyle(el.querySelector(".case-note")!).font,
+        getComputedStyle(el.querySelector(".case-links")!).font,
+      ]);
+      expect(linksFont).toBe(noteFont);
+
+      // Clicking the failure link jumps to the failure block without toggling details.
+      await failingRow.locator(":scope > a").click();
+      await expect(page).toHaveURL(/#failure-\d+$/);
+      await expect(failingDetails).not.toHaveAttribute("open", "");
+
+      // Searching matches metadata text inside collapsed details.
+      const search = page.getByRole("searchbox", { name: "Filter tests" });
+      await search.fill("unique-metadata-token");
+      await expect(fallbackRow).toBeVisible();
+      await expect(richRow).toBeHidden();
+      await search.fill("");
+
+      // Phone width: no horizontal overflow, dt stacks above dd.
+      await page.setViewportSize({ width: 390, height: 844 });
+      const dtBox = await boxOf(richDetails.locator("dt").first());
+      const ddBox = await boxOf(richDetails.locator("dd").first());
+      expect(ddBox.y).toBeGreaterThanOrEqual(dtBox.y + dtBox.height - 1);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+      expect(overflow).toBe(true);
+      expect(issues).toEqual([]);
+    }
+
+    // No-JS usability: disclosures still toggle natively.
+    const noJSContext = await browser.newContext({ javaScriptEnabled: false });
+    const noJSPage = await noJSContext.newPage();
+    try {
+      await openTestsPage(noJSPage, DETAILS_URL);
+      const disclosure = noJSPage.locator("details.suite > ul > li", { hasText: "shows inline metadata" }).locator("details.case-details");
+      await disclosure.locator(":scope > summary").click();
+      await expect(disclosure).toHaveAttribute("open", "");
+    } finally {
+      await noJSContext.close();
+    }
   });
 });

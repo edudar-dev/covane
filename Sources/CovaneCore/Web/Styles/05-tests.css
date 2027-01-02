@@ -174,4 +174,42 @@
 .package li.failed::before, .suite li.failed::before { content: "×"; color: var(--miss); }
 .package li.skipped::before, .suite li.skipped::before { content: "–"; color: var(--muted); }
 .package li.failed, .suite li.failed { color: var(--miss); }
+.package li.failed > a, .suite li.failed > a { color: inherit; }
 .package li.skipped, .suite li.skipped { color: var(--muted); }
+.case-title { grid-column: 2 / -1; min-width: 0; margin: 2px 0 0; font: 12.5px/1.45 var(--sans); color: var(--muted); overflow-wrap: anywhere; }
+.case-details { grid-column: 2 / -1; min-width: 0; margin-top: 2px; font: 12.5px/1.45 var(--sans); color: var(--fg); }
+.case-details > summary {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 100%;
+  padding: 0;
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.case-details > summary::-webkit-details-marker { display: none; }
+.case-details > summary:hover { color: var(--fg); }
+.case-details > summary::before {
+  content: "";
+  width: .35rem;
+  height: .35rem;
+  flex: none;
+  margin-top: .45em;
+  border: solid currentColor;
+  border-width: 0 1.4px 1.4px 0;
+  transform: rotate(-45deg);
+}
+.case-details[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
+.case-details-body { display: grid; gap: 6px; margin: 5px 0 2px 2px; padding-left: 11px; border-left: 1px solid var(--line); }
+.case-note { margin: 0; overflow-wrap: anywhere; }
+.case-entries { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; margin: 0; }
+.case-entries dt { color: var(--muted); font-weight: 500; }
+.case-entries dd { margin: 0; overflow-wrap: anywhere; }
+.case-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; }
+/* Nested link items sit inside test-row lists; reset list indent, row borders, grid tracks, and marks. */
+.package ul.case-links, .suite ul.case-links { margin: 0; padding: 0; font: inherit; }
+.package ul.case-links > li, .suite ul.case-links > li { display: inline-flex; padding: 0; border-top: 0; }
+.package ul.case-links > li::before, .suite ul.case-links > li::before { content: none; }
+.package ul.case-links > li:hover, .suite ul.case-links > li:hover { background: none; }
