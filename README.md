@@ -43,8 +43,10 @@ Covane's own report is published on every push to `main`:
 - **Tests page** from labelled JUnit XML: passed of total (with **Elapsed test time**
   when measured via `covane time` or `--test-timing`, and baseline changes), a tab for
   each group, the five slowest tests beside them on wide screens, search and **Failed
-  only**, failures first with their messages, then each
-  group's suites nested by sub-module or suite segment and folding out their cases.
+  only**, failures first with their messages, then each group's suites nested by
+  sub-module or suite segment and folding out their cases. Optional `covane.*` testcase
+  `<properties>` surface inline below the test name (see
+  [docs/spec/tests-and-history.md](docs/spec/tests-and-history.md#test-metadata-covane-junit-properties)).
 - **History page** with a coverage chart and per-run changes, including runs without
   data and links to each run's test results. The chart dates the first run of each day and
   shades the runs the table is showing. Rest the pointer on the chart, or click or
@@ -538,7 +540,9 @@ Options:
   `tests.html` from them, with failures first and every suite folding out its cases,
   and a Tests tab links it. `swift test --xunit-output build/results/tests.xml`
   writes `tests-swift-testing.xml` for Swift Testing; XCTest's `tests.xml` was only seen
-  with `--parallel` too. Passing the folder takes whichever exist.
+  with `--parallel` too. Passing the folder takes whichever exist. Optional `covane.*`
+  `<testcase><properties>` entries render inline details on the Tests page (see
+  [docs/spec/tests-and-history.md](docs/spec/tests-and-history.md#test-metadata-covane-junit-properties)).
 - `--tests <n> --failed <n> --skipped <n>`: record test counts in the summary without a
   results page (all three or none). Not together with `--junit`.
 

@@ -429,7 +429,7 @@ public struct TestsPage: Sendable {
     }
 
     private static func caseValue(index: Int, testCase: TestResults.TestCase) -> TemplateValue {
-        let details = caseDetailsValue(testCase.details)
+        let metadata = caseMetadataValue(testCase.details)
         switch testCase.outcome {
         case .passed:
             return .object([
@@ -439,7 +439,8 @@ public struct TestsPage: Sendable {
                 "failureID": .bool(false),
                 "time": formattedTime(testCase.seconds).map(TemplateValue.string) ?? .bool(false),
                 "reason": .bool(false),
-                "details": details,
+                "details": metadata.details,
+                "titleOnly": metadata.titleOnly,
             ])
         case .failed:
             return .object([
@@ -449,7 +450,8 @@ public struct TestsPage: Sendable {
                 "failureID": .string(failureID(at: index)),
                 "time": formattedTime(testCase.seconds).map(TemplateValue.string) ?? .bool(false),
                 "reason": .bool(false),
-                "details": details,
+                "details": metadata.details,
+                "titleOnly": metadata.titleOnly,
             ])
         case .skipped(let message):
             return .object([
@@ -459,25 +461,30 @@ public struct TestsPage: Sendable {
                 "failureID": .bool(false),
                 "time": .bool(false),
                 "reason": .string(message),
-                "details": details,
+                "details": metadata.details,
+                "titleOnly": metadata.titleOnly,
             ])
         }
     }
 
     /// Filters links to `https://` URLs defensively even when cases were constructed in Swift (D3).
-    private static func caseDetailsValue(_ details: TestResults.CaseDetails?) -> TemplateValue {
-        guard let details else { return .bool(false) }
+    /// Title-only cases (including when every link is rejected) render a plain subline instead of
+    /// an empty disclosure.
+    private static func caseMetadataValue(
+        _ details: TestResults.CaseDetails?
+    ) -> (details: TemplateValue, titleOnly: TemplateValue) {
+        guard let details else { return (.bool(false), .bool(false)) }
         let safeLinks = details.links.filter { TestResults.CaseDetails.isSafeHTTPSURL($0.url) }
-        guard
-            details.title != nil || !details.notes.isEmpty || !details.entries.isEmpty
-                || !safeLinks.isEmpty
-        else { return .bool(false) }
+        let hasBody = !details.notes.isEmpty || !details.entries.isEmpty || !safeLinks.isEmpty
+        guard hasBody else {
+            return (.bool(false), details.title.map(TemplateValue.string) ?? .bool(false))
+        }
         let cue =
             details.title
             ?? details.entries.first?.label
             ?? safeLinks.first?.label
             ?? "Notes"
-        return .object([
+        let value = TemplateValue.object([
             "cue": .string(cue),
             "notes": .array(details.notes.map(TemplateValue.string)),
             "hasEntries": .bool(!details.entries.isEmpty),
@@ -491,6 +498,7 @@ public struct TestsPage: Sendable {
                     .object(["label": .string($0.label), "url": .string($0.url)])
                 }),
         ])
+        return (value, .bool(false))
     }
 
     /// Under a second in whole milliseconds, under a minute in seconds with two decimals,

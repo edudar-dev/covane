@@ -79,14 +79,17 @@ page, and `covane history` (D7, D10).
   `TemplateRenderer`, and no checkout paths may leak into output (D3).
 - Cases without valid `covane.*` entries carry no metadata and render with no extra
   markup.
-- **Inline disclosure:** cases with valid `covane.*` metadata render a native
-  `<details class="case-details">` directly inside the row below the test name, with no
-  boxed toggle button. The collapsed summary cue uses `covane.title` when present,
-  falling back to the first detail label, then the first link label, then `Notes`. Failed
-  rows keep their `<a href="#failure-...">` link outside `<summary>` so jumping to a
-  failure never toggles the disclosure. Expanded metadata stays aligned under the name
-  column with a left rule, stacks `<dt>` above `<dd>` at `570 px` and below, and remains
-  searchable without JavaScript changes.
+- **Inline disclosure:** cases with valid `covane.*` body metadata (`note`,
+  `detail.*`, or `https://` `link.*`) render a native `<details class="case-details">`
+  directly inside the row below the test name, with no boxed toggle button. The collapsed
+  summary cue uses `covane.title` when present, falling back to the first detail label,
+  then the first link label, then `Notes`. Cases with only `covane.title` (including when
+  every supplied link is rejected) render a non-interactive `<p class="case-title">`
+  subline in the same column without a disclosure toggle. Failed rows keep their
+  `<a href="#failure-...">` link outside `<summary>` so jumping to a failure never toggles
+  the disclosure. Expanded metadata stays aligned under the name column with a left rule,
+  stacks `<dt>` above `<dd>` at `570 px` and below, and remains searchable without
+  JavaScript changes.
 
 ## Tests page
 

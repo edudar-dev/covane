@@ -341,12 +341,17 @@ test.describe("Tests inline case details", () => {
       await expect(richDetails).toContainText("Rendered directly inside the case row.");
       await expect(richDetails.getByRole("link", { name: "Scenario" })).toBeVisible();
 
-      // Expanded body children share one left edge inside the left-ruled panel.
+      // Expanded body children share one left edge inside the left-ruled panel and one font.
       const noteBox = await boxOf(richDetails.locator(".case-note"));
       const dlBox = await boxOf(richDetails.locator(".case-entries"));
       const linksBox = await boxOf(richDetails.locator(".case-links"));
       expect(Math.abs(dlBox.x - noteBox.x)).toBeLessThanOrEqual(1);
       expect(Math.abs(linksBox.x - noteBox.x)).toBeLessThanOrEqual(1);
+      const [noteFont, linksFont] = await richDetails.evaluate((el) => [
+        getComputedStyle(el.querySelector(".case-note")!).font,
+        getComputedStyle(el.querySelector(".case-links")!).font,
+      ]);
+      expect(linksFont).toBe(noteFont);
 
       // Clicking the failure link jumps to the failure block without toggling details.
       await failingRow.locator(":scope > a").click();
