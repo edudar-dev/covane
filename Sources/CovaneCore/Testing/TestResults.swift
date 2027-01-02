@@ -14,6 +14,49 @@ public struct TestResults: Sendable, Equatable {
     /// Groups in first-seen order; unlabelled files share the nil-labelled group.
     public let groups: [Group]
 
+    public struct CaseDetails: Sendable, Equatable {
+        public struct Entry: Sendable, Equatable {
+            public let label: String
+            public let value: String
+
+            public init(label: String, value: String) {
+                self.label = label
+                self.value = value
+            }
+        }
+
+        public struct Link: Sendable, Equatable {
+            public let label: String
+            public let url: String
+
+            public init(label: String, url: String) {
+                self.label = label
+                self.url = url
+            }
+        }
+
+        public let title: String?
+        /// Preserved in document order when a testcase repeats `covane.note`.
+        public let notes: [String]
+        /// Ordered `covane.detail.<label>` entries, preserving exact label casing and duplicates.
+        public let entries: [Entry]
+        /// Ordered `covane.link.<label>` entries accepting `https://` URLs only (D3).
+        public let links: [Link]
+
+        public init(
+            title: String? = nil, notes: [String] = [], entries: [Entry] = [], links: [Link] = []
+        ) {
+            self.title = title
+            self.notes = notes
+            self.entries = entries
+            self.links = links
+        }
+
+        public var isEmpty: Bool {
+            title == nil && notes.isEmpty && entries.isEmpty && links.isEmpty
+        }
+    }
+
     public struct TestCase: Sendable, Equatable {
         /// The case's `classname`, or its suite's name when it has none.
         public let suite: String
@@ -21,12 +64,18 @@ public struct TestResults: Sendable, Equatable {
         /// Nil when the XML gives no time.
         public let seconds: Double?
         public let outcome: Outcome
+        /// Optional `covane.*` metadata from `<testcase><properties>`. Nil when none are valid.
+        public let details: CaseDetails?
 
-        public init(suite: String, name: String, seconds: Double?, outcome: Outcome) {
+        public init(
+            suite: String, name: String, seconds: Double?, outcome: Outcome,
+            details: CaseDetails? = nil
+        ) {
             self.suite = suite
             self.name = name
             self.seconds = seconds
             self.outcome = outcome
+            self.details = details.flatMap { $0.isEmpty ? nil : $0 }
         }
     }
 
@@ -113,6 +162,10 @@ private struct JUnitReader: XMLDocumentReader {
     private var outcome = TestResults.Outcome.passed
     /// The `message` of the open `<failure>` or `<error>` and the text read so far.
     private var openFailure: (message: String, text: String)?
+    private var caseChildDepth = 0
+    private var inCaseProperties = false
+    private var propertiesChildDepth = 0
+    private var caseProperties = CaseDetailsBuilder()
 
     mutating func didStartElement(_ element: String, attributes: [String: String]) throws {
         if root == nil {
@@ -121,21 +174,41 @@ private struct JUnitReader: XMLDocumentReader {
                 throw TestResultsError.notJUnit(root: element)
             }
         }
-        switch element {
-        case "testsuite":
+        if element == "testsuite" && openCase == nil {
             suiteNames.append(attributes["name"] ?? "")
-        case "testcase":
+            return
+        }
+        if element == "testcase" && openCase == nil {
             openCase = (
                 suite: attributes["classname"] ?? suiteNames.last ?? "",
                 name: attributes["name"] ?? "",
                 seconds: attributes["time"].flatMap(Double.init)
             )
             outcome = .passed
-        case "failure",
-            "error" where openCase != nil:
+            caseChildDepth = 0
+            inCaseProperties = false
+            propertiesChildDepth = 0
+            caseProperties = CaseDetailsBuilder()
+            return
+        }
+        guard openCase != nil else { return }
+        if inCaseProperties {
+            propertiesChildDepth += 1
+            if propertiesChildDepth == 1, element == "property" {
+                caseProperties.add(name: attributes["name"], value: attributes["value"])
+            }
+            return
+        }
+        caseChildDepth += 1
+        guard caseChildDepth == 1 else { return }
+        switch element {
+        case "failure", "error":
             openFailure = (message: attributes["message"] ?? "", text: "")
-        case "skipped" where openCase != nil:
+        case "skipped":
             outcome = .skipped(message: attributes["message"] ?? "")
+        case "properties":
+            inCaseProperties = true
+            propertiesChildDepth = 0
         default:
             break
         }
@@ -146,27 +219,99 @@ private struct JUnitReader: XMLDocumentReader {
     }
 
     mutating func didEndElement(_ element: String) {
-        switch element {
-        case "testsuite":
-            suiteNames.removeLast()
-        case "failure", "error":
+        if openCase == nil {
+            if element == "testsuite" {
+                suiteNames.removeLast()
+            }
+            return
+        }
+        if element == "testcase" && caseChildDepth == 0 && !inCaseProperties {
+            if let testCase = openCase {
+                cases.append(
+                    TestResults.TestCase(
+                        suite: testCase.suite, name: testCase.name, seconds: testCase.seconds,
+                        outcome: outcome, details: caseProperties.build()))
+            }
+            openCase = nil
+            caseProperties = CaseDetailsBuilder()
+            return
+        }
+        if inCaseProperties {
+            if propertiesChildDepth == 0 {
+                inCaseProperties = false
+                caseChildDepth -= 1
+            } else {
+                propertiesChildDepth -= 1
+            }
+            return
+        }
+        if caseChildDepth == 1, element == "failure" || element == "error" {
             if let failure = openFailure {
                 outcome = .failed(
                     message: failure.message,
                     details: failure.text.trimmingCharacters(in: .whitespacesAndNewlines))
             }
             openFailure = nil
-        case "testcase":
-            if let testCase = openCase {
-                cases.append(
-                    TestResults.TestCase(
-                        suite: testCase.suite, name: testCase.name, seconds: testCase.seconds,
-                        outcome: outcome))
-            }
-            openCase = nil
-        default:
-            break
         }
+        caseChildDepth -= 1
+    }
+}
+
+private struct CaseDetailsBuilder {
+    private static let titleKey = "covane.title"
+    private static let noteKey = "covane.note"
+    private static let detailPrefix = "covane.detail."
+    private static let linkPrefix = "covane.link."
+
+    private var title: String?
+    private var notes: [String] = []
+    private var entries: [TestResults.CaseDetails.Entry] = []
+    private var links: [TestResults.CaseDetails.Link] = []
+
+    mutating func add(name: String?, value: String?) {
+        guard let name, let rawValue = value else { return }
+        let trimmedValue = rawValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedValue.isEmpty else { return }
+
+        if name == Self.titleKey {
+            if title == nil {
+                title = trimmedValue
+            }
+        } else if name == Self.noteKey {
+            notes.append(trimmedValue)
+        } else if name.hasPrefix(Self.detailPrefix) {
+            let label = String(name.dropFirst(Self.detailPrefix.count))
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !label.isEmpty else { return }
+            entries.append(.init(label: label, value: trimmedValue))
+        } else if name.hasPrefix(Self.linkPrefix) {
+            let label = String(name.dropFirst(Self.linkPrefix.count))
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !label.isEmpty, Self.isSafeHTTPSURL(trimmedValue) else { return }
+            links.append(.init(label: label, url: trimmedValue))
+        }
+    }
+
+    func build() -> TestResults.CaseDetails? {
+        let details = TestResults.CaseDetails(
+            title: title, notes: notes, entries: entries, links: links)
+        return details.isEmpty ? nil : details
+    }
+
+    /// Accepts only `https://` URLs with a non-empty host and no whitespace or control characters (D3).
+    private static func isSafeHTTPSURL(_ value: String) -> Bool {
+        guard value.lowercased().hasPrefix("https://"),
+            !value.unicodeScalars.contains(where: {
+                $0.value <= 0x20 || $0.value == 0x7F
+                    || CharacterSet.whitespacesAndNewlines.contains($0)
+            }),
+            let components = URLComponents(string: value),
+            components.scheme?.lowercased() == "https",
+            let host = components.host, !host.isEmpty
+        else {
+            return false
+        }
+        return true
     }
 }
 
