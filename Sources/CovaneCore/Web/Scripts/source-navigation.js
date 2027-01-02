@@ -4,7 +4,8 @@
     getComputedStyle(document.documentElement).getPropertyValue("--source-top-margin"));
   // Rows within this many pixels of the landing spot count as being on it.
   const tolerance = 2;
-  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  const fragmentId = location.hash.slice(1);
+  if (fragmentId) document.getElementById(fragmentId)?.scrollIntoView();
   const isMiss = row => row && (row.classList.contains("missed") || row.classList.contains("partly"));
   // A gap is a run of missed or partly covered lines; its first row stands for it.
   const gaps = [...document.querySelectorAll("tr.missed, tr.partly")]
