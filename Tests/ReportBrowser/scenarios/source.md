@@ -84,6 +84,14 @@ Header, gutter, gap navigation and the minimap.
 - When: minimap links and line numbers are followed
 - Then: the gap count is static, no buttons show, and lines land below the gap bar
 
+### `source-invalid-fragment` · Non-selector fragments keep gap navigation working
+
+- Spec: [Source page](../../../docs/spec/report-ui.md#source-page)
+- Given: a file with four gaps
+- When: the page is opened with `#40`, `#L6:2`, `#section.1`, `#%E0%A4%A` and `#L40`
+- Then: non-selector fragments keep gap buttons, N/P keys and the count working without
+  page errors, and `#L40` still lands line 40 at the landing line
+
 ### `source-coarse-landing-line` · Coarse pointers land lines 68 px from the top
 
 - Status: gap

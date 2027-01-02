@@ -205,6 +205,47 @@ test.describe("Source navigation and gaps", () => {
     expect(issues).toEqual([]);
   });
 
+  test("keeps gap navigation working when opened with non-selector fragments", { tag: "@flow:source-invalid-fragment" }, async ({ page }) => {
+    await page.setViewportSize(WIDE_VIEWPORT);
+    const controls = page.getByRole("group", { name: "Gaps in this file" });
+    const prev = controls.getByRole("button", { name: /Previous/ });
+    const next = controls.getByRole("button", { name: /Next/ });
+    const issues = trackPageIssues(page);
+
+    for (const fragment of ["#40", "#L6:2", "#section.1", "#%E0%A4%A"]) {
+      await page.goto("about:blank");
+      await page.goto(`${FULL_GAPS_URL}${fragment}`, { waitUntil: "networkidle" });
+      await page.evaluate(() => document.fonts.ready);
+      await expect(controls, fragment).toContainText("4 gaps");
+      await expect(prev, fragment).toBeVisible();
+      await expect(prev, fragment).toBeDisabled();
+      await expect(next, fragment).toBeVisible();
+      await expect(next, fragment).toBeEnabled();
+
+      await page.keyboard.press("n");
+      await expect(controls, fragment).toContainText("Gap 1 of 4");
+      await expect(page, fragment).toHaveURL(/#L6$/);
+      await expectRowAtLandingLine(page, 6);
+
+      await next.click();
+      await expect(controls, fragment).toContainText("Gap 2 of 4");
+      await expect(page, fragment).toHaveURL(/#L8$/);
+      await expectRowAtLandingLine(page, 8);
+
+      await page.keyboard.press("p");
+      await expect(controls, fragment).toContainText("Gap 1 of 4");
+      await expect(page, fragment).toHaveURL(/#L6$/);
+      await expectRowAtLandingLine(page, 6);
+    }
+
+    await page.goto("about:blank");
+    await page.goto(`${FULL_GAPS_URL}#L40`, { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    await expect(controls).toContainText("Gap 3 of 4");
+    await expectRowAtLandingLine(page, 40);
+    expect(issues).toEqual([]);
+  });
+
   test("follows minimap links and reloads line anchors below the sticky gap bar", { tag: "@flow:source-minimap-anchors" }, async ({ page }) => {
     await page.setViewportSize(WIDE_VIEWPORT);
     const issues = await openSourcePage(page, FULL_GAPS_URL);
