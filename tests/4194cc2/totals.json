@@ -1,0 +1,32 @@
+{
+  "commit" : "4194cc2",
+  "date" : "2027-01-02T19:10:09Z",
+  "elapsedTestSeconds" : 51.790307898,
+  "formatVersion" : 1,
+  "hasTestsPage" : true,
+  "lines" : {
+    "covered" : 0,
+    "total" : 0
+  },
+  "modules" : [
+
+  ],
+  "subject" : "Close Coverage table, sorting, and responsive column gaps (#351)",
+  "testGroups" : [
+    {
+      "counts" : {
+        "failed" : 0,
+        "skipped" : 0,
+        "total" : 101
+      },
+      "elapsedSeconds" : 51.790307898,
+      "label" : "browser"
+    }
+  ],
+  "tests" : {
+    "failed" : 0,
+    "skipped" : 0,
+    "total" : 101
+  },
+  "unavailable" : "The package tests did not run"
+}
